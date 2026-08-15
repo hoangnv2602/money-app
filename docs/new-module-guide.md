@@ -282,13 +282,14 @@ api/src/
 │           ├── IWalletService.cs
 │           └── WalletService.cs
 │
-├── DDD.Infrastructure/            # Data access, EF Core
-│   └── Data/
-│       ├── Repositories/
-│       │   └── WalletRepository.cs
-│       └── AppDbContext.cs        # Thêm DbSet<Wallet>
+├── DDD.EntityFrameworkCore/       # Data access, EF Core
+│   ├── Repositories/
+│   │   └── WalletRepository.cs
+│   ├── Configurations/
+│   │   └── WalletConfiguration.cs
+│   └── AppDbContext.cs            # Thêm DbSet<Wallet>
 │
-└── DDD.Api/                       # Controllers, Entry point
+└── DDD.HttpApi.Host/              # Controllers, Entry point
     └── Controllers/
         └── WalletsController.cs
 ```
@@ -445,10 +446,10 @@ public class WalletService : IWalletService
 }
 ```
 
-### Bước 5: Tạo Repository Implementation (DDD.Infrastructure)
+### Bước 5: Tạo Repository Implementation (DDD.EntityFrameworkCore)
 
 ```csharp
-// DDD.Infrastructure/Data/Repositories/WalletRepository.cs
+// DDD.EntityFrameworkCore/Repositories/WalletRepository.cs
 
 public class WalletRepository : Repository<Wallet>, IWalletRepository
 {
@@ -469,18 +470,18 @@ public class WalletRepository : Repository<Wallet>, IWalletRepository
 }
 ```
 
-### Bước 6: Thêm DbSet vào AppDbContext (DDD.Infrastructure)
+### Bước 6: Thêm DbSet vào AppDbContext (DDD.EntityFrameworkCore)
 
 ```csharp
-// DDD.Infrastructure/Data/AppDbContext.cs
+// DDD.EntityFrameworkCore/AppDbContext.cs
 
 public DbSet<Wallet> Wallets { get; set; }
 ```
 
-### Bước 7: Tạo Controller (DDD.Api)
+### Bước 7: Tạo Controller (DDD.HttpApi.Host)
 
 ```csharp
-// DDD.Api/Controllers/WalletsController.cs
+// DDD.HttpApi.Host/Controllers/WalletsController.cs
 
 [ApiController]
 [Route("api/wallets")]
@@ -544,16 +545,41 @@ public class WalletsController : ControllerBase
 }
 ```
 
-### Bước 8: Đăng ký Services (DDD.Api/Program.cs)
+### Bước 8: Đăng ký Services
+
+Đăng ký tách theo tầng trong `DDD.HttpApi.Host/Extensions/`, không nhét hết vào `Program.cs`:
 
 ```csharp
-// DDD.Api/Program.cs
+// DDD.HttpApi.Host/Extensions/PersistenceExtensions.cs
+services.AddScoped<IWalletRepository, WalletRepository>();
 
-// Repository
-builder.Services.AddScoped<IWalletRepository, WalletRepository>();
+// DDD.HttpApi.Host/Extensions/ApplicationExtensions.cs
+services.AddScoped<IWalletService, WalletService>();
+```
 
-// Service
-builder.Services.AddScoped<IWalletService, WalletService>();
+### Bước 9: Chặn truy cập chéo dữ liệu
+
+Service phải kiểm tra quyền sở hữu qua `ResourceGuard` — controller không được tin
+`customerId` client gửi lên:
+
+```csharp
+public async Task<List<WalletDto>> GetByCustomerIdAsync(Guid customerId)
+{
+    _guard.EnsureCustomer(customerId);   // admin đi qua, customer khác -> 403
+    ...
+}
+```
+
+### Bước 10: Viết test
+
+```csharp
+// tests/DDD.Application.Tests/Wallet/WalletServiceTests.cs
+[Fact]
+public async Task GetByCustomerId_refuses_to_list_another_customers_wallets()
+{
+    await Assert.ThrowsAsync<ForbiddenAccessException>(
+        () => CreateService().GetByCustomerIdAsync(OtherCustomerId));
+}
 ```
 
 ---
@@ -567,13 +593,15 @@ builder.Services.AddScoped<IWalletService, WalletService>();
 | DDD.Domain | Entities, Enums, Repository Interfaces (không có logic) |
 | DDD.Domain.Core | Base classes như AuditedEntity, IRepository |
 | DDD.Application | Business logic, Services, DTOs (không access DB trực tiếp) |
-| DDD.Infrastructure | Repository implementations, DbContext, external services |
-| DDD.Api | Controllers, Middleware, Entry point |
+| DDD.Application.Contracts | DTO, ICurrentUser, ApiResponse, PagedResult |
+| DDD.EntityFrameworkCore | Repository implementations, DbContext, Migrations |
+| DDD.Infrastructure | JWT, hash mật khẩu, email |
+| DDD.HttpApi.Host | Controllers, Middleware, Filters, Entry point |
 
 ### Nguyên tắc quan trọng
 
 1. **Entity chỉ tồn tại trong DDD.Domain** - không có business logic
-2. **DTO chỉ tồn tại trong DDD.Application** - cho API response/request
-3. **DbContext chỉ được access từ DDD.Infrastructure** - không từ Application
+2. **DTO nằm trong DDD.Application.Contracts** - cho API response/request
+3. **DbContext chỉ được access từ DDD.EntityFrameworkCore** - không từ Application
 4. **Business logic phải nằm trong Application layer Services**
 5. **Controller chỉ handle HTTP** - gọi Service, không viết logic

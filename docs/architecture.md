@@ -92,21 +92,27 @@ api/
 │   │   ├── Role/
 │   │   └── Wallet/
 │   │
+│   ├── DDD.EntityFrameworkCore/
+│   │   ├── AppDbContext.cs
+│   │   ├── Configurations/
+│   │   ├── Repositories/
+│   │   └── Migrations/
+│   │
 │   ├── DDD.Infrastructure/
 │   │   ├── Auth/
-│   │   ├── Data/
-│   │   │   ├── AppDbContext.cs
-│   │   │   ├── Configurations/
-│   │   │   └── Repositories/
-│   │   │
 │   │   └── Services/
 │   │
-│   └── DDD.Api/
-│       ├── Controllers/
-│       ├── Middleware/
-│       ├── Filters/
-│       ├── Program.cs
-│       └── appsettings.json
+│   ├── DDD.HttpApi.Host/
+│   │   ├── Auth/
+│   │   ├── Controllers/
+│   │   ├── Extensions/
+│   │   ├── Filters/
+│   │   ├── Hubs/
+│   │   ├── Middleware/
+│   │   ├── Program.cs
+│   │   └── appsettings.json
+│   │
+│   └── DDD.DbMigrator/
 │
 └── shared/
 ```
@@ -196,50 +202,57 @@ Auth/
 
 ---
 
-## DDD.Infrastructure
+## DDD.EntityFrameworkCore
 
-Chứa implementation details:
+Toàn bộ phần truy cập dữ liệu:
 
-- Entity Framework Core
-- Database access
-- Repository implementations
-- JWT authentication
-- External services
+- `AppDbContext`
+- Entity configuration (Fluent API)
+- Repository implementation
+- Migration
 
 ```text
-DDD.Infrastructure/
-├── Auth/
-├── Data/
-│   ├── AppDbContext.cs
-│   ├── Configurations/
-│   └── Repositories/
-│
-└── Services/
+DDD.EntityFrameworkCore/
+├── AppDbContext.cs
+├── Configurations/
+├── Repositories/
+└── Migrations/
 ```
-
-Ví dụ:
-
-- JwtService
-- PasswordHasher
-- EmailService
 
 ---
 
-## DDD.Api
+## DDD.Infrastructure
+
+Dịch vụ hạ tầng không liên quan tới database:
+
+```text
+DDD.Infrastructure/
+├── Auth/       # JwtService, PasswordHasher, PermissionAuthorizationFilter
+└── Services/   # EmailService
+```
+
+---
+
+## DDD.HttpApi.Host
 
 Entry point của hệ thống:
 
 - Controllers
-- Middleware
-- Swagger
-- Dependency Injection registration
-- Program.cs
+- Middleware (`ExceptionHandlingMiddleware`)
+- Filters (`ApiResponseWrapperFilter`)
+- SignalR hub
+- `CurrentUser` — đọc danh tính người gọi từ claim của JWT
+- Đăng ký DI, chia theo tầng trong `Extensions/`
+- Swagger, Program.cs
 
 ```text
-DDD.Api/
+DDD.HttpApi.Host/
+├── Auth/
 ├── Controllers/
-├── Middleware/
+├── Extensions/     # AddPersistence / AddInfrastructure / AddApplication / AddPresentation
 ├── Filters/
+├── Hubs/
+├── Middleware/
 ├── Program.cs
 └── appsettings.json
 ```
@@ -251,15 +264,14 @@ DDD.Api/
 Các dependency chỉ được đi theo hướng:
 
 ```text
-DDD.Api
+DDD.HttpApi.Host
     ↓
-DDD.Application
+DDD.Application ──→ DDD.Application.Contracts
     ↓
 DDD.Domain
 
-DDD.Infrastructure
-    ↓
-DDD.Domain
+DDD.EntityFrameworkCore ──→ DDD.Domain
+DDD.Infrastructure      ──→ DDD.Application.Contracts
 ```
 
 ## Important Rules
@@ -503,7 +515,7 @@ Entity Framework Core chịu trách nhiệm:
 
 ## API Hosting
 
-`DDD.Api` là startup project chính.
+`DDD.HttpApi.Host` là startup project chính.
 
 ---
 

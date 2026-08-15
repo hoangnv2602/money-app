@@ -39,32 +39,39 @@ api/src/
 ├── DDD.Domain.Core/              # Base classes
 │   └── (AuditedEntity, etc.)
 │
-├── DDD.Application/               # Business logic, Services, DTOs
-│   ├── Admin/Services, DTOs/
-│   ├── Auth/Services, DTOs/
-│   ├── Book/Services, DTOs/
-│   ├── BookBudget/Services/
-│   ├── BookTransaction/DTOs/
-│   ├── Budget/DTOs/
-│   ├── BudgetTemplate/DTOs/
-│   ├── Category/Services, DTOs/
-│   ├── Customer/Services, DTOs/
-│   ├── Payment/Services, DTOs/
-│   ├── Permission/Services, DTOs/
-│   ├── Recurring/Services/
-│   ├── Role/Services, DTOs/
-│   ├── Subscription/Services, DTOs/
-│   └── Wallet/DTOs/
+├── DDD.Application.Contracts/     # DTO của từng module + abstraction dùng chung
+│   ├── Abstractions/              # ICurrentUser, IJwtService, IPasswordHasher, IEmailService
+│   ├── Common/                    # ApiResponse, PagedResult
+│   ├── Exceptions/                # ForbiddenAccessException
+│   └── [Module]/XxxDtos.cs
 │
-├── DDD.Infrastructure/            # Data access, EF Core, Auth
-│   ├── Auth/                      # PermissionAuthorizationFilter
-│   ├── Data/
-│   │   ├── AppDbContext.cs
-│   │   ├── Configurations/
-│   │   └── Repositories/
-│   └── Services/                  # JwtService, PasswordHasher
+├── DDD.Application/               # Business logic
+│   ├── Common/ResourceGuard.cs    # Kiểm tra quyền sở hữu dữ liệu
+│   ├── AdminUser/                 # IAdminUserService + AdminUserService
+│   ├── Auth/
+│   ├── Book/
+│   ├── Budget/
+│   ├── Category/
+│   ├── Customer/
+│   ├── Payment/
+│   ├── Permission/
+│   ├── RecurringRule/
+│   ├── Role/
+│   ├── Subscription/
+│   ├── Transaction/
+│   └── Wallet/
 │
-└── DDD.Api/                      # Controllers, Entry point
+├── DDD.EntityFrameworkCore/       # Data access, EF Core
+│   ├── AppDbContext.cs
+│   ├── Configurations/
+│   ├── Repositories/
+│   └── Migrations/
+│
+├── DDD.Infrastructure/            # Auth + external services
+│   ├── Auth/                      # JwtService, PasswordHasher, PermissionAuthorizationFilter
+│   └── Services/                  # EmailService
+│
+└── DDD.HttpApi.Host/             # Controllers, Entry point
     ├── Controllers/
     │   ├── AuthController.cs
     │   ├── Books/

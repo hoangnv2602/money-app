@@ -78,32 +78,60 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> { }
 
 ### Project Structure
 ```
-api/src/
-├── DDD.Domain/              # Entities, Enums, Repository Interfaces
-│   ├── Entities/
-│   ├── Enums/
-│   └── Interfaces/Repositories/
+api/
+├── SupperApp.slnx
+├── shared/                       # Shared kernel dùng chung giữa các solution
+│   ├── Shared.Domain/
+│   ├── Shared.Application/
+│   ├── Shared.EntityFrameworkCore/   # AbpDbContext, EntityConfigurationBase
+│   └── Utility/
 │
-├── DDD.Domain.Core/        # Base classes (AuditedEntity, etc.)
-│
-├── DDD.Application/         # Business logic, Services, DTOs
-│   ├── [Module]/           # e.g., Auth, Category, Customer
-│   │   ├── Services/
-│   │   └── DTOs/
-│
-├── DDD.Infrastructure/      # Data access, EF Core, Auth
-│   ├── Auth/               # PermissionAuthorizationFilter, PermissionHandler
-│   ├── Data/
+├── src/
+│   ├── DDD.Domain/               # Entities, Enums, Repository Interfaces
+│   │   ├── Entities/
+│   │   ├── Enums/
+│   │   └── Interfaces/Repositories/
+│   │
+│   ├── DDD.Domain.Core/          # Base classes (AuditedEntity, ...)
+│   │
+│   ├── DDD.Application.Contracts/ # DTO + abstraction, không chứa logic
+│   │   ├── Abstractions/         # ICurrentUser, IJwtService, IPasswordHasher...
+│   │   ├── Common/               # ApiResponse, PagedResult
+│   │   ├── Exceptions/           # ForbiddenAccessException
+│   │   └── [Module]/             # XxxDtos.cs
+│   │
+│   ├── DDD.Application/          # Business logic
+│   │   ├── Common/               # ResourceGuard (kiểm tra quyền sở hữu)
+│   │   └── [Module]/             # IXxxService.cs + XxxService.cs
+│   │
+│   ├── DDD.EntityFrameworkCore/  # Truy cập dữ liệu
 │   │   ├── AppDbContext.cs
 │   │   ├── Configurations/
-│   │   └── Repositories/
-│   └── Services/           # JwtService, PasswordHasher, EmailService
+│   │   ├── Repositories/
+│   │   └── Migrations/
+│   │
+│   ├── DDD.Infrastructure/       # Dịch vụ hạ tầng
+│   │   ├── Auth/                 # JwtService, PasswordHasher, PermissionAuthorizationFilter
+│   │   └── Services/             # EmailService
+│   │
+│   ├── DDD.HttpApi.Host/         # Entry point
+│   │   ├── Auth/                 # CurrentUser (đọc claim từ JWT)
+│   │   ├── Controllers/
+│   │   ├── Extensions/           # AddPersistence/AddInfrastructure/AddApplication/AddPresentation
+│   │   ├── Filters/              # ApiResponseWrapperFilter
+│   │   ├── Hubs/                 # SignalR
+│   │   ├── Middleware/           # ExceptionHandlingMiddleware
+│   │   ├── Program.cs
+│   │   └── appsettings.json      # KHÔNG chứa secret
+│   │
+│   └── DDD.DbMigrator/           # Chạy migration riêng
 │
-└── DDD.Api/                # Entry point, Controllers
-    ├── Controllers/
-    ├── Program.cs
-    └── appsettings.json
+└── tests/
+    └── DDD.Application.Tests/    # xUnit + NSubstitute
 ```
+
+> Data access nằm ở `DDD.EntityFrameworkCore`, không phải `DDD.Infrastructure`.
+> `DDD.Infrastructure` chỉ giữ dịch vụ hạ tầng không liên quan tới DB.
 
 ### Files & Folders
 - File names: `PascalCase.cs`
@@ -150,7 +178,7 @@ public class UserService
 | Element | Convention | Example |
 |---------|-----------|---------|
 | Solution | `PascalCase.slnx` | `SupperApp.slnx` |
-| Project | `PascalCase.csproj` | `DDD.Api.csproj` |
+| Project | `PascalCase.csproj` | `DDD.HttpApi.Host.csproj` |
 | Class | `PascalCase` | `UserService` |
 | Interface | `I` + `PascalCase` | `IUserRepository` |
 | Method | `PascalCase` | `GetUserByIdAsync` |
@@ -246,17 +274,46 @@ DELETE /api/users/{id}      → Delete user
 ```
 
 ### Response Format
+
+Mọi response đều đi qua `ApiResponseWrapperFilter` nên có chung shape — controller
+vẫn `return Ok(dto)` bình thường, không tự bọc.
+
 ```json
 {
   "success": true,
   "data": { },
   "error": null,
-  "meta": {
-    "page": 1,
-    "total": 100
+  "meta": null
+}
+```
+
+Endpoint phân trang trả `PagedResult<T>`; filter tách `Items` vào `data` và số trang vào `meta`:
+
+```json
+{
+  "success": true,
+  "data": [ ],
+  "error": null,
+  "meta": { "page": 1, "pageSize": 10, "total": 100, "totalPages": 10 }
+}
+```
+
+Khi lỗi:
+
+```json
+{
+  "success": false,
+  "data": null,
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "You do not have access to this resource.",
+    "traceId": "00-...",
+    "validationErrors": { "email": ["Email là bắt buộc"] }
   }
 }
 ```
+
+`detail` (stack trace) chỉ xuất hiện ngoài môi trường Production.
 
 ### HTTP Status Codes
 | Code | Meaning |

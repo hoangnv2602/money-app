@@ -116,9 +116,9 @@ public interface IUserRepository
 }
 ```
 
-**Implementation** (đặt trong DDD.Infrastructure):
+**Implementation** (đặt trong DDD.EntityFrameworkCore):
 ```csharp
-// DDD.Infrastructure/Data/Repositories/UserRepository.cs
+// DDD.EntityFrameworkCore/Repositories/UserRepository.cs
 public class UserRepository : IUserRepository
 {
     private readonly AppDbContext _context;

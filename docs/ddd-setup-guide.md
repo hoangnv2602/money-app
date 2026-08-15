@@ -27,13 +27,15 @@ api/
     ├── DDD.Domain.Core/              # Base classes (AuditedEntity, etc.)
     ├── DDD.Application/              # Application services, DTOs
     ├── DDD.Application.Contracts/    # Service interfaces (for client reference)
-    ├── DDD.Infrastructure/           # Data access, repository implementations
-    ├── DDD.EntityFrameworkCore/      # EF Core configurations, DbContext
+    ├── DDD.Infrastructure/           # JWT, hash mật khẩu, email
+    ├── DDD.EntityFrameworkCore/      # DbContext, Configurations, Repositories, Migrations
     ├── DDD.DbMigrator/               # Database migrations console app
-    ├── DDD.HttpApi.Host/             # Web API host (entry point)
-    ├── DDD.HttpApi/                  # API controllers, middleware
-    └── DDD.HttpApi.Client/           # Client proxy library (for other services)
+    └── DDD.HttpApi.Host/             # Web API host (entry point, controllers, middleware)
 ```
+
+> Trạng thái hiện tại: dự án dùng đúng danh sách trên. `DDD.HttpApi` và
+> `DDD.HttpApi.Client` trong bản hướng dẫn gốc chưa được tạo — controller nằm
+> luôn trong `DDD.HttpApi.Host`.
 
 ---
 
@@ -309,6 +311,9 @@ DDD.EntityFrameworkCore/
 
 ### 3.6 DDD.Infrastructure
 
+> Chỉ chứa dịch vụ hạ tầng (JWT, hash mật khẩu, email). Repository và DbContext
+> nằm ở `DDD.EntityFrameworkCore`.
+
 ```bash
 dotnet new classlib -n DDD.Infrastructure -f net10.0
 ```
@@ -316,14 +321,11 @@ dotnet new classlib -n DDD.Infrastructure -f net10.0
 **File cần tạo:**
 ```
 DDD.Infrastructure/
-├── Data/
-│   └── AppDbContext.cs               # Main DbContext
 ├── Auth/
 │   ├── PermissionAuthorizationFilter.cs
-│   ├── PermissionHandler.cs
+│   ├── PasswordHasher.cs
 │   └── JwtService.cs
 ├── Services/
-│   ├── PasswordHasher.cs
 │   └── EmailService.cs
 └── DDD.Infrastructure.csproj
 ```

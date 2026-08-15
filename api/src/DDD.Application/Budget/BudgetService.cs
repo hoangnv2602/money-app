@@ -4,7 +4,7 @@ using DDD.Domain.Interfaces.Repositories;
 
 namespace DDD.Application.Budget;
 
-public class BudgetService
+public class BudgetService : IBudgetService
 {
     private readonly IBudgetRepository _budgetRepository;
     private readonly ResourceGuard _guard;

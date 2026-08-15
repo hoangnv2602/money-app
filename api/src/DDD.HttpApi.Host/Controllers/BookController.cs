@@ -10,9 +10,9 @@ namespace DDD.HttpApi.Host.Controllers;
 [Authorize]
 public class BookController : BaseApiController
 {
-    private readonly BookService _bookService;
+    private readonly IBookService _bookService;
 
-    public BookController(BookService bookService)
+    public BookController(IBookService bookService)
     {
         _bookService = bookService;
     }

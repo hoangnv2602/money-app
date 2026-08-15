@@ -8,9 +8,9 @@ namespace DDD.HttpApi.Host.Controllers;
 [Route("api/transactions")]
 public class TransactionController : ControllerBase
 {
-    private readonly TransactionService _transactionService;
+    private readonly ITransactionService _transactionService;
 
-    public TransactionController(TransactionService transactionService)
+    public TransactionController(ITransactionService transactionService)
     {
         _transactionService = transactionService;
     }

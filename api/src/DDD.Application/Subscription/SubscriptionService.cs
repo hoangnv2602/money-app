@@ -4,7 +4,7 @@ using DDD.Domain.Interfaces.Repositories;
 
 namespace DDD.Application.Subscription;
 
-public class SubscriptionService
+public class SubscriptionService : ISubscriptionService
 {
     private readonly ISubscriptionPlanRepository _planRepository;
     private readonly ISubscriptionRepository _subscriptionRepository;

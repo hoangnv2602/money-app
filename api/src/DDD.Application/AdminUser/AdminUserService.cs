@@ -8,7 +8,7 @@ using AdminEntity = DDD.Domain.Entities.Admin;
 
 namespace DDD.Application.AdminUser;
 
-public class AdminUserService
+public class AdminUserService : IAdminUserService
 {
     private readonly IAdminRepository _adminRepository;
     private readonly IRoleRepository _roleRepository;

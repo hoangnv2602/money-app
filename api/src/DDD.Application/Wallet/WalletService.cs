@@ -4,7 +4,7 @@ using DDD.Domain.Interfaces.Repositories;
 
 namespace DDD.Application.Wallet;
 
-public class WalletService
+public class WalletService : IWalletService
 {
     private readonly IWalletRepository _walletRepository;
     private readonly IBookTransactionRepository _transactionRepository;

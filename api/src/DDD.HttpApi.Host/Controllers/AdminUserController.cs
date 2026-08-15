@@ -15,9 +15,9 @@ namespace DDD.HttpApi.Host.Controllers;
 [Authorize]
 public class AdminUserController : ControllerBase
 {
-    private readonly AdminUserService _adminUserService;
+    private readonly IAdminUserService _adminUserService;
 
-    public AdminUserController(AdminUserService adminUserService)
+    public AdminUserController(IAdminUserService adminUserService)
     {
         _adminUserService = adminUserService;
     }

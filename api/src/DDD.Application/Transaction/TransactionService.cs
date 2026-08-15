@@ -4,7 +4,7 @@ using DDD.Domain.Interfaces.Repositories;
 
 namespace DDD.Application.Transaction;
 
-public class TransactionService
+public class TransactionService : ITransactionService
 {
     private readonly IBookTransactionRepository _transactionRepository;
     private readonly ResourceGuard _guard;

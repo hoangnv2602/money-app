@@ -8,9 +8,9 @@ namespace DDD.HttpApi.Host.Controllers;
 [Route("api/subscriptions")]
 public class SubscriptionController : ControllerBase
 {
-    private readonly SubscriptionService _subscriptionService;
+    private readonly ISubscriptionService _subscriptionService;
 
-    public SubscriptionController(SubscriptionService subscriptionService)
+    public SubscriptionController(ISubscriptionService subscriptionService)
     {
         _subscriptionService = subscriptionService;
     }

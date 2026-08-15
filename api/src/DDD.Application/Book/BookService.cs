@@ -4,7 +4,7 @@ using DDD.Domain.Interfaces.Repositories;
 
 namespace DDD.Application.Book;
 
-public class BookService
+public class BookService : IBookService
 {
     private readonly IBookRepository _bookRepository;
     private readonly IBookTransactionRepository _transactionRepository;

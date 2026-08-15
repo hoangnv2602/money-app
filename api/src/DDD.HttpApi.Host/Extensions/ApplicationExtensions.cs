@@ -24,19 +24,19 @@ public static class ApplicationExtensions
         services.AddScoped<ResourceGuard>();
 
         // Application Services
-        services.AddScoped<AuthService>();
-        services.AddScoped<CustomerService>();
-        services.AddScoped<CategoryService>();
-        services.AddScoped<BookService>();
-        services.AddScoped<BudgetService>();
-        services.AddScoped<SubscriptionService>();
-        services.AddScoped<WalletService>();
-        services.AddScoped<RecurringRuleService>();
-        services.AddScoped<PaymentService>();
-        services.AddScoped<TransactionService>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<ICustomerService, CustomerService>();
+        services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IBookService, BookService>();
+        services.AddScoped<IBudgetService, BudgetService>();
+        services.AddScoped<ISubscriptionService, SubscriptionService>();
+        services.AddScoped<IWalletService, WalletService>();
+        services.AddScoped<IRecurringRuleService, RecurringRuleService>();
+        services.AddScoped<IPaymentService, PaymentService>();
+        services.AddScoped<ITransactionService, TransactionService>();
         services.AddScoped<IPermissionService, PermissionService>();
-        services.AddScoped<RoleService>();
-        services.AddScoped<AdminUserService>();
+        services.AddScoped<IRoleService, RoleService>();
+        services.AddScoped<IAdminUserService, AdminUserService>();
 
         return services;
     }

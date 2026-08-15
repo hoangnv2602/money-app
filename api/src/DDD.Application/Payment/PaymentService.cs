@@ -3,7 +3,7 @@ using DDD.Application.Contracts.Payment;
 
 namespace DDD.Application.Payment;
 
-public class PaymentService
+public class PaymentService : IPaymentService
 {
     private readonly ISubscriptionPlanRepository _planRepository;
 

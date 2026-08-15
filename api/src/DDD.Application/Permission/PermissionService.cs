@@ -39,15 +39,6 @@ public class UpdatePermissionRequest
     public bool? CanDelete { get; set; }
 }
 
-public interface IPermissionService
-{
-    Task<IEnumerable<PermissionDto>> GetAllAsync();
-    Task<PermissionDto?> GetByIdAsync(Guid id);
-    Task<PermissionDto> CreateAsync(CreatePermissionRequest request);
-    Task<PermissionDto> UpdateAsync(Guid id, UpdatePermissionRequest request);
-    Task DeleteAsync(Guid id);
-}
-
 public class PermissionService : IPermissionService
 {
     private readonly IPermissionRepository _permissionRepository;

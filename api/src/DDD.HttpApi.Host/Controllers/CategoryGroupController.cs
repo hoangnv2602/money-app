@@ -10,9 +10,9 @@ namespace DDD.HttpApi.Host.Controllers;
 [Authorize]
 public class CategoryGroupController : ControllerBase
 {
-    private readonly CategoryService _categoryService;
+    private readonly ICategoryService _categoryService;
 
-    public CategoryGroupController(CategoryService categoryService)
+    public CategoryGroupController(ICategoryService categoryService)
     {
         _categoryService = categoryService;
     }

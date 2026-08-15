@@ -4,7 +4,7 @@ using DDD.Application.Contracts.Category;
 
 namespace DDD.Application.Category;
 
-public class CategoryService
+public class CategoryService : ICategoryService
 {
     private readonly ICategoryGroupRepository _categoryGroupRepository;
     private readonly ICategoryRepository _categoryRepository;

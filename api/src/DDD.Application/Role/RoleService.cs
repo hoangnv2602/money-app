@@ -8,7 +8,7 @@ using RoleEntity = DDD.Domain.Entities.Role;
 
 namespace DDD.Application.Role;
 
-public class RoleService
+public class RoleService : IRoleService
 {
     private readonly IRoleRepository _roleRepository;
     private readonly IPermissionRepository _permissionRepository;

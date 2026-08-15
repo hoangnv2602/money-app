@@ -8,9 +8,9 @@ namespace DDD.HttpApi.Host.Controllers;
 [Route("api/wallets")]
 public class WalletController : BaseApiController
 {
-    private readonly WalletService _walletService;
+    private readonly IWalletService _walletService;
 
-    public WalletController(WalletService walletService)
+    public WalletController(IWalletService walletService)
     {
         _walletService = walletService;
     }

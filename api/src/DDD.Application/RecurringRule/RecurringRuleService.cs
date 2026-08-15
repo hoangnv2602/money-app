@@ -5,7 +5,7 @@ using DDD.Domain.Interfaces.Repositories;
 
 namespace DDD.Application.RecurringRule;
 
-public class RecurringRuleService
+public class RecurringRuleService : IRecurringRuleService
 {
     private readonly IRecurringRuleRepository _ruleRepository;
     private readonly IBookTransactionRepository _transactionRepository;

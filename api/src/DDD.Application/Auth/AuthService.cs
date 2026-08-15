@@ -9,7 +9,7 @@ using LoginResponse = DDD.Application.Contracts.Auth.LoginResponse;
 
 namespace DDD.Application.Auth;
 
-public class AuthService
+public class AuthService : IAuthService
 {
     private readonly ICustomerRepository _customerRepository;
     private readonly IAdminRepository _adminRepository;

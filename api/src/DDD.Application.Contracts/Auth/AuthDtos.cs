@@ -57,3 +57,13 @@ public class AdminDto
     public string RoleName { get; set; } = string.Empty;
     public Guid? RoleId { get; set; }
 }
+public class ForgotPasswordRequest
+{
+    public string Email { get; set; } = string.Empty;
+}
+
+public class ResetPasswordRequest
+{
+    public string Token { get; set; } = string.Empty;
+    public string NewPassword { get; set; } = string.Empty;
+}

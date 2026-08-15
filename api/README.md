@@ -22,6 +22,31 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=...;Database
 > Giá trị trong `appsettings.Development.json` là credential dev thuần tuý, chỉ trỏ
 > vào localhost. Tuyệt đối không dùng lại cho staging/production.
 
+### Email (Mailpit khi chạy local)
+
+Luồng quên mật khẩu gửi mail qua SMTP. Ở Development, cấu hình sẵn trỏ vào
+**Mailpit** — mail bị giữ lại trong hộp thư ảo, không đi ra internet.
+
+```bash
+docker run -d --name mailpit -p 1026:1025 -p 8026:8025 axllent/mailpit
+```
+
+- SMTP: `localhost:1026` &nbsp;·&nbsp; Giao diện đọc mail: <http://localhost:8026>
+- Cổng trong `appsettings.Development.json` đang đặt là **1026/8026** cho khớp
+  container sẵn có trên máy dev. Mailpit mặc định là 1025/8025 — nếu bạn chạy
+  container mới theo mặc định thì sửa lại `Email:SmtpPort`.
+- Mailpit mặc định **không yêu cầu đăng nhập**, nên `Email:Username`/`Email:Password`
+  để trống. Nếu instance của bạn bật `MP_SMTP_AUTH`, đặt thêm:
+
+```bash
+cd src/DDD.HttpApi.Host
+dotnet user-secrets set "Email:Username" "<user>"
+dotnet user-secrets set "Email:Password" "<pass>"
+```
+
+Link trong mail trỏ tới `JWT:ResetPasswordUrl` (mặc định
+`http://localhost:3000/reset-password`, là trang của web-admin).
+
 ### Staging / Production
 
 `appsettings.json` **không chứa** secret nào. Các khoá dưới đây phải nạp qua biến
@@ -63,3 +88,19 @@ Swagger UI ở `/swagger` (chỉ môi trường Development).
   nên mọi đường gọi tới service đều được bảo vệ. Vi phạm trả về HTTP 403.
 - Token của customer mang claim `CustomerId`; token admin thì không. `ICurrentUser.IsAdmin` dựa vào đó.
 - `POST api/auth/admin/register` chỉ mở khi hệ thống chưa có admin nào; sau đó phải là admin mới tạo được admin.
+
+## Luồng quên mật khẩu
+
+```
+POST /api/auth/forgot-password   { email }
+  -> luôn trả 200 (không lộ email nào đã đăng ký)
+  -> nếu email tồn tại: huỷ vé cũ, tạo vé mới, gửi mail kèm link
+
+POST /api/auth/reset-password    { token, newPassword }
+  -> đổi mật khẩu, đánh dấu vé đã dùng, xoá refresh token của customer đó
+```
+
+- Vé lưu ở bảng `PasswordResetTokens`, **chỉ lưu SHA-256 của token** — lộ DB cũng
+  không đổi được mật khẩu ai.
+- Dùng một lần, mặc định hết hạn sau 60 phút (`JWT:PasswordResetTokenLifetimeMinutes`).
+- Áp dụng cho cả tài khoản admin lẫn customer (tra theo email).

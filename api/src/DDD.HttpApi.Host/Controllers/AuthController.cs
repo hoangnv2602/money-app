@@ -55,6 +55,25 @@ public class AuthController : ControllerBase
         return Ok(response);
     }
 
+    /// <summary>
+    /// Gửi email kèm link đặt lại mật khẩu. Luôn trả 200 kể cả khi email không tồn tại,
+    /// để không lộ danh sách tài khoản đã đăng ký.
+    /// </summary>
+    [HttpPost("forgot-password")]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
+    {
+        await _authService.ForgotPasswordAsync(request.Email);
+        return Ok(new { message = "Nếu email tồn tại, hướng dẫn đặt lại mật khẩu đã được gửi." });
+    }
+
+    /// <summary>Đặt mật khẩu mới bằng token nhận qua email.</summary>
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
+    {
+        await _authService.ResetPasswordAsync(request.Token, request.NewPassword);
+        return Ok(new { message = "Đặt lại mật khẩu thành công." });
+    }
+
     [HttpPost("refresh")]
     public async Task<ActionResult<LoginResponse>> RefreshToken([FromBody] RefreshTokenRequest request)
     {

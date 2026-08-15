@@ -10,4 +10,6 @@ public interface IAuthService
     Task<LoginResponse> RegisterAsync(string email, string password, string fullName, string? phoneNumber);
     Task<LoginResponse> AdminRegisterAsync(string email, string password, string fullName, string? phoneNumber, Guid? roleId);
     Task<LoginResponse> RefreshTokenAsync(string refreshToken);
+    Task ForgotPasswordAsync(string email);
+    Task ResetPasswordAsync(string token, string newPassword);
 }

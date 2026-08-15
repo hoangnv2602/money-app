@@ -22,10 +22,19 @@ public class AuthServiceTests
     private readonly IJwtService _jwtService = Substitute.For<IJwtService>();
     private readonly INotificationService _notifications = Substitute.For<INotificationService>();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
-    private readonly AuthOptions _options = new() { AccessTokenLifetimeMinutes = 60, RefreshTokenLifetimeDays = 7 };
+    private readonly IPasswordResetTokenRepository _resetTokens = Substitute.For<IPasswordResetTokenRepository>();
+    private readonly IEmailService _emailService = Substitute.For<IEmailService>();
+    private readonly AuthOptions _options = new()
+    {
+        AccessTokenLifetimeMinutes = 60,
+        RefreshTokenLifetimeDays = 7,
+        PasswordResetTokenLifetimeMinutes = 60,
+        ResetPasswordUrl = "http://localhost:3000/reset-password"
+    };
 
     private AuthService CreateService() => new(
-        _customers, _admins, _roles, _refreshTokens, _passwordHasher, _jwtService, _notifications, _options, _currentUser);
+        _customers, _admins, _roles, _refreshTokens, _passwordHasher, _jwtService, _notifications, _options,
+        _currentUser, _resetTokens, _emailService);
 
     private CustomerEntity ArrangeCustomer(string email = "user@test.local")
     {

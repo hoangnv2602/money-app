@@ -88,13 +88,10 @@ public static class InfrastructureExtensions
         services.AddSingleton<IJwtService>(sp => new JwtService(jwtSecret, jwtIssuer, jwtAudience, jwtExpirationMinutes));
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         
-        services.AddSingleton<IEmailService>(sp => new EmailService(
-            configuration["Email:SmtpHost"] ?? "smtp.mailtrap.io",
-            configuration.GetValue<int>("Email:SmtpPort", 587),
-            configuration["Email:Username"] ?? "",
-            configuration["Email:Password"] ?? "",
-            configuration.GetValue<bool>("Email:UseSsl", true)
-        ));
+        var emailOptions = new EmailOptions();
+        configuration.GetSection(EmailOptions.SectionName).Bind(emailOptions);
+        services.AddSingleton(emailOptions);
+        services.AddSingleton<IEmailService, EmailService>();
 
         return services;
     }

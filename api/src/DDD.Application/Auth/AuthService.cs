@@ -20,6 +20,8 @@ public class AuthService : IAuthService
     private readonly INotificationService _notificationService;
     private readonly AuthOptions _authOptions;
     private readonly ICurrentUser _currentUser;
+    private readonly IPasswordResetTokenRepository _passwordResetTokenRepository;
+    private readonly IEmailService _emailService;
 
     public AuthService(
         ICustomerRepository customerRepository,
@@ -30,7 +32,9 @@ public class AuthService : IAuthService
         IJwtService jwtService,
         INotificationService notificationService,
         AuthOptions authOptions,
-        ICurrentUser currentUser)
+        ICurrentUser currentUser,
+        IPasswordResetTokenRepository passwordResetTokenRepository,
+        IEmailService emailService)
     {
         _customerRepository = customerRepository;
         _adminRepository = adminRepository;
@@ -41,6 +45,8 @@ public class AuthService : IAuthService
         _notificationService = notificationService;
         _authOptions = authOptions;
         _currentUser = currentUser;
+        _passwordResetTokenRepository = passwordResetTokenRepository;
+        _emailService = emailService;
     }
 
     public async Task<LoginResponse> LoginAsync(string email, string password)
@@ -262,6 +268,84 @@ public class AuthService : IAuthService
             ExpiresAt = DateTime.UtcNow.AddMinutes(_authOptions.AccessTokenLifetimeMinutes)
         };
     }
+
+    /// <summary>
+    /// Phát hành vé đặt lại mật khẩu và gửi mail. Luôn trả về bình thường kể cả khi
+    /// email không tồn tại — nếu không, endpoint này thành công cụ dò xem ai đã đăng ký.
+    /// </summary>
+    public async Task ForgotPasswordAsync(string email)
+    {
+        var normalizedEmail = email.Trim();
+
+        var admin = await _adminRepository.GetByEmailAsync(normalizedEmail);
+        var customer = admin == null ? await _customerRepository.GetByEmailAsync(normalizedEmail) : null;
+
+        if (admin == null && customer == null)
+            return;
+
+        var now = DateTime.UtcNow;
+
+        // Mỗi lần yêu cầu mới thì vé cũ hết giá trị
+        await _passwordResetTokenRepository.InvalidateActiveTokensAsync(normalizedEmail, now);
+
+        var rawToken = GenerateUrlSafeToken();
+
+        await _passwordResetTokenRepository.AddAsync(new Domain.Entities.PasswordResetToken
+        {
+            Email = normalizedEmail,
+            TokenHash = HashToken(rawToken),
+            ExpiresAt = now.AddMinutes(_authOptions.PasswordResetTokenLifetimeMinutes),
+            CreatedAt = now
+        });
+
+        var separator = _authOptions.ResetPasswordUrl.Contains('?') ? "&" : "?";
+        var resetLink = $"{_authOptions.ResetPasswordUrl}{separator}token={Uri.EscapeDataString(rawToken)}";
+
+        await _emailService.SendPasswordResetEmailAsync(normalizedEmail, resetLink);
+    }
+
+    /// <summary>Đổi mật khẩu bằng vé còn hiệu lực. Vé dùng xong bị đánh dấu đã dùng.</summary>
+    public async Task ResetPasswordAsync(string token, string newPassword)
+    {
+        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 6)
+            throw new ArgumentException("Mật khẩu mới phải có ít nhất 6 ký tự.", nameof(newPassword));
+
+        var resetToken = await _passwordResetTokenRepository.GetByTokenHashAsync(HashToken(token));
+
+        var now = DateTime.UtcNow;
+        if (resetToken == null || !resetToken.IsUsable(now))
+            throw new InvalidOperationException("Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.");
+
+        var passwordHash = _passwordHasher.Hash(newPassword);
+
+        var admin = await _adminRepository.GetByEmailAsync(resetToken.Email);
+        if (admin != null)
+        {
+            admin.PasswordHash = passwordHash;
+            await _adminRepository.UpdateAsync(admin);
+        }
+        else
+        {
+            var customer = await _customerRepository.GetByEmailAsync(resetToken.Email)
+                ?? throw new InvalidOperationException("Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.");
+
+            customer.PasswordHash = passwordHash;
+            await _customerRepository.UpdateAsync(customer);
+
+            // Mật khẩu đã đổi thì các phiên cũ phải chết theo
+            await _refreshTokenRepository.DeleteByCustomerIdAsync(customer.Id);
+        }
+
+        resetToken.UsedAt = now;
+        await _passwordResetTokenRepository.UpdateAsync(resetToken);
+    }
+
+    private static string GenerateUrlSafeToken()
+        => Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
+            .Replace("+", "-").Replace("/", "_").TrimEnd('=');
+
+    private static string HashToken(string rawToken)
+        => Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(rawToken)));
 
     private async Task<Domain.Entities.RefreshToken> IssueRefreshTokenAsync(Guid customerId)
     {

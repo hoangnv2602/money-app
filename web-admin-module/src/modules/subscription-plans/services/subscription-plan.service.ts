@@ -1,4 +1,3 @@
-import type { SubscriptionPlanDto } from "../types";
 
 class SubscriptionPlanService {
   formatPrice(price: number): string {

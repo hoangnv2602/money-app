@@ -13,7 +13,12 @@ const AvatarImage = React.forwardRef<HTMLImageElement, React.ImgHTMLAttributes<H
 
   return (
     <>
-      {/* eslint-disable-next-line jsx-a11y/alt-text */}
+      {/*
+        Avatars are 32-36px and served as remote SVGs (dicebear). next/image refuses
+        to optimize SVG without `dangerouslyAllowSVG`, and every avatar host would
+        have to be whitelisted in remotePatterns — a plain <img> is the right trade here.
+      */}
+      {/* eslint-disable-next-line jsx-a11y/alt-text, @next/next/no-img-element */}
       <img
         ref={ref}
         className={cn("absolute inset-0 aspect-square size-full object-cover transition-opacity", hasLoaded ? "opacity-100" : "opacity-0", className)}

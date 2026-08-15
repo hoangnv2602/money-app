@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useForm, type Resolver } from "react-hook-form";
+import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
@@ -53,6 +53,8 @@ export function AdminUserDialog({
       isActive: user?.isActive ?? true,
     },
   });
+
+  const isActive = useWatch({ control: form.control, name: "isActive" });
 
   useEffect(() => {
     if (open) {
@@ -185,7 +187,7 @@ export function AdminUserDialog({
               </div>
               <Switch
                 id="isActive"
-                checked={form.watch("isActive")}
+                checked={isActive}
                 onCheckedChange={(checked) => form.setValue("isActive", checked)}
                 disabled={isPending}
               />

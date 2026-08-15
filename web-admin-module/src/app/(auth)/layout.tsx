@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import "@/styles/globals.css"
-import { Toaster } from "@/shared/ui/sonner"
 
 export const metadata: Metadata = {
   title: "Supper App Admin",

@@ -1,4 +1,3 @@
-import type { Product } from "../types";
 
 /**
  * ProductService - handles product business logic

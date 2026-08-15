@@ -1,4 +1,3 @@
-import type { Book } from "../types";
 
 /**
  * BookService - handles book business logic

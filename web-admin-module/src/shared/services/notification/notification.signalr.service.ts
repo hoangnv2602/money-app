@@ -1,7 +1,7 @@
 import * as signalR from "@microsoft/signalr";
 import { API_BASE_URL } from "@/configs/constants";
 import { getAuthToken } from "@/modules/auth/store/auth.store";
-import type { NewUserRegisteredPayload, NotificationItem } from "./notification.types";
+import type { NewUserRegisteredPayload } from "./notification.types";
 
 const HUB_URL = `${API_BASE_URL}/hubs/notification`;
 
@@ -40,7 +40,7 @@ class NotificationSignalRService {
         withCredentials: true,
       })
       .withAutomaticReconnect({
-        nextRetryDelayInMilliseconds: (retryContext) => {
+        nextRetryDelayInMilliseconds: () => {
           this.reconnectAttempts++;
           if (this.reconnectAttempts > this.maxReconnectAttempts) {
             console.error("[NotificationHub] Max reconnect attempts reached");

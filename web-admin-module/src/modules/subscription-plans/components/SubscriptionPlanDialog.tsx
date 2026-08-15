@@ -1,8 +1,7 @@
 "use client";
 
-import { useForm, type Resolver } from "react-hook-form";
+import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { X, Plus } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -52,6 +51,9 @@ export function SubscriptionPlanDialog({
       isDefault: plan?.isDefault ?? false,
     },
   });
+
+  const isActive = useWatch({ control: form.control, name: "isActive" });
+  const isDefault = useWatch({ control: form.control, name: "isDefault" });
 
   const handleSubmit = (data: CreateSubscriptionPlanFormData | UpdateSubscriptionPlanFormData) => {
     onSubmit(data);
@@ -136,7 +138,7 @@ export function SubscriptionPlanDialog({
             </div>
             <Switch
               id="isDefault"
-              checked={form.watch("isDefault")}
+              checked={isDefault}
               onCheckedChange={(checked) => form.setValue("isDefault", checked)}
               disabled={isPending}
             />
@@ -151,7 +153,7 @@ export function SubscriptionPlanDialog({
             </div>
             <Switch
               id="isActive"
-              checked={form.watch("isActive")}
+              checked={isActive}
               onCheckedChange={(checked) => form.setValue("isActive", checked)}
               disabled={isPending}
             />

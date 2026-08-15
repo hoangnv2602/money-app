@@ -2,8 +2,6 @@
 
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
@@ -20,7 +18,6 @@ interface LoginFormProps {
 }
 
 export function LoginForm({ onSuccess }: LoginFormProps) {
-  const router = useRouter();
   const { isLoading: storeLoading } = useAuthStore();
   const [showPassword, setShowPassword] = useState(false);
 

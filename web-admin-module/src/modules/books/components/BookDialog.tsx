@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm, type Resolver } from "react-hook-form";
+import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
@@ -32,6 +32,9 @@ export function BookDialog({ isOpen, onClose, editingBook, onSubmit, isPending }
       isActive: editingBook?.isActive ?? true,
     },
   });
+
+  const isActive = useWatch({ control: form.control, name: "isActive" });
+  const isDefault = useWatch({ control: form.control, name: "isDefault" });
 
   const handleSubmit = (data: CreateBookFormData | UpdateBookFormData) => {
     onSubmit(data);
@@ -106,7 +109,7 @@ export function BookDialog({ isOpen, onClose, editingBook, onSubmit, isPending }
             </div>
             <Switch
               id="isDefault"
-              checked={form.watch("isDefault")}
+              checked={isDefault}
               onCheckedChange={(checked) => form.setValue("isDefault", checked)}
               disabled={isPending}
             />
@@ -122,7 +125,7 @@ export function BookDialog({ isOpen, onClose, editingBook, onSubmit, isPending }
               </div>
               <Switch
                 id="isActive"
-                checked={form.watch("isActive")}
+                checked={isActive}
                 onCheckedChange={(checked) => form.setValue("isActive", checked)}
                 disabled={isPending}
               />

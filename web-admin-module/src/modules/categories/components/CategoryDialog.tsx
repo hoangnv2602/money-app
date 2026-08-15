@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm, type Resolver } from "react-hook-form";
+import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
@@ -31,6 +31,8 @@ export function CategoryDialog({ isOpen, onClose, editingCategory, onSubmit, isP
       isActive: editingCategory?.isActive ?? true,
     },
   });
+
+  const isActive = useWatch({ control: form.control, name: "isActive" });
 
   const handleSubmit = (data: CreateCategoryFormData | UpdateCategoryFormData) => {
     onSubmit(data);
@@ -94,7 +96,7 @@ export function CategoryDialog({ isOpen, onClose, editingCategory, onSubmit, isP
               </div>
               <Switch
                 id="isActive"
-                checked={form.watch("isActive")}
+                checked={isActive}
                 onCheckedChange={(checked) => form.setValue("isActive", checked)}
                 disabled={isPending}
               />

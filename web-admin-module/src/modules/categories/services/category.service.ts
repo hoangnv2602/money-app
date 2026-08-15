@@ -1,4 +1,3 @@
-import type { Category } from "../types";
 
 /**
  * CategoryService - handles category business logic

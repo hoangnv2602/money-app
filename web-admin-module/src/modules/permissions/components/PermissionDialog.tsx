@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useForm, type Resolver } from "react-hook-form";
+import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Dialog,
@@ -52,6 +52,11 @@ export function PermissionDialog({
       canDelete: permission?.canDelete ?? true,
     },
   });
+
+  const canCreate = useWatch({ control: form.control, name: "canCreate" });
+  const canDelete = useWatch({ control: form.control, name: "canDelete" });
+  const canUpdate = useWatch({ control: form.control, name: "canUpdate" });
+  const canView = useWatch({ control: form.control, name: "canView" });
 
   useEffect(() => {
     if (open) {
@@ -135,7 +140,7 @@ export function PermissionDialog({
                 </Label>
                 <Switch
                   id="canView"
-                  checked={form.watch("canView")}
+                  checked={canView}
                   onCheckedChange={(checked) => form.setValue("canView", checked)}
                   disabled={isPending}
                 />
@@ -146,7 +151,7 @@ export function PermissionDialog({
                 </Label>
                 <Switch
                   id="canCreate"
-                  checked={form.watch("canCreate")}
+                  checked={canCreate}
                   onCheckedChange={(checked) => form.setValue("canCreate", checked)}
                   disabled={isPending}
                 />
@@ -157,7 +162,7 @@ export function PermissionDialog({
                 </Label>
                 <Switch
                   id="canUpdate"
-                  checked={form.watch("canUpdate")}
+                  checked={canUpdate}
                   onCheckedChange={(checked) => form.setValue("canUpdate", checked)}
                   disabled={isPending}
                 />
@@ -168,7 +173,7 @@ export function PermissionDialog({
                 </Label>
                 <Switch
                   id="canDelete"
-                  checked={form.watch("canDelete")}
+                  checked={canDelete}
                   onCheckedChange={(checked) => form.setValue("canDelete", checked)}
                   disabled={isPending}
                 />

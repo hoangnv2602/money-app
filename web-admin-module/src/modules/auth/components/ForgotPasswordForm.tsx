@@ -28,7 +28,7 @@ export function ForgotPasswordForm({ onSuccess }: ForgotPasswordFormProps) {
       await forgotPasswordApi({ email });
       setIsSubmitted(true);
       onSuccess?.();
-    } catch (err) {
+    } catch {
       setError("Something went wrong. Please try again.");
     } finally {
       setIsLoading(false);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm, type Resolver } from "react-hook-form";
+import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
@@ -29,6 +29,8 @@ export function CategoryGroupDialog({ isOpen, onClose, editingGroup, onSubmit, i
       isActive: editingGroup?.isActive ?? true,
     },
   });
+
+  const isActive = useWatch({ control: form.control, name: "isActive" });
 
   const handleSubmit = (data: CreateCategoryGroupFormData | UpdateCategoryGroupFormData) => {
     onSubmit(data);
@@ -78,7 +80,7 @@ export function CategoryGroupDialog({ isOpen, onClose, editingGroup, onSubmit, i
               </div>
               <Switch
                 id="isActive"
-                checked={form.watch("isActive")}
+                checked={isActive}
                 onCheckedChange={(checked) => form.setValue("isActive", checked)}
                 disabled={isPending}
               />

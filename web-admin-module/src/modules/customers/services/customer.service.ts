@@ -1,4 +1,3 @@
-import type { Customer } from "../types";
 
 /**
  * CustomerService - handles customer business logic

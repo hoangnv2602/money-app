@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useForm, type Resolver } from "react-hook-form";
+import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check } from "lucide-react";
 import {
@@ -48,6 +48,8 @@ export function RoleDialog({
     },
   });
 
+  const permissionIds = useWatch({ control: form.control, name: "permissionIds" });
+
   useEffect(() => {
     if (open) {
       form.reset({
@@ -58,7 +60,7 @@ export function RoleDialog({
     }
   }, [open, role, form]);
 
-  const selectedPermissionIds = form.watch("permissionIds") || [];
+  const selectedPermissionIds = permissionIds || [];
 
   const togglePermission = (permId: string) => {
     const current = form.getValues("permissionIds") || [];

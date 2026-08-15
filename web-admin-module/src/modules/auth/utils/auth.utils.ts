@@ -20,14 +20,6 @@ export function getAvatarUrl(name: string): string {
 }
 
 /**
- * Check if user has a specific permission
- */
-export function hasPermission(user: User | null, permission: string): boolean {
-  // TODO: Implement when permission system is ready
-  return true;
-}
-
-/**
  * Check if user has a specific role
  */
 export function hasRole(user: User | null, roleName: string): boolean {

@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Pencil, Trash2, Plus, User } from "lucide-react";
 import type { AdminUserDto } from "@/modules/admin-users/types";
-import type { RoleDto } from "@/modules/roles/types";
 import { adminUserService } from "@/modules/admin-users/services";
 import { Button } from "@/shared/ui/button";
 import { DataTable, Column, FilterConfig, SortDirection } from "@/shared/components/DataTable";
@@ -26,7 +25,6 @@ interface AdminUserTableProps {
   sortKey?: string;
   sortDirection?: SortDirection;
   onSortChange?: (key: string, direction: SortDirection) => void;
-  roles?: RoleDto[];
 }
 
 export function AdminUserTable({
@@ -47,7 +45,6 @@ export function AdminUserTable({
   sortKey,
   sortDirection,
   onSortChange,
-  roles = [],
 }: AdminUserTableProps) {
   const [searchValue, setSearchValue] = useState("");
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);

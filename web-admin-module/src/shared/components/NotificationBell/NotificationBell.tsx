@@ -8,12 +8,7 @@ import { toast } from "sonner";
 import { cn } from "@/shared/utils";
 import { useNotifications } from "@/shared/services/notification/useNotifications";
 import type { NotificationItem } from "@/shared/services/notification/notification.types";
-import {
-  formatDistanceToNow,
-  format,
-  isToday,
-  isYesterday,
-} from "date-fns";
+import { format, isToday, isYesterday } from "date-fns";
 import { vi } from "date-fns/locale";
 
 function formatNotificationDate(date: Date): string {

@@ -184,5 +184,5 @@ src/
 ```bash
 dotnet build api/SupperApp.slnx && dotnet test api/SupperApp.slnx
 cd money_app && flutter analyze && flutter test
-cd web-admin-module && npx tsc --noEmit && npx eslint
+cd web-admin-module && yarn typecheck && yarn lint
 ```

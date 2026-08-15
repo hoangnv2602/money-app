@@ -4,11 +4,22 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 First, run the development server:
 
-Dự án dùng **npm** (lockfile duy nhất là `package-lock.json`).
+Dự án dùng **Yarn 4** (lockfile duy nhất là `yarn.lock`). Phiên bản được chốt qua
+trường `packageManager` trong `package.json` — bật corepack thì không chạy nhầm
+npm/pnpm được.
 
 ```bash
-npm install
-npm run dev
+corepack enable      # chỉ cần một lần
+yarn install
+yarn dev
+```
+
+Các lệnh kiểm tra trước khi commit:
+
+```bash
+yarn typecheck   # tsc --noEmit
+yarn lint        # eslint
+yarn build       # next build
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.

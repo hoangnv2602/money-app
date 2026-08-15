@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using DDD.Application.Customer;
 using DDD.Application.Contracts.Customer;
+using DDD.Application.Contracts.Common;
 
 namespace DDD.HttpApi.Host.Controllers;
 
@@ -18,20 +19,14 @@ public class CustomerController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<object>> GetAll(
+    public async Task<ActionResult<PagedResult<CustomerDto>>> GetAll(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10,
         [FromQuery] string? search = null)
     {
         var customers = await _customerService.GetAllAsync(page, pageSize);
         var total = await _customerService.GetTotalCountAsync();
-        return Ok(new
-        {
-            items = customers,
-            total,
-            page,
-            pageSize
-        });
+        return Ok(new PagedResult<CustomerDto>(customers, page, pageSize, total));
     }
 
     [HttpGet("{id}")]

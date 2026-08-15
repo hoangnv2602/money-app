@@ -8,7 +8,7 @@ export const productsApi = {
     if (params?.pageSize) searchParams.set("pageSize", params.pageSize.toString());
     if (params?.search) searchParams.set("search", params.search);
     const query = searchParams.toString();
-    return http.get<{ items: Product[]; total: number }>(`/api/products${query ? `?${query}` : ""}`);
+    return http.getPaged<Product>(`/api/products${query ? `?${query}` : ""}`);
   },
   getById: (id: string) => http.get<Product>(`/api/products/${id}`),
   create: (data: unknown) => http.post<Product>("/api/products", data),

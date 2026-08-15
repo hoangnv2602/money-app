@@ -8,7 +8,7 @@ export const customersApi = {
     if (params?.pageSize) searchParams.set("pageSize", params.pageSize.toString());
     if (params?.search) searchParams.set("search", params.search);
     const query = searchParams.toString();
-    return http.get<{ items: Customer[]; total: number }>(`/api/customers${query ? `?${query}` : ""}`);
+    return http.getPaged<Customer>(`/api/customers${query ? `?${query}` : ""}`);
   },
   getById: (id: string) => http.get<Customer>(`/api/customers/${id}`),
   create: (data: unknown) => http.post<Customer>("/api/customers", data),

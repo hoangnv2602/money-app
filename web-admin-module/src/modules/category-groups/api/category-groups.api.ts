@@ -8,7 +8,7 @@ export const categoryGroupsApi = {
     if (params?.pageSize) searchParams.set("pageSize", params.pageSize.toString());
     if (params?.search) searchParams.set("search", params.search);
     const query = searchParams.toString();
-    return http.get<{ items: CategoryGroup[]; total: number }>(`/api/category-groups${query ? `?${query}` : ""}`);
+    return http.getPaged<CategoryGroup>(`/api/category-groups${query ? `?${query}` : ""}`);
   },
   getById: (id: string) => http.get<CategoryGroup>(`/api/category-groups/${id}`),
   create: (data: unknown) => http.post<CategoryGroup>("/api/category-groups", data),

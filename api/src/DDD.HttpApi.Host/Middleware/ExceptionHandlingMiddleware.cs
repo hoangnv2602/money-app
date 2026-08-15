@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using DDD.Application.Contracts.Common;
 using DDD.Application.Contracts.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -61,7 +62,7 @@ public class ExceptionHandlingMiddleware
         // Log based on severity
         LogException(exception, errorResponse);
 
-        // Write JSON response
+        // Write JSON response in the same envelope the success path uses
         context.Response.ContentType = "application/json";
         context.Response.StatusCode = errorResponse.StatusCode;
 
@@ -71,7 +72,16 @@ public class ExceptionHandlingMiddleware
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
         };
 
-        await context.Response.WriteAsync(JsonSerializer.Serialize(errorResponse, jsonOptions));
+        var envelope = ApiResponse.Fail(new ApiError
+        {
+            Code = errorResponse.ErrorCode,
+            Message = errorResponse.Message,
+            TraceId = errorResponse.TraceId,
+            Detail = errorResponse.Detail,
+            ValidationErrors = errorResponse.ValidationErrors
+        });
+
+        await context.Response.WriteAsync(JsonSerializer.Serialize(envelope, jsonOptions));
     }
 
     private ErrorResponse HandleDbUpdateException(DbUpdateException exception, string traceId)

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using DDD.Application.Category;
 using DDD.Application.Contracts.Category;
+using DDD.Application.Contracts.Common;
 
 namespace DDD.HttpApi.Host.Controllers;
 
@@ -18,10 +19,10 @@ public class CategoryGroupController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<object>> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 10, [FromQuery] string? search = null)
+    public async Task<ActionResult<PagedResult<CategoryGroupDto>>> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 10, [FromQuery] string? search = null)
     {
         var (items, total) = await _categoryService.GetAllCategoryGroupsPagedAsync(page, pageSize, search);
-        return Ok(new { items, total });
+        return Ok(new PagedResult<CategoryGroupDto>(items.ToList(), page, pageSize, total));
     }
 
     [HttpGet("{id}")]

@@ -8,7 +8,7 @@ export const booksApi = {
     if (params?.pageSize) searchParams.set("pageSize", params.pageSize.toString());
     if (params?.search) searchParams.set("search", params.search);
     const query = searchParams.toString();
-    return http.get<{ items: Book[]; total: number }>(`/api/books${query ? `?${query}` : ""}`);
+    return http.getPaged<Book>(`/api/books${query ? `?${query}` : ""}`);
   },
   getById: (id: string) => http.get<Book>(`/api/books/${id}`),
   create: (data: unknown) => http.post<Book>("/api/books", data),

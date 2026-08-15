@@ -1,6 +1,20 @@
 import { API_BASE_URL } from "@/configs/constants"
 import { getAuthToken } from "@/modules/auth/store/auth.store"
 
+export interface ApiEnvelope<T = unknown> {
+  success: boolean
+  data: T | null
+  error?: { code: string; message: string; traceId?: string; validationErrors?: Record<string, string[]> } | null
+  meta?: { page: number; pageSize: number; total: number; totalPages: number } | null
+}
+
+export interface PagedResponse<T> {
+  items: T[]
+  total: number
+  page: number
+  pageSize: number
+}
+
 interface ApiOptions {
   method?: string
   body?: unknown
@@ -29,6 +43,8 @@ class ApiClient {
   }
 
   private async handleResponse<T>(response: Response): Promise<T> {
+    const envelope = await this.readEnvelope(response)
+
     if (!response.ok) {
       if (response.status === 401) {
         localStorage.removeItem("auth_token")
@@ -37,24 +53,27 @@ class ApiClient {
           window.location.href = "/login"
         }
       }
-      const text = await response.text().catch(() => "")
       const endpoint = response.url.replace(API_BASE_URL, "") || "unknown"
-      let message = `Request failed (HTTP ${response.status})`
-      if (text) {
-        try {
-          const json = JSON.parse(text)
-          message = json.message || message
-        } catch {
-          message = text.slice(0, 200) || message
-        }
-      }
+      const message =
+        envelope?.error?.message ?? `Request failed (HTTP ${response.status})`
       throw new ApiError(message, response.status, endpoint)
     }
 
-    // Prevent "Unexpected end of JSON input" on empty response bodies
-    const text = await response.text()
-    if (!text) return {} as T
-    return JSON.parse(text) as T
+    return (envelope?.data ?? {}) as T
+  }
+
+  /**
+   * The API answers with { success, data, error, meta } on every route.
+   * Returns null for empty bodies (204) and for non-JSON payloads.
+   */
+  private async readEnvelope(response: Response): Promise<ApiEnvelope | null> {
+    const text = await response.text().catch(() => "")
+    if (!text) return null
+    try {
+      return JSON.parse(text) as ApiEnvelope
+    } catch {
+      return { success: false, data: null, error: { code: "INVALID_RESPONSE", message: text.slice(0, 200) } }
+    }
   }
 
   async get<T>(endpoint: string): Promise<T> {
@@ -63,6 +82,27 @@ class ApiClient {
       headers: this.getHeaders(),
     })
     return this.handleResponse<T>(response)
+  }
+
+  /** GET for list endpoints: merges `data` (the rows) with `meta` (the paging numbers). */
+  async getPaged<T>(endpoint: string): Promise<PagedResponse<T>> {
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      method: "GET",
+      headers: this.getHeaders(),
+    })
+    const envelope = await this.readEnvelope(response)
+
+    if (!response.ok) {
+      const message = envelope?.error?.message ?? `Request failed (HTTP ${response.status})`
+      throw new ApiError(message, response.status, endpoint)
+    }
+
+    return {
+      items: (envelope?.data ?? []) as T[],
+      total: envelope?.meta?.total ?? 0,
+      page: envelope?.meta?.page ?? 1,
+      pageSize: envelope?.meta?.pageSize ?? 0,
+    }
   }
 
   async post<T>(endpoint: string, body: unknown): Promise<T> {

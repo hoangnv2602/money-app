@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using DDD.Application.Contracts.Common;
 using DDD.Application.AdminUser;
 using DDD.Domain.Interfaces.Repositories;
 using AdminEntity = DDD.Domain.Entities.Admin;
@@ -23,20 +24,15 @@ public class AdminUserController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<PaginatedResult<AdminUserDto>>> GetAll(
+    public async Task<ActionResult<PagedResult<AdminUserDto>>> GetAll(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10,
         [FromQuery] string? search = null,
         [FromQuery] string? status = null)
     {
         var result = await _adminUserService.GetAllAsync(page, pageSize, search, status);
-        return Ok(new
-        {
-            items = result.Items.Select(MapToDto),
-            total = result.Total,
-            page = result.Page,
-            pageSize = result.PageSize
-        });
+        return Ok(new PagedResult<AdminUserDto>(
+            result.Items.Select(MapToDto).ToList(), result.Page, result.PageSize, result.Total));
     }
 
     [HttpGet("{id:guid}")]

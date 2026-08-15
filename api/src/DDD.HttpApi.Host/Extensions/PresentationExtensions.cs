@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.SignalR;
+using DDD.HttpApi.Host.Filters;
 using DDD.HttpApi.Host.Hubs;
 using DDD.HttpApi.Host.Services;
 using DDD.Application.Contracts.Notification;
@@ -11,7 +12,11 @@ public static class PresentationExtensions
 {
     public static IServiceCollection AddPresentation(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddControllers();
+        services.AddControllers(options =>
+        {
+            // Every response goes out in the { success, data, error, meta } envelope
+            options.Filters.Add<ApiResponseWrapperFilter>();
+        });
 
         // CORS — origins come from configuration; credentials require an explicit origin list,
         // so AllowAnyOrigin is never used here.

@@ -10,10 +10,30 @@ class ApiService {
     required Dio dio,
     FlutterSecureStorage? secureStorage,
   })  : _dio = dio,
-        _secureStorage = secureStorage ?? const FlutterSecureStorage();
+        _secureStorage = secureStorage ?? const FlutterSecureStorage() {
+    _dio.interceptors.add(InterceptorsWrapper(onResponse: _unwrapEnvelope));
+  }
 
-  /// Get base URL from config
-  String get baseUrl => 'https://api.yourapp.com/api/v1';
+  /// Base URL of the API. Override at build time:
+  /// `flutter run --dart-define=API_BASE_URL=https://api.example.com/api`
+  String get baseUrl => const String.fromEnvironment(
+        'API_BASE_URL',
+        defaultValue: 'http://localhost:5177/api',
+      );
+
+  /// The API answers with { success, data, error, meta } on every route.
+  /// Callers only care about the payload, so unwrap it here and keep `meta`
+  /// available on `response.extra` for paged endpoints.
+  void _unwrapEnvelope(Response response, ResponseInterceptorHandler handler) {
+    final body = response.data;
+    if (body is Map<String, dynamic> &&
+        body.containsKey('success') &&
+        body.containsKey('data')) {
+      response.extra = {...response.extra, 'meta': body['meta']};
+      response.data = body['data'];
+    }
+    handler.next(response);
+  }
 
   /// Set auth token
   Future<void> setAuthToken(String token) async {

@@ -8,7 +8,7 @@ export const categoriesApi = {
     if (params?.pageSize) searchParams.set("pageSize", params.pageSize.toString());
     if (params?.search) searchParams.set("search", params.search);
     const query = searchParams.toString();
-    return http.get<{ items: Category[]; total: number }>(`/api/categories${query ? `?${query}` : ""}`);
+    return http.getPaged<Category>(`/api/categories${query ? `?${query}` : ""}`);
   },
   getById: (id: string) => http.get<Category>(`/api/categories/${id}`),
   create: (data: unknown) => http.post<Category>("/api/categories", data),

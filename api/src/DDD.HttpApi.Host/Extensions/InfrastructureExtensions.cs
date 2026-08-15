@@ -16,8 +16,13 @@ public static class InfrastructureExtensions
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         // JWT Configuration
-        var jwtSecret = configuration["JWT:Secret"] 
-            ?? throw new InvalidOperationException("JWT:Secret is not configured.");
+        var jwtSecret = configuration["JWT:Secret"];
+        if (string.IsNullOrWhiteSpace(jwtSecret))
+        {
+            throw new InvalidOperationException(
+                "JWT:Secret is not configured. Đặt qua biến môi trường JWT__Secret, hoặc chạy ở " +
+                "Development để dùng appsettings.Development.json.");
+        }
         
         if (jwtSecret.Length < 32)
         {

@@ -2,45 +2,56 @@
 
 .NET 10 Web API theo cấu trúc DDD. Solution: `SupperApp.slnx`.
 
-## Cấu hình secret
+## Cấu hình
 
-`appsettings.json` **không chứa** secret. Các giá trị dưới đây phải nạp từ User Secrets (local)
-hoặc biến môi trường (staging/production):
+### Development (mặc định khi chạy local)
 
-| Khóa | Mô tả |
-|------|-------|
-| `JWT:Secret` | Khóa ký JWT, tối thiểu 32 ký tự. App sẽ không khởi động nếu thiếu. |
-| `ConnectionStrings:DefaultConnection` | Chuỗi kết nối PostgreSQL |
-| `Email:Username`, `Email:Password` | Tài khoản SMTP (nếu dùng gửi mail) |
-| `Redis:ConnectionString` | Chỉ đặt khi chạy nhiều instance; để trống thì SignalR dùng in-memory |
+`appsettings.Development.json` đã có sẵn giá trị chạy được ngay sau khi clone:
+connection string tới Postgres localhost và một JWT secret **chỉ dùng cho dev**.
+Không cần cấu hình gì thêm.
 
-### Local (User Secrets)
-
-User Secrets chỉ được nạp khi `ASPNETCORE_ENVIRONMENT=Development`.
+Yêu cầu: một Postgres chạy ở `localhost:5432`, database `supperapp`,
+user `postgres` / password `Password123!`. Muốn dùng thông tin khác thì đè bằng
+User Secrets (không đụng vào file trong repo):
 
 ```bash
 cd src/DDD.HttpApi.Host
-dotnet user-secrets set "JWT:Secret" "$(openssl rand -base64 48)"
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" \
-  "Host=localhost;Database=supperapp;Username=postgres;Password=<mật khẩu>"
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=...;Database=...;Username=...;Password=..."
 ```
 
-### Production
+> Giá trị trong `appsettings.Development.json` là credential dev thuần tuý, chỉ trỏ
+> vào localhost. Tuyệt đối không dùng lại cho staging/production.
 
-Dùng biến môi trường (dấu `__` thay cho `:`):
+### Staging / Production
+
+`appsettings.json` **không chứa** secret nào. Các khoá dưới đây phải nạp qua biến
+môi trường, thiếu là app không khởi động được (báo lỗi rõ ràng lúc start):
+
+| Biến môi trường | Mô tả |
+|-----------------|-------|
+| `JWT__Secret` | Khoá ký JWT, tối thiểu 32 ký tự |
+| `ConnectionStrings__DefaultConnection` | Chuỗi kết nối PostgreSQL |
+| `Email__Username`, `Email__Password` | Tài khoản SMTP (nếu dùng gửi mail) |
+| `Redis__ConnectionString` | Chỉ đặt khi chạy nhiều instance; để trống thì SignalR dùng in-memory |
+| `Cors__AllowedOrigins__0` | Origin của web-admin |
 
 ```bash
-export JWT__Secret="..."
-export ConnectionStrings__DefaultConnection="..."
+export JWT__Secret="$(openssl rand -base64 48)"
+export ConnectionStrings__DefaultConnection="Host=...;Database=...;Username=...;Password=..."
 export Cors__AllowedOrigins__0="https://admin.example.com"
 ```
 
 ## Chạy
 
 ```bash
+# 1. Tạo/cập nhật schema (mặc định Development nên dùng luôn appsettings.Development.json)
 dotnet ef database update --project src/DDD.EntityFrameworkCore --startup-project src/DDD.HttpApi.Host
+
+# 2. Chạy API
 dotnet run --project src/DDD.HttpApi.Host      # http://localhost:5177
 ```
+
+Kiểm tra nhanh: `curl http://localhost:5177/health` -> 200.
 
 Swagger UI ở `/swagger` (chỉ môi trường Development).
 

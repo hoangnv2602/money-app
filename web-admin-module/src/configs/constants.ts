@@ -17,7 +17,6 @@ export const NAV_ITEMS = [
     icon: 'Folder',
     children: [
       { title: 'Books', href: '/books' },
-      { title: 'Products', href: '/products' },
       { title: 'Categories', href: '/categories' },
       { title: 'Category Groups', href: '/category-groups' },
     ],

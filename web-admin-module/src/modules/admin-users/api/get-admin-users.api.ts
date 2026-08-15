@@ -1,5 +1,5 @@
 import { http } from "@/shared/lib";
-import type { AdminUserDto, PaginatedResult } from "../types";
+import type { AdminUserDto } from "../types";
 
 export interface GetAdminUsersParams {
   page?: number;
@@ -16,7 +16,7 @@ export const getAdminUsersApi = (params?: GetAdminUsersParams) => {
   if (params?.status) searchParams.set("status", params.status);
 
   const query = searchParams.toString();
-  return http.get<PaginatedResult<AdminUserDto>>(
+  return http.getPaged<AdminUserDto>(
     `/api/admin-users${query ? `?${query}` : ""}`
   );
 };

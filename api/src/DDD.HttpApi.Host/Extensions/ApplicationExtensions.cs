@@ -1,4 +1,5 @@
 using DDD.Application.Common;
+using DDD.Application.Dashboard;
 using DDD.Application.Contracts.Notification;
 using DDD.Application.Auth;
 using DDD.Application.Customer;
@@ -37,6 +38,7 @@ public static class ApplicationExtensions
         services.AddScoped<IPermissionService, PermissionService>();
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<IAdminUserService, AdminUserService>();
+        services.AddScoped<IDashboardService, DashboardService>();
 
         return services;
     }

@@ -1,4 +1,5 @@
-import 'package:sqflite/sqflite.dart' hide Transaction;
+import 'package:drift/drift.dart';
+
 import '../../../../core/database/app_database.dart';
 import '../../domain/entities/transaction.dart';
 
@@ -26,47 +27,42 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
     DateTime? startDate,
     DateTime? endDate,
   }) async {
-    String? where;
-    List<Object?>? whereArgs;
+    final query = _database.select(_database.transactionsTable)
+      ..orderBy([(tbl) => OrderingTerm.desc(tbl.transactionDate)]);
 
-    if (bookId != null && startDate != null && endDate != null) {
-      where = 'book_id = ? AND transaction_date >= ? AND transaction_date <= ?';
-      whereArgs = [
-        bookId,
-        startDate.toIso8601String(),
-        endDate.toIso8601String(),
-      ];
-    } else if (bookId != null) {
-      where = 'book_id = ?';
-      whereArgs = [bookId];
+    if (bookId != null) {
+      query.where((tbl) => tbl.bookId.equals(bookId));
+    }
+    if (startDate != null) {
+      query.where((tbl) => tbl.transactionDate.isBiggerOrEqualValue(startDate));
+    }
+    if (endDate != null) {
+      query.where((tbl) => tbl.transactionDate.isSmallerOrEqualValue(endDate));
     }
 
-    final results = await AppDatabase.query(
-      'transactions',
-      where: where,
-      whereArgs: whereArgs,
-      orderBy: 'transaction_date DESC',
-    );
-
-    return results.map((map) => _mapToTransaction(map)).toList();
+    final rows = await query.get();
+    return rows.map(_toTransaction).toList();
   }
 
   @override
   Future<Transaction?> getTransaction(String id) async {
-    final results = await AppDatabase.query(
-      'transactions',
-      where: 'id = ?',
-      whereArgs: [id],
-      limit: 1,
-    );
+    final row = await (_database.select(_database.transactionsTable)
+          ..where((tbl) => tbl.transactionId.equals(id))
+          ..limit(1))
+        .getSingleOrNull();
 
-    if (results.isEmpty) return null;
-    return _mapToTransaction(results.first);
+    return row == null ? null : _toTransaction(row);
   }
 
   @override
   Future<void> saveTransaction(Transaction transaction) async {
-    await AppDatabase.insert('transactions', _transactionToMap(transaction));
+    await _database.into(_database.transactionsTable).insert(
+          _toCompanion(transaction),
+          onConflict: DoUpdate(
+            (_) => _toCompanion(transaction),
+            target: [_database.transactionsTable.transactionId],
+          ),
+        );
   }
 
   @override
@@ -78,49 +74,47 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
 
   @override
   Future<void> deleteTransaction(String id) async {
-    await AppDatabase.delete(
-      'transactions',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    await (_database.delete(_database.transactionsTable)
+          ..where((tbl) => tbl.transactionId.equals(id)))
+        .go();
   }
 
   @override
   Future<void> clearTransactions() async {
-    await AppDatabase.clearTable('transactions');
+    await _database.delete(_database.transactionsTable).go();
   }
 
-  Transaction _mapToTransaction(Map<String, dynamic> map) {
-    return Transaction.fromJson({
-      'id': map['id'],
-      'bookId': map['book_id'],
-      'walletId': map['wallet_id'],
-      'categoryId': map['category_id'],
-      'description': map['description'],
-      'amount': map['amount'],
-      'transactionType': map['transaction_type'],
-      'transactionDate': map['transaction_date'],
-      'note': map['note'],
-      'color': map['color'],
-      'isRecurring': map['is_recurring'] == 1,
-      'createdAt': map['created_at'],
-    });
+  Transaction _toTransaction(TransactionsTableData row) {
+    return Transaction(
+      id: row.transactionId,
+      bookId: row.bookId,
+      walletId: row.walletId,
+      categoryId: row.categoryId,
+      description: row.description,
+      amount: row.amount,
+      type: TransactionTypeExtension.fromValue(row.transactionType),
+      transactionDate: row.transactionDate,
+      note: row.note,
+      color: row.color,
+      isRecurring: row.isRecurring,
+      createdAt: row.createdAt,
+    );
   }
 
-  Map<String, dynamic> _transactionToMap(Transaction transaction) {
-    return {
-      'id': transaction.id,
-      'book_id': transaction.bookId,
-      'wallet_id': transaction.walletId,
-      'category_id': transaction.categoryId,
-      'description': transaction.description,
-      'amount': transaction.amount,
-      'transaction_type': transaction.type.value,
-      'transaction_date': transaction.transactionDate.toIso8601String(),
-      'note': transaction.note,
-      'color': transaction.color,
-      'is_recurring': transaction.isRecurring ? 1 : 0,
-      'created_at': transaction.createdAt.toIso8601String(),
-    };
+  TransactionsTableCompanion _toCompanion(Transaction transaction) {
+    return TransactionsTableCompanion.insert(
+      transactionId: transaction.id,
+      bookId: transaction.bookId,
+      walletId: Value(transaction.walletId),
+      categoryId: transaction.categoryId,
+      description: transaction.description,
+      amount: transaction.amount,
+      transactionType: transaction.type.value,
+      transactionDate: transaction.transactionDate,
+      note: Value(transaction.note),
+      color: Value(transaction.color),
+      isRecurring: Value(transaction.isRecurring),
+      createdAt: Value(transaction.createdAt),
+    );
   }
 }

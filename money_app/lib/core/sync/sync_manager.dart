@@ -1,10 +1,7 @@
 import 'dart:async';
-import '../dao/sync_dao.dart';
-import '../models/sync_models.dart';
-import '../services/connectivity_service.dart';
-import '../services/sync_logger.dart';
-import '../services/retry_handler.dart';
-import '../sync_executor.dart';
+import 'dao/sync_dao.dart';
+import 'models/sync_models.dart';
+import 'services/sync_logger.dart';
 import 'sync_service.dart';
 
 /// High-level manager for coordinating sync operations across the app

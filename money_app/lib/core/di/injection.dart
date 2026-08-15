@@ -1,5 +1,6 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -39,8 +40,8 @@ import '../../features/wallet/data/repositories/wallet_repository_impl.dart';
 import '../../features/wallet/domain/repositories/wallet_repository.dart';
 import '../../features/wallet/presentation/cubit/wallet_cubit.dart';
 import '../database/app_database.dart';
+import '../network/api_service.dart';
 import '../sync/dao/sync_dao.dart';
-import '../sync/models/sync_models.dart';
 import '../sync/services/connectivity_service.dart';
 import '../sync/services/retry_handler.dart';
 import '../sync/services/sync_logger.dart';
@@ -73,12 +74,14 @@ Future<void> initializeDependencies() async {
   sl.registerSingleton<Dio>(_createDio());
 
   // ========== Core Services ==========
-  sl.registerSingleton<ApiService>(ApiService(sl<Dio>()));
-  sl.registerSingleton<AuthService>(AuthService(
-    apiService: sl<ApiService>(),
+  sl.registerSingleton<ApiService>(ApiService(
+    dio: sl<Dio>(),
     secureStorage: sl<FlutterSecureStorage>(),
-    prefs: sl<SharedPreferences>(),
   ));
+
+  // ========== Database ==========
+  sl.registerSingleton<AppDatabase>(AppDatabase());
+  sl.registerSingleton<SyncDao>(SyncDao(sl<AppDatabase>()));
 
   // ========== SYNC SERVICES ==========
 
@@ -131,61 +134,41 @@ Future<void> initializeDependencies() async {
   // ========== DATA SOURCES ==========
 
   // Auth
-  sl.registerLazySingleton<AuthRemoteDataSource>(() => AuthRemoteDataSourceImpl(
-    apiService: sl<ApiService>(),
-  ));
+  sl.registerLazySingleton<AuthRemoteDataSource>(() => AuthRemoteDataSourceImpl(sl<ApiService>()));
 
   // Transaction
-  sl.registerLazySingleton<TransactionLocalDataSource>(() => TransactionLocalDataSourceImpl(
-    database: sl<AppDatabase>(),
-  ));
-  sl.registerLazySingleton<TransactionRemoteDataSource>(() => TransactionRemoteDataSourceImpl(
-    apiService: sl<ApiService>(),
-  ));
+  sl.registerLazySingleton<TransactionLocalDataSource>(() => TransactionLocalDataSourceImpl(sl<AppDatabase>()));
+  sl.registerLazySingleton<TransactionRemoteDataSource>(() => TransactionRemoteDataSourceImpl(sl<ApiService>()));
 
   // Wallet
-  sl.registerLazySingleton<WalletLocalDataSource>(() => WalletLocalDataSourceImpl(
-    database: sl<AppDatabase>(),
-  ));
-  sl.registerLazySingleton<WalletRemoteDataSource>(() => WalletRemoteDataSourceImpl(
-    apiService: sl<ApiService>(),
-  ));
+  sl.registerLazySingleton<WalletLocalDataSource>(() => WalletLocalDataSourceImpl(sl<AppDatabase>()));
+  sl.registerLazySingleton<WalletRemoteDataSource>(() => WalletRemoteDataSourceImpl(sl<ApiService>()));
 
   // Category
-  sl.registerLazySingleton<CategoryRemoteDataSource>(() => CategoryRemoteDataSourceImpl(
-    apiService: sl<ApiService>(),
-  ));
+  sl.registerLazySingleton<CategoryRemoteDataSource>(() => CategoryRemoteDataSourceImpl(sl<ApiService>()));
 
   // Budget
-  sl.registerLazySingleton<BudgetRemoteDataSource>(() => BudgetRemoteDataSourceImpl(
-    apiService: sl<ApiService>(),
-  ));
+  sl.registerLazySingleton<BudgetRemoteDataSource>(() => BudgetRemoteDataSourceImpl(sl<ApiService>()));
 
   // Book
-  sl.registerLazySingleton<BookRemoteDataSource>(() => BookRemoteDataSourceImpl(
-    apiService: sl<ApiService>(),
-  ));
+  sl.registerLazySingleton<BookRemoteDataSource>(() => BookRemoteDataSourceImpl(sl<ApiService>()));
 
   // Subscription
-  sl.registerLazySingleton<SubscriptionRemoteDataSource>(() => SubscriptionRemoteDataSourceImpl(
-    apiService: sl<ApiService>(),
-  ));
+  sl.registerLazySingleton<SubscriptionRemoteDataSource>(() => SubscriptionRemoteDataSourceImpl(sl<ApiService>()));
 
   // Recurring
-  sl.registerLazySingleton<RecurringRemoteDataSource>(() => RecurringRemoteDataSourceImpl(
-    apiService: sl<ApiService>(),
-  ));
+  sl.registerLazySingleton<RecurringRemoteDataSource>(() => RecurringRemoteDataSourceImpl(sl<ApiService>()));
 
   // ========== REPOSITORIES ==========
 
   sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(
     remoteDataSource: sl<AuthRemoteDataSource>(),
+    secureStorage: sl<FlutterSecureStorage>(),
   ));
 
   sl.registerLazySingleton<TransactionRepository>(() => TransactionRepositoryImpl(
     remoteDataSource: sl<TransactionRemoteDataSource>(),
     localDataSource: sl<TransactionLocalDataSource>(),
-    syncManager: sl<SyncManager>(),
   ));
 
   sl.registerLazySingleton<WalletRepository>(() => WalletRepositoryImpl(
@@ -193,59 +176,33 @@ Future<void> initializeDependencies() async {
     localDataSource: sl<WalletLocalDataSource>(),
   ));
 
-  sl.registerLazySingleton<CategoryRepository>(() => CategoryRepositoryImpl(
-    remoteDataSource: sl<CategoryRemoteDataSource>(),
-  ));
+  sl.registerLazySingleton<CategoryRepository>(() => CategoryRepositoryImpl(sl<CategoryRemoteDataSource>()));
 
-  sl.registerLazySingleton<BudgetRepository>(() => BudgetRepositoryImpl(
-    remoteDataSource: sl<BudgetRemoteDataSource>(),
-  ));
+  sl.registerLazySingleton<BudgetRepository>(() => BudgetRepositoryImpl(sl<BudgetRemoteDataSource>()));
 
-  sl.registerLazySingleton<BookRepository>(() => BookRepositoryImpl(
-    remoteDataSource: sl<BookRemoteDataSource>(),
-  ));
+  sl.registerLazySingleton<BookRepository>(() => BookRepositoryImpl(sl<BookRemoteDataSource>()));
 
-  sl.registerLazySingleton<SubscriptionRepository>(() => SubscriptionRepositoryImpl(
-    remoteDataSource: sl<SubscriptionRemoteDataSource>(),
-  ));
+  sl.registerLazySingleton<SubscriptionRepository>(() => SubscriptionRepositoryImpl(sl<SubscriptionRemoteDataSource>()));
 
-  sl.registerLazySingleton<RecurringRepository>(() => RecurringRepositoryImpl(
-    remoteDataSource: sl<RecurringRemoteDataSource>(),
-  ));
+  sl.registerLazySingleton<RecurringRepository>(() => RecurringRepositoryImpl(sl<RecurringRemoteDataSource>()));
 
   // ========== CUBITS ==========
 
-  sl.registerFactory<AuthCubit>(() => AuthCubit(
-    repository: sl<AuthRepository>(),
-  ));
+  sl.registerFactory<AuthCubit>(() => AuthCubit(sl<AuthRepository>()));
 
-  sl.registerFactory<TransactionCubit>(() => TransactionCubit(
-    repository: sl<TransactionRepository>(),
-  ));
+  sl.registerFactory<TransactionCubit>(() => TransactionCubit(sl<TransactionRepository>()));
 
-  sl.registerFactory<WalletCubit>(() => WalletCubit(
-    repository: sl<WalletRepository>(),
-  ));
+  sl.registerFactory<WalletCubit>(() => WalletCubit(sl<WalletRepository>()));
 
-  sl.registerFactory<CategoryCubit>(() => CategoryCubit(
-    repository: sl<CategoryRepository>(),
-  ));
+  sl.registerFactory<CategoryCubit>(() => CategoryCubit(sl<CategoryRepository>()));
 
-  sl.registerFactory<BudgetCubit>(() => BudgetCubit(
-    repository: sl<BudgetRepository>(),
-  ));
+  sl.registerFactory<BudgetCubit>(() => BudgetCubit(sl<BudgetRepository>()));
 
-  sl.registerFactory<BookCubit>(() => BookCubit(
-    repository: sl<BookRepository>(),
-  ));
+  sl.registerFactory<BookCubit>(() => BookCubit(sl<BookRepository>()));
 
-  sl.registerFactory<SubscriptionCubit>(() => SubscriptionCubit(
-    repository: sl<SubscriptionRepository>(),
-  ));
+  sl.registerFactory<SubscriptionCubit>(() => SubscriptionCubit(sl<SubscriptionRepository>()));
 
-  sl.registerFactory<RecurringCubit>(() => RecurringCubit(
-    repository: sl<RecurringRepository>(),
-  ));
+  sl.registerFactory<RecurringCubit>(() => RecurringCubit(sl<RecurringRepository>()));
 
   // ========== INITIALIZE SYNC ==========
   // Note: SyncManager and SyncService initialization happens when needed
@@ -280,7 +237,7 @@ Dio _createDio() {
       handler.next(response);
     },
     onError: (error, handler) {
-      sl<Logger>().e('API Error: ${error.message}', error);
+      sl<Logger>().e('API Error: ${error.message}', error: error);
       handler.next(error);
     },
   ));

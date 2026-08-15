@@ -1,6 +1,5 @@
-import '../../../../core/di/injection.dart';
+import '../../../../core/network/api_service.dart';
 import '../../domain/entities/user.dart';
-import '../../domain/repositories/auth_repository.dart';
 
 /// Abstract interface for auth remote data source
 abstract class AuthRemoteDataSource {

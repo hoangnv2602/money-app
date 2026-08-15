@@ -1,11 +1,10 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
-import 'package:logger/logger.dart';
 
-import '../../constants/api_endpoints.dart';
-import '../dao/sync_dao.dart';
-import '../models/sync_models.dart';
-import '../services/sync_logger.dart';
+import '../constants/api_endpoints.dart';
+import 'dao/sync_dao.dart';
+import 'models/sync_models.dart';
+import 'services/sync_logger.dart';
 
 /// Configuration for sync executor
 class SyncExecutorConfig {

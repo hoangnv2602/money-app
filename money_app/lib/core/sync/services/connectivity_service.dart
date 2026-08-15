@@ -34,7 +34,7 @@ class ConnectivityService {
       _updateConnectionStatus(_lastResult);
       return _isConnected;
     } catch (e) {
-      _logger.e('ConnectivityService: Error checking connectivity', e);
+      _logger.e('ConnectivityService: Error checking connectivity', error: e);
       return false;
     }
   }
@@ -45,7 +45,7 @@ class ConnectivityService {
       _lastResult = await _connectivity.checkConnectivity();
       return _lastResult;
     } catch (e) {
-      _logger.e('ConnectivityService: Error getting connectivity results', e);
+      _logger.e('ConnectivityService: Error getting connectivity results', error: e);
       return [];
     }
   }

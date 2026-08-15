@@ -1,4 +1,4 @@
-import '../../../../core/di/injection.dart';
+import '../../../../core/network/api_service.dart';
 import '../../domain/entities/transaction.dart';
 
 /// Abstract interface for transaction remote data source

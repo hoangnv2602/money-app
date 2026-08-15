@@ -1,3 +1,5 @@
+import 'package:drift/drift.dart';
+
 import '../../../../core/database/app_database.dart';
 import '../../domain/entities/wallet.dart';
 
@@ -17,40 +19,36 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
 
   @override
   Future<List<Wallet>> getWallets({String? customerId}) async {
-    String? where;
-    List<Object?>? whereArgs;
+    final query = _database.select(_database.walletsTable)
+      ..orderBy([(tbl) => OrderingTerm.desc(tbl.createdAt)]);
 
     if (customerId != null) {
-      where = 'customer_id = ?';
-      whereArgs = [customerId];
+      query.where((tbl) => tbl.customerId.equals(customerId));
     }
 
-    final results = await AppDatabase.query(
-      'wallets',
-      where: where,
-      whereArgs: whereArgs,
-      orderBy: 'created_at DESC',
-    );
-
-    return results.map((map) => _mapToWallet(map)).toList();
+    final rows = await query.get();
+    return rows.map(_toWallet).toList();
   }
 
   @override
   Future<Wallet?> getWallet(String id) async {
-    final results = await AppDatabase.query(
-      'wallets',
-      where: 'id = ?',
-      whereArgs: [id],
-      limit: 1,
-    );
+    final row = await (_database.select(_database.walletsTable)
+          ..where((tbl) => tbl.walletId.equals(id))
+          ..limit(1))
+        .getSingleOrNull();
 
-    if (results.isEmpty) return null;
-    return _mapToWallet(results.first);
+    return row == null ? null : _toWallet(row);
   }
 
   @override
   Future<void> saveWallet(Wallet wallet) async {
-    await AppDatabase.insert('wallets', _walletToMap(wallet));
+    await _database.into(_database.walletsTable).insert(
+          _toCompanion(wallet),
+          onConflict: DoUpdate(
+            (_) => _toCompanion(wallet),
+            target: [_database.walletsTable.walletId],
+          ),
+        );
   }
 
   @override
@@ -62,53 +60,51 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
 
   @override
   Future<void> deleteWallet(String id) async {
-    await AppDatabase.delete(
-      'wallets',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    await (_database.delete(_database.walletsTable)
+          ..where((tbl) => tbl.walletId.equals(id)))
+        .go();
   }
 
   @override
   Future<void> clearWallets() async {
-    await AppDatabase.clearTable('wallets');
+    await _database.delete(_database.walletsTable).go();
   }
 
-  Wallet _mapToWallet(Map<String, dynamic> map) {
-    return Wallet.fromJson({
-      'id': map['id'],
-      'customerId': map['customer_id'],
-      'name': map['name'],
-      'balance': map['balance'],
-      'currency': map['currency'],
-      'color': map['color'],
-      'walletType': map['wallet_type'],
-      'bankName': map['bank_name'],
-      'goalAmount': map['goal_amount'],
-      'endDate': map['end_date'],
-      'isDefault': map['is_default'] == 1,
-      'isActive': map['is_active'] == 1,
-      'excludeFromTotal': map['exclude_from_total'] == 1,
-      'createdAt': map['created_at'],
-    });
+  Wallet _toWallet(WalletsTableData row) {
+    return Wallet(
+      id: row.walletId,
+      customerId: row.customerId ?? '',
+      name: row.name,
+      balance: row.balance,
+      currency: row.currency,
+      color: row.color ?? '#2563EB',
+      walletType: row.walletType,
+      bankName: row.bankName,
+      goalAmount: row.goalAmount,
+      endDate: row.endDate,
+      isDefault: row.isDefault,
+      isActive: row.isActive,
+      excludeFromTotal: row.excludeFromTotal,
+      createdAt: row.createdAt,
+    );
   }
 
-  Map<String, dynamic> _walletToMap(Wallet wallet) {
-    return {
-      'id': wallet.id,
-      'customer_id': wallet.customerId,
-      'name': wallet.name,
-      'balance': wallet.balance,
-      'currency': wallet.currency,
-      'color': wallet.color,
-      'wallet_type': wallet.walletType,
-      'bank_name': wallet.bankName,
-      'goal_amount': wallet.goalAmount,
-      'end_date': wallet.endDate?.toIso8601String(),
-      'is_default': wallet.isDefault ? 1 : 0,
-      'is_active': wallet.isActive ? 1 : 0,
-      'exclude_from_total': wallet.excludeFromTotal ? 1 : 0,
-      'created_at': wallet.createdAt.toIso8601String(),
-    };
+  WalletsTableCompanion _toCompanion(Wallet wallet) {
+    return WalletsTableCompanion.insert(
+      walletId: wallet.id,
+      customerId: Value(wallet.customerId),
+      name: wallet.name,
+      balance: Value(wallet.balance),
+      currency: Value(wallet.currency),
+      color: Value(wallet.color),
+      walletType: Value(wallet.walletType),
+      bankName: Value(wallet.bankName),
+      goalAmount: Value(wallet.goalAmount),
+      endDate: Value(wallet.endDate),
+      isDefault: Value(wallet.isDefault),
+      isActive: Value(wallet.isActive),
+      excludeFromTotal: Value(wallet.excludeFromTotal),
+      createdAt: Value(wallet.createdAt),
+    );
   }
 }

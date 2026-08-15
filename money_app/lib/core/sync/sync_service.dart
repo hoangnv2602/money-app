@@ -1,11 +1,11 @@
 import 'dart:async';
-import '../dao/sync_dao.dart';
-import '../models/sync_models.dart';
-import '../services/connectivity_service.dart';
-import '../services/retry_handler.dart';
-import '../services/sync_scheduler.dart';
-import '../services/sync_logger.dart';
-import '../sync_executor.dart';
+import 'dao/sync_dao.dart';
+import 'models/sync_models.dart';
+import 'services/connectivity_service.dart';
+import 'services/retry_handler.dart';
+import 'services/sync_scheduler.dart';
+import 'services/sync_logger.dart';
+import 'sync_executor.dart';
 
 /// Configuration for the sync service
 class SyncConfig {
@@ -26,6 +26,25 @@ class SyncConfig {
   });
 
   static const defaultConfig = SyncConfig();
+
+  SyncConfig copyWith({
+    bool? autoSyncEnabled,
+    bool? syncOnConnectivityChange,
+    bool? syncOnAppResume,
+    Duration? syncInterval,
+    int? maxRetries,
+    RetryConfig? retryConfig,
+  }) {
+    return SyncConfig(
+      autoSyncEnabled: autoSyncEnabled ?? this.autoSyncEnabled,
+      syncOnConnectivityChange:
+          syncOnConnectivityChange ?? this.syncOnConnectivityChange,
+      syncOnAppResume: syncOnAppResume ?? this.syncOnAppResume,
+      syncInterval: syncInterval ?? this.syncInterval,
+      maxRetries: maxRetries ?? this.maxRetries,
+      retryConfig: retryConfig ?? this.retryConfig,
+    );
+  }
 }
 
 /// Main sync service that orchestrates all sync operations

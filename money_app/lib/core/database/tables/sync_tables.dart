@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart.dart';
+import 'package:drift/drift.dart';
 
 /// Sync queue table for offline-first synchronization
 class SyncQueue extends Table {

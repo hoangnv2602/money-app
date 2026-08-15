@@ -70,6 +70,8 @@ class SyncScheduler {
   bool get isEnabled => _isEnabled;
 
   /// Time since last sync
+  DateTime? get lastSyncTime => _lastSyncTime;
+
   Duration? get timeSinceLastSync {
     if (_lastSyncTime == null) return null;
     return DateTime.now().difference(_lastSyncTime!);

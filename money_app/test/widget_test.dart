@@ -1,30 +1,22 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:money_app/main.dart';
+import 'package:money_app/features/transaction/domain/entities/transaction.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MoneyApp());
+  group('TransactionType', () {
+    test('maps enum values to the API integer codes', () {
+      expect(TransactionType.income.value, 1);
+      expect(TransactionType.expense.value, 2);
+      expect(TransactionType.debt.value, 3);
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    test('maps API integer codes back to enum values', () {
+      expect(TransactionTypeExtension.fromValue(1), TransactionType.income);
+      expect(TransactionTypeExtension.fromValue(2), TransactionType.expense);
+      expect(TransactionTypeExtension.fromValue(3), TransactionType.debt);
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    test('falls back to expense for unknown codes', () {
+      expect(TransactionTypeExtension.fromValue(99), TransactionType.expense);
+    });
   });
 }

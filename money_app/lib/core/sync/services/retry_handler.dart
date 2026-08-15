@@ -102,7 +102,8 @@ class RetryHandler {
           _logger.d('RetryHandler: Waiting $delay before retry');
           await Future.delayed(delay);
         } else {
-          _logger.e('RetryHandler: All retry attempts exhausted for $operationName', e, stack);
+          _logger.e('RetryHandler: All retry attempts exhausted for $operationName',
+              error: e, stackTrace: stack);
           rethrow;
         }
       }

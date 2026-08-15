@@ -1,10 +1,11 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:sqflite/sqflite.dart' hide Transaction;
 
-import '../constants/app_constants.dart';
+import 'tables/sync_tables.dart';
 
 part 'app_database.g.dart';
 
@@ -15,9 +16,9 @@ part 'app_database.g.dart';
   CategoriesTable,
   BooksTable,
   BudgetsTable,
-  SyncQueueTable,
-  SyncHistoryTable,
-  SyncMetadataTable,
+  SyncQueue,
+  SyncHistory,
+  SyncMetadata,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -54,7 +55,7 @@ LazyDatabase _openConnection() {
 /// Transactions table
 class TransactionsTable extends Table {
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get transactionId => text()();
+  TextColumn get transactionId => text().unique()();
   TextColumn get bookId => text()();
   TextColumn get walletId => text().nullable()();
   TextColumn get categoryId => text()();
@@ -75,8 +76,9 @@ class TransactionsTable extends Table {
 /// Wallets table
 class WalletsTable extends Table {
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get walletId => text()();
-  TextColumn get bookId => text()();
+  TextColumn get walletId => text().unique()();
+  TextColumn get bookId => text().nullable()();
+  TextColumn get customerId => text().nullable()();
   TextColumn get name => text()();
   RealColumn get balance => real().withDefault(const Constant(0))();
   TextColumn get currency => text().withDefault(const Constant('VND'))();
@@ -136,47 +138,4 @@ class BudgetsTable extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
-}
-
-/// Sync Queue table
-class SyncQueueTable extends Table {
-  IntColumn get id => integer().autoIncrement()();
-  TextColumn get entityType => text()();
-  TextColumn get entityId => text()();
-  TextColumn get actionType => text()(); // create, update, delete
-  TextColumn get payload => text()(); // JSON encoded
-  TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
-  IntColumn get retryCount => integer().withDefault(const Constant(0))();
-  IntColumn get priority => integer().withDefault(const Constant(0))();
-  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
-  DateTimeColumn get updatedAt => dateTime().nullable()();
-  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
-  TextColumn get errorMessage => text().nullable()();
-  TextColumn get idempotencyKey => text().nullable()();
-
-  @override
-  List<String> get customConstraints => [
-    'UNIQUE(entity_type, entity_id, action_type, idempotency_key)',
-  ];
-}
-
-/// Sync History table
-class SyncHistoryTable extends Table {
-  IntColumn get id => integer().autoIncrement()();
-  TextColumn get entityType => text()();
-  TextColumn get entityId => text()();
-  TextColumn get actionType => text()();
-  TextColumn get syncStatus => text()();
-  TextColumn get errorMessage => text().nullable()();
-  IntColumn get durationMs => integer().nullable()();
-  DateTimeColumn get syncedAt => dateTime().withDefault(currentDateAndTime)();
-}
-
-/// Sync Metadata table
-class SyncMetadataTable extends Table {
-  IntColumn get id => integer().autoIncrement()();
-  TextColumn get entityType => text().unique()();
-  DateTimeColumn get lastSyncedAt => dateTime()();
-  IntColumn get itemsSynced => integer().withDefault(const Constant(0))();
-  TextColumn get lastSyncStatus => text()();
 }

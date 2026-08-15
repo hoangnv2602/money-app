@@ -125,7 +125,7 @@ class SyncLogger {
 
   /// Log error with stack trace
   void logError(String message, Object? error, [StackTrace? stackTrace]) {
-    _logger.e('$_prefix: $message', error, stackTrace);
+    _logger.e('$_prefix: $message', error: error, stackTrace: stackTrace);
   }
 
   /// Log warning

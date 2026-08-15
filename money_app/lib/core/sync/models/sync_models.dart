@@ -1,4 +1,5 @@
-import 'dart:convert';
+
+import '../dao/sync_dao.dart';
 
 /// Base class for all syncable entities
 abstract class SyncableEntity {

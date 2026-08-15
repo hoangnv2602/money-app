@@ -1,4 +1,4 @@
-import '../../../../core/di/injection.dart';
+import '../../../../core/network/api_service.dart';
 import '../../domain/entities/wallet.dart';
 
 /// Abstract interface for wallet remote data source

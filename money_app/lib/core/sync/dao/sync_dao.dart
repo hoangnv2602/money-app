@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
-import '../../core/database/app_database.dart';
-import '../../core/database/tables/sync_tables.dart';
+import '../../database/app_database.dart';
+import '../../database/tables/sync_tables.dart';
 
 part 'sync_dao.g.dart';
 
@@ -106,10 +106,12 @@ class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
   }) async {
     // Check if already exists with same entity + action
     final existing = await (select(syncQueue)
-          ..where((tbl) => tbl.entityType.equals(entityType) &
+          ..where((tbl) =>
+              tbl.entityType.equals(entityType) &
               tbl.entityId.equals(entityId) &
               tbl.actionType.equals(actionType.name) &
-              (tbl.syncStatus.equals('pending') | tbl.syncStatus.equals('failed')))
+              (tbl.syncStatus.equals('pending') |
+                  tbl.syncStatus.equals('failed'))))
         .getSingleOrNull();
 
     if (existing != null) {
@@ -154,9 +156,9 @@ class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
   /// Mark item as syncing
   Future<void> markAsSyncing(int id) {
     return (update(syncQueue)..where((tbl) => tbl.id.equals(id)))
-        .write(const SyncQueueCompanion(
+        .write(SyncQueueCompanion(
       syncStatus: const Value('syncing'),
-      updatedAt: const Value(null),
+      updatedAt: Value(DateTime.now()),
     ));
   }
 
@@ -176,7 +178,6 @@ class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
     return (update(syncQueue)..where((tbl) => tbl.id.equals(id)))
         .write(SyncQueueCompanion(
       syncStatus: const Value('failed'),
-      retryCount: const Value(null), // Will be incremented separately
       errorMessage: Value(errorMessage),
       updatedAt: Value(DateTime.now()),
     ));
@@ -185,18 +186,18 @@ class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
   /// Increment retry count for failed item
   Future<void> incrementRetryCount(int id) {
     return (update(syncQueue)..where((tbl) => tbl.id.equals(id)))
-        .write(SyncQueueCompanion(
-      retryCount: const Value(null),
-      updatedAt: Value(DateTime.now()),
+        .write(SyncQueueCompanion.custom(
+      retryCount: syncQueue.retryCount + const Constant(1),
+      updatedAt: Variable(DateTime.now()),
     ));
   }
 
   /// Mark item as deleted (soft delete for tracking)
   Future<void> markAsDeleted(int id) {
     return (update(syncQueue)..where((tbl) => tbl.id.equals(id)))
-        .write(const SyncQueueCompanion(
+        .write(SyncQueueCompanion(
       syncStatus: const Value('deleted'),
-      updatedAt: const Value(null),
+      updatedAt: Value(DateTime.now()),
     ));
   }
 
@@ -225,7 +226,7 @@ class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
           ..groupBy([syncQueue.entityType]))
         .map((row) => row.read(syncQueue.entityType))
         .get();
-    return results;
+    return results.whereType<String>().toList();
   }
 
   // ============ SYNC HISTORY OPERATIONS ============

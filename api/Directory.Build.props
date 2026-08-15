@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+
+    <Version>1.0.0</Version>
+    <Company>SupperApp</Company>
+    <Authors>Hoang Nguyen</Authors>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,256 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../wallet/presentation/cubit/wallet_cubit.dart';
+import '../../../transaction/presentation/cubit/transaction_cubit.dart';
+import '../../../transaction/presentation/pages/transaction_list_page.dart';
+import '../../../transaction/presentation/pages/add_transaction_page.dart';
+import '../../../wallet/presentation/pages/wallet_list_page.dart';
+import '../../../wallet/presentation/pages/add_wallet_page.dart';
+import '../../../budget/presentation/pages/budget_list_page.dart';
+import '../widgets/balance_card.dart';
+import '../widgets/recent_transactions.dart';
+import '../widgets/quick_actions.dart';
+import '../widgets/money_insider.dart';
+import '../widgets/monthly_report.dart';
+import '../widgets/top_spending.dart';
+
+class MainPage extends StatefulWidget {
+  const MainPage({super.key});
+
+  @override
+  State<MainPage> createState() => _MainPageState();
+}
+
+class _MainPageState extends State<MainPage> {
+  int _currentIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => sl<WalletCubit>()..loadWallets()),
+        BlocProvider(create: (_) => sl<TransactionCubit>()),
+      ],
+      child: Scaffold(
+        body: SafeArea(
+          child: IndexedStack(
+            index: _currentIndex,
+            children: [
+              _buildHomeTab(),
+              const TransactionListPage(),
+              const BudgetListPage(),
+              const WalletListPage(),
+            ],
+          ),
+        ),
+        bottomNavigationBar: _buildBottomNav(),
+        floatingActionButton: _buildFAB(),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      ),
+    );
+  }
+
+  Widget _buildBottomNav() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 10,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(child: _buildNavItem(0, Icons.dashboard_outlined, Icons.dashboard, 'Tổng quan')),
+              Expanded(child: _buildNavItem(1, Icons.receipt_long_outlined, Icons.receipt_long, 'Sổ giao dịch')),
+              const SizedBox(width: 56),
+              Expanded(child: _buildNavItem(2, Icons.pie_chart_outline, Icons.pie_chart, 'Ngân sách')),
+              Expanded(child: _buildNavItem(3, Icons.account_balance_wallet_outlined, Icons.account_balance_wallet, 'Tài khoản')),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavItem(int index, IconData icon, IconData activeIcon, String label) {
+    final isSelected = _currentIndex == index;
+    return InkWell(
+      onTap: () => setState(() => _currentIndex = index),
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isSelected ? activeIcon : icon,
+              color: isSelected ? AppTheme.primaryColor : Colors.grey,
+              size: 22,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 10,
+                color: isSelected ? AppTheme.primaryColor : Colors.grey,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFAB() {
+    return Container(
+      width: 50,
+      height: 50,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: AppTheme.primaryColor,
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.primaryColor.withValues(alpha: 0.3),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => _showAddTransactionSheet(context),
+          borderRadius: BorderRadius.circular(25),
+          child: const Icon(
+            Icons.add,
+            color: Colors.white,
+            size: 24,
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showAddTransactionSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'Thêm mới',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
+            const SizedBox(height: 24),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _buildAddOption(Icons.account_balance_wallet, 'Ví', () {
+                  Navigator.pop(ctx);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const AddWalletPage()),
+                  ).then((_) => setState(() {}));
+                }),
+                _buildAddOption(Icons.receipt_long, 'Giao dịch', () {
+                  final h = MediaQuery.of(context).size.height;
+                  Navigator.pop(ctx);
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    isDismissible: false,
+                    enableDrag: false,
+                    backgroundColor: Colors.transparent,
+                    builder: (_) => AddTransactionSheet(height: h),
+                  ).then((_) => setState(() {}));
+                }),
+                _buildAddOption(Icons.repeat, 'Định kỳ', () {
+                  Navigator.pop(ctx);
+                }),
+              ],
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAddOption(IconData icon, String label, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Icon(icon, color: AppTheme.primaryColor),
+            ),
+            const SizedBox(height: 8),
+            Text(label, style: const TextStyle(fontSize: 12)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHomeTab() {
+    return const SingleChildScrollView(
+      padding: EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          BalanceCard(),
+          SizedBox(height: 24),
+          QuickActions(),
+          SizedBox(height: 24),
+          MoneyInsider(),
+          SizedBox(height: 24),
+          MonthlyReport(),
+          SizedBox(height: 24),
+          TopSpending(),
+          SizedBox(height: 24),
+          RecentTransactions(),
+          SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+}

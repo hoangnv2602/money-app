@@ -1,0 +1,78 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using DDD.Application.Contracts.Abstractions.Infrastructure;
+using DDD.Application.Contracts.Auth;
+using DDD.Infrastructure.Auth;
+using DDD.Infrastructure.Services;
+
+namespace DDD.HttpApi.Host.Extensions;
+
+public static class InfrastructureExtensions
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        // JWT Configuration
+        var jwtSecret = configuration["JWT:Secret"] 
+            ?? throw new InvalidOperationException("JWT:Secret is not configured.");
+        
+        if (jwtSecret.Length < 32)
+        {
+            throw new InvalidOperationException("JWT:Secret must be at least 32 characters.");
+        }
+
+        var jwtIssuer = configuration["JWT:Issuer"] ?? "SupperApp";
+        var jwtAudience = configuration["JWT:Audience"] ?? "SupperApp";
+        var jwtExpirationMinutes = configuration.GetValue<int>("JWT:ExpirationMinutes", 60);
+
+        services.AddAuthentication(options =>
+        {
+            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+        })
+        .AddJwtBearer(options =>
+        {
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
+                ValidateIssuer = true,
+                ValidIssuer = jwtIssuer,
+                ValidateAudience = true,
+                ValidAudience = jwtAudience,
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.Zero
+            };
+            // Allow SignalR to pass JWT via query string when headers are not available.
+            options.Events = new JwtBearerEvents
+            {
+                OnMessageReceived = context =>
+                {
+                    var accessToken = context.Request.Query["access_token"];
+                    var path = context.HttpContext.Request.Path;
+                    if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs/notification"))
+                    {
+                        context.Token = accessToken;
+                    }
+                    return Task.CompletedTask;
+                }
+            };
+        });
+
+        services.AddAuthorization();
+
+        // Infrastructure Services
+        services.AddSingleton<IJwtService>(sp => new JwtService(jwtSecret, jwtIssuer, jwtAudience, jwtExpirationMinutes));
+        services.AddSingleton<IPasswordHasher, PasswordHasher>();
+        
+        services.AddSingleton<IEmailService>(sp => new EmailService(
+            configuration["Email:SmtpHost"] ?? "smtp.mailtrap.io",
+            configuration.GetValue<int>("Email:SmtpPort", 587),
+            configuration["Email:Username"] ?? "",
+            configuration["Email:Password"] ?? "",
+            configuration.GetValue<bool>("Email:UseSsl", true)
+        ));
+
+        return services;
+    }
+}

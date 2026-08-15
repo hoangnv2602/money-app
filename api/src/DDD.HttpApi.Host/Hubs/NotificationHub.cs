@@ -1,0 +1,65 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Logging;
+using DDD.Application.Contracts.Notification;
+
+namespace DDD.HttpApi.Host.Hubs;
+
+/// <summary>
+/// SignalR Hub for real-time notifications to admin web clients.
+/// All methods require JWT authentication. Only users with Admin role can connect.
+/// </summary>
+[Authorize(Roles = "Admin")]
+public class NotificationHub : Hub<INotificationClient>
+{
+    private readonly ILogger<NotificationHub> _logger;
+
+    public NotificationHub(ILogger<NotificationHub> logger)
+    {
+        _logger = logger;
+    }
+
+    public override async Task OnConnectedAsync()
+    {
+        var userId = Context.UserIdentifier ?? "unknown";
+        var userRole = Context.User?.FindFirst(ClaimTypes.Role)?.Value ?? "unknown";
+
+        _logger.LogInformation(
+            "SignalR client connected: {ConnectionId}, User: {UserId}, Role: {Role}",
+            Context.ConnectionId,
+            userId,
+            userRole);
+
+        await base.OnConnectedAsync();
+    }
+
+    public override async Task OnDisconnectedAsync(Exception? exception)
+    {
+        if (exception != null)
+        {
+            _logger.LogWarning(exception,
+                "SignalR client disconnected with error: {ConnectionId}",
+                Context.ConnectionId);
+        }
+        else
+        {
+            _logger.LogInformation(
+                "SignalR client disconnected: {ConnectionId}",
+                Context.ConnectionId);
+        }
+
+        await base.OnDisconnectedAsync(exception);
+    }
+
+    /// <summary>
+    /// Admin can send a broadcast message to all other connected admins
+    /// </summary>
+    public async Task SendBroadcastMessage(string message)
+    {
+        var senderId = Context.UserIdentifier ?? "unknown";
+        _logger.LogInformation("Admin {UserId} sent broadcast: {Message}", senderId, message);
+
+        await Clients.Others.ReceiveBroadcast($"Admin {senderId}: {message}");
+    }
+}

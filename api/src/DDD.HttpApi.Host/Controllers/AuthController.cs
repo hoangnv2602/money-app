@@ -1,0 +1,63 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using DDD.Application.Auth;
+using DDD.Application.Contracts.Auth;
+
+namespace DDD.HttpApi.Host.Controllers;
+
+[ApiController]
+[Route("api/auth")]
+public class AuthController : ControllerBase
+{
+    private readonly AuthService _authService;
+
+    public AuthController(AuthService authService)
+    {
+        _authService = authService;
+    }
+
+    [HttpPost("login")]
+    public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginRequest request)
+    {
+        var response = await _authService.LoginAsync(request.Email, request.Password);
+        return Ok(response);
+    }
+
+    /// <summary>
+    /// Register a new customer account (for mobile app)
+    /// </summary>
+    [HttpPost("register")]
+    public async Task<ActionResult<LoginResponse>> Register([FromBody] RegisterRequest request)
+    {
+        var response = await _authService.RegisterAsync(
+            request.Email, 
+            request.Password, 
+            request.FullName, 
+            request.PhoneNumber);
+        return Ok(response);
+    }
+
+    /// <summary>
+    /// Register a new admin account (for webadmin)
+    /// NOTE: In production, secure this endpoint properly
+    /// </summary>
+    [HttpPost("admin/register")]
+    [AllowAnonymous]
+    public async Task<ActionResult<LoginResponse>> AdminRegister([FromBody] AdminRegisterRequest request)
+    {
+        var response = await _authService.AdminRegisterAsync(
+            request.Email,
+            request.Password,
+            request.FullName,
+            request.PhoneNumber,
+            request.RoleId);
+        return Ok(response);
+    }
+
+    [HttpPost("refresh")]
+    public async Task<ActionResult<LoginResponse>> RefreshToken([FromBody] RefreshTokenRequest request)
+    {
+        var response = await _authService.RefreshTokenAsync(request.RefreshToken);
+        return Ok(response);
+    }
+}

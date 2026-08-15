@@ -1,0 +1,321 @@
+import 'dart:convert';
+import 'package:drift/drift.dart';
+import '../../core/database/app_database.dart';
+import '../../core/database/tables/sync_tables.dart';
+
+part 'sync_dao.g.dart';
+
+/// Status of a sync queue item
+enum SyncStatus { pending, syncing, synced, failed, deleted }
+
+/// Action type for sync operations
+enum SyncActionType { create, update, delete }
+
+/// Data class for sync queue entries
+class SyncQueueEntry {
+  final int id;
+  final String entityType;
+  final String entityId;
+  final SyncActionType actionType;
+  final String payload;
+  final SyncStatus status;
+  final int retryCount;
+  final int priority;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? lastSyncedAt;
+  final String? errorMessage;
+  final String? idempotencyKey;
+
+  SyncQueueEntry({
+    required this.id,
+    required this.entityType,
+    required this.entityId,
+    required this.actionType,
+    required this.payload,
+    required this.status,
+    required this.retryCount,
+    required this.priority,
+    required this.createdAt,
+    required this.updatedAt,
+    this.lastSyncedAt,
+    this.errorMessage,
+    this.idempotencyKey,
+  });
+
+  bool get canRetry => status == SyncStatus.failed && retryCount < 5;
+  bool get isPending => status == SyncStatus.pending;
+  bool get isSyncing => status == SyncStatus.syncing;
+  bool get isSynced => status == SyncStatus.synced;
+  bool get isFailed => status == SyncStatus.failed;
+
+  Map<String, dynamic> get payloadAsMap => jsonDecode(payload);
+  SyncQueueEntry copyWith({
+    int? id,
+    String? entityType,
+    String? entityId,
+    SyncActionType? actionType,
+    String? payload,
+    SyncStatus? status,
+    int? retryCount,
+    int? priority,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    DateTime? lastSyncedAt,
+    String? errorMessage,
+    String? idempotencyKey,
+  }) {
+    return SyncQueueEntry(
+      id: id ?? this.id,
+      entityType: entityType ?? this.entityType,
+      entityId: entityId ?? this.entityId,
+      actionType: actionType ?? this.actionType,
+      payload: payload ?? this.payload,
+      status: status ?? this.status,
+      retryCount: retryCount ?? this.retryCount,
+      priority: priority ?? this.priority,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      errorMessage: errorMessage ?? this.errorMessage,
+      idempotencyKey: idempotencyKey ?? this.idempotencyKey,
+    );
+  }
+}
+
+/// Data Access Object for sync queue operations
+@DriftAccessor(tables: [SyncQueue, SyncHistory, SyncMetadata])
+class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
+  SyncDao(super.db);
+
+  // ============ SYNC QUEUE OPERATIONS ============
+
+  /// Insert a new sync queue item
+  Future<int> insertSyncQueue(SyncQueueCompanion entry) {
+    return into(syncQueue).insert(entry);
+  }
+
+  /// Queue an entity for sync with automatic idempotency key generation
+  Future<int> queueForSync({
+    required String entityType,
+    required String entityId,
+    required SyncActionType actionType,
+    required Map<String, dynamic> payload,
+    int priority = 0,
+    String? idempotencyKey,
+  }) async {
+    // Check if already exists with same entity + action
+    final existing = await (select(syncQueue)
+          ..where((tbl) => tbl.entityType.equals(entityType) &
+              tbl.entityId.equals(entityId) &
+              tbl.actionType.equals(actionType.name) &
+              (tbl.syncStatus.equals('pending') | tbl.syncStatus.equals('failed')))
+        .getSingleOrNull();
+
+    if (existing != null) {
+      // Update payload and reset status if needed
+      return (update(syncQueue)..where((tbl) => tbl.id.equals(existing.id)))
+          .write(SyncQueueCompanion(
+        payload: Value(jsonEncode(payload)),
+        syncStatus: const Value('pending'),
+        updatedAt: Value(DateTime.now()),
+        errorMessage: const Value(null),
+      ));
+    }
+
+    return insertSyncQueue(SyncQueueCompanion.insert(
+      entityType: entityType,
+      entityId: entityId,
+      actionType: actionType.name,
+      payload: jsonEncode(payload),
+      syncStatus: const Value('pending'),
+      priority: Value(priority),
+      idempotencyKey: Value(idempotencyKey ?? '${entityType}_${entityId}_${actionType.name}_${DateTime.now().millisecondsSinceEpoch}'),
+    ));
+  }
+
+  /// Get all pending items ordered by priority
+  Future<List<SyncQueueEntry>> getPendingItems({int limit = 50}) async {
+    final results = await (select(syncQueue)
+          ..where((tbl) => tbl.syncStatus.equals('pending') | tbl.syncStatus.equals('failed'))
+          ..orderBy([(tbl) => OrderingTerm.desc(tbl.priority), (tbl) => OrderingTerm.asc(tbl.createdAt)])
+          ..limit(limit))
+        .get();
+
+    return results.map(_mapToEntry).toList();
+  }
+
+  /// Get a single sync queue entry by ID
+  Future<SyncQueueEntry?> getSyncQueueItem(int id) async {
+    final result = await (select(syncQueue)..where((tbl) => tbl.id.equals(id))).getSingleOrNull();
+    return result != null ? _mapToEntry(result) : null;
+  }
+
+  /// Mark item as syncing
+  Future<void> markAsSyncing(int id) {
+    return (update(syncQueue)..where((tbl) => tbl.id.equals(id)))
+        .write(const SyncQueueCompanion(
+      syncStatus: const Value('syncing'),
+      updatedAt: const Value(null),
+    ));
+  }
+
+  /// Mark item as synced and record last sync time
+  Future<void> markAsSynced(int id, {DateTime? lastSyncedAt}) {
+    return (update(syncQueue)..where((tbl) => tbl.id.equals(id)))
+        .write(SyncQueueCompanion(
+      syncStatus: const Value('synced'),
+      lastSyncedAt: Value(lastSyncedAt ?? DateTime.now()),
+      updatedAt: Value(DateTime.now()),
+      errorMessage: const Value(null),
+    ));
+  }
+
+  /// Mark item as failed with error message
+  Future<void> markAsFailed(int id, String errorMessage) {
+    return (update(syncQueue)..where((tbl) => tbl.id.equals(id)))
+        .write(SyncQueueCompanion(
+      syncStatus: const Value('failed'),
+      retryCount: const Value(null), // Will be incremented separately
+      errorMessage: Value(errorMessage),
+      updatedAt: Value(DateTime.now()),
+    ));
+  }
+
+  /// Increment retry count for failed item
+  Future<void> incrementRetryCount(int id) {
+    return (update(syncQueue)..where((tbl) => tbl.id.equals(id)))
+        .write(SyncQueueCompanion(
+      retryCount: const Value(null),
+      updatedAt: Value(DateTime.now()),
+    ));
+  }
+
+  /// Mark item as deleted (soft delete for tracking)
+  Future<void> markAsDeleted(int id) {
+    return (update(syncQueue)..where((tbl) => tbl.id.equals(id)))
+        .write(const SyncQueueCompanion(
+      syncStatus: const Value('deleted'),
+      updatedAt: const Value(null),
+    ));
+  }
+
+  /// Delete synced items older than given date
+  Future<int> cleanupSyncedItems({DateTime? olderThan}) async {
+    final cutoff = olderThan ?? DateTime.now().subtract(const Duration(days: 7));
+    return (delete(syncQueue)
+          ..where((tbl) => tbl.syncStatus.equals('synced') & tbl.updatedAt.isSmallerThanValue(cutoff)))
+        .go();
+  }
+
+  /// Get count of pending items
+  Future<int> getPendingCount() async {
+    final count = await (selectOnly(syncQueue)
+          ..addColumns([syncQueue.id.count()])
+          ..where(syncQueue.syncStatus.equals('pending') | syncQueue.syncStatus.equals('failed')))
+        .map((row) => row.read(syncQueue.id.count()))
+        .getSingle();
+    return count ?? 0;
+  }
+
+  /// Get all unique entity types in queue
+  Future<List<String>> getQueuedEntityTypes() async {
+    final results = await (selectOnly(syncQueue)
+          ..addColumns([syncQueue.entityType])
+          ..groupBy([syncQueue.entityType]))
+        .map((row) => row.read(syncQueue.entityType))
+        .get();
+    return results;
+  }
+
+  // ============ SYNC HISTORY OPERATIONS ============
+
+  /// Record a sync operation in history
+  Future<int> recordSyncHistory({
+    required String entityType,
+    required String entityId,
+    required String actionType,
+    required String syncStatus,
+    String? errorMessage,
+    int? durationMs,
+  }) {
+    return into(syncHistory).insert(SyncHistoryCompanion.insert(
+      entityType: entityType,
+      entityId: entityId,
+      actionType: actionType,
+      syncStatus: syncStatus,
+      errorMessage: Value(errorMessage),
+      durationMs: Value(durationMs),
+    ));
+  }
+
+  /// Get recent sync history
+  Future<List<SyncHistoryData>> getRecentHistory({int limit = 100}) async {
+    return (select(syncHistory)
+          ..orderBy([(tbl) => OrderingTerm.desc(tbl.syncedAt)])
+          ..limit(limit))
+        .get();
+  }
+
+  /// Get failed syncs in history
+  Future<List<SyncHistoryData>> getFailedHistory({int limit = 50}) async {
+    return (select(syncHistory)
+          ..where((tbl) => tbl.syncStatus.equals('failed'))
+          ..orderBy([(tbl) => OrderingTerm.desc(tbl.syncedAt)])
+          ..limit(limit))
+        .get();
+  }
+
+  // ============ SYNC METADATA OPERATIONS ============
+
+  /// Update or insert sync metadata
+  Future<void> updateSyncMetadata({
+    required String entityType,
+    required DateTime lastSyncedAt,
+    required int itemsSynced,
+    required String lastSyncStatus,
+  }) {
+    return into(syncMetadata).insertOnConflictUpdate(SyncMetadataCompanion.insert(
+      entityType: entityType,
+      lastSyncedAt: lastSyncedAt,
+      itemsSynced: Value(itemsSynced),
+      lastSyncStatus: lastSyncStatus,
+    ));
+  }
+
+  /// Get last sync metadata for an entity type
+  Future<SyncMetadataData?> getSyncMetadata(String entityType) {
+    return (select(syncMetadata)..where((tbl) => tbl.entityType.equals(entityType))).getSingleOrNull();
+  }
+
+  /// Get all sync metadata
+  Future<List<SyncMetadataData>> getAllSyncMetadata() {
+    return select(syncMetadata).get();
+  }
+
+  // ============ HELPER METHODS ============
+
+  SyncQueueEntry _mapToEntry(SyncQueueData data) {
+    return SyncQueueEntry(
+      id: data.id,
+      entityType: data.entityType,
+      entityId: data.entityId,
+      actionType: SyncActionType.values.firstWhere(
+        (e) => e.name == data.actionType,
+        orElse: () => SyncActionType.create,
+      ),
+      payload: data.payload,
+      status: SyncStatus.values.firstWhere(
+        (e) => e.name == data.syncStatus,
+        orElse: () => SyncStatus.pending,
+      ),
+      retryCount: data.retryCount,
+      priority: data.priority,
+      createdAt: data.createdAt,
+      updatedAt: data.updatedAt,
+      lastSyncedAt: data.lastSyncedAt,
+      errorMessage: data.errorMessage,
+      idempotencyKey: data.idempotencyKey,
+    );
+  }
+}

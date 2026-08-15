@@ -1,0 +1,362 @@
+using System.Diagnostics;
+using System.Net;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+
+namespace DDD.HttpApi.Host.Middleware;
+
+/// <summary>
+/// Global exception handling middleware for production ASP.NET Core applications.
+/// Catches all unhandled exceptions and returns consistent JSON error responses.
+/// </summary>
+public class ExceptionHandlingMiddleware
+{
+    private readonly RequestDelegate _next;
+    private readonly ILogger<ExceptionHandlingMiddleware> _logger;
+    private readonly IHostEnvironment _environment;
+    private readonly bool _includeDetails;
+
+    public ExceptionHandlingMiddleware(
+        RequestDelegate next,
+        ILogger<ExceptionHandlingMiddleware> logger,
+        IHostEnvironment environment)
+    {
+        _next = next;
+        _logger = logger;
+        _environment = environment;
+        _includeDetails = !environment.IsProduction();
+    }
+
+    public async Task InvokeAsync(HttpContext context)
+    {
+        try
+        {
+            await _next(context);
+        }
+        catch (Exception ex)
+        {
+            await HandleExceptionAsync(context, ex);
+        }
+    }
+
+    private async Task HandleExceptionAsync(HttpContext context, Exception exception)
+    {
+        var traceId = Activity.Current?.Id ?? context.TraceIdentifier;
+
+        var errorResponse = exception switch
+        {
+            // Entity Framework Core - DbUpdateException
+            DbUpdateException dbEx => HandleDbUpdateException(dbEx, traceId),
+
+            // Npgsql PostgreSQL exception
+            PostgresException pgEx => HandlePostgresException(pgEx, traceId),
+
+            // Fallback - general exception
+            _ => HandleGeneralException(exception, traceId)
+        };
+
+        // Log based on severity
+        LogException(exception, errorResponse);
+
+        // Write JSON response
+        context.Response.ContentType = "application/json";
+        context.Response.StatusCode = errorResponse.StatusCode;
+
+        var jsonOptions = new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+        };
+
+        await context.Response.WriteAsync(JsonSerializer.Serialize(errorResponse, jsonOptions));
+    }
+
+    private ErrorResponse HandleDbUpdateException(DbUpdateException exception, string traceId)
+    {
+        // Unwrap the inner exception to check for PostgresException
+        var innerException = exception.InnerException;
+
+        if (innerException is PostgresException pgException)
+        {
+            return HandlePostgresException(pgException, traceId);
+        }
+
+        // Check for specific DbUpdateException scenarios
+        var message = exception.Message;
+
+        if (message.Contains("FOREIGN KEY", StringComparison.OrdinalIgnoreCase))
+        {
+            return new ErrorResponse
+            {
+                StatusCode = (int)HttpStatusCode.BadRequest,
+                Message = "Referenced resource does not exist or has been deleted.",
+                ErrorCode = "FOREIGN_KEY_VIOLATION",
+                TraceId = traceId,
+                Detail = _includeDetails ? exception.Message : null
+            };
+        }
+
+        if (message.Contains("UNIQUE", StringComparison.OrdinalIgnoreCase))
+        {
+            return new ErrorResponse
+            {
+                StatusCode = (int)HttpStatusCode.BadRequest,
+                Message = "A record with this value already exists.",
+                ErrorCode = "UNIQUE_CONSTRAINT_VIOLATION",
+                TraceId = traceId,
+                Detail = _includeDetails ? exception.Message : null
+            };
+        }
+
+        if (message.Contains("CHECK", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("violation", StringComparison.OrdinalIgnoreCase))
+        {
+            return new ErrorResponse
+            {
+                StatusCode = (int)HttpStatusCode.BadRequest,
+                Message = "Data validation failed. Please check your input.",
+                ErrorCode = "CONSTRAINT_VIOLATION",
+                TraceId = traceId,
+                Detail = _includeDetails ? exception.Message : null
+            };
+        }
+
+        // Default DbUpdateException
+        return new ErrorResponse
+        {
+            StatusCode = (int)HttpStatusCode.BadRequest,
+            Message = "Database update failed. Please try again.",
+            ErrorCode = "DB_UPDATE_FAILURE",
+            TraceId = traceId,
+            Detail = _includeDetails ? exception.Message : null
+        };
+    }
+
+    private ErrorResponse HandlePostgresException(PostgresException exception, string traceId)
+    {
+        // SQLSTATE codes: https://www.postgresql.org/docs/current/errcodes-appendix.html
+        var (statusCode, message, errorCode) = exception.SqlState switch
+        {
+            // 23503 - foreign_key_violation
+            "23503" => (
+                HttpStatusCode.BadRequest,
+                "Referenced resource does not exist or has been deleted.",
+                "FOREIGN_KEY_VIOLATION"
+            ),
+
+            // 23505 - unique_violation
+            "23505" => (
+                HttpStatusCode.BadRequest,
+                "A record with this value already exists. Please use a different value.",
+                "UNIQUE_VIOLATION"
+            ),
+
+            // 23502 - not_null_violation
+            "23502" => (
+                HttpStatusCode.BadRequest,
+                "Required field is missing. Please provide all required values.",
+                "NOT_NULL_VIOLATION"
+            ),
+
+            // 23P01 - exclusion_violation
+            "23P01" => (
+                HttpStatusCode.BadRequest,
+                "Data conflict detected. The operation conflicts with existing data.",
+                "EXCLUSION_VIOLATION"
+            ),
+
+            // 22003 - numeric_value_out_of_range
+            "22003" => (
+                HttpStatusCode.BadRequest,
+                "Numeric value is out of acceptable range.",
+                "NUMERIC_OUT_OF_RANGE"
+            ),
+
+            // 22021 - character_not_in_repertoire
+            "22021" => (
+                HttpStatusCode.BadRequest,
+                "Invalid character encoding detected.",
+                "INVALID_ENCODING"
+            ),
+
+            // Connection errors
+            "08000" or "08003" or "08006" => (
+                HttpStatusCode.ServiceUnavailable,
+                "Database connection error. Please try again later.",
+                "DB_CONNECTION_ERROR"
+            ),
+
+            // Default PostgreSQL error
+            _ => (
+                HttpStatusCode.InternalServerError,
+                "A database error occurred. Please try again.",
+                "DATABASE_ERROR"
+            )
+        };
+
+        // Log as warning for client errors, error for server errors
+        var logLevel = statusCode == HttpStatusCode.InternalServerError
+            ? LogLevel.Error
+            : LogLevel.Warning;
+
+        _logger.Log(logLevel, exception, "PostgreSQL error. SQLState: {SqlState}, ErrorCode: {ErrorCode}",
+            exception.SqlState, errorCode);
+
+        return new ErrorResponse
+        {
+            StatusCode = (int)statusCode,
+            Message = message,
+            ErrorCode = errorCode,
+            TraceId = traceId,
+            Detail = _includeDetails ? BuildDetailMessage(exception) : null
+        };
+    }
+
+    private static string BuildDetailMessage(PostgresException exception)
+    {
+        return $"SQLState: {exception.SqlState}, " +
+               $"Severity: {exception.Severity}, " +
+               $"Detail: {exception.Detail ?? "N/A"}";
+    }
+
+    private ErrorResponse HandleGeneralException(Exception exception, string traceId)
+    {
+        var (statusCode, message, errorCode) = exception switch
+        {
+            ArgumentNullException argEx => (
+                HttpStatusCode.BadRequest,
+                argEx.Message,
+                "INVALID_ARGUMENT"
+            ),
+
+            ArgumentException argEx => (
+                HttpStatusCode.BadRequest,
+                argEx.Message,
+                "INVALID_ARGUMENT"
+            ),
+
+            UnauthorizedAccessException => (
+                HttpStatusCode.Unauthorized,
+                "You are not authorized to perform this action.",
+                "UNAUTHORIZED"
+            ),
+
+            KeyNotFoundException => (
+                HttpStatusCode.NotFound,
+                "The requested resource was not found.",
+                "NOT_FOUND"
+            ),
+
+            InvalidOperationException invalidEx => (
+                HttpStatusCode.BadRequest,
+                invalidEx.Message,
+                "INVALID_OPERATION"
+            ),
+
+            NotImplementedException => (
+                HttpStatusCode.NotImplemented,
+                "This feature is not yet implemented.",
+                "NOT_IMPLEMENTED"
+            ),
+
+            OperationCanceledException => (
+                HttpStatusCode.BadRequest,
+                "The request was cancelled.",
+                "REQUEST_CANCELLED"
+            ),
+
+            // Fallback for any other exception
+            _ => (
+                HttpStatusCode.InternalServerError,
+                "An unexpected error occurred. Please try again later.",
+                "INTERNAL_ERROR"
+            )
+        };
+
+        return new ErrorResponse
+        {
+            StatusCode = (int)statusCode,
+            Message = message,
+            ErrorCode = errorCode,
+            TraceId = traceId,
+            Detail = _includeDetails ? exception.ToString() : null
+        };
+    }
+
+    private void LogException(Exception exception, ErrorResponse response)
+    {
+        var logMessage = "Unhandled exception. TraceId: {TraceId}, ErrorCode: {ErrorCode}, StatusCode: {StatusCode}";
+
+        if (response.StatusCode >= 500)
+        {
+            _logger.LogError(exception, logMessage, response.TraceId, response.ErrorCode, response.StatusCode);
+        }
+        else if (response.StatusCode >= 400)
+        {
+            _logger.LogWarning(exception, logMessage, response.TraceId, response.ErrorCode, response.StatusCode);
+        }
+        else
+        {
+            _logger.LogError(exception, logMessage, response.TraceId, response.ErrorCode, response.StatusCode);
+        }
+    }
+}
+
+/// <summary>
+/// Standardized error response DTO for consistent API error formatting.
+/// </summary>
+public class ErrorResponse
+{
+    /// <summary>
+    /// HTTP status code (e.g., 400, 404, 500)
+    /// </summary>
+    public int StatusCode { get; set; }
+
+    /// <summary>
+    /// Human-readable error message
+    /// </summary>
+    public string Message { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Machine-readable error code for client-side error handling
+    /// </summary>
+    public string ErrorCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Distributed tracing ID for log correlation
+    /// </summary>
+    public string TraceId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Additional error details (only included in non-production environments)
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Detail { get; set; }
+
+    /// <summary>
+    /// Timestamp when the error occurred
+    /// </summary>
+    public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+
+    /// <summary>
+    /// Optional field-level validation errors for 400 Bad Request responses
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, string[]>? ValidationErrors { get; set; }
+}
+
+/// <summary>
+/// Extension methods for registering the exception handling middleware.
+/// </summary>
+public static class ExceptionHandlingMiddlewareExtensions
+{
+    /// <summary>
+    /// Adds the global exception handling middleware to the application pipeline.
+    /// </summary>
+    public static IApplicationBuilder UseExceptionHandling(this IApplicationBuilder app)
+    {
+        return app.UseMiddleware<ExceptionHandlingMiddleware>();
+    }
+}

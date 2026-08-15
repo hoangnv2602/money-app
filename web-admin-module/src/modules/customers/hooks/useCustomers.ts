@@ -1,0 +1,41 @@
+"use client";
+
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { customersApi } from "@/modules/customers/api";
+
+export function useCustomers(params?: { page?: number; pageSize?: number; search?: string }) {
+  return useQuery({
+    queryKey: ["customers", params],
+    queryFn: () => customersApi.getAll(params),
+  });
+}
+
+export function useDeleteCustomer() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => customersApi.delete(id),
+    onSuccess: () => {
+      toast.success("Customer deleted");
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
+  });
+}
+
+export function useUpdateCustomer() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: any }) =>
+      customersApi.update(id, data),
+    onSuccess: () => {
+      toast.success("Customer updated");
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
+  });
+}

@@ -1,0 +1,72 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using DDD.Application.Customer;
+using DDD.Application.Contracts.Customer;
+
+namespace DDD.HttpApi.Host.Controllers;
+
+[ApiController]
+[Route("api/customers")]
+[Authorize]
+public class CustomerController : ControllerBase
+{
+    private readonly CustomerService _customerService;
+
+    public CustomerController(CustomerService customerService)
+    {
+        _customerService = customerService;
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<object>> GetAll(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? search = null)
+    {
+        var customers = await _customerService.GetAllAsync(page, pageSize);
+        var total = await _customerService.GetTotalCountAsync();
+        return Ok(new
+        {
+            items = customers,
+            total,
+            page,
+            pageSize
+        });
+    }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<CustomerDto>> GetById(Guid id)
+    {
+        var customer = await _customerService.GetByIdAsync(id);
+        if (customer == null) return NotFound();
+        return Ok(customer);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<CustomerDto>> Create([FromBody] CreateCustomerRequest request)
+    {
+        var customer = await _customerService.CreateAsync(request);
+        return CreatedAtAction(nameof(GetById), new { id = customer.Id }, customer);
+    }
+
+    [HttpPut("{id}")]
+    public async Task<ActionResult<CustomerDto>> Update(Guid id, [FromBody] UpdateCustomerRequest request)
+    {
+        try
+        {
+            var customer = await _customerService.UpdateAsync(id, request);
+            return Ok(customer);
+        }
+        catch (InvalidOperationException)
+        {
+            return NotFound();
+        }
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        await _customerService.DeleteAsync(id);
+        return NoContent();
+    }
+}

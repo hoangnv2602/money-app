@@ -1,0 +1,35 @@
+using DDD.HttpApi.Host.Middleware;
+
+namespace DDD.HttpApi.Host.Extensions;
+
+public static class WebApplicationExtensions
+{
+    public static WebApplication UsePresentation(this WebApplication app)
+    {
+        // Global Exception Handler
+        app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+        // HTTPS Redirection
+        app.UseHttpsRedirection();
+
+        // CORS
+        app.UseCors();
+
+        // Authentication & Authorization
+        app.UseAuthentication();
+        app.UseAuthorization();
+
+        // Map Controllers
+        app.MapControllers();
+
+        // Health Check Endpoint
+        app.MapGet("/health", () => Results.Ok(new
+        {
+            Status = "Healthy",
+            Timestamp = DateTime.UtcNow,
+            Version = "1.0.0"
+        }));
+
+        return app;
+    }
+}

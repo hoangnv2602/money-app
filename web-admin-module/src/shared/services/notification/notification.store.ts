@@ -1,0 +1,100 @@
+import type { NotificationItem, NewUserRegisteredPayload } from "./notification.types";
+
+const STORAGE_KEY = "admin_notifications";
+const MAX_STORED = 50;
+
+class NotificationStore {
+  private _items: NotificationItem[] = [];
+  private _unreadCount = 0;
+  private listeners: Set<() => void> = new Set();
+
+  constructor() {
+    this.loadFromStorage();
+  }
+
+  private loadFromStorage() {
+    if (typeof window === "undefined") return;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as NotificationItem[];
+        this._items = parsed.map((n) => ({ ...n, createdAt: new Date(n.createdAt) }));
+        this._unreadCount = this._items.filter((n) => !n.read).length;
+      }
+    } catch {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+  }
+
+  private persist() {
+    if (typeof window === "undefined") return;
+    try {
+      // Only store last MAX_STORED items (already newest-first)
+      const toSave = this._items.slice(0, MAX_STORED);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+    } catch {
+      // Storage quota exceeded — ignore
+    }
+  }
+
+  private notify() {
+    this.listeners.forEach((cb) => cb());
+  }
+
+  get items(): NotificationItem[] {
+    return this._items;
+  }
+
+  get unreadCount(): number {
+    return this._unreadCount;
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  addNewUserNotification(payload: NewUserRegisteredPayload) {
+    const item: NotificationItem = {
+      id: `notif-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      type: "new_user_registered",
+      title: "New User Registered",
+      message: `${payload.fullName} (${payload.email}) just signed up`,
+      userId: payload.userId,
+      read: false,
+      createdAt: new Date(payload.createdAt),
+      payload,
+    };
+
+    this._items.unshift(item);
+    this._unreadCount++;
+    this.persist();
+    this.notify();
+  }
+
+  markAllRead() {
+    this._items.forEach((n) => (n.read = true));
+    this._unreadCount = 0;
+    this.persist();
+    this.notify();
+  }
+
+  markRead(id: string) {
+    const item = this._items.find((n) => n.id === id);
+    if (item && !item.read) {
+      item.read = true;
+      this._unreadCount = Math.max(0, this._unreadCount - 1);
+      this.persist();
+      this.notify();
+    }
+  }
+
+  clearAll() {
+    this._items = [];
+    this._unreadCount = 0;
+    localStorage.removeItem(STORAGE_KEY);
+    this.notify();
+  }
+}
+
+export const notificationStore = new NotificationStore();

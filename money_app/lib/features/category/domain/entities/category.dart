@@ -1,0 +1,40 @@
+import 'package:equatable/equatable.dart';
+
+class Category extends Equatable {
+  final String id;
+  final String name;
+  final String icon;
+  final String color;
+  final int type; // 1 = income, 2 = expense, 3 = debt/loan
+
+  const Category({
+    required this.id,
+    required this.name,
+    required this.icon,
+    required this.color,
+    this.type = 2, // default to expense
+  });
+
+  factory Category.fromJson(Map<String, dynamic> json) {
+    return Category(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      icon: json['icon'] as String,
+      color: json['color'] as String,
+      type: json['type'] as int? ?? 2,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'icon': icon,
+      'color': color,
+      'type': type,
+    };
+  }
+
+  @override
+  List<Object?> get props => [id, name, icon, color, type];
+}

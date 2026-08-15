@@ -1,0 +1,41 @@
+'use client';
+
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
+import { BarChart3 } from 'lucide-react';
+
+interface TopCategory {
+  id: string;
+  name: string;
+  bookCount: number;
+}
+
+interface TopCategoriesCardProps {
+  categories: TopCategory[];
+}
+
+export function TopCategoriesCard({ categories }: TopCategoriesCardProps) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <BarChart3 className="h-5 w-5" />
+          Top Categories
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        {categories.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No data available</p>
+        ) : (
+          <div className="space-y-4">
+            {categories.map((cat) => (
+              <div key={cat.id} className="flex items-center justify-between">
+                <span className="text-sm font-medium">{cat.name}</span>
+                <span className="text-sm text-muted-foreground">{cat.bookCount} books</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

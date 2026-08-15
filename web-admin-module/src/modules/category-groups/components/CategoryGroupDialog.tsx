@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
@@ -22,7 +22,7 @@ export function CategoryGroupDialog({ isOpen, onClose, editingGroup, onSubmit, i
   const isEdit = !!editingGroup;
 
   const form = useForm<CreateCategoryGroupFormData | UpdateCategoryGroupFormData>({
-    resolver: zodResolver(isEdit ? updateCategoryGroupSchema : createCategoryGroupSchema) as any,
+    resolver: zodResolver(isEdit ? updateCategoryGroupSchema : createCategoryGroupSchema) as Resolver<CreateCategoryGroupFormData | UpdateCategoryGroupFormData>,
     defaultValues: {
       name: editingGroup?.name || "",
       description: editingGroup?.description || "",

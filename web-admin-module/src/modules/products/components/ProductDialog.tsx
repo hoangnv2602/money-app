@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
@@ -22,7 +22,7 @@ export function ProductDialog({ isOpen, onClose, editingProduct, onSubmit, isPen
   const isEdit = !!editingProduct;
 
   const form = useForm<CreateProductFormData | UpdateProductFormData>({
-    resolver: zodResolver(isEdit ? updateProductSchema : createProductSchema) as any,
+    resolver: zodResolver(isEdit ? updateProductSchema : createProductSchema) as Resolver<CreateProductFormData | UpdateProductFormData>,
     defaultValues: {
       name: editingProduct?.name || "",
       description: editingProduct?.description || "",

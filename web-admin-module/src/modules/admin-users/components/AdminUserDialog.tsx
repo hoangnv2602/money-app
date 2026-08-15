@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
@@ -43,7 +43,7 @@ export function AdminUserDialog({
   const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<CreateAdminUserFormData | UpdateAdminUserFormData>({
-    resolver: zodResolver(isEdit ? updateAdminUserSchema : createAdminUserSchema) as any,
+    resolver: zodResolver(isEdit ? updateAdminUserSchema : createAdminUserSchema) as Resolver<CreateAdminUserFormData | UpdateAdminUserFormData>,
     defaultValues: {
       email: user?.email || "",
       password: "",
@@ -66,6 +66,10 @@ export function AdminUserDialog({
       });
     }
   }, [open, user, form]);
+
+  // `password` only exists on the create branch of the union, so narrow instead of casting
+  const errors = form.formState.errors;
+  const passwordError = "password" in errors ? errors.password?.message : undefined;
 
   const handleSubmit = (data: CreateAdminUserFormData | UpdateAdminUserFormData) => {
     onSubmit(data);
@@ -137,10 +141,8 @@ export function AdminUserDialog({
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
-              {"password" in form.formState.errors && (
-                <p className="text-sm text-destructive">
-                  {(form.formState.errors as any).password?.message as string}
-                </p>
+              {passwordError && (
+                <p className="text-sm text-destructive">{passwordError}</p>
               )}
             </div>
           )}

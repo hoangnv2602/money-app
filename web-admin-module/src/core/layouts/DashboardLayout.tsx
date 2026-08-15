@@ -1,6 +1,6 @@
 "use client"
 
-import { ReactNode, useEffect, useState, useCallback } from "react"
+import { ReactNode, useEffect, useCallback, useSyncExternalStore } from "react"
 import { useRouter } from "next/navigation"
 import { AppSidebar } from "./AppSidebar"
 import { SidebarProvider, SidebarTrigger } from "@/shared/ui/sidebar"
@@ -18,27 +18,26 @@ import { NotificationBell } from "@/shared/components/NotificationBell/Notificat
 
 function DashboardContent({ children }: { children: ReactNode }) {
   const router = useRouter()
-  const [isLoading, setIsLoading] = useState(true)
 
-  const checkAuth = useCallback(() => {
-    authStore.initFromStorage()
-    if (!authStore.isAuthenticated || !authStore.user) {
-      router.replace("/login")
-      return
-    }
-    setIsLoading(false)
-  }, [router])
+  // "pending" on the server, resolved from localStorage on the client
+  const authStatus = useSyncExternalStore(
+    authStore.subscribe,
+    authStore.getStatus,
+    () => "pending" as const
+  )
 
   useEffect(() => {
-    checkAuth()
-  }, [checkAuth])
+    if (authStatus === "anonymous") {
+      router.replace("/login")
+    }
+  }, [authStatus, router])
 
   const logout = useCallback(() => {
     authStore.logout()
     router.replace("/login")
   }, [router])
 
-  if (isLoading) {
+  if (authStatus !== "authed") {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>

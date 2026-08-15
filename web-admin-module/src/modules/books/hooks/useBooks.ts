@@ -3,6 +3,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { booksApi } from "@/modules/books/api";
+import type { UpdateBookFormData } from "@/modules/books/schemas";
 
 export function useBooks(params?: { page?: number; pageSize?: number; search?: string }) {
   return useQuery({
@@ -28,7 +29,7 @@ export function useDeleteBook() {
 export function useUpdateBook() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) =>
+    mutationFn: ({ id, data }: { id: string; data: UpdateBookFormData }) =>
       booksApi.update(id, data),
     onSuccess: () => {
       toast.success("Book updated");

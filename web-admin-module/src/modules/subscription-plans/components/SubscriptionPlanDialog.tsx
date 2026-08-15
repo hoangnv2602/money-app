@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { X, Plus } from "lucide-react";
 import {
@@ -41,7 +41,7 @@ export function SubscriptionPlanDialog({
   const isEdit = !!plan;
 
   const form = useForm<CreateSubscriptionPlanFormData | UpdateSubscriptionPlanFormData>({
-    resolver: zodResolver(isEdit ? updateSubscriptionPlanSchema : createSubscriptionPlanSchema) as any,
+    resolver: zodResolver(isEdit ? updateSubscriptionPlanSchema : createSubscriptionPlanSchema) as Resolver<CreateSubscriptionPlanFormData | UpdateSubscriptionPlanFormData>,
     defaultValues: {
       name: plan?.name || "",
       description: plan?.description || "",
@@ -146,7 +146,7 @@ export function SubscriptionPlanDialog({
             <div className="space-y-0.5">
               <Label htmlFor="isActive">Active Status</Label>
               <p className="text-sm text-muted-foreground">
-                Inactive plans won't be available for subscription
+                Inactive plans won&apos;t be available for subscription
               </p>
             </div>
             <Switch

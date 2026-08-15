@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check } from "lucide-react";
 import {
@@ -40,7 +40,7 @@ export function RoleDialog({
   const isEdit = !!role;
 
   const form = useForm<CreateRoleFormData | UpdateRoleFormData>({
-    resolver: zodResolver(isEdit ? updateRoleSchema : createRoleSchema) as any,
+    resolver: zodResolver(isEdit ? updateRoleSchema : createRoleSchema) as Resolver<CreateRoleFormData | UpdateRoleFormData>,
     defaultValues: {
       name: role?.name || "",
       description: role?.description || "",
@@ -78,9 +78,9 @@ export function RoleDialog({
 
   // Group permissions by module
   const groupedPermissions = permissions.reduce((acc, perm) => {
-    const module = perm.module || "Other";
-    if (!acc[module]) acc[module] = [];
-    acc[module].push(perm);
+    const moduleName = perm.module || "Other";
+    if (!acc[moduleName]) acc[moduleName] = [];
+    acc[moduleName].push(perm);
     return acc;
   }, {} as Record<string, PermissionDto[]>);
 

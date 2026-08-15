@@ -3,6 +3,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { customersApi } from "@/modules/customers/api";
+import type { UpdateCustomerFormData } from "@/modules/customers/schemas";
 
 export function useCustomers(params?: { page?: number; pageSize?: number; search?: string }) {
   return useQuery({
@@ -28,7 +29,7 @@ export function useDeleteCustomer() {
 export function useUpdateCustomer() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) =>
+    mutationFn: ({ id, data }: { id: string; data: UpdateCustomerFormData }) =>
       customersApi.update(id, data),
     onSuccess: () => {
       toast.success("Customer updated");

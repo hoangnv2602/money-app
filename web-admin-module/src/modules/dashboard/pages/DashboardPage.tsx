@@ -31,19 +31,25 @@ export function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    loadStats()
-  }, [])
+    let active = true
 
-  const loadStats = async () => {
-    try {
-      const data = await http.get<DashboardStats>("/api/dashboard/stats")
-      setStats(data)
-    } catch (error) {
-      console.error("Failed to load stats:", error)
-    } finally {
-      setIsLoading(false)
+    const loadStats = async () => {
+      try {
+        const data = await http.get<DashboardStats>("/api/dashboard/stats")
+        if (active) setStats(data)
+      } catch (error) {
+        console.error("Failed to load stats:", error)
+      } finally {
+        if (active) setIsLoading(false)
+      }
     }
-  }
+
+    loadStats()
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   if (isLoading) {
     return (

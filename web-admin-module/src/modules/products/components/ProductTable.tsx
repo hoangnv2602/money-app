@@ -1,10 +1,11 @@
 "use client";
 
+import type { Column } from "@/shared/components/DataTable/DataTable";
 import type { Product } from "@/modules/products/types";
 
 interface ProductTableProps {
   data: Product[];
-  columns: any[];
+  columns: Column<Product>[];
   isLoading?: boolean;
   onEdit: (product: Product) => void;
   onDelete: (product: Product) => void;

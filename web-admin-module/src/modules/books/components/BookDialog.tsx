@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
@@ -22,7 +22,7 @@ export function BookDialog({ isOpen, onClose, editingBook, onSubmit, isPending }
   const isEdit = !!editingBook;
 
   const form = useForm<CreateBookFormData | UpdateBookFormData>({
-    resolver: zodResolver(isEdit ? updateBookSchema : createBookSchema) as any,
+    resolver: zodResolver(isEdit ? updateBookSchema : createBookSchema) as Resolver<CreateBookFormData | UpdateBookFormData>,
     defaultValues: {
       name: editingBook?.name || "",
       description: editingBook?.description || "",

@@ -26,10 +26,39 @@ export const clearAuthToken = (): void => {
 
 // Simple auth state manager (no zustand persist, no cookies)
 // Token stored in localStorage -> accessible to middleware via cookie
+export type AuthStatus = "pending" | "authed" | "anonymous";
+
 class AuthStore {
   user: User | null = null;
   isAuthenticated = false;
   isLoading = false;
+
+  private listeners: Set<() => void> = new Set();
+  private initialized = false;
+
+  /** Subscribe to login/logout so components can render off this store. */
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+
+  /**
+   * Snapshot for useSyncExternalStore. Reads localStorage once on first call
+   * (client only) and returns a stable string afterwards.
+   */
+  getStatus = (): AuthStatus => {
+    if (!this.initialized) {
+      this.initFromStorage();
+      this.initialized = true;
+    }
+    return this.isAuthenticated && this.user ? "authed" : "anonymous";
+  };
+
+  private notify() {
+    this.listeners.forEach((listener) => listener());
+  }
 
   login(user: User, token: string, expiresAt?: string) {
     this.user = user;
@@ -50,6 +79,8 @@ class AuthStore {
 
     // Set cookie for middleware (max 30 days even if token expires later)
     document.cookie = `auth_token=${token}; path=/; max-age=${maxAge}; SameSite=Lax`;
+    this.initialized = true;
+    this.notify();
   }
 
   logout() {
@@ -60,6 +91,8 @@ class AuthStore {
     document.cookie = `auth_token=; path=/; max-age=0`;
     // Tear down SignalR connection on logout
     notificationSignalR.stop();
+    this.initialized = true;
+    this.notify();
   }
 
   initFromStorage() {

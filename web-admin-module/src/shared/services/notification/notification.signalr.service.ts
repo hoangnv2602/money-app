@@ -11,7 +11,7 @@ const HUB_URL = `${API_BASE_URL}/hubs/notification`;
  */
 class NotificationSignalRService {
   private connection: signalR.HubConnection | null = null;
-  private listeners: Map<string, Set<(payload: any) => void>> = new Map();
+  private listeners: Map<string, Set<(payload: unknown) => void>> = new Map();
   private reconnectAttempts = 0;
   private maxReconnectAttempts = 10;
   private reconnectIntervalMs = 3000;
@@ -116,18 +116,21 @@ class NotificationSignalRService {
    * Register a listener for a specific event.
    * Returns an unsubscribe function.
    */
-  on<T = any>(event: string, handler: (payload: T) => void): () => void {
+  on<T = unknown>(event: string, handler: (payload: T) => void): () => void {
     if (!this.listeners.has(event)) {
       this.listeners.set(event, new Set());
     }
-    this.listeners.get(event)!.add(handler);
-    return () => this.listeners.get(event)?.delete(handler);
+    // The caller declares the payload type at this boundary; keep the erased
+    // reference so unsubscribing removes the same function object.
+    const erasedHandler = handler as (payload: unknown) => void;
+    this.listeners.get(event)!.add(erasedHandler);
+    return () => this.listeners.get(event)?.delete(erasedHandler);
   }
 
   /**
    * Emit an event to all registered listeners (internal use).
    */
-  private emit(event: string, payload: any): void {
+  private emit(event: string, payload: unknown): void {
     this.listeners.get(event)?.forEach((handler) => {
       try {
         handler(payload);

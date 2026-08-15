@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { notificationSignalR } from "./notification.signalr.service";
 import { notificationStore } from "./notification.store";
 import type { NotificationItem, NewUserRegisteredPayload } from "./notification.types";
+
+/** Stable empty snapshot for server rendering — a new [] each call would loop React. */
+const EMPTY_ITEMS: NotificationItem[] = [];
 
 /**
  * React hook for real-time notifications.
@@ -12,44 +15,35 @@ import type { NotificationItem, NewUserRegisteredPayload } from "./notification.
  * Call `useNotifications()` once at the layout level (above all pages).
  */
 export function useNotifications() {
-  const [items, setItems] = useState<NotificationItem[]>(() => notificationStore.items);
-  const [unreadCount, setUnreadCount] = useState(notificationStore.unreadCount);
+  const items = useSyncExternalStore(
+    notificationStore.subscribe,
+    notificationStore.getItems,
+    () => EMPTY_ITEMS
+  );
+  const unreadCount = useSyncExternalStore(
+    notificationStore.subscribe,
+    notificationStore.getUnreadCount,
+    () => 0
+  );
   const [isConnected, setIsConnected] = useState(false);
-  const mountedRef = useRef(true);
 
   useEffect(() => {
-    mountedRef.current = true;
-
-    // Sync initial state
-    setItems([...notificationStore.items]);
-    setUnreadCount(notificationStore.unreadCount);
-
-    // Subscribe to store changes
-    const unsubscribe = notificationStore.subscribe(() => {
-      if (!mountedRef.current) return;
-      setItems([...notificationStore.items]);
-      setUnreadCount(notificationStore.unreadCount);
-    });
+    let active = true;
 
     // Connect SignalR (auto-reconnect handled internally)
     notificationSignalR.start().then(() => {
-      if (mountedRef.current) {
+      if (active) {
         setIsConnected(notificationSignalR.state === "Connected");
       }
     });
 
-    // Listen for SignalR events
     const unsubNewUser = notificationSignalR.on<NewUserRegisteredPayload>(
       "new_user_registered",
-      (payload) => {
-        if (!mountedRef.current) return;
-        notificationStore.addNewUserNotification(payload);
-      }
+      (payload) => notificationStore.addNewUserNotification(payload)
     );
 
     return () => {
-      mountedRef.current = false;
-      unsubscribe();
+      active = false;
       unsubNewUser();
       // Don't stop the connection here — let it persist across navigation
       // Only stop on full logout (handled in auth store)

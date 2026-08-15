@@ -291,7 +291,7 @@ export function DataTable<T extends { id: string }>({
                   <TableRow key={item.id}>
                     {columns.map((col) => (
                       <TableCell key={col.key} className={cn(col.className, col.fixed === "right" && "sticky right-0 bg-background z-10", col.fixed === "left" && "sticky left-0 bg-background z-10")}>
-                        {col.render ? col.render(item) : String((item as any)[col.key] ?? "")}
+                        {col.render ? col.render(item) : String((item as Record<string, unknown>)[col.key] ?? "")}
                       </TableCell>
                     ))}
                   </TableRow>

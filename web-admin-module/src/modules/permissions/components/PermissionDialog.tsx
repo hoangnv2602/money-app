@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Dialog,
@@ -41,7 +41,7 @@ export function PermissionDialog({
   const isEdit = !!permission;
 
   const form = useForm<CreatePermissionFormData | UpdatePermissionFormData>({
-    resolver: zodResolver(isEdit ? updatePermissionSchema : createPermissionSchema) as any,
+    resolver: zodResolver(isEdit ? updatePermissionSchema : createPermissionSchema) as Resolver<CreatePermissionFormData | UpdatePermissionFormData>,
     defaultValues: {
       name: permission?.name || "",
       description: permission?.description || "",

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useRef } from "react"
 import { createPortal } from "react-dom"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -18,35 +18,47 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Shield,
 }
 
+/** Titles of the nav group that owns the current route, or [] when the route is top level. */
+function activeParentOf(pathname: string): string[] {
+  const parent = NAV_ITEMS.find((item) =>
+    item.children?.some((child) => child.href === pathname)
+  )
+  return parent ? [parent.title] : []
+}
+
 export function AppSidebar() {
   const pathname = usePathname()
   const { state } = useSidebar()
-  const [expandedItems, setExpandedItems] = useState<string[]>([])
+  const [expandedItems, setExpandedItems] = useState<string[]>(() => activeParentOf(pathname))
   const [hoveredItem, setHoveredItem] = useState<string | null>(null)
   const [hoveredRect, setHoveredRect] = useState<DOMRect | null>(null)
   const hoverTimeoutRef = useRef<number | null>(null)
 
   const isCollapsed = state === "collapsed"
 
-  useEffect(() => {
-    if (isCollapsed) return
+  // Derived state adjusted during render instead of in an effect: syncing state
+  // from props/state inside useEffect costs an extra render pass.
+  const [lastPathname, setLastPathname] = useState(pathname)
+  const [wasCollapsed, setWasCollapsed] = useState(isCollapsed)
 
-    const activeParent = NAV_ITEMS.find(
-      (item) => item.children?.some((child) => child.href === pathname)
-    )
-
-    if (activeParent && !expandedItems.includes(activeParent.title)) {
-      setExpandedItems([activeParent.title])
-    }
-  }, [pathname, isCollapsed])
-
-  useEffect(() => {
+  if (isCollapsed !== wasCollapsed) {
+    setWasCollapsed(isCollapsed)
     if (isCollapsed) {
       setExpandedItems([])
       setHoveredItem(null)
       setHoveredRect(null)
     }
-  }, [isCollapsed])
+  }
+
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname)
+    if (!isCollapsed) {
+      const activeParent = activeParentOf(pathname)
+      if (activeParent.length > 0) {
+        setExpandedItems(activeParent)
+      }
+    }
+  }
 
   const clearHoverTimeout = () => {
     if (hoverTimeoutRef.current !== null) {

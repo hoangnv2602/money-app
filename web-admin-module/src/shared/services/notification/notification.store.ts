@@ -3,6 +3,10 @@ import type { NotificationItem, NewUserRegisteredPayload } from "./notification.
 const STORAGE_KEY = "admin_notifications";
 const MAX_STORED = 50;
 
+/**
+ * Snapshots are immutable: every mutation replaces `_items` instead of editing it
+ * in place, so `useSyncExternalStore` can tell that something changed.
+ */
 class NotificationStore {
   private _items: NotificationItem[] = [];
   private _unreadCount = 0;
@@ -49,10 +53,16 @@ class NotificationStore {
     return this._unreadCount;
   }
 
-  subscribe(listener: () => void): () => void {
+  subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
-  }
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+
+  getItems = (): NotificationItem[] => this._items;
+
+  getUnreadCount = (): number => this._unreadCount;
 
   addNewUserNotification(payload: NewUserRegisteredPayload) {
     const item: NotificationItem = {
@@ -66,14 +76,14 @@ class NotificationStore {
       payload,
     };
 
-    this._items.unshift(item);
+    this._items = [item, ...this._items];
     this._unreadCount++;
     this.persist();
     this.notify();
   }
 
   markAllRead() {
-    this._items.forEach((n) => (n.read = true));
+    this._items = this._items.map((n) => (n.read ? n : { ...n, read: true }));
     this._unreadCount = 0;
     this.persist();
     this.notify();
@@ -82,7 +92,7 @@ class NotificationStore {
   markRead(id: string) {
     const item = this._items.find((n) => n.id === id);
     if (item && !item.read) {
-      item.read = true;
+      this._items = this._items.map((n) => (n.id === id ? { ...n, read: true } : n));
       this._unreadCount = Math.max(0, this._unreadCount - 1);
       this.persist();
       this.notify();

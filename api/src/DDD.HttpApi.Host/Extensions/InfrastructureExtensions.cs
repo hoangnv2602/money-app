@@ -1,8 +1,11 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using DDD.Application.Contracts.Abstractions;
 using DDD.Application.Contracts.Abstractions.Infrastructure;
 using DDD.Application.Contracts.Auth;
+using DDD.HttpApi.Host.Auth;
 using DDD.Infrastructure.Auth;
 using DDD.Infrastructure.Services;
 
@@ -23,7 +26,12 @@ public static class InfrastructureExtensions
 
         var jwtIssuer = configuration["JWT:Issuer"] ?? "SupperApp";
         var jwtAudience = configuration["JWT:Audience"] ?? "SupperApp";
-        var jwtExpirationMinutes = configuration.GetValue<int>("JWT:ExpirationMinutes", 60);
+
+        var authOptions = new AuthOptions();
+        configuration.GetSection(AuthOptions.SectionName).Bind(authOptions);
+        services.AddSingleton(authOptions);
+
+        var jwtExpirationMinutes = authOptions.AccessTokenLifetimeMinutes;
 
         services.AddAuthentication(options =>
         {
@@ -59,7 +67,17 @@ public static class InfrastructureExtensions
             };
         });
 
-        services.AddAuthorization();
+        // Every endpoint requires an authenticated caller unless it opts out with [AllowAnonymous].
+        services.AddAuthorization(options =>
+        {
+            options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                .RequireAuthenticatedUser()
+                .Build();
+        });
+
+        // Caller identity resolved from the JWT of the current request
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUser, CurrentUser>();
 
         // Infrastructure Services
         services.AddSingleton<IJwtService>(sp => new JwtService(jwtSecret, jwtIssuer, jwtAudience, jwtExpirationMinutes));

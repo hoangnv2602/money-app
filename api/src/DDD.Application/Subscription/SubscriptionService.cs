@@ -1,5 +1,6 @@
-using DDD.Domain.Interfaces.Repositories;
+using DDD.Application.Common;
 using DDD.Application.Contracts.Subscription;
+using DDD.Domain.Interfaces.Repositories;
 
 namespace DDD.Application.Subscription;
 
@@ -7,13 +8,16 @@ public class SubscriptionService
 {
     private readonly ISubscriptionPlanRepository _planRepository;
     private readonly ISubscriptionRepository _subscriptionRepository;
+    private readonly ResourceGuard _guard;
 
     public SubscriptionService(
         ISubscriptionPlanRepository planRepository,
-        ISubscriptionRepository subscriptionRepository)
+        ISubscriptionRepository subscriptionRepository,
+        ResourceGuard guard)
     {
         _planRepository = planRepository;
         _subscriptionRepository = subscriptionRepository;
+        _guard = guard;
     }
 
     public async Task<List<SubscriptionPlanDto>> GetAllPlansAsync()
@@ -36,12 +40,16 @@ public class SubscriptionService
 
     public async Task<SubscriptionDto?> GetActiveSubscriptionAsync(Guid customerId)
     {
+        _guard.EnsureCustomer(customerId);
+
         var subscription = await _subscriptionRepository.GetActiveByCustomerIdAsync(customerId);
         return subscription == null ? null : MapSubscriptionToDto(subscription);
     }
 
     public async Task<SubscriptionPlanDto> CreatePlanAsync(CreateSubscriptionPlanRequest request)
     {
+        _guard.EnsureAdmin();
+
         var plan = new Domain.Entities.SubscriptionPlan
         {
             Name = request.Name,
@@ -60,6 +68,8 @@ public class SubscriptionService
 
     public async Task<SubscriptionPlanDto> UpdatePlanAsync(Guid id, UpdateSubscriptionPlanRequest request)
     {
+        _guard.EnsureAdmin();
+
         var plan = await _planRepository.GetByIdAsync(id);
         if (plan == null) throw new InvalidOperationException("Subscription plan not found");
 
@@ -79,11 +89,14 @@ public class SubscriptionService
 
     public async Task DeletePlanAsync(Guid id)
     {
+        _guard.EnsureAdmin();
         await _planRepository.DeleteAsync(id);
     }
 
     public async Task<SubscriptionDto> CreateSubscriptionAsync(CreateSubscriptionRequest request)
     {
+        _guard.EnsureCustomer(request.CustomerId);
+
         var plan = await _planRepository.GetByIdAsync(request.SubscriptionPlanId);
         if (plan == null) throw new InvalidOperationException("Subscription plan not found");
 
@@ -107,6 +120,8 @@ public class SubscriptionService
     {
         var subscription = await _subscriptionRepository.GetByIdAsync(id);
         if (subscription == null) throw new InvalidOperationException("Subscription not found");
+
+        _guard.EnsureCustomer(subscription.CustomerId);
 
         subscription.Status = "Cancelled";
         await _subscriptionRepository.UpdateAsync(subscription);

@@ -22,13 +22,13 @@ public static class WebApplicationExtensions
         // Map Controllers
         app.MapControllers();
 
-        // Health Check Endpoint
+        // Health Check Endpoint — must stay reachable without a token for probes
         app.MapGet("/health", () => Results.Ok(new
         {
             Status = "Healthy",
             Timestamp = DateTime.UtcNow,
             Version = "1.0.0"
-        }));
+        })).AllowAnonymous();
 
         return app;
     }

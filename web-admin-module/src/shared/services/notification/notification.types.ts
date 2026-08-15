@@ -2,7 +2,7 @@
  * Payload received when a new user registers from mobile/app client
  */
 export interface NewUserRegisteredPayload {
-  userId: number;
+  userId: string; // Guid
   fullName: string;
   email: string;
   createdAt: string; // ISO 8601
@@ -16,7 +16,7 @@ export interface NotificationItem {
   type: "new_user_registered" | "system";
   title: string;
   message: string;
-  userId?: number;
+  userId?: string; // Guid
   read: boolean;
   createdAt: Date;
   payload?: NewUserRegisteredPayload;

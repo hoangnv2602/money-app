@@ -25,7 +25,7 @@ public class RecurringRuleConfiguration : EntityConfigurationBase<RecurringRule>
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(e => e.Wallet)
-            .WithMany()
+            .WithMany(w => w.RecurringRules)
             .HasForeignKey(e => e.WalletId)
             .OnDelete(DeleteBehavior.Restrict);
     }

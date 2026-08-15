@@ -1,6 +1,7 @@
-using DDD.Domain.Interfaces.Repositories;
-using DDD.Application.Contracts.RecurringRule;
+using DDD.Application.Common;
 using DDD.Application.Contracts.Book;
+using DDD.Application.Contracts.RecurringRule;
+using DDD.Domain.Interfaces.Repositories;
 
 namespace DDD.Application.RecurringRule;
 
@@ -9,19 +10,24 @@ public class RecurringRuleService
     private readonly IRecurringRuleRepository _ruleRepository;
     private readonly IBookTransactionRepository _transactionRepository;
     private readonly IWalletRepository _walletRepository;
+    private readonly ResourceGuard _guard;
 
     public RecurringRuleService(
         IRecurringRuleRepository ruleRepository,
         IBookTransactionRepository transactionRepository,
-        IWalletRepository walletRepository)
+        IWalletRepository walletRepository,
+        ResourceGuard guard)
     {
         _ruleRepository = ruleRepository;
         _transactionRepository = transactionRepository;
         _walletRepository = walletRepository;
+        _guard = guard;
     }
 
     public async Task<List<RecurringRuleDto>> GetByCustomerIdAsync(Guid customerId)
     {
+        _guard.EnsureCustomer(customerId);
+
         var rules = await _ruleRepository.GetByCustomerIdAsync(customerId);
         return rules.Select(MapToDto).ToList();
     }
@@ -29,11 +35,16 @@ public class RecurringRuleService
     public async Task<RecurringRuleDto?> GetByIdAsync(Guid id)
     {
         var rule = await _ruleRepository.GetByIdAsync(id);
-        return rule == null ? null : MapToDto(rule);
+        if (rule == null) return null;
+
+        _guard.EnsureCustomer(rule.CustomerId);
+        return MapToDto(rule);
     }
 
     public async Task<RecurringRuleDto> CreateAsync(Guid customerId, CreateRecurringRuleRequest request)
     {
+        _guard.EnsureCustomer(customerId);
+
         var rule = new Domain.Entities.RecurringRule
         {
             CustomerId = customerId,
@@ -58,6 +69,8 @@ public class RecurringRuleService
         var rule = await _ruleRepository.GetByIdAsync(id)
             ?? throw new InvalidOperationException("Recurring rule not found");
 
+        _guard.EnsureCustomer(rule.CustomerId);
+
         if (request.Description != null)
             rule.Description = request.Description;
         if (request.Amount.HasValue)
@@ -73,11 +86,18 @@ public class RecurringRuleService
 
     public async Task DeleteAsync(Guid id)
     {
+        var rule = await _ruleRepository.GetByIdAsync(id)
+            ?? throw new InvalidOperationException("Recurring rule not found");
+
+        _guard.EnsureCustomer(rule.CustomerId);
         await _ruleRepository.DeleteAsync(id);
     }
 
+    /// <summary>Batch job endpoint: generates transactions for every customer, admin only.</summary>
     public async Task<List<BookTransactionDto>> ProcessDueRulesAsync()
     {
+        _guard.EnsureAdmin();
+
         var dueRules = await _ruleRepository.GetActiveRulesDueAsync(DateTime.UtcNow);
         var generatedTransactions = new List<BookTransactionDto>();
 

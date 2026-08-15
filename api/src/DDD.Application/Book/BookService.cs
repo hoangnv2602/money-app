@@ -1,5 +1,6 @@
-using DDD.Domain.Interfaces.Repositories;
+using DDD.Application.Common;
 using DDD.Application.Contracts.Book;
+using DDD.Domain.Interfaces.Repositories;
 
 namespace DDD.Application.Book;
 
@@ -7,17 +8,22 @@ public class BookService
 {
     private readonly IBookRepository _bookRepository;
     private readonly IBookTransactionRepository _transactionRepository;
+    private readonly ResourceGuard _guard;
 
     public BookService(
         IBookRepository bookRepository,
-        IBookTransactionRepository transactionRepository)
+        IBookTransactionRepository transactionRepository,
+        ResourceGuard guard)
     {
         _bookRepository = bookRepository;
         _transactionRepository = transactionRepository;
+        _guard = guard;
     }
 
     public async Task<List<BookDto>> GetByCustomerIdAsync(Guid customerId)
     {
+        _guard.EnsureCustomer(customerId);
+
         var books = await _bookRepository.GetByCustomerIdAsync(customerId);
         return books.Select(MapBookToDto).ToList();
     }
@@ -25,17 +31,24 @@ public class BookService
     public async Task<BookDto?> GetByIdAsync(Guid id)
     {
         var book = await _bookRepository.GetByIdAsync(id);
-        return book == null ? null : MapBookToDto(book);
+        if (book == null) return null;
+
+        _guard.EnsureCustomer(book.CustomerId);
+        return MapBookToDto(book);
     }
 
     public async Task<(IEnumerable<BookDto> items, int total)> GetAllAsync(int page = 1, int pageSize = 10, string? search = null)
     {
+        _guard.EnsureAdmin();
+
         var (books, total) = await _bookRepository.GetAllAsync(page, pageSize, search);
         return (books.Select(MapBookToDto), total);
     }
 
     public async Task<BookDto> CreateAsync(Guid customerId, CreateBookRequest request)
     {
+        _guard.EnsureCustomer(customerId);
+
         var book = new Domain.Entities.Book
         {
             CustomerId = customerId,
@@ -56,6 +69,8 @@ public class BookService
         var book = await _bookRepository.GetByIdAsync(id);
         if (book == null) throw new InvalidOperationException("Book not found");
 
+        _guard.EnsureCustomer(book.CustomerId);
+
         if (request.Name != null) book.Name = request.Name;
         if (request.Description != null) book.Description = request.Description;
         if (request.Color != null) book.Color = request.Color;
@@ -69,23 +84,30 @@ public class BookService
 
     public async Task DeleteAsync(Guid id)
     {
+        await _guard.EnsureBookAsync(id);
         await _bookRepository.DeleteAsync(id);
     }
 
     public async Task<List<BookTransactionDto>> GetTransactionsByBookIdAsync(Guid bookId)
     {
+        await _guard.EnsureBookAsync(bookId);
+
         var transactions = await _transactionRepository.GetByBookIdAsync(bookId);
         return transactions.Select(MapTransactionToDto).ToList();
     }
 
     public async Task<List<BookTransactionDto>> GetTransactionsByDateRangeAsync(Guid bookId, DateTime startDate, DateTime endDate)
     {
+        await _guard.EnsureBookAsync(bookId);
+
         var transactions = await _transactionRepository.GetByDateRangeAsync(bookId, startDate, endDate);
         return transactions.Select(MapTransactionToDto).ToList();
     }
 
     public async Task<BookTransactionDto> CreateTransactionAsync(CreateBookTransactionRequest request)
     {
+        await _guard.EnsureBookAsync(request.BookId);
+
         var transaction = new Domain.Entities.BookTransaction
         {
             BookId = request.BookId,
@@ -110,6 +132,8 @@ public class BookService
         var transaction = await _transactionRepository.GetByIdAsync(id);
         if (transaction == null) throw new InvalidOperationException("Transaction not found");
 
+        await _guard.EnsureBookAsync(transaction.BookId);
+
         if (request.WalletId.HasValue) transaction.WalletId = request.WalletId.Value;
         if (request.CategoryId.HasValue) transaction.CategoryId = request.CategoryId.Value;
         if (request.Description != null) transaction.Description = request.Description;
@@ -125,6 +149,10 @@ public class BookService
 
     public async Task DeleteTransactionAsync(Guid id)
     {
+        var transaction = await _transactionRepository.GetByIdAsync(id)
+            ?? throw new InvalidOperationException("Transaction not found");
+
+        await _guard.EnsureBookAsync(transaction.BookId);
         await _transactionRepository.DeleteAsync(id);
     }
 

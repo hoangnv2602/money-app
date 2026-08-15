@@ -4,7 +4,7 @@ namespace DDD.Application.Contracts.Notification;
 /// Payload sent when a new user registers (mobile app)
 /// </summary>
 public record NewUserRegisteredEvent(
-    int UserId,
+    Guid UserId,
     string FullName,
     string Email,
     DateTime CreatedAt

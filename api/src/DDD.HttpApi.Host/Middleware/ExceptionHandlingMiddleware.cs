@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using DDD.Application.Contracts.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -241,6 +242,12 @@ public class ExceptionHandlingMiddleware
                 HttpStatusCode.Unauthorized,
                 "You are not authorized to perform this action.",
                 "UNAUTHORIZED"
+            ),
+
+            ForbiddenAccessException forbiddenEx => (
+                HttpStatusCode.Forbidden,
+                forbiddenEx.Message,
+                "FORBIDDEN"
             ),
 
             KeyNotFoundException => (

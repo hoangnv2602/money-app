@@ -1,3 +1,4 @@
+using DDD.Application.Common;
 using DDD.Application.Contracts.Notification;
 using DDD.Application.Auth;
 using DDD.Application.Customer;
@@ -19,6 +20,9 @@ public static class ApplicationExtensions
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        // Ownership checks shared by the application services
+        services.AddScoped<ResourceGuard>();
+
         // Application Services
         services.AddScoped<AuthService>();
         services.AddScoped<CustomerService>();

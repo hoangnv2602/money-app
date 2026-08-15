@@ -6,7 +6,7 @@ namespace DDD.HttpApi.Host.Controllers;
 
 [ApiController]
 [Route("api/wallets")]
-public class WalletController : ControllerBase
+public class WalletController : BaseApiController
 {
     private readonly WalletService _walletService;
 
@@ -31,9 +31,9 @@ public class WalletController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<WalletDto>> Create(Guid customerId, [FromBody] CreateWalletRequest request)
+    public async Task<ActionResult<WalletDto>> Create([FromBody] CreateWalletRequest request)
     {
-        var wallet = await _walletService.CreateAsync(customerId, request);
+        var wallet = await _walletService.CreateAsync(CurrentCustomerId, request);
         return CreatedAtAction(nameof(GetById), new { id = wallet.Id }, wallet);
     }
 

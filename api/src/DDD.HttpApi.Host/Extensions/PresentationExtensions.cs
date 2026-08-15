@@ -13,15 +13,20 @@ public static class PresentationExtensions
     {
         services.AddControllers();
 
-        // CORS
+        // CORS — origins come from configuration; credentials require an explicit origin list,
+        // so AllowAnyOrigin is never used here.
+        var allowedOrigins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+            ?? throw new InvalidOperationException("Cors:AllowedOrigins is not configured.");
+
         services.AddCors(options =>
         {
             options.AddDefaultPolicy(policy =>
             {
                 policy
-                    .AllowAnyOrigin()
+                    .WithOrigins(allowedOrigins)
                     .AllowAnyMethod()
                     .AllowAnyHeader()
+                    .AllowCredentials()
                     .WithExposedHeaders("X-Pagination");
             });
         });

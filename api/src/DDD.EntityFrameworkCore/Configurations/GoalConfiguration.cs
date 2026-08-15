@@ -21,7 +21,7 @@ public class GoalConfiguration : EntityConfigurationBase<Goal>
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(e => e.Wallet)
-            .WithMany()
+            .WithMany(w => w.Goals)
             .HasForeignKey(e => e.WalletId)
             .OnDelete(DeleteBehavior.Restrict);
     }

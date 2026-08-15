@@ -1,25 +1,32 @@
-using DDD.Domain.Interfaces.Repositories;
+using DDD.Application.Common;
 using DDD.Application.Contracts.Budget;
+using DDD.Domain.Interfaces.Repositories;
 
 namespace DDD.Application.Budget;
 
 public class BudgetService
 {
     private readonly IBudgetRepository _budgetRepository;
+    private readonly ResourceGuard _guard;
 
-    public BudgetService(IBudgetRepository budgetRepository)
+    public BudgetService(IBudgetRepository budgetRepository, ResourceGuard guard)
     {
         _budgetRepository = budgetRepository;
+        _guard = guard;
     }
 
     public async Task<List<BudgetDto>> GetByBookIdAsync(Guid bookId)
     {
+        await _guard.EnsureBookAsync(bookId);
+
         var budgets = await _budgetRepository.GetByBookIdAsync(bookId);
         return budgets.Select(MapBudgetToDto).ToList();
     }
 
     public async Task<List<BudgetDto>> GetByMonthYearAsync(Guid bookId, int month, int year)
     {
+        await _guard.EnsureBookAsync(bookId);
+
         var budgets = await _budgetRepository.GetByMonthYearAsync(bookId, month, year);
         return budgets.Select(MapBudgetToDto).ToList();
     }
@@ -27,11 +34,16 @@ public class BudgetService
     public async Task<BudgetDto?> GetByIdAsync(Guid id)
     {
         var budget = await _budgetRepository.GetByIdAsync(id);
-        return budget == null ? null : MapBudgetToDto(budget);
+        if (budget == null) return null;
+
+        await _guard.EnsureBookAsync(budget.BookId);
+        return MapBudgetToDto(budget);
     }
 
     public async Task<BudgetDto> CreateAsync(CreateBudgetRequest request)
     {
+        await _guard.EnsureBookAsync(request.BookId);
+
         var budget = new Domain.Entities.Budget
         {
             BookId = request.BookId,
@@ -53,6 +65,8 @@ public class BudgetService
         var budget = await _budgetRepository.GetByIdAsync(id);
         if (budget == null) throw new InvalidOperationException("Budget not found");
 
+        await _guard.EnsureBookAsync(budget.BookId);
+
         if (request.Name != null) budget.Name = request.Name;
         if (request.Amount.HasValue) budget.Amount = request.Amount.Value;
         if (request.CategoryId.HasValue) budget.CategoryId = request.CategoryId;
@@ -64,6 +78,10 @@ public class BudgetService
 
     public async Task DeleteAsync(Guid id)
     {
+        var budget = await _budgetRepository.GetByIdAsync(id)
+            ?? throw new InvalidOperationException("Budget not found");
+
+        await _guard.EnsureBookAsync(budget.BookId);
         await _budgetRepository.DeleteAsync(id);
     }
 

@@ -1,6 +1,10 @@
+using System.Security.Cryptography;
+using DDD.Application.Contracts.Abstractions;
+using DDD.Application.Contracts.Exceptions;
 using DDD.Domain.Interfaces.Repositories;
 using DDD.Application.Contracts.Abstractions.Infrastructure;
 using DDD.Application.Contracts.Notification;
+using DDD.Application.Contracts.Auth;
 using LoginResponse = DDD.Application.Contracts.Auth.LoginResponse;
 
 namespace DDD.Application.Auth;
@@ -14,6 +18,8 @@ public class AuthService
     private readonly IPasswordHasher _passwordHasher;
     private readonly IJwtService _jwtService;
     private readonly INotificationService _notificationService;
+    private readonly AuthOptions _authOptions;
+    private readonly ICurrentUser _currentUser;
 
     public AuthService(
         ICustomerRepository customerRepository,
@@ -22,7 +28,9 @@ public class AuthService
         IRefreshTokenRepository refreshTokenRepository,
         IPasswordHasher passwordHasher,
         IJwtService jwtService,
-        INotificationService notificationService)
+        INotificationService notificationService,
+        AuthOptions authOptions,
+        ICurrentUser currentUser)
     {
         _customerRepository = customerRepository;
         _adminRepository = adminRepository;
@@ -31,6 +39,8 @@ public class AuthService
         _passwordHasher = passwordHasher;
         _jwtService = jwtService;
         _notificationService = notificationService;
+        _authOptions = authOptions;
+        _currentUser = currentUser;
     }
 
     public async Task<LoginResponse> LoginAsync(string email, string password)
@@ -47,7 +57,7 @@ public class AuthService
             await _adminRepository.UpdateAsync(admin);
 
             var token = _jwtService.GenerateToken(
-                userId: (int)admin.Id.GetHashCode(),
+                userId: admin.Id,
                 email: admin.Email,
                 role: admin.Role?.Name ?? "Admin",
                 customerId: null
@@ -57,7 +67,7 @@ public class AuthService
             {
                 AccessToken = token,
                 RefreshToken = "",
-                ExpiresAt = DateTime.UtcNow.AddHours(1),
+                ExpiresAt = DateTime.UtcNow.AddMinutes(_authOptions.AccessTokenLifetimeMinutes),
                 Admin = new DDD.Application.Contracts.Auth.AdminDto
                 {
                     Id = admin.Id,
@@ -83,17 +93,19 @@ public class AuthService
         await _customerRepository.UpdateAsync(customer);
 
         var customerToken = _jwtService.GenerateToken(
-            userId: (int)customer.Id.GetHashCode(),
+            userId: customer.Id,
             email: customer.Email,
             role: "Customer",
-            customerId: (int)customer.Id.GetHashCode()
+            customerId: customer.Id
         );
+
+        var refreshToken = await IssueRefreshTokenAsync(customer.Id);
 
         return new LoginResponse
         {
             AccessToken = customerToken,
-            RefreshToken = "",
-            ExpiresAt = DateTime.UtcNow.AddHours(1),
+            RefreshToken = refreshToken.Token,
+            ExpiresAt = DateTime.UtcNow.AddMinutes(_authOptions.AccessTokenLifetimeMinutes),
             Customer = new DDD.Application.Contracts.Auth.CustomerDto
             {
                 Id = customer.Id,
@@ -134,7 +146,7 @@ public class AuthService
             try
             {
                 await _notificationService.NotifyNewUserRegisteredAsync(new NewUserRegisteredEvent(
-                    UserId: (int)customer.Id.GetHashCode(),
+                    UserId: customer.Id,
                     FullName: customer.FullName,
                     Email: customer.Email,
                     CreatedAt: customer.CreatedAt
@@ -166,6 +178,11 @@ public class AuthService
     /// </summary>
     public async Task<LoginResponse> AdminRegisterAsync(string email, string password, string fullName, string? phoneNumber, Guid? roleId)
     {
+        // Open only for the very first admin; after that it takes an admin to create an admin.
+        var existingAdmins = await _adminRepository.GetAllAsync(page: 1, pageSize: 1);
+        if (existingAdmins.Total > 0 && !_currentUser.IsAdmin)
+            throw new ForbiddenAccessException("Only an existing admin can create new admin accounts.");
+
         // Check if email already exists in admins
         var existingAdmin = await _adminRepository.GetByEmailAsync(email);
         if (existingAdmin != null)
@@ -222,23 +239,40 @@ public class AuthService
         if (token == null || token.ExpiresAt < DateTime.UtcNow || token.RevokedAt != null)
             throw new InvalidOperationException("Invalid refresh token");
 
+        var customer = await _customerRepository.GetByIdAsync(token.CustomerId)
+            ?? throw new InvalidOperationException("Invalid refresh token");
+
+        // Rotate: the presented token is burned and replaced.
         token.RevokedAt = DateTime.UtcNow;
         await _refreshTokenRepository.UpdateAsync(token);
 
-        var newToken = new Domain.Entities.RefreshToken
-        {
-            CustomerId = token.CustomerId,
-            Token = Guid.NewGuid().ToString(),
-            ExpiresAt = DateTime.UtcNow.AddDays(30)
-        };
+        var newRefreshToken = await IssueRefreshTokenAsync(customer.Id);
 
-        await _refreshTokenRepository.AddAsync(newToken);
+        var accessToken = _jwtService.GenerateToken(
+            userId: customer.Id,
+            email: customer.Email,
+            role: "Customer",
+            customerId: customer.Id
+        );
 
         return new LoginResponse
         {
-            AccessToken = "",
-            RefreshToken = newToken.Token,
-            ExpiresAt = newToken.ExpiresAt
+            AccessToken = accessToken,
+            RefreshToken = newRefreshToken.Token,
+            ExpiresAt = DateTime.UtcNow.AddMinutes(_authOptions.AccessTokenLifetimeMinutes)
         };
+    }
+
+    private async Task<Domain.Entities.RefreshToken> IssueRefreshTokenAsync(Guid customerId)
+    {
+        var refreshToken = new Domain.Entities.RefreshToken
+        {
+            CustomerId = customerId,
+            Token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
+            ExpiresAt = DateTime.UtcNow.AddDays(_authOptions.RefreshTokenLifetimeDays)
+        };
+
+        await _refreshTokenRepository.AddAsync(refreshToken);
+        return refreshToken;
     }
 }

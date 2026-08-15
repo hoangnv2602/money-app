@@ -1,3 +1,4 @@
+using DDD.Application.Common;
 using DDD.Domain.Interfaces.Repositories;
 using DDD.Application.Contracts.Category;
 
@@ -8,12 +9,16 @@ public class CategoryService
     private readonly ICategoryGroupRepository _categoryGroupRepository;
     private readonly ICategoryRepository _categoryRepository;
 
+    private readonly ResourceGuard _guard;
+
     public CategoryService(
         ICategoryGroupRepository categoryGroupRepository,
-        ICategoryRepository categoryRepository)
+        ICategoryRepository categoryRepository,
+        ResourceGuard guard)
     {
         _categoryGroupRepository = categoryGroupRepository;
         _categoryRepository = categoryRepository;
+        _guard = guard;
     }
 
     public async Task<List<CategoryGroupDto>> GetAllCategoryGroupsAsync()
@@ -24,6 +29,8 @@ public class CategoryService
 
     public async Task<(IEnumerable<CategoryGroupDto> items, int total)> GetAllCategoryGroupsPagedAsync(int page = 1, int pageSize = 10, string? search = null)
     {
+        _guard.EnsureAdmin();
+
         var (groups, total) = await _categoryGroupRepository.GetAllPagedAsync(page, pageSize, search);
         return (groups.Select(MapGroupToDto), total);
     }
@@ -36,6 +43,8 @@ public class CategoryService
 
     public async Task<CategoryGroupDto> CreateCategoryGroupAsync(CreateCategoryGroupRequest request)
     {
+        _guard.EnsureAdmin();
+
         var group = new Domain.Entities.CategoryGroup
         {
             Name = request.Name,
@@ -51,6 +60,8 @@ public class CategoryService
 
     public async Task<CategoryGroupDto> UpdateCategoryGroupAsync(Guid id, UpdateCategoryGroupRequest request)
     {
+        _guard.EnsureAdmin();
+
         var group = await _categoryGroupRepository.GetByIdAsync(id);
         if (group == null) throw new InvalidOperationException("Category group not found");
 
@@ -65,6 +76,8 @@ public class CategoryService
 
     public async Task DeleteCategoryGroupAsync(Guid id)
     {
+        _guard.EnsureAdmin();
+
         await _categoryGroupRepository.DeleteAsync(id);
     }
 
@@ -88,6 +101,8 @@ public class CategoryService
 
     public async Task<CategoryDto> CreateCategoryAsync(CreateCategoryRequest request)
     {
+        _guard.EnsureAdmin();
+
         var category = new Domain.Entities.Category
         {
             Name = request.Name,
@@ -105,6 +120,8 @@ public class CategoryService
 
     public async Task<CategoryDto> UpdateCategoryAsync(Guid id, UpdateCategoryRequest request)
     {
+        _guard.EnsureAdmin();
+
         var category = await _categoryRepository.GetByIdAsync(id);
         if (category == null) throw new InvalidOperationException("Category not found");
 
@@ -120,6 +137,8 @@ public class CategoryService
 
     public async Task DeleteCategoryAsync(Guid id)
     {
+        _guard.EnsureAdmin();
+
         await _categoryRepository.DeleteAsync(id);
     }
 

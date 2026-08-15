@@ -4,17 +4,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowWebAdmin", policy =>
-    {
-        policy.WithOrigins("http://localhost:5177")
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials();
-    });
-});
-
 builder.Services
     .AddPersistence(builder.Configuration)
     .AddInfrastructure(builder.Configuration)
@@ -26,11 +15,9 @@ var app = builder.Build();
 app.UsePresentation();
 app.MapHubs();
 
-app.UseCors("AllowWebAdmin");
-
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
 
     app.UseSwaggerUI(options =>
     {

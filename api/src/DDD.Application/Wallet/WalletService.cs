@@ -1,5 +1,6 @@
-using DDD.Domain.Interfaces.Repositories;
+using DDD.Application.Common;
 using DDD.Application.Contracts.Wallet;
+using DDD.Domain.Interfaces.Repositories;
 
 namespace DDD.Application.Wallet;
 
@@ -7,17 +8,22 @@ public class WalletService
 {
     private readonly IWalletRepository _walletRepository;
     private readonly IBookTransactionRepository _transactionRepository;
+    private readonly ResourceGuard _guard;
 
     public WalletService(
         IWalletRepository walletRepository,
-        IBookTransactionRepository transactionRepository)
+        IBookTransactionRepository transactionRepository,
+        ResourceGuard guard)
     {
         _walletRepository = walletRepository;
         _transactionRepository = transactionRepository;
+        _guard = guard;
     }
 
     public async Task<List<WalletDto>> GetByCustomerIdAsync(Guid customerId)
     {
+        _guard.EnsureCustomer(customerId);
+
         var wallets = await _walletRepository.GetByCustomerIdAsync(customerId);
         var result = new List<WalletDto>();
         
@@ -35,6 +41,8 @@ public class WalletService
     {
         var wallet = await _walletRepository.GetByIdAsync(id);
         if (wallet == null) return null;
+
+        _guard.EnsureCustomer(wallet.CustomerId);
         
         // Calculate balance from BookTransactions
         wallet.Balance = await _transactionRepository.GetBalanceByWalletIdAsync(id);
@@ -43,6 +51,8 @@ public class WalletService
 
     public async Task<WalletDto> CreateAsync(Guid customerId, CreateWalletRequest request)
     {
+        _guard.EnsureCustomer(customerId);
+
         var wallet = new Domain.Entities.Wallet
         {
             CustomerId = customerId,
@@ -68,6 +78,8 @@ public class WalletService
         var wallet = await _walletRepository.GetByIdAsync(id)
             ?? throw new InvalidOperationException("Wallet not found");
 
+        _guard.EnsureCustomer(wallet.CustomerId);
+
         if (request.Name != null)
             wallet.Name = request.Name;
         if (request.Color != null)
@@ -83,6 +95,7 @@ public class WalletService
 
     public async Task DeleteAsync(Guid id)
     {
+        await _guard.EnsureWalletAsync(id);
         await _walletRepository.DeleteAsync(id);
     }
 

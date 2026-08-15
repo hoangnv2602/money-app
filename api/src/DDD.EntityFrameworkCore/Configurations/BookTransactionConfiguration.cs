@@ -22,7 +22,7 @@ public class BookTransactionConfiguration : EntityConfigurationBase<BookTransact
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(e => e.Wallet)
-            .WithMany()
+            .WithMany(w => w.Transactions)
             .HasForeignKey(e => e.WalletId)
             .OnDelete(DeleteBehavior.Restrict);
 

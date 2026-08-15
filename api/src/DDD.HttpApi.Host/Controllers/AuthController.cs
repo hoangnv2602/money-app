@@ -7,6 +7,7 @@ namespace DDD.HttpApi.Host.Controllers;
 
 [ApiController]
 [Route("api/auth")]
+[AllowAnonymous]
 public class AuthController : ControllerBase
 {
     private readonly AuthService _authService;
@@ -38,11 +39,11 @@ public class AuthController : ControllerBase
     }
 
     /// <summary>
-    /// Register a new admin account (for webadmin)
-    /// NOTE: In production, secure this endpoint properly
+    /// Register a new admin account (for webadmin).
+    /// Anonymous only while no admin exists yet (first-run bootstrap); afterwards an
+    /// authenticated admin must create further admin accounts.
     /// </summary>
     [HttpPost("admin/register")]
-    [AllowAnonymous]
     public async Task<ActionResult<LoginResponse>> AdminRegister([FromBody] AdminRegisterRequest request)
     {
         var response = await _authService.AdminRegisterAsync(

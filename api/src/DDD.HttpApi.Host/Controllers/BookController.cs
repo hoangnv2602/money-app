@@ -8,7 +8,7 @@ namespace DDD.HttpApi.Host.Controllers;
 [ApiController]
 [Route("api/books")]
 [Authorize]
-public class BookController : ControllerBase
+public class BookController : BaseApiController
 {
     private readonly BookService _bookService;
 
@@ -40,9 +40,9 @@ public class BookController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<BookDto>> Create(Guid customerId, [FromBody] CreateBookRequest request)
+    public async Task<ActionResult<BookDto>> Create([FromBody] CreateBookRequest request)
     {
-        var book = await _bookService.CreateAsync(customerId, request);
+        var book = await _bookService.CreateAsync(CurrentCustomerId, request);
         return CreatedAtAction(nameof(GetById), new { id = book.Id }, book);
     }
 

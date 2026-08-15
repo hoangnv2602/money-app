@@ -1,31 +1,40 @@
-using DDD.Domain.Interfaces.Repositories;
+using DDD.Application.Common;
 using DDD.Application.Contracts.Transaction;
+using DDD.Domain.Interfaces.Repositories;
 
 namespace DDD.Application.Transaction;
 
 public class TransactionService
 {
     private readonly IBookTransactionRepository _transactionRepository;
+    private readonly ResourceGuard _guard;
 
-    public TransactionService(IBookTransactionRepository transactionRepository)
+    public TransactionService(IBookTransactionRepository transactionRepository, ResourceGuard guard)
     {
         _transactionRepository = transactionRepository;
+        _guard = guard;
     }
 
     public async Task<List<TransactionDto>> GetByBookIdAsync(Guid bookId)
     {
+        await _guard.EnsureBookAsync(bookId);
+
         var transactions = await _transactionRepository.GetByBookIdAsync(bookId);
         return transactions.Select(MapToDto).ToList();
     }
 
     public async Task<List<TransactionDto>> GetByWalletIdAsync(Guid walletId)
     {
+        await _guard.EnsureWalletAsync(walletId);
+
         var transactions = await _transactionRepository.GetByWalletIdAsync(walletId);
         return transactions.Select(MapToDto).ToList();
     }
 
     public async Task<List<TransactionDto>> GetByDateRangeAsync(Guid bookId, DateTime startDate, DateTime endDate)
     {
+        await _guard.EnsureBookAsync(bookId);
+
         var transactions = await _transactionRepository.GetByDateRangeAsync(bookId, startDate, endDate);
         return transactions.Select(MapToDto).ToList();
     }
@@ -33,11 +42,18 @@ public class TransactionService
     public async Task<TransactionDto?> GetByIdAsync(Guid id)
     {
         var transaction = await _transactionRepository.GetByIdAsync(id);
-        return transaction == null ? null : MapToDto(transaction);
+        if (transaction == null) return null;
+
+        await _guard.EnsureBookAsync(transaction.BookId);
+        return MapToDto(transaction);
     }
 
     public async Task<TransactionDto> CreateAsync(CreateTransactionRequest request)
     {
+        await _guard.EnsureBookAsync(request.BookId);
+        if (request.WalletId.HasValue)
+            await _guard.EnsureWalletAsync(request.WalletId.Value);
+
         var transaction = new Domain.Entities.BookTransaction
         {
             BookId = request.BookId,
@@ -61,7 +77,13 @@ public class TransactionService
         var transaction = await _transactionRepository.GetByIdAsync(id);
         if (transaction == null) throw new InvalidOperationException("Transaction not found");
 
-        if (request.WalletId.HasValue) transaction.WalletId = request.WalletId.Value;
+        await _guard.EnsureBookAsync(transaction.BookId);
+
+        if (request.WalletId.HasValue)
+        {
+            await _guard.EnsureWalletAsync(request.WalletId.Value);
+            transaction.WalletId = request.WalletId.Value;
+        }
         if (request.CategoryId.HasValue) transaction.CategoryId = request.CategoryId.Value;
         if (request.Description != null) transaction.Description = request.Description;
         if (request.Amount.HasValue) transaction.Amount = request.Amount.Value;
@@ -76,6 +98,10 @@ public class TransactionService
 
     public async Task DeleteAsync(Guid id)
     {
+        var transaction = await _transactionRepository.GetByIdAsync(id)
+            ?? throw new InvalidOperationException("Transaction not found");
+
+        await _guard.EnsureBookAsync(transaction.BookId);
         await _transactionRepository.DeleteAsync(id);
     }
 

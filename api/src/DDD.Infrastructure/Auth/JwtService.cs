@@ -21,7 +21,7 @@ public class JwtService : IJwtService
         _expirationMinutes = expirationMinutes;
     }
 
-    public string GenerateToken(int userId, string email, string role, int? customerId = null)
+    public string GenerateToken(Guid userId, string email, string role, Guid? customerId = null)
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secretKey));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

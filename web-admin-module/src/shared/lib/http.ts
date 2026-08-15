@@ -50,6 +50,10 @@ class ApiClient {
         localStorage.removeItem("auth_token")
         localStorage.removeItem("auth_user")
         if (typeof window !== "undefined") {
+          // Deliberate full reload rather than router.push: it drops the React Query
+          // cache and every in-memory store that belonged to the expired session.
+          // This runs outside React, so no router is available here anyway.
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
           window.location.href = "/login"
         }
       }

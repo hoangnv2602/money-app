@@ -23,6 +23,9 @@ class FinanceService {
 
   Stream<void> watchChanges() => _local.watchChanges();
 
+  /// Ngày của giao dịch cũ nhất; null khi chưa có giao dịch nào.
+  Future<DateTime?> earliestTransactionDate() => _local.earliestTransactionDate();
+
   /// Số dư hiện tại của một ví, tính bằng đơn vị hiển thị.
   Future<double> walletBalance(String walletId) async {
     final rows = await _local.getRows();

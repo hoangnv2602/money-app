@@ -18,6 +18,12 @@ abstract class FinanceLocalDataSource {
   /// Số dư ban đầu của từng ví, theo id ví.
   Future<Map<String, int>> getInitialBalances();
 
+  /// Ngày của giao dịch cũ nhất; null khi chưa có giao dịch nào.
+  ///
+  /// Sổ giao dịch dùng mốc này để biết cần bao nhiêu tab tháng — dựng sẵn ba năm rồi
+  /// để người dùng vuốt qua hàng chục tháng trống là vô nghĩa.
+  Future<DateTime?> earliestTransactionDate();
+
   /// Bắn mỗi khi bảng giao dịch hoặc bảng ví đổi.
   ///
   /// Cần để màn hình biết mà vẽ lại khi lượt đồng bộ nền vừa ghi dữ liệu mới xuống —
@@ -61,6 +67,18 @@ class FinanceLocalDataSourceImpl implements FinanceLocalDataSource {
     )..where((tbl) => tbl.isDeleted.equals(false))).get();
 
     return {for (final row in rows) row.walletId: row.initialBalance};
+  }
+
+  @override
+  Future<DateTime?> earliestTransactionDate() async {
+    final txn = _database.transactionsTable;
+
+    final query = _database.selectOnly(txn)
+      ..addColumns([txn.transactionDate.min()])
+      ..where(txn.isDeleted.equals(false));
+
+    final row = await query.getSingleOrNull();
+    return row?.read(txn.transactionDate.min());
   }
 
   @override

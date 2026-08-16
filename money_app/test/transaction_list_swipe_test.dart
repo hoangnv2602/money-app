@@ -107,6 +107,24 @@ void main() {
     sl.registerSingletonAsync<SharedPreferences>(SharedPreferences.getInstance);
     await sl.isReady<SharedPreferences>();
 
+    final baseDb = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(baseDb.close);
+
+    // Số tab tháng cắt theo giao dịch cũ nhất; không có gì cũ thì chỉ còn ba kỳ và
+    // không vuốt lùi được.
+    await baseDb.into(baseDb.transactionsTable).insert(
+          TransactionsTableCompanion.insert(
+            transactionId: 'tx-cu-nhat',
+            walletId: 'w1',
+            description: 'Giao dịch cũ',
+            amount: 1000,
+            transactionType: 2,
+            transactionDate: DateTime.now().subtract(const Duration(days: 200)),
+          ),
+        );
+    sl.registerLazySingleton<FinanceService>(
+      () => FinanceService(FinanceLocalDataSourceImpl(baseDb), baseDb),
+    );
     sl.registerFactory<TransactionCubit>(
         () => TransactionCubit(_FakeTransactionRepository()));
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
@@ -208,6 +226,7 @@ void main() {
     sl.registerLazySingleton<LastWalletStore>(
       () => LastWalletStore(sl<SharedPreferences>()),
     );
+    sl.registerLazySingleton<FinanceService>(() => finance);
     sl.registerFactory<TransactionCubit>(
       () => TransactionCubit(repository, localChanges: finance.watchChanges()),
     );
@@ -263,6 +282,7 @@ void main() {
     sl.registerLazySingleton<LastWalletStore>(
       () => LastWalletStore(sl<SharedPreferences>()),
     );
+    sl.registerLazySingleton<FinanceService>(() => finance);
     sl.registerFactory<TransactionCubit>(
       () => TransactionCubit(TransactionRepositoryImpl(
         remoteDataSource: _OfflineRemote(),
@@ -293,6 +313,11 @@ void main() {
     sl.registerLazySingleton<LastWalletStore>(
       () => LastWalletStore(sl<SharedPreferences>()),
     );
+    final emptyDb = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(emptyDb.close);
+    sl.registerLazySingleton<FinanceService>(
+      () => FinanceService(FinanceLocalDataSourceImpl(emptyDb), emptyDb),
+    );
     sl.registerFactory<TransactionCubit>(
       () => TransactionCubit(_FakeTransactionRepository()),
     );
@@ -318,6 +343,11 @@ void main() {
     sl.registerLazySingleton<LastWalletStore>(
       () => LastWalletStore(sl<SharedPreferences>()),
     );
+    final emptyDb = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(emptyDb.close);
+    sl.registerLazySingleton<FinanceService>(
+      () => FinanceService(FinanceLocalDataSourceImpl(emptyDb), emptyDb),
+    );
     sl.registerFactory<TransactionCubit>(
       () => TransactionCubit(_FakeTransactionRepository()),
     );
@@ -328,6 +358,79 @@ void main() {
 
     expect(find.text('Tất cả ví'), findsOneWidget);
     expect(sl<LastWalletStore>().read(), isNull, reason: 'xoá luôn lựa chọn hỏng');
+  });
+
+  /// Số tab tháng cắt theo giao dịch cũ nhất. Dựng sẵn ba năm rồi để người dùng vuốt
+  /// qua hàng chục tab trống là vô nghĩa.
+  Future<void> pumpWithEarliest(WidgetTester tester, DateTime? earliest) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    await db.into(db.walletsTable).insert(
+          WalletsTableCompanion.insert(walletId: 'w1', name: 'Ví chính'),
+        );
+
+    if (earliest != null) {
+      await db.into(db.transactionsTable).insert(
+            TransactionsTableCompanion.insert(
+              transactionId: 'tx-cu',
+              walletId: 'w1',
+              description: 'Giao dịch cũ nhất',
+              amount: 1000,
+              transactionType: 2,
+              transactionDate: earliest,
+            ),
+          );
+    }
+
+    final finance = FinanceService(FinanceLocalDataSourceImpl(db), db);
+
+    await sl.reset();
+    SharedPreferences.setMockInitialValues({});
+    sl.registerSingletonAsync<SharedPreferences>(SharedPreferences.getInstance);
+    await sl.isReady<SharedPreferences>();
+    sl.registerLazySingleton<LastWalletStore>(
+      () => LastWalletStore(sl<SharedPreferences>()),
+    );
+    sl.registerLazySingleton<FinanceService>(() => finance);
+    sl.registerFactory<TransactionCubit>(
+      () => TransactionCubit(TransactionRepositoryImpl(
+        remoteDataSource: _OfflineRemote(),
+        localDataSource: TransactionLocalDataSourceImpl(db),
+        financeService: finance,
+        outbox: SyncDao(db),
+      )),
+    );
+    sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
+
+    await tester.pumpWidget(const MaterialApp(home: TransactionListPage()));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('không có giao dịch nào thì chỉ còn ba kỳ, không vuốt lùi được',
+      (tester) async {
+    await pumpWithEarliest(tester, null);
+
+    expect(find.byType(TabBarView), findsOneWidget);
+    expect(tester.widget<TabBarView>(find.byType(TabBarView)).children, hasLength(3));
+  });
+
+  testWidgets('dữ liệu bắt đầu từ ba tháng trước thì chỉ có ngần ấy tab',
+      (tester) async {
+    final now = DateTime.now();
+    await pumpWithEarliest(tester, DateTime(now.year, now.month - 3, 15));
+
+    // 3 tháng lùi + kỳ "Tháng này" + kỳ "Tương lai".
+    expect(tester.widget<TabBarView>(find.byType(TabBarView)).children, hasLength(5));
+  });
+
+  testWidgets('dữ liệu chỉ trong tháng này vẫn giữ tối thiểu ba kỳ', (tester) async {
+    await pumpWithEarliest(tester, DateTime.now());
+
+    expect(tester.widget<TabBarView>(find.byType(TabBarView)).children, hasLength(3));
   });
 }
 

@@ -9,6 +9,7 @@ import '../../domain/entities/transaction.dart';
 import '../cubit/transaction_cubit.dart';
 import '../../../../core/preferences/last_wallet_store.dart';
 import 'transaction_detail_page.dart';
+import '../../../../core/finance/finance_service.dart';
 
 class TransactionListPage extends StatefulWidget {
   const TransactionListPage({super.key});
@@ -18,7 +19,9 @@ class TransactionListPage extends StatefulWidget {
 }
 
 class _TransactionListPageState extends State<TransactionListPage>
-    with SingleTickerProviderStateMixin {
+    // Số tab đổi theo dữ liệu nên TabController phải dựng lại; mỗi lần dựng là một
+    // ticker mới, mà SingleTickerProviderStateMixin chỉ cho đúng một cái.
+    with TickerProviderStateMixin {
   late final TransactionCubit _transactionCubit;
   late final WalletCubit _walletCubit;
 
@@ -32,8 +35,14 @@ class _TransactionListPageState extends State<TransactionListPage>
   static const int _kFuture = 0;
   static const int _kThisMonth = 1;
 
-  /// Số kỳ dựng sẵn để vuốt: tương lai + tháng này + 36 tháng đã qua (3 năm).
-  static const int _periodCount = 38;
+  /// Số kỳ vuốt được: tương lai + tháng này + các tháng đã qua **có phát sinh**.
+  ///
+  /// Không dựng sẵn ba năm nữa: người dùng mới dùng app một tháng mà vuốt qua ba chục
+  /// tab trống thì chẳng khác gì màn hình hỏng.
+  int _periodCount = _minPeriodCount;
+
+  /// Tối thiểu ba kỳ để thanh kỳ luôn đủ ba ô, kể cả khi chưa có giao dịch nào.
+  static const int _minPeriodCount = 3;
 
   /// Tab xếp theo dòng thời gian: tháng cũ nhất ở trái, "Tương lai" ở tận cùng bên phải.
   /// Chỉ số kỳ lại đếm ngược (0 = tương lai) nên hai chiều phải quy đổi cho nhau.
@@ -70,7 +79,8 @@ class _TransactionListPageState extends State<TransactionListPage>
 
   /// Mỗi kỳ là một tab; vuốt ngang để chuyển kỳ, chạm nhãn cũng được.
   /// Danh sách tab cuộn ngang nên không bị giới hạn ba mục như trước.
-  late final TabController _periodTabController;
+  // Không `final`: dựng lại mỗi khi số kỳ đổi theo dữ liệu.
+  late TabController _periodTabController;
 
   @override
   void initState() {
@@ -81,24 +91,74 @@ class _TransactionListPageState extends State<TransactionListPage>
     // Mở lại đúng ví lần trước đang xem thay vì luôn bắt đầu ở "Tất cả ví".
     _selectedWalletId = _lastWallet.read();
 
-    _periodTabController = TabController(
+    _periodTabController = _newTabController();
+
+    _loadTransactions(refreshWallets: true);
+    _syncPeriodCount();
+  }
+
+  TabController _newTabController() {
+    final controller = TabController(
       length: _periodCount,
-      initialIndex: _periodCount - 1 - _kThisMonth,
+      initialIndex: _tabOf(_periodIndex).clamp(0, _periodCount - 1),
       vsync: this,
     )..addListener(_onTabChanged);
 
     // Bám theo animation chứ không chờ controller báo đã đổi tab: `addListener` chỉ
     // bắn khi cú vuốt đã dừng hẳn, nên thanh kỳ sáng lên trễ hơn ngón tay một nhịp.
-    _periodTabController.animation?.addListener(_onTabAnimation);
+    controller.animation?.addListener(_onTabAnimation);
 
-    _loadTransactions(refreshWallets: true);
+    return controller;
+  }
+
+  void _disposeTabController(TabController controller) {
+    controller.animation?.removeListener(_onTabAnimation);
+    controller.removeListener(_onTabChanged);
+    controller.dispose();
+  }
+
+  /// Cắt số tab theo tháng cũ nhất thật sự có giao dịch.
+  ///
+  /// Chạy lại sau mỗi lượt nạp vì dữ liệu có thể vừa được đồng bộ về, hoặc người dùng
+  /// vừa ghi một khoản cho tháng cũ hơn.
+  Future<void> _syncPeriodCount() async {
+    final earliest = await sl<FinanceService>().earliestTransactionDate();
+    if (!mounted) return;
+
+    final count = _periodCountFor(earliest);
+    if (count == _periodCount) return;
+
+    final previous = _periodTabController;
+
+    setState(() {
+      _periodCount = count;
+      // Kỳ đang xem có thể nằm ngoài phạm vi mới (dữ liệu cũ vừa bị xoá hết).
+      _periodIndex = _periodIndex.clamp(0, _periodCount - 1);
+      _periodTabController = _newTabController();
+    });
+
+    // Huỷ controller cũ sau khi khung hình mới đã dựng xong: TabBar và TabBarView của
+    // khung hình đang hiển thị vẫn còn trỏ vào nó.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _disposeTabController(previous);
+    });
+  }
+
+  /// Số kỳ cần có để vuốt tới tận tháng của giao dịch cũ nhất.
+  static int _periodCountFor(DateTime? earliest) {
+    if (earliest == null) return _minPeriodCount;
+
+    final now = DateTime.now();
+    final monthsBack =
+        (now.year - earliest.year) * 12 + (now.month - earliest.month);
+
+    // +2 cho kỳ "Tương lai" và "Tháng này".
+    return (monthsBack + 2).clamp(_minPeriodCount, 1200);
   }
 
   @override
   void dispose() {
-    _periodTabController.animation?.removeListener(_onTabAnimation);
-    _periodTabController.removeListener(_onTabChanged);
-    _periodTabController.dispose();
+    _disposeTabController(_periodTabController);
     for (final controller in _scrollControllers.values) {
       controller.dispose();
     }
@@ -219,7 +279,10 @@ class _TransactionListPageState extends State<TransactionListPage>
         // Nạp trước sau khi kỳ đang xem đã xong, không phải song song: kỳ người dùng
         // đang nhìn phải được ưu tiên đường truyền.
         .then((_) {
-      if (mounted) _prefetchNeighbours();
+      if (!mounted) return;
+
+      _prefetchNeighbours();
+      _syncPeriodCount();
     });
   }
 

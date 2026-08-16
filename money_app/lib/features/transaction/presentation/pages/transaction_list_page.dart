@@ -200,12 +200,15 @@ class _TransactionListPageState extends State<TransactionListPage>
 
   /// [refreshWallets] chỉ bật khi số dư có thể đã đổi (kéo làm mới, vừa thêm/xoá
   /// giao dịch). Đổi tab thì số dư ví không đổi — gọi lại chỉ tổ giật.
-  void _loadTransactions({bool refreshWallets = false, bool forceRefresh = false}) {
+  Future<void> _loadTransactions({
+    bool refreshWallets = false,
+    bool forceRefresh = false,
+  }) {
     if (refreshWallets) _walletCubit.loadWallets(forceRefresh: forceRefresh);
 
     final range = _rangeOf(_periodIndex);
 
-    _transactionCubit
+    return _transactionCubit
         .loadTransactions(
           walletId: _selectedWalletId,
           allWallets: _selectedWalletId == null,
@@ -820,7 +823,13 @@ class _TransactionListPageState extends State<TransactionListPage>
     await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (_) => TransactionDetailPage(transaction: transaction),
+        builder: (_) => TransactionDetailPage(
+          transaction: transaction,
+          // Nạp lại **trước** khi màn chi tiết đóng: sổ giao dịch hiện ra là đã đúng
+          // rồi. Để nó tự nạp sau khi điều hướng thì người dùng thấy dòng vừa xoá còn
+          // nằm đó thêm một nhịp rồi mới biến mất.
+          onChanged: () => _loadTransactions(refreshWallets: true),
+        ),
       ),
     );
 

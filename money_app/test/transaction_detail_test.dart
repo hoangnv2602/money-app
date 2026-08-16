@@ -237,4 +237,63 @@ void main() {
 
     expect(find.textContaining('Cả hai vế ở hai ví đều bị xoá'), findsOneWidget);
   });
+
+  /// Nạp lại phải xong **trước** khi màn chi tiết đóng. Ngược lại, người dùng quay ra
+  /// tới nơi rồi mới thấy dòng vừa xoá biến mất — trông như màn hình giật một nhịp.
+  testWidgets('nạp lại xong mới đóng màn chi tiết', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final order = <String>[];
+
+    await tester.pumpWidget(MaterialApp(
+      home: Navigator(
+        onGenerateRoute: (_) => MaterialPageRoute(
+          builder: (_) => TransactionDetailPage(
+            transaction: transaction,
+            onChanged: () async {
+              await Future<void>.delayed(const Duration(milliseconds: 50));
+              order.add('nạp lại');
+            },
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Xoá giao dịch'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xoá'));
+
+    // Trong lúc chờ, nút phải khoá lại và hiện vòng quay để người dùng biết đang bận.
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await tester.pumpAndSettle();
+    order.add('đóng màn hình');
+
+    expect(order, ['nạp lại', 'đóng màn hình']);
+  });
+
+  testWidgets('xoá hỏng thì mở khoá lại nút, không đóng màn hình', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(MaterialApp(
+      home: TransactionDetailPage(
+        transaction: transaction,
+        onChanged: () async => throw Exception('mạng hỏng'),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Xoá giao dịch'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xoá'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TransactionDetailPage), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing,
+        reason: 'hỏng rồi thì đừng để nút quay mãi');
+  });
 }

@@ -11,7 +11,18 @@ import 'add_transaction_page.dart';
 class TransactionDetailPage extends StatefulWidget {
   final Transaction transaction;
 
-  const TransactionDetailPage({super.key, required this.transaction});
+  /// Nạp lại dữ liệu cho màn hình phía sau, chạy xong mới đóng màn này.
+  ///
+  /// Chờ ở đây thay vì để màn kia tự nạp sau khi điều hướng: người dùng nhìn thấy
+  /// vòng quay ngay trên nút vừa bấm, rồi quay ra một danh sách đã đúng — thay vì ra
+  /// tới nơi mới thấy dòng vừa xoá biến mất.
+  final Future<void> Function()? onChanged;
+
+  const TransactionDetailPage({
+    super.key,
+    required this.transaction,
+    this.onChanged,
+  });
 
   @override
   State<TransactionDetailPage> createState() => _TransactionDetailPageState();
@@ -19,6 +30,9 @@ class TransactionDetailPage extends StatefulWidget {
 
 class _TransactionDetailPageState extends State<TransactionDetailPage> {
   late Transaction _transaction;
+
+  /// Đang xoá và chờ nạp lại; khoá các nút để không bấm chồng.
+  bool _working = false;
 
   @override
   void initState() {
@@ -182,6 +196,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
             'Xoá giao dịch',
             Colors.red,
             _confirmDelete,
+            busy: _working,
           ),
         ],
       ),
@@ -192,23 +207,34 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
     IconData icon,
     String label,
     Color color,
-    VoidCallback onTap,
-  ) {
+    VoidCallback onTap, {
+    bool busy = false,
+  }) {
     return InkWell(
-      onTap: onTap,
+      onTap: _working ? null : onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 20, color: color),
+            if (busy)
+              SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation(color),
+                ),
+              )
+            else
+              Icon(icon, size: 20, color: color),
             const SizedBox(width: 8),
             Text(
               label,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
-                color: color,
+                color: _working ? color.withValues(alpha: 0.5) : color,
               ),
             ),
           ],
@@ -232,7 +258,10 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
 
     // Sửa xong thì đóng luôn màn chi tiết: nội dung ở đây đã cũ, và sổ giao dịch phía
     // sau mới là nơi thấy được kết quả.
-    if (saved == true && mounted) Navigator.pop(context, true);
+    if (saved != true || !mounted) return;
+
+    await widget.onChanged?.call();
+    if (mounted) Navigator.pop(context, true);
   }
 
   Future<void> _openDuplicate() async {
@@ -248,7 +277,10 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
       ),
     );
 
-    if (saved == true && mounted) Navigator.pop(context, true);
+    if (saved != true || !mounted) return;
+
+    await widget.onChanged?.call();
+    if (mounted) Navigator.pop(context, true);
   }
 
   Future<void> _confirmDelete() async {
@@ -280,17 +312,23 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
+    setState(() => _working = true);
+
     try {
       // Gọi thẳng repository chứ không dựng thêm một TransactionCubit: cubit đăng ký
-      // kiểu factory nên ở đây sẽ ra một instance mới, và nó lại tự nạp lại toàn bộ
-      // lịch sử. Sổ giao dịch phía sau đã nghe tín hiệu đổi dữ liệu rồi.
+      // kiểu factory nên ở đây sẽ ra một instance mới và nó lại nạp lại toàn bộ lịch sử.
       await sl<TransactionRepository>().deleteTransaction(_transaction.id);
+
+      // Nạp lại danh sách phía sau **trước khi** đóng màn này.
+      await widget.onChanged?.call();
       if (!mounted) return;
 
       messenger.showSnackBar(const SnackBar(content: Text('Đã xoá giao dịch')));
       navigator.pop(true);
     } catch (e) {
       if (!mounted) return;
+
+      setState(() => _working = false);
       messenger.showSnackBar(SnackBar(content: Text('Không xoá được: $e')));
     }
   }

@@ -54,3 +54,21 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # Roboto đóng gói kèm app thay vì tải từ mạng: app dùng được khi offline và chữ
+  # không nhảy font ở khung hình đầu. Bản chép từ material_fonts của Flutter SDK,
+  # đã kiểm có đủ dấu tiếng Việt và ký hiệu ₫ (giấy phép: Roboto_LICENSE.txt).
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Roboto-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Roboto-Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700

@@ -14,6 +14,9 @@ class AppTheme {
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
+      // Một khai báo ở đây là mọi Text trong app đổi theo; các chỗ đặt TextStyle riêng
+      // chỉ chỉnh cỡ/độ đậm nên vẫn kế thừa font này.
+      fontFamily: 'Roboto',
       colorScheme: ColorScheme.fromSeed(
         seedColor: primaryColor,
         primary: primaryColor,

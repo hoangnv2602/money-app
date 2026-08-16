@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import '../../domain/entities/transaction.dart';
@@ -103,9 +104,33 @@ class TransactionCubit extends Cubit<TransactionState> {
 
   final TransactionRepository _repository;
 
+  /// Bao lâu thì một kỳ đã tải được coi là còn dùng được mà không cần gọi lại API.
+  ///
+  /// Không có ngưỡng này thì mỗi lần vuốt qua vuốt lại đều bắn thêm hai request cho
+  /// cùng một kỳ vừa tải xong — nạp trước bao nhiêu cũng vô nghĩa. Dữ liệu do chính
+  /// người dùng đổi thì đã có [_invalidateCache] lo, nên hai phút là thoải mái.
+  static const Duration _freshFor = Duration(minutes: 2);
+
   /// Kết quả của từng kỳ đã xem, giữ trong bộ nhớ để quay lại tab cũ là hiện ngay.
   /// Không có cache thì mỗi lần đổi tab màn hình trắng xoá rồi chờ hai lượt gọi API.
   final Map<String, TransactionLoaded> _cache = {};
+
+  /// Lúc mỗi kỳ được tải xong, để biết còn tươi hay đã cần gọi lại.
+  final Map<String, DateTime> _fetchedAt = {};
+
+  /// Số trang đã tải của từng kỳ. Không nhớ thì quay lại một kỳ từng bấm "tải thêm"
+  /// sẽ đếm lại từ trang 1 và nối trùng dữ liệu vào danh sách.
+  final Map<String, int> _pages = {};
+
+  /// Kỳ đang có request bay trên đường — chặn hai lần gọi chồng nhau cho cùng một kỳ
+  /// khi người dùng vuốt nhanh.
+  final Set<String> _inFlight = {};
+
+  /// Tăng mỗi khi cache đổi.
+  ///
+  /// State của cubit chỉ mô tả kỳ đang xem, nên các trang nằm kề — vốn đọc thẳng cache —
+  /// không có cách nào biết dữ liệu của mình vừa về. Đây là tín hiệu để chúng vẽ lại.
+  final ValueNotifier<int> cacheRevision = ValueNotifier(0);
 
   /// Ví đang lọc; null = xem gộp mọi ví.
   String? _walletId;
@@ -141,39 +166,81 @@ class TransactionCubit extends Cubit<TransactionState> {
 
     _start = start;
     _end = end;
-    _page = 1;
 
     final key = _cacheKey();
     final cached = _cache[key];
 
-    if (cached != null && !forceRefresh) {
+    // Trang đã tải tới đâu là thuộc về từng kỳ, không phải một biến đếm dùng chung.
+    _page = cached == null ? 1 : (_pages[key] ?? 1);
+
+    if (cached != null) {
       // Hiện ngay dữ liệu cũ rồi mới lặng lẽ tải lại — đổi tab không còn nháy trắng.
       emit(cached);
+
+      // Vừa tải xong cách đây chưa lâu thì khỏi gọi lại: đây là thứ khiến vuốt qua
+      // vuốt lại giữa vài kỳ trở nên tức thì thay vì lần nào cũng chờ mạng.
+      if (!forceRefresh && _isFresh(key)) return;
     } else {
       emit(TransactionLoading());
     }
 
+    await _fetchInto(key, walletId: _walletId, start: _start, end: _end);
+
+    // Không có dữ liệu cũ mà tải cũng hỏng thì mới đưa người dùng sang màn hình lỗi.
+    if (cached == null && _cache[key] == null && key == _cacheKey()) {
+      emit(const TransactionError('Không tải được giao dịch'));
+    }
+  }
+
+  /// Tải sẵn một kỳ vào cache mà không đụng tới kỳ đang hiển thị.
+  ///
+  /// Màn hình gọi hàm này cho hai kỳ nằm kề bên, nên lúc người dùng vuốt sang thì dữ
+  /// liệu đã nằm sẵn trong bộ nhớ và hiện ra ngay, không phải chờ hai lượt gọi API.
+  Future<void> prefetch({
+    String? walletId,
+    DateTime? start,
+    DateTime? end,
+  }) async {
+    final key = _keyFor(walletId, start, end);
+
+    // Đã có sẵn và còn tươi, hoặc đang trên đường về — không việc gì phải gọi thêm.
+    if (_isFresh(key) || _inFlight.contains(key)) return;
+
+    await _fetchInto(key, walletId: walletId, start: start, end: end);
+  }
+
+  /// Gọi API cho một kỳ rồi cất vào cache. Chỉ hiển thị nếu kỳ đó đúng là kỳ người
+  /// dùng đang xem — kết quả nạp trước hoặc kết quả về muộn không được đè lên màn hình.
+  Future<void> _fetchInto(
+    String key, {
+    required String? walletId,
+    required DateTime? start,
+    required DateTime? end,
+  }) async {
+    if (_inFlight.contains(key)) return;
+    _inFlight.add(key);
+
     try {
       final transactions = await _repository.getTransactions(
-        walletId: _walletId,
-        startDate: _start,
-        endDate: _end,
-        page: _page,
+        walletId: walletId,
+        startDate: start,
+        endDate: end,
+        page: 1,
         pageSize: _pageSize,
       );
 
       // Tổng do server tính trên toàn bộ phạm vi; cộng ở client chỉ ra số của trang đầu.
       final totals = await _repository.getTotals(
-        walletId: _walletId,
-        startDate: _start,
-        endDate: _end,
+        walletId: walletId,
+        startDate: start,
+        endDate: end,
       );
 
       final loaded = TransactionLoaded(
         transactions: transactions,
-        walletId: _walletId,
-        start: _start,
-        end: _end,
+        walletId: walletId,
+        start: start,
+        end: end,
         currency: totals.currency,
         totalIncome: totals.income,
         totalExpense: totals.expense,
@@ -181,22 +248,51 @@ class TransactionCubit extends Cubit<TransactionState> {
       );
 
       _cache[key] = loaded;
+      _fetchedAt[key] = DateTime.now();
+      _pages[key] = 1;
+      cacheRevision.value++;
 
-      // Người dùng có thể đã vuốt sang kỳ khác trong lúc chờ mạng; kết quả cũ về sau
-      // thì chỉ cất vào cache, không đè lên màn hình đang xem.
-      if (key == _cacheKey()) emit(loaded);
-    } catch (e) {
-      // Đang có dữ liệu cũ thì giữ nguyên, đừng đá người dùng sang màn hình lỗi.
-      if (cached == null) emit(TransactionError(e.toString()));
+      if (key == _cacheKey()) {
+        _page = 1;
+        emit(loaded);
+      }
+    } catch (_) {
+      // Nuốt lỗi ở đây là cố ý: nạp trước hỏng thì người dùng không cần biết, còn kỳ
+      // đang xem thì loadTransactions tự quyết định có báo lỗi hay không.
+    } finally {
+      _inFlight.remove(key);
     }
   }
 
+  bool _isFresh(String key) {
+    final at = _fetchedAt[key];
+    return at != null && DateTime.now().difference(at) < _freshFor;
+  }
+
+  /// Dữ liệu đã có sẵn của một kỳ bất kỳ, không nhất thiết là kỳ đang xem.
+  ///
+  /// Màn hình dùng hàm này để vẽ các trang nằm kề ngay giữa lúc vuốt — nếu chúng đọc
+  /// state của cubit thì cả ba trang đều hiện số liệu của kỳ đang xem.
+  TransactionLoaded? cachedFor({
+    String? walletId,
+    DateTime? start,
+    DateTime? end,
+  }) =>
+      _cache[_keyFor(walletId, start, end)];
+
   /// Khoá cache theo đúng bộ lọc đang xem.
-  String _cacheKey() =>
-      '${_walletId ?? 'all'}|${_start?.toIso8601String() ?? ''}|${_end?.toIso8601String() ?? ''}';
+  String _cacheKey() => _keyFor(_walletId, _start, _end);
+
+  static String _keyFor(String? walletId, DateTime? start, DateTime? end) =>
+      '${walletId ?? 'all'}|${start?.toIso8601String() ?? ''}|${end?.toIso8601String() ?? ''}';
 
   /// Dữ liệu đã đổi (thêm/sửa/xoá/chuyển tiền) thì mọi kỳ đều có thể sai — bỏ hết cache.
-  void _invalidateCache() => _cache.clear();
+  void _invalidateCache() {
+    _cache.clear();
+    _fetchedAt.clear();
+    _pages.clear();
+    cacheRevision.value++;
+  }
 
   /// Tải thêm trang kế tiếp và nối vào danh sách đang hiển thị.
   Future<void> loadMore() async {
@@ -221,7 +317,10 @@ class TransactionCubit extends Cubit<TransactionState> {
         isLoadingMore: false,
       );
 
-      _cache[_cacheKey()] = merged;
+      final key = _cacheKey();
+      _cache[key] = merged;
+      _pages[key] = _page;
+      cacheRevision.value++;
       emit(merged);
     } catch (e) {
       // Tải thêm hỏng thì giữ nguyên phần đã có, không đá người dùng về màn hình lỗi.
@@ -263,5 +362,11 @@ class TransactionCubit extends Cubit<TransactionState> {
     await _repository.createTransfer(data);
     _invalidateCache();
     await loadTransactions(start: _start, end: _end, forceRefresh: true);
+  }
+
+  @override
+  Future<void> close() {
+    cacheRevision.dispose();
+    return super.close();
   }
 }

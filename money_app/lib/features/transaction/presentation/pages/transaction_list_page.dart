@@ -55,7 +55,11 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// null = đang xem gộp mọi ví.
   String? _selectedWalletId;
 
-  final _scrollController = ScrollController();
+  /// Mỗi kỳ một ScrollController riêng.
+  ///
+  /// Trong lúc vuốt, PageView giữ sống cả ba trang cùng lúc; dùng chung một controller
+  /// thì nó bị gắn vào nhiều danh sách và đọc `position` sẽ ném lỗi.
+  final Map<int, ScrollController> _scrollControllers = {};
 
   /// Mỗi kỳ là một tab; vuốt ngang để chuyển kỳ, chạm nhãn cũng được.
   /// Danh sách tab cuộn ngang nên không bị giới hạn ba mục như trước.
@@ -66,7 +70,6 @@ class _TransactionListPageState extends State<TransactionListPage>
     super.initState();
     _transactionCubit = sl<TransactionCubit>();
     _walletCubit = sl<WalletCubit>()..loadWallets();
-    _scrollController.addListener(_onScroll);
 
     _periodTabController = TabController(
       length: _periodCount,
@@ -74,23 +77,46 @@ class _TransactionListPageState extends State<TransactionListPage>
       vsync: this,
     )..addListener(_onTabChanged);
 
+    // Bám theo animation chứ không chờ controller báo đã đổi tab: `addListener` chỉ
+    // bắn khi cú vuốt đã dừng hẳn, nên thanh kỳ sáng lên trễ hơn ngón tay một nhịp.
+    _periodTabController.animation?.addListener(_onTabAnimation);
+
     _loadTransactions(refreshWallets: true);
   }
 
   @override
   void dispose() {
+    _periodTabController.animation?.removeListener(_onTabAnimation);
     _periodTabController.removeListener(_onTabChanged);
     _periodTabController.dispose();
-    _scrollController.dispose();
+    for (final controller in _scrollControllers.values) {
+      controller.dispose();
+    }
     _transactionCubit.close();
     _walletCubit.close();
     super.dispose();
   }
 
-  void _onTabChanged() {
-    // Bỏ qua các khung hình trung gian của animation, chỉ nạp khi đã dừng ở tab mới.
-    if (_periodTabController.indexIsChanging) return;
+  /// Vuốt qua khỏi nửa đường là coi như đã sang kỳ mới: thanh kỳ sáng lên và dữ liệu
+  /// bắt đầu nạp ngay lúc đó, thay vì đợi trang trượt xong mới nhúc nhích.
+  void _onTabAnimation() {
+    final value = _periodTabController.animation?.value;
+    if (value == null) return;
 
+    final target = _periodOf(value.round());
+    if (target != _periodIndex) _selectPeriod(target);
+  }
+
+  void _onTabChanged() {
+    // Chạm vào nhãn để nhảy xa: animation còn đang chạy thì đã biết đích đến, tải
+    // trước ngay lúc này để lúc dừng lại là có dữ liệu.
+    if (_periodTabController.indexIsChanging) {
+      _prefetchPeriod(_periodOf(_periodTabController.index));
+      return;
+    }
+
+    // Bình thường _onTabAnimation đã đổi kỳ từ giữa cú vuốt rồi; đây chỉ là lưới an
+    // toàn cho những đường đi không qua animation.
     final target = _periodOf(_periodTabController.index);
     if (target != _periodIndex) _selectPeriod(target);
   }
@@ -133,24 +159,62 @@ class _TransactionListPageState extends State<TransactionListPage>
 
 
 
+  ScrollController _scrollControllerFor(int period) =>
+      _scrollControllers.putIfAbsent(period, () {
+        final controller = ScrollController();
+        controller.addListener(() => _onScroll(period, controller));
+        return controller;
+      });
+
   /// Gần chạm đáy thì tải thêm; cubit tự bỏ qua nếu đã hết dữ liệu hoặc đang tải.
-  void _onScroll() {
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 300) {
+  void _onScroll(int period, ScrollController controller) {
+    // Chỉ trang đang xem mới được tải thêm: cubit chỉ giữ số trang của kỳ hiện tại,
+    // trang kề mà cũng gọi thì nối dữ liệu vào nhầm kỳ.
+    if (period != _periodIndex || !controller.hasClients) return;
+
+    if (controller.position.pixels >= controller.position.maxScrollExtent - 300) {
       _transactionCubit.loadMore();
     }
   }
 
   /// [refreshWallets] chỉ bật khi số dư có thể đã đổi (kéo làm mới, vừa thêm/xoá
   /// giao dịch). Đổi tab thì số dư ví không đổi — gọi lại chỉ tổ giật.
-  void _loadTransactions({bool refreshWallets = false}) {
+  void _loadTransactions({bool refreshWallets = false, bool forceRefresh = false}) {
     if (refreshWallets) _walletCubit.loadWallets();
 
     final range = _rangeOf(_periodIndex);
 
-    _transactionCubit.loadTransactions(
+    _transactionCubit
+        .loadTransactions(
+          walletId: _selectedWalletId,
+          allWallets: _selectedWalletId == null,
+          start: range.start,
+          end: range.end,
+          forceRefresh: forceRefresh,
+        )
+        // Nạp trước sau khi kỳ đang xem đã xong, không phải song song: kỳ người dùng
+        // đang nhìn phải được ưu tiên đường truyền.
+        .then((_) {
+      if (mounted) _prefetchNeighbours();
+    });
+  }
+
+  /// Tải sẵn hai kỳ nằm ngay bên cạnh để lúc vuốt sang là có ngay.
+  ///
+  /// Chỉ hai kỳ kề, không nhiều hơn: vuốt liên tục qua nhiều kỳ mà nạp trước quá rộng
+  /// thì số request tăng nhanh hơn hẳn số kỳ người dùng thật sự dừng lại xem.
+  void _prefetchNeighbours() {
+    for (final period in [_periodIndex - 1, _periodIndex + 1]) {
+      _prefetchPeriod(period);
+    }
+  }
+
+  void _prefetchPeriod(int period) {
+    if (period < 0 || period >= _periodCount) return;
+
+    final range = _rangeOf(period);
+    _transactionCubit.prefetch(
       walletId: _selectedWalletId,
-      allWallets: _selectedWalletId == null,
       start: range.start,
       end: range.end,
     );
@@ -212,7 +276,9 @@ class _TransactionListPageState extends State<TransactionListPage>
                       ),
                     ),
                     IconButton(
-                      onPressed: _loadTransactions,
+                      // Bấm tải lại là muốn số mới nhất, phải bỏ qua ngưỡng "còn tươi".
+                      onPressed: () =>
+                          _loadTransactions(refreshWallets: true, forceRefresh: true),
                       icon: const Icon(Icons.refresh, color: AppTheme.textSecondary, size: 22),
                       tooltip: 'Tải lại',
                     ),
@@ -231,16 +297,15 @@ class _TransactionListPageState extends State<TransactionListPage>
                 ),
               ),
 
-              // Mọi trang dùng chung một state của cubit: chỉ trang đang hiển thị mới
-              // có dữ liệu đúng kỳ, các trang bên cạnh chỉ lướt qua trong lúc vuốt.
+              // Mỗi trang vẽ đúng kỳ của mình: trang đang xem đọc state của cubit, hai
+              // trang kề đọc thẳng cache — nhờ vậy giữa cú vuốt đã thấy số liệu thật.
+              // PageView chỉ dựng trang đang xem và hai trang kề, không phải cả 38.
               Expanded(
                 child: TabBarView(
                   controller: _periodTabController,
-                  // Mọi trang cùng đọc một state của cubit nên nội dung giống nhau;
-                  // PageView chỉ dựng trang đang xem và hai trang kề, không phải cả 38.
                   children: [
-                    for (var i = 0; i < _periodCount; i++)
-                      _buildTabContent(currencyFormat),
+                    for (var tab = 0; tab < _periodCount; tab++)
+                      _buildTabContent(currencyFormat, _periodOf(tab)),
                   ],
                 ),
               ),
@@ -399,127 +464,169 @@ class _TransactionListPageState extends State<TransactionListPage>
     );
   }
 
-  Widget _buildTabContent(NumberFormat currencyFormat) {
+  /// Nội dung một kỳ.
+  ///
+  /// Kỳ đang xem lấy từ state của cubit (có đủ trạng thái đang tải, lỗi, tải thêm).
+  /// Các kỳ khác lấy từ cache: state luôn mô tả kỳ đang xem, nên nếu trang kề cũng đọc
+  /// state thì giữa cú vuốt cả ba trang cùng hiện một bộ số liệu.
+  Widget _buildTabContent(NumberFormat currencyFormat, int period) {
+    // Mọi trang dựng cùng một bộ khung, kể cả trang đang xem: giữa cú vuốt kỳ đang xem
+    // đổi liên tục, nếu hai nhánh khác kiểu widget thì Flutter tháo cả cây con ra dựng
+    // lại và người dùng thấy chớp một nhịp.
     return BlocBuilder<TransactionCubit, TransactionState>(
-      builder: (context, state) {
-        if (state is TransactionLoading) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        if (state is TransactionError) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.error_outline, size: 48, color: Colors.red[300]),
-                const SizedBox(height: 12),
-                Text('Không thể tải giao dịch', style: TextStyle(color: AppTheme.textSecondary)),
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: () => _loadTransactions(refreshWallets: true),
-                  child: const Text('Thử lại'),
-                ),
-              ],
-            ),
+      builder: (context, state) => ValueListenableBuilder<int>(
+        // Cache đổi thì cubit không emit gì cả, phải có tín hiệu riêng để vẽ lại khi
+        // dữ liệu nạp trước vừa về.
+        valueListenable: _transactionCubit.cacheRevision,
+        builder: (context, _, _) {
+          return _buildPeriodBody(
+            currencyFormat,
+            period,
+            period == _periodIndex ? state : _cachedStateOf(period),
           );
-        }
-
-        if (state is TransactionLoaded) {
-          if (state.transactions.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.receipt_long_outlined, size: 64, color: AppTheme.textSecondary),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Không có giao dịch nào trong kỳ "${_labelOf(_periodIndex)}"',
-                    style: const TextStyle(color: AppTheme.textSecondary),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          // Tổng của cả tháng do server tính (đã loại chuyển tiền). Cộng lại từ danh
-          // sách đang hiển thị sẽ sai ngay khi tháng đó có nhiều hơn một trang.
-          final totalIncome = state.totalIncome;
-          final totalExpense = state.totalExpense;
-
-          return Column(
-            children: [
-              // Summary
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                color: Colors.white,
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('Tiền vào',
-                            style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
-                        Text('+${currencyFormat.format(totalIncome)} đ', style: const TextStyle(color: Colors.green, fontSize: 14, fontWeight: FontWeight.w600)),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('Tiền ra',
-                            style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
-                        Text('-${currencyFormat.format(totalExpense)} đ', style: const TextStyle(color: Colors.red, fontSize: 14, fontWeight: FontWeight.w600)),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    const Divider(),
-                    const SizedBox(height: 4),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Text(
-                          '${totalIncome >= totalExpense ? '+' : ''}${currencyFormat.format(totalIncome - totalExpense)} đ',
-                          style: TextStyle(
-                            color: totalIncome >= totalExpense ? Colors.green : Colors.red,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              // Transaction list
-              Expanded(
-                child: _buildTransactionList(currencyFormat, state.transactions),
-              ),
-            ],
-          );
-        }
-
-        return const SizedBox.shrink();
-      },
+        },
+      ),
     );
   }
 
-  Widget _buildTransactionList(NumberFormat currencyFormat, List<Transaction> transactions) {
+  /// Dữ liệu đã có của một kỳ không phải kỳ đang xem; chưa có thì hiện vòng quay.
+  TransactionState _cachedStateOf(int period) {
+    final range = _rangeOf(period);
+
+    return _transactionCubit.cachedFor(
+          walletId: _selectedWalletId,
+          start: range.start,
+          end: range.end,
+        ) ??
+        TransactionLoading();
+  }
+
+  Widget _buildPeriodBody(
+    NumberFormat currencyFormat,
+    int period,
+    TransactionState state,
+  ) {
+    if (state is TransactionLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (state is TransactionError) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.error_outline, size: 48, color: Colors.red[300]),
+            const SizedBox(height: 12),
+            Text('Không thể tải giao dịch', style: TextStyle(color: AppTheme.textSecondary)),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () =>
+                  _loadTransactions(refreshWallets: true, forceRefresh: true),
+              child: const Text('Thử lại'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (state is TransactionLoaded) {
+      if (state.transactions.isEmpty) {
+        return Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.receipt_long_outlined, size: 64, color: AppTheme.textSecondary),
+              const SizedBox(height: 16),
+              Text(
+                'Không có giao dịch nào trong kỳ "${_labelOf(period)}"',
+                style: const TextStyle(color: AppTheme.textSecondary),
+              ),
+            ],
+          ),
+        );
+      }
+
+      // Tổng của cả tháng do server tính (đã loại chuyển tiền). Cộng lại từ danh
+      // sách đang hiển thị sẽ sai ngay khi tháng đó có nhiều hơn một trang.
+      final totalIncome = state.totalIncome;
+      final totalExpense = state.totalExpense;
+
+      return Column(
+        children: [
+          // Summary
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            color: Colors.white,
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Tiền vào',
+                        style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+                    Text('+${currencyFormat.format(totalIncome)} đ', style: const TextStyle(color: Colors.green, fontSize: 14, fontWeight: FontWeight.w600)),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Tiền ra',
+                        style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+                    Text('-${currencyFormat.format(totalExpense)} đ', style: const TextStyle(color: Colors.red, fontSize: 14, fontWeight: FontWeight.w600)),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                const Divider(),
+                const SizedBox(height: 4),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${totalIncome >= totalExpense ? '+' : ''}${currencyFormat.format(totalIncome - totalExpense)} đ',
+                      style: TextStyle(
+                        color: totalIncome >= totalExpense ? Colors.green : Colors.red,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          // Transaction list
+          Expanded(
+            child: _buildTransactionList(currencyFormat, period, state),
+          ),
+        ],
+      );
+    }
+
+    return const SizedBox.shrink();
+  }
+
+  Widget _buildTransactionList(
+    NumberFormat currencyFormat,
+    int period,
+    TransactionLoaded data,
+  ) {
     // Group by date
     final grouped = <DateTime, List<Transaction>>{};
-    for (final tx in transactions) {
+    for (final tx in data.transactions) {
       final date = DateTime(tx.transactionDate.year, tx.transactionDate.month, tx.transactionDate.day);
       grouped.putIfAbsent(date, () => []).add(tx);
     }
     final sortedDates = grouped.keys.toList()..sort((a, b) => b.compareTo(a));
 
     return ListView.builder(
-      controller: _scrollController,
+      controller: _scrollControllerFor(period),
       padding: const EdgeInsets.all(16),
       // Thêm một ô cuối để hiện vòng quay khi đang tải trang tiếp theo.
       itemCount: sortedDates.length + 1,
       itemBuilder: (context, index) {
-        if (index == sortedDates.length) return _buildListFooter();
+        if (index == sortedDates.length) return _buildListFooter(data);
 
         final date = sortedDates[index];
         final dayTransactions = grouped[date]!;
@@ -661,10 +768,9 @@ class _TransactionListPageState extends State<TransactionListPage>
   }
 
   /// Chân danh sách: vòng quay khi đang tải thêm, hoặc câu tổng kết khi đã hết.
-  Widget _buildListFooter() {
-    final state = _transactionCubit.state;
-    if (state is! TransactionLoaded) return const SizedBox.shrink();
-
+  /// Chân danh sách của đúng kỳ đang vẽ — trước đây đọc state của cubit nên trang kề
+  /// hiện tổng số giao dịch của kỳ khác.
+  Widget _buildListFooter(TransactionLoaded state) {
     if (state.isLoadingMore) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 16),

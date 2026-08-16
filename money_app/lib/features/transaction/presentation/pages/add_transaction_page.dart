@@ -550,44 +550,131 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   }
 
   Widget _buildNotesInput() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Icon(
-              Icons.edit_note_outlined,
-              color: AppTheme.primaryColor,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: TextField(
-              controller: _notesController,
-              maxLines: 2,
-              style: const TextStyle(fontSize: 14, color: AppTheme.textPrimary),
-              decoration: const InputDecoration(
-                hintText: 'Ghi chú',
-                hintStyle: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
-                isDense: true,
+    final note = _notesController.text.trim();
+
+    return GestureDetector(
+      onTap: _showNoteEditor,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.edit_note_outlined,
+                color: AppTheme.primaryColor,
+                size: 20,
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                note.isEmpty ? 'Ghi chú' : note,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 15,
+                  color: note.isEmpty ? AppTheme.textSecondary : AppTheme.textPrimary,
+                ),
+              ),
+            ),
+            const Icon(Icons.arrow_forward_ios, size: 14, color: AppTheme.textSecondary),
+          ],
+        ),
       ),
     );
+  }
+
+  /// Nhập ghi chú trong một hộp riêng thay vì gõ thẳng vào dòng.
+  ///
+  /// Gõ tại chỗ thì ô chỉ cao hai dòng, bàn phím hệ thống trồi lên che mất phần dưới
+  /// của form, và nó tranh chỗ với bàn phím số đang mở cho ô số tiền. Tách ra một hộp
+  /// riêng thì ghi chú dài bao nhiêu cũng nhìn được và không đụng gì tới phần còn lại.
+  Future<void> _showNoteEditor() async {
+    // Dùng TextFormField + biến cục bộ chứ không tạo TextEditingController: huỷ
+    // controller ngay khi showModalBottomSheet trả về là huỷ trong lúc hộp còn đang
+    // chạy hiệu ứng đóng, và ô nhập bên trong vẫn đang trỏ vào nó.
+    var draft = _notesController.text;
+
+    final saved = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Padding(
+        // Đẩy hộp lên trên bàn phím, không thì nút Xong nằm khuất bên dưới.
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          padding: const EdgeInsets.all(16),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Ghi chú',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  initialValue: draft,
+                  autofocus: true,
+                  maxLines: 4,
+                  textCapitalization: TextCapitalization.sentences,
+                  onChanged: (value) => draft = value,
+                  decoration: InputDecoration(
+                    hintText: 'Mua gì, cho ai, ở đâu...',
+                    filled: true,
+                    fillColor: const Color(0xFFF1F5F9),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(ctx, draft),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.primaryColor,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'Xong',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // Đóng bằng cách vuốt xuống thì giữ nguyên ghi chú cũ, không xoá mất.
+    if (saved != null) setState(() => _notesController.text = saved);
   }
 
   Widget _buildDatePicker(DateFormat dateFormat) {

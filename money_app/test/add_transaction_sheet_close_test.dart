@@ -260,4 +260,62 @@ void main() {
 
     expect(height, screen.height - statusBar);
   });
+
+  /// Ghi chú nhập trong hộp riêng: gõ tại chỗ thì bàn phím hệ thống tranh chỗ với bàn
+  /// phím số của ô số tiền, và ô chỉ cao hai dòng.
+  testWidgets('chạm Ghi chú thì mở hộp nhập, xong thì hiện lại trên dòng',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: AddTransactionSheet()),
+    ));
+    await tester.pumpAndSettle();
+
+    // Đóng bàn phím số để thấy dòng ghi chú.
+    await tester.tap(find.text('XONG'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ghi chú'), findsOneWidget);
+
+    await tester.tap(find.text('Ghi chú'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Xong'), findsOneWidget, reason: 'hộp nhập đã mở');
+
+    await tester.enterText(find.byType(TextField).last, 'Cà phê với khách');
+    await tester.tap(find.text('Xong'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cà phê với khách'), findsOneWidget);
+  });
+
+  testWidgets('vuốt đóng hộp ghi chú thì giữ nguyên nội dung cũ', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: AddTransactionSheet()),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('XONG'));
+    await tester.pumpAndSettle();
+
+    // Nhập một ghi chú rồi lưu.
+    await tester.tap(find.text('Ghi chú'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Đã ghi');
+    await tester.tap(find.text('Xong'));
+    await tester.pumpAndSettle();
+
+    // Mở lại rồi đóng bằng cách bấm ra ngoài.
+    await tester.tap(find.text('Đã ghi'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(210, 40));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Đã ghi'), findsOneWidget, reason: 'không được xoá mất ghi chú cũ');
+  });
 }

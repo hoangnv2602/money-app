@@ -123,6 +123,12 @@ void main() {
     final result = await open(tester, initial: DateTime(2026, 8, 16));
     expect(result, isNull);
 
+    expect(
+      find.ancestor(of: find.text('Huỷ'), matching: find.byType(InkWell)),
+      findsOneWidget,
+      reason: 'Huỷ phải là nút bấm được, không phải chữ trần',
+    );
+
     await tester.tap(find.text('Huỷ'));
     await tester.pumpAndSettle();
 

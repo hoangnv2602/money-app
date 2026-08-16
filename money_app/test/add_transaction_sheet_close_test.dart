@@ -167,7 +167,12 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    // "Huỷ" phải là nút bấm được, không phải chữ trần lẫn vào tiêu đề.
     expect(find.text('Huỷ'), findsOneWidget);
+    expect(
+      find.ancestor(of: find.text('Huỷ'), matching: find.byType(InkWell)),
+      findsOneWidget,
+    );
     expect(find.text('Thêm giao dịch'), findsOneWidget);
 
     for (final tab in ['Khoản chi', 'Khoản thu', 'Vay/Nợ']) {

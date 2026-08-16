@@ -104,11 +104,26 @@ class _AppDatePickerDialogState extends State<AppDatePickerDialog> {
             const SizedBox(height: 4),
             Align(
               alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text(
-                  'Huỷ',
-                  style: TextStyle(fontSize: 15, color: AppTheme.textPrimary),
+              child: Padding(
+                padding: const EdgeInsets.only(left: 4, bottom: 4),
+                child: Material(
+                  color: const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(20),
+                  child: InkWell(
+                    onTap: () => Navigator.pop(context),
+                    borderRadius: BorderRadius.circular(20),
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 9),
+                      child: Text(
+                        'Huỷ',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: AppTheme.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),

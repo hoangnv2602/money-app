@@ -201,15 +201,32 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                               children: [
                                 // Chữ "Huỷ" thay cho dấu X: rõ nghĩa hơn, và cân với
                                 // nút "Lưu" ở cuối màn hình.
+                                // Bọc trong nút có nền: chữ trần lẫn vào tiêu đề, phải
+                                // nhìn kỹ mới biết chỗ nào bấm được.
                                 SizedBox(
                                   width: 72,
-                                  child: GestureDetector(
-                                    onTap: () => Navigator.pop(context),
-                                    child: const Text(
-                                      'Huỷ',
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        color: AppTheme.textSecondary,
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Material(
+                                      color: const Color(0xFFF1F5F9),
+                                      borderRadius: BorderRadius.circular(20),
+                                      child: InkWell(
+                                        onTap: () => Navigator.pop(context),
+                                        borderRadius: BorderRadius.circular(20),
+                                        child: const Padding(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 8,
+                                          ),
+                                          child: Text(
+                                            'Huỷ',
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w500,
+                                              color: AppTheme.textPrimary,
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),

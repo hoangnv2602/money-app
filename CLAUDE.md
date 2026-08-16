@@ -1,0 +1,86 @@
+# supper-app
+
+App quản lý chi tiêu cá nhân. **Một git repo, ba dự án con** — sửa cả ba trong cùng một commit là chuyện bình thường:
+
+| Thư mục | Là gì | Chạy bằng |
+|---|---|---|
+| `api/` | .NET 10 + PostgreSQL, phân tầng DDD | `dotnet run --project src/DDD.HttpApi.Host` → `:5177` |
+| `money_app/` | Flutter (Bloc + GetIt + Dio), app người dùng cuối | `flutter run -d chrome` |
+| `web-admin-module/` | Next.js + Yarn 4, trang quản trị | `yarn dev` |
+
+Mỗi thư mục có `CLAUDE.md` riêng với chi tiết của stack đó, tự nạp khi bạn động vào file trong đó. File này chỉ giữ những gì **cắt ngang cả ba**.
+
+## Chạy thử nhanh
+
+```bash
+docker start postgres                                    # DB tên supperapp
+cd api && dotnet run --project src/DDD.HttpApi.Host      # :5177
+cd money_app && flutter run -d chrome                    # trỏ sẵn vào :5177
+```
+
+Tài khoản demo: **demo@supperapp.com / Demo@12345**. Dữ liệu mẫu tạo lại bằng
+`dotnet run --project src/DDD.DbMigrator -- demo` (5 ví, 19 giao dịch, ngân sách, mục tiêu, nhắc nhở).
+
+## Giao kèo giữa API và client
+
+**Mọi response đều bọc trong một lớp vỏ.** Không route nào trả thẳng payload:
+
+```json
+{ "success": true, "data": { ... }, "error": null, "meta": null }
+```
+
+Danh sách có phân trang thì `data` là mảng và `meta` giữ thông tin trang. Client tự bóc lớp vỏ này
+(`ApiService` bên Flutter làm sẵn) — đừng bóc lại lần nữa ở tầng repository.
+
+**Login trả `data.accessToken`**, không phải `data.token`. Nhầm chỗ này là nhận `KeyError` chứ không
+phải lỗi 401, nên rất dễ đi tìm nhầm hướng.
+
+**Lỗi không bao giờ trả 200.** Middleware ánh xạ exception sang HTTP: `ArgumentException` → 400,
+`InvalidCredentialsException` → 401, `ForbiddenAccessException` → 403, `KeyNotFoundException` → 404.
+Thông điệp trong `error.message` viết tiếng Việt và hiển thị thẳng cho người dùng được.
+
+## Ba quy tắc về tiền, vi phạm là ra số sai
+
+**Không cộng hai loại tiền với nhau.** Ví USD và ví VND tồn tại song song, app không có tỷ giá.
+Mọi phép cộng phải lọc theo `Currency` trước. Trước đây 40 USD từng bị cộng thẳng vào ngân sách VND
+thành `10.235.040` — sai kiểu này không crash, chỉ âm thầm ra số vô lý.
+
+**Giao dịch tương lai không tính vào "đã chi".** Người dùng ghi trước giao dịch của tháng sau là
+chuyện thường. Mọi query tính số đã tiêu phải có `TransactionDate <= now`.
+
+**Số dư ví = `InitialBalance` + tổng phát sinh.** Không có cột `Balance` để cập nhật dần — cột như
+vậy sẽ lệch với giao dịch ngay lần sửa/xoá đầu tiên. Mục tiêu tiết kiệm cũng lấy tiến độ từ số dư ví
+theo đúng lý do đó.
+
+## Quyền sở hữu dữ liệu
+
+Không endpoint nào của người dùng cuối nhận `customerId` từ client. Danh tính lấy từ JWT qua
+`ICurrentUser`, và `ResourceGuard` trong tầng Application kiểm tra bản ghi có thuộc về người gọi không.
+Thấy route kiểu `/api/wallets/customer/{customerId}` thì đó là route cho admin, app không được gọi.
+
+## Ngôn ngữ
+
+Chữ hiển thị cho người dùng (app, thông điệp lỗi từ API) viết **tiếng Việt**. Tên biến, tên class,
+tên endpoint viết tiếng Anh. Comment viết tiếng Việt, và chỉ viết khi giải thích **vì sao** — cái
+"làm gì" thì đọc code là ra.
+
+## Cảnh báo về `docs/`
+
+`docs/` là tài liệu thiết kế viết **trước** khi code, và 6/12 file còn mô tả khái niệm `Book` — mô
+hình đã bị thay hoàn toàn bằng `Wallet` + `Transaction`. Đọc để hiểu ý đồ ban đầu thì được, nhưng
+**đừng lấy làm nguồn xác thực về cấu trúc hiện tại**; code và các `CLAUDE.md` mới là nguồn đúng.
+
+## Kỹ năng có sẵn
+
+Tất cả nằm trong `.claude/skills/`, gõ `/` để xem danh sách. Hai nhóm:
+
+**Viết riêng cho repo này** — dùng trước, vì chúng ghi lại đúng những gì đã sai ở đây:
+`verify-api`, `vertical-slice`, `ef-migration`, `money-correctness`.
+
+**Tải từ GitHub** (24 skill, quản lý qua `skills-lock.json`) — kiến thức chung về .NET, Flutter, Next.js,
+SQLite... Hữu ích để tra cứu, nhưng **quy ước của repo này thắng** khi hai bên mâu thuẫn: skill ngoài
+không biết gì về lớp vỏ response, `ResourceGuard` hay các quy tắc về tiền ở trên.
+
+> Skill ngoài được cài bằng công cụ khác và trước đây nằm ở `.agents/skills/` — nơi Claude Code không
+> đọc. Đã chuyển hết sang `.claude/skills/`; nếu chạy lại trình cài đặt, kiểm tra xem nó có ghi ngược
+> về `.agents/` không.

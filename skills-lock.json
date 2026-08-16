@@ -1,12 +1,6 @@
 {
   "version": 1,
   "skills": {
-    "SQLite Database Expert": {
-      "source": "martinholovsky/claude-skills-generator",
-      "sourceType": "github",
-      "skillPath": "skills/sqlite/SKILL.md",
-      "computedHash": "0e75baa1c3159dba4c6db79330634327039c9813410256b73357dcbb0ed9d0ea"
-    },
     "clean-ddd-hexagonal": {
       "source": "ccheney/robust-skills",
       "sourceType": "github",
@@ -144,6 +138,12 @@
       "sourceType": "github",
       "skillPath": "plugins/tailwind-v4-shadcn/skills/tailwind-v4-shadcn/SKILL.md",
       "computedHash": "ab5ef62db14cbd7abd213ed669e52303d2cf250e3545c798787a2b9ba58f000c"
+    },
+    "sqlite-database-expert": {
+      "source": "martinholovsky/claude-skills-generator",
+      "sourceType": "github",
+      "skillPath": "skills/sqlite/SKILL.md",
+      "computedHash": "0e75baa1c3159dba4c6db79330634327039c9813410256b73357dcbb0ed9d0ea"
     }
   }
 }

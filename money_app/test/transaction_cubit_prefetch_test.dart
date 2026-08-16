@@ -19,6 +19,7 @@ class _FakeRepository implements TransactionRepository {
     DateTime? endDate,
     int page = 1,
     int pageSize = 50,
+    bool forceRefresh = false,
   }) async {
     calls.add('list ${_key(startDate, endDate)} p$page');
     return [

@@ -58,6 +58,8 @@ import '../sync/services/sync_scheduler.dart';
 import '../sync/sync_executor.dart';
 import '../sync/sync_manager.dart';
 import '../sync/sync_service.dart';
+import '../finance/finance_local_datasource.dart';
+import '../finance/finance_service.dart';
 
 final sl = GetIt.instance;
 
@@ -181,14 +183,22 @@ Future<void> initializeDependencies() async {
     secureStorage: sl<FlutterSecureStorage>(),
   ));
 
+  // Số liệu tổng hợp tính tại máy — xem core/finance/.
+  sl.registerLazySingleton<FinanceLocalDataSource>(
+      () => FinanceLocalDataSourceImpl(sl<AppDatabase>()));
+  sl.registerLazySingleton<FinanceService>(
+      () => FinanceService(sl<FinanceLocalDataSource>(), sl<AppDatabase>()));
+
   sl.registerLazySingleton<TransactionRepository>(() => TransactionRepositoryImpl(
     remoteDataSource: sl<TransactionRemoteDataSource>(),
     localDataSource: sl<TransactionLocalDataSource>(),
+    financeService: sl<FinanceService>(),
   ));
 
   sl.registerLazySingleton<WalletRepository>(() => WalletRepositoryImpl(
     remoteDataSource: sl<WalletRemoteDataSource>(),
     localDataSource: sl<WalletLocalDataSource>(),
+    financeService: sl<FinanceService>(),
   ));
 
   sl.registerLazySingleton<CategoryRepository>(() => CategoryRepositoryImpl(sl<CategoryRemoteDataSource>()));

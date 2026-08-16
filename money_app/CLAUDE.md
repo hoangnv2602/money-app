@@ -84,6 +84,22 @@ Sửa quy tắc ở một bên thì phải sửa cả bên kia, chụp lại fix
 đó đối chiếu từng con số với API trên dữ liệu demo (5 ví, 4 kỳ, 5 ngân sách, có cả ví
 USD và giao dịch ghi cho tương lai).
 
+## Chiều đọc dữ liệu
+
+Ví và giao dịch đọc **từ máy trước, gọi mạng sau**: repository trả ngay dữ liệu trong
+SQLite rồi làm mới ở nền. Máy trống mà mạng cũng hỏng thì **ném lỗi** — nuốt đi là màn
+hình hiện "Chưa có dữ liệu", vừa sai sự thật vừa giấu lỗi thật.
+
+Nút tải lại phải truyền `forceRefresh: true` xuống repository, không thì nó chỉ nhận
+lại đúng dữ liệu vừa xem.
+
+Số dư ví và tổng thu/chi **tính tại máy** qua `FinanceService`, không hỏi API. Ngân sách
+và danh mục thì chưa — vẫn online-only.
+
+`FinanceService.watchChanges()` đã có nhưng **chưa ai nghe**. Muốn nối vào cubit thì
+phải tránh vòng lặp: mỗi lượt làm mới ghi xuống SQLite lại bắn một sự kiện, sự kiện đó
+kích hoạt lượt đọc mới, lượt đọc lại làm mới lần nữa.
+
 ## Cache và làm mới
 
 `TransactionCubit` cache theo khoá (ví + khoảng thời gian) để đổi tab không gọi lại API. Khi đổi dữ

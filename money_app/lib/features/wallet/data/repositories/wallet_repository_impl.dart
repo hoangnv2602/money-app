@@ -1,33 +1,71 @@
+import 'dart:async';
+
+import '../../../../core/finance/finance_service.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/repositories/wallet_repository.dart';
 import '../datasources/wallet_remote_datasource.dart';
 import '../../../wallet/data/datasources/wallet_local_datasource.dart';
 
-/// Wallet repository with offline-first approach
+/// Đọc từ máy trước, gọi mạng sau.
 class WalletRepositoryImpl implements WalletRepository {
   final WalletRemoteDataSource remoteDataSource;
   final WalletLocalDataSource localDataSource;
+  final FinanceService financeService;
 
   WalletRepositoryImpl({
     required this.remoteDataSource,
     required this.localDataSource,
+    required this.financeService,
   });
 
   @override
-  Future<List<Wallet>> getWallets({String? customerId}) async {
-    try {
-      // Server tự lọc theo chủ token; customerId chỉ dùng cho cache cục bộ.
-      final wallets = await remoteDataSource.getWallets();
-      await localDataSource.saveWallets(wallets);
-      return wallets;
-    } catch (e) {
-      // Offline thì dùng cache. Nhưng cache rỗng mà vẫn nuốt lỗi thì màn hình hiện
-      // "Chưa có ví nào" — sai sự thật và giấu luôn lỗi (đây chính là cách một lỗi
-      // parse JSON từng bị che mất). Không có gì để hiện thì ném ra cho UI báo lỗi.
-      final cached = await localDataSource.getWallets(customerId: customerId);
-      if (cached.isEmpty) rethrow;
+  Future<List<Wallet>> getWallets({
+    String? customerId,
+    bool forceRefresh = false,
+  }) async {
+    if (forceRefresh) await _refresh();
 
-      return cached;
+    final cached = await localDataSource.getWallets(customerId: customerId);
+
+    if (cached.isNotEmpty) {
+      if (!forceRefresh) unawaited(_refreshQuietly());
+      return _withComputedBalance(cached);
+    }
+
+    // Chưa có gì trong máy thì phải chờ mạng. Mạng cũng hỏng thì để lỗi nổi lên: nuốt
+    // đi là màn hình hiện "Chưa có ví nào" — sai sự thật, và giấu luôn lỗi thật (đây
+    // chính là cách một lỗi parse JSON từng bị che mất).
+    await _refresh();
+    return _withComputedBalance(
+      await localDataSource.getWallets(customerId: customerId),
+    );
+  }
+
+  /// Số dư là số **tính ra** từ số dư ban đầu cộng giao dịch trong máy, không phải con
+  /// số server gửi kèm. Lấy số của server thì ngay khi người dùng ghi một giao dịch lúc
+  /// không có mạng, số dư đứng im và lệch với chính danh sách giao dịch ngay bên dưới.
+  Future<List<Wallet>> _withComputedBalance(List<Wallet> wallets) async {
+    if (wallets.isEmpty) return wallets;
+
+    final balances = await financeService.allWalletBalances();
+
+    return [
+      for (final wallet in wallets)
+        wallet.copyWith(balance: balances[wallet.id] ?? wallet.balance),
+    ];
+  }
+
+  Future<void> _refresh() async {
+    // Server tự lọc theo chủ token; customerId chỉ dùng cho cache cục bộ.
+    final wallets = await remoteDataSource.getWallets();
+    await localDataSource.saveWallets(wallets);
+  }
+
+  Future<void> _refreshQuietly() async {
+    try {
+      await _refresh();
+    } catch (_) {
+      // Không có mạng là chuyện bình thường ở app offline-first.
     }
   }
 

@@ -68,7 +68,8 @@ class _WalletListPageContent extends StatelessWidget {
               icon: const Icon(Icons.refresh, color: AppTheme.textSecondary, size: 20),
               tooltip: 'Tải lại',
               onPressed: () {
-                context.read<WalletCubit>().loadWallets();
+                // Bấm tải lại là muốn số mới nhất từ server, không phải số trong máy.
+                context.read<WalletCubit>().loadWallets(forceRefresh: true);
                 context.read<SubscriptionCubit>().loadSubscription();
               },
             ),

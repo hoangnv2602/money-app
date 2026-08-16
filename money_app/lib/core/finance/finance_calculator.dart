@@ -25,10 +25,10 @@ class TxnType {
 
   /// Dấu khi cộng vào số dư ví — khớp với `TransactionTypeExtensions.BalanceSign`.
   static int balanceSign(int type) => switch (type) {
-        income || debt || transferIn => 1,
-        expense || transferOut => -1,
-        _ => 0,
-      };
+    income || debt || transferIn => 1,
+    expense || transferOut => -1,
+    _ => 0,
+  };
 
   /// Chỉ thu/chi mới là dòng tiền thật. Hai vế chuyển tiền chỉ dời tiền giữa hai ví của
   /// cùng một người, cộng vào tổng chi là bịa ra một khoản chi không có thật.

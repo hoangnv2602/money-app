@@ -184,7 +184,8 @@ class TransactionCubit extends Cubit<TransactionState> {
       emit(TransactionLoading());
     }
 
-    await _fetchInto(key, walletId: _walletId, start: _start, end: _end);
+    await _fetchInto(key,
+        walletId: _walletId, start: _start, end: _end, forceRefresh: forceRefresh);
 
     // Không có dữ liệu cũ mà tải cũng hỏng thì mới đưa người dùng sang màn hình lỗi.
     if (cached == null && _cache[key] == null && key == _cacheKey()) {
@@ -216,6 +217,7 @@ class TransactionCubit extends Cubit<TransactionState> {
     required String? walletId,
     required DateTime? start,
     required DateTime? end,
+    bool forceRefresh = false,
   }) async {
     if (_inFlight.contains(key)) return;
     _inFlight.add(key);
@@ -227,6 +229,9 @@ class TransactionCubit extends Cubit<TransactionState> {
         endDate: end,
         page: 1,
         pageSize: _pageSize,
+        // Repository trả ngay dữ liệu trong máy; chỉ khi người dùng chủ động tải lại
+        // mới bắt nó chờ mạng, không thì bấm "tải lại" chỉ nhận lại đúng cái vừa xem.
+        forceRefresh: forceRefresh,
       );
 
       // Tổng do server tính trên toàn bộ phạm vi; cộng ở client chỉ ra số của trang đầu.

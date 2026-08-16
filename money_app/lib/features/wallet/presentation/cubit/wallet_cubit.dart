@@ -43,10 +43,10 @@ class WalletCubit extends Cubit<WalletState> {
 
   WalletCubit(this._repository) : super(WalletInitial());
 
-  Future<void> loadWallets({String? customerId}) async {
+  Future<void> loadWallets({String? customerId, bool forceRefresh = false}) async {
     emit(WalletLoading());
     try {
-      final wallets = await _repository.getWallets(customerId: customerId);
+      final wallets = await _repository.getWallets(customerId: customerId, forceRefresh: forceRefresh);
       final total = wallets.fold<double>(
         0,
         (sum, wallet) => sum + wallet.balance,

@@ -24,6 +24,7 @@ class _FakeTransactionRepository implements TransactionRepository {
     DateTime? endDate,
     int page = 1,
     int pageSize = 50,
+    bool forceRefresh = false,
   }) async {
     final amount = _expenseByMonth[startDate?.month] ?? 999000.0;
 
@@ -68,7 +69,7 @@ class _FakeTransactionRepository implements TransactionRepository {
 
 class _FakeWalletRepository implements WalletRepository {
   @override
-  Future<List<Wallet>> getWallets({String? customerId}) async => const [
+  Future<List<Wallet>> getWallets({String? customerId, bool forceRefresh = false}) async => const [
         Wallet(id: 'w1', customerId: 'c1', name: 'Ví chính', balance: 1000000),
       ];
 

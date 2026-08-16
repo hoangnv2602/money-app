@@ -180,7 +180,7 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// [refreshWallets] chỉ bật khi số dư có thể đã đổi (kéo làm mới, vừa thêm/xoá
   /// giao dịch). Đổi tab thì số dư ví không đổi — gọi lại chỉ tổ giật.
   void _loadTransactions({bool refreshWallets = false, bool forceRefresh = false}) {
-    if (refreshWallets) _walletCubit.loadWallets();
+    if (refreshWallets) _walletCubit.loadWallets(forceRefresh: forceRefresh);
 
     final range = _rangeOf(_periodIndex);
 

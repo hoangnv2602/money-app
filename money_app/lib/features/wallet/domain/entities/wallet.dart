@@ -62,6 +62,23 @@ class Wallet extends Equatable {
     this.createdAt,
   });
 
+  /// Chỉ dùng để thay số dư bằng số tính tại máy — các trường khác giữ nguyên.
+  Wallet copyWith({double? balance}) => Wallet(
+        id: id,
+        customerId: customerId,
+        name: name,
+        balance: balance ?? this.balance,
+        initialBalance: initialBalance,
+        currency: currency,
+        color: color,
+        walletType: walletType,
+        bankName: bankName,
+        isDefault: isDefault,
+        isActive: isActive,
+        excludeFromTotal: excludeFromTotal,
+        createdAt: createdAt,
+      );
+
   factory Wallet.fromJson(Map<String, dynamic> json) {
     return Wallet(
       id: json['id'] as String,

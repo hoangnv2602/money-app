@@ -6,6 +6,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/wallet.dart';
 import '../cubit/wallet_cubit.dart';
+import '../../../../core/widgets/app_date_picker.dart';
 
 class WalletFormPage extends StatelessWidget {
   final WalletType walletType;
@@ -356,7 +357,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   }
 
   void _showDatePicker() async {
-    final picked = await showDatePicker(
+    final picked = await showAppDatePicker(
       context: context,
       initialDate: _endDate,
       firstDate: DateTime.now(),

@@ -9,6 +9,7 @@ import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../domain/entities/goal.dart';
 import '../cubit/goal_cubit.dart';
+import '../../../../core/widgets/app_date_picker.dart';
 
 /// Tạo/sửa mục tiêu tiết kiệm.
 class GoalFormPage extends StatefulWidget {
@@ -303,7 +304,7 @@ class _GoalFormPageState extends State<GoalFormPage> {
   }
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(
+    final picked = await showAppDatePicker(
       context: context,
       initialDate: _targetDate ?? DateTime.now().add(const Duration(days: 180)),
       firstDate: DateTime.now(),

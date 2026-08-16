@@ -8,6 +8,7 @@ import '../../../budget/presentation/cubit/budget_cubit.dart';
 import '../../../goal/presentation/cubit/goal_cubit.dart';
 import '../../domain/entities/reminder.dart';
 import '../cubit/reminder_cubit.dart';
+import '../../../../core/widgets/app_date_picker.dart';
 
 /// Một lựa chọn trong danh sách bản ghi gắn kèm (ngân sách hoặc mục tiêu).
 class _RelatedOption {
@@ -282,7 +283,7 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
   }
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(
+    final picked = await showAppDatePicker(
       context: context,
       initialDate: _remindAt,
       firstDate: DateTime.now().subtract(const Duration(days: 365)),

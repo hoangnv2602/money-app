@@ -11,6 +11,7 @@ import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../domain/entities/recurring_transaction.dart';
 import '../cubit/recurring_cubit.dart';
+import '../../../../core/widgets/app_date_picker.dart';
 
 /// Tạo/sửa quy tắc sinh giao dịch định kỳ (tiền nhà, lương, phí thuê bao...).
 ///
@@ -491,7 +492,7 @@ class _RecurringFormPageState extends State<RecurringFormPage> {
   }
 
   Future<void> _pickDate({required bool isStart}) async {
-    final picked = await showDatePicker(
+    final picked = await showAppDatePicker(
       context: context,
       initialDate: isStart ? _startDate : (_endDate ?? _startDate),
       firstDate: DateTime(2020),

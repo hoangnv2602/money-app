@@ -8,6 +8,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../cubit/transaction_cubit.dart';
+import '../../../../core/widgets/app_date_picker.dart';
 
 /// Chuyển tiền giữa hai ví của chính người dùng.
 ///
@@ -454,7 +455,7 @@ class _TransferPageState extends State<TransferPage> {
   }
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(
+    final picked = await showAppDatePicker(
       context: context,
       initialDate: _date,
       firstDate: DateTime(2000),

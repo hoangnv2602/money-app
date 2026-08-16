@@ -55,6 +55,12 @@ và nhận 400 từ mọi endpoint.
 - Font: Roboto đóng gói trong `assets/fonts/`, khai báo ở `pubspec.yaml`, bật ở `AppTheme.lightTheme`.
   Không có bản SemiBold nên `FontWeight.w600` render ra Bold.
 
+## Widget dùng chung
+
+`core/widgets/app_date_picker.dart` — **mọi chỗ chọn ngày phải dùng `showAppDatePicker`**,
+đừng gọi `showDatePicker` của Material: nó bắt đầu tuần từ Chủ Nhật và giao diện lạc lõng
+với phần còn lại của app.
+
 ## Lưu trữ cục bộ (SQLite qua Drift)
 
 **Tiền lưu bằng số nguyên phần trăm đơn vị** — 10.000 đ là `1000000`. Quy đổi qua

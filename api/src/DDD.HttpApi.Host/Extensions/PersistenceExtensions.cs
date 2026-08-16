@@ -44,6 +44,7 @@ public static class PersistenceExtensions
         services.AddScoped<IRecurringRuleRepository, RecurringRuleRepository>();
         services.AddScoped<IGoalRepository, GoalRepository>();
         services.AddScoped<IReminderRepository, ReminderRepository>();
+        services.AddScoped<ISyncRepository, SyncRepository>();
         services.AddScoped<ISubscriptionPlanRepository, SubscriptionPlanRepository>();
         services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();

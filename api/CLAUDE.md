@@ -59,6 +59,27 @@ hiện tại; nếu một file configuration đang dở dang thì migration sẽ
 - `RelatedId` kiểu trỏ nhiều bảng (như `Reminder`) thì không có khoá ngoại, nên service **phải** tự
   kiểm chủ sở hữu và chịu được trường hợp bản ghi gốc đã bị xoá.
 
+## Đồng bộ cho thiết bị
+
+`GET /api/sync/changes?since=` trả gói thay đổi của ví, giao dịch, danh mục, ngân sách kể từ mốc
+client gửi lên, **kèm bản ghi đã xoá** dưới dạng bia mộ (`isDeleted: true`, `data: null`). Không gửi
+bia mộ thì máy khác không bao giờ biết bản ghi đã bị xoá.
+
+Client giữ `serverTime` trong response làm mốc cho lần hỏi sau. Khi `hasMore` bật, `serverTime`
+**không** phải giờ hiện tại mà là mốc của bản ghi cuối cùng đã gửi — đẩy con trỏ tới hiện tại lúc
+còn dữ liệu chưa gửi là mất chúng vĩnh viễn.
+
+`UpdatedAt` là mốc phiên bản của dòng và được `AppDbContext.SaveChanges` đóng dấu tự động cho mọi
+entity `ISyncable`. **Đừng tự set trong service** — và nếu thêm entity mới vào luồng đồng bộ thì phải
+cho nó implement `ISyncable`, không thì nó vô hình với client mãi mãi.
+
+Endpoint tạo (`POST` ví/giao dịch/ngân sách) nhận `id` do client sinh. Gửi lại cùng id thì trả về
+chính bản ghi cũ thay vì báo lỗi — hàng đợi ngoại tuyến có thể gửi trùng, và với ngân sách thì kiểm
+tra idempotent phải nằm **trước** bước báo trùng, không thì hàng đợi kẹt vĩnh viễn.
+
+Xoá là xoá mềm cho cả bốn bảng này. Unique index nào liên quan phải có
+`HasFilter("\"DeletedAt\" IS NULL")`, nếu không xoá xong tạo lại y hệt sẽ bị chính bản đã xoá chặn.
+
 ## CORS
 
 Lấy từ config `Cors:AllowedOrigins`, không có giá trị mặc định — thiếu là app không khởi động được.

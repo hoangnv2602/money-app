@@ -31,6 +31,16 @@ public class TransactionDto
 
 public class CreateTransactionRequest
 {
+    /// <summary>
+    /// Id do client sinh, dùng khi tạo bản ghi lúc không có mạng.
+    ///
+    /// Bỏ trống thì server tự sinh như trước. Gửi lên mà id đã tồn tại thì server trả
+    /// lại chính bản ghi đó thay vì báo lỗi — hàng đợi ngoại tuyến có thể gửi lại cùng
+    /// một thao tác (mạng chập chờn, app bị kill giữa chừng), gửi hai lần phải ra một
+    /// bản ghi chứ không phải hai.
+    /// </summary>
+    public Guid? Id { get; set; }
+
     public Guid WalletId { get; set; }
     public Guid CategoryId { get; set; }
     public string Description { get; set; } = string.Empty;

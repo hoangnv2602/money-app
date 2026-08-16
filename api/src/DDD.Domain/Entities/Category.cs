@@ -6,7 +6,7 @@ namespace DDD.Domain.Entities;
 /// Danh mục thu/chi. <see cref="CustomerId"/> null là danh mục hệ thống do admin quản lý,
 /// dùng chung cho mọi người; có giá trị là danh mục người dùng tự tạo, chỉ mình họ thấy.
 /// </summary>
-public class Category
+public class Category : ISyncable
 {
     [Key]
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -35,6 +35,9 @@ public class Category
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
+
+    /// <summary>Có giá trị nghĩa là bản ghi đã bị xoá; xem <see cref="ISoftDelete"/>.</summary>
+    public DateTime? DeletedAt { get; set; }
 
     /// <summary>Danh mục hệ thống thì chỉ admin được sửa.</summary>
     public bool IsSystem => CustomerId == null;

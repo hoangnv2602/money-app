@@ -84,8 +84,22 @@ public class WalletService : IWalletService
         if (!Enum.IsDefined(typeof(WalletType), request.WalletType))
             throw new ArgumentException($"Loại ví không hợp lệ: {request.WalletType}.");
 
+        // Gửi lại thao tác đã thành công thì trả lại bản ghi cũ, không tạo ví thứ hai.
+        if (request.Id.HasValue)
+        {
+            var existing = await _walletRepository.GetByIdAsync(request.Id.Value);
+            if (existing != null)
+            {
+                _guard.EnsureCustomer(existing.CustomerId);
+
+                var net = await _transactionRepository.GetNetAmountByWalletIdAsync(existing.Id);
+                return MapWalletToDto(existing, net);
+            }
+        }
+
         var wallet = new Domain.Entities.Wallet
         {
+            Id = request.Id ?? Guid.NewGuid(),
             CustomerId = customerId,
             Name = request.Name,
             Currency = request.Currency ?? "VND",

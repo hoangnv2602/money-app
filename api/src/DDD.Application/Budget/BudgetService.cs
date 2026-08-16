@@ -74,6 +74,21 @@ public class BudgetService : IBudgetService
         if (request.WalletId.HasValue)
             await _guard.EnsureWalletAsync(request.WalletId.Value);
 
+        // Gửi lại thao tác đã thành công thì trả lại bản ghi cũ. Phải kiểm trước bước
+        // báo trùng bên dưới: lần gửi lại nào cũng "trùng" với chính nó, mà báo lỗi
+        // trùng thì hàng đợi ngoại tuyến kẹt lại vĩnh viễn ở thao tác đó.
+        if (request.Id.HasValue)
+        {
+            var existing = await _budgetRepository.GetByIdAsync(request.Id.Value);
+            if (existing != null)
+            {
+                _guard.EnsureCustomer(existing.CustomerId);
+                return MapBudgetToDto(existing, await _transactionRepository.GetSpentAmountAsync(
+                    existing.CustomerId, existing.WalletId, existing.CategoryId,
+                    existing.Month, existing.Year, existing.Currency));
+            }
+        }
+
         var currency = await ResolveCurrencyAsync(customerId, request.WalletId, request.Currency);
 
         // Báo lỗi rõ ràng thay vì để unique index ném ra lỗi DB khó hiểu.
@@ -86,6 +101,7 @@ public class BudgetService : IBudgetService
 
         var budget = new BudgetEntity
         {
+            Id = request.Id ?? Guid.NewGuid(),
             CustomerId = customerId,
             WalletId = request.WalletId,
             Name = request.Name,

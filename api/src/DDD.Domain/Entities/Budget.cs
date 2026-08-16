@@ -10,7 +10,7 @@ namespace DDD.Domain.Entities;
 /// dùng cố ý bó ngân sách vào một ví.
 /// Số đã tiêu không lưu ở đây mà tính từ <see cref="Transaction"/> khi cần.
 /// </summary>
-public class Budget
+public class Budget : ISyncable
 {
     [Key]
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -49,4 +49,7 @@ public class Budget
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
+
+    /// <summary>Có giá trị nghĩa là bản ghi đã bị xoá; xem <see cref="ISoftDelete"/>.</summary>
+    public DateTime? DeletedAt { get; set; }
 }

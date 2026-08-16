@@ -182,12 +182,25 @@ public class TransactionService : ITransactionService
     {
         await _guard.EnsureWalletAsync(request.WalletId);
 
+        // Client gửi lại một thao tác đã gửi thành công (mạng chập chờn, app bị kill
+        // trước khi nhận response) thì trả lại đúng bản ghi cũ, không tạo bản thứ hai.
+        if (request.Id.HasValue)
+        {
+            var existing = await _transactionRepository.GetByIdAsync(request.Id.Value);
+            if (existing != null)
+            {
+                await _guard.EnsureWalletAsync(existing.WalletId);
+                return MapToDto(existing);
+            }
+        }
+
         var type = ParseUserType(request.TransactionType);
         EnsureAmountPositive(request.Amount);
         await EnsureCategoryMatchesAsync(request.CategoryId, type, request.WalletId);
 
         var transaction = new TransactionEntity
         {
+            Id = request.Id ?? Guid.NewGuid(),
             WalletId = request.WalletId,
             CategoryId = request.CategoryId,
             Description = request.Description,

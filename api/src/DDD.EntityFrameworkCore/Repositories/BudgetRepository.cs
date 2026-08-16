@@ -83,7 +83,9 @@ public class BudgetRepository : IBudgetRepository
         var budget = await _context.Budgets.FirstOrDefaultAsync(b => b.Id == id);
         if (budget != null)
         {
-            _context.Budgets.Remove(budget);
+            // Xoá mềm: máy khác cần biết bản ghi này đã bị xoá, xoá cứng thì lần đồng bộ
+            // sau chúng không thấy gì và vẫn giữ bản cũ.
+            budget.DeletedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
         }
     }

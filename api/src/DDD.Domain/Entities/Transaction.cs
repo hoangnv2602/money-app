@@ -7,7 +7,7 @@ namespace DDD.Domain.Entities;
 /// Giao dịch thu/chi. Luôn thuộc một <see cref="Wallet"/> (ví). Trên UI mobile,
 /// danh sách Transaction của một ví gọi là "Sổ giao dịch".
 /// </summary>
-public class Transaction : ISoftDelete
+public class Transaction : ISyncable
 {
     [Key]
     public Guid Id { get; set; } = Guid.NewGuid();

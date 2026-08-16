@@ -39,8 +39,11 @@ public class BudgetConfiguration : EntityConfigurationBase<Budget>
         // Một người dùng chỉ có một ngân sách cho mỗi (danh mục, ví, tháng).
         // Postgres coi các NULL là khác nhau nên NullsDistinct(false) mới chặn được
         // trùng ngân sách tổng (CategoryId null) hay ngân sách mọi ví (WalletId null).
+        // Lọc bản ghi đã xoá mềm ra khỏi ràng buộc: nếu không, xoá một ngân sách rồi tạo
+        // lại y hệt sẽ bị chặn bởi chính cái đã xoá.
         builder.HasIndex(e => new { e.CustomerId, e.CategoryId, e.WalletId, e.Currency, e.Year, e.Month })
             .IsUnique()
-            .AreNullsDistinct(false);
+            .AreNullsDistinct(false)
+            .HasFilter("\"DeletedAt\" IS NULL");
     }
 }

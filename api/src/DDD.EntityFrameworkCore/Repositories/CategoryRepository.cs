@@ -76,7 +76,9 @@ public class CategoryRepository : ICategoryRepository
         var category = await _context.Categories.FirstOrDefaultAsync(c => c.Id == id);
         if (category != null)
         {
-            _context.Categories.Remove(category);
+            // Xoá mềm: máy khác cần biết bản ghi này đã bị xoá, xoá cứng thì lần đồng bộ
+            // sau chúng không thấy gì và vẫn giữ bản cũ.
+            category.DeletedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
         }
     }

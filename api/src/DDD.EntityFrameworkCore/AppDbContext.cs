@@ -27,6 +27,36 @@ public class AppDbContext : AbpDbContext
     {
     }
 
+    /// <summary>
+    /// Đóng dấu <see cref="ISyncable.UpdatedAt"/> cho mọi bản ghi vừa thêm hoặc vừa sửa.
+    ///
+    /// Làm tập trung ở đây chứ không rải trong từng service: client đồng bộ delta bằng
+    /// cách hỏi "có gì đổi sau mốc này", nên chỉ cần một đường ghi quên đóng dấu là bản
+    /// ghi đó không bao giờ xuống tới máy người dùng — và lỗi kiểu ấy im lặng tuyệt đối.
+    /// </summary>
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        StampSyncTimestamps();
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    public override int SaveChanges()
+    {
+        StampSyncTimestamps();
+        return base.SaveChanges();
+    }
+
+    private void StampSyncTimestamps()
+    {
+        var now = DateTime.UtcNow;
+
+        foreach (var entry in ChangeTracker.Entries<ISyncable>())
+        {
+            if (entry.State is EntityState.Added or EntityState.Modified)
+                entry.Entity.UpdatedAt = now;
+        }
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -37,6 +67,8 @@ public class AppDbContext : AbpDbContext
         // Cần đọc cả bản ghi đã xoá (khôi phục, đối soát) thì dùng IgnoreQueryFilters().
         modelBuilder.Entity<Wallet>().HasQueryFilter(w => w.DeletedAt == null);
         modelBuilder.Entity<Transaction>().HasQueryFilter(t => t.DeletedAt == null);
+        modelBuilder.Entity<Budget>().HasQueryFilter(b => b.DeletedAt == null);
+        modelBuilder.Entity<Category>().HasQueryFilter(c => c.DeletedAt == null);
 
         // RecurringRule bắt buộc thuộc một ví, nên phải lọc cùng nhịp với ví: ví đã xoá thì
         // quy tắc của nó cũng phải biến mất, nếu không job nền vẫn sinh giao dịch cho ví đã xoá.

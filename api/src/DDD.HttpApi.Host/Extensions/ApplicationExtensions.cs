@@ -11,6 +11,7 @@ using DDD.Application.Subscription;
 using DDD.Application.Wallet;
 using DDD.Application.Goal;
 using DDD.Application.Reminder;
+using DDD.Application.Sync;
 using DDD.Application.RecurringRule;
 using DDD.Application.Payment;
 using DDD.Application.Transaction;
@@ -40,6 +41,7 @@ public static class ApplicationExtensions
         services.AddScoped<IRecurringRuleService, RecurringRuleService>();
         services.AddScoped<IGoalService, GoalService>();
         services.AddScoped<IReminderService, ReminderService>();
+        services.AddScoped<ISyncService, SyncService>();
         services.AddScoped<IPaymentService, PaymentService>();
         services.AddScoped<ITransactionService, TransactionService>();
         services.AddScoped<IPermissionService, PermissionService>();

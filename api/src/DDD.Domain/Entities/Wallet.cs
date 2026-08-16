@@ -7,7 +7,7 @@ namespace DDD.Domain.Entities;
 /// Ví tiền của người dùng. Số dư hiện tại không lưu ở đây mà bằng
 /// <see cref="InitialBalance"/> cộng tổng các <see cref="Transaction"/> của ví.
 /// </summary>
-public class Wallet : ISoftDelete
+public class Wallet : ISyncable
 {
     [Key]
     public Guid Id { get; set; } = Guid.NewGuid();

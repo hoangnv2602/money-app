@@ -99,6 +99,9 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.Property<Guid>("CustomerId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -128,7 +131,8 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.HasIndex("CustomerId", "Year", "Month");
 
                     b.HasIndex("CustomerId", "CategoryId", "WalletId", "Currency", "Year", "Month")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"DeletedAt\" IS NULL");
 
                     NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("CustomerId", "CategoryId", "WalletId", "Currency", "Year", "Month"), false);
 
@@ -159,6 +163,9 @@ namespace DDD.EntityFrameworkCore.Migrations
 
                     b.Property<Guid?>("CustomerId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Icon")
                         .IsRequired()

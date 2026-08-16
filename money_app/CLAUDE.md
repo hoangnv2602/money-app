@@ -55,6 +55,35 @@ và nhận 400 từ mọi endpoint.
 - Font: Roboto đóng gói trong `assets/fonts/`, khai báo ở `pubspec.yaml`, bật ở `AppTheme.lightTheme`.
   Không có bản SemiBold nên `FontWeight.w600` render ra Bold.
 
+## Lưu trữ cục bộ (SQLite qua Drift)
+
+**Tiền lưu bằng số nguyên phần trăm đơn vị** — 10.000 đ là `1000000`. Quy đổi qua
+`core/utils/money.dart`, đừng tự nhân chia tại chỗ gọi. Nhân 100 cho mọi loại tiền để
+khớp đúng `decimal(18,2)` của server, không tra bảng số lẻ theo ISO.
+
+**Từ schema v4 trở đi, migration phải giữ nguyên dữ liệu.** Bước v2→v3 còn được xoá
+bảng dựng lại vì lúc đó bảng local mới chỉ là cache đọc. Khi đường ghi đã đi qua outbox,
+bảng local giữ giao dịch người dùng tạo lúc không có mạng và chưa từng lên server — xoá
+bảng là mất trắng, không rollback được. Migration có test thật ở
+`test/schema_migration_test.dart`, thêm bước mới thì thêm test theo.
+
+**Ba cột đồng bộ** có ở mọi bảng nghiệp vụ: `remoteUpdatedAt` (mốc do server đóng dấu,
+không dùng giờ máy), `isDeleted` (bia mộ — xoá thẳng dòng thì lần đồng bộ sau server gửi
+lại), `isSynced`.
+
+## Tính tiền tại máy
+
+`core/finance/finance_calculator.dart` là **bản sao có chủ đích** của
+`TransactionRepository` bên API — số dư ví, tổng thu/chi, số đã tiêu của ngân sách.
+Hai bản phải ra đúng cùng một con số; lệch nhau thì app và web-admin hiện hai số khác
+nhau cho cùng một tháng mà không ai biết bên nào sai.
+
+Hàm ở đây là hàm thuần, nhận và trả số nguyên phần trăm đơn vị, không đụng database.
+Sửa quy tắc ở một bên thì phải sửa cả bên kia, chụp lại fixture bằng
+`test/fixtures/capture_snapshot.py`, rồi chạy `test/finance_parity_test.dart` — bộ test
+đó đối chiếu từng con số với API trên dữ liệu demo (5 ví, 4 kỳ, 5 ngân sách, có cả ví
+USD và giao dịch ghi cho tương lai).
+
 ## Cache và làm mới
 
 `TransactionCubit` cache theo khoá (ví + khoảng thời gian) để đổi tab không gọi lại API. Khi đổi dữ

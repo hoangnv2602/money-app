@@ -1,0 +1,182 @@
+/// Các phép tính tiền, chạy tại máy.
+///
+/// Đây là bản sao có chủ đích của `TransactionRepository` bên API. Từ khi client tự
+/// tính số, hai bên phải cho ra **đúng cùng một con số** — lệch nhau thì người dùng
+/// thấy tháng 8 hiện một đằng trên app, một nẻo trên web-admin, và không ai biết bên
+/// nào sai vì cả hai đều trông hợp lý.
+///
+/// Vì vậy mọi hàm ở đây:
+/// - nhận và trả **số nguyên phần trăm đơn vị**, không dùng `double` ở giữa (xem [Money]);
+/// - là hàm thuần, không đụng database, để kiểm chứng được bằng dữ liệu thật;
+/// - có test đối chiếu từng con số với API trong `test/finance_parity_test.dart`.
+///
+/// Sửa bất cứ quy tắc nào ở đây thì phải sửa cả bên API và chạy lại bộ test đối chiếu.
+library;
+
+/// Loại giao dịch, giữ đúng số của `DDD.Domain.Entities.TransactionType`.
+class TxnType {
+  const TxnType._();
+
+  static const int income = 1;
+  static const int expense = 2;
+  static const int debt = 3;
+  static const int transferOut = 4;
+  static const int transferIn = 5;
+
+  /// Dấu khi cộng vào số dư ví — khớp với `TransactionTypeExtensions.BalanceSign`.
+  static int balanceSign(int type) => switch (type) {
+        income || debt || transferIn => 1,
+        expense || transferOut => -1,
+        _ => 0,
+      };
+
+  /// Chỉ thu/chi mới là dòng tiền thật. Hai vế chuyển tiền chỉ dời tiền giữa hai ví của
+  /// cùng một người, cộng vào tổng chi là bịa ra một khoản chi không có thật.
+  static bool isRealCashFlow(int type) => type == income || type == expense;
+}
+
+/// Một dòng giao dịch đã ghép sẵn loại tiền của ví.
+///
+/// Loại tiền nằm ở ví chứ không ở giao dịch, nhưng mọi phép cộng đều phải lọc theo nó,
+/// nên chỗ gọi phải ghép trước — bắt buộc phải có, không cho quên.
+class TxnRow {
+  final String walletId;
+  final String? categoryId;
+
+  /// Số nguyên phần trăm đơn vị.
+  final int amount;
+
+  final int type;
+  final DateTime date;
+
+  /// Loại tiền của ví chứa giao dịch này.
+  final String currency;
+
+  final bool isDeleted;
+
+  const TxnRow({
+    required this.walletId,
+    this.categoryId,
+    required this.amount,
+    required this.type,
+    required this.date,
+    required this.currency,
+    this.isDeleted = false,
+  });
+}
+
+/// Tổng thu/chi của một phạm vi.
+class Totals {
+  /// Số nguyên phần trăm đơn vị.
+  final int income;
+  final int expense;
+
+  /// Đếm **mọi** giao dịch trong phạm vi, kể cả hai vế chuyển tiền — khớp với API,
+  /// nơi count dùng để biết còn dữ liệu để tải thêm hay không.
+  final int count;
+
+  const Totals({this.income = 0, this.expense = 0, this.count = 0});
+
+  int get net => income - expense;
+}
+
+class FinanceCalculator {
+  const FinanceCalculator._();
+
+  /// Số dư ví = số dư ban đầu + tổng phát sinh.
+  ///
+  /// Không có cột số dư lưu sẵn: cột như vậy lệch ngay lần đầu người dùng sửa hoặc xoá
+  /// một giao dịch. Chuyển tiền **có** tính ở đây (khác với thu/chi) vì nó thật sự làm
+  /// tiền rời khỏi ví này sang ví kia.
+  static int walletBalance({
+    required String walletId,
+    required int initialBalance,
+    required Iterable<TxnRow> rows,
+  }) {
+    var balance = initialBalance;
+
+    for (final row in rows) {
+      if (row.isDeleted || row.walletId != walletId) continue;
+      balance += TxnType.balanceSign(row.type) * row.amount;
+    }
+
+    return balance;
+  }
+
+  /// Tổng thu/chi của một phạm vi, dùng cho sổ giao dịch.
+  ///
+  /// [end] null nghĩa là "từ [start] trở về sau" (kỳ tương lai). Khác với [spent], hàm
+  /// này **không** tự cắt ở thời điểm hiện tại: người dùng mở tab tương lai chính là để
+  /// xem những khoản đã ghi trước.
+  static Totals totals({
+    required Iterable<TxnRow> rows,
+    required String currency,
+    String? walletId,
+    DateTime? start,
+    DateTime? end,
+  }) {
+    var income = 0;
+    var expense = 0;
+    var count = 0;
+
+    for (final row in rows) {
+      if (row.isDeleted) continue;
+      if (row.currency != currency) continue;
+      if (walletId != null && row.walletId != walletId) continue;
+      if (start != null && row.date.isBefore(start)) continue;
+      if (end != null && row.date.isAfter(end)) continue;
+
+      count++;
+
+      if (row.type == TxnType.income) income += row.amount;
+      if (row.type == TxnType.expense) expense += row.amount;
+    }
+
+    return Totals(income: income, expense: expense, count: count);
+  }
+
+  /// Số đã tiêu của một ngân sách trong tháng.
+  ///
+  /// Khác [totals] ở ba chỗ, và cả ba đều từng là lỗi thật:
+  /// - chỉ tính [TxnType.expense], chuyển tiền không phải chi tiêu;
+  /// - cắt ở [now] — khoản ghi cho ngày mai chưa tiêu nên chưa trừ vào hạn mức;
+  /// - lọc theo loại tiền của ngân sách — hạn mức VND không được cộng khoản chi USD.
+  static int spent({
+    required Iterable<TxnRow> rows,
+    required int month,
+    required int year,
+    required String currency,
+    required DateTime now,
+    String? walletId,
+    String? categoryId,
+  }) {
+    var total = 0;
+
+    for (final row in rows) {
+      if (row.isDeleted) continue;
+      if (row.type != TxnType.expense) continue;
+      if (row.currency != currency) continue;
+      if (row.date.month != month || row.date.year != year) continue;
+      if (row.date.isAfter(now)) continue;
+      if (walletId != null && row.walletId != walletId) continue;
+      if (categoryId != null && row.categoryId != categoryId) continue;
+
+      total += row.amount;
+    }
+
+    return total;
+  }
+
+  /// Tiến độ mục tiêu tiết kiệm, tính từ số dư ví gắn kèm.
+  ///
+  /// Chặn trên ở 100: đã vượt mục tiêu thì thanh tiến độ không tràn ra ngoài.
+  static double goalProgressPercent({
+    required int currentAmount,
+    required int targetAmount,
+  }) {
+    if (targetAmount <= 0) return 0;
+
+    final percent = currentAmount / targetAmount * 100;
+    return percent > 100 ? 100 : percent;
+  }
+}

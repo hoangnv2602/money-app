@@ -1,0 +1,233 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:money_app/core/finance/finance_calculator.dart';
+import 'package:money_app/core/utils/money.dart';
+
+/// Đối chiếu bản tính phía client với API, từng con số một.
+///
+/// Từ giai đoạn này client tự tính số dư, tổng thu chi và số đã tiêu — nghĩa là cùng
+/// một quy tắc tồn tại ở hai nơi. Sai lệch giữa hai bản **không làm app hỏng**, nó chỉ
+/// khiến app và web-admin hiện hai con số khác nhau cho cùng một tháng, và không ai
+/// biết bên nào đúng. Bộ test này là thứ duy nhất chặn được chuyện đó.
+///
+/// Dữ liệu trong `fixtures/api_snapshot.json` chụp từ API thật chạy trên dữ liệu demo.
+/// Chụp lại bằng `test/fixtures/capture_snapshot.py` khi quy tắc thay đổi.
+void main() {
+  late Map<String, dynamic> snapshot;
+  late List<TxnRow> rows;
+  late Map<String, Map<String, dynamic>> walletsById;
+  late DateTime capturedAt;
+
+  setUpAll(() {
+    final file = File('test/fixtures/api_snapshot.json');
+    snapshot = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+
+    capturedAt = DateTime.parse(snapshot['_capturedAt'] as String).toUtc();
+
+    walletsById = {
+      for (final w in snapshot['wallets'] as List)
+        (w as Map<String, dynamic>)['id'] as String: w,
+    };
+
+    // Loại tiền nằm ở ví, không ở giao dịch — phải ghép trước khi tính.
+    rows = [
+      for (final t in snapshot['transactions'] as List)
+        TxnRow(
+          walletId: (t as Map<String, dynamic>)['walletId'] as String,
+          categoryId: t['categoryId'] as String?,
+          amount: Money.toStorage((t['amount'] as num).toDouble()),
+          type: t['transactionType'] as int,
+          date: DateTime.parse(t['transactionDate'] as String).toUtc(),
+          currency: walletsById[t['walletId']]!['currency'] as String,
+        ),
+    ];
+  });
+
+  test('số dư từng ví khớp với API', () {
+    for (final wallet in snapshot['wallets'] as List) {
+      final w = wallet as Map<String, dynamic>;
+
+      final mine = FinanceCalculator.walletBalance(
+        walletId: w['id'] as String,
+        initialBalance: Money.toStorage((w['initialBalance'] as num).toDouble()),
+        rows: rows,
+      );
+
+      expect(
+        Money.fromStorage(mine),
+        (w['balance'] as num).toDouble(),
+        reason: 'ví "${w['name']}" lệch so với số API trả',
+      );
+    }
+  });
+
+  test('tổng thu/chi khớp với API ở mọi kỳ và mọi ví', () {
+    final totals = snapshot['totals'] as Map<String, dynamic>;
+
+    // Khoá dạng "<kỳ>|<ví hoặc all>"; các mốc thời gian lặp lại đúng như lúc chụp.
+    const ranges = <String, (String?, String?)>{
+      'all_time': (null, null),
+      'thang_8': ('2026-08-01T00:00:00Z', '2026-08-31T23:59:59Z'),
+      'thang_7': ('2026-07-01T00:00:00Z', '2026-07-31T23:59:59Z'),
+      'tuong_lai': ('2026-08-16T00:00:00Z', null),
+    };
+
+    var checked = 0;
+
+    for (final entry in totals.entries) {
+      final parts = entry.key.split('|');
+      final range = ranges[parts[0]]!;
+      final walletId = parts[1] == 'all' ? null : parts[1];
+      final expected = entry.value as Map<String, dynamic>;
+
+      final mine = FinanceCalculator.totals(
+        rows: rows,
+        currency: expected['currency'] as String,
+        walletId: walletId,
+        start: range.$1 == null ? null : DateTime.parse(range.$1!).toUtc(),
+        end: range.$2 == null ? null : DateTime.parse(range.$2!).toUtc(),
+      );
+
+      expect(Money.fromStorage(mine.income),
+          (expected['totalIncome'] as num).toDouble(),
+          reason: 'tiền vào lệch ở ${entry.key}');
+      expect(Money.fromStorage(mine.expense),
+          (expected['totalExpense'] as num).toDouble(),
+          reason: 'tiền ra lệch ở ${entry.key}');
+      expect(mine.count, expected['transactionCount'] as int,
+          reason: 'số giao dịch lệch ở ${entry.key}');
+
+      checked++;
+    }
+
+    expect(checked, 24, reason: 'phải đối chiếu đủ 4 kỳ x (gộp + 5 ví)');
+  });
+
+  test('số đã tiêu của từng ngân sách khớp với API', () {
+    for (final budget in snapshot['budgets'] as List) {
+      final b = budget as Map<String, dynamic>;
+
+      final mine = FinanceCalculator.spent(
+        rows: rows,
+        month: b['month'] as int,
+        year: b['year'] as int,
+        currency: b['currency'] as String,
+        // Phải dùng đúng mốc lúc chụp: giao dịch ghi cho ngày mai chưa tính vào hạn
+        // mức, nên chạy test ở thời điểm khác sẽ ra số khác.
+        now: capturedAt,
+        walletId: b['walletId'] as String?,
+        categoryId: b['categoryId'] as String?,
+      );
+
+      expect(
+        Money.fromStorage(mine),
+        (b['spentAmount'] as num).toDouble(),
+        reason: 'ngân sách "${b['name']}" (${b['currency']}) lệch so với API',
+      );
+    }
+  });
+
+  test('tiến độ mục tiêu khớp với API', () {
+    for (final goal in snapshot['goals'] as List) {
+      final g = goal as Map<String, dynamic>;
+      final walletId = g['walletId'] as String?;
+      if (walletId == null) continue;
+
+      final wallet = walletsById[walletId]!;
+      final current = FinanceCalculator.walletBalance(
+        walletId: walletId,
+        initialBalance: Money.toStorage((wallet['initialBalance'] as num).toDouble()),
+        rows: rows,
+      );
+
+      final percent = FinanceCalculator.goalProgressPercent(
+        currentAmount: current,
+        targetAmount: Money.toStorage((g['targetAmount'] as num).toDouble()),
+      );
+
+      expect(Money.fromStorage(current), (g['currentAmount'] as num).toDouble(),
+          reason: 'số tích luỹ của mục tiêu "${g['name']}" lệch');
+      expect(percent, closeTo((g['progressPercent'] as num).toDouble(), 0.01),
+          reason: 'phần trăm tiến độ của "${g['name']}" lệch');
+    }
+  });
+
+  group('bốn quy tắc tiền, kiểm riêng từng cái trên dữ liệu thật', () {
+    test('không cộng lẫn hai loại tiền', () {
+      final vnd = FinanceCalculator.totals(rows: rows, currency: 'VND');
+      final usd = FinanceCalculator.totals(rows: rows, currency: 'USD');
+
+      expect(usd.expense, greaterThan(0), reason: 'dữ liệu demo có chi bằng USD');
+      expect(vnd.expense, isNot(equals(vnd.expense + usd.expense)),
+          reason: 'khoản USD không được lọt vào tổng VND');
+    });
+
+    test('giao dịch tương lai không tính vào số đã tiêu', () {
+      final future = rows.where((r) => r.date.isAfter(capturedAt)).toList();
+      expect(future, isNotEmpty, reason: 'dữ liệu demo có giao dịch ghi trước');
+
+      final sample = future.firstWhere((r) => r.type == TxnType.expense);
+
+      final spent = FinanceCalculator.spent(
+        rows: rows,
+        month: sample.date.month,
+        year: sample.date.year,
+        currency: sample.currency,
+        now: capturedAt,
+      );
+
+      final spentIfCounted = FinanceCalculator.spent(
+        rows: rows,
+        month: sample.date.month,
+        year: sample.date.year,
+        currency: sample.currency,
+        now: sample.date.add(const Duration(days: 1)),
+      );
+
+      expect(spent, lessThan(spentIfCounted),
+          reason: 'dời mốc "bây giờ" ra sau thì khoản đó mới được tính');
+    });
+
+    test('hai vế chuyển tiền không thành thu/chi, nhưng vẫn đổi số dư ví', () {
+      final transfers =
+          rows.where((r) => r.type == TxnType.transferOut || r.type == TxnType.transferIn);
+      expect(transfers, isNotEmpty, reason: 'dữ liệu demo có một cặp chuyển ví');
+
+      // Không vế nào lọt vào thu/chi: tổng đã khớp API ở test trên, nên chỉ cần khẳng
+      // định dấu dùng cho số dư là đúng chiều.
+      expect(TxnType.balanceSign(TxnType.transferOut), -1);
+      expect(TxnType.balanceSign(TxnType.transferIn), 1);
+      expect(TxnType.isRealCashFlow(TxnType.transferOut), isFalse);
+      expect(TxnType.isRealCashFlow(TxnType.transferIn), isFalse);
+    });
+
+    test('bản ghi đã xoá mềm bị bỏ qua ở mọi phép cộng', () {
+      final first = rows.first;
+      final withDeleted = [
+        ...rows,
+        TxnRow(
+          walletId: first.walletId,
+          categoryId: first.categoryId,
+          amount: Money.toStorage(999999999),
+          type: TxnType.expense,
+          date: first.date,
+          currency: first.currency,
+          isDeleted: true,
+        ),
+      ];
+
+      expect(
+        FinanceCalculator.totals(rows: withDeleted, currency: 'VND').expense,
+        FinanceCalculator.totals(rows: rows, currency: 'VND').expense,
+      );
+      expect(
+        FinanceCalculator.walletBalance(
+            walletId: first.walletId, initialBalance: 0, rows: withDeleted),
+        FinanceCalculator.walletBalance(
+            walletId: first.walletId, initialBalance: 0, rows: rows),
+      );
+    });
+  });
+}

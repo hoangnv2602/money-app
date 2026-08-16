@@ -20,7 +20,6 @@ import 'package:money_app/core/utils/money.dart';
 import 'package:money_app/features/transaction/data/datasources/transaction_local_datasource.dart';
 import 'package:money_app/features/transaction/data/datasources/transaction_remote_datasource.dart';
 import 'package:money_app/features/transaction/data/repositories/transaction_repository_impl.dart';
-import 'package:money_app/features/transaction/presentation/cubit/transaction_cubit.dart';
 
 /// Mỗi kỳ trả về một con số chi khác nhau, để nhìn vào màn hình là biết đang hiển thị
 /// dữ liệu của kỳ nào.

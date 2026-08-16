@@ -251,10 +251,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
       isDismissible: false,
       enableDrag: false,
       backgroundColor: Colors.transparent,
-      builder: (_) => AddTransactionSheet(
-        height: MediaQuery.of(context).size.height,
-        existing: _transaction,
-      ),
+      builder: (_) => AddTransactionSheet(existing: _transaction),
     );
 
     // Sửa xong thì đóng luôn màn chi tiết: nội dung ở đây đã cũ, và sổ giao dịch phía
@@ -272,10 +269,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
       isDismissible: false,
       enableDrag: false,
       backgroundColor: Colors.transparent,
-      builder: (_) => AddTransactionSheet(
-        height: MediaQuery.of(context).size.height,
-        template: _transaction,
-      ),
+      builder: (_) => AddTransactionSheet(template: _transaction),
     );
 
     if (saved != true || !mounted) return;

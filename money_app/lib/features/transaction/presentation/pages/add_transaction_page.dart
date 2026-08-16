@@ -1107,21 +1107,23 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 }
 
 class AddTransactionSheet extends StatelessWidget {
-  final double height;
   final Transaction? existing;
   final Transaction? template;
 
-  const AddTransactionSheet({
-    required this.height,
-    this.existing,
-    this.template,
-    super.key,
-  });
+  const AddTransactionSheet({this.existing, this.template, super.key});
 
   @override
   Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+
     return Container(
-      height: height * 0.92,
+      // Cao hết màn hình, chỉ chừa thanh trạng thái để bo góc trên còn nhìn thấy được.
+      //
+      // Tự đo thay vì nhận chiều cao từ chỗ gọi: ba nơi mở sheet này đều truyền cùng
+      // một giá trị rồi nhân với một hằng số, và ai thêm chỗ gọi thứ tư sẽ phải nhớ
+      // lại luật đó. Form thêm giao dịch có tới bảy dòng nhập cộng bàn phím số nên
+      // chật một chút là phải cuộn.
+      height: media.size.height - media.viewPadding.top,
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),

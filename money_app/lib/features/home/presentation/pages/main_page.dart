@@ -189,7 +189,6 @@ class _MainPageState extends State<MainPage> {
   }
 
   Future<void> _openAddTransaction(BuildContext context) async {
-    final height = MediaQuery.of(context).size.height;
 
     await showModalBottomSheet(
       context: context,
@@ -197,7 +196,7 @@ class _MainPageState extends State<MainPage> {
       isDismissible: false,
       enableDrag: false,
       backgroundColor: Colors.transparent,
-      builder: (_) => AddTransactionSheet(height: height),
+      builder: (_) => const AddTransactionSheet(),
     );
 
     if (mounted) await _reload();
@@ -273,7 +272,6 @@ class _MainPageState extends State<MainPage> {
                   ).then((_) => _reload());
                 }),
                 _buildAddOption(Icons.receipt_long, 'Giao dịch', () {
-                  final h = MediaQuery.of(context).size.height;
                   Navigator.pop(ctx);
                   showModalBottomSheet(
                     context: context,
@@ -281,7 +279,7 @@ class _MainPageState extends State<MainPage> {
                     isDismissible: false,
                     enableDrag: false,
                     backgroundColor: Colors.transparent,
-                    builder: (_) => AddTransactionSheet(height: h),
+                    builder: (_) => const AddTransactionSheet(),
                   ).then((_) => _reload());
                 }),
                 _buildAddOption(Icons.swap_horiz, 'Chuyển tiền', () {

@@ -142,7 +142,7 @@ void main() {
 
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
-        body: AddTransactionSheet(height: 800),
+        body: const AddTransactionSheet(),
       ),
     ));
     await tester.pumpAndSettle();
@@ -163,7 +163,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: AddTransactionSheet(height: 800)),
+      home: Scaffold(body: AddTransactionSheet()),
     ));
     await tester.pumpAndSettle();
 
@@ -185,7 +185,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: AddTransactionSheet(height: 800)),
+      home: Scaffold(body: AddTransactionSheet()),
     ));
     await tester.pumpAndSettle();
 
@@ -213,7 +213,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: AddTransactionSheet(height: 800)),
+      home: Scaffold(body: AddTransactionSheet()),
     ));
     await tester.pumpAndSettle();
 
@@ -230,5 +230,29 @@ void main() {
 
     expect(find.text('50,000'), findsOneWidget, reason: 'chốt lại thành kết quả');
     expect(find.text('XONG'), findsNothing, reason: 'bàn phím đóng sau khi xong');
+  });
+
+  /// Form có bảy dòng nhập cộng bàn phím số; cao 92% màn hình là phải cuộn mới thấy hết.
+  testWidgets('sheet cao hết màn hình, chỉ chừa thanh trạng thái', (tester) async {
+    const screen = Size(420, 900);
+    const statusBar = 44.0;
+
+    await tester.binding.setSurfaceSize(screen);
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(const MediaQuery(
+      data: MediaQueryData(
+        size: screen,
+        viewPadding: EdgeInsets.only(top: statusBar),
+      ),
+      child: MaterialApp(
+        home: Scaffold(body: AddTransactionSheet()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final height = tester.getSize(find.byType(AddTransactionSheet)).height;
+
+    expect(height, screen.height - statusBar);
   });
 }

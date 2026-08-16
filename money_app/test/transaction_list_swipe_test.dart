@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:money_app/core/di/injection.dart';
+import 'package:money_app/core/preferences/last_wallet_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:money_app/features/transaction/domain/entities/transaction.dart';
 import 'package:money_app/features/transaction/domain/entities/transaction_totals.dart';
 import 'package:money_app/features/transaction/domain/repositories/transaction_repository.dart';
@@ -97,7 +99,14 @@ void main() {
     await initializeDateFormatting('vi');
   });
 
-  setUp(() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    sl.registerLazySingleton<LastWalletStore>(
+      () => LastWalletStore(sl<SharedPreferences>()),
+    );
+    sl.registerSingletonAsync<SharedPreferences>(SharedPreferences.getInstance);
+    await sl.isReady<SharedPreferences>();
+
     sl.registerFactory<TransactionCubit>(
         () => TransactionCubit(_FakeTransactionRepository()));
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
@@ -193,6 +202,12 @@ void main() {
     );
 
     await sl.reset();
+    SharedPreferences.setMockInitialValues({});
+    sl.registerSingletonAsync<SharedPreferences>(SharedPreferences.getInstance);
+    await sl.isReady<SharedPreferences>();
+    sl.registerLazySingleton<LastWalletStore>(
+      () => LastWalletStore(sl<SharedPreferences>()),
+    );
     sl.registerFactory<TransactionCubit>(
       () => TransactionCubit(repository, localChanges: finance.watchChanges()),
     );
@@ -242,6 +257,12 @@ void main() {
     final finance = FinanceService(FinanceLocalDataSourceImpl(db), db);
 
     await sl.reset();
+    SharedPreferences.setMockInitialValues({});
+    sl.registerSingletonAsync<SharedPreferences>(SharedPreferences.getInstance);
+    await sl.isReady<SharedPreferences>();
+    sl.registerLazySingleton<LastWalletStore>(
+      () => LastWalletStore(sl<SharedPreferences>()),
+    );
     sl.registerFactory<TransactionCubit>(
       () => TransactionCubit(TransactionRepositoryImpl(
         remoteDataSource: _OfflineRemote(),
@@ -257,6 +278,56 @@ void main() {
 
     expect(find.text('Hoá đơn & Tiện ích'), findsOneWidget);
     expect(find.text('Youtube ngày 19'), findsOneWidget);
+  });
+
+  /// Mở sổ giao dịch phải quay lại đúng ví lần trước đang xem, không nhảy về
+  /// "Tất cả ví" — phần lớn người dùng chỉ theo dõi một ví chính.
+  testWidgets('mở lại đúng ví đã chọn lần trước', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await sl.reset();
+    SharedPreferences.setMockInitialValues({'last_selected_wallet_id': 'w1'});
+    sl.registerSingletonAsync<SharedPreferences>(SharedPreferences.getInstance);
+    await sl.isReady<SharedPreferences>();
+    sl.registerLazySingleton<LastWalletStore>(
+      () => LastWalletStore(sl<SharedPreferences>()),
+    );
+    sl.registerFactory<TransactionCubit>(
+      () => TransactionCubit(_FakeTransactionRepository()),
+    );
+    sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
+
+    await tester.pumpWidget(const MaterialApp(home: TransactionListPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ví chính'), findsOneWidget);
+    expect(find.text('Tất cả ví'), findsNothing);
+  });
+
+  /// Ví nhớ từ lần trước có thể đã bị xoá, hoặc thuộc tài khoản khác vừa đăng nhập.
+  /// Không đối chiếu thì màn hình lọc theo một ví không tồn tại và rỗng mãi mãi.
+  testWidgets('ví đã nhớ mà không còn thì quay về tất cả ví', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await sl.reset();
+    SharedPreferences.setMockInitialValues({'last_selected_wallet_id': 'vi-da-xoa'});
+    sl.registerSingletonAsync<SharedPreferences>(SharedPreferences.getInstance);
+    await sl.isReady<SharedPreferences>();
+    sl.registerLazySingleton<LastWalletStore>(
+      () => LastWalletStore(sl<SharedPreferences>()),
+    );
+    sl.registerFactory<TransactionCubit>(
+      () => TransactionCubit(_FakeTransactionRepository()),
+    );
+    sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
+
+    await tester.pumpWidget(const MaterialApp(home: TransactionListPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tất cả ví'), findsOneWidget);
+    expect(sl<LastWalletStore>().read(), isNull, reason: 'xoá luôn lựa chọn hỏng');
   });
 }
 

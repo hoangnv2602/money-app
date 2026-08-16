@@ -7,6 +7,7 @@ import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../domain/entities/transaction.dart';
 import '../cubit/transaction_cubit.dart';
+import '../../../../core/preferences/last_wallet_store.dart';
 
 class TransactionListPage extends StatefulWidget {
   const TransactionListPage({super.key});
@@ -53,7 +54,12 @@ class _TransactionListPageState extends State<TransactionListPage>
   }
 
   /// null = đang xem gộp mọi ví.
+  ///
+  /// Khởi tạo từ ví xem gần nhất; ví đó có thể đã bị xoá nên còn phải đối chiếu với
+  /// danh sách ví thật (xem [_dropSelectionIfWalletGone]).
   String? _selectedWalletId;
+
+  final _lastWallet = sl<LastWalletStore>();
 
   /// Mỗi kỳ một ScrollController riêng.
   ///
@@ -70,6 +76,9 @@ class _TransactionListPageState extends State<TransactionListPage>
     super.initState();
     _transactionCubit = sl<TransactionCubit>();
     _walletCubit = sl<WalletCubit>()..loadWallets();
+
+    // Mở lại đúng ví lần trước đang xem thay vì luôn bắt đầu ở "Tất cả ví".
+    _selectedWalletId = _lastWallet.read();
 
     _periodTabController = TabController(
       length: _periodCount,
@@ -238,7 +247,21 @@ class _TransactionListPageState extends State<TransactionListPage>
 
   void _selectWallet(String? walletId) {
     setState(() => _selectedWalletId = walletId);
+    _lastWallet.write(walletId);
     _loadTransactions(refreshWallets: true);
+  }
+
+  /// Ví nhớ từ lần trước có thể đã bị xoá, hoặc thuộc tài khoản khác vừa đăng nhập.
+  ///
+  /// Không đối chiếu thì màn hình lọc theo một ví không tồn tại và hiện danh sách rỗng
+  /// mãi mãi, mà người dùng không hiểu vì sao.
+  void _dropSelectionIfWalletGone(List<Wallet> wallets) {
+    if (_selectedWalletId == null || wallets.isEmpty) return;
+    if (wallets.any((w) => w.id == _selectedWalletId)) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _selectWallet(null);
+    });
   }
 
   @override
@@ -269,14 +292,19 @@ class _TransactionListPageState extends State<TransactionListPage>
                         onTap: () => _showWalletSelector(context),
                         child: Row(
                           children: [
+                            // Tên ví đọc từ WalletCubit nên phải vẽ lại khi danh sách
+                            // ví về; không thì mở app với ví đã nhớ sẽ mắc kẹt ở
+                            // "Ví đã chọn" cho tới lần dựng lại kế tiếp.
                             Flexible(
-                              child: Text(
-                                _selectedWalletName(),
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    color: AppTheme.textPrimary,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600),
+                              child: BlocBuilder<WalletCubit, WalletState>(
+                                builder: (context, _) => Text(
+                                  _selectedWalletName(),
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      color: AppTheme.textPrimary,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 4),
@@ -391,6 +419,7 @@ class _TransactionListPageState extends State<TransactionListPage>
     return BlocBuilder<WalletCubit, WalletState>(
       builder: (context, state) {
         final wallets = state is WalletLoaded ? state.wallets : <Wallet>[];
+        _dropSelectionIfWalletGone(wallets);
 
         final selected = _selectedWalletId == null
             ? null

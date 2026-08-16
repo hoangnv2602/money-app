@@ -59,6 +59,7 @@ import '../../features/budget/data/datasources/budget_local_datasource.dart';
 import '../../features/category/data/datasources/category_local_datasource.dart';
 import '../sync/sync_api.dart';
 import '../sync/sync_engine.dart';
+import '../preferences/last_wallet_store.dart';
 
 final sl = GetIt.instance;
 
@@ -66,6 +67,7 @@ Future<void> initializeDependencies() async {
   // ========== External Dependencies ==========
   final sharedPreferences = await SharedPreferences.getInstance();
   sl.registerSingleton<SharedPreferences>(sharedPreferences);
+  sl.registerLazySingleton<LastWalletStore>(() => LastWalletStore(sl<SharedPreferences>()));
   sl.registerSingleton<FlutterSecureStorage>(const FlutterSecureStorage());
   sl.registerSingleton<Connectivity>(Connectivity());
 

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../domain/entities/wallet.dart';
+import '../../../../core/utils/money.dart';
 
 abstract class WalletLocalDataSource {
   Future<List<Wallet>> getWallets({String? customerId});
@@ -75,8 +76,8 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
       id: row.walletId,
       customerId: row.customerId ?? '',
       name: row.name,
-      balance: row.balance,
-      initialBalance: row.initialBalance,
+      balance: Money.fromStorage(row.balance),
+      initialBalance: Money.fromStorage(row.initialBalance),
       currency: row.currency,
       color: row.color ?? '#2563EB',
       walletType: row.walletType,
@@ -93,8 +94,8 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
       walletId: wallet.id,
       customerId: Value(wallet.customerId),
       name: wallet.name,
-      balance: Value(wallet.balance),
-      initialBalance: Value(wallet.initialBalance),
+      balance: Value(Money.toStorage(wallet.balance)),
+      initialBalance: Value(Money.toStorage(wallet.initialBalance)),
       currency: Value(wallet.currency),
       color: Value(wallet.color),
       walletType: Value(wallet.walletType),

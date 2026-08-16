@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../domain/entities/transaction.dart';
+import '../../../../core/utils/money.dart';
 
 abstract class TransactionLocalDataSource {
   Future<List<Transaction>> getTransactions({
@@ -90,7 +91,7 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
       walletId: row.walletId,
       categoryId: row.categoryId,
       description: row.description,
-      amount: row.amount,
+      amount: Money.fromStorage(row.amount),
       type: TransactionTypeExtension.fromValue(row.transactionType),
       transactionDate: row.transactionDate,
       note: row.note,
@@ -107,7 +108,7 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
       walletId: transaction.walletId,
       categoryId: Value(transaction.categoryId),
       description: transaction.description,
-      amount: transaction.amount,
+      amount: Money.toStorage(transaction.amount),
       transactionType: transaction.type.value,
       transactionDate: transaction.transactionDate,
       note: Value(transaction.note),

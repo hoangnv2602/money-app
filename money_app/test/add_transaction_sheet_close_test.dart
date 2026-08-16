@@ -189,6 +189,10 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    // Bàn phím số mở sẵn khi vào màn hình; đóng lại để thấy dòng ngày.
+    await tester.tap(find.text('XONG'));
+    await tester.pumpAndSettle();
+
     final today = DateFormat('EEEE, dd/MM/yyyy', 'vi').format(DateTime.now());
     final yesterday = DateFormat('EEEE, dd/MM/yyyy', 'vi')
         .format(DateTime.now().subtract(const Duration(days: 1)));
@@ -200,5 +204,31 @@ void main() {
 
     expect(find.text(yesterday), findsOneWidget,
         reason: 'ghi bù cho hôm qua là thao tác thường xuyên nhất');
+  });
+
+  /// Nhập tiền phải dùng bàn phím riêng, không phải bàn phím hệ thống — mới có phép
+  /// tính và phím 000.
+  testWidgets('nhập số tiền bằng bàn phím riêng, có cộng trừ', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: AddTransactionSheet(height: 800)),
+    ));
+    await tester.pumpAndSettle();
+
+    for (final key in ['4', '5', '000', '+', '5', '000']) {
+      await tester.tap(find.text(key));
+      await tester.pump();
+    }
+
+    // Biểu thức hiện nguyên văn để người dùng kiểm lại được phép tính.
+    expect(find.text('45,000+5,000'), findsOneWidget);
+
+    await tester.tap(find.text('XONG'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('50,000'), findsOneWidget, reason: 'chốt lại thành kết quả');
+    expect(find.text('XONG'), findsNothing, reason: 'bàn phím đóng sau khi xong');
   });
 }

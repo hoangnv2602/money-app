@@ -397,14 +397,12 @@ class TransactionCubit extends Cubit<TransactionState> {
     await loadTransactions(start: _start, end: _end, forceRefresh: true);
   }
 
+  /// Ném lại lỗi cho form xử lý, giống [addTransaction]: nuốt lỗi rồi emit
+  /// TransactionError thì form đóng lại và người dùng mất phần vừa sửa.
   Future<void> updateTransaction(String id, Map<String, dynamic> data) async {
-    try {
-      await _repository.updateTransaction(id, data);
-      _invalidateCache();
-      await loadTransactions(start: _start, end: _end, forceRefresh: true);
-    } catch (e) {
-      emit(TransactionError(e.toString()));
-    }
+    await _repository.updateTransaction(id, data);
+    _invalidateCache();
+    await loadTransactions(start: _start, end: _end, forceRefresh: true);
   }
 
   Future<void> deleteTransaction(String id) async {

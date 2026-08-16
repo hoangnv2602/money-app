@@ -198,13 +198,50 @@ class TransactionRepositoryImpl implements TransactionRepository {
     );
   }
 
+  /// Sửa cũng đi qua hàng đợi như tạo và xoá.
+  ///
+  /// Gọi thẳng API thì sửa lúc không có mạng là báo lỗi, trong khi tạo và xoá vẫn chạy
+  /// — cùng một màn hình mà ba thao tác cư xử khác nhau.
   @override
   Future<Transaction> updateTransaction(
     String id,
     Map<String, dynamic> data,
   ) async {
-    final updated = await remoteDataSource.updateTransaction(id, data);
-    await localDataSource.saveTransaction(updated);
+    final current = await localDataSource.getTransaction(id);
+
+    final updated = Transaction(
+      id: id,
+      walletId: data['walletId'] as String? ?? current?.walletId ?? '',
+      categoryId: data['categoryId'] as String? ?? current?.categoryId,
+      description: data['description'] as String? ?? current?.description ?? '',
+      amount: (data['amount'] as num?)?.toDouble() ?? current?.amount ?? 0,
+      type: data['transactionType'] == null
+          ? (current?.type ?? TransactionType.expense)
+          : TransactionTypeExtension.fromValue(data['transactionType'] as int),
+      transactionDate:
+          data['transactionDate'] as DateTime? ?? current?.transactionDate ?? DateTime.now(),
+      note: data['note'] as String?,
+      createdAt: current?.createdAt ?? DateTime.now(),
+    );
+
+    await localDataSource.saveTransaction(updated, isSynced: false);
+
+    await outbox.queueForSync(
+      entityType: 'transaction',
+      entityId: id,
+      actionType: SyncActionType.update,
+      payload: {
+        'walletId': updated.walletId,
+        'categoryId': updated.categoryId,
+        'description': updated.description,
+        'amount': updated.amount,
+        'transactionType': updated.type.value,
+        'transactionDate': updated.transactionDate.toUtc().toIso8601String(),
+        'note': updated.note,
+      },
+    );
+
+    unawaited(_flushQuietly());
     return updated;
   }
 

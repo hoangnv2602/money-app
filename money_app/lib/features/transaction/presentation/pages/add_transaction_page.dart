@@ -11,9 +11,16 @@ import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../cubit/transaction_cubit.dart';
 import '../widgets/amount_keypad.dart';
+import '../../domain/entities/transaction.dart';
 
 class AddTransactionPage extends StatefulWidget {
-  const AddTransactionPage({super.key});
+  /// Giao dịch đang sửa. Null = tạo mới.
+  final Transaction? existing;
+
+  /// Điền sẵn theo một giao dịch cũ nhưng vẫn tạo bản ghi mới (nút "Sao chép").
+  final Transaction? template;
+
+  const AddTransactionPage({super.key, this.existing, this.template});
 
   @override
   State<AddTransactionPage> createState() => _AddTransactionPageState();
@@ -56,8 +63,36 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     _transactionCubit = sl<TransactionCubit>();
     _walletCubit = sl<WalletCubit>()..loadWallets();
     _tabController = TabController(length: 3, vsync: this);
+
+    final source = widget.existing ?? widget.template;
+    if (source != null) _prefill(source);
+
     _tabController.addListener(_onTabChanged);
     _loadCategories();
+  }
+
+  bool get _isEditing => widget.existing != null;
+
+  /// Điền sẵn từ một giao dịch có sẵn.
+  ///
+  /// Ví và danh mục phải khớp lại theo id sau khi danh sách tải xong (xem
+  /// [_loadCategories] và phần chọn ví), ở đây chỉ đặt những gì không cần chờ mạng.
+  void _prefill(Transaction source) {
+    _selectedTabIndex = switch (source.type) {
+      TransactionType.income => 1,
+      TransactionType.debt => 2,
+      _ => 0,
+    };
+
+    _tabController.index = _selectedTabIndex;
+    _selectedDate = source.transactionDate;
+    _notesController.text = source.note ?? '';
+
+    _amountExpression = source.amount.toStringAsFixed(0);
+    _amountController.text = _amountExpression;
+
+    // Số tiền đã có sẵn nên không cần bật bàn phím lên che mất phần còn lại.
+    _keypadOpen = false;
   }
 
   Future<void> _loadCategories() async {
@@ -65,9 +100,17 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       final categories = await sl<CategoryRepository>().getCategories();
       if (!mounted) return;
 
+      final source = widget.existing ?? widget.template;
+
       setState(() {
         _categories = categories;
         _loadingCategories = false;
+
+        // Danh mục của giao dịch đang sửa chỉ khớp lại được sau khi danh sách về.
+        if (source?.categoryId != null) {
+          _selectedCategory =
+              categories.where((c) => c.id == source!.categoryId).firstOrNull;
+        }
       });
     } catch (e) {
       if (!mounted) return;
@@ -81,6 +124,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   void _onTabChanged() {
     setState(() {
       _selectedTabIndex = _tabController.index;
+      // Danh mục thuộc về loại giao dịch, đổi loại thì lựa chọn cũ không còn hợp lệ.
       _selectedCategory = null;
     });
   }
@@ -168,11 +212,11 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                                     ),
                                   ),
                                 ),
-                                const Expanded(
+                                Expanded(
                                   child: Text(
-                                    'Thêm giao dịch',
+                                    _isEditing ? 'Sửa giao dịch' : 'Thêm giao dịch',
                                     textAlign: TextAlign.center,
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w600,
                                       color: AppTheme.textPrimary,
@@ -300,9 +344,12 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         final walletList = state is WalletLoaded ? state.wallets : <Wallet>[];
 
         // Chọn sẵn ví mặc định ngay khi danh sách ví về, đỡ một thao tác cho người dùng.
+        // Đang sửa thì phải là đúng ví của giao dịch đó, không phải ví mặc định.
         if (_selectedWallet == null && walletList.isNotEmpty) {
+          final sourceWalletId = (widget.existing ?? widget.template)?.walletId;
+
           final preferred = walletList.firstWhere(
-            (w) => w.isDefault,
+            (w) => sourceWalletId == null ? w.isDefault : w.id == sourceWalletId,
             orElse: () => walletList.first,
           );
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1000,11 +1047,15 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     setState(() => _saving = true);
 
     try {
-      await _transactionCubit.addTransaction(data);
+      if (_isEditing) {
+        await _transactionCubit.updateTransaction(widget.existing!.id, data);
+      } else {
+        await _transactionCubit.addTransaction(data);
+      }
       if (!mounted) return;
 
       messenger.showSnackBar(
-        const SnackBar(content: Text('Đã lưu giao dịch')),
+        SnackBar(content: Text(_isEditing ? 'Đã cập nhật' : 'Đã lưu giao dịch')),
       );
       navigator.pop(true);
     } catch (e) {
@@ -1070,8 +1121,15 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
 class AddTransactionSheet extends StatelessWidget {
   final double height;
+  final Transaction? existing;
+  final Transaction? template;
 
-  const AddTransactionSheet({required this.height, super.key});
+  const AddTransactionSheet({
+    required this.height,
+    this.existing,
+    this.template,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1081,7 +1139,7 @@ class AddTransactionSheet extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      child: const AddTransactionPage(),
+      child: AddTransactionPage(existing: existing, template: template),
     );
   }
 }

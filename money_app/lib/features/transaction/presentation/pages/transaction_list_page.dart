@@ -8,6 +8,7 @@ import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../domain/entities/transaction.dart';
 import '../cubit/transaction_cubit.dart';
 import '../../../../core/preferences/last_wallet_store.dart';
+import 'transaction_detail_page.dart';
 
 class TransactionListPage extends StatefulWidget {
   const TransactionListPage({super.key});
@@ -734,7 +735,9 @@ class _TransactionListPageState extends State<TransactionListPage>
                     ? _parseColor(tx.categoryColor!)
                     : _getTypeColor(tx.type);
 
-                return Container(
+                return InkWell(
+                  onTap: () => _openDetail(tx),
+                  child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
                     border: isLast
@@ -799,6 +802,7 @@ class _TransactionListPageState extends State<TransactionListPage>
                       ),
                     ],
                   ),
+                  ),
                 );
               }),
             ],
@@ -811,6 +815,18 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// Chân danh sách: vòng quay khi đang tải thêm, hoặc câu tổng kết khi đã hết.
   /// Chân danh sách của đúng kỳ đang vẽ — trước đây đọc state của cubit nên trang kề
   /// hiện tổng số giao dịch của kỳ khác.
+  /// Mở chi tiết một giao dịch; quay về thì nạp lại vì có thể vừa sửa hoặc xoá.
+  Future<void> _openDetail(Transaction transaction) async {
+    final changed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TransactionDetailPage(transaction: transaction),
+      ),
+    );
+
+    if (changed == true && mounted) _loadTransactions(refreshWallets: true);
+  }
+
   /// Dòng nhỏ dưới tên: ghi chú, kèm tên ví khi đang xem gộp nhiều ví.
   String? _subtitleOf(Transaction tx) {
     final parts = [

@@ -33,17 +33,20 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
 
   @override
   Future<Wallet?> getWallet(String id) async {
-    final row = await (_database.select(_database.walletsTable)
-          ..where((tbl) => tbl.walletId.equals(id))
-          ..limit(1))
-        .getSingleOrNull();
+    final row =
+        await (_database.select(_database.walletsTable)
+              ..where((tbl) => tbl.walletId.equals(id))
+              ..limit(1))
+            .getSingleOrNull();
 
     return row == null ? null : _toWallet(row);
   }
 
   @override
   Future<void> saveWallet(Wallet wallet) async {
-    await _database.into(_database.walletsTable).insert(
+    await _database
+        .into(_database.walletsTable)
+        .insert(
           _toCompanion(wallet),
           onConflict: DoUpdate(
             (_) => _toCompanion(wallet),
@@ -61,9 +64,9 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
 
   @override
   Future<void> deleteWallet(String id) async {
-    await (_database.delete(_database.walletsTable)
-          ..where((tbl) => tbl.walletId.equals(id)))
-        .go();
+    await (_database.delete(
+      _database.walletsTable,
+    )..where((tbl) => tbl.walletId.equals(id))).go();
   }
 
   @override
@@ -76,7 +79,8 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
       id: row.walletId,
       customerId: row.customerId ?? '',
       name: row.name,
-      balance: Money.fromStorage(row.balance),
+      // Số dư để 0: nó không được lưu mà do repository tính từ giao dịch trong máy.
+      balance: 0,
       initialBalance: Money.fromStorage(row.initialBalance),
       currency: row.currency,
       color: row.color ?? '#2563EB',
@@ -94,7 +98,6 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
       walletId: wallet.id,
       customerId: Value(wallet.customerId),
       name: wallet.name,
-      balance: Value(Money.toStorage(wallet.balance)),
       initialBalance: Value(Money.toStorage(wallet.initialBalance)),
       currency: Value(wallet.currency),
       color: Value(wallet.color),
@@ -104,7 +107,9 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
       isActive: Value(wallet.isActive),
       excludeFromTotal: Value(wallet.excludeFromTotal),
       // createdAt có thể chưa có (API không bắt buộc trả); để Drift dùng mặc định.
-      createdAt: wallet.createdAt == null ? const Value.absent() : Value(wallet.createdAt!),
+      createdAt: wallet.createdAt == null
+          ? const Value.absent()
+          : Value(wallet.createdAt!),
     );
   }
 }

@@ -93,8 +93,9 @@ hình hiện "Chưa có dữ liệu", vừa sai sự thật vừa giấu lỗi t
 Nút tải lại phải truyền `forceRefresh: true` xuống repository, không thì nó chỉ nhận
 lại đúng dữ liệu vừa xem.
 
-Số dư ví và tổng thu/chi **tính tại máy** qua `FinanceService`, không hỏi API. Ngân sách
-và danh mục thì chưa — vẫn online-only.
+Số dư ví, tổng thu/chi và số đã tiêu của ngân sách **tính tại máy** qua `FinanceService`,
+không hỏi API. Ví, giao dịch, ngân sách và danh mục đều đọc từ máy trước; mục tiêu, nhắc
+nhở, định kỳ và gói đăng ký thì vẫn online-only.
 
 `FinanceService.watchChanges()` đã có nhưng **chưa ai nghe**. Muốn nối vào cubit thì
 phải tránh vòng lặp: mỗi lượt làm mới ghi xuống SQLite lại bắn một sự kiện, sự kiện đó

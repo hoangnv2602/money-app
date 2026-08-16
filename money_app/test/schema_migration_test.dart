@@ -96,45 +96,55 @@ void main() {
     db.dispose();
   }
 
-  test('nâng từ v2 lên v3 chạy được và cột tiền thành số nguyên', () async {
-    createV2Database();
+  test(
+    'nâng từ v2 lên bản mới nhất chạy được và cột tiền thành số nguyên',
+    () async {
+      createV2Database();
 
-    final db = AppDatabase.forTesting(NativeDatabase(file));
+      final db = AppDatabase.forTesting(NativeDatabase(file));
 
-    // Chạm vào database để Drift thực sự chạy migration.
-    final transactions = await db.select(db.transactionsTable).get();
+      // Chạm vào database để Drift thực sự chạy migration.
+      final transactions = await db.select(db.transactionsTable).get();
 
-    expect(db.schemaVersion, 3);
+      expect(db.schemaVersion, 4);
 
-    // Bảng cache được dựng lại nên rỗng — đúng như migration mô tả.
-    expect(transactions, isEmpty);
+      // Bảng cache được dựng lại nên rỗng — đúng như migration mô tả.
+      expect(transactions, isEmpty);
 
-    // Ghi lại bằng kiểu mới để chắc cột đã là INTEGER chứ không còn REAL.
-    await db.into(db.transactionsTable).insert(
-          TransactionsTableCompanion.insert(
-            transactionId: 'tx-moi',
-            walletId: 'w-1',
-            description: 'Giao dịch mới',
-            amount: Money.toStorage(10235000),
-            transactionType: 2,
-            transactionDate: DateTime(2026, 8, 16),
-          ),
-        );
+      // Ghi lại bằng kiểu mới để chắc cột đã là INTEGER chứ không còn REAL.
+      await db
+          .into(db.transactionsTable)
+          .insert(
+            TransactionsTableCompanion.insert(
+              transactionId: 'tx-moi',
+              walletId: 'w-1',
+              description: 'Giao dịch mới',
+              amount: Money.toStorage(10235000),
+              transactionType: 2,
+              transactionDate: DateTime(2026, 8, 16),
+            ),
+          );
 
-    final row = await db.select(db.transactionsTable).getSingle();
-    expect(Money.fromStorage(row.amount), 10235000.0);
-    expect(row.isSynced, isTrue);
+      final row = await db.select(db.transactionsTable).getSingle();
+      expect(Money.fromStorage(row.amount), 10235000.0);
+      expect(row.isSynced, isTrue);
 
-    await db.close();
-  });
+      await db.close();
+    },
+  );
 
   test('mở lại lần nữa không chạy migration thêm lần nào', () async {
     createV2Database();
 
     var db = AppDatabase.forTesting(NativeDatabase(file));
     await db.select(db.walletsTable).get();
-    await db.into(db.walletsTable).insert(
-          WalletsTableCompanion.insert(walletId: 'w-2', name: 'Ví sau nâng cấp'),
+    await db
+        .into(db.walletsTable)
+        .insert(
+          WalletsTableCompanion.insert(
+            walletId: 'w-2',
+            name: 'Ví sau nâng cấp',
+          ),
         );
     await db.close();
 
@@ -143,6 +153,97 @@ void main() {
     final wallets = await db.select(db.walletsTable).get();
 
     expect(wallets.map((w) => w.walletId), contains('w-2'));
+
+    await db.close();
+  });
+
+  /// Schema v3: ví còn cột balance, ngân sách còn period/startDate.
+  void createV3Database() {
+    final db = sqlite3.open(file.path);
+
+    db.execute('''
+      CREATE TABLE wallets_table (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        wallet_id TEXT NOT NULL UNIQUE,
+        customer_id TEXT NULL,
+        name TEXT NOT NULL,
+        balance INTEGER NOT NULL DEFAULT 0,
+        initial_balance INTEGER NOT NULL DEFAULT 0,
+        currency TEXT NOT NULL DEFAULT 'VND',
+        icon TEXT NULL,
+        color TEXT NULL,
+        wallet_type INTEGER NOT NULL DEFAULT 1,
+        bank_name TEXT NULL,
+        is_default INTEGER NOT NULL DEFAULT 0,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        exclude_from_total INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NULL,
+        remote_updated_at INTEGER NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        is_synced INTEGER NOT NULL DEFAULT 1
+      );
+      CREATE TABLE budgets_table (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        budget_id TEXT NOT NULL UNIQUE,
+        wallet_id TEXT NULL,
+        category_id TEXT NULL,
+        amount INTEGER NOT NULL,
+        currency TEXT NOT NULL DEFAULT 'VND',
+        period TEXT NOT NULL,
+        start_date INTEGER NOT NULL,
+        created_at INTEGER NOT NULL,
+        remote_updated_at INTEGER NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        is_synced INTEGER NOT NULL DEFAULT 1
+      );
+    ''');
+
+    db.execute(
+      "INSERT INTO wallets_table (wallet_id, name, balance, initial_balance, created_at) "
+      "VALUES ('w-1', 'Ví phải giữ lại', 999, 200000000, 0)",
+    );
+
+    db.execute('PRAGMA user_version = 3');
+    // ignore: deprecated_member_use — bản sqlite3 đang dùng chưa có close().
+    db.dispose();
+  }
+
+  test('nâng v3 lên v4 giữ nguyên ví, chỉ bỏ cột số dư', () async {
+    createV3Database();
+
+    final db = AppDatabase.forTesting(NativeDatabase(file));
+    final wallets = await db.select(db.walletsTable).get();
+
+    // Đây là điểm khác hẳn v2->v3: từ v4 migration KHÔNG được xoá dữ liệu nữa.
+    expect(wallets, hasLength(1));
+    expect(wallets.single.name, 'Ví phải giữ lại');
+    expect(Money.fromStorage(wallets.single.initialBalance), 2000000.0);
+
+    await db.close();
+  });
+
+  test('bảng ngân sách sau khi nâng cấp dùng được với cột mới', () async {
+    createV3Database();
+
+    final db = AppDatabase.forTesting(NativeDatabase(file));
+
+    await db
+        .into(db.budgetsTable)
+        .insert(
+          BudgetsTableCompanion.insert(
+            budgetId: 'b-1',
+            name: 'Ăn uống',
+            amount: Money.toStorage(4000000),
+            month: 8,
+            year: 2026,
+          ),
+        );
+
+    final row = await db.select(db.budgetsTable).getSingle();
+    expect(row.month, 8);
+    expect(row.year, 2026);
+    expect(Money.fromStorage(row.amount), 4000000.0);
 
     await db.close();
   });

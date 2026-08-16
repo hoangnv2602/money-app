@@ -1,0 +1,60 @@
+import 'package:drift/drift.dart';
+
+import '../../../../core/database/app_database.dart';
+import '../../domain/entities/category.dart';
+
+abstract class CategoryLocalDataSource {
+  Future<List<Category>> getCategories();
+  Future<void> saveCategories(List<Category> categories);
+}
+
+class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
+  final AppDatabase _database;
+
+  CategoryLocalDataSourceImpl(this._database);
+
+  @override
+  Future<List<Category>> getCategories() async {
+    final rows =
+        await (_database.select(_database.categoriesTable)
+              ..where((tbl) => tbl.isDeleted.equals(false))
+              ..orderBy([(tbl) => OrderingTerm.asc(tbl.name)]))
+            .get();
+
+    return rows
+        .map(
+          (row) => Category(
+            id: row.categoryId,
+            name: row.name,
+            icon: row.icon ?? 'category',
+            color: row.color ?? '#94A3B8',
+            type: row.type,
+          ),
+        )
+        .toList();
+  }
+
+  @override
+  Future<void> saveCategories(List<Category> categories) async {
+    await _database.batch((batch) {
+      for (final category in categories) {
+        final companion = CategoriesTableCompanion.insert(
+          categoryId: category.id,
+          name: category.name,
+          icon: Value(category.icon),
+          color: Value(category.color),
+          type: category.type,
+        );
+
+        batch.insert(
+          _database.categoriesTable,
+          companion,
+          onConflict: DoUpdate(
+            (_) => companion,
+            target: [_database.categoriesTable.categoryId],
+          ),
+        );
+      }
+    });
+  }
+}

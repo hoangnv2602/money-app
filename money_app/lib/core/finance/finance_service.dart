@@ -13,7 +13,13 @@ class FinanceService {
   final FinanceLocalDataSource _local;
   final AppDatabase _database;
 
-  FinanceService(this._local, this._database);
+  /// Nguồn thời gian. Tách ra được để test cố định mốc "bây giờ": số đã tiêu phụ thuộc
+  /// mốc này (khoản ghi cho ngày mai chưa tính), nên test dùng giờ thật sẽ tự đỏ khi
+  /// thời gian trôi qua.
+  final DateTime Function() _clock;
+
+  FinanceService(this._local, this._database, {DateTime Function()? clock})
+    : _clock = clock ?? (() => DateTime.now().toUtc());
 
   Stream<void> watchChanges() => _local.watchChanges();
 
@@ -88,7 +94,7 @@ class FinanceService {
         month: month,
         year: year,
         currency: currency,
-        now: now ?? DateTime.now().toUtc(),
+        now: now ?? _clock(),
         walletId: walletId,
         categoryId: categoryId,
       ),

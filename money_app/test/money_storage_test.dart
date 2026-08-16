@@ -7,7 +7,14 @@ import 'package:money_app/core/utils/money.dart';
 void main() {
   group('Money', () {
     test('đi và về không mất mát', () {
-      for (final amount in [0.0, 1000.0, 10235000.0, 40.07, 0.01, 999999999.99]) {
+      for (final amount in [
+        0.0,
+        1000.0,
+        10235000.0,
+        40.07,
+        0.01,
+        999999999.99,
+      ]) {
         expect(Money.fromStorage(Money.toStorage(amount)), amount);
       }
     });
@@ -28,12 +35,19 @@ void main() {
       }
 
       expect(Money.fromStorage(asInt), 70.0);
-      expect(asDouble, isNot(70.0), reason: 'đây chính là lý do đổi sang số nguyên');
+      expect(
+        asDouble,
+        isNot(70.0),
+        reason: 'đây chính là lý do đổi sang số nguyên',
+      );
     });
 
     test('số tiền VND lớn vẫn nằm gọn trong int64', () {
       const oneTrillionDong = 1000000000000.0;
-      expect(Money.fromStorage(Money.toStorage(oneTrillionDong)), oneTrillionDong);
+      expect(
+        Money.fromStorage(Money.toStorage(oneTrillionDong)),
+        oneTrillionDong,
+      );
     });
   });
 
@@ -44,7 +58,9 @@ void main() {
     tearDown(() => db.close());
 
     test('bảng dựng được và giữ nguyên số tiền', () async {
-      await db.into(db.transactionsTable).insert(
+      await db
+          .into(db.transactionsTable)
+          .insert(
             TransactionsTableCompanion.insert(
               transactionId: 'tx-1',
               walletId: 'w-1',
@@ -61,19 +77,27 @@ void main() {
     });
 
     test('bản ghi mới mặc định là đã đồng bộ và chưa xoá', () async {
-      await db.into(db.walletsTable).insert(
+      await db
+          .into(db.walletsTable)
+          .insert(
             WalletsTableCompanion.insert(walletId: 'w-1', name: 'Ví chính'),
           );
 
       final row = await db.select(db.walletsTable).getSingle();
 
-      expect(row.isSynced, isTrue, reason: 'dữ liệu tải từ server thì đã đồng bộ sẵn');
+      expect(
+        row.isSynced,
+        isTrue,
+        reason: 'dữ liệu tải từ server thì đã đồng bộ sẵn',
+      );
       expect(row.isDeleted, isFalse);
       expect(row.remoteUpdatedAt, isNull);
     });
 
     test('cùng một id không được chèn hai lần', () async {
-      Future<void> insert() => db.into(db.categoriesTable).insert(
+      Future<void> insert() => db
+          .into(db.categoriesTable)
+          .insert(
             CategoriesTableCompanion.insert(
               categoryId: 'cat-1',
               name: 'Ăn uống',
@@ -83,18 +107,24 @@ void main() {
 
       await insert();
 
-      expect(insert, throwsA(isA<SqliteException>()),
-          reason: 'thiếu ràng buộc này thì mỗi lần đồng bộ lại nhân bản danh mục');
+      expect(
+        insert,
+        throwsA(isA<SqliteException>()),
+        reason: 'thiếu ràng buộc này thì mỗi lần đồng bộ lại nhân bản danh mục',
+      );
     });
 
     test('ngân sách lưu được loại tiền riêng', () async {
-      await db.into(db.budgetsTable).insert(
+      await db
+          .into(db.budgetsTable)
+          .insert(
             BudgetsTableCompanion.insert(
               budgetId: 'b-1',
+              name: 'Đi lại',
               amount: Money.toStorage(40),
               currency: const Value('USD'),
-              period: 'monthly',
-              startDate: DateTime(2026, 8, 1),
+              month: 8,
+              year: 2026,
             ),
           );
 

@@ -47,6 +47,25 @@ class Budget extends Equatable {
     required this.createdAt,
   });
 
+  /// Thay số đã tiêu bằng số tính tại máy; hai số dẫn xuất theo nó cũng tính lại.
+  Budget withSpent(double spent) => Budget(
+    id: id,
+    walletId: walletId,
+    walletName: walletName,
+    name: name,
+    currency: currency,
+    amount: amount,
+    spentAmount: spent,
+    remainingAmount: amount - spent,
+    usagePercent: amount <= 0 ? 0 : (spent / amount * 100),
+    month: month,
+    year: year,
+    categoryId: categoryId,
+    categoryName: categoryName,
+    isActive: isActive,
+    createdAt: createdAt,
+  );
+
   factory Budget.fromJson(Map<String, dynamic> json) {
     return Budget(
       id: json['id'] as String,
@@ -56,7 +75,8 @@ class Budget extends Equatable {
       currency: json['currency'] as String? ?? 'VND',
       amount: (json['amount'] as num).toDouble(),
       spentAmount: (json['spentAmount'] as num?)?.toDouble() ?? 0,
-      remainingAmount: (json['remainingAmount'] as num?)?.toDouble() ??
+      remainingAmount:
+          (json['remainingAmount'] as num?)?.toDouble() ??
           ((json['amount'] as num).toDouble() -
               ((json['spentAmount'] as num?)?.toDouble() ?? 0)),
       usagePercent: (json['usagePercent'] as num?)?.toDouble() ?? 0,
@@ -93,20 +113,20 @@ class Budget extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        walletId,
-        walletName,
-        name,
-        currency,
-        amount,
-        spentAmount,
-        remainingAmount,
-        usagePercent,
-        month,
-        year,
-        categoryId,
-        categoryName,
-        isActive,
-        createdAt,
-      ];
+    id,
+    walletId,
+    walletName,
+    name,
+    currency,
+    amount,
+    spentAmount,
+    remainingAmount,
+    usagePercent,
+    month,
+    year,
+    categoryId,
+    categoryName,
+    isActive,
+    createdAt,
+  ];
 }

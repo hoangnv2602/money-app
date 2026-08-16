@@ -6,22 +6,25 @@ import 'tables/sync_tables.dart';
 part 'app_database.g.dart';
 
 /// Main application database using Drift
-@DriftDatabase(tables: [
-  TransactionsTable,
-  WalletsTable,
-  CategoriesTable,
-  BudgetsTable,
-  SyncQueue,
-  SyncHistory,
-  SyncMetadata,
-])
+@DriftDatabase(
+  tables: [
+    TransactionsTable,
+    WalletsTable,
+    CategoriesTable,
+    BudgetsTable,
+    SyncQueue,
+    SyncHistory,
+    SyncMetadata,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(openConnection());
 
   /// v2: bỏ khái niệm "sổ" (book) — giao dịch/ngân sách gắn thẳng vào ví.
   /// v3: nền cho offline-first — tiền lưu bằng số nguyên, thêm cột đồng bộ.
+  /// v4: ngân sách lưu được ở máy; bỏ cột số dư ví vì số dư nay tính ra.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   // For testing
   AppDatabase.forTesting(super.e);
@@ -59,6 +62,18 @@ class AppDatabase extends _$AppDatabase {
           await m.drop(categoriesTable);
           await m.drop(budgetsTable);
           await m.createAll();
+        }
+
+        if (from < 4) {
+          // Bảng ngân sách chưa từng có ai ghi vào (tới v3 vẫn chưa có local
+          // datasource), nên chắc chắn rỗng và dựng lại được. Cột cũ period/startDate
+          // là tàn dư của thiết kế trước, thay bằng month/year mà app thật sự dùng.
+          await m.drop(budgetsTable);
+          await m.createTable(budgetsTable);
+
+          // Ví thì đã có dữ liệu thật, nên bỏ cột phải giữ nguyên các dòng — đây là
+          // kiểu migration bắt buộc từ nay về sau.
+          await m.alterTable(TableMigration(walletsTable));
         }
       },
     );
@@ -113,14 +128,11 @@ class WalletsTable extends Table with _SyncColumns {
   TextColumn get customerId => text().nullable()();
   TextColumn get name => text()();
 
-  /// Số dư server báo lần gần nhất, tính bằng số nguyên phần trăm đơn vị.
+  /// Số dư ban đầu khi tạo ví.
   ///
-  /// Tạm giữ để giai đoạn này không đổi hành vi. Giai đoạn 3 sẽ bỏ hẳn: khi client tự
-  /// tính, số dư phải suy ra từ [initialBalance] cộng giao dịch trong máy, chứ một cột
-  /// lưu sẵn sẽ sai ngay lần đầu người dùng ghi giao dịch lúc không có mạng.
-  IntColumn get balance => integer().withDefault(const Constant(0))();
-
-  /// Số dư ban đầu khi tạo ví — đây mới là dữ liệu thật của ví.
+  /// Không có cột "số dư hiện tại": số dư là số **tính ra** từ đây cộng giao dịch trong
+  /// máy (xem `FinanceCalculator.walletBalance`). Một cột lưu sẵn sẽ sai ngay lần đầu
+  /// người dùng ghi giao dịch lúc không có mạng.
   IntColumn get initialBalance => integer().withDefault(const Constant(0))();
   TextColumn get currency => text().withDefault(const Constant('VND'))();
   TextColumn get icon => text().nullable()();
@@ -129,7 +141,8 @@ class WalletsTable extends Table with _SyncColumns {
   TextColumn get bankName => text().nullable()();
   BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
-  BoolColumn get excludeFromTotal => boolean().withDefault(const Constant(false))();
+  BoolColumn get excludeFromTotal =>
+      boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().nullable()();
 
@@ -158,19 +171,29 @@ class CategoriesTable extends Table with _SyncColumns {
 class BudgetsTable extends Table with _SyncColumns {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get budgetId => text().unique()();
+  TextColumn get name => text()();
 
   /// Null = ngân sách áp dụng cho mọi ví.
   TextColumn get walletId => text().nullable()();
+
+  /// Null = áp cho mọi danh mục.
   TextColumn get categoryId => text().nullable()();
 
-  /// Số nguyên phần trăm đơn vị — xem [Money].
+  /// Hạn mức, số nguyên phần trăm đơn vị — xem [Money].
+  ///
+  /// Không lưu số đã tiêu: nó được tính lại từ bảng giao dịch mỗi lần đọc, nếu không
+  /// thì ghi thêm một khoản chi lúc offline là hai con số lệch nhau ngay.
   IntColumn get amount => integer()();
 
   /// Loại tiền của ngân sách. Không có cột này thì không thể lọc trước khi cộng, và
   /// một khoản chi 40 USD sẽ được cộng thẳng vào ngân sách VND.
   TextColumn get currency => text().withDefault(const Constant('VND'))();
-  TextColumn get period => text()(); // monthly, weekly, yearly
-  DateTimeColumn get startDate => dateTime()();
+
+  /// Ngân sách luôn gắn với một tháng cụ thể.
+  IntColumn get month => integer()();
+  IntColumn get year => integer()();
+
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
   @override

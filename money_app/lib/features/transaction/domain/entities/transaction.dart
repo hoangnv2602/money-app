@@ -141,6 +141,31 @@ class Transaction extends Equatable {
 
   bool get isTransfer => type.isTransfer;
 
+  /// Dòng chính của một dòng giao dịch: **tên danh mục**.
+  ///
+  /// Không dùng [description] vì nó thường chính là ghi chú người dùng gõ, mà ghi chú
+  /// đã nằm ở dòng nhỏ bên dưới — hiện cả hai chỗ là lặp lại một câu hai lần.
+  /// Chuyển tiền không có danh mục nên lấy [description] ("Chuyển tiền từ ... sang ...").
+  String get title {
+    if (isTransfer) return description;
+
+    final name = categoryName?.trim();
+    if (name != null && name.isNotEmpty) return name;
+
+    return description.isEmpty ? 'Giao dịch' : description;
+  }
+
+  /// Dòng phụ: ghi chú người dùng gõ. Null khi không có gì để nói thêm.
+  ///
+  /// Bỏ qua ghi chú trùng y hệt [title] — dữ liệu cũ được ghi khi form còn nhét ghi chú
+  /// vào cả hai trường.
+  String? get subtitle {
+    final text = (note?.trim().isNotEmpty ?? false) ? note!.trim() : description.trim();
+    if (text.isEmpty || text == title) return null;
+
+    return text;
+  }
+
   @override
   List<Object?> get props => [
         id,

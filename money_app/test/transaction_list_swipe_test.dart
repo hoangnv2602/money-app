@@ -214,6 +214,50 @@ void main() {
     expect(find.text('Vừa mới lưu'), findsOneWidget,
         reason: 'giao dịch của phút hiện tại phải nằm trong kỳ Tháng này');
   });
+
+  /// Dòng chính là tên danh mục, ghi chú xuống dòng nhỏ bên dưới — không lặp lại một
+  /// câu ở cả hai dòng như trước.
+  testWidgets('dòng giao dịch hiện tên ở trên, ghi chú ở dưới', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    await db.into(db.walletsTable).insert(WalletsTableCompanion.insert(
+          walletId: 'w-1',
+          name: 'Tiền mặt',
+          initialBalance: Value(Money.toStorage(1000000)),
+        ));
+    await db.into(db.transactionsTable).insert(TransactionsTableCompanion.insert(
+          transactionId: 'tx-1',
+          walletId: 'w-1',
+          description: 'Hoá đơn & Tiện ích',
+          amount: Money.toStorage(55000),
+          transactionType: 2,
+          transactionDate: DateTime.now(),
+          note: const Value('Youtube ngày 19'),
+        ));
+
+    final finance = FinanceService(FinanceLocalDataSourceImpl(db), db);
+
+    await sl.reset();
+    sl.registerFactory<TransactionCubit>(
+      () => TransactionCubit(TransactionRepositoryImpl(
+        remoteDataSource: _OfflineRemote(),
+        localDataSource: TransactionLocalDataSourceImpl(db),
+        financeService: finance,
+        outbox: SyncDao(db),
+      )),
+    );
+    sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
+
+    await tester.pumpWidget(const MaterialApp(home: TransactionListPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hoá đơn & Tiện ích'), findsOneWidget);
+    expect(find.text('Youtube ngày 19'), findsOneWidget);
+  });
 }
 
 /// Mạng hỏng — buộc màn hình đọc từ SQLite, đúng như lúc vừa ghi xong tại máy.

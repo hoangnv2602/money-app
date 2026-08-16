@@ -903,9 +903,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     final data = {
       'walletId': _selectedWallet!.id,
       'categoryId': _selectedCategory!.id,
-      'description': _notesController.text.isEmpty
-          ? (_selectedCategory?.name ?? 'Giao dịch')
-          : _notesController.text,
+      // Tên giao dịch là tên danh mục, KHÔNG phải ghi chú. Trước đây nhét ghi chú vào
+      // đây nên danh sách hiện cùng một câu ở cả dòng chính lẫn dòng phụ.
+      'description': _selectedCategory?.name ?? 'Giao dịch',
       'amount': amount,
       'transactionType': transactionType,
       'transactionDate': _selectedDate,

@@ -131,7 +131,7 @@ class RecentTransactions extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  tx.description,
+                  tx.title,
                   style: const TextStyle(
                     color: AppTheme.textPrimary,
                     fontSize: 14,
@@ -142,6 +142,7 @@ class RecentTransactions extends StatelessWidget {
                 Text(
                   // Ngày của giao dịch, không phải ngày bản ghi được tạo.
                   [
+                    if (tx.subtitle != null) tx.subtitle!,
                     _formatVietnameseDate(tx.transactionDate),
                     if (tx.walletName != null) tx.walletName!,
                   ].join(' • '),

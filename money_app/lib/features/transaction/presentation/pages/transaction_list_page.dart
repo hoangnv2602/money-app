@@ -734,26 +734,27 @@ class _TransactionListPageState extends State<TransactionListPage>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            // Tên danh mục là dòng chính; ghi chú xuống dòng nhỏ bên dưới.
                             Text(
-                              tx.description,
+                              tx.title,
                               style: const TextStyle(
                                 fontSize: 14,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w600,
                                 color: AppTheme.textPrimary,
                               ),
                             ),
-                            Text(
-                              // Xem gộp nhiều ví thì phải biết giao dịch thuộc ví nào.
-                              [
-                                if (tx.categoryName != null) tx.categoryName!,
-                                if (_selectedWalletId == null && tx.walletName != null)
-                                  tx.walletName!,
-                              ].join(' • '),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppTheme.textSecondary,
+                            if (_subtitleOf(tx) case final sub?) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                sub,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppTheme.textSecondary,
+                                ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ),
@@ -781,6 +782,17 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// Chân danh sách: vòng quay khi đang tải thêm, hoặc câu tổng kết khi đã hết.
   /// Chân danh sách của đúng kỳ đang vẽ — trước đây đọc state của cubit nên trang kề
   /// hiện tổng số giao dịch của kỳ khác.
+  /// Dòng nhỏ dưới tên: ghi chú, kèm tên ví khi đang xem gộp nhiều ví.
+  String? _subtitleOf(Transaction tx) {
+    final parts = [
+      if (tx.subtitle != null) tx.subtitle!,
+      // Xem gộp thì phải biết giao dịch thuộc ví nào.
+      if (_selectedWalletId == null && tx.walletName != null) tx.walletName!,
+    ];
+
+    return parts.isEmpty ? null : parts.join(' • ');
+  }
+
   Widget _buildListFooter(TransactionLoaded state) {
     if (state.isLoadingMore) {
       return const Padding(

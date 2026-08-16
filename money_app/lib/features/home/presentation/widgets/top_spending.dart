@@ -1,118 +1,114 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
-class TopSpending extends StatefulWidget {
+import '../../../../core/theme/app_theme.dart';
+import '../../domain/entities/home_overview.dart';
+import '../cubit/home_cubit.dart';
+
+/// Danh mục chi nhiều nhất trong tháng. Server đã gom nhóm và sắp xếp sẵn
+/// (`/transactions/overview`), client chỉ hiển thị.
+class TopSpending extends StatelessWidget {
   const TopSpending({super.key});
 
   @override
-  State<TopSpending> createState() => _TopSpendingState();
-}
-
-class _TopSpendingState extends State<TopSpending> with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 2, vsync: this);
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Header with title and link
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return BlocBuilder<HomeCubit, HomeState>(
+      builder: (context, state) {
+        final overview = state is HomeLoaded ? state.overview : null;
+        final items = overview?.topSpending ?? const <CategorySpending>[];
+
+        final currency = NumberFormat.currency(
+          locale: 'vi_VN',
+          symbol: (overview?.currency ?? 'VND') == 'VND' ? 'đ' : overview!.currency,
+          decimalDigits: 0,
+        );
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Chi tiêu nhiều nhất',
-              style: TextStyle(
-                color: AppTheme.textPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            GestureDetector(
-              onTap: () {},
-              child: const Text(
-                'Xem chi tiết',
-                style: TextStyle(
-                  color: AppTheme.primaryColor,
-                  fontSize: 13,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Chi tiêu nhiều nhất',
+                  style: TextStyle(
+                    color: AppTheme.textPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
+                GestureDetector(
+                  onTap: () {},
+                  child: const Text(
+                    'Xem chi tiết',
+                    style: TextStyle(color: AppTheme.primaryColor, fontSize: 13),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        // Block content
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Tabs
-              TabBar(
-                controller: _tabController,
-                labelColor: AppTheme.primaryColor,
-                unselectedLabelColor: AppTheme.textSecondary,
-                indicatorColor: AppTheme.primaryColor,
-                tabs: const [
-                  Tab(text: 'Tuần'),
-                  Tab(text: 'Tháng'),
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
+                  ),
                 ],
               ),
-              const SizedBox(height: 16),
-              // Spending list
-              _buildSpendingItem(
-                icon: Icons.school_outlined,
-                category: 'Học tập / Phát triển',
-                color: Colors.blue,
-              ),
-              const SizedBox(height: 12),
-              _buildSpendingItem(
-                icon: Icons.shopping_bag_outlined,
-                category: 'Mua sắm',
-                color: Colors.orange,
-              ),
-              const SizedBox(height: 12),
-              _buildSpendingItem(
-                icon: Icons.receipt_long_outlined,
-                category: 'Hoá đơn',
-                color: Colors.purple,
-              ),
-            ],
+              child: _buildContent(state, items, currency),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildContent(
+    HomeState state,
+    List<CategorySpending> items,
+    NumberFormat currency,
+  ) {
+    if (state is HomeLoading) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    }
+
+    if (items.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 16),
+        child: Center(
+          child: Text(
+            'Tháng này chưa có khoản chi nào',
+            style: TextStyle(color: AppTheme.textSecondary),
           ),
         ),
+      );
+    }
+
+    return Column(
+      children: [
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) const SizedBox(height: 12),
+          _buildSpendingItem(items[i], currency),
+        ],
       ],
     );
   }
 
-  Widget _buildSpendingItem({
-    required IconData icon,
-    required String category,
-    required Color color,
-  }) {
+  Widget _buildSpendingItem(CategorySpending item, NumberFormat currency) {
+    final color = _parseColor(item.color);
+
     return Row(
       children: [
         Container(
@@ -122,29 +118,90 @@ class _TopSpendingState extends State<TopSpending> with SingleTickerProviderStat
             color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(
-            icon,
-            color: color,
-            size: 20,
-          ),
+          child: Icon(_iconFor(item.icon), color: color, size: 20),
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(
-            category,
-            style: const TextStyle(
-              color: AppTheme.textPrimary,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                item.categoryName,
+                style: const TextStyle(
+                  color: AppTheme.textPrimary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 4),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: LinearProgressIndicator(
+                  value: (item.percent / 100).clamp(0.0, 1.0),
+                  minHeight: 6,
+                  backgroundColor: Colors.grey.shade200,
+                  valueColor: AlwaysStoppedAnimation(color),
+                ),
+              ),
+            ],
           ),
         ),
-        Icon(
-          Icons.chevron_right,
-          color: AppTheme.textSecondary,
-          size: 20,
+        const SizedBox(width: 12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              currency.format(item.amount),
+              style: const TextStyle(
+                color: AppTheme.textPrimary,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            Text(
+              '${item.percent.toStringAsFixed(0)}%',
+              style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+            ),
+          ],
         ),
       ],
     );
+  }
+
+  /// Màu danh mục do người dùng/admin đặt dạng '#RRGGBB'; hỏng thì về màu chủ đạo.
+  Color _parseColor(String? hex) {
+    if (hex == null || hex.isEmpty) return AppTheme.primaryColor;
+    try {
+      return Color(int.parse(hex.replaceFirst('#', '0xFF')));
+    } catch (_) {
+      return AppTheme.primaryColor;
+    }
+  }
+
+  IconData _iconFor(String? icon) {
+    switch (icon) {
+      case 'restaurant':
+        return Icons.restaurant_outlined;
+      case 'home':
+        return Icons.home_outlined;
+      case 'directions_car':
+        return Icons.directions_car_outlined;
+      case 'shopping_bag':
+        return Icons.shopping_bag_outlined;
+      case 'coffee':
+        return Icons.coffee_outlined;
+      case 'school':
+        return Icons.school_outlined;
+      case 'receipt_long':
+        return Icons.receipt_long_outlined;
+      case 'work':
+        return Icons.work_outlined;
+      case 'handshake':
+        return Icons.handshake_outlined;
+      case 'star':
+        return Icons.star_outline;
+      default:
+        return Icons.category_outlined;
+    }
   }
 }

@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../constants/app_constants.dart';
+
 /// API Service for making HTTP requests
 class ApiService {
   final Dio _dio;
@@ -11,8 +13,14 @@ class ApiService {
     FlutterSecureStorage? secureStorage,
   })  : _dio = dio,
         _secureStorage = secureStorage ?? const FlutterSecureStorage() {
-    _dio.interceptors.add(InterceptorsWrapper(onResponse: _unwrapEnvelope));
+    _dio.interceptors.add(InterceptorsWrapper(
+      onResponse: _unwrapEnvelope,
+      onError: _refreshOnUnauthorized,
+    ));
   }
+
+  /// Chặn nhiều request cùng lúc kích hoạt nhiều lần refresh song song.
+  Future<String?>? _refreshInFlight;
 
   /// Base URL of the API. Override at build time:
   /// `flutter run --dart-define=API_BASE_URL=https://api.example.com/api`
@@ -37,17 +45,96 @@ class ApiService {
 
   /// Set auth token
   Future<void> setAuthToken(String token) async {
-    await _secureStorage.write(key: 'auth_token', value: token);
+    await _secureStorage.write(key: StorageKeys.authToken, value: token);
   }
 
   /// Get auth token
   Future<String?> getAuthToken() async {
-    return _secureStorage.read(key: 'auth_token');
+    return _secureStorage.read(key: StorageKeys.authToken);
   }
 
   /// Clear auth token
   Future<void> clearAuthToken() async {
-    await _secureStorage.delete(key: 'auth_token');
+    await _secureStorage.delete(key: StorageKeys.authToken);
+    await _secureStorage.delete(key: StorageKeys.refreshToken);
+  }
+
+  /// Access token sống 60 phút. Khi hết hạn, API trả 401 cho mọi endpoint — thay vì đá
+  /// người dùng ra màn hình đăng nhập, đổi refresh token lấy token mới rồi chạy lại đúng
+  /// request vừa hỏng.
+  Future<void> _refreshOnUnauthorized(
+    DioException error,
+    ErrorInterceptorHandler handler,
+  ) async {
+    final isUnauthorized = error.response?.statusCode == 401;
+    final path = error.requestOptions.path;
+
+    // Không refresh cho chính các endpoint auth, và mỗi request chỉ thử lại một lần.
+    final isAuthCall = path.contains('/auth/login') ||
+        path.contains('/auth/register') ||
+        path.contains('/auth/refresh');
+    final alreadyRetried = error.requestOptions.extra['__retried__'] == true;
+
+    if (!isUnauthorized || isAuthCall || alreadyRetried) {
+      handler.next(error);
+      return;
+    }
+
+    final newToken = await (_refreshInFlight ??= _refreshAccessToken());
+    _refreshInFlight = null;
+
+    if (newToken == null) {
+      // Refresh token cũng hỏng: xoá phiên để app đưa người dùng về đăng nhập.
+      await clearAuthToken();
+      handler.next(error);
+      return;
+    }
+
+    final options = error.requestOptions
+      ..headers['Authorization'] = 'Bearer $newToken'
+      ..extra['__retried__'] = true;
+
+    try {
+      handler.resolve(await _dio.fetch(options));
+    } on DioException catch (retryError) {
+      handler.next(retryError);
+    }
+  }
+
+  /// Đổi refresh token lấy cặp token mới. Trả null nếu không đổi được.
+  Future<String?> _refreshAccessToken() async {
+    final refreshToken = await _secureStorage.read(key: StorageKeys.refreshToken);
+    if (refreshToken == null || refreshToken.isEmpty) return null;
+
+    try {
+      // Dio riêng, không interceptor: tránh vòng lặp refresh gọi lại chính nó.
+      final response = await Dio().post(
+        '$baseUrl/auth/refresh',
+        data: {'refreshToken': refreshToken},
+        options: Options(headers: {'Content-Type': 'application/json'}),
+      );
+
+      final body = response.data;
+      final data = body is Map<String, dynamic> && body.containsKey('data')
+          ? body['data'] as Map<String, dynamic>?
+          : body as Map<String, dynamic>?;
+
+      final newAccessToken = data?['accessToken'] as String?;
+      final newRefreshToken = data?['refreshToken'] as String?;
+
+      if (newAccessToken == null || newAccessToken.isEmpty) return null;
+
+      await _secureStorage.write(key: StorageKeys.authToken, value: newAccessToken);
+
+      // API xoay vòng refresh token: vé cũ bị thu hồi ngay khi dùng.
+      if (newRefreshToken != null && newRefreshToken.isNotEmpty) {
+        await _secureStorage.write(key: StorageKeys.refreshToken, value: newRefreshToken);
+      }
+
+      return newAccessToken;
+    } on DioException {
+      return null;
+    }
   }
 
   /// GET request
@@ -133,7 +220,9 @@ class ApiService {
     final token = await getAuthToken();
     final opts = options ?? Options();
 
-    if (token != null) {
+    // Chuỗi rỗng cũng phải bỏ qua: gửi 'Bearer ' rỗng thì API trả 401 y như không
+    // đăng nhập, mà lại khó lần ra vì app tưởng mình đang có token.
+    if (token != null && token.isNotEmpty) {
       opts.headers = {
         ...?opts.headers,
         'Authorization': 'Bearer $token',

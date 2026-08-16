@@ -3,20 +3,18 @@ import '../../domain/entities/wallet.dart';
 
 /// Abstract interface for wallet remote data source
 abstract class WalletRemoteDataSource {
-  Future<List<Wallet>> getWallets({String? customerId});
+  /// Ví của người đang đăng nhập. Không nhận customerId: server lấy chủ sở hữu từ token.
+  Future<List<Wallet>> getWallets();
   Future<Wallet> getWallet(String id);
   Future<Wallet> createWallet({
     required String name,
     required String currency,
     required int walletType,
     String? bankName,
-    double? goalAmount,
-    DateTime? endDate,
     double initialBalance = 0,
     String color = '#2563EB',
     bool isDefault = false,
     bool excludeFromTotal = false,
-    String customerId = '1',
   });
   Future<Wallet> updateWallet(String id, Map<String, dynamic> data);
   Future<void> deleteWallet(String id);
@@ -29,10 +27,10 @@ class WalletRemoteDataSourceImpl implements WalletRemoteDataSource {
   WalletRemoteDataSourceImpl(this._apiService);
 
   @override
-  Future<List<Wallet>> getWallets({String? customerId}) async {
-    final response = await _apiService.get(
-      '/wallets/customer/${customerId ?? '1'}',
-    );
+  Future<List<Wallet>> getWallets() async {
+    // GET /wallets = ví của chính mình. Trước đây gọi /wallets/customer/1 với id giả,
+    // API đòi Guid nên luôn trả 400.
+    final response = await _apiService.get('/wallets');
     final list = response.data as List<dynamic>;
     return list
         .map((json) => Wallet.fromJson(json as Map<String, dynamic>))
@@ -51,24 +49,20 @@ class WalletRemoteDataSourceImpl implements WalletRemoteDataSource {
     required String currency,
     required int walletType,
     String? bankName,
-    double? goalAmount,
-    DateTime? endDate,
     double initialBalance = 0,
     String color = '#2563EB',
     bool isDefault = false,
     bool excludeFromTotal = false,
-    String customerId = '1',
   }) async {
+    // Không gửi customerId: server gán ví cho chủ của token.
     final response = await _apiService.post(
-      '/wallets?customerId=$customerId',
+      '/wallets',
       data: {
         'name': name,
         'currency': currency,
         'color': color,
         'walletType': walletType,
         'bankName': bankName,
-        'goalAmount': goalAmount,
-        'endDate': endDate?.toUtc().toIso8601String(),
         'initialBalance': initialBalance,
         'isDefault': isDefault,
         'excludeFromTotal': excludeFromTotal,

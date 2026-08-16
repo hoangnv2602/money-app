@@ -1,0 +1,43 @@
+import 'package:equatable/equatable.dart';
+
+/// Gói thuê bao do admin cấu hình. App chỉ hiển thị và cho chọn, không hardcode tên gói.
+class SubscriptionPlanOption extends Equatable {
+  final String id;
+  final String name;
+  final String? description;
+
+  /// 'Monthly' | 'Yearly'
+  final String planType;
+
+  final double price;
+  final double? discountedPrice;
+  final int durationDays;
+
+  const SubscriptionPlanOption({
+    required this.id,
+    required this.name,
+    this.description,
+    required this.planType,
+    required this.price,
+    this.discountedPrice,
+    required this.durationDays,
+  });
+
+  factory SubscriptionPlanOption.fromJson(Map<String, dynamic> json) {
+    return SubscriptionPlanOption(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      description: json['description'] as String?,
+      planType: json['planType'] as String? ?? 'Monthly',
+      price: (json['price'] as num).toDouble(),
+      discountedPrice: (json['discountedPrice'] as num?)?.toDouble(),
+      durationDays: json['durationDays'] as int? ?? 30,
+    );
+  }
+
+  /// Giá thực trả: có giá khuyến mãi thì lấy giá đó.
+  double get effectivePrice => discountedPrice ?? price;
+
+  @override
+  List<Object?> get props => [id, name, planType, price, discountedPrice, durationDays];
+}

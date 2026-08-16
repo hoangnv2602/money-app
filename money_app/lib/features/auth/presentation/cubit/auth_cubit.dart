@@ -70,6 +70,12 @@ class AuthCubit extends Cubit<AuthState> {
     emit(AuthUnauthenticated());
   }
 
+  /// Đổi mật khẩu rồi đưa app về trạng thái chưa đăng nhập — phiên cũ đã bị thu hồi.
+  Future<void> changePassword(String currentPassword, String newPassword) async {
+    await _repository.changePassword(currentPassword, newPassword);
+    emit(AuthUnauthenticated());
+  }
+
   Future<void> checkAuthStatus() async {
     emit(AuthLoading());
     final isLoggedIn = await _repository.isLoggedIn();

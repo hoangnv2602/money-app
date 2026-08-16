@@ -18,7 +18,6 @@ public class CustomerRepository : ICustomerRepository
     {
         return await _context.Customers
             .Include(c => c.Wallets)
-            .Include(c => c.Books)
             .FirstOrDefaultAsync(c => c.Id == id);
     }
 

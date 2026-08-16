@@ -5,15 +5,24 @@ import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../constants/app_constants.dart';
 import '../../features/auth/data/datasources/auth_remote_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/cubit/auth_cubit.dart';
-import '../../features/book/data/datasources/book_remote_datasource.dart';
-import '../../features/book/data/repositories/book_repository_impl.dart';
-import '../../features/book/domain/repositories/book_repository.dart';
-import '../../features/book/presentation/cubit/book_cubit.dart';
 import '../../features/budget/data/datasources/budget_remote_datasource.dart';
+import '../../features/goal/data/datasources/goal_remote_datasource.dart';
+import '../../features/goal/data/repositories/goal_repository_impl.dart';
+import '../../features/goal/domain/repositories/goal_repository.dart';
+import '../../features/goal/presentation/cubit/goal_cubit.dart';
+import '../../features/reminder/data/datasources/reminder_remote_datasource.dart';
+import '../../features/reminder/data/repositories/reminder_repository_impl.dart';
+import '../../features/reminder/domain/repositories/reminder_repository.dart';
+import '../../features/reminder/presentation/cubit/reminder_cubit.dart';
+import '../../features/home/data/datasources/home_remote_datasource.dart';
+import '../../features/home/data/repositories/home_repository_impl.dart';
+import '../../features/home/domain/repositories/home_repository.dart';
+import '../../features/home/presentation/cubit/home_cubit.dart';
 import '../../features/budget/data/repositories/budget_repository_impl.dart';
 import '../../features/budget/domain/repositories/budget_repository.dart';
 import '../../features/budget/presentation/cubit/budget_cubit.dart';
@@ -150,8 +159,14 @@ Future<void> initializeDependencies() async {
   // Budget
   sl.registerLazySingleton<BudgetRemoteDataSource>(() => BudgetRemoteDataSourceImpl(sl<ApiService>()));
 
-  // Book
-  sl.registerLazySingleton<BookRemoteDataSource>(() => BookRemoteDataSourceImpl(sl<ApiService>()));
+  // Home (màn hình tổng quan)
+  sl.registerLazySingleton<HomeRemoteDataSource>(() => HomeRemoteDataSourceImpl(sl<ApiService>()));
+
+  // Mục tiêu tiết kiệm
+  sl.registerLazySingleton<GoalRemoteDataSource>(() => GoalRemoteDataSourceImpl(sl<ApiService>()));
+
+  sl.registerLazySingleton<ReminderRemoteDataSource>(() => ReminderRemoteDataSourceImpl(sl<ApiService>()));
+
 
   // Subscription
   sl.registerLazySingleton<SubscriptionRemoteDataSource>(() => SubscriptionRemoteDataSourceImpl(sl<ApiService>()));
@@ -180,7 +195,6 @@ Future<void> initializeDependencies() async {
 
   sl.registerLazySingleton<BudgetRepository>(() => BudgetRepositoryImpl(sl<BudgetRemoteDataSource>()));
 
-  sl.registerLazySingleton<BookRepository>(() => BookRepositoryImpl(sl<BookRemoteDataSource>()));
 
   sl.registerLazySingleton<SubscriptionRepository>(() => SubscriptionRepositoryImpl(sl<SubscriptionRemoteDataSource>()));
 
@@ -198,7 +212,16 @@ Future<void> initializeDependencies() async {
 
   sl.registerFactory<BudgetCubit>(() => BudgetCubit(sl<BudgetRepository>()));
 
-  sl.registerFactory<BookCubit>(() => BookCubit(sl<BookRepository>()));
+
+  sl.registerLazySingleton<HomeRepository>(() => HomeRepositoryImpl(sl<HomeRemoteDataSource>()));
+
+  sl.registerFactory<HomeCubit>(() => HomeCubit(sl<HomeRepository>()));
+
+  sl.registerLazySingleton<GoalRepository>(() => GoalRepositoryImpl(sl<GoalRemoteDataSource>()));
+  sl.registerFactory<GoalCubit>(() => GoalCubit(sl<GoalRepository>()));
+
+  sl.registerLazySingleton<ReminderRepository>(() => ReminderRepositoryImpl(sl<ReminderRemoteDataSource>()));
+  sl.registerFactory<ReminderCubit>(() => ReminderCubit(sl<ReminderRepository>()));
 
   sl.registerFactory<SubscriptionCubit>(() => SubscriptionCubit(sl<SubscriptionRepository>()));
 
@@ -223,10 +246,13 @@ Dio _createDio() {
 
   // Add interceptors for auth, logging, etc.
   dio.interceptors.add(InterceptorsWrapper(
-    onRequest: (options, handler) {
-      // Add auth token if available
-      final token = sl<SharedPreferences>().getString('auth_token');
-      if (token != null) {
+    onRequest: (options, handler) async {
+      // Token nằm ở FlutterSecureStorage — đúng chỗ AuthRepositoryImpl ghi vào.
+      // Trước đây dòng này đọc SharedPreferences, nơi không ai ghi token, nên luôn
+      // null: mọi request đi thẳng qua Dio (SyncExecutor) không có header
+      // Authorization và bị API trả 401.
+      final token = await sl<FlutterSecureStorage>().read(key: StorageKeys.authToken);
+      if (token != null && token.isNotEmpty) {
         options.headers['Authorization'] = 'Bearer $token';
       }
       sl<Logger>().d('API Request: ${options.method} ${options.uri}');

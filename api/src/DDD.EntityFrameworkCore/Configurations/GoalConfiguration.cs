@@ -15,14 +15,19 @@ public class GoalConfiguration : EntityConfigurationBase<Goal>
         builder.Property(e => e.Description).HasMaxLength(500);
         builder.Property(e => e.TargetAmount).HasColumnType("decimal(18,2)");
 
+        builder.Property(e => e.Status).HasConversion<int>();
+
+        // Xoá tài khoản thì dữ liệu riêng đi theo; để Restrict thì không xoá nổi khách hàng nào.
         builder.HasOne(e => e.Customer)
             .WithMany()
             .HasForeignKey(e => e.CustomerId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasOne(e => e.Wallet)
             .WithMany(w => w.Goals)
             .HasForeignKey(e => e.WalletId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.SetNull);
+
+        builder.HasIndex(e => e.CustomerId);
     }
 }

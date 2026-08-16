@@ -1,10 +1,9 @@
+using DDD.Domain.Interfaces.Repositories;
+
 namespace DDD.Application.Permission;
 
 public interface IPermissionService
 {
-    Task<IEnumerable<PermissionDto>> GetAllAsync();
+    Task<PaginatedResult<PermissionDto>> GetAllAsync(int page = 1, int pageSize = 10, string? search = null, string? module = null);
     Task<PermissionDto?> GetByIdAsync(Guid id);
-    Task<PermissionDto> CreateAsync(CreatePermissionRequest request);
-    Task<PermissionDto> UpdateAsync(Guid id, UpdatePermissionRequest request);
-    Task DeleteAsync(Guid id);
 }

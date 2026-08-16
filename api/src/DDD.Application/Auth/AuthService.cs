@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using DDD.Application.Contracts.Abstractions;
 using DDD.Application.Contracts.Exceptions;
+using DDD.Domain.Entities;
 using DDD.Domain.Interfaces.Repositories;
 using DDD.Application.Contracts.Abstractions.Infrastructure;
 using DDD.Application.Contracts.Notification;
@@ -57,7 +58,7 @@ public class AuthService : IAuthService
         {
             var isValid = _passwordHasher.Verify(password, admin.PasswordHash);
             if (!isValid)
-                throw new InvalidOperationException("Invalid email or password");
+                throw new InvalidCredentialsException();
 
             admin.LastLoginAt = DateTime.UtcNow;
             await _adminRepository.UpdateAsync(admin);
@@ -89,11 +90,11 @@ public class AuthService : IAuthService
         // Try customer
         var customer = await _customerRepository.GetByEmailAsync(email);
         if (customer == null)
-            throw new InvalidOperationException("Invalid email or password");
+            throw new InvalidCredentialsException();
 
         var customerValid = _passwordHasher.Verify(password, customer.PasswordHash);
         if (!customerValid)
-            throw new InvalidOperationException("Invalid email or password");
+            throw new InvalidCredentialsException();
 
         customer.LastLoginAt = DateTime.UtcNow;
         await _customerRepository.UpdateAsync(customer);
@@ -110,7 +111,7 @@ public class AuthService : IAuthService
         return new LoginResponse
         {
             AccessToken = customerToken,
-            RefreshToken = refreshToken.Token,
+            RefreshToken = refreshToken,
             ExpiresAt = DateTime.UtcNow.AddMinutes(_authOptions.AccessTokenLifetimeMinutes),
             Customer = new DDD.Application.Contracts.Auth.CustomerDto
             {
@@ -125,8 +126,9 @@ public class AuthService : IAuthService
     }
 
     /// <summary>
-    /// Register a new customer account (for mobile app users).
-    /// Triggers real-time notification to all connected admin web clients.
+    /// Đăng ký tài khoản khách hàng (app mobile). Trả về token dùng được ngay để app vào
+    /// thẳng màn hình chính — bắt đăng nhập lại sau khi vừa đăng ký là thừa một bước.
+    /// Đồng thời bắn thông báo realtime cho web admin.
     /// </summary>
     public async Task<LoginResponse> RegisterAsync(string email, string password, string fullName, string? phoneNumber)
     {
@@ -164,16 +166,27 @@ public class AuthService : IAuthService
             }
         });
 
+        var accessToken = _jwtService.GenerateToken(
+            userId: customer.Id,
+            email: customer.Email,
+            role: "Customer",
+            customerId: customer.Id
+        );
+
+        var refreshToken = await IssueRefreshTokenAsync(customer.Id);
+
         return new LoginResponse
         {
-            AccessToken = "",
-            RefreshToken = "",
-            ExpiresAt = DateTime.UtcNow.AddHours(1),
+            AccessToken = accessToken,
+            RefreshToken = refreshToken,
+            ExpiresAt = DateTime.UtcNow.AddMinutes(_authOptions.AccessTokenLifetimeMinutes),
             Customer = new DDD.Application.Contracts.Auth.CustomerDto
             {
                 Id = customer.Id,
                 Email = customer.Email,
-                FullName = customer.FullName
+                FullName = customer.FullName,
+                PhoneNumber = customer.PhoneNumber,
+                EmailVerified = customer.EmailVerified
             }
         };
     }
@@ -241,12 +254,12 @@ public class AuthService : IAuthService
 
     public async Task<LoginResponse> RefreshTokenAsync(string refreshToken)
     {
-        var token = await _refreshTokenRepository.GetByTokenAsync(refreshToken);
-        if (token == null || token.ExpiresAt < DateTime.UtcNow || token.RevokedAt != null)
-            throw new InvalidOperationException("Invalid refresh token");
+        var token = await _refreshTokenRepository.GetByTokenHashAsync(HashToken(refreshToken));
+        if (token == null || !token.IsUsable(DateTime.UtcNow))
+            throw new InvalidCredentialsException("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
 
         var customer = await _customerRepository.GetByIdAsync(token.CustomerId)
-            ?? throw new InvalidOperationException("Invalid refresh token");
+            ?? throw new InvalidCredentialsException("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
 
         // Rotate: the presented token is burned and replaced.
         token.RevokedAt = DateTime.UtcNow;
@@ -264,9 +277,131 @@ public class AuthService : IAuthService
         return new LoginResponse
         {
             AccessToken = accessToken,
-            RefreshToken = newRefreshToken.Token,
+            RefreshToken = newRefreshToken,
             ExpiresAt = DateTime.UtcNow.AddMinutes(_authOptions.AccessTokenLifetimeMinutes)
         };
+    }
+
+    /// <summary>
+    /// Hồ sơ của người đang đăng nhập, lấy theo token. Không nhận id từ client nên
+    /// không ai xem được hồ sơ người khác qua endpoint này.
+    /// </summary>
+    public async Task<CurrentUserDto> GetCurrentUserAsync()
+    {
+        var userId = _currentUser.UserId
+            ?? throw new InvalidCredentialsException("Phiên đăng nhập không hợp lệ.");
+
+        if (_currentUser.IsAdmin)
+        {
+            var admin = await _adminRepository.GetByIdAsync(userId)
+                ?? throw new InvalidCredentialsException("Phiên đăng nhập không hợp lệ.");
+
+            // Tài khoản bị khoá sau khi token đã phát hành thì phiên phải chết theo.
+            if (!admin.IsActive)
+                throw new ForbiddenAccessException("Tài khoản đã bị khoá.");
+
+            return new CurrentUserDto
+            {
+                Admin = new AdminDto
+                {
+                    Id = admin.Id,
+                    Email = admin.Email,
+                    FullName = admin.FullName,
+                    PhoneNumber = admin.PhoneNumber,
+                    AvatarUrl = admin.AvatarUrl,
+                    RoleId = admin.RoleId,
+                    RoleName = admin.Role?.Name ?? string.Empty
+                }
+            };
+        }
+
+        var customer = await _customerRepository.GetByIdAsync(userId)
+            ?? throw new InvalidCredentialsException("Phiên đăng nhập không hợp lệ.");
+
+        if (!customer.IsActive)
+            throw new ForbiddenAccessException("Tài khoản đã bị khoá.");
+
+        return new CurrentUserDto
+        {
+            Customer = new CustomerDto
+            {
+                Id = customer.Id,
+                Email = customer.Email,
+                FullName = customer.FullName,
+                PhoneNumber = customer.PhoneNumber,
+                AvatarUrl = customer.AvatarUrl,
+                EmailVerified = customer.EmailVerified
+            }
+        };
+    }
+
+    /// <summary>
+    /// Đăng xuất. Có refresh token thì chỉ thu hồi đúng phiên đó (các thiết bị khác vẫn
+    /// đăng nhập); không truyền thì thu hồi mọi phiên của tài khoản.
+    /// Access token là JWT nên vẫn sống tới lúc hết hạn — đó là lý do vòng đời của nó ngắn.
+    /// </summary>
+    public async Task LogoutAsync(string? refreshToken)
+    {
+        var customerId = _currentUser.CustomerId;
+
+        // Token admin không có refresh token nên không có gì để thu hồi.
+        if (customerId is not { } id)
+            return;
+
+        if (!string.IsNullOrWhiteSpace(refreshToken))
+        {
+            var stored = await _refreshTokenRepository.GetByTokenHashAsync(HashToken(refreshToken));
+
+            // Chỉ thu hồi vé của chính mình; vé của người khác thì lờ đi.
+            if (stored != null && stored.CustomerId == id && stored.RevokedAt == null)
+            {
+                stored.RevokedAt = DateTime.UtcNow;
+                await _refreshTokenRepository.UpdateAsync(stored);
+            }
+
+            return;
+        }
+
+        await _refreshTokenRepository.DeleteByCustomerIdAsync(id);
+    }
+
+    public async Task ChangePasswordAsync(string currentPassword, string newPassword)
+    {
+        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 6)
+            throw new ArgumentException("Mật khẩu mới phải có ít nhất 6 ký tự.", nameof(newPassword));
+
+        if (currentPassword == newPassword)
+            throw new ArgumentException("Mật khẩu mới phải khác mật khẩu hiện tại.");
+
+        var userId = _currentUser.UserId
+            ?? throw new InvalidCredentialsException("Phiên đăng nhập không hợp lệ.");
+
+        if (_currentUser.IsAdmin)
+        {
+            var admin = await _adminRepository.GetByIdAsync(userId)
+                ?? throw new InvalidCredentialsException("Phiên đăng nhập không hợp lệ.");
+
+            if (!_passwordHasher.Verify(currentPassword, admin.PasswordHash))
+                throw new InvalidCredentialsException("Mật khẩu hiện tại không đúng.");
+
+            admin.PasswordHash = _passwordHasher.Hash(newPassword);
+            admin.UpdatedAt = DateTime.UtcNow;
+            await _adminRepository.UpdateAsync(admin);
+            return;
+        }
+
+        var customer = await _customerRepository.GetByIdAsync(userId)
+            ?? throw new InvalidCredentialsException("Phiên đăng nhập không hợp lệ.");
+
+        if (!_passwordHasher.Verify(currentPassword, customer.PasswordHash))
+            throw new InvalidCredentialsException("Mật khẩu hiện tại không đúng.");
+
+        customer.PasswordHash = _passwordHasher.Hash(newPassword);
+        customer.UpdatedAt = DateTime.UtcNow;
+        await _customerRepository.UpdateAsync(customer);
+
+        // Đổi mật khẩu là để cắt truy cập của kẻ khác, nên mọi phiên cũ phải chết theo.
+        await _refreshTokenRepository.DeleteByCustomerIdAsync(customer.Id);
     }
 
     /// <summary>
@@ -283,16 +418,21 @@ public class AuthService : IAuthService
         if (admin == null && customer == null)
             return;
 
+        // Một email có thể tồn tại ở cả hai bảng; vé phải ghi rõ nhắm tới bảng nào,
+        // nếu không lúc đặt lại sẽ đổi nhầm mật khẩu của tài khoản kia.
+        var userType = admin != null ? AccountType.Admin : AccountType.Customer;
+
         var now = DateTime.UtcNow;
 
         // Mỗi lần yêu cầu mới thì vé cũ hết giá trị
-        await _passwordResetTokenRepository.InvalidateActiveTokensAsync(normalizedEmail, now);
+        await _passwordResetTokenRepository.InvalidateActiveTokensAsync(normalizedEmail, userType, now);
 
         var rawToken = GenerateUrlSafeToken();
 
         await _passwordResetTokenRepository.AddAsync(new Domain.Entities.PasswordResetToken
         {
             Email = normalizedEmail,
+            UserType = userType,
             TokenHash = HashToken(rawToken),
             ExpiresAt = now.AddMinutes(_authOptions.PasswordResetTokenLifetimeMinutes),
             CreatedAt = now
@@ -318,9 +458,12 @@ public class AuthService : IAuthService
 
         var passwordHash = _passwordHasher.Hash(newPassword);
 
-        var admin = await _adminRepository.GetByEmailAsync(resetToken.Email);
-        if (admin != null)
+        // Đổi đúng bảng mà vé đã ghi, không dò lần lượt Admin rồi Customer.
+        if (resetToken.UserType == AccountType.Admin)
         {
+            var admin = await _adminRepository.GetByEmailAsync(resetToken.Email)
+                ?? throw new InvalidOperationException("Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.");
+
             admin.PasswordHash = passwordHash;
             await _adminRepository.UpdateAsync(admin);
         }
@@ -347,16 +490,21 @@ public class AuthService : IAuthService
     private static string HashToken(string rawToken)
         => Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(rawToken)));
 
-    private async Task<Domain.Entities.RefreshToken> IssueRefreshTokenAsync(Guid customerId)
+    /// <summary>
+    /// Sinh refresh token mới. Chuỗi gốc chỉ trả về cho client một lần duy nhất ở đây;
+    /// DB chỉ giữ hash của nó.
+    /// </summary>
+    private async Task<string> IssueRefreshTokenAsync(Guid customerId)
     {
-        var refreshToken = new Domain.Entities.RefreshToken
+        var rawToken = GenerateUrlSafeToken();
+
+        await _refreshTokenRepository.AddAsync(new Domain.Entities.RefreshToken
         {
             CustomerId = customerId,
-            Token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
+            TokenHash = HashToken(rawToken),
             ExpiresAt = DateTime.UtcNow.AddDays(_authOptions.RefreshTokenLifetimeDays)
-        };
+        });
 
-        await _refreshTokenRepository.AddAsync(refreshToken);
-        return refreshToken;
+        return rawToken;
     }
 }

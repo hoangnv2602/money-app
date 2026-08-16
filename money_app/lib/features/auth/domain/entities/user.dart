@@ -13,11 +13,12 @@ class User extends Equatable {
     this.isPremium = false,
   });
 
+  /// API trả về 'fullName'; giữ 'name' làm phương án dự phòng cho dữ liệu cache cũ.
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
       id: json['id'] as String,
       email: json['email'] as String,
-      name: json['name'] as String,
+      name: (json['fullName'] ?? json['name'] ?? '') as String,
       isPremium: json['isPremium'] as bool? ?? false,
     );
   }

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../category/domain/repositories/category_repository.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../category/domain/entities/category.dart';
 import '../cubit/budget_cubit.dart';
@@ -17,6 +18,8 @@ class BudgetFormPage extends StatefulWidget {
 }
 
 class _BudgetFormPageState extends State<BudgetFormPage> {
+
+  late final BudgetCubit _budgetCubit;
   final _amountController = TextEditingController();
   final _amountFocusNode = FocusNode();
 
@@ -27,24 +30,34 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
 
   bool get isEditing => false;
 
-  // Categories for budget grouping
-  final List<Category> _categories = [
-    const Category(id: '1', name: 'Tổng cộng', icon: 'total', color: '#6366F1'),
-    const Category(id: '2', name: 'Ăn Sáng', icon: 'restaurant', color: '#EF4444'),
-    const Category(id: '3', name: 'Cà phê', icon: 'coffee', color: '#F97316'),
-    const Category(id: '4', name: 'Di chuyển', icon: 'car', color: '#22C55E'),
-    const Category(id: '5', name: 'Mua sắm', icon: 'shopping', color: '#EC4899'),
-    const Category(id: '6', name: 'Giải trí', icon: 'entertainment', color: '#8B5CF6'),
-    const Category(id: '7', name: 'Hóa đơn', icon: 'receipt', color: '#14B8A6'),
-    const Category(id: '8', name: 'Sức khỏe', icon: 'health', color: '#84CC16'),
-  ];
+  /// Danh mục lấy từ API. Trước đây là danh sách bịa với id '1'..'8' — gửi lên server
+  /// sẽ hỏng vì id thật là Guid.
+  List<Category> _categories = [];
+  bool _loadingCategories = true;
 
   @override
   void initState() {
     super.initState();
+    _budgetCubit = sl<BudgetCubit>();
+    _loadCategories();
     final now = DateTime.now();
     _startDate = DateTime(now.year, now.month, 1);
     _endDate = DateTime(now.year, now.month + 1, 0);
+  }
+
+  /// Ngân sách chỉ có nghĩa với danh mục chi tiêu, nên lọc bỏ thu nhập/vay nợ.
+  Future<void> _loadCategories() async {
+    try {
+      final categories = await sl<CategoryRepository>().getCategories();
+      if (!mounted) return;
+
+      setState(() {
+        _categories = categories.where((c) => c.type == 2).toList();
+        _loadingCategories = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _loadingCategories = false);
+    }
   }
 
   @override
@@ -86,8 +99,8 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
   Widget build(BuildContext context) {
     final dateFormat = DateFormat('dd/MM/yyyy');
 
-    return BlocProvider(
-      create: (_) => sl<BudgetCubit>(),
+    return BlocProvider<BudgetCubit>.value(
+      value: _budgetCubit,
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
@@ -343,6 +356,19 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
             const SizedBox(height: 16),
             const Text('Chọn nhóm', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
             const SizedBox(height: 16),
+            if (_loadingCategories)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+              )
+            else if (_categories.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Text(
+                  'Chưa tải được danh mục. Kiểm tra kết nối rồi thử lại.',
+                  style: TextStyle(color: AppTheme.textSecondary),
+                ),
+              ),
             ...ListTile.divideTiles(
               context: ctx,
               tiles: _categories.map((category) {
@@ -379,16 +405,17 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     final amount = double.tryParse(_amountController.text.replaceAll(',', '')) ?? 0;
     final now = DateTime.now();
 
+    // categoryId là Guid dạng chuỗi; bỏ trống nghĩa là ngân sách tổng cho cả tháng.
+    // Không gửi walletId: ngân sách áp dụng cho mọi ví của người dùng.
     final data = {
-      'bookId': 1, // default book ID for now
       'name': _selectedCategory?.name ?? 'Tổng cộng',
       'amount': amount,
       'month': now.month,
       'year': now.year,
-      'categoryId': _selectedCategory != null ? int.tryParse(_selectedCategory!.id) : null,
+      'categoryId': _selectedCategory?.id,
     };
 
-    context.read<BudgetCubit>().createBudget(data);
+    _budgetCubit.createBudget(data);
     context.pop();
   }
 

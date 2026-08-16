@@ -10,18 +10,29 @@ namespace DDD.HttpApi.Host.Extensions;
 
 public static class PresentationExtensions
 {
-    public static IServiceCollection AddPresentation(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddPresentation(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        IHostEnvironment environment)
     {
+        services.AddScoped<PermissionAuthorizationFilter>();
+
         services.AddControllers(options =>
         {
             // Every response goes out in the { success, data, error, meta } envelope
             options.Filters.Add<ApiResponseWrapperFilter>();
+
+            // Bảo vệ mọi endpoint có [RequirePermission]. Filter tự bỏ qua nếu
+            // endpoint không gắn attribute nên không cần gắn riêng cho từng controller.
+            options.Filters.AddService<PermissionAuthorizationFilter>();
         });
 
         // CORS — origins come from configuration; credentials require an explicit origin list,
         // so AllowAnyOrigin is never used here.
         var allowedOrigins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
             ?? throw new InvalidOperationException("Cors:AllowedOrigins is not configured.");
+
+        var isDevelopment = environment.IsDevelopment();
 
         services.AddCors(options =>
         {
@@ -33,6 +44,15 @@ public static class PresentationExtensions
                     .AllowAnyHeader()
                     .AllowCredentials()
                     .WithExposedHeaders("X-Pagination");
+
+                if (isDevelopment)
+                {
+                    // Trên máy dev, mỗi client lại nghe một cổng khác nhau: `flutter run -d chrome`
+                    // lấy cổng ngẫu nhiên mỗi lần chạy, Next.js nhảy sang 3001 khi 3000 bận.
+                    // Không thể liệt kê hết nên chấp nhận mọi cổng của localhost — và CHỈ ở
+                    // Development. Staging/production vẫn đi theo whitelist trong cấu hình.
+                    policy.SetIsOriginAllowed(IsLocalhost);
+                }
             });
         });
 
@@ -68,4 +88,19 @@ public static class PresentationExtensions
     {
         app.MapHub<NotificationHub>("/hubs/notification");
     }
+    /// <summary>
+    /// Origin có trỏ về chính máy đang chạy hay không, bỏ qua cổng. Chỉ dùng cho
+    /// Development — ở đây "tin cậy" đồng nghĩa với "cùng một máy lập trình viên".
+    /// </summary>
+    private static bool IsLocalhost(string origin)
+    {
+        if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri))
+            return false;
+
+        if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+            return false;
+
+        return uri.Host is "localhost" or "127.0.0.1" or "[::1]" or "::1";
+    }
+
 }

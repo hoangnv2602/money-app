@@ -13,8 +13,8 @@ public class DashboardRepository : IDashboardRepository
     }
 
     public Task<int> CountCustomersAsync() => _context.Customers.CountAsync();
+    public Task<int> CountTransactionsAsync() => _context.Transactions.CountAsync();
 
-    public Task<int> CountBooksAsync() => _context.Books.CountAsync();
 
     public Task<int> CountActiveSubscriptionsAsync(DateTime now) =>
         _context.Subscriptions.CountAsync(s => s.Status == "Active" && s.EndDate > now);
@@ -37,8 +37,10 @@ public class DashboardRepository : IDashboardRepository
             .ToListAsync();
 
     public async Task<IReadOnlyList<TopCategoryRow>> GetTopCategoriesAsync(int take) =>
-        await _context.BookTransactions
-            .GroupBy(t => t.CategoryId)
+        // Hai vế chuyển tiền không có danh mục nên bị loại luôn ở bộ lọc này.
+        await _context.Transactions
+            .Where(t => t.CategoryId != null)
+            .GroupBy(t => t.CategoryId!.Value)
             .Select(g => new { CategoryId = g.Key, Count = g.Count() })
             .OrderByDescending(x => x.Count)
             .Take(take)

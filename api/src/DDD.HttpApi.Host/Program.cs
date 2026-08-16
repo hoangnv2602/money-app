@@ -8,7 +8,7 @@ builder.Services
     .AddPersistence(builder.Configuration)
     .AddInfrastructure(builder.Configuration)
     .AddApplication()
-    .AddPresentation(builder.Configuration);
+    .AddPresentation(builder.Configuration, builder.Environment);
 
 var app = builder.Build();
 

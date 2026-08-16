@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using DDD.Application.Customer;
 using DDD.Application.Contracts.Customer;
 using DDD.Application.Contracts.Common;
+using DDD.Application.Contracts.Authorization;
+using DDD.Domain.Authorization;
 
 namespace DDD.HttpApi.Host.Controllers;
 
@@ -19,6 +21,7 @@ public class CustomerController : ControllerBase
     }
 
     [HttpGet]
+    [RequirePermission(PermissionDefinitions.Customers.View)]
     public async Task<ActionResult<PagedResult<CustomerDto>>> GetAll(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10,
@@ -29,7 +32,8 @@ public class CustomerController : ControllerBase
         return Ok(new PagedResult<CustomerDto>(customers, page, pageSize, total));
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("{id:guid}")]
+    [RequirePermission(PermissionDefinitions.Customers.View)]
     public async Task<ActionResult<CustomerDto>> GetById(Guid id)
     {
         var customer = await _customerService.GetByIdAsync(id);
@@ -38,13 +42,15 @@ public class CustomerController : ControllerBase
     }
 
     [HttpPost]
+    [RequirePermission(PermissionDefinitions.Customers.Create)]
     public async Task<ActionResult<CustomerDto>> Create([FromBody] CreateCustomerRequest request)
     {
         var customer = await _customerService.CreateAsync(request);
         return CreatedAtAction(nameof(GetById), new { id = customer.Id }, customer);
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id:guid}")]
+    [RequirePermission(PermissionDefinitions.Customers.Update)]
     public async Task<ActionResult<CustomerDto>> Update(Guid id, [FromBody] UpdateCustomerRequest request)
     {
         try
@@ -58,7 +64,8 @@ public class CustomerController : ControllerBase
         }
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:guid}")]
+    [RequirePermission(PermissionDefinitions.Customers.Delete)]
     public async Task<IActionResult> Delete(Guid id)
     {
         await _customerService.DeleteAsync(id);

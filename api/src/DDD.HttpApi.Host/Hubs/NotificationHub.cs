@@ -8,9 +8,10 @@ namespace DDD.HttpApi.Host.Hubs;
 
 /// <summary>
 /// SignalR Hub for real-time notifications to admin web clients.
-/// All methods require JWT authentication. Only users with Admin role can connect.
+/// Yêu cầu JWT hợp lệ và có claim CustomerId == null (tức là admin, không phải customer).
+/// Vai trò "All" hay "Custom" không liên quan — chỉ cần là admin.
 /// </summary>
-[Authorize(Roles = "Admin")]
+[Authorize(Policy = "RequireAdmin")]
 public class NotificationHub : Hub<INotificationClient>
 {
     private readonly ILogger<NotificationHub> _logger;

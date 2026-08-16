@@ -19,9 +19,10 @@ class Category extends Equatable {
     return Category(
       id: json['id'] as String,
       name: json['name'] as String,
-      icon: json['icon'] as String,
-      color: json['color'] as String,
-      type: json['type'] as int? ?? 2,
+      icon: json['icon'] as String? ?? 'category',
+      color: json['color'] as String? ?? '#2563EB',
+      // API trả 'transactionType'; giữ 'type' làm dự phòng cho dữ liệu cache cũ.
+      type: (json['transactionType'] ?? json['type']) as int? ?? 2,
     );
   }
 

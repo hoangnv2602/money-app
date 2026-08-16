@@ -3,10 +3,11 @@ using DDD.Application.Contracts.Abstractions;
 using DDD.Application.Contracts.Exceptions;
 using DDD.Application.Contracts.Transaction;
 using DDD.Application.Transaction;
+using DDD.Domain.Entities;
 using DDD.Domain.Interfaces.Repositories;
 using NSubstitute;
-using BookEntity = DDD.Domain.Entities.Book;
-using BookTransactionEntity = DDD.Domain.Entities.BookTransaction;
+using CategoryEntity = DDD.Domain.Entities.Category;
+using TransactionEntity = DDD.Domain.Entities.Transaction;
 using WalletEntity = DDD.Domain.Entities.Wallet;
 
 namespace DDD.Application.Tests.Transaction;
@@ -16,9 +17,9 @@ public class TransactionServiceTests
     private static readonly Guid CustomerId = Guid.Parse("11111111-1111-1111-1111-111111111111");
     private static readonly Guid OtherCustomerId = Guid.Parse("22222222-2222-2222-2222-222222222222");
 
-    private readonly IBookTransactionRepository _transactions = Substitute.For<IBookTransactionRepository>();
-    private readonly IBookRepository _books = Substitute.For<IBookRepository>();
+    private readonly ITransactionRepository _transactions = Substitute.For<ITransactionRepository>();
     private readonly IWalletRepository _wallets = Substitute.For<IWalletRepository>();
+    private readonly ICategoryRepository _categories = Substitute.For<ICategoryRepository>();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
 
     public TransactionServiceTests()
@@ -29,118 +30,242 @@ public class TransactionServiceTests
     }
 
     private TransactionService CreateService() =>
-        new(_transactions, new ResourceGuard(_currentUser, _books, _wallets));
+        new(_transactions, _wallets, _categories, new ResourceGuard(_currentUser, _wallets));
 
-    private Guid ArrangeBook(Guid ownerId)
+    private Guid ArrangeWallet(Guid ownerId, string currency = "VND", string name = "Ví")
     {
-        var bookId = Guid.NewGuid();
-        _books.GetByIdAsync(bookId).Returns(new BookEntity { Id = bookId, CustomerId = ownerId });
-        return bookId;
+        var walletId = Guid.NewGuid();
+        _wallets.GetByIdAsync(walletId).Returns(new WalletEntity
+        {
+            Id = walletId,
+            CustomerId = ownerId,
+            Name = name,
+            Currency = currency
+        });
+        return walletId;
+    }
+
+    private Guid ArrangeCategory(TransactionType type, Guid? ownerId = null)
+    {
+        var categoryId = Guid.NewGuid();
+        _categories.GetByIdAsync(categoryId).Returns(new CategoryEntity
+        {
+            Id = categoryId,
+            CustomerId = ownerId,
+            Name = "Danh mục",
+            TransactionType = type
+        });
+        return categoryId;
     }
 
     [Fact]
-    public async Task GetByBookId_refuses_a_book_owned_by_someone_else()
+    public async Task GetByWalletId_refuses_a_wallet_owned_by_someone_else()
     {
-        var bookId = ArrangeBook(OtherCustomerId);
+        var walletId = ArrangeWallet(OtherCustomerId);
 
-        await Assert.ThrowsAsync<ForbiddenAccessException>(() => CreateService().GetByBookIdAsync(bookId));
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() => CreateService().GetByWalletIdAsync(walletId));
 
-        await _transactions.DidNotReceive().GetByBookIdAsync(Arg.Any<Guid>());
+        await _transactions.DidNotReceive().GetByWalletIdAsync(Arg.Any<Guid>(), Arg.Any<int>(), Arg.Any<int>());
     }
 
     [Fact]
-    public async Task GetByDateRange_refuses_a_book_owned_by_someone_else()
+    public async Task GetById_refuses_a_transaction_in_another_customers_wallet()
     {
-        var bookId = ArrangeBook(OtherCustomerId);
-
-        await Assert.ThrowsAsync<ForbiddenAccessException>(
-            () => CreateService().GetByDateRangeAsync(bookId, DateTime.UtcNow.AddDays(-7), DateTime.UtcNow));
-    }
-
-    [Fact]
-    public async Task GetById_refuses_a_transaction_belonging_to_another_customers_book()
-    {
-        var bookId = ArrangeBook(OtherCustomerId);
+        var walletId = ArrangeWallet(OtherCustomerId);
         var transactionId = Guid.NewGuid();
         _transactions.GetByIdAsync(transactionId)
-            .Returns(new BookTransactionEntity { Id = transactionId, BookId = bookId });
+            .Returns(new TransactionEntity { Id = transactionId, WalletId = walletId });
 
         await Assert.ThrowsAsync<ForbiddenAccessException>(() => CreateService().GetByIdAsync(transactionId));
     }
 
     [Fact]
-    public async Task Create_refuses_to_write_into_another_customers_book()
+    public async Task Create_refuses_to_write_into_another_customers_wallet()
     {
-        var bookId = ArrangeBook(OtherCustomerId);
-        var request = new CreateTransactionRequest
-        {
-            BookId = bookId,
-            CategoryId = Guid.NewGuid(),
-            Description = "Chi tiêu",
-            Amount = 1000,
-            TransactionType = 2,
-            TransactionDate = DateTime.UtcNow
-        };
+        var walletId = ArrangeWallet(OtherCustomerId);
+        var request = NewExpense(walletId, ArrangeCategory(TransactionType.Expense));
 
         await Assert.ThrowsAsync<ForbiddenAccessException>(() => CreateService().CreateAsync(request));
 
-        await _transactions.DidNotReceive().AddAsync(Arg.Any<BookTransactionEntity>());
+        await _transactions.DidNotReceive().AddAsync(Arg.Any<TransactionEntity>());
     }
 
     [Fact]
-    public async Task Create_refuses_a_wallet_owned_by_someone_else_even_when_the_book_is_ours()
+    public async Task Create_saves_a_transaction_in_our_own_wallet()
     {
-        var bookId = ArrangeBook(CustomerId);
-        var walletId = Guid.NewGuid();
-        _wallets.GetByIdAsync(walletId).Returns(new WalletEntity { Id = walletId, CustomerId = OtherCustomerId });
-
-        var request = new CreateTransactionRequest
-        {
-            BookId = bookId,
-            WalletId = walletId,
-            CategoryId = Guid.NewGuid(),
-            Description = "Chi tiêu",
-            Amount = 1000,
-            TransactionType = 2,
-            TransactionDate = DateTime.UtcNow
-        };
-
-        await Assert.ThrowsAsync<ForbiddenAccessException>(() => CreateService().CreateAsync(request));
-
-        await _transactions.DidNotReceive().AddAsync(Arg.Any<BookTransactionEntity>());
-    }
-
-    [Fact]
-    public async Task Create_saves_a_transaction_in_our_own_book()
-    {
-        var bookId = ArrangeBook(CustomerId);
-        var request = new CreateTransactionRequest
-        {
-            BookId = bookId,
-            CategoryId = Guid.NewGuid(),
-            Description = "Ăn trưa",
-            Amount = 50_000,
-            TransactionType = 2,
-            TransactionDate = DateTime.UtcNow
-        };
+        var walletId = ArrangeWallet(CustomerId);
+        var request = NewExpense(walletId, ArrangeCategory(TransactionType.Expense));
 
         var created = await CreateService().CreateAsync(request);
 
-        Assert.Equal(bookId, created.BookId);
+        Assert.Equal(walletId, created.WalletId);
         Assert.Equal("Chi tiêu", created.TransactionTypeName);
-        await _transactions.Received(1).AddAsync(Arg.Is<BookTransactionEntity>(t => t.BookId == bookId));
+        Assert.False(created.IsTransfer);
+        await _transactions.Received(1).AddAsync(Arg.Is<TransactionEntity>(t => t.WalletId == walletId));
+    }
+
+    [Fact]
+    public async Task Create_rejects_a_negative_amount()
+    {
+        var walletId = ArrangeWallet(CustomerId);
+        var request = NewExpense(walletId, ArrangeCategory(TransactionType.Expense));
+        request.Amount = -1;
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateAsync(request));
+
+        await _transactions.DidNotReceive().AddAsync(Arg.Any<TransactionEntity>());
+    }
+
+    [Fact]
+    public async Task Create_rejects_a_category_of_the_wrong_type()
+    {
+        var walletId = ArrangeWallet(CustomerId);
+        // Danh mục thu nhập ("Lương") không dùng được cho một khoản chi.
+        var request = NewExpense(walletId, ArrangeCategory(TransactionType.Income));
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateAsync(request));
+
+        await _transactions.DidNotReceive().AddAsync(Arg.Any<TransactionEntity>());
+    }
+
+    [Fact]
+    public async Task Create_rejects_another_customers_private_category()
+    {
+        var walletId = ArrangeWallet(CustomerId);
+        var request = NewExpense(walletId, ArrangeCategory(TransactionType.Expense, OtherCustomerId));
+
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => CreateService().CreateAsync(request));
+
+        await _transactions.DidNotReceive().AddAsync(Arg.Any<TransactionEntity>());
+    }
+
+    [Fact]
+    public async Task Create_refuses_a_transfer_type_because_transfers_have_their_own_endpoint()
+    {
+        var walletId = ArrangeWallet(CustomerId);
+        var request = NewExpense(walletId, ArrangeCategory(TransactionType.Expense));
+        request.TransactionType = (int)TransactionType.TransferOut;
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateAsync(request));
+    }
+
+    [Fact]
+    public async Task Transfer_writes_two_matching_legs()
+    {
+        var from = ArrangeWallet(CustomerId, name: "Tiền mặt");
+        var to = ArrangeWallet(CustomerId, name: "Ngân hàng");
+
+        var transfer = await CreateService().CreateTransferAsync(new CreateTransferRequest
+        {
+            FromWalletId = from,
+            ToWalletId = to,
+            Amount = 500_000,
+            TransactionDate = DateTime.UtcNow
+        });
+
+        Assert.Equal(transfer.Outgoing.TransferGroupId, transfer.Incoming.TransferGroupId);
+        Assert.Equal((int)TransactionType.TransferOut, transfer.Outgoing.TransactionType);
+        Assert.Equal((int)TransactionType.TransferIn, transfer.Incoming.TransactionType);
+        Assert.Equal(from, transfer.Outgoing.WalletId);
+        Assert.Equal(to, transfer.Outgoing.CounterWalletId);
+        Assert.Equal(to, transfer.Incoming.WalletId);
+        Assert.Equal(from, transfer.Incoming.CounterWalletId);
+        Assert.True(transfer.Outgoing.IsTransfer);
+
+        await _transactions.Received(1).AddTransferAsync(
+            Arg.Is<TransactionEntity>(t => t.WalletId == from && t.TransactionType == TransactionType.TransferOut),
+            Arg.Is<TransactionEntity>(t => t.WalletId == to && t.TransactionType == TransactionType.TransferIn));
+    }
+
+    [Fact]
+    public async Task Transfer_refuses_a_wallet_owned_by_someone_else()
+    {
+        var from = ArrangeWallet(CustomerId);
+        var to = ArrangeWallet(OtherCustomerId);
+
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() => CreateService().CreateTransferAsync(
+            new CreateTransferRequest { FromWalletId = from, ToWalletId = to, Amount = 1000 }));
+
+        await _transactions.DidNotReceive().AddTransferAsync(
+            Arg.Any<TransactionEntity>(), Arg.Any<TransactionEntity>());
+    }
+
+    [Fact]
+    public async Task Transfer_refuses_the_same_wallet_on_both_sides()
+    {
+        var walletId = ArrangeWallet(CustomerId);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateTransferAsync(
+            new CreateTransferRequest { FromWalletId = walletId, ToWalletId = walletId, Amount = 1000 }));
+    }
+
+    [Fact]
+    public async Task Transfer_between_currencies_requires_an_explicit_converted_amount()
+    {
+        var from = ArrangeWallet(CustomerId, currency: "VND");
+        var to = ArrangeWallet(CustomerId, currency: "USD");
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateTransferAsync(
+            new CreateTransferRequest { FromWalletId = from, ToWalletId = to, Amount = 1_000_000 }));
+    }
+
+    [Fact]
+    public async Task Transfer_uses_the_converted_amount_on_the_receiving_leg()
+    {
+        var from = ArrangeWallet(CustomerId, currency: "VND");
+        var to = ArrangeWallet(CustomerId, currency: "USD");
+
+        var transfer = await CreateService().CreateTransferAsync(new CreateTransferRequest
+        {
+            FromWalletId = from,
+            ToWalletId = to,
+            Amount = 1_000_000,
+            ReceivedAmount = 40
+        });
+
+        Assert.Equal(1_000_000m, transfer.Outgoing.Amount);
+        Assert.Equal(40m, transfer.Incoming.Amount);
+    }
+
+    [Fact]
+    public async Task Update_refuses_to_touch_one_leg_of_a_transfer()
+    {
+        var walletId = ArrangeWallet(CustomerId);
+        var transactionId = Guid.NewGuid();
+        _transactions.GetByIdAsync(transactionId).Returns(new TransactionEntity
+        {
+            Id = transactionId,
+            WalletId = walletId,
+            TransferGroupId = Guid.NewGuid(),
+            TransactionType = TransactionType.TransferOut
+        });
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => CreateService().UpdateAsync(transactionId, new UpdateTransactionRequest { Amount = 1 }));
+
+        await _transactions.DidNotReceive().UpdateAsync(Arg.Any<TransactionEntity>());
     }
 
     [Fact]
     public async Task Delete_checks_ownership_before_deleting()
     {
-        var bookId = ArrangeBook(OtherCustomerId);
+        var walletId = ArrangeWallet(OtherCustomerId);
         var transactionId = Guid.NewGuid();
         _transactions.GetByIdAsync(transactionId)
-            .Returns(new BookTransactionEntity { Id = transactionId, BookId = bookId });
+            .Returns(new TransactionEntity { Id = transactionId, WalletId = walletId });
 
         await Assert.ThrowsAsync<ForbiddenAccessException>(() => CreateService().DeleteAsync(transactionId));
 
         await _transactions.DidNotReceive().DeleteAsync(Arg.Any<Guid>());
     }
+
+    private static CreateTransactionRequest NewExpense(Guid walletId, Guid categoryId) => new()
+    {
+        WalletId = walletId,
+        CategoryId = categoryId,
+        Description = "Ăn trưa",
+        Amount = 50_000,
+        TransactionType = (int)TransactionType.Expense,
+        TransactionDate = DateTime.UtcNow
+    };
 }

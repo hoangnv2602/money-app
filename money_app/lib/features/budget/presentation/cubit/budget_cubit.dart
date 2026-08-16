@@ -18,10 +18,27 @@ class BudgetLoading extends BudgetState {}
 class BudgetLoaded extends BudgetState {
   final List<Budget> budgets;
 
-  const BudgetLoaded({required this.budgets});
+  /// Tháng đang xem — ngân sách luôn gắn với một tháng cụ thể.
+  final int month;
+  final int year;
+
+  const BudgetLoaded({
+    required this.budgets,
+    required this.month,
+    required this.year,
+  });
+
+  /// Gom theo loại tiền: cộng hạn mức VND với USD là số vô nghĩa.
+  Map<String, List<Budget>> get byCurrency {
+    final map = <String, List<Budget>>{};
+    for (final b in budgets) {
+      map.putIfAbsent(b.currency, () => []).add(b);
+    }
+    return map;
+  }
 
   @override
-  List<Object?> get props => [budgets];
+  List<Object?> get props => [budgets, month, year];
 }
 
 class BudgetError extends BudgetState {
@@ -37,16 +54,32 @@ class BudgetError extends BudgetState {
 class BudgetCubit extends Cubit<BudgetState> {
   final BudgetRepository _repository;
 
+  int _month = DateTime.now().month;
+  int _year = DateTime.now().year;
+
   BudgetCubit(this._repository) : super(BudgetInitial());
+
+  int get month => _month;
+  int get year => _year;
 
   Future<void> loadBudgets({int? month, int? year}) async {
     emit(BudgetLoading());
+
+    _month = month ?? _month;
+    _year = year ?? _year;
+
     try {
-      final budgets = await _repository.getBudgets(month: month, year: year);
-      emit(BudgetLoaded(budgets: budgets));
+      final budgets = await _repository.getBudgets(month: _month, year: _year);
+      emit(BudgetLoaded(budgets: budgets, month: _month, year: _year));
     } catch (e) {
       emit(BudgetError(e.toString()));
     }
+  }
+
+  /// Lùi/tiến một tháng; DateTime tự xử lý ranh giới năm.
+  Future<void> shiftMonth(int delta) {
+    final target = DateTime(_year, _month + delta, 1);
+    return loadBudgets(month: target.month, year: target.year);
   }
 
   Future<void> createBudget(Map<String, dynamic> data) async {

@@ -6,7 +6,6 @@ class AppConstants {
   static const String appVersion = '1.0.0';
 
   // Default book ID (for development)
-  static const String defaultBookId = '1';
 }
 
 /// Route names
@@ -27,7 +26,6 @@ class RouteNames {
   static const String addBudget = '/budgets/add';
   static const String subscriptionList = '/subscriptions';
   static const String recurringList = '/recurring';
-  static const String bookList = '/books';
   static const String categoryList = '/categories';
 }
 
@@ -36,6 +34,8 @@ class StorageKeys {
   StorageKeys._();
 
   static const String authToken = 'auth_token';
+
+  /// Vé làm mới phiên; API trả kèm ở cả /auth/login lẫn /auth/register.
+  static const String refreshToken = 'refresh_token';
   static const String user = 'user';
-  static const String currentBookId = 'current_book_id';
 }

@@ -2,7 +2,6 @@ using DDD.Application.Common;
 using DDD.Application.Contracts.Abstractions;
 using DDD.Application.Contracts.Exceptions;
 using DDD.Domain.Interfaces.Repositories;
-using BookEntity = DDD.Domain.Entities.Book;
 using WalletEntity = DDD.Domain.Entities.Wallet;
 using NSubstitute;
 
@@ -14,10 +13,9 @@ public class ResourceGuardTests
     private static readonly Guid OtherCustomerId = Guid.Parse("22222222-2222-2222-2222-222222222222");
 
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
-    private readonly IBookRepository _books = Substitute.For<IBookRepository>();
     private readonly IWalletRepository _wallets = Substitute.For<IWalletRepository>();
 
-    private ResourceGuard CreateGuard() => new(_currentUser, _books, _wallets);
+    private ResourceGuard CreateGuard() => new(_currentUser, _wallets);
 
     private void SignedInAsCustomer(Guid customerId)
     {
@@ -78,34 +76,19 @@ public class ResourceGuardTests
     }
 
     [Fact]
-    public async Task EnsureBookAsync_blocks_a_book_owned_by_someone_else()
+    public void CustomerScope_is_null_for_admins_so_they_see_every_row()
     {
-        SignedInAsCustomer(CustomerId);
-        var bookId = Guid.NewGuid();
-        _books.GetByIdAsync(bookId).Returns(new BookEntity { Id = bookId, CustomerId = OtherCustomerId });
+        SignedInAsAdmin();
 
-        await Assert.ThrowsAsync<ForbiddenAccessException>(() => CreateGuard().EnsureBookAsync(bookId));
+        Assert.Null(CreateGuard().CustomerScope);
     }
 
     [Fact]
-    public async Task EnsureBookAsync_allows_the_owner()
+    public void CustomerScope_is_the_caller_for_customers()
     {
         SignedInAsCustomer(CustomerId);
-        var bookId = Guid.NewGuid();
-        _books.GetByIdAsync(bookId).Returns(new BookEntity { Id = bookId, CustomerId = CustomerId });
 
-        var exception = await Record.ExceptionAsync(() => CreateGuard().EnsureBookAsync(bookId));
-
-        Assert.Null(exception);
-    }
-
-    [Fact]
-    public async Task EnsureBookAsync_reports_a_missing_book_as_not_found()
-    {
-        SignedInAsCustomer(CustomerId);
-        _books.GetByIdAsync(Arg.Any<Guid>()).Returns((BookEntity?)null);
-
-        await Assert.ThrowsAsync<KeyNotFoundException>(() => CreateGuard().EnsureBookAsync(Guid.NewGuid()));
+        Assert.Equal(CustomerId, CreateGuard().CustomerScope);
     }
 
     [Fact]
@@ -116,6 +99,27 @@ public class ResourceGuardTests
         _wallets.GetByIdAsync(walletId).Returns(new WalletEntity { Id = walletId, CustomerId = OtherCustomerId });
 
         await Assert.ThrowsAsync<ForbiddenAccessException>(() => CreateGuard().EnsureWalletAsync(walletId));
+    }
+
+    [Fact]
+    public async Task EnsureWalletAsync_allows_the_owner()
+    {
+        SignedInAsCustomer(CustomerId);
+        var walletId = Guid.NewGuid();
+        _wallets.GetByIdAsync(walletId).Returns(new WalletEntity { Id = walletId, CustomerId = CustomerId });
+
+        var exception = await Record.ExceptionAsync(() => CreateGuard().EnsureWalletAsync(walletId));
+
+        Assert.Null(exception);
+    }
+
+    [Fact]
+    public async Task EnsureWalletAsync_reports_a_missing_wallet_as_not_found()
+    {
+        SignedInAsCustomer(CustomerId);
+        _wallets.GetByIdAsync(Arg.Any<Guid>()).Returns((WalletEntity?)null);
+
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => CreateGuard().EnsureWalletAsync(Guid.NewGuid()));
     }
 
     [Fact]

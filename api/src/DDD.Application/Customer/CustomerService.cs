@@ -8,18 +8,15 @@ public class CustomerService : ICustomerService
 {
     private readonly ICustomerRepository _customerRepository;
     private readonly IWalletRepository _walletRepository;
-    private readonly IBookRepository _bookRepository;
     private readonly IPasswordHasher _passwordHasher;
 
     public CustomerService(
         ICustomerRepository customerRepository,
         IWalletRepository walletRepository,
-        IBookRepository bookRepository,
         IPasswordHasher passwordHasher)
     {
         _customerRepository = customerRepository;
         _walletRepository = walletRepository;
-        _bookRepository = bookRepository;
         _passwordHasher = passwordHasher;
     }
 

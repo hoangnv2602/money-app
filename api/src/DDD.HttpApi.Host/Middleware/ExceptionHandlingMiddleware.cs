@@ -248,6 +248,14 @@ public class ExceptionHandlingMiddleware
                 "INVALID_ARGUMENT"
             ),
 
+            // Sai thông tin đăng nhập là 401, không phải 400: request hợp lệ, chỉ là
+            // danh tính không đúng.
+            InvalidCredentialsException credentialsEx => (
+                HttpStatusCode.Unauthorized,
+                credentialsEx.Message,
+                "INVALID_CREDENTIALS"
+            ),
+
             UnauthorizedAccessException => (
                 HttpStatusCode.Unauthorized,
                 "You are not authorized to perform this action.",

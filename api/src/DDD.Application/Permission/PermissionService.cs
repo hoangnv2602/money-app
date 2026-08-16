@@ -1,125 +1,58 @@
-using DDD.Domain.Entities;
+using DDD.Application.Common;
 using DDD.Domain.Interfaces.Repositories;
 
 namespace DDD.Application.Permission;
 
-// DTOs
 public class PermissionDto
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;
-    public string? Description { get; set; }
+    public string DisplayName { get; set; } = string.Empty;
     public string Module { get; set; } = string.Empty;
-    public bool CanView { get; set; }
-    public bool CanCreate { get; set; }
-    public bool CanUpdate { get; set; }
-    public bool CanDelete { get; set; }
-    public DateTime CreatedAt { get; set; }
 }
 
-public class CreatePermissionRequest
-{
-    public string Name { get; set; } = string.Empty;
-    public string? Description { get; set; }
-    public string Module { get; set; } = string.Empty;
-    public bool CanView { get; set; } = true;
-    public bool CanCreate { get; set; } = true;
-    public bool CanUpdate { get; set; } = true;
-    public bool CanDelete { get; set; } = true;
-}
-
-public class UpdatePermissionRequest
-{
-    public string? Name { get; set; }
-    public string? Description { get; set; }
-    public string? Module { get; set; }
-    public bool? CanView { get; set; }
-    public bool? CanCreate { get; set; }
-    public bool? CanUpdate { get; set; }
-    public bool? CanDelete { get; set; }
-}
-
+/// <summary>
+/// Chỉ đọc. Danh sách quyền do lập trình viên khai trong PermissionDefinitions và
+/// seeder ghi vào DB — web admin không tạo/sửa/xoá quyền.
+/// </summary>
 public class PermissionService : IPermissionService
 {
     private readonly IPermissionRepository _permissionRepository;
+    private readonly ResourceGuard _guard;
 
-    public PermissionService(IPermissionRepository permissionRepository)
+    public PermissionService(IPermissionRepository permissionRepository, ResourceGuard guard)
     {
         _permissionRepository = permissionRepository;
+        _guard = guard;
     }
 
-    public async Task<IEnumerable<PermissionDto>> GetAllAsync()
+    public async Task<PaginatedResult<PermissionDto>> GetAllAsync(int page = 1, int pageSize = 10, string? search = null, string? module = null)
     {
-        var permissions = await _permissionRepository.GetAllAsync();
-        return permissions.Select(MapToDto);
+        _guard.EnsureAdmin();
+
+        var result = await _permissionRepository.GetAllAsync(page, pageSize, search, module);
+        return new PaginatedResult<PermissionDto>
+        {
+            Items = result.Items.Select(MapToDto).ToList(),
+            Total = result.Total,
+            Page = result.Page,
+            PageSize = result.PageSize
+        };
     }
 
     public async Task<PermissionDto?> GetByIdAsync(Guid id)
     {
+        _guard.EnsureAdmin();
+
         var permission = await _permissionRepository.GetByIdAsync(id);
         return permission == null ? null : MapToDto(permission);
     }
 
-    public async Task<PermissionDto> CreateAsync(CreatePermissionRequest request)
+    private static PermissionDto MapToDto(Domain.Entities.Permission permission) => new()
     {
-        var permission = new Domain.Entities.Permission
-        {
-            Name = request.Name,
-            Description = request.Description,
-            Module = request.Module,
-            CanView = request.CanView,
-            CanCreate = request.CanCreate,
-            CanUpdate = request.CanUpdate,
-            CanDelete = request.CanDelete
-        };
-
-        await _permissionRepository.AddAsync(permission);
-        return MapToDto(permission);
-    }
-
-    public async Task<PermissionDto> UpdateAsync(Guid id, UpdatePermissionRequest request)
-    {
-        var permission = await _permissionRepository.GetByIdAsync(id);
-        if (permission == null)
-            throw new InvalidOperationException("Permission not found");
-
-        if (request.Name != null)
-            permission.Name = request.Name;
-        if (request.Description != null)
-            permission.Description = request.Description;
-        if (request.Module != null)
-            permission.Module = request.Module;
-        if (request.CanView.HasValue)
-            permission.CanView = request.CanView.Value;
-        if (request.CanCreate.HasValue)
-            permission.CanCreate = request.CanCreate.Value;
-        if (request.CanUpdate.HasValue)
-            permission.CanUpdate = request.CanUpdate.Value;
-        if (request.CanDelete.HasValue)
-            permission.CanDelete = request.CanDelete.Value;
-
-        await _permissionRepository.UpdateAsync(permission);
-        return MapToDto(permission);
-    }
-
-    public async Task DeleteAsync(Guid id)
-    {
-        await _permissionRepository.DeleteAsync(id);
-    }
-
-    private static PermissionDto MapToDto(Domain.Entities.Permission permission)
-    {
-        return new PermissionDto
-        {
-            Id = permission.Id,
-            Name = permission.Name,
-            Description = permission.Description,
-            Module = permission.Module,
-            CanView = permission.CanView,
-            CanCreate = permission.CanCreate,
-            CanUpdate = permission.CanUpdate,
-            CanDelete = permission.CanDelete,
-            CreatedAt = permission.CreatedAt
-        };
-    }
+        Id = permission.Id,
+        Name = permission.Name,
+        DisplayName = permission.DisplayName,
+        Module = permission.Module
+    };
 }

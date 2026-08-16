@@ -1,4 +1,5 @@
 import '../../domain/entities/subscription.dart';
+import '../../domain/entities/subscription_plan.dart';
 import '../../domain/repositories/subscription_repository.dart';
 import '../datasources/subscription_remote_datasource.dart';
 
@@ -7,6 +8,11 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
   final SubscriptionRemoteDataSource _remoteDataSource;
 
   SubscriptionRepositoryImpl(this._remoteDataSource);
+
+  @override
+  Future<List<SubscriptionPlanOption>> getPlans() async {
+    return _remoteDataSource.getPlans();
+  }
 
   @override
   Future<Subscription?> getSubscription() async {
@@ -18,8 +24,8 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
   }
 
   @override
-  Future<Subscription> upgradeToPro() async {
-    return await _remoteDataSource.upgradeToPro();
+  Future<Subscription> subscribe(String planId) async {
+    return await _remoteDataSource.subscribe(planId);
   }
 
   @override

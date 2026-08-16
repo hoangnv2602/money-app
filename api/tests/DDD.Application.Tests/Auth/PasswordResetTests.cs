@@ -3,6 +3,7 @@ using DDD.Application.Contracts.Abstractions;
 using DDD.Application.Contracts.Abstractions.Infrastructure;
 using DDD.Application.Contracts.Auth;
 using DDD.Application.Contracts.Notification;
+using DDD.Domain.Entities;
 using DDD.Domain.Interfaces.Repositories;
 using NSubstitute;
 using AdminEntity = DDD.Domain.Entities.Admin;
@@ -100,7 +101,8 @@ public class PasswordResetTests
 
         await CreateService().ForgotPasswordAsync(email);
 
-        await _resetTokens.Received(1).InvalidateActiveTokensAsync(email, Arg.Any<DateTime>());
+        await _resetTokens.Received(1).InvalidateActiveTokensAsync(
+            email, AccountType.Customer, Arg.Any<DateTime>());
     }
 
     [Fact]
@@ -115,6 +117,7 @@ public class PasswordResetTests
         var token = new PasswordResetTokenEntity
         {
             Email = email,
+            UserType = AccountType.Customer,
             TokenHash = "irrelevant — matched by the repository stub",
             ExpiresAt = DateTime.UtcNow.AddMinutes(30)
         };
@@ -200,6 +203,7 @@ public class PasswordResetTests
         _resetTokens.GetByTokenHashAsync(Arg.Any<string>()).Returns(new PasswordResetTokenEntity
         {
             Email = email,
+            UserType = AccountType.Admin,
             ExpiresAt = DateTime.UtcNow.AddMinutes(30)
         });
 
@@ -207,5 +211,34 @@ public class PasswordResetTests
 
         Assert.Equal("new-hash", admin.PasswordHash);
         await _admins.Received(1).UpdateAsync(admin);
+    }
+
+    /// <summary>
+    /// Cùng một email có thể tồn tại ở cả bảng Admins lẫn Customers. Vé ghi rõ nhắm tới
+    /// bảng nào, nên không được đổi nhầm mật khẩu của tài khoản còn lại.
+    /// </summary>
+    [Fact]
+    public async Task Reset_password_touches_only_the_account_type_the_ticket_was_issued_for()
+    {
+        const string email = "same@test.local";
+        var admin = new AdminEntity { Id = Guid.NewGuid(), Email = email, PasswordHash = "admin-old", FullName = "Admin" };
+        var customer = Customer(email);
+        customer.PasswordHash = "customer-old";
+
+        _admins.GetByEmailAsync(email).Returns(admin);
+        _customers.GetByEmailAsync(email).Returns(customer);
+        _passwordHasher.Hash("NewPassw0rd!").Returns("new-hash");
+        _resetTokens.GetByTokenHashAsync(Arg.Any<string>()).Returns(new PasswordResetTokenEntity
+        {
+            Email = email,
+            UserType = AccountType.Customer,
+            ExpiresAt = DateTime.UtcNow.AddMinutes(30)
+        });
+
+        await CreateService().ResetPasswordAsync("raw-token", "NewPassw0rd!");
+
+        Assert.Equal("new-hash", customer.PasswordHash);
+        Assert.Equal("admin-old", admin.PasswordHash);
+        await _admins.DidNotReceive().UpdateAsync(Arg.Any<AdminEntity>());
     }
 }

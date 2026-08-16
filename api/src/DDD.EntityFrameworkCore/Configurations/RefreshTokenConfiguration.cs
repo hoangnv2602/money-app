@@ -11,15 +11,18 @@ public class RefreshTokenConfiguration : EntityConfigurationBase<RefreshToken>
     {
         builder.ToTable("RefreshTokens");
 
-        builder.Property(e => e.Token).IsRequired().HasMaxLength(500);
+        builder.Property(e => e.TokenHash).IsRequired().HasMaxLength(128);
         builder.Property(e => e.DeviceInfo).HasMaxLength(50);
         builder.Property(e => e.IpAddress).HasMaxLength(50);
 
+        // Xoá tài khoản thì phiên đăng nhập phải đi theo; để Restrict thì không xoá nổi
+        // customer nào đã từng đăng nhập.
         builder.HasOne(e => e.Customer)
             .WithMany(e => e.RefreshTokens)
             .HasForeignKey(e => e.CustomerId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasIndex(e => e.Token).IsUnique();
+        builder.HasIndex(e => e.TokenHash).IsUnique();
+        builder.HasIndex(e => e.CustomerId);
     }
 }

@@ -15,7 +15,6 @@ export default function proxy(request: NextRequest) {
   const isProtectedRoute =
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/admin-users") ||
-    pathname.startsWith("/books") ||
     pathname.startsWith("/categories") ||
     pathname.startsWith("/category-groups") ||
     pathname.startsWith("/customers") ||

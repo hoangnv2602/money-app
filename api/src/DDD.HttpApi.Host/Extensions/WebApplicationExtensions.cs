@@ -12,6 +12,13 @@ public static class WebApplicationExtensions
         // HTTPS Redirection
         app.UseHttpsRedirection();
 
+        // Security headers — keep them before CORS so they ship on preflight too
+        app.Use(async (context, next) =>
+        {
+            context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+            await next();
+        });
+
         // CORS
         app.UseCors();
 

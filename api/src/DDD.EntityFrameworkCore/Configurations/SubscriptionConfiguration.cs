@@ -9,7 +9,15 @@ public class SubscriptionConfiguration : EntityConfigurationBase<Subscription>
 {
     public override void ConfigureEntity(EntityTypeBuilder<Subscription> builder)
     {
-        builder.ToTable("Subscriptions");
+        // Ba cột này là trạng thái có tập giá trị đóng nhưng lưu dạng chuỗi; ràng buộc ở
+        // DB để không lọt giá trị viết sai chính tả từ bất kỳ đường ghi nào.
+        builder.ToTable("Subscriptions", t =>
+        {
+            t.HasCheckConstraint("CK_Subscriptions_Status",
+                "\"Status\" IN ('Active', 'Expired', 'Cancelled')");
+            t.HasCheckConstraint("CK_Subscriptions_PaymentMethod",
+                "\"PaymentMethod\" IN ('Stripe', 'IAP')");
+        });
 
         builder.Property(e => e.Amount).HasColumnType("decimal(18,2)");
         builder.Property(e => e.PaymentMethod).HasMaxLength(50);
@@ -19,7 +27,9 @@ public class SubscriptionConfiguration : EntityConfigurationBase<Subscription>
         builder.HasOne(e => e.Customer)
             .WithMany(e => e.Subscriptions)
             .HasForeignKey(e => e.CustomerId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(e => new { e.CustomerId, e.Status });
 
         builder.HasOne(e => e.SubscriptionPlan)
             .WithMany(e => e.Subscriptions)

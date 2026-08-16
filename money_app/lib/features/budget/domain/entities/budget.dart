@@ -2,10 +2,26 @@ import 'package:equatable/equatable.dart';
 
 class Budget extends Equatable {
   final String id;
-  final String bookId;
+
+  /// Null = ngân sách áp dụng cho mọi ví. Ngân sách thuộc về người dùng, không thuộc ví.
+  final String? walletId;
+  final String? walletName;
+
   final String name;
+
+  /// Loại tiền của hạn mức; chỉ giao dịch ở ví cùng loại tiền mới được tính vào.
+  final String currency;
+
   final double amount;
+
+  /// Server tính từ giao dịch trong tháng, client không tự cộng.
   final double spentAmount;
+
+  /// Còn lại; âm nghĩa là đã tiêu quá hạn mức.
+  final double remainingAmount;
+
+  /// Phần trăm đã dùng, do server tính.
+  final double usagePercent;
   final int month;
   final int year;
   final String? categoryId;
@@ -15,10 +31,14 @@ class Budget extends Equatable {
 
   const Budget({
     required this.id,
-    required this.bookId,
+    this.walletId,
+    this.walletName,
     required this.name,
+    this.currency = 'VND',
     required this.amount,
     required this.spentAmount,
+    this.remainingAmount = 0,
+    this.usagePercent = 0,
     required this.month,
     required this.year,
     this.categoryId,
@@ -30,10 +50,16 @@ class Budget extends Equatable {
   factory Budget.fromJson(Map<String, dynamic> json) {
     return Budget(
       id: json['id'] as String,
-      bookId: json['bookId'] as String,
+      walletId: json['walletId'] as String?,
+      walletName: json['walletName'] as String?,
       name: json['name'] as String,
+      currency: json['currency'] as String? ?? 'VND',
       amount: (json['amount'] as num).toDouble(),
-      spentAmount: (json['spentAmount'] as num).toDouble(),
+      spentAmount: (json['spentAmount'] as num?)?.toDouble() ?? 0,
+      remainingAmount: (json['remainingAmount'] as num?)?.toDouble() ??
+          ((json['amount'] as num).toDouble() -
+              ((json['spentAmount'] as num?)?.toDouble() ?? 0)),
+      usagePercent: (json['usagePercent'] as num?)?.toDouble() ?? 0,
       month: json['month'] as int,
       year: json['year'] as int,
       categoryId: json['categoryId'] as String?,
@@ -46,7 +72,7 @@ class Budget extends Equatable {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'bookId': bookId,
+      'walletId': walletId,
       'name': name,
       'amount': amount,
       'spentAmount': spentAmount,
@@ -59,15 +85,23 @@ class Budget extends Equatable {
     };
   }
 
-  double get remainingAmount => amount - spentAmount;
+  /// Đã tiêu quá hạn mức chưa.
+  bool get isOverspent => spentAmount > amount;
+
+  /// Ngân sách này áp cho ví nào; null = mọi ví.
+  String get scopeLabel => walletName ?? 'Mọi ví';
 
   @override
   List<Object?> get props => [
         id,
-        bookId,
+        walletId,
+        walletName,
         name,
+        currency,
         amount,
         spentAmount,
+        remainingAmount,
+        usagePercent,
         month,
         year,
         categoryId,

@@ -195,10 +195,6 @@ class SyncExecutor {
         return operation.action == SyncOperationAction.create
             ? BudgetEndpoints.create
             : BudgetEndpoints.update(operation.entityId);
-      case 'books':
-        return operation.action == SyncOperationAction.create
-            ? BookEndpoints.create
-            : BookEndpoints.update(operation.entityId);
       case 'subscriptions':
         return operation.action == SyncOperationAction.create
             ? SubscriptionEndpoints.create

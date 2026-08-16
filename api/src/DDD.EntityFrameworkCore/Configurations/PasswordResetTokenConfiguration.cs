@@ -14,7 +14,9 @@ public class PasswordResetTokenConfiguration : EntityConfigurationBase<PasswordR
         builder.Property(e => e.Email).IsRequired().HasMaxLength(255);
         builder.Property(e => e.TokenHash).IsRequired().HasMaxLength(128);
 
+        builder.Property(e => e.UserType).HasConversion<int>();
+
         builder.HasIndex(e => e.TokenHash).IsUnique();
-        builder.HasIndex(e => e.Email);
+        builder.HasIndex(e => new { e.Email, e.UserType });
     }
 }

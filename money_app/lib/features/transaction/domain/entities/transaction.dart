@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 
-enum TransactionType { income, expense, debt }
+/// Khớp với TransactionType phía API. transferOut/transferIn là hai vế của một lần
+/// chuyển tiền giữa hai ví — bị loại khỏi mọi thống kê thu/chi.
+enum TransactionType { income, expense, debt, transferOut, transferIn }
 
 extension TransactionTypeExtension on TransactionType {
   int get value {
@@ -11,6 +13,10 @@ extension TransactionTypeExtension on TransactionType {
         return 2;
       case TransactionType.debt:
         return 3;
+      case TransactionType.transferOut:
+        return 4;
+      case TransactionType.transferIn:
+        return 5;
     }
   }
 
@@ -22,6 +28,10 @@ extension TransactionTypeExtension on TransactionType {
         return TransactionType.expense;
       case 3:
         return TransactionType.debt;
+      case 4:
+        return TransactionType.transferOut;
+      case 5:
+        return TransactionType.transferIn;
       default:
         return TransactionType.expense;
     }
@@ -35,16 +45,27 @@ extension TransactionTypeExtension on TransactionType {
         return 'Chi tiêu';
       case TransactionType.debt:
         return 'Vay/Nợ';
+      case TransactionType.transferOut:
+        return 'Chuyển đi';
+      case TransactionType.transferIn:
+        return 'Nhận về';
     }
   }
+
+  /// Chuyển tiền chỉ dịch chuyển tiền trong nội bộ người dùng, không phải thu hay chi.
+  bool get isTransfer =>
+      this == TransactionType.transferOut || this == TransactionType.transferIn;
 }
 
 class Transaction extends Equatable {
   final String id;
-  final String bookId;
-  final String? walletId;
+
+  /// Giao dịch luôn thuộc một ví. Trước đây thuộc "sổ" (book) — khái niệm đã bỏ.
+  final String walletId;
   final String? walletName;
-  final String categoryId;
+
+  /// Null với hai vế chuyển tiền: chuyển tiền không có danh mục.
+  final String? categoryId;
   final String? categoryName;
   final String? categoryIcon;
   final String? categoryColor;
@@ -53,16 +74,22 @@ class Transaction extends Equatable {
   final TransactionType type;
   final DateTime transactionDate;
   final String? note;
-  final String? color;
   final bool isRecurring;
+
+  /// Ghép hai vế của cùng một lần chuyển tiền.
+  final String? transferGroupId;
+
+  /// Ví ở đầu bên kia của giao dịch chuyển tiền.
+  final String? counterWalletId;
+  final String? counterWalletName;
+
   final DateTime createdAt;
 
   const Transaction({
     required this.id,
-    required this.bookId,
-    this.walletId,
+    required this.walletId,
     this.walletName,
-    required this.categoryId,
+    this.categoryId,
     this.categoryName,
     this.categoryIcon,
     this.categoryColor,
@@ -71,18 +98,19 @@ class Transaction extends Equatable {
     required this.type,
     required this.transactionDate,
     this.note,
-    this.color,
     this.isRecurring = false,
+    this.transferGroupId,
+    this.counterWalletId,
+    this.counterWalletName,
     required this.createdAt,
   });
 
   factory Transaction.fromJson(Map<String, dynamic> json) {
     return Transaction(
       id: json['id'] as String,
-      bookId: json['bookId'] as String,
-      walletId: json['walletId'] as String?,
+      walletId: json['walletId'] as String,
       walletName: json['walletName'] as String?,
-      categoryId: json['categoryId'] as String,
+      categoryId: json['categoryId'] as String?,
       categoryName: json['categoryName'] as String?,
       categoryIcon: json['categoryIcon'] as String?,
       categoryColor: json['categoryColor'] as String?,
@@ -91,15 +119,16 @@ class Transaction extends Equatable {
       type: TransactionTypeExtension.fromValue(json['transactionType'] as int),
       transactionDate: DateTime.parse(json['transactionDate'] as String),
       note: json['note'] as String?,
-      color: json['color'] as String?,
       isRecurring: json['isRecurring'] as bool? ?? false,
+      transferGroupId: json['transferGroupId'] as String?,
+      counterWalletId: json['counterWalletId'] as String?,
+      counterWalletName: json['counterWalletName'] as String?,
       createdAt: DateTime.parse(json['createdAt'] as String),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'bookId': bookId,
       'walletId': walletId,
       'categoryId': categoryId,
       'description': description,
@@ -107,14 +136,14 @@ class Transaction extends Equatable {
       'transactionType': type.value,
       'transactionDate': transactionDate.toUtc().toIso8601String(),
       'note': note,
-      'color': color,
     };
   }
+
+  bool get isTransfer => type.isTransfer;
 
   @override
   List<Object?> get props => [
         id,
-        bookId,
         walletId,
         walletName,
         categoryId,
@@ -126,8 +155,10 @@ class Transaction extends Equatable {
         type,
         transactionDate,
         note,
-        color,
         isRecurring,
+        transferGroupId,
+        counterWalletId,
+        counterWalletName,
         createdAt,
       ];
 }

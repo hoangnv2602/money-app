@@ -3,15 +3,17 @@ import '../../domain/entities/budget.dart';
 
 /// Abstract interface for budget remote data source
 abstract class BudgetRemoteDataSource {
-  Future<List<Budget>> getBudgets({String? bookId, int? month, int? year});
+  /// Ngân sách của người đang đăng nhập. walletId chỉ để lọc thêm — ngân sách thuộc
+  /// về người dùng chứ không thuộc ví.
+  Future<List<Budget>> getBudgets({int? month, int? year, String? walletId});
   Future<Budget> getBudget(String id);
   Future<Budget> createBudget({
-    required String bookId,
     required String name,
     required double amount,
     required int month,
     required int year,
     String? categoryId,
+    String? walletId,
   });
   Future<Budget> updateBudget(String id, Map<String, dynamic> data);
   Future<void> deleteBudget(String id);
@@ -24,20 +26,21 @@ class BudgetRemoteDataSourceImpl implements BudgetRemoteDataSource {
   BudgetRemoteDataSourceImpl(this._apiService);
 
   @override
-  Future<List<Budget>> getBudgets({String? bookId, int? month, int? year}) async {
-    final targetBookId = bookId ?? '1';
-
+  Future<List<Budget>> getBudgets({int? month, int? year, String? walletId}) async {
+    final query = <String, dynamic>{};
     if (month != null && year != null) {
-      final response = await _apiService.get(
-        '/budgets/book/$targetBookId?month=$month&year=$year',
-      );
-      final list = response.data as List<dynamic>;
-      return list
-          .map((json) => Budget.fromJson(json as Map<String, dynamic>))
-          .toList();
+      query['month'] = month;
+      query['year'] = year;
+    }
+    if (walletId != null) {
+      query['walletId'] = walletId;
     }
 
-    final response = await _apiService.get('/budgets/book/$targetBookId');
+    final response = await _apiService.get(
+      '/budgets',
+      queryParameters: query.isEmpty ? null : query,
+    );
+
     final list = response.data as List<dynamic>;
     return list
         .map((json) => Budget.fromJson(json as Map<String, dynamic>))
@@ -52,22 +55,23 @@ class BudgetRemoteDataSourceImpl implements BudgetRemoteDataSource {
 
   @override
   Future<Budget> createBudget({
-    required String bookId,
     required String name,
     required double amount,
     required int month,
     required int year,
     String? categoryId,
+    String? walletId,
   }) async {
     final response = await _apiService.post(
       '/budgets',
       data: {
-        'bookId': bookId,
         'name': name,
         'amount': amount,
         'month': month,
         'year': year,
         'categoryId': categoryId,
+        // Bỏ trống = ngân sách áp dụng cho mọi ví.
+        'walletId': walletId,
       },
     );
     return Budget.fromJson(response.data as Map<String, dynamic>);

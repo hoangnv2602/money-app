@@ -16,9 +16,10 @@ public class WalletRepository : IWalletRepository
 
     public async Task<Wallet?> GetByIdAsync(Guid id)
     {
+        // Không Include Transactions: số dư đã tính bằng SUM ở ITransactionRepository,
+        // nạp toàn bộ giao dịch chỉ để đọc thông tin ví là lãng phí.
         return await _context.Wallets
             .Include(w => w.Customer)
-            .Include(w => w.Transactions)
             .FirstOrDefaultAsync(w => w.Id == id);
     }
 
@@ -26,7 +27,8 @@ public class WalletRepository : IWalletRepository
     {
         return await _context.Wallets
             .Where(w => w.CustomerId == customerId)
-            .Include(w => w.Transactions)
+            .OrderByDescending(w => w.IsDefault)
+            .ThenBy(w => w.Name)
             .ToListAsync();
     }
 
@@ -51,11 +53,25 @@ public class WalletRepository : IWalletRepository
 
     public async Task DeleteAsync(Guid id)
     {
-        var wallet = await GetByIdAsync(id);
-        if (wallet != null)
-        {
-            _context.Wallets.Remove(wallet);
-            await _context.SaveChangesAsync();
-        }
+        var wallet = await _context.Wallets.FirstOrDefaultAsync(w => w.Id == id);
+        if (wallet == null) return;
+
+        var now = DateTime.UtcNow;
+
+        // Xoá mềm ví, và xoá mềm luôn giao dịch của nó — nếu để lại, giao dịch sẽ thành
+        // mồ côi và vẫn lọt vào các thống kê tính theo người dùng.
+        wallet.DeletedAt = now;
+
+        await _context.Transactions
+            .Where(t => t.WalletId == id)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(t => t.DeletedAt, now));
+
+        // Tắt quy tắc định kỳ của ví: để nguyên thì job nền vẫn sinh giao dịch vào ví đã xoá.
+        await _context.RecurringRules
+            .IgnoreQueryFilters()
+            .Where(r => r.WalletId == id)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(r => r.IsActive, false));
+
+        await _context.SaveChangesAsync();
     }
 }

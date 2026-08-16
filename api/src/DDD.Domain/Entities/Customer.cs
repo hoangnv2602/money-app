@@ -40,7 +40,6 @@ public class Customer
 
     // Navigation
     public ICollection<Wallet> Wallets { get; set; } = new List<Wallet>();
-    public ICollection<Book> Books { get; set; } = new List<Book>();
     public ICollection<Subscription> Subscriptions { get; set; } = new List<Subscription>();
     public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
 }

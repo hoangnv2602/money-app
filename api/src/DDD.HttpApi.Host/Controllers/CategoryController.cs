@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using DDD.Application.Category;
 using DDD.Application.Contracts.Category;
 
+using DDD.Application.Contracts.Authorization;
+using DDD.Domain.Authorization;
 namespace DDD.HttpApi.Host.Controllers;
 
 [ApiController]
@@ -17,13 +19,20 @@ public class CategoryController : ControllerBase
 
     // Category Groups
     [HttpGet("groups")]
+
+    [RequirePermission(PermissionDefinitions.Categories.View)]
+    [AllowCustomer]
     public async Task<ActionResult<List<CategoryGroupDto>>> GetAllCategoryGroups()
     {
         var groups = await _categoryService.GetAllCategoryGroupsAsync();
         return Ok(groups);
     }
 
-    [HttpGet("groups/{id}")]
+    [HttpGet("groups/{id:guid}")]
+
+
+    [RequirePermission(PermissionDefinitions.Categories.View)]
+    [AllowCustomer]
     public async Task<ActionResult<CategoryGroupDto>> GetCategoryGroupById(Guid id)
     {
         var group = await _categoryService.GetCategoryGroupByIdAsync(id);
@@ -32,13 +41,21 @@ public class CategoryController : ControllerBase
     }
 
     [HttpPost("groups")]
+
+
+    [RequirePermission(PermissionDefinitions.Categories.Create)]
+    [AllowCustomer]
     public async Task<ActionResult<CategoryGroupDto>> CreateCategoryGroup([FromBody] CreateCategoryGroupRequest request)
     {
         var group = await _categoryService.CreateCategoryGroupAsync(request);
         return CreatedAtAction(nameof(GetCategoryGroupById), new { id = group.Id }, group);
     }
 
-    [HttpPut("groups/{id}")]
+    [HttpPut("groups/{id:guid}")]
+
+
+    [RequirePermission(PermissionDefinitions.Categories.Update)]
+    [AllowCustomer]
     public async Task<ActionResult<CategoryGroupDto>> UpdateCategoryGroup(Guid id, [FromBody] UpdateCategoryGroupRequest request)
     {
         try
@@ -52,7 +69,11 @@ public class CategoryController : ControllerBase
         }
     }
 
-    [HttpDelete("groups/{id}")]
+    [HttpDelete("groups/{id:guid}")]
+
+
+    [RequirePermission(PermissionDefinitions.Categories.Delete)]
+    [AllowCustomer]
     public async Task<IActionResult> DeleteCategoryGroup(Guid id)
     {
         await _categoryService.DeleteCategoryGroupAsync(id);
@@ -61,13 +82,20 @@ public class CategoryController : ControllerBase
 
     // Categories
     [HttpGet]
+
+    [RequirePermission(PermissionDefinitions.Categories.View)]
+    [AllowCustomer]
     public async Task<ActionResult<List<CategoryDto>>> GetAllCategories()
     {
         var categories = await _categoryService.GetAllCategoriesAsync();
         return Ok(categories);
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("{id:guid}")]
+
+
+    [RequirePermission(PermissionDefinitions.Categories.View)]
+    [AllowCustomer]
     public async Task<ActionResult<CategoryDto>> GetCategoryById(Guid id)
     {
         var category = await _categoryService.GetCategoryByIdAsync(id);
@@ -75,7 +103,11 @@ public class CategoryController : ControllerBase
         return Ok(category);
     }
 
-    [HttpGet("group/{groupId}")]
+    [HttpGet("group/{groupId:guid}")]
+
+
+    [RequirePermission(PermissionDefinitions.Categories.View)]
+    [AllowCustomer]
     public async Task<ActionResult<List<CategoryDto>>> GetCategoriesByGroupId(Guid groupId)
     {
         var categories = await _categoryService.GetCategoriesByGroupIdAsync(groupId);
@@ -83,13 +115,21 @@ public class CategoryController : ControllerBase
     }
 
     [HttpPost]
+
+
+    [RequirePermission(PermissionDefinitions.Categories.Create)]
+    [AllowCustomer]
     public async Task<ActionResult<CategoryDto>> CreateCategory([FromBody] CreateCategoryRequest request)
     {
         var category = await _categoryService.CreateCategoryAsync(request);
         return CreatedAtAction(nameof(GetCategoryById), new { id = category.Id }, category);
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id:guid}")]
+
+
+    [RequirePermission(PermissionDefinitions.Categories.Update)]
+    [AllowCustomer]
     public async Task<ActionResult<CategoryDto>> UpdateCategory(Guid id, [FromBody] UpdateCategoryRequest request)
     {
         try
@@ -103,7 +143,11 @@ public class CategoryController : ControllerBase
         }
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:guid}")]
+
+
+    [RequirePermission(PermissionDefinitions.Categories.Delete)]
+    [AllowCustomer]
     public async Task<IActionResult> DeleteCategory(Guid id)
     {
         await _categoryService.DeleteCategoryAsync(id);

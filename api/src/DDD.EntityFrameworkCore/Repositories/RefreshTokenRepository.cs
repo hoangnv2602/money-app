@@ -21,11 +21,11 @@ public class RefreshTokenRepository : IRefreshTokenRepository
             .FirstOrDefaultAsync(rt => rt.Id == id);
     }
 
-    public async Task<RefreshToken?> GetByTokenAsync(string token)
+    public async Task<RefreshToken?> GetByTokenHashAsync(string tokenHash)
     {
         return await _context.RefreshTokens
             .Include(rt => rt.Customer)
-            .FirstOrDefaultAsync(rt => rt.Token == token);
+            .FirstOrDefaultAsync(rt => rt.TokenHash == tokenHash);
     }
 
     public async Task<IEnumerable<RefreshToken>> GetByCustomerIdAsync(Guid customerId)

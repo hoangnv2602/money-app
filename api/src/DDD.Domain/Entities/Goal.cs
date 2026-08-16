@@ -11,6 +11,7 @@ public class Goal
     public Guid CustomerId { get; set; }
     public Customer? Customer { get; set; }
 
+    /// <summary>Null nếu mục tiêu không gắn với ví cụ thể, hoặc ví đã bị xoá.</summary>
     public Guid? WalletId { get; set; }
     public Wallet? Wallet { get; set; }
 
@@ -26,10 +27,7 @@ public class Goal
 
     public DateTime? TargetDate { get; set; }
 
-    /// <summary>
-    /// Status: 1=InProgress, 2=Completed, 3=Expired, 4=Cancelled
-    /// </summary>
-    public int Status { get; set; } = 1;
+    public GoalStatus Status { get; set; } = GoalStatus.InProgress;
 
     public bool IsActive { get; set; } = true;
 

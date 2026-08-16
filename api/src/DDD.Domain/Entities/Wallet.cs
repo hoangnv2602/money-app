@@ -3,7 +3,11 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DDD.Domain.Entities;
 
-public class Wallet
+/// <summary>
+/// Ví tiền của người dùng. Số dư hiện tại không lưu ở đây mà bằng
+/// <see cref="InitialBalance"/> cộng tổng các <see cref="Transaction"/> của ví.
+/// </summary>
+public class Wallet : ISoftDelete
 {
     [Key]
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -15,8 +19,12 @@ public class Wallet
     [MaxLength(100)]
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Số tiền đã có trong ví tại thời điểm tạo ví, trước mọi giao dịch được ghi nhận.
+    /// Số dư hiện tại = giá trị này + tổng phát sinh của các giao dịch.
+    /// </summary>
     [Column(TypeName = "decimal(18,2)")]
-    public decimal Balance { get; set; } = 0;
+    public decimal InitialBalance { get; set; } = 0;
 
     [Required]
     [MaxLength(3)]
@@ -25,24 +33,10 @@ public class Wallet
     [MaxLength(7)]
     public string Color { get; set; } = "#2563EB";
 
-    /// <summary>
-    /// WalletType: 1=Cash, 2=Bank, 3=EWallet, 4=Savings
-    /// </summary>
-    public int WalletType { get; set; } = 1;
+    public WalletType WalletType { get; set; } = WalletType.Cash;
 
     [MaxLength(100)]
     public string? BankName { get; set; }
-
-    /// <summary>
-    /// For savings/goal wallets - target amount
-    /// </summary>
-    [Column(TypeName = "decimal(18,2)")]
-    public decimal? GoalAmount { get; set; }
-
-    /// <summary>
-    /// Target date for savings goal
-    /// </summary>
-    public DateTime? EndDate { get; set; }
 
     public bool IsDefault { get; set; } = false;
     public bool IsActive { get; set; } = true;
@@ -51,8 +45,10 @@ public class Wallet
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
 
-    // Navigation - balance calculated from BookTransactions
-    public ICollection<BookTransaction> Transactions { get; set; } = new List<BookTransaction>();
+    /// <summary>Có giá trị nghĩa là ví đã bị xoá; xem <see cref="ISoftDelete"/>.</summary>
+    public DateTime? DeletedAt { get; set; }
+
+    public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
     public ICollection<Goal> Goals { get; set; } = new List<Goal>();
     public ICollection<RecurringRule> RecurringRules { get; set; } = new List<RecurringRule>();
 }

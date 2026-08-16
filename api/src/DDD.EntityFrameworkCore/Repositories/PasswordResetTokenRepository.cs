@@ -32,10 +32,10 @@ public class PasswordResetTokenRepository : IPasswordResetTokenRepository
         await _context.SaveChangesAsync();
     }
 
-    public async Task InvalidateActiveTokensAsync(string email, DateTime usedAt)
+    public async Task InvalidateActiveTokensAsync(string email, AccountType userType, DateTime usedAt)
     {
         await _context.PasswordResetTokens
-            .Where(t => t.Email == email && t.UsedAt == null)
+            .Where(t => t.Email == email && t.UserType == userType && t.UsedAt == null)
             .ExecuteUpdateAsync(setters => setters.SetProperty(t => t.UsedAt, usedAt));
     }
 }

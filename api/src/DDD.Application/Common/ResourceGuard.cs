@@ -11,16 +11,13 @@ namespace DDD.Application.Common;
 public class ResourceGuard
 {
     private readonly ICurrentUser _currentUser;
-    private readonly IBookRepository _bookRepository;
     private readonly IWalletRepository _walletRepository;
 
     public ResourceGuard(
         ICurrentUser currentUser,
-        IBookRepository bookRepository,
         IWalletRepository walletRepository)
     {
         _currentUser = currentUser;
-        _bookRepository = bookRepository;
         _walletRepository = walletRepository;
     }
 
@@ -30,6 +27,14 @@ public class ResourceGuard
         return _currentUser.CustomerId
             ?? throw new ForbiddenAccessException("This endpoint is only available to customer accounts.");
     }
+
+    public bool IsAdmin => _currentUser.IsAdmin;
+
+    /// <summary>
+    /// Scope used when reading data that mixes shared rows with per-customer rows
+    /// (categories). Null means "no scoping" — the web admin sees every row.
+    /// </summary>
+    public Guid? CustomerScope => _currentUser.IsAdmin ? null : RequireCustomerId();
 
     /// <summary>Catalog data (plans, categories) may only be changed by the web admin.</summary>
     public void EnsureAdmin()
@@ -43,17 +48,6 @@ public class ResourceGuard
         if (_currentUser.IsAdmin) return;
 
         if (_currentUser.CustomerId != customerId)
-            throw new ForbiddenAccessException();
-    }
-
-    public async Task EnsureBookAsync(Guid bookId)
-    {
-        if (_currentUser.IsAdmin) return;
-
-        var book = await _bookRepository.GetByIdAsync(bookId)
-            ?? throw new KeyNotFoundException("Book not found");
-
-        if (book.CustomerId != _currentUser.CustomerId)
             throw new ForbiddenAccessException();
     }
 

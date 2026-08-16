@@ -10,12 +10,11 @@ namespace DDD.Application.Tests.Dashboard;
 public class DashboardServiceTests
 {
     private readonly IDashboardRepository _dashboard = Substitute.For<IDashboardRepository>();
-    private readonly IBookRepository _books = Substitute.For<IBookRepository>();
     private readonly IWalletRepository _wallets = Substitute.For<IWalletRepository>();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
 
     private DashboardService CreateService() =>
-        new(_dashboard, new ResourceGuard(_currentUser, _books, _wallets));
+        new(_dashboard, new ResourceGuard(_currentUser, _wallets));
 
     private void SignedInAsAdmin()
     {
@@ -41,14 +40,14 @@ public class DashboardServiceTests
     {
         SignedInAsAdmin();
         _dashboard.CountCustomersAsync().Returns(42);
-        _dashboard.CountBooksAsync().Returns(7);
+        _dashboard.CountTransactionsAsync().Returns(7);
         _dashboard.CountActiveSubscriptionsAsync(Arg.Any<DateTime>()).Returns(3);
         _dashboard.SumSubscriptionRevenueAsync().Returns(1_500_000m);
 
         var stats = await CreateService().GetStatsAsync();
 
         Assert.Equal(42, stats.TotalCustomers);
-        Assert.Equal(7, stats.TotalBooks);
+        Assert.Equal(7, stats.TotalTransactions);
         Assert.Equal(3, stats.ActiveSubscriptions);
         Assert.Equal(1_500_000m, stats.TotalRevenue);
     }

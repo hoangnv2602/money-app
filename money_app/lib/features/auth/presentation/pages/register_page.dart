@@ -20,22 +20,29 @@ class _RegisterPageState extends State<RegisterPage> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
 
+  late final AuthCubit _authCubit;
+
+  @override
+  void initState() {
+    super.initState();
+    _authCubit = sl<AuthCubit>();
+  }
+
   @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _authCubit.close();
     super.dispose();
   }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final authCubit = context.read<AuthCubit>();
-
     try {
-      await authCubit.register(
+      await _authCubit.register(
         _emailController.text,
         _passwordController.text,
         _nameController.text,
@@ -51,8 +58,8 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<AuthCubit>(),
+    return BlocProvider<AuthCubit>.value(
+      value: _authCubit,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Đăng ký'),

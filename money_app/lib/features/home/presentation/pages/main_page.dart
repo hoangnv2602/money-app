@@ -6,9 +6,12 @@ import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../../transaction/presentation/cubit/transaction_cubit.dart';
 import '../../../transaction/presentation/pages/transaction_list_page.dart';
 import '../../../transaction/presentation/pages/add_transaction_page.dart';
+import '../../../transaction/presentation/pages/transfer_page.dart';
+import '../../../recurring_transaction/presentation/pages/recurring_list_page.dart';
 import '../../../wallet/presentation/pages/wallet_list_page.dart';
 import '../../../wallet/presentation/pages/add_wallet_page.dart';
 import '../../../budget/presentation/pages/budget_list_page.dart';
+import '../cubit/home_cubit.dart';
 import '../widgets/balance_card.dart';
 import '../widgets/recent_transactions.dart';
 import '../widgets/quick_actions.dart';
@@ -26,11 +29,35 @@ class MainPage extends StatefulWidget {
 class _MainPageState extends State<MainPage> {
   int _currentIndex = 0;
 
+  /// Giữ ở State để mọi tab và mọi luồng thêm/sửa đều nạp lại đúng một cubit.
+  late final HomeCubit _homeCubit;
+  late final WalletCubit _walletCubit;
+
+  @override
+  void initState() {
+    super.initState();
+    _homeCubit = sl<HomeCubit>()..load();
+    _walletCubit = sl<WalletCubit>()..loadWallets();
+  }
+
+  @override
+  void dispose() {
+    _homeCubit.close();
+    _walletCubit.close();
+    super.dispose();
+  }
+
+  /// Gọi sau mỗi thao tác làm đổi số liệu (thêm ví, thêm giao dịch).
+  Future<void> _reload() async {
+    await Future.wait([_homeCubit.refresh(), _walletCubit.loadWallets()]);
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => sl<WalletCubit>()..loadWallets()),
+        BlocProvider.value(value: _homeCubit),
+        BlocProvider.value(value: _walletCubit),
         BlocProvider(create: (_) => sl<TransactionCubit>()),
       ],
       child: Scaffold(
@@ -180,7 +207,7 @@ class _MainPageState extends State<MainPage> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const AddWalletPage()),
-                  ).then((_) => setState(() {}));
+                  ).then((_) => _reload());
                 }),
                 _buildAddOption(Icons.receipt_long, 'Giao dịch', () {
                   final h = MediaQuery.of(context).size.height;
@@ -192,10 +219,21 @@ class _MainPageState extends State<MainPage> {
                     enableDrag: false,
                     backgroundColor: Colors.transparent,
                     builder: (_) => AddTransactionSheet(height: h),
-                  ).then((_) => setState(() {}));
+                  ).then((_) => _reload());
+                }),
+                _buildAddOption(Icons.swap_horiz, 'Chuyển tiền', () {
+                  Navigator.pop(ctx);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const TransferPage()),
+                  ).then((_) => _reload());
                 }),
                 _buildAddOption(Icons.repeat, 'Định kỳ', () {
                   Navigator.pop(ctx);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const RecurringListPage()),
+                  ).then((_) => _reload());
                 }),
               ],
             ),
@@ -232,24 +270,59 @@ class _MainPageState extends State<MainPage> {
   }
 
   Widget _buildHomeTab() {
-    return const SingleChildScrollView(
-      padding: EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          BalanceCard(),
-          SizedBox(height: 24),
-          QuickActions(),
-          SizedBox(height: 24),
-          MoneyInsider(),
-          SizedBox(height: 24),
-          MonthlyReport(),
-          SizedBox(height: 24),
-          TopSpending(),
-          SizedBox(height: 24),
-          RecentTransactions(),
-          SizedBox(height: 24),
-        ],
+    return RefreshIndicator(
+      onRefresh: _reload,
+      child: BlocBuilder<HomeCubit, HomeState>(
+        builder: (context, state) {
+          // Lỗi mạng/hết phiên: báo rõ và cho thử lại, thay vì hiện màn hình toàn số 0
+          // trông như người dùng không có dữ liệu.
+          if (state is HomeError) {
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                const SizedBox(height: 80),
+                const Icon(Icons.cloud_off, size: 48, color: AppTheme.textSecondary),
+                const SizedBox(height: 12),
+                const Center(
+                  child: Text(
+                    'Không tải được dữ liệu tổng quan',
+                    style: TextStyle(color: AppTheme.textSecondary),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Center(
+                  child: OutlinedButton(
+                    onPressed: _reload,
+                    child: const Text('Thử lại'),
+                  ),
+                ),
+              ],
+            );
+          }
+
+          return const SingleChildScrollView(
+            // Luôn cuộn được để kéo-làm-mới hoạt động cả khi nội dung ngắn.
+            physics: AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                BalanceCard(),
+                SizedBox(height: 24),
+                QuickActions(),
+                SizedBox(height: 24),
+                MoneyInsider(),
+                SizedBox(height: 24),
+                MonthlyReport(),
+                SizedBox(height: 24),
+                TopSpending(),
+                SizedBox(height: 24),
+                RecentTransactions(),
+                SizedBox(height: 24),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

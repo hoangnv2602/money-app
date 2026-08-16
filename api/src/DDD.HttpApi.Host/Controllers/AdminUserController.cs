@@ -9,6 +9,8 @@ using DDD.Application.AdminUser;
 using DDD.Domain.Interfaces.Repositories;
 using AdminEntity = DDD.Domain.Entities.Admin;
 
+using DDD.Application.Contracts.Authorization;
+using DDD.Domain.Authorization;
 namespace DDD.HttpApi.Host.Controllers;
 
 [ApiController]
@@ -24,6 +26,9 @@ public class AdminUserController : ControllerBase
     }
 
     [HttpGet]
+
+
+    [RequirePermission(PermissionDefinitions.AdminUsers.View)]
     public async Task<ActionResult<PagedResult<AdminUserDto>>> GetAll(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10,
@@ -36,6 +41,9 @@ public class AdminUserController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
+
+
+    [RequirePermission(PermissionDefinitions.AdminUsers.View)]
     public async Task<ActionResult<AdminUserDto>> GetById(Guid id)
     {
         var admin = await _adminUserService.GetByIdAsync(id);
@@ -45,6 +53,9 @@ public class AdminUserController : ControllerBase
     }
 
     [HttpPost]
+
+
+    [RequirePermission(PermissionDefinitions.AdminUsers.Create)]
     public async Task<ActionResult<AdminUserDto>> Create([FromBody] CreateAdminUserDto request)
     {
         try
@@ -59,6 +70,9 @@ public class AdminUserController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+
+
+    [RequirePermission(PermissionDefinitions.AdminUsers.Update)]
     public async Task<ActionResult<AdminUserDto>> Update(Guid id, [FromBody] UpdateAdminUserDto request)
     {
         try
@@ -73,6 +87,9 @@ public class AdminUserController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
+
+
+    [RequirePermission(PermissionDefinitions.AdminUsers.Delete)]
     public async Task<IActionResult> Delete(Guid id)
     {
         await _adminUserService.DeleteAsync(id);

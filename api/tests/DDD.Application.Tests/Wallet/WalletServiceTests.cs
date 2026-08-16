@@ -5,7 +5,6 @@ using DDD.Application.Contracts.Wallet;
 using DDD.Application.Wallet;
 using DDD.Domain.Interfaces.Repositories;
 using NSubstitute;
-using BookEntity = DDD.Domain.Entities.Book;
 using WalletEntity = DDD.Domain.Entities.Wallet;
 
 namespace DDD.Application.Tests.Wallet;
@@ -20,8 +19,7 @@ public class WalletServiceTests
     private static readonly Guid OtherCustomerId = Guid.Parse("22222222-2222-2222-2222-222222222222");
 
     private readonly IWalletRepository _wallets = Substitute.For<IWalletRepository>();
-    private readonly IBookTransactionRepository _transactions = Substitute.For<IBookTransactionRepository>();
-    private readonly IBookRepository _books = Substitute.For<IBookRepository>();
+    private readonly ITransactionRepository _transactions = Substitute.For<ITransactionRepository>();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
 
     public WalletServiceTests()
@@ -32,7 +30,7 @@ public class WalletServiceTests
     }
 
     private WalletService CreateService() =>
-        new(_wallets, _transactions, new ResourceGuard(_currentUser, _books, _wallets));
+        new(_wallets, _transactions, new ResourceGuard(_currentUser, _wallets));
 
     [Fact]
     public async Task GetByCustomerId_refuses_to_list_another_customers_wallets()
@@ -53,7 +51,7 @@ public class WalletServiceTests
     }
 
     [Fact]
-    public async Task GetById_recalculates_the_balance_from_transactions()
+    public async Task Balance_adds_the_transactions_to_the_initial_balance()
     {
         var walletId = Guid.NewGuid();
         _wallets.GetByIdAsync(walletId).Returns(new WalletEntity
@@ -61,14 +59,45 @@ public class WalletServiceTests
             Id = walletId,
             CustomerId = CustomerId,
             Name = "Ví chính",
-            Balance = 0
+            InitialBalance = 1_000_000m
         });
-        _transactions.GetBalanceByWalletIdAsync(walletId).Returns(250_000m);
+        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(250_000m);
 
         var wallet = await CreateService().GetByIdAsync(walletId);
 
         Assert.NotNull(wallet);
-        Assert.Equal(250_000m, wallet!.Balance);
+        Assert.Equal(1_000_000m, wallet!.InitialBalance);
+        Assert.Equal(1_250_000m, wallet.Balance);
+    }
+
+    [Fact]
+    public async Task A_wallet_with_no_transactions_still_shows_its_initial_balance()
+    {
+        var walletId = Guid.NewGuid();
+        _wallets.GetByIdAsync(walletId).Returns(new WalletEntity
+        {
+            Id = walletId,
+            CustomerId = CustomerId,
+            InitialBalance = 5_000_000m
+        });
+        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+
+        var wallet = await CreateService().GetByIdAsync(walletId);
+
+        Assert.Equal(5_000_000m, wallet!.Balance);
+    }
+
+    [Fact]
+    public async Task Create_keeps_the_initial_balance_the_customer_entered()
+    {
+        var request = new CreateWalletRequest { Name = "Ví chính", WalletType = 1, InitialBalance = 2_000_000 };
+
+        var wallet = await CreateService().CreateAsync(CustomerId, request);
+
+        Assert.Equal(2_000_000m, wallet.InitialBalance);
+        Assert.Equal(2_000_000m, wallet.Balance);
+        await _wallets.Received(1).AddAsync(
+            Arg.Is<WalletEntity>(w => w.CustomerId == CustomerId && w.InitialBalance == 2_000_000m));
     }
 
     [Fact]
@@ -83,14 +112,13 @@ public class WalletServiceTests
     }
 
     [Fact]
-    public async Task Create_stores_the_wallet_against_the_calling_customer()
+    public async Task Create_rejects_an_unknown_wallet_type()
     {
-        var request = new CreateWalletRequest { Name = "Ví chính", WalletType = 1, InitialBalance = 100 };
+        var request = new CreateWalletRequest { Name = "Ví lạ", WalletType = 99 };
 
-        var wallet = await CreateService().CreateAsync(CustomerId, request);
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateAsync(CustomerId, request));
 
-        Assert.Equal(CustomerId, wallet.CustomerId);
-        await _wallets.Received(1).AddAsync(Arg.Is<WalletEntity>(w => w.CustomerId == CustomerId));
+        await _wallets.DidNotReceive().AddAsync(Arg.Any<WalletEntity>());
     }
 
     [Fact]

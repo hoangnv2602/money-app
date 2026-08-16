@@ -33,7 +33,7 @@ public class GoalRepository : IGoalRepository
     public async Task<IEnumerable<Goal>> GetActiveByCustomerIdAsync(Guid customerId)
     {
         return await _context.Goals
-            .Where(g => g.CustomerId == customerId && g.IsActive && g.Status == 1)
+            .Where(g => g.CustomerId == customerId && g.IsActive && g.Status == GoalStatus.InProgress)
             .Include(g => g.Wallet)
             .OrderBy(g => g.TargetDate)
             .ToListAsync();

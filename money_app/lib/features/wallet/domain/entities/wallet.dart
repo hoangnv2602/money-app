@@ -1,66 +1,65 @@
 import 'package:equatable/equatable.dart';
 
-enum WalletType { basic, linked, credit, savings }
+/// Khớp với WalletType của API: 1=Cash, 2=Bank, 3=EWallet, 4=Savings.
+enum WalletType { cash, bank, eWallet, savings }
 
 extension WalletTypeExtension on WalletType {
-  String get displayName {
-    switch (this) {
-      case WalletType.basic:
-        return 'Ví cơ bản';
-      case WalletType.linked:
-        return 'Ví liên kết';
-      case WalletType.credit:
-        return 'Ví tín dụng';
-      case WalletType.savings:
-        return 'Ví tiết kiệm';
-    }
-  }
+  String get displayName => switch (this) {
+        WalletType.cash => 'Tiền mặt',
+        WalletType.bank => 'Tài khoản ngân hàng',
+        WalletType.eWallet => 'Ví điện tử',
+        WalletType.savings => 'Ví tiết kiệm',
+      };
 
-  int get apiValue {
-    switch (this) {
-      case WalletType.basic:
-        return 1;
-      case WalletType.linked:
-        return 2;
-      case WalletType.credit:
-        return 3;
-      case WalletType.savings:
-        return 4;
-    }
-  }
+  int get apiValue => switch (this) {
+        WalletType.cash => 1,
+        WalletType.bank => 2,
+        WalletType.eWallet => 3,
+        WalletType.savings => 4,
+      };
+
+  static WalletType fromValue(int value) => switch (value) {
+        2 => WalletType.bank,
+        3 => WalletType.eWallet,
+        4 => WalletType.savings,
+        _ => WalletType.cash,
+      };
 }
 
 class Wallet extends Equatable {
   final String id;
   final String customerId;
   final String name;
+
+  /// Số dư hiện tại do server tính: số dư ban đầu + tổng phát sinh giao dịch.
   final double balance;
+
+  /// Số tiền đã có trong ví lúc tạo.
+  final double initialBalance;
+
   final String currency;
   final String color;
   final int walletType;
   final String? bankName;
-  final double? goalAmount;
-  final DateTime? endDate;
   final bool isDefault;
   final bool isActive;
   final bool excludeFromTotal;
-  final DateTime createdAt;
+  final DateTime? createdAt;
 
   const Wallet({
     required this.id,
     required this.customerId,
     required this.name,
     required this.balance,
+    this.initialBalance = 0,
     this.currency = 'VND',
     this.color = '#2563EB',
     this.walletType = 1,
     this.bankName,
-    this.goalAmount,
-    this.endDate,
     this.isDefault = false,
     this.isActive = true,
     this.excludeFromTotal = false,
-    required this.createdAt,
+    this.createdAt,
   });
 
   factory Wallet.fromJson(Map<String, dynamic> json) {
@@ -68,17 +67,19 @@ class Wallet extends Equatable {
       id: json['id'] as String,
       customerId: json['customerId'] as String,
       name: json['name'] as String,
-      balance: (json['balance'] as num).toDouble(),
+      balance: (json['balance'] as num?)?.toDouble() ?? 0,
+      initialBalance: (json['initialBalance'] as num?)?.toDouble() ?? 0,
       currency: json['currency'] as String? ?? 'VND',
       color: json['color'] as String? ?? '#2563EB',
       walletType: json['walletType'] as int? ?? 1,
       bankName: json['bankName'] as String?,
-      goalAmount: (json['goalAmount'] as num?)?.toDouble(),
-      endDate: json['endDate'] != null ? DateTime.parse(json['endDate'] as String) : null,
       isDefault: json['isDefault'] as bool? ?? false,
       isActive: json['isActive'] as bool? ?? true,
       excludeFromTotal: json['excludeFromTotal'] as bool? ?? false,
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      // Trường không bắt buộc: thiếu thì để null thay vì làm hỏng cả danh sách ví.
+      createdAt: json['createdAt'] != null
+          ? DateTime.parse(json['createdAt'] as String)
+          : null,
     );
   }
 
@@ -89,8 +90,7 @@ class Wallet extends Equatable {
       'color': color,
       'walletType': walletType,
       'bankName': bankName,
-      'goalAmount': goalAmount,
-      'endDate': endDate?.toUtc().toIso8601String(),
+      'initialBalance': initialBalance,
       'isDefault': isDefault,
       'excludeFromTotal': excludeFromTotal,
     };
@@ -104,10 +104,9 @@ class Wallet extends Equatable {
         balance,
         currency,
         color,
+        initialBalance,
         walletType,
         bankName,
-        goalAmount,
-        endDate,
         isDefault,
         isActive,
         excludeFromTotal,

@@ -21,27 +21,41 @@ public class CategoryRepository : ICategoryRepository
             .FirstOrDefaultAsync(c => c.Id == id);
     }
 
-    public async Task<IEnumerable<Category>> GetAllAsync()
+    public async Task<IEnumerable<Category>> GetVisibleAsync(Guid? customerId)
     {
-        return await _context.Categories
+        return await Visible(customerId)
             .Include(c => c.CategoryGroup)
+            .OrderBy(c => c.SortOrder)
+            .ThenBy(c => c.Name)
             .ToListAsync();
     }
 
-    public async Task<IEnumerable<Category>> GetByGroupIdAsync(Guid groupId)
+    public async Task<IEnumerable<Category>> GetByGroupIdAsync(Guid groupId, Guid? customerId)
     {
-        return await _context.Categories
+        return await Visible(customerId)
             .Where(c => c.CategoryGroupId == groupId)
             .Include(c => c.CategoryGroup)
             .ToListAsync();
     }
 
-    public async Task<IEnumerable<Category>> GetByTransactionTypeAsync(int transactionType)
+    public async Task<IEnumerable<Category>> GetByTransactionTypeAsync(
+        TransactionType transactionType, Guid? customerId)
     {
-        return await _context.Categories
+        return await Visible(customerId)
             .Where(c => c.TransactionType == transactionType)
             .Include(c => c.CategoryGroup)
             .ToListAsync();
+    }
+
+    /// <summary>Admin (customerId null) thấy mọi danh mục; customer thấy hệ thống + của mình.</summary>
+    private IQueryable<Category> Visible(Guid? customerId)
+    {
+        var query = _context.Categories.AsQueryable();
+
+        if (customerId.HasValue)
+            query = query.Where(c => c.CustomerId == null || c.CustomerId == customerId.Value);
+
+        return query;
     }
 
     public async Task<Category> AddAsync(Category category)
@@ -59,11 +73,16 @@ public class CategoryRepository : ICategoryRepository
 
     public async Task DeleteAsync(Guid id)
     {
-        var category = await GetByIdAsync(id);
+        var category = await _context.Categories.FirstOrDefaultAsync(c => c.Id == id);
         if (category != null)
         {
             _context.Categories.Remove(category);
             await _context.SaveChangesAsync();
         }
+    }
+
+    public Task<bool> IsInUseAsync(Guid categoryId)
+    {
+        return _context.Transactions.AnyAsync(t => t.CategoryId == categoryId);
     }
 }

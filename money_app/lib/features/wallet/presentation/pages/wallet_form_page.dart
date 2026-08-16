@@ -99,14 +99,14 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
                   ),
                   const SizedBox(height: 20),
 
-                  if (_type == WalletType.basic || _type == WalletType.linked || _type == WalletType.savings) ...[
+                  if (_type == WalletType.cash || _type == WalletType.bank || _type == WalletType.savings) ...[
                     _buildSectionLabel('Đơn vị tiền tệ'),
                     const SizedBox(height: 8),
                     _buildCurrencySelector(),
                     const SizedBox(height: 20),
                   ],
 
-                  if (_type == WalletType.basic || _type == WalletType.linked || _type == WalletType.savings) ...[
+                  if (_type == WalletType.cash || _type == WalletType.bank || _type == WalletType.savings) ...[
                     _buildSectionLabel('Số dư ban đầu'),
                     const SizedBox(height: 8),
                     _buildTextField(
@@ -118,7 +118,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
                     const SizedBox(height: 20),
                   ],
 
-                  if (_type == WalletType.linked) ...[
+                  if (_type == WalletType.bank) ...[
                     _buildSectionLabel('Liên kết dịch vụ'),
                     const SizedBox(height: 8),
                     _buildTextField(
@@ -154,7 +154,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
                     const SizedBox(height: 20),
                   ],
 
-                  if (_type == WalletType.credit) ...[
+                  if (_type == WalletType.eWallet) ...[
                     _buildSectionLabel('Số tiền hiện có'),
                     const SizedBox(height: 8),
                     _buildTextField(
@@ -395,11 +395,11 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
 
   String _getWalletColor(WalletType type) {
     switch (type) {
-      case WalletType.basic:
+      case WalletType.cash:
         return '#22C55E';
-      case WalletType.linked:
+      case WalletType.bank:
         return '#14B8A6';
-      case WalletType.credit:
+      case WalletType.eWallet:
         return '#EC4899';
       case WalletType.savings:
         return '#EF4444';

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -13,31 +14,44 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+  /// Tài khoản mẫu do `dotnet run --project src/DDD.DbMigrator -- demo` tạo ra.
+  /// Chỉ điền sẵn ở bản debug — bản release luôn mở form trống, không đưa thông tin
+  /// đăng nhập vào ứng dụng giao cho người dùng.
+  static const _demoEmail = 'demo@supperapp.com';
+  static const _demoPassword = 'Demo@12345';
+
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController(text: 'hnv@gmail.com');
-  final _passwordController = TextEditingController(text: '123456789');
+  final _emailController = TextEditingController(text: kDebugMode ? _demoEmail : '');
+  final _passwordController = TextEditingController(text: kDebugMode ? _demoPassword : '');
   bool _obscurePassword = true;
   bool _isLogin = true;
   final _nameController = TextEditingController();
+
+  late final AuthCubit _authCubit;
+
+  @override
+  void initState() {
+    super.initState();
+    _authCubit = sl<AuthCubit>();
+  }
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
     _nameController.dispose();
+    _authCubit.close();
     super.dispose();
   }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final authCubit = context.read<AuthCubit>();
-
     try {
       if (_isLogin) {
-        await authCubit.login(_emailController.text, _passwordController.text);
+        await _authCubit.login(_emailController.text, _passwordController.text);
       } else {
-        await authCubit.register(
+        await _authCubit.register(
           _emailController.text,
           _passwordController.text,
           _nameController.text,
@@ -54,8 +68,8 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<AuthCubit>(),
+    return BlocProvider<AuthCubit>.value(
+      value: _authCubit,
       child: Scaffold(
         body: SafeArea(
           child: BlocListener<AuthCubit, AuthState>(

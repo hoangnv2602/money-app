@@ -16,11 +16,18 @@ class WalletRepositoryImpl implements WalletRepository {
   @override
   Future<List<Wallet>> getWallets({String? customerId}) async {
     try {
-      final wallets = await remoteDataSource.getWallets(customerId: customerId);
+      // Server tự lọc theo chủ token; customerId chỉ dùng cho cache cục bộ.
+      final wallets = await remoteDataSource.getWallets();
       await localDataSource.saveWallets(wallets);
       return wallets;
     } catch (e) {
-      return localDataSource.getWallets(customerId: customerId);
+      // Offline thì dùng cache. Nhưng cache rỗng mà vẫn nuốt lỗi thì màn hình hiện
+      // "Chưa có ví nào" — sai sự thật và giấu luôn lỗi (đây chính là cách một lỗi
+      // parse JSON từng bị che mất). Không có gì để hiện thì ném ra cho UI báo lỗi.
+      final cached = await localDataSource.getWallets(customerId: customerId);
+      if (cached.isEmpty) rethrow;
+
+      return cached;
     }
   }
 
@@ -31,13 +38,10 @@ class WalletRepositoryImpl implements WalletRepository {
       currency: data['currency'] as String,
       walletType: data['walletType'] as int,
       bankName: data['bankName'] as String?,
-      goalAmount: data['goalAmount'] as double?,
-      endDate: data['endDate'] as DateTime?,
       initialBalance: data['initialBalance'] as double? ?? 0,
       color: data['color'] as String? ?? '#2563EB',
       isDefault: data['isDefault'] as bool? ?? false,
       excludeFromTotal: data['excludeFromTotal'] as bool? ?? false,
-      customerId: data['customerId'] as String? ?? '1',
     );
     await localDataSource.saveWallet(result);
     return result;

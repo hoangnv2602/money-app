@@ -1,4 +1,6 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import '../../../../core/constants/app_constants.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
@@ -15,32 +17,54 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<String> login(String email, String password) async {
-    final data = await remoteDataSource.login(email, password);
-    final token = data['accessToken'] as String? ?? data['token'] as String? ?? '';
-    await secureStorage.write(key: 'auth_token', value: token);
-    return token;
+    return _storeTokens(await remoteDataSource.login(email, password));
   }
 
   @override
   Future<String> register(String email, String password, String name) async {
-    final data = await remoteDataSource.register(email, password, name);
+    // Đăng ký cũng trả về cặp token dùng được ngay, không cần gọi login thêm lần nữa.
+    return _storeTokens(await remoteDataSource.register(email, password, name));
+  }
+
+  /// Lưu cả access token lẫn refresh token. Thiếu refresh token thì sau khi access
+  /// token hết hạn (mặc định 60 phút) mọi API sẽ trả 401 mà app không tự phục hồi được.
+  Future<String> _storeTokens(Map<String, dynamic> data) async {
     final token = data['accessToken'] as String? ?? data['token'] as String? ?? '';
-    await secureStorage.write(key: 'auth_token', value: token);
+    final refreshToken = data['refreshToken'] as String? ?? '';
+
+    await secureStorage.write(key: StorageKeys.authToken, value: token);
+
+    if (refreshToken.isNotEmpty) {
+      await secureStorage.write(key: StorageKeys.refreshToken, value: refreshToken);
+    }
+
     return token;
   }
 
   @override
   Future<void> logout() async {
     try {
-      await remoteDataSource.logout();
+      // Gửi kèm refresh token để server thu hồi đúng phiên này, không đá các thiết bị khác.
+      final refreshToken = await secureStorage.read(key: StorageKeys.refreshToken);
+      await remoteDataSource.logout(refreshToken: refreshToken);
     } catch (_) {}
-    await secureStorage.delete(key: 'auth_token');
+    await secureStorage.delete(key: StorageKeys.authToken);
+    await secureStorage.delete(key: StorageKeys.refreshToken);
   }
 
   @override
   Future<bool> isLoggedIn() async {
-    final token = await secureStorage.read(key: 'auth_token');
+    final token = await secureStorage.read(key: StorageKeys.authToken);
     return token != null && token.isNotEmpty;
+  }
+
+  @override
+  Future<void> changePassword(String currentPassword, String newPassword) async {
+    await remoteDataSource.changePassword(currentPassword, newPassword);
+
+    // Server đã thu hồi mọi refresh token; xoá luôn phiên ở máy để app về màn đăng nhập.
+    await secureStorage.delete(key: StorageKeys.authToken);
+    await secureStorage.delete(key: StorageKeys.refreshToken);
   }
 
   @override

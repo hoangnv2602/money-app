@@ -7,7 +7,8 @@ namespace DDD.HttpApi.Host.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-[AllowAnonymous]
+// Cố ý không đặt [AllowAnonymous] ở cấp class: attribute đó thắng mọi [Authorize] ở
+// cấp action, nên /me và /logout sẽ lọt qua tầng xác thực. Khai báo rõ từng endpoint.
 public class AuthController : ControllerBase
 {
     private readonly IAuthService _authService;
@@ -18,6 +19,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
+    [AllowAnonymous]
     public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginRequest request)
     {
         var response = await _authService.LoginAsync(request.Email, request.Password);
@@ -28,6 +30,7 @@ public class AuthController : ControllerBase
     /// Register a new customer account (for mobile app)
     /// </summary>
     [HttpPost("register")]
+    [AllowAnonymous]
     public async Task<ActionResult<LoginResponse>> Register([FromBody] RegisterRequest request)
     {
         var response = await _authService.RegisterAsync(
@@ -44,6 +47,7 @@ public class AuthController : ControllerBase
     /// authenticated admin must create further admin accounts.
     /// </summary>
     [HttpPost("admin/register")]
+    [AllowAnonymous]
     public async Task<ActionResult<LoginResponse>> AdminRegister([FromBody] AdminRegisterRequest request)
     {
         var response = await _authService.AdminRegisterAsync(
@@ -59,7 +63,20 @@ public class AuthController : ControllerBase
     /// Gửi email kèm link đặt lại mật khẩu. Luôn trả 200 kể cả khi email không tồn tại,
     /// để không lộ danh sách tài khoản đã đăng ký.
     /// </summary>
+    /// <summary>
+    /// Đổi mật khẩu khi đang đăng nhập. Đổi xong mọi phiên cũ bị thu hồi, kể cả phiên
+    /// đang gọi — client phải đăng nhập lại.
+    /// </summary>
+    [HttpPost("change-password")]
+    [Authorize]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request)
+    {
+        await _authService.ChangePasswordAsync(request.CurrentPassword, request.NewPassword);
+        return NoContent();
+    }
+
     [HttpPost("forgot-password")]
+    [AllowAnonymous]
     public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
     {
         await _authService.ForgotPasswordAsync(request.Email);
@@ -68,13 +85,38 @@ public class AuthController : ControllerBase
 
     /// <summary>Đặt mật khẩu mới bằng token nhận qua email.</summary>
     [HttpPost("reset-password")]
+    [AllowAnonymous]
     public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
     {
         await _authService.ResetPasswordAsync(request.Token, request.NewPassword);
         return Ok(new { message = "Đặt lại mật khẩu thành công." });
     }
 
+    /// <summary>
+    /// Hồ sơ của chính người đang đăng nhập. App gọi khi mở lại để biết token còn sống
+    /// hay không và lấy tên/ảnh đại diện.
+    /// </summary>
+    [HttpGet("me")]
+    [Authorize]
+    public async Task<ActionResult<CurrentUserDto>> Me()
+    {
+        return Ok(await _authService.GetCurrentUserAsync());
+    }
+
+    /// <summary>
+    /// Đăng xuất. Gửi kèm refreshToken để chỉ thoát thiết bị hiện tại; bỏ trống thì
+    /// thoát mọi thiết bị.
+    /// </summary>
+    [HttpPost("logout")]
+    [Authorize]
+    public async Task<IActionResult> Logout([FromBody] LogoutRequest? request)
+    {
+        await _authService.LogoutAsync(request?.RefreshToken);
+        return NoContent();
+    }
+
     [HttpPost("refresh")]
+    [AllowAnonymous]
     public async Task<ActionResult<LoginResponse>> RefreshToken([FromBody] RefreshTokenRequest request)
     {
         var response = await _authService.RefreshTokenAsync(request.RefreshToken);

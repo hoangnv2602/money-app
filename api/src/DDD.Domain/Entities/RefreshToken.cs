@@ -2,6 +2,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace DDD.Domain.Entities;
 
+/// <summary>
+/// Phiên đăng nhập dài hạn của app mobile. Chỉ lưu hash của token — lộ DB thì kẻ tấn công
+/// vẫn không có chuỗi thật để đổi lấy access token.
+/// </summary>
 public class RefreshToken
 {
     [Key]
@@ -10,9 +14,10 @@ public class RefreshToken
     public Guid CustomerId { get; set; }
     public Customer? Customer { get; set; }
 
+    /// <summary>SHA-256 (hex) của token gốc. Token gốc chỉ tồn tại trong response trả về client.</summary>
     [Required]
-    [MaxLength(500)]
-    public string Token { get; set; } = string.Empty;
+    [MaxLength(128)]
+    public string TokenHash { get; set; } = string.Empty;
 
     public DateTime ExpiresAt { get; set; }
 
@@ -25,4 +30,6 @@ public class RefreshToken
 
     [MaxLength(50)]
     public string? IpAddress { get; set; }
+
+    public bool IsUsable(DateTime now) => RevokedAt == null && ExpiresAt > now;
 }

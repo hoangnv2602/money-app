@@ -27,6 +27,14 @@ public class SubscriptionDto
     public string Status { get; set; } = string.Empty;
 }
 
+/// <summary>Đăng ký gói cho chính người đang đăng nhập; customerId lấy từ token.</summary>
+public class SubscribeRequest
+{
+    public Guid SubscriptionPlanId { get; set; }
+    public string PaymentMethod { get; set; } = "Stripe";
+    public string? PaymentId { get; set; }
+}
+
 public class CreateSubscriptionRequest
 {
     public Guid CustomerId { get; set; }

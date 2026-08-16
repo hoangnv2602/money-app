@@ -12,7 +12,7 @@ public class PermissionConfiguration : EntityConfigurationBase<Permission>
         builder.ToTable("Permissions");
 
         builder.Property(e => e.Name).IsRequired().HasMaxLength(100);
-        builder.Property(e => e.Description).HasMaxLength(255);
+        builder.Property(e => e.DisplayName).IsRequired().HasMaxLength(255);
         builder.Property(e => e.Module).IsRequired().HasMaxLength(50);
 
         builder.HasIndex(e => e.Name).IsUnique();

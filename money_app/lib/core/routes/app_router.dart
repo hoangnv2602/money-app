@@ -6,11 +6,13 @@ import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/home/presentation/pages/main_page.dart';
 import '../../features/transaction/presentation/pages/transaction_list_page.dart';
 import '../../features/transaction/presentation/pages/add_transaction_page.dart';
+import '../../features/transaction/presentation/pages/transfer_page.dart';
+import '../../features/goal/presentation/pages/goal_list_page.dart';
+import '../../features/reminder/presentation/pages/reminder_list_page.dart';
 import '../../features/wallet/presentation/pages/wallet_list_page.dart';
 import '../../features/budget/presentation/pages/budget_list_page.dart';
 import '../../features/subscription/presentation/pages/subscription_page.dart';
 import '../../features/recurring_transaction/presentation/pages/recurring_list_page.dart';
-import '../../features/book/presentation/pages/book_list_page.dart';
 
 /// App router configuration using go_router
 class AppRouter {
@@ -50,6 +52,27 @@ class AppRouter {
         path: '/main',
         name: 'main',
         builder: (context, state) => const MainPage(),
+      ),
+
+      // Mục tiêu tiết kiệm
+      GoRoute(
+        path: '/goals',
+        name: 'goals',
+        builder: (context, state) => const GoalListPage(),
+      ),
+
+      // Nhắc nhở
+      GoRoute(
+        path: '/reminders',
+        name: 'reminders',
+        builder: (context, state) => const ReminderListPage(),
+      ),
+
+      // Chuyển tiền giữa hai ví
+      GoRoute(
+        path: '/transfer',
+        name: 'transfer',
+        builder: (context, state) => const TransferPage(),
       ),
 
       // Transactions
@@ -92,12 +115,6 @@ class AppRouter {
         builder: (context, state) => const RecurringListPage(),
       ),
 
-      // Books
-      GoRoute(
-        path: '/books',
-        name: 'books',
-        builder: (context, state) => const BookListPage(),
-      ),
     ],
   );
 }

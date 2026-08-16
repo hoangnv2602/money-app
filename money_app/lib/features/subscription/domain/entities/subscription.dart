@@ -1,36 +1,51 @@
 import 'package:equatable/equatable.dart';
 
-enum SubscriptionPlan { free, pro, premium }
-
+/// Gói thuê bao đang dùng, ánh xạ từ SubscriptionDto của API.
+/// Không còn enum plan cứng (free/pro/premium): gói do admin tạo trong bảng
+/// SubscriptionPlans nên tên gói là dữ liệu, không phải hằng số trong code.
 class Subscription extends Equatable {
   final String id;
-  final SubscriptionPlan plan;
-  final DateTime? expiresAt;
-  final bool isActive;
+  final String planId;
+  final String planName;
+  final DateTime startDate;
+  final DateTime endDate;
+  final double amount;
+  final String paymentMethod;
+
+  /// 'Active' | 'Expired' | 'Cancelled'
+  final String status;
 
   const Subscription({
     required this.id,
-    required this.plan,
-    this.expiresAt,
-    this.isActive = false,
+    required this.planId,
+    required this.planName,
+    required this.startDate,
+    required this.endDate,
+    required this.amount,
+    this.paymentMethod = 'Stripe',
+    required this.status,
   });
 
   factory Subscription.fromJson(Map<String, dynamic> json) {
     return Subscription(
       id: json['id'] as String,
-      plan: SubscriptionPlan.values.firstWhere(
-        (e) => e.name == json['plan'],
-        orElse: () => SubscriptionPlan.free,
-      ),
-      expiresAt: json['expiresAt'] != null
-          ? DateTime.parse(json['expiresAt'] as String)
-          : null,
-      isActive: json['isActive'] as bool? ?? false,
+      planId: json['subscriptionPlanId'] as String,
+      planName: json['planName'] as String? ?? '',
+      startDate: DateTime.parse(json['startDate'] as String),
+      endDate: DateTime.parse(json['endDate'] as String),
+      amount: (json['amount'] as num?)?.toDouble() ?? 0,
+      paymentMethod: json['paymentMethod'] as String? ?? 'Stripe',
+      status: json['status'] as String? ?? 'Active',
     );
   }
 
-  bool get isPro => plan == SubscriptionPlan.pro || plan == SubscriptionPlan.premium;
+  bool get isActive => status == 'Active' && endDate.isAfter(DateTime.now().toUtc());
+
+  /// Có gói đang chạy nghĩa là đã trả tiền — app dùng cờ này để mở tính năng trả phí.
+  bool get isPro => isActive;
+
+  DateTime? get expiresAt => endDate;
 
   @override
-  List<Object?> get props => [id, plan, expiresAt, isActive];
+  List<Object?> get props => [id, planId, planName, startDate, endDate, amount, status];
 }

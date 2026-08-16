@@ -15,10 +15,8 @@ class AppConfig {
   static const String apiBaseUrl = 'https://api.supperapp.com';
 
   /// Default book ID (used when no book is selected)
-  static const String defaultBookId = '1';
 
   /// Default customer ID (used for development)
-  static const String defaultCustomerId = '1';
 }
 
 /// Build configuration

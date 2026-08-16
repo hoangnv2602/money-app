@@ -1,4 +1,5 @@
 import '../../domain/entities/transaction.dart';
+import '../../domain/entities/transaction_totals.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../datasources/transaction_remote_datasource.dart';
 import '../../../transaction/data/datasources/transaction_local_datasource.dart';
@@ -15,37 +16,49 @@ class TransactionRepositoryImpl implements TransactionRepository {
 
   @override
   Future<List<Transaction>> getTransactions({
-    String? bookId,
+    String? walletId,
     DateTime? startDate,
     DateTime? endDate,
+    int page = 1,
+    int pageSize = 50,
   }) async {
     try {
       // Try remote first
       final transactions = await remoteDataSource.getTransactions(
-        bookId: bookId,
+        walletId: walletId,
         startDate: startDate,
         endDate: endDate,
+        page: page,
+        pageSize: pageSize,
       );
       // Cache locally
       await localDataSource.saveTransactions(transactions);
       return transactions;
     } catch (e) {
-      // Fallback to local cache
-      return localDataSource.getTransactions(
-        bookId: bookId,
+      // Cùng lý do như ở WalletRepositoryImpl: cache rỗng thì để lỗi nổi lên,
+      // đừng giả vờ là người dùng không có giao dịch nào.
+      final cached = await localDataSource.getTransactions(
+        walletId: walletId,
         startDate: startDate,
         endDate: endDate,
       );
+      if (cached.isEmpty) rethrow;
+
+      return cached;
     }
   }
 
   @override
-  Future<List<Transaction>> getTransactionsByWallet(String walletId) async {
-    try {
-      return await remoteDataSource.getTransactionsByWallet(walletId);
-    } catch (e) {
-      return [];
-    }
+  Future<TransactionTotals> getTotals({
+    String? walletId,
+    DateTime? startDate,
+    DateTime? endDate,
+  }) {
+    return remoteDataSource.getTotals(
+      walletId: walletId,
+      startDate: startDate,
+      endDate: endDate,
+    );
   }
 
   @override
@@ -62,18 +75,29 @@ class TransactionRepositoryImpl implements TransactionRepository {
   @override
   Future<Transaction> createTransaction(Map<String, dynamic> data) async {
     final result = await remoteDataSource.createTransaction(
-      bookId: data['bookId'] as String,
-      walletId: data['walletId'] as String?,
+      walletId: data['walletId'] as String,
       categoryId: data['categoryId'] as String,
       description: data['description'] as String,
       amount: (data['amount'] as num).toDouble(),
       transactionType: data['transactionType'] as int,
       transactionDate: data['transactionDate'] as DateTime,
       note: data['note'] as String?,
-      color: data['color'] as String?,
     );
     await localDataSource.saveTransaction(result);
     return result;
+  }
+
+  @override
+  Future<void> createTransfer(Map<String, dynamic> data) async {
+    await remoteDataSource.createTransfer(
+      fromWalletId: data['fromWalletId'] as String,
+      toWalletId: data['toWalletId'] as String,
+      amount: (data['amount'] as num).toDouble(),
+      receivedAmount: (data['receivedAmount'] as num?)?.toDouble(),
+      transactionDate: data['transactionDate'] as DateTime,
+      description: data['description'] as String?,
+      note: data['note'] as String?,
+    );
   }
 
   @override

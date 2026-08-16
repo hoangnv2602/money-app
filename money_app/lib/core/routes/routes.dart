@@ -28,7 +28,6 @@ class Routes {
   static const String recurring = '/recurring';
 
   // Books
-  static const String books = '/books';
 
   // Categories
   static const String categories = '/categories';

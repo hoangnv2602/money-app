@@ -7,7 +7,12 @@ using System.Threading.Tasks;
 using DDD.Application.Role;
 using RoleEntity = DDD.Domain.Entities.Role;
 using PermissionEntity = DDD.Domain.Entities.Permission;
+using DDD.Domain.Entities;
 
+using DDD.Application.Contracts.Authorization;
+using DDD.Application.Contracts.Common;
+using DDD.Domain.Authorization;
+using DDD.Domain.Interfaces.Repositories;
 namespace DDD.HttpApi.Host.Controllers;
 
 [ApiController]
@@ -23,13 +28,30 @@ public class RoleController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<RoleDto>>> GetAll()
+    [RequirePermission(PermissionDefinitions.Roles.View)]
+    public async Task<ActionResult<PagedResult<RoleDto>>> GetAll(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? search = null,
+        [FromQuery] string? isActive = null)
     {
-        var roles = await _roleService.GetAllAsync();
-        return Ok(roles.Select(MapToDto));
+        bool? activeFilter = isActive switch
+        {
+            "true" => true,
+            "false" => false,
+            _ => null
+        };
+
+        var result = await _roleService.GetAllAsync(page, pageSize, search, activeFilter);
+        return Ok(new PagedResult<RoleDto>(
+            result.Items.Select(MapToDto).ToList(),
+            result.Page,
+            result.PageSize,
+            result.Total));
     }
 
     [HttpGet("{id:guid}")]
+    [RequirePermission(PermissionDefinitions.Roles.View)]
     public async Task<ActionResult<RoleDto>> GetById(Guid id)
     {
         var role = await _roleService.GetByIdAsync(id);
@@ -39,6 +61,7 @@ public class RoleController : ControllerBase
     }
 
     [HttpPost]
+    [RequirePermission(PermissionDefinitions.Roles.Create)]
     public async Task<ActionResult<RoleDto>> Create([FromBody] CreateRoleDto request)
     {
         var role = await _roleService.CreateAsync(request);
@@ -46,6 +69,7 @@ public class RoleController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+    [RequirePermission(PermissionDefinitions.Roles.Update)]
     public async Task<ActionResult<RoleDto>> Update(Guid id, [FromBody] UpdateRoleDto request)
     {
         try
@@ -60,6 +84,7 @@ public class RoleController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
+    [RequirePermission(PermissionDefinitions.Roles.Delete)]
     public async Task<IActionResult> Delete(Guid id)
     {
         await _roleService.DeleteAsync(id);
@@ -73,6 +98,8 @@ public class RoleController : ControllerBase
             Id = role.Id,
             Name = role.Name,
             Description = role.Description,
+            Type = role.Type,
+            IsAllAccess = role.IsAllAccess,
             IsActive = role.IsActive,
             Permissions = role.Permissions.Select(p => new RolePermissionDto
             {
@@ -92,6 +119,13 @@ public class RoleDto
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
+
+    /// <summary>RoleType.All hoặc RoleType.Custom — UI dùng để phân biệt vai trò toàn quyền.</summary>
+    public string Type { get; set; } = RoleType.Custom;
+
+    /// <summary>Tiện ích cho UI — suy ra từ <see cref="Type"/>.</summary>
+    public bool IsAllAccess { get; set; }
+
     public bool IsActive { get; set; }
     public List<RolePermissionDto> Permissions { get; set; } = new();
     public DateTime CreatedAt { get; set; }

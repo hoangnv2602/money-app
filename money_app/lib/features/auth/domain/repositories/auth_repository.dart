@@ -6,4 +6,7 @@ abstract class AuthRepository {
   Future<void> logout();
   Future<bool> isLoggedIn();
   Future<User?> getCurrentUser();
+
+  /// Đổi mật khẩu; đổi xong server thu hồi mọi phiên nên phải đăng nhập lại.
+  Future<void> changePassword(String currentPassword, String newPassword);
 }

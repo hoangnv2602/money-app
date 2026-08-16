@@ -76,12 +76,11 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
       customerId: row.customerId ?? '',
       name: row.name,
       balance: row.balance,
+      initialBalance: row.initialBalance,
       currency: row.currency,
       color: row.color ?? '#2563EB',
       walletType: row.walletType,
       bankName: row.bankName,
-      goalAmount: row.goalAmount,
-      endDate: row.endDate,
       isDefault: row.isDefault,
       isActive: row.isActive,
       excludeFromTotal: row.excludeFromTotal,
@@ -95,16 +94,16 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
       customerId: Value(wallet.customerId),
       name: wallet.name,
       balance: Value(wallet.balance),
+      initialBalance: Value(wallet.initialBalance),
       currency: Value(wallet.currency),
       color: Value(wallet.color),
       walletType: Value(wallet.walletType),
       bankName: Value(wallet.bankName),
-      goalAmount: Value(wallet.goalAmount),
-      endDate: Value(wallet.endDate),
       isDefault: Value(wallet.isDefault),
       isActive: Value(wallet.isActive),
       excludeFromTotal: Value(wallet.excludeFromTotal),
-      createdAt: Value(wallet.createdAt),
+      // createdAt có thể chưa có (API không bắt buộc trả); để Drift dùng mặc định.
+      createdAt: wallet.createdAt == null ? const Value.absent() : Value(wallet.createdAt!),
     );
   }
 }

@@ -26,7 +26,7 @@ public class DashboardService : IDashboardService
         var now = DateTime.UtcNow;
 
         var totalCustomers = await _dashboardRepository.CountCustomersAsync();
-        var totalBooks = await _dashboardRepository.CountBooksAsync();
+        var totalTransactions = await _dashboardRepository.CountTransactionsAsync();
         var activeSubscriptions = await _dashboardRepository.CountActiveSubscriptionsAsync(now);
         var totalRevenue = await _dashboardRepository.SumSubscriptionRevenueAsync();
         var recentSubscriptions = await _dashboardRepository.GetRecentSubscriptionsAsync(RecentSubscriptionCount);
@@ -35,7 +35,7 @@ public class DashboardService : IDashboardService
         return new DashboardStatsDto
         {
             TotalCustomers = totalCustomers,
-            TotalBooks = totalBooks,
+            TotalTransactions = totalTransactions,
             ActiveSubscriptions = activeSubscriptions,
             TotalRevenue = totalRevenue,
             RecentSubscriptions = recentSubscriptions

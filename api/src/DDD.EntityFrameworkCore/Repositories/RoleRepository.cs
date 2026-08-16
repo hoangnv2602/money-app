@@ -35,6 +35,43 @@ public class RoleRepository : IRoleRepository
             .ToListAsync();
     }
 
+    public async Task<PaginatedResult<Role>> GetAllAsync(int page = 1, int pageSize = 10, string? search = null, bool? isActive = null)
+    {
+        page = Math.Max(1, page);
+        pageSize = pageSize <= 0 ? 10 : Math.Min(pageSize, 100);
+
+        var query = _context.Roles
+            .Include(r => r.Permissions)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var s = search.Trim().ToLower();
+            query = query.Where(r =>
+                r.Name.ToLower().Contains(s) ||
+                (r.Description != null && r.Description.ToLower().Contains(s)));
+        }
+
+        if (isActive.HasValue)
+            query = query.Where(r => r.IsActive == isActive.Value);
+
+        var total = await query.CountAsync();
+
+        var items = await query
+            .OrderByDescending(r => r.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PaginatedResult<Role>
+        {
+            Items = items,
+            Total = total,
+            Page = page,
+            PageSize = pageSize
+        };
+    }
+
     public async Task<Role> AddAsync(Role role)
     {
         _context.Roles.Add(role);

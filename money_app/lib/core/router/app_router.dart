@@ -7,11 +7,7 @@ import '../../features/transaction/presentation/pages/add_transaction_page.dart'
 import '../../features/wallet/presentation/pages/wallet_form_page.dart';
 import '../../features/recurring_transaction/presentation/pages/recurring_list_page.dart';
 import '../../features/recurring_transaction/presentation/pages/recurring_form_page.dart';
-import '../../features/book/presentation/pages/book_list_page.dart';
-import '../../features/book/presentation/pages/book_detail_page.dart';
-import '../../features/book/presentation/pages/book_form_page.dart';
 import '../../features/recurring_transaction/domain/entities/recurring_transaction.dart';
-import '../../features/book/domain/entities/book.dart';
 import '../../features/wallet/domain/entities/wallet.dart';
 
 final appRouter = GoRouter(
@@ -40,7 +36,7 @@ final appRouter = GoRouter(
         GoRoute(
           path: 'wallet-form',
           builder: (context, state) => WalletFormPage(
-            walletType: state.extra as WalletType? ?? WalletType.basic,
+            walletType: state.extra as WalletType? ?? WalletType.cash,
           ),
         ),
         GoRoute(
@@ -51,22 +47,6 @@ final appRouter = GoRouter(
           path: 'recurring-form',
           builder: (context, state) => RecurringFormPage(
             recurringTransaction: state.extra as RecurringTransaction?,
-          ),
-        ),
-        GoRoute(
-          path: 'book-list',
-          builder: (context, state) => const BookListPage(),
-        ),
-        GoRoute(
-          path: 'book-detail',
-          builder: (context, state) => BookDetailPage(
-            book: state.extra as Book,
-          ),
-        ),
-        GoRoute(
-          path: 'book-form',
-          builder: (context, state) => BookFormPage(
-            book: state.extra as Book?,
           ),
         ),
       ],

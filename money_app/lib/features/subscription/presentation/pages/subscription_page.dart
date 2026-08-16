@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../domain/entities/subscription_plan.dart';
 import '../cubit/subscription_cubit.dart';
 
 class SubscriptionPage extends StatefulWidget {
@@ -13,16 +15,19 @@ class SubscriptionPage extends StatefulWidget {
 }
 
 class _SubscriptionPageState extends State<SubscriptionPage> {
+
+  late final SubscriptionCubit _subscriptionCubit;
   @override
   void initState() {
     super.initState();
-    Future.microtask(() => context.read<SubscriptionCubit>().loadSubscription());
+    _subscriptionCubit = sl<SubscriptionCubit>()..loadSubscription();
+    Future.microtask(() => _subscriptionCubit.loadSubscription());
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<SubscriptionCubit>()..loadSubscription(),
+    return BlocProvider<SubscriptionCubit>.value(
+      value: _subscriptionCubit,
       child: Scaffold(
         appBar: AppBar(title: const Text('Subscription')),
         body: BlocBuilder<SubscriptionCubit, SubscriptionState>(
@@ -86,7 +91,10 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                       'Priority Support',
                     ],
                     isSelected: false,
-                    onTap: () => _upgrade(context),
+                    onTap: () => _upgrade(
+                      context,
+                      state is SubscriptionLoaded ? state.plans : const [],
+                    ),
                   ),
                 ],
               ),
@@ -150,24 +158,40 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     );
   }
 
-  void _upgrade(BuildContext context) {
+  /// Gói do admin cấu hình nên phải cho người dùng chọn, không thể gọi "nâng lên Pro"
+  /// chung chung — API cần đúng id của gói.
+  void _upgrade(BuildContext context, List<SubscriptionPlanOption> plans) {
+    if (plans.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Hiện chưa có gói nào để đăng ký.')),
+      );
+      return;
+    }
+
+    final currency = NumberFormat.currency(locale: 'vi_VN', symbol: '₫', decimalDigits: 0);
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Upgrade to Pro'),
-        content: const Text(
-            'This will upgrade your account to Pro plan. Continue?'),
+        title: const Text('Chọn gói'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: plans
+              .map((plan) => ListTile(
+                    title: Text(plan.name),
+                    subtitle: Text(plan.description ?? '${plan.durationDays} ngày'),
+                    trailing: Text(currency.format(plan.effectivePrice)),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _subscriptionCubit.subscribe(plan.id);
+                    },
+                  ))
+              .toList(),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              context.read<SubscriptionCubit>().upgradeToPro();
-            },
-            child: const Text('Upgrade'),
+            child: const Text('Huỷ'),
           ),
         ],
       ),

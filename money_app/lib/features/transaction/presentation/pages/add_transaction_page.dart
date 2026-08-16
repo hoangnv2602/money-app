@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../category/domain/entities/category.dart';
+import '../../../category/domain/repositories/category_repository.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../cubit/transaction_cubit.dart';
@@ -24,41 +25,50 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   final _notesController = TextEditingController();
   final _amountFocusNode = FocusNode();
 
+  late final TransactionCubit _transactionCubit;
+  late final WalletCubit _walletCubit;
+
   int _selectedTabIndex = 0;
   Wallet? _selectedWallet;
   Category? _selectedCategory;
   DateTime _selectedDate = DateTime.now();
   bool _showMoreDetails = false;
 
-  static const _expenseCategories = [
-    Category(id: '1', name: 'Học phí', icon: 'school', color: '#3B82F6', type: 2),
-    Category(id: '2', name: 'Mua sắm', icon: 'shopping_bag', color: '#F97316', type: 2),
-    Category(id: '3', name: 'Hóa đơn', icon: 'receipt_long', color: '#8B5CF6', type: 2),
-    Category(id: '4', name: 'Ăn uống', icon: 'restaurant', color: '#EF4444', type: 2),
-    Category(id: '5', name: 'Di chuyển', icon: 'directions_car', color: '#22C55E', type: 2),
-    Category(id: '6', name: 'Giải trí', icon: 'sports_esports', color: '#EC4899', type: 2),
-    Category(id: '7', name: 'Sức khỏe', icon: 'medical_services', color: '#14B8A6', type: 2),
-    Category(id: '8', name: 'Nhà cửa', icon: 'home', color: '#84CC16', type: 2),
-  ];
+  /// Danh mục lấy từ API. Trước đây là 15 danh mục cứng với id '1'..'15' — gửi lên
+  /// server là hỏng vì id thật là Guid, nên nút Lưu chưa bao giờ chạy được.
+  List<Category> _categories = [];
+  bool _loadingCategories = true;
+  String? _categoryError;
 
-  static const _incomeCategories = [
-    Category(id: '9', name: 'Lương', icon: 'work', color: '#22C55E', type: 1),
-    Category(id: '10', name: 'Thưởng', icon: 'card_giftcard', color: '#10B981', type: 1),
-    Category(id: '11', name: 'Đầu tư', icon: 'trending_up', color: '#059669', type: 1),
-    Category(id: '12', name: 'Cho thuê', icon: 'house', color: '#047857', type: 1),
-  ];
-
-  static const _loanCategories = [
-    Category(id: '13', name: 'Vay', icon: 'borrow', color: '#EF4444', type: 3),
-    Category(id: '14', name: 'Cho vay', icon: 'lend', color: '#22C55E', type: 3),
-    Category(id: '15', name: 'Nợ', icon: 'warning', color: '#F97316', type: 3),
-  ];
+  /// Đang gửi lên server; chặn bấm Lưu hai lần thành hai giao dịch.
+  bool _saving = false;
 
   @override
   void initState() {
     super.initState();
+    _transactionCubit = sl<TransactionCubit>();
+    _walletCubit = sl<WalletCubit>()..loadWallets();
     _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(_onTabChanged);
+    _loadCategories();
+  }
+
+  Future<void> _loadCategories() async {
+    try {
+      final categories = await sl<CategoryRepository>().getCategories();
+      if (!mounted) return;
+
+      setState(() {
+        _categories = categories;
+        _loadingCategories = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _categoryError = e.toString();
+        _loadingCategories = false;
+      });
+    }
   }
 
   void _onTabChanged() {
@@ -77,19 +87,26 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     super.dispose();
   }
 
+  /// Danh mục lọc theo tab: 2 = chi tiêu, 1 = thu nhập, 3 = vay/nợ — khớp
+  /// TransactionType của API.
   List<Category> get _currentCategories {
-    return switch (_selectedTabIndex) {
-      0 => _expenseCategories,
-      1 => _incomeCategories,
-      2 => _loanCategories,
-      _ => _expenseCategories,
-    };
+    final type = _transactionTypeOfTab;
+    return _categories.where((c) => c.type == type).toList();
   }
+
+  int get _transactionTypeOfTab => switch (_selectedTabIndex) {
+        1 => 1,
+        2 => 3,
+        _ => 2,
+      };
 
   bool get _canSave {
     final amount =
         double.tryParse(_amountController.text.replaceAll(',', '')) ?? 0;
-    return amount > 0 && _selectedWallet != null && _selectedCategory != null;
+    return !_saving &&
+        amount > 0 &&
+        _selectedWallet != null &&
+        _selectedCategory != null;
   }
 
   @override
@@ -98,8 +115,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => sl<TransactionCubit>()),
-        BlocProvider(create: (_) => sl<WalletCubit>()..loadWallets()),
+        BlocProvider<TransactionCubit>.value(value: _transactionCubit),
+        BlocProvider<WalletCubit>.value(value: _walletCubit),
       ],
       child: Builder(
         builder: (context) {
@@ -262,6 +279,19 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     return BlocBuilder<WalletCubit, WalletState>(
       builder: (context, state) {
         final walletList = state is WalletLoaded ? state.wallets : <Wallet>[];
+
+        // Chọn sẵn ví mặc định ngay khi danh sách ví về, đỡ một thao tác cho người dùng.
+        if (_selectedWallet == null && walletList.isNotEmpty) {
+          final preferred = walletList.firstWhere(
+            (w) => w.isDefault,
+            orElse: () => walletList.first,
+          );
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _selectedWallet == null) {
+              setState(() => _selectedWallet = preferred);
+            }
+          });
+        }
 
         return GestureDetector(
           onTap: () => _showWalletPicker(context, walletList),
@@ -584,10 +614,19 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text(
-                  'Lưu',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                ),
+                child: _saving
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation(Colors.white),
+                        ),
+                      )
+                    : const Text(
+                        'Lưu',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                      ),
               ),
             ),
           ),
@@ -723,6 +762,47 @@ class _AddTransactionPageState extends State<AddTransactionPage>
               ),
             ),
             const SizedBox(height: 16),
+            if (_loadingCategories)
+              const Expanded(
+                child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+              )
+            else if (_categoryError != null)
+              Expanded(
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Không tải được danh mục',
+                        style: TextStyle(color: AppTheme.textSecondary),
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton(
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          setState(() {
+                            _loadingCategories = true;
+                            _categoryError = null;
+                          });
+                          _loadCategories();
+                        },
+                        child: const Text('Thử lại'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else if (categories.isEmpty)
+              const Expanded(
+                child: Center(
+                  child: Text(
+                    'Chưa có danh mục nào cho loại giao dịch này',
+                    style: TextStyle(color: AppTheme.textSecondary),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              )
+            else
             Expanded(
               child: GridView.builder(
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -809,7 +889,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     }
   }
 
-  void _onSave(BuildContext context) {
+  Future<void> _onSave(BuildContext context) async {
     final amount =
         double.tryParse(_amountController.text.replaceAll(',', '')) ?? 0;
 
@@ -819,20 +899,49 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       _ => 3,
     };
 
+    // Id ở API là Guid dạng chuỗi — không parse sang int, và ngày giờ để nguyên
+    // DateTime vì repository mới nhận đúng kiểu đó.
     final data = {
-      'bookId': 1,
       'walletId': _selectedWallet!.id,
-      'categoryId': int.tryParse(_selectedCategory!.id) ?? _selectedCategory!.id.hashCode,
+      'categoryId': _selectedCategory!.id,
       'description': _notesController.text.isEmpty
           ? (_selectedCategory?.name ?? 'Giao dịch')
           : _notesController.text,
       'amount': amount,
       'transactionType': transactionType,
-      'transactionDate': _selectedDate.toUtc().toIso8601String(),
-      'note': _notesController.text,
+      'transactionDate': _selectedDate,
+      'note': _notesController.text.isEmpty ? null : _notesController.text,
     };
 
-    context.read<TransactionCubit>().addTransaction(data);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+
+    setState(() => _saving = true);
+
+    try {
+      await _transactionCubit.addTransaction(data);
+      if (!mounted) return;
+
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Đã lưu giao dịch')),
+      );
+      navigator.pop(true);
+    } catch (e) {
+      if (!mounted) return;
+
+      // Giữ nguyên form để người dùng sửa rồi lưu lại, không đóng sheet.
+      setState(() => _saving = false);
+      messenger.showSnackBar(
+        SnackBar(content: Text('Không lưu được: ${_friendlyError(e)}')),
+      );
+    }
+  }
+
+  /// Lỗi từ Dio kèm cả stack và URL; chỉ lấy phần thông điệp server trả về.
+  String _friendlyError(Object error) {
+    final text = error.toString();
+    final match = RegExp(r'"message"\s*:\s*"([^"]+)"').firstMatch(text);
+    return match?.group(1) ?? 'lỗi kết nối, thử lại sau.';
   }
 
   Color _parseColor(String hex) {
@@ -859,17 +968,21 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       'house' => Icons.house_outlined,
       'borrow' => Icons.arrow_forward,
       'lend' => Icons.arrow_back,
+      // Các icon danh mục hệ thống đang dùng thật.
+      'coffee' => Icons.coffee_outlined,
+      'handshake' => Icons.handshake_outlined,
+      'star' => Icons.star_outline,
+      'category' => Icons.category_outlined,
       _ => Icons.category_outlined,
     };
   }
 
   IconData _getWalletIconForType(int walletType) {
     return switch (walletType) {
-      1 => Icons.account_balance_wallet_outlined,
-      2 => Icons.link,
-      3 => Icons.credit_card_outlined,
+      2 => Icons.account_balance,
+      3 => Icons.account_balance_wallet,
       4 => Icons.savings_outlined,
-      _ => Icons.account_balance_wallet_outlined,
+      _ => Icons.payments_outlined,
     };
   }
 }

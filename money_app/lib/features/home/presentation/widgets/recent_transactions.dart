@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../transaction/presentation/cubit/transaction_cubit.dart';
 import '../../../transaction/domain/entities/transaction.dart';
+import '../cubit/home_cubit.dart';
 
 class RecentTransactions extends StatelessWidget {
   const RecentTransactions({super.key});
@@ -21,11 +20,13 @@ class RecentTransactions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<TransactionCubit>()..loadTransactions(),
-      child: BlocBuilder<TransactionCubit, TransactionState>(
-        builder: (context, txState) {
+    // Giao dịch gần đây của MỌI ví, lấy chung từ HomeCubit — trước đây widget này
+    // tự tạo TransactionCubit nên chỉ thấy giao dịch của một ví.
+    return BlocBuilder<HomeCubit, HomeState>(
+        builder: (context, state) {
           final currencyFormat = NumberFormat.currency(symbol: '', decimalDigits: 0);
+          final transactions =
+              state is HomeLoaded ? state.overview.recentTransactions : <Transaction>[];
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,12 +71,17 @@ class RecentTransactions extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: txState is TransactionLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : txState is TransactionLoaded && txState.transactions.isNotEmpty
+                child: state is HomeLoading
+                    ? const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(24),
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    : transactions.isNotEmpty
                         ? Column(
-                            children: txState.transactions
-                                .take(3)
+                            children: transactions
+                                .take(5)
                                 .map((tx) => _buildTransactionItem(tx, currencyFormat))
                                 .toList(),
                           )
@@ -84,7 +90,6 @@ class RecentTransactions extends StatelessWidget {
             ],
           );
         },
-      ),
     );
   }
 
@@ -103,26 +108,9 @@ class RecentTransactions extends StatelessWidget {
   Widget _buildTransactionItem(Transaction tx, NumberFormat currencyFormat) {
     final isExpense = tx.type == TransactionType.expense;
 
-    // Mock category icon (in real app, get from category)
-    IconData icon;
-    Color color;
-    switch (tx.categoryId.toString()) {
-      case '1':
-        icon = Icons.school_outlined;
-        color = Colors.blue;
-        break;
-      case '2':
-        icon = Icons.shopping_bag_outlined;
-        color = Colors.orange;
-        break;
-      case '3':
-        icon = Icons.receipt_long_outlined;
-        color = Colors.purple;
-        break;
-      default:
-        icon = Icons.category_outlined;
-        color = Colors.grey;
-    }
+    // Icon và màu lấy từ danh mục do API trả về, không đoán theo id nữa.
+    final icon = _iconFor(tx.categoryIcon, tx.isTransfer);
+    final color = _parseColor(tx.categoryColor, tx.isTransfer);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -152,7 +140,11 @@ class RecentTransactions extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  _formatVietnameseDate(tx.createdAt),
+                  // Ngày của giao dịch, không phải ngày bản ghi được tạo.
+                  [
+                    _formatVietnameseDate(tx.transactionDate),
+                    if (tx.walletName != null) tx.walletName!,
+                  ].join(' • '),
                   style: const TextStyle(
                     color: AppTheme.textSecondary,
                     fontSize: 12,
@@ -162,9 +154,9 @@ class RecentTransactions extends StatelessWidget {
             ),
           ),
           Text(
-            '${isExpense ? '-' : '+'}${currencyFormat.format(tx.amount)}đ',
+            '${_sign(tx)}${currencyFormat.format(tx.amount)}đ',
             style: TextStyle(
-              color: isExpense ? Colors.red : Colors.green,
+              color: _amountColor(tx, isExpense),
               fontSize: 14,
               fontWeight: FontWeight.bold,
             ),
@@ -172,5 +164,58 @@ class RecentTransactions extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// Chuyển tiền hiển thị dấu theo chiều tiền chạy, nhưng màu trung tính vì
+  /// nó không phải khoản thu hay chi.
+  String _sign(Transaction tx) {
+    if (tx.type == TransactionType.transferOut || tx.type == TransactionType.expense) {
+      return '-';
+    }
+    return '+';
+  }
+
+  Color _amountColor(Transaction tx, bool isExpense) {
+    if (tx.isTransfer) return AppTheme.textSecondary;
+    return isExpense ? Colors.red : Colors.green;
+  }
+
+  Color _parseColor(String? hex, bool isTransfer) {
+    if (isTransfer) return Colors.blueGrey;
+    if (hex == null || hex.isEmpty) return Colors.grey;
+    try {
+      return Color(int.parse(hex.replaceFirst('#', '0xFF')));
+    } catch (_) {
+      return Colors.grey;
+    }
+  }
+
+  IconData _iconFor(String? icon, bool isTransfer) {
+    if (isTransfer) return Icons.swap_horiz;
+
+    switch (icon) {
+      case 'restaurant':
+        return Icons.restaurant_outlined;
+      case 'home':
+        return Icons.home_outlined;
+      case 'directions_car':
+        return Icons.directions_car_outlined;
+      case 'shopping_bag':
+        return Icons.shopping_bag_outlined;
+      case 'coffee':
+        return Icons.coffee_outlined;
+      case 'school':
+        return Icons.school_outlined;
+      case 'receipt_long':
+        return Icons.receipt_long_outlined;
+      case 'work':
+        return Icons.work_outlined;
+      case 'handshake':
+        return Icons.handshake_outlined;
+      case 'star':
+        return Icons.star_outline;
+      default:
+        return Icons.category_outlined;
+    }
   }
 }

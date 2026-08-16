@@ -1,11 +1,18 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using DDD.Application.Budget;
 using DDD.Application.Contracts.Budget;
 
 namespace DDD.HttpApi.Host.Controllers;
 
+/// <summary>
+/// Budgets — hạn mức chi tiêu của chính người dùng đang đăng nhập.
+/// Ngân sách thuộc về người dùng chứ không thuộc ví, nên không có route theo ví;
+/// muốn xem ngân sách chi phối một ví thì truyền <c>walletId</c> làm bộ lọc.
+/// </summary>
 [ApiController]
 [Route("api/budgets")]
+[Authorize]
 public class BudgetController : ControllerBase
 {
     private readonly IBudgetService _budgetService;
@@ -15,25 +22,21 @@ public class BudgetController : ControllerBase
         _budgetService = budgetService;
     }
 
-    [HttpGet("book/{bookId}")]
-    public async Task<ActionResult<List<BudgetDto>>> GetByBookId(
-        Guid bookId,
+    /// <summary>Ngân sách của tôi. Có month+year thì lọc theo tháng; thêm walletId để lọc theo ví.</summary>
+    [HttpGet]
+    public async Task<ActionResult<List<BudgetDto>>> GetMine(
         [FromQuery] int? month,
-        [FromQuery] int? year)
+        [FromQuery] int? year,
+        [FromQuery] Guid? walletId)
     {
-        List<BudgetDto> budgets;
-        if (month.HasValue && year.HasValue)
-        {
-            budgets = await _budgetService.GetByMonthYearAsync(bookId, month.Value, year.Value);
-        }
-        else
-        {
-            budgets = await _budgetService.GetByBookIdAsync(bookId);
-        }
+        var budgets = month.HasValue && year.HasValue
+            ? await _budgetService.GetByMonthYearAsync(month.Value, year.Value, walletId)
+            : await _budgetService.GetMineAsync();
+
         return Ok(budgets);
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("{id:guid}")]
     public async Task<ActionResult<BudgetDto>> GetById(Guid id)
     {
         var budget = await _budgetService.GetByIdAsync(id);
@@ -48,21 +51,14 @@ public class BudgetController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = budget.Id }, budget);
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id:guid}")]
     public async Task<ActionResult<BudgetDto>> Update(Guid id, [FromBody] UpdateBudgetRequest request)
     {
-        try
-        {
-            var budget = await _budgetService.UpdateAsync(id, request);
-            return Ok(budget);
-        }
-        catch (InvalidOperationException)
-        {
-            return NotFound();
-        }
+        var budget = await _budgetService.UpdateAsync(id, request);
+        return Ok(budget);
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {
         await _budgetService.DeleteAsync(id);

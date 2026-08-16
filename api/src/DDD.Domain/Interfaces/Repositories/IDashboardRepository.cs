@@ -7,7 +7,7 @@ namespace DDD.Domain.Interfaces.Repositories;
 public interface IDashboardRepository
 {
     Task<int> CountCustomersAsync();
-    Task<int> CountBooksAsync();
+    Task<int> CountTransactionsAsync();
     Task<int> CountActiveSubscriptionsAsync(DateTime now);
     Task<decimal> SumSubscriptionRevenueAsync();
     Task<IReadOnlyList<RecentSubscriptionRow>> GetRecentSubscriptionsAsync(int take);

@@ -5,7 +5,10 @@ import '../../domain/entities/user.dart';
 abstract class AuthRemoteDataSource {
   Future<Map<String, dynamic>> login(String email, String password);
   Future<Map<String, dynamic>> register(String email, String password, String name);
-  Future<void> logout();
+  Future<void> logout({String? refreshToken});
+
+  /// Đổi mật khẩu khi đang đăng nhập.
+  Future<void> changePassword(String currentPassword, String newPassword);
   Future<User> getCurrentUser();
 }
 
@@ -32,19 +35,43 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   ) async {
     final response = await _apiService.post(
       '/auth/register',
-      data: {'email': email, 'password': password, 'name': name},
+      // API nhận 'fullName'; gửi 'name' thì tài khoản tạo ra có họ tên rỗng.
+      data: {'email': email, 'password': password, 'fullName': name},
     );
     return response.data as Map<String, dynamic>;
   }
 
   @override
-  Future<void> logout() async {
-    await _apiService.post('/auth/logout');
+  Future<void> logout({String? refreshToken}) async {
+    await _apiService.post(
+      '/auth/logout',
+      data: {'refreshToken': refreshToken},
+    );
+  }
+
+  @override
+  Future<void> changePassword(String currentPassword, String newPassword) async {
+    await _apiService.post(
+      '/auth/change-password',
+      data: {
+        'currentPassword': currentPassword,
+        'newPassword': newPassword,
+      },
+    );
   }
 
   @override
   Future<User> getCurrentUser() async {
     final response = await _apiService.get('/auth/me');
-    return User.fromJson(response.data as Map<String, dynamic>);
+    final data = response.data as Map<String, dynamic>;
+
+    // /auth/me trả { customer, admin, isAdmin }: token của app luôn là customer,
+    // nhưng vẫn đọc cả hai nhánh để dùng chung được với tài khoản admin.
+    final profile = (data['customer'] ?? data['admin']) as Map<String, dynamic>?;
+    if (profile == null) {
+      throw StateError('/auth/me không trả về hồ sơ người dùng');
+    }
+
+    return User.fromJson(profile);
   }
 }

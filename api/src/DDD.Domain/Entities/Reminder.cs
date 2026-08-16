@@ -17,12 +17,14 @@ public class Reminder
     [MaxLength(500)]
     public string? Message { get; set; }
 
-    /// <summary>
-    /// ReminderType: 1=Budget, 2=Bill, 3=Goal, 4=Recurring, 5=Custom
-    /// </summary>
-    public int ReminderType { get; set; }
+    public ReminderType ReminderType { get; set; }
 
-    public Guid? RelatedId { get; set; } // BudgetId, GoalId, RecurringRuleId, etc.
+    /// <summary>
+    /// Id của bản ghi liên quan; bảng nào là do <see cref="ReminderType"/> quyết định.
+    /// Cố ý không đặt FK vì trỏ được tới nhiều bảng — đổi lại, khi bản ghi gốc bị xoá thì
+    /// nhắc nhở thành mồ côi, nên chỗ gửi nhắc nhở phải kiểm tra bản ghi còn tồn tại không.
+    /// </summary>
+    public Guid? RelatedId { get; set; }
 
     public DateTime RemindAt { get; set; }
 

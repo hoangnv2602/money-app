@@ -93,6 +93,17 @@ public class SubscriptionService : ISubscriptionService
         await _planRepository.DeleteAsync(id);
     }
 
+    public Task<SubscriptionDto> SubscribeAsync(Guid customerId, SubscribeRequest request)
+    {
+        return CreateSubscriptionAsync(new CreateSubscriptionRequest
+        {
+            CustomerId = customerId,
+            SubscriptionPlanId = request.SubscriptionPlanId,
+            PaymentMethod = request.PaymentMethod,
+            PaymentId = request.PaymentId
+        });
+    }
+
     public async Task<SubscriptionDto> CreateSubscriptionAsync(CreateSubscriptionRequest request)
     {
         _guard.EnsureCustomer(request.CustomerId);

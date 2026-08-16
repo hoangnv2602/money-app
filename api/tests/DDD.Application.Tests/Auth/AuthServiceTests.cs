@@ -51,7 +51,7 @@ public class AuthServiceTests
         var customer = ArrangeCustomer();
         _passwordHasher.Verify("wrong", customer.PasswordHash).Returns(false);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(
+        await Assert.ThrowsAsync<InvalidCredentialsException>(
             () => CreateService().LoginAsync(customer.Email, "wrong"));
     }
 
@@ -80,6 +80,30 @@ public class AuthServiceTests
         await _refreshTokens.Received(1).AddAsync(Arg.Is<RefreshTokenEntity>(t => t.CustomerId == customer.Id));
     }
 
+    /// <summary>
+    /// Chuỗi token thật chỉ tồn tại ở response; DB chỉ giữ hash. Lộ bảng RefreshTokens
+    /// thì không đổi được lấy access token.
+    /// </summary>
+    [Fact]
+    public async Task The_raw_refresh_token_is_never_stored()
+    {
+        var customer = ArrangeCustomer();
+        _passwordHasher.Verify("right", customer.PasswordHash).Returns(true);
+
+        RefreshTokenEntity? saved = null;
+        await _refreshTokens.AddAsync(Arg.Do<RefreshTokenEntity>(t => saved = t));
+
+        var response = await CreateService().LoginAsync(customer.Email, "right");
+
+        Assert.NotNull(saved);
+        Assert.NotEqual(response.RefreshToken, saved!.TokenHash);
+        Assert.Equal(HashOf(response.RefreshToken), saved.TokenHash);
+    }
+
+    private static string HashOf(string raw)
+        => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(raw)));
+
     [Fact]
     public async Task Refresh_returns_a_new_access_token_and_rotates_the_refresh_token()
     {
@@ -87,10 +111,10 @@ public class AuthServiceTests
         var stored = new RefreshTokenEntity
         {
             CustomerId = customer.Id,
-            Token = "old-refresh",
+            TokenHash = HashOf("old-refresh"),
             ExpiresAt = DateTime.UtcNow.AddDays(1)
         };
-        _refreshTokens.GetByTokenAsync("old-refresh").Returns(stored);
+        _refreshTokens.GetByTokenHashAsync(HashOf("old-refresh")).Returns(stored);
         _jwtService.GenerateToken(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<Guid?>())
             .Returns("new-access-token");
 
@@ -104,30 +128,62 @@ public class AuthServiceTests
     [Fact]
     public async Task Refresh_rejects_an_already_revoked_token()
     {
-        _refreshTokens.GetByTokenAsync("burned").Returns(new RefreshTokenEntity
+        _refreshTokens.GetByTokenHashAsync(HashOf("burned")).Returns(new RefreshTokenEntity
         {
             CustomerId = Guid.NewGuid(),
-            Token = "burned",
+            TokenHash = HashOf("burned"),
             ExpiresAt = DateTime.UtcNow.AddDays(1),
             RevokedAt = DateTime.UtcNow.AddMinutes(-1)
         });
 
-        await Assert.ThrowsAsync<InvalidOperationException>(
+        await Assert.ThrowsAsync<InvalidCredentialsException>(
             () => CreateService().RefreshTokenAsync("burned"));
     }
 
     [Fact]
     public async Task Refresh_rejects_an_expired_token()
     {
-        _refreshTokens.GetByTokenAsync("stale").Returns(new RefreshTokenEntity
+        _refreshTokens.GetByTokenHashAsync(HashOf("stale")).Returns(new RefreshTokenEntity
         {
             CustomerId = Guid.NewGuid(),
-            Token = "stale",
+            TokenHash = HashOf("stale"),
             ExpiresAt = DateTime.UtcNow.AddDays(-1)
         });
 
-        await Assert.ThrowsAsync<InvalidOperationException>(
+        await Assert.ThrowsAsync<InvalidCredentialsException>(
             () => CreateService().RefreshTokenAsync("stale"));
+    }
+
+    /// <summary>
+    /// Đăng ký xong là dùng được ngay. Trả token rỗng thì app gọi API tiếp theo sẽ nhận 401.
+    /// </summary>
+    [Fact]
+    public async Task Register_returns_a_usable_token_pair()
+    {
+        _customers.GetByEmailAsync("new@test.local").Returns((CustomerEntity?)null);
+        _jwtService.GenerateToken(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<Guid?>())
+            .Returns("access-token");
+
+        var response = await CreateService()
+            .RegisterAsync("new@test.local", "Test@12345", "New User", null);
+
+        Assert.Equal("access-token", response.AccessToken);
+        Assert.False(string.IsNullOrWhiteSpace(response.RefreshToken));
+        await _refreshTokens.Received(1).AddAsync(Arg.Any<RefreshTokenEntity>());
+    }
+
+    [Fact]
+    public async Task Register_signs_the_token_as_a_customer_token()
+    {
+        _customers.GetByEmailAsync("new@test.local").Returns((CustomerEntity?)null);
+
+        CustomerEntity? saved = null;
+        await _customers.AddAsync(Arg.Do<CustomerEntity>(c => saved = c));
+
+        await CreateService().RegisterAsync("new@test.local", "Test@12345", "New User", null);
+
+        Assert.NotNull(saved);
+        _jwtService.Received(1).GenerateToken(saved!.Id, "new@test.local", "Customer", saved.Id);
     }
 
     [Fact]

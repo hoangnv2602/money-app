@@ -78,6 +78,13 @@ public static class InfrastructureExtensions
             options.FallbackPolicy = new AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser()
                 .Build();
+
+            // Hub SignalR cho admin: chỉ cần là admin (CustomerId == null), không quan tâm
+            // tên role vì role Custom có thể đặt tên bất kỳ (vd. "Support", "Manager").
+            options.AddPolicy("RequireAdmin", policy =>
+                policy.RequireAssertion(ctx =>
+                    ctx.User?.Identity?.IsAuthenticated == true &&
+                    ctx.User.FindFirst("CustomerId") is null));
         });
 
         // Caller identity resolved from the JWT of the current request

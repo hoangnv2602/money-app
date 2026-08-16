@@ -2,10 +2,18 @@ using System.ComponentModel.DataAnnotations;
 
 namespace DDD.Domain.Entities;
 
+/// <summary>
+/// Danh mục thu/chi. <see cref="CustomerId"/> null là danh mục hệ thống do admin quản lý,
+/// dùng chung cho mọi người; có giá trị là danh mục người dùng tự tạo, chỉ mình họ thấy.
+/// </summary>
 public class Category
 {
     [Key]
     public Guid Id { get; set; } = Guid.NewGuid();
+
+    /// <summary>Null = danh mục hệ thống dùng chung.</summary>
+    public Guid? CustomerId { get; set; }
+    public Customer? Customer { get; set; }
 
     [Required]
     [MaxLength(100)]
@@ -20,7 +28,7 @@ public class Category
     public Guid CategoryGroupId { get; set; }
     public CategoryGroup? CategoryGroup { get; set; }
 
-    public int TransactionType { get; set; } // 1=Income, 2=Expense, 3=Debt
+    public TransactionType TransactionType { get; set; }
 
     public bool IsActive { get; set; } = true;
     public int? SortOrder { get; set; }
@@ -28,6 +36,9 @@ public class Category
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
 
+    /// <summary>Danh mục hệ thống thì chỉ admin được sửa.</summary>
+    public bool IsSystem => CustomerId == null;
+
     // Navigation
-    public ICollection<BookTransaction> Transactions { get; set; } = new List<BookTransaction>();
+    public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
 }

@@ -49,25 +49,19 @@ class RecurringCubit extends Cubit<RecurringState> {
     }
   }
 
+  /// Ném lại lỗi cho form xử lý: nuốt vào state thì form đóng mất và người dùng
+  /// tưởng đã lưu xong.
   Future<void> createRecurringTransaction(Map<String, dynamic> data) async {
-    try {
-      await _repository.createRecurringTransaction(data);
-      await loadRecurringTransactions();
-    } catch (e) {
-      emit(RecurringError(e.toString()));
-    }
+    await _repository.createRecurringTransaction(data);
+    await loadRecurringTransactions();
   }
 
   Future<void> updateRecurringTransaction(
     String id,
     Map<String, dynamic> data,
   ) async {
-    try {
-      await _repository.updateRecurringTransaction(id, data);
-      await loadRecurringTransactions();
-    } catch (e) {
-      emit(RecurringError(e.toString()));
-    }
+    await _repository.updateRecurringTransaction(id, data);
+    await loadRecurringTransactions();
   }
 
   Future<void> deleteRecurringTransaction(String id) async {

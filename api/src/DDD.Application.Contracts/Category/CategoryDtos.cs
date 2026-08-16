@@ -16,6 +16,13 @@ public class CategoryGroupDto
 public class CategoryDto
 {
     public Guid Id { get; set; }
+
+    /// <summary>Null với danh mục hệ thống dùng chung.</summary>
+    public Guid? CustomerId { get; set; }
+
+    /// <summary>Danh mục hệ thống thì người dùng không sửa/xoá được.</summary>
+    public bool IsSystem { get; set; }
+
     public string Name { get; set; } = string.Empty;
     public string Color { get; set; } = string.Empty;
     public string Icon { get; set; } = string.Empty;

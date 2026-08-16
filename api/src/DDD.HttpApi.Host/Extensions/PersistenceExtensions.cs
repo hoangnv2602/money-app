@@ -39,8 +39,7 @@ public static class PersistenceExtensions
         services.AddScoped<ICategoryGroupRepository, CategoryGroupRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IWalletRepository, WalletRepository>();
-        services.AddScoped<IBookRepository, BookRepository>();
-        services.AddScoped<IBookTransactionRepository, BookTransactionRepository>();
+        services.AddScoped<ITransactionRepository, TransactionRepository>();
         services.AddScoped<IBudgetRepository, BudgetRepository>();
         services.AddScoped<IRecurringRuleRepository, RecurringRuleRepository>();
         services.AddScoped<IGoalRepository, GoalRepository>();

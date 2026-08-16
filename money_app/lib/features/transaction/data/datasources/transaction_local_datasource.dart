@@ -5,7 +5,7 @@ import '../../domain/entities/transaction.dart';
 
 abstract class TransactionLocalDataSource {
   Future<List<Transaction>> getTransactions({
-    String? bookId,
+    String? walletId,
     DateTime? startDate,
     DateTime? endDate,
   });
@@ -23,15 +23,15 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
 
   @override
   Future<List<Transaction>> getTransactions({
-    String? bookId,
+    String? walletId,
     DateTime? startDate,
     DateTime? endDate,
   }) async {
     final query = _database.select(_database.transactionsTable)
       ..orderBy([(tbl) => OrderingTerm.desc(tbl.transactionDate)]);
 
-    if (bookId != null) {
-      query.where((tbl) => tbl.bookId.equals(bookId));
+    if (walletId != null) {
+      query.where((tbl) => tbl.walletId.equals(walletId));
     }
     if (startDate != null) {
       query.where((tbl) => tbl.transactionDate.isBiggerOrEqualValue(startDate));
@@ -87,7 +87,6 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
   Transaction _toTransaction(TransactionsTableData row) {
     return Transaction(
       id: row.transactionId,
-      bookId: row.bookId,
       walletId: row.walletId,
       categoryId: row.categoryId,
       description: row.description,
@@ -95,7 +94,8 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
       type: TransactionTypeExtension.fromValue(row.transactionType),
       transactionDate: row.transactionDate,
       note: row.note,
-      color: row.color,
+      transferGroupId: row.transferGroupId,
+      counterWalletId: row.counterWalletId,
       isRecurring: row.isRecurring,
       createdAt: row.createdAt,
     );
@@ -104,15 +104,15 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
   TransactionsTableCompanion _toCompanion(Transaction transaction) {
     return TransactionsTableCompanion.insert(
       transactionId: transaction.id,
-      bookId: transaction.bookId,
-      walletId: Value(transaction.walletId),
-      categoryId: transaction.categoryId,
+      walletId: transaction.walletId,
+      categoryId: Value(transaction.categoryId),
       description: transaction.description,
       amount: transaction.amount,
       transactionType: transaction.type.value,
       transactionDate: transaction.transactionDate,
       note: Value(transaction.note),
-      color: Value(transaction.color),
+      transferGroupId: Value(transaction.transferGroupId),
+      counterWalletId: Value(transaction.counterWalletId),
       isRecurring: Value(transaction.isRecurring),
       createdAt: Value(transaction.createdAt),
     );

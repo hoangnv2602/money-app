@@ -1,11 +1,20 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using DDD.Application.Transaction;
 using DDD.Application.Contracts.Transaction;
+using DDD.Application.Contracts.Common;
+using DDD.Application.Contracts.Authorization;
+using DDD.Application.Transaction;
+using DDD.Domain.Authorization;
 
 namespace DDD.HttpApi.Host.Controllers;
 
+/// <summary>
+/// Transactions — dữ liệu riêng của customer. Admin view-only (cần <c>transactions.view</c>);
+/// customer CRUD của mình qua ResourceGuard.
+/// </summary>
 [ApiController]
 [Route("api/transactions")]
+[Authorize]
 public class TransactionController : ControllerBase
 {
     private readonly ITransactionService _transactionService;
@@ -15,32 +24,69 @@ public class TransactionController : ControllerBase
         _transactionService = transactionService;
     }
 
-    [HttpGet("book/{bookId}")]
-    public async Task<ActionResult<List<TransactionDto>>> GetByBookId(
-        Guid bookId,
+    /// <summary>Danh sách giao dịch trong một ví ("Sổ giao dịch"), mới nhất trước.</summary>
+    [HttpGet("wallet/{walletId:guid}")]
+    [RequirePermission(PermissionDefinitions.Transactions.View)]
+    [AllowCustomer]
+    public async Task<ActionResult<PagedResult<TransactionDto>>> GetByWalletId(
+        Guid walletId,
+        [FromQuery] DateTime? startDate,
+        [FromQuery] DateTime? endDate,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 50)
+    {
+        var transactions = startDate.HasValue && endDate.HasValue
+            ? await _transactionService.GetByDateRangeAsync(walletId, startDate.Value, endDate.Value, page, pageSize)
+            : await _transactionService.GetByWalletIdAsync(walletId, page, pageSize);
+
+        return Ok(transactions);
+    }
+
+    /// <summary>
+    /// Sổ giao dịch của chính mình. Bỏ trống walletId để xem gộp mọi ví.
+    /// </summary>
+    [HttpGet]
+    public async Task<ActionResult<PagedResult<TransactionDto>>> GetMine(
+        [FromQuery] Guid? walletId,
+        [FromQuery] DateTime? startDate,
+        [FromQuery] DateTime? endDate,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 50)
+    {
+        return Ok(await _transactionService.GetMineAsync(walletId, startDate, endDate, page, pageSize));
+    }
+
+    /// <summary>
+    /// Tổng thu/chi của phạm vi đang xem ở sổ giao dịch. Bỏ trống ngày = toàn bộ lịch sử.
+    /// </summary>
+    [HttpGet("totals")]
+    public async Task<ActionResult<TransactionTotalsDto>> GetTotals(
+        [FromQuery] Guid? walletId,
         [FromQuery] DateTime? startDate,
         [FromQuery] DateTime? endDate)
     {
-        List<TransactionDto> transactions;
-        if (startDate.HasValue && endDate.HasValue)
-        {
-            transactions = await _transactionService.GetByDateRangeAsync(bookId, startDate.Value, endDate.Value);
-        }
-        else
-        {
-            transactions = await _transactionService.GetByBookIdAsync(bookId);
-        }
-        return Ok(transactions);
+        return Ok(await _transactionService.GetTotalsAsync(walletId, startDate, endDate));
     }
 
-    [HttpGet("wallet/{walletId}")]
-    public async Task<ActionResult<List<TransactionDto>>> GetByWalletId(Guid walletId)
+    /// <summary>
+    /// Số liệu cho màn hình tổng quan: tổng thu/chi tháng, danh mục chi nhiều nhất và
+    /// giao dịch gần đây — gộp mọi ví, trả trong một lần gọi.
+    /// Bỏ trống month/year thì lấy tháng hiện tại.
+    /// </summary>
+    [HttpGet("overview")]
+    public async Task<ActionResult<TransactionOverviewDto>> GetOverview(
+        [FromQuery] int? month,
+        [FromQuery] int? year,
+        [FromQuery] Guid? walletId)
     {
-        var transactions = await _transactionService.GetByWalletIdAsync(walletId);
-        return Ok(transactions);
+        var now = DateTime.UtcNow;
+        return Ok(await _transactionService.GetOverviewAsync(
+            month ?? now.Month, year ?? now.Year, walletId));
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("{id:guid}")]
+    [RequirePermission(PermissionDefinitions.Transactions.View)]
+    [AllowCustomer]
     public async Task<ActionResult<TransactionDto>> GetById(Guid id)
     {
         var transaction = await _transactionService.GetByIdAsync(id);
@@ -48,6 +94,7 @@ public class TransactionController : ControllerBase
         return Ok(transaction);
     }
 
+    // Create/Update/Delete — service tự check ownership qua ResourceGuard
     [HttpPost]
     public async Task<ActionResult<TransactionDto>> Create([FromBody] CreateTransactionRequest request)
     {
@@ -55,21 +102,25 @@ public class TransactionController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = transaction.Id }, transaction);
     }
 
-    [HttpPut("{id}")]
-    public async Task<ActionResult<TransactionDto>> Update(Guid id, [FromBody] UpdateTransactionRequest request)
+    /// <summary>
+    /// Chuyển tiền giữa hai ví. Ghi hai vế đối ứng và loại khỏi thống kê thu/chi —
+    /// đừng dùng hai lệnh tạo giao dịch thường để thay thế.
+    /// </summary>
+    [HttpPost("transfer")]
+    public async Task<ActionResult<TransferDto>> CreateTransfer([FromBody] CreateTransferRequest request)
     {
-        try
-        {
-            var transaction = await _transactionService.UpdateAsync(id, request);
-            return Ok(transaction);
-        }
-        catch (InvalidOperationException)
-        {
-            return NotFound();
-        }
+        var transfer = await _transactionService.CreateTransferAsync(request);
+        return Ok(transfer);
     }
 
-    [HttpDelete("{id}")]
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<TransactionDto>> Update(Guid id, [FromBody] UpdateTransactionRequest request)
+    {
+        var transaction = await _transactionService.UpdateAsync(id, request);
+        return Ok(transaction);
+    }
+
+    [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {
         await _transactionService.DeleteAsync(id);

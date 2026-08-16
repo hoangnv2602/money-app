@@ -82,17 +82,6 @@ class BudgetEndpoints {
   static String delete(String id) => '/budgets/$id';
 }
 
-/// ==================== BOOK ENDPOINTS ====================
-class BookEndpoints {
-  static const String list = '/books';
-  static const String create = '/books';
-  static const String sync = '/books/sync';
-
-  static String book(String id) => '/books/$id';
-  static String update(String id) => '/books/$id';
-  static String delete(String id) => '/books/$id';
-}
-
 /// ==================== SUBSCRIPTION ENDPOINTS ====================
 class SubscriptionEndpoints {
   static const String list = '/subscriptions';

@@ -9,8 +9,8 @@ class BudgetRepositoryImpl implements BudgetRepository {
   BudgetRepositoryImpl(this._remoteDataSource);
 
   @override
-  Future<List<Budget>> getBudgets({String? bookId, int? month, int? year}) async {
-    return _remoteDataSource.getBudgets(bookId: bookId, month: month, year: year);
+  Future<List<Budget>> getBudgets({int? month, int? year, String? walletId}) async {
+    return _remoteDataSource.getBudgets(month: month, year: year, walletId: walletId);
   }
 
   @override
@@ -21,12 +21,12 @@ class BudgetRepositoryImpl implements BudgetRepository {
   @override
   Future<Budget> createBudget(Map<String, dynamic> data) async {
     return _remoteDataSource.createBudget(
-      bookId: data['bookId'] as String,
       name: data['name'] as String,
       amount: (data['amount'] as num).toDouble(),
       month: data['month'] as int,
       year: data['year'] as int,
       categoryId: data['categoryId'] as String?,
+      walletId: data['walletId'] as String?,
     );
   }
 

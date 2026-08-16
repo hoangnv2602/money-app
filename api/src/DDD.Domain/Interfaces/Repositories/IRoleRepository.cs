@@ -6,7 +6,7 @@ public interface IRoleRepository
 {
     Task<Role?> GetByIdAsync(Guid id);
     Task<Role?> GetByNameAsync(string name);
-    Task<IEnumerable<Role>> GetAllAsync();
+    Task<PaginatedResult<Role>> GetAllAsync(int page = 1, int pageSize = 10, string? search = null, bool? isActive = null);
     Task<Role> AddAsync(Role role);
     Task UpdateAsync(Role role);
     Task DeleteAsync(Guid id);

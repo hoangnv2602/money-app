@@ -10,6 +10,7 @@ import 'package:money_app/core/finance/finance_local_datasource.dart';
 import 'package:money_app/core/finance/finance_service.dart';
 import 'package:money_app/core/sync/dao/sync_dao.dart';
 import 'package:money_app/core/utils/money.dart';
+import 'package:money_app/core/widgets/note_editor_page.dart';
 import 'package:money_app/features/category/domain/entities/category.dart';
 import 'package:money_app/features/category/domain/repositories/category_repository.dart';
 import 'package:money_app/features/transaction/data/datasources/transaction_local_datasource.dart';
@@ -263,7 +264,7 @@ void main() {
 
   /// Ghi chú nhập trong hộp riêng: gõ tại chỗ thì bàn phím hệ thống tranh chỗ với bàn
   /// phím số của ô số tiền, và ô chỉ cao hai dòng.
-  testWidgets('chạm Ghi chú thì mở hộp nhập, xong thì hiện lại trên dòng',
+  testWidgets('chạm Ghi chú thì mở màn nhập, quay lại thì hiện trên dòng',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -282,16 +283,19 @@ void main() {
     await tester.tap(find.text('Ghi chú'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Xong'), findsOneWidget, reason: 'hộp nhập đã mở');
+    expect(find.byType(NoteEditorPage), findsOneWidget, reason: 'màn ghi chú đã mở');
+    expect(find.text('Nhập ghi chú'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).last, 'Cà phê với khách');
-    await tester.tap(find.text('Xong'));
+    await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
 
+    expect(find.byType(NoteEditorPage), findsNothing);
     expect(find.text('Cà phê với khách'), findsOneWidget);
   });
 
-  testWidgets('vuốt đóng hộp ghi chú thì giữ nguyên nội dung cũ', (tester) async {
+  /// Màn ghi chú không có nút Lưu: quay lại là lưu.
+  testWidgets('quay lại từ màn ghi chú thì giữ nội dung vừa gõ', (tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -303,19 +307,19 @@ void main() {
     await tester.tap(find.text('XONG'));
     await tester.pumpAndSettle();
 
-    // Nhập một ghi chú rồi lưu.
     await tester.tap(find.text('Ghi chú'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Đã ghi');
-    await tester.tap(find.text('Xong'));
+    await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
 
-    // Mở lại rồi đóng bằng cách bấm ra ngoài.
+    expect(find.text('Đã ghi'), findsOneWidget);
+
+    // Mở lại: nội dung cũ phải nằm sẵn trong ô để sửa tiếp.
     await tester.tap(find.text('Đã ghi'));
     await tester.pumpAndSettle();
-    await tester.tapAt(const Offset(210, 40));
-    await tester.pumpAndSettle();
 
-    expect(find.text('Đã ghi'), findsOneWidget, reason: 'không được xoá mất ghi chú cũ');
+    expect(find.byType(NoteEditorPage), findsOneWidget);
+    expect(find.text('Đã ghi'), findsOneWidget);
   });
 }

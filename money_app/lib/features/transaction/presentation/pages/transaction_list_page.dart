@@ -902,6 +902,14 @@ class _TransactionListPageState extends State<TransactionListPage>
   Future<void> _reloadAfterChange() async {
     _walletCubit.loadWallets();
     await _transactionCubit.reloadNow();
+    if (!mounted) return;
+
+    // Sửa ngày có thể đẩy giao dịch sang kỳ khác. Kỳ đang xem vừa đọc lại rồi, nhưng
+    // các kỳ kề bên vẫn giữ nội dung cũ trong cache — vuốt sang là thấy dữ liệu sai.
+    _prefetchNeighbours();
+
+    // Dời sang một tháng cũ hơn mọi thứ đang có thì cần thêm tab để tới được chỗ đó.
+    await _syncPeriodCount();
   }
 
   /// Mở chi tiết một giao dịch.

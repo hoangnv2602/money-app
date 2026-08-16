@@ -187,6 +187,104 @@ void main() {
         reason: 'sổ giao dịch phải tự hiện giao dịch mới');
   });
 
+  test('sửa ngày sang tháng khác thì kỳ đang xem không còn giao dịch đó', () async {
+    final local = TransactionLocalDataSourceImpl(db);
+    final repository = TransactionRepositoryImpl(
+      remoteDataSource: _EmptyRemote(),
+      localDataSource: local,
+      financeService: FinanceService(FinanceLocalDataSourceImpl(db), db),
+      outbox: SyncDao(db),
+    );
+
+    final listCubit = TransactionCubit(repository);
+    addTearDown(listCubit.close);
+
+    final now = DateTime.now();
+    final created = await repository.createTransaction({
+      'walletId': 'w-1',
+      'categoryId': 'c-1',
+      'description': 'Đổi ngày',
+      'amount': 50000.0,
+      'transactionType': 2,
+      'transactionDate': now,
+    });
+
+    // Sổ giao dịch đang xem kỳ "Tháng này".
+    final start = DateTime(now.year, now.month, 1);
+    final end = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    await listCubit.loadTransactions(start: start, end: end);
+    expect((listCubit.state as TransactionLoaded).transactions, hasLength(1));
+
+    // Dời sang tháng trước.
+    await repository.updateTransaction(created.id, {
+      'walletId': 'w-1',
+      'categoryId': 'c-1',
+      'description': 'Đổi ngày',
+      'amount': 50000.0,
+      'transactionType': 2,
+      'transactionDate': DateTime(now.year, now.month - 1, 15),
+    });
+
+    await listCubit.reloadNow();
+
+    expect((listCubit.state as TransactionLoaded).transactions, isEmpty,
+        reason: 'giao dịch đã dời sang tháng khác, kỳ này không được giữ lại');
+  });
+
+  /// Kỳ kề bên đã được nạp trước nên giữ sẵn nội dung cũ. Sửa ngày đẩy giao dịch sang
+  /// đúng kỳ đó mà không làm mới thì vuốt sang là thấy danh sách thiếu.
+  test('sửa ngày xong thì kỳ kề bên cũng phải được làm mới', () async {
+    final local = TransactionLocalDataSourceImpl(db);
+    final repository = TransactionRepositoryImpl(
+      remoteDataSource: _EmptyRemote(),
+      localDataSource: local,
+      financeService: FinanceService(FinanceLocalDataSourceImpl(db), db),
+      outbox: SyncDao(db),
+    );
+
+    final cubit = TransactionCubit(repository);
+    addTearDown(cubit.close);
+
+    final now = DateTime.now();
+    final thisMonthStart = DateTime(now.year, now.month, 1);
+    final thisMonthEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    final lastMonthStart = DateTime(now.year, now.month - 1, 1);
+    final lastMonthEnd = DateTime(now.year, now.month, 1)
+        .subtract(const Duration(seconds: 1));
+
+    final created = await repository.createTransaction({
+      'walletId': 'w-1',
+      'categoryId': 'c-1',
+      'description': 'Sẽ dời sang tháng trước',
+      'amount': 50000.0,
+      'transactionType': 2,
+      'transactionDate': now,
+    });
+
+    // Người dùng đang ở "Tháng này"; kỳ "Tháng trước" đã được nạp trước và đang rỗng.
+    await cubit.loadTransactions(start: thisMonthStart, end: thisMonthEnd);
+    await cubit.prefetch(start: lastMonthStart, end: lastMonthEnd);
+
+    await repository.updateTransaction(created.id, {
+      'walletId': 'w-1',
+      'categoryId': 'c-1',
+      'description': 'Sẽ dời sang tháng trước',
+      'amount': 50000.0,
+      'transactionType': 2,
+      'transactionDate': DateTime(now.year, now.month - 1, 15),
+    });
+
+    await cubit.reloadNow();
+    await cubit.prefetch(start: lastMonthStart, end: lastMonthEnd);
+
+    // Vuốt sang tháng trước.
+    await cubit.loadTransactions(start: lastMonthStart, end: lastMonthEnd);
+
+    expect((cubit.state as TransactionLoaded).transactions, hasLength(1),
+        reason: 'kỳ kề bên phải thấy giao dịch vừa dời sang');
+  });
+
   /// Màn chi tiết xoá giao dịch qua repository, tức là **ngoài** cubit của sổ giao
   /// dịch. Cache trong cubit vẫn còn "tươi" nên một lượt nạp thường sẽ trả lại y nguyên
   /// danh sách cũ — dòng vừa xoá vẫn nằm đó.

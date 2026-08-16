@@ -296,4 +296,35 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing,
         reason: 'hỏng rồi thì đừng để nút quay mãi');
   });
+
+  /// Sửa ngày rồi lưu: dữ liệu trong máy phải mang ngày mới, và màn hình phía sau
+  /// phải được nạp lại.
+  testWidgets('sửa ngày xong thì ngày mới được lưu và báo cho màn hình sau', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    var reloaded = false;
+
+    await tester.pumpWidget(MaterialApp(
+      home: TransactionDetailPage(
+        transaction: transaction,
+        onChanged: () async => reloaded = true,
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sửa'));
+    await tester.pumpAndSettle();
+
+    // Lùi một ngày bằng nút mũi tên.
+    await tester.tap(find.byIcon(Icons.chevron_left));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+
+    final row = await db.select(db.transactionsTable).getSingle();
+    expect(row.transactionDate.day, 30, reason: 'từ 31/7 lùi một ngày còn 30/7');
+    expect(reloaded, isTrue, reason: 'màn hình phía sau phải được nạp lại');
+  });
 }

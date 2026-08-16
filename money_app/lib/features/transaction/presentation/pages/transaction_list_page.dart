@@ -131,12 +131,23 @@ class _TransactionListPageState extends State<TransactionListPage>
     final raw = DateTime.now();
     final now = DateTime(raw.year, raw.month, raw.day, raw.hour, raw.minute);
 
+    // Ranh giới giữa "đã qua" và "tương lai" đặt ở **cuối** phút hiện tại, không phải
+    // đầu phút. Cắt xuống đầu phút thì giao dịch vừa lưu lúc 14:23:45 nằm sau mốc
+    // 14:23:00 và bị xếp vào tab Tương lai — người dùng lưu xong không thấy đâu, phải
+    // tải lại (lúc đó mốc mới nhích qua) mới hiện ra.
+    final boundary = now.add(const Duration(minutes: 1));
+
     if (index == _kFuture) {
-      return (start: now, end: null);
+      return (start: boundary, end: null);
     }
 
     if (index == _kThisMonth) {
-      return (start: DateTime(now.year, now.month, 1), end: now);
+      return (
+        start: DateTime(now.year, now.month, 1),
+        // Trừ một giây để không chồng lấn với tab Tương lai; Drift lưu DateTime ở độ
+        // phân giải giây nên đây là bước nhỏ nhất có ý nghĩa.
+        end: boundary.subtract(const Duration(seconds: 1)),
+      );
     }
 
     // index 2 = tháng trước, 3 = hai tháng trước...

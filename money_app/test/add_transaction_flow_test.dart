@@ -155,4 +155,33 @@ void main() {
     await cubit.close();
     await saving;
   });
+
+  /// Sheet thêm giao dịch dùng một instance cubit khác với màn hình sổ giao dịch
+  /// (đăng ký kiểu factory). Nên sổ giao dịch chỉ biết có giao dịch mới nhờ tín hiệu
+  /// đổi dữ liệu trong máy — nếu tín hiệu không tới, người dùng phải tự tải lại.
+  test('màn hình khác đang mở cũng thấy giao dịch vừa lưu, không cần tải lại', () async {
+    final finance = FinanceService(FinanceLocalDataSourceImpl(db), db);
+
+    final listCubit = TransactionCubit(
+      TransactionRepositoryImpl(
+        remoteDataSource: _EmptyRemote(),
+        localDataSource: TransactionLocalDataSourceImpl(db),
+        financeService: finance,
+        outbox: SyncDao(db),
+      ),
+      localChanges: finance.watchChanges(),
+    );
+    addTearDown(listCubit.close);
+
+    // Sổ giao dịch đang mở và đã nạp xong.
+    await listCubit.loadTransactions();
+    expect((listCubit.state as TransactionLoaded).transactions, isEmpty);
+
+    // Người dùng lưu từ sheet — một cubit hoàn toàn khác.
+    await cubit.addTransaction(sheetPayload());
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    expect((listCubit.state as TransactionLoaded).transactions, hasLength(1),
+        reason: 'sổ giao dịch phải tự hiện giao dịch mới');
+  });
 }

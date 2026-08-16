@@ -10,6 +10,17 @@ import 'package:money_app/features/transaction/presentation/pages/transaction_li
 import 'package:money_app/features/wallet/domain/entities/wallet.dart';
 import 'package:money_app/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:money_app/features/wallet/presentation/cubit/wallet_cubit.dart';
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:money_app/core/database/app_database.dart';
+import 'package:money_app/core/finance/finance_local_datasource.dart';
+import 'package:money_app/core/finance/finance_service.dart';
+import 'package:money_app/core/sync/dao/sync_dao.dart';
+import 'package:money_app/core/utils/money.dart';
+import 'package:money_app/features/transaction/data/datasources/transaction_local_datasource.dart';
+import 'package:money_app/features/transaction/data/datasources/transaction_remote_datasource.dart';
+import 'package:money_app/features/transaction/data/repositories/transaction_repository_impl.dart';
+import 'package:money_app/features/transaction/presentation/cubit/transaction_cubit.dart';
 
 /// Mỗi kỳ trả về một con số chi khác nhau, để nhìn vào màn hình là biết đang hiển thị
 /// dữ liệu của kỳ nào.
@@ -152,4 +163,105 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
   });
+
+  /// Giao dịch vừa lưu phải hiện ngay ở kỳ "Tháng này".
+  ///
+  /// Màn hình cắt mốc "bây giờ" xuống đầu phút để cache của cubit ổn định. Nếu ranh
+  /// giới đặt ở đầu phút thì giao dịch lưu lúc 14:23:45 nằm sau mốc 14:23:00 và bị xếp
+  /// vào tab Tương lai — lưu xong không thấy đâu, phải tải lại mới hiện.
+  ///
+  /// Test này chạy màn hình thật trên SQLite thật nên kiểm đúng `_rangeOf`, không phải
+  /// một bản sao logic.
+  testWidgets('giao dịch vừa lưu xong hiện ngay, không cần tải lại', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    await db.into(db.walletsTable).insert(WalletsTableCompanion.insert(
+          walletId: 'w-1',
+          name: 'Tiền mặt',
+          initialBalance: Value(Money.toStorage(1000000)),
+        ));
+
+    final finance = FinanceService(FinanceLocalDataSourceImpl(db), db);
+    final repository = TransactionRepositoryImpl(
+      remoteDataSource: _OfflineRemote(),
+      localDataSource: TransactionLocalDataSourceImpl(db),
+      financeService: finance,
+      outbox: SyncDao(db),
+    );
+
+    await sl.reset();
+    sl.registerFactory<TransactionCubit>(
+      () => TransactionCubit(repository, localChanges: finance.watchChanges()),
+    );
+    sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
+
+    // Đúng thứ repository ghi ra khi người dùng bấm Lưu: thời điểm hiện tại, có cả giây.
+    await repository.createTransaction({
+      'walletId': 'w-1',
+      'categoryId': 'c-1',
+      'description': 'Vừa mới lưu',
+      'amount': 50000.0,
+      'transactionType': 2,
+      'transactionDate': DateTime.now(),
+    });
+
+    await tester.pumpWidget(const MaterialApp(home: TransactionListPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vừa mới lưu'), findsOneWidget,
+        reason: 'giao dịch của phút hiện tại phải nằm trong kỳ Tháng này');
+  });
+}
+
+/// Mạng hỏng — buộc màn hình đọc từ SQLite, đúng như lúc vừa ghi xong tại máy.
+class _OfflineRemote implements TransactionRemoteDataSource {
+  @override
+  Future<List<Transaction>> getTransactions({
+    String? walletId,
+    DateTime? startDate,
+    DateTime? endDate,
+    int page = 1,
+    int pageSize = 50,
+  }) async =>
+      throw Exception('Không có mạng');
+  @override
+  Future<TransactionTotals> getTotals({
+    String? walletId,
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async =>
+      throw Exception('Không có mạng');
+  @override
+  Future<Transaction> getTransaction(String id) async => throw Exception('offline');
+  @override
+  Future<Transaction> createTransaction({
+    required String walletId,
+    required String categoryId,
+    required String description,
+    required double amount,
+    required int transactionType,
+    required DateTime transactionDate,
+    String? note,
+  }) async =>
+      throw Exception('offline');
+  @override
+  Future<void> createTransfer({
+    required String fromWalletId,
+    required String toWalletId,
+    required double amount,
+    double? receivedAmount,
+    required DateTime transactionDate,
+    String? description,
+    String? note,
+  }) async =>
+      throw Exception('offline');
+  @override
+  Future<Transaction> updateTransaction(String id, Map<String, dynamic> data) async =>
+      throw Exception('offline');
+  @override
+  Future<void> deleteTransaction(String id) async {}
 }

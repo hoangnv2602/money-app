@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import 'add_transaction_page.dart';
+import '../../../../core/utils/app_log.dart';
 
 /// Chi tiết một giao dịch: xem, sửa, sao chép, xoá.
 class TransactionDetailPage extends StatefulWidget {
@@ -309,7 +310,6 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
 
     if (confirmed != true || !mounted) return;
 
-    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
     setState(() => _working = true);
@@ -323,13 +323,13 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
       await widget.onChanged?.call();
       if (!mounted) return;
 
-      messenger.showSnackBar(const SnackBar(content: Text('Đã xoá giao dịch')));
+      AppLog.info('Đã xoá giao dịch');
       navigator.pop(true);
     } catch (e) {
       if (!mounted) return;
 
       setState(() => _working = false);
-      messenger.showSnackBar(SnackBar(content: Text('Không xoá được: $e')));
+      AppLog.error('Không xoá được: $e');
     }
   }
 }

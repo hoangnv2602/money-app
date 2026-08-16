@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../cubit/auth_cubit.dart';
+import '../../../../core/utils/app_log.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -59,9 +60,7 @@ class _LoginPageState extends State<LoginPage> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lỗi: ${e.toString()}')),
-        );
+        AppLog.error('Lỗi: ${e.toString()}');
       }
     }
   }
@@ -77,9 +76,7 @@ class _LoginPageState extends State<LoginPage> {
               if (state is AuthAuthenticated) {
                 context.go('/main');
               } else if (state is AuthError) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(state.message)),
-                );
+                AppLog.error(state.message);
               }
             },
             child: SingleChildScrollView(

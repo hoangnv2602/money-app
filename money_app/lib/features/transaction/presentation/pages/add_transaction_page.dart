@@ -13,6 +13,7 @@ import '../cubit/transaction_cubit.dart';
 import '../widgets/amount_keypad.dart';
 import '../../domain/entities/transaction.dart';
 import '../../../../core/widgets/app_date_picker.dart';
+import '../../../../core/utils/app_log.dart';
 
 class AddTransactionPage extends StatefulWidget {
   /// Giao dịch đang sửa. Null = tạo mới.
@@ -1032,7 +1033,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       'note': _notesController.text.isEmpty ? null : _notesController.text,
     };
 
-    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
     setState(() => _saving = true);
@@ -1045,18 +1045,14 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       }
       if (!mounted) return;
 
-      messenger.showSnackBar(
-        SnackBar(content: Text(_isEditing ? 'Đã cập nhật' : 'Đã lưu giao dịch')),
-      );
+      AppLog.info(_isEditing ? 'Đã cập nhật' : 'Đã lưu giao dịch');
       navigator.pop(true);
     } catch (e) {
       if (!mounted) return;
 
       // Giữ nguyên form để người dùng sửa rồi lưu lại, không đóng sheet.
       setState(() => _saving = false);
-      messenger.showSnackBar(
-        SnackBar(content: Text('Không lưu được: ${_friendlyError(e)}')),
-      );
+      AppLog.error('Không lưu được: ${_friendlyError(e)}');
     }
   }
 

@@ -9,6 +9,7 @@ import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../cubit/transaction_cubit.dart';
 import '../../../../core/widgets/app_date_picker.dart';
+import '../../../../core/utils/app_log.dart';
 
 /// Chuyển tiền giữa hai ví của chính người dùng.
 ///
@@ -466,7 +467,6 @@ class _TransferPageState extends State<TransferPage> {
   }
 
   Future<void> _onSave(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
     setState(() => _saving = true);
@@ -483,16 +483,14 @@ class _TransferPageState extends State<TransferPage> {
       });
 
       if (!mounted) return;
-      messenger.showSnackBar(const SnackBar(content: Text('Đã chuyển tiền')));
+      AppLog.info('Đã chuyển tiền');
       navigator.pop(true);
     } catch (e) {
       if (!mounted) return;
 
       // Giữ nguyên form để sửa rồi thử lại.
       setState(() => _saving = false);
-      messenger.showSnackBar(
-        SnackBar(content: Text('Không chuyển được: ${_friendlyError(e)}')),
-      );
+      AppLog.error('Không chuyển được: ${_friendlyError(e)}');
     }
   }
 

@@ -10,6 +10,7 @@ import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../domain/entities/goal.dart';
 import '../cubit/goal_cubit.dart';
 import '../../../../core/widgets/app_date_picker.dart';
+import '../../../../core/utils/app_log.dart';
 
 /// Tạo/sửa mục tiêu tiết kiệm.
 class GoalFormPage extends StatefulWidget {
@@ -315,7 +316,6 @@ class _GoalFormPageState extends State<GoalFormPage> {
   }
 
   Future<void> _onSave(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
     setState(() => _saving = true);
@@ -338,16 +338,12 @@ class _GoalFormPageState extends State<GoalFormPage> {
       }
 
       if (!mounted) return;
-      messenger.showSnackBar(
-        SnackBar(content: Text(isEditing ? 'Đã cập nhật' : 'Đã tạo mục tiêu')),
-      );
+      AppLog.info(isEditing ? 'Đã cập nhật' : 'Đã tạo mục tiêu');
       navigator.pop(true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(
-        SnackBar(content: Text('Không lưu được: ${_friendlyError(e)}')),
-      );
+      AppLog.error('Không lưu được: ${_friendlyError(e)}');
     }
   }
 

@@ -9,6 +9,7 @@ import '../../../goal/presentation/cubit/goal_cubit.dart';
 import '../../domain/entities/reminder.dart';
 import '../cubit/reminder_cubit.dart';
 import '../../../../core/widgets/app_date_picker.dart';
+import '../../../../core/utils/app_log.dart';
 
 /// Một lựa chọn trong danh sách bản ghi gắn kèm (ngân sách hoặc mục tiêu).
 class _RelatedOption {
@@ -315,13 +316,9 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
     if (!mounted) return;
 
     if (options.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_type == 1
+      AppLog.info(_type == 1
               ? 'Chưa có ngân sách nào để gắn.'
-              : 'Chưa có mục tiêu nào để gắn.'),
-        ),
-      );
+              : 'Chưa có mục tiêu nào để gắn.');
       return;
     }
 
@@ -375,7 +372,6 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
   }
 
   Future<void> _onSave() async {
-    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
     setState(() => _saving = true);
@@ -398,16 +394,12 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
       }
 
       if (!mounted) return;
-      messenger.showSnackBar(
-        SnackBar(content: Text(isEditing ? 'Đã cập nhật' : 'Đã tạo nhắc nhở')),
-      );
+      AppLog.info(isEditing ? 'Đã cập nhật' : 'Đã tạo nhắc nhở');
       navigator.pop(true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(
-        SnackBar(content: Text('Không lưu được: ${_friendlyError(e)}')),
-      );
+      AppLog.error('Không lưu được: ${_friendlyError(e)}');
     }
   }
 

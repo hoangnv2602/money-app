@@ -12,6 +12,7 @@ import '../cubit/wallet_cubit.dart';
 import '../../../goal/presentation/pages/goal_list_page.dart';
 import '../../../reminder/presentation/pages/reminder_list_page.dart';
 import 'add_wallet_page.dart';
+import '../../../../core/utils/app_log.dart';
 
 class WalletListPage extends StatelessWidget {
   const WalletListPage({super.key});
@@ -512,7 +513,6 @@ class _WalletListPageContent extends StatelessWidget {
     final currentController = TextEditingController();
     final newController = TextEditingController();
     final authCubit = context.read<AuthCubit>();
-    final messenger = ScaffoldMessenger.of(context);
 
     final submitted = await showDialog<bool>(
       context: context,
@@ -549,11 +549,9 @@ class _WalletListPageContent extends StatelessWidget {
 
     try {
       await authCubit.changePassword(currentController.text, newController.text);
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Đã đổi mật khẩu, hãy đăng nhập lại.')),
-      );
+      AppLog.info('Đã đổi mật khẩu, hãy đăng nhập lại.');
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('Không đổi được mật khẩu: $e')));
+      AppLog.error('Không đổi được mật khẩu: $e');
     }
   }
 
@@ -579,9 +577,7 @@ class _WalletListPageContent extends StatelessWidget {
   }
 
   void _showNotImplemented(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$feature: chưa hỗ trợ trong bản này.')),
-    );
+    AppLog.info('$feature: chưa hỗ trợ trong bản này.');
   }
 
   Widget _buildMenuItem({

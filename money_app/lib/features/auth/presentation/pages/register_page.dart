@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../cubit/auth_cubit.dart';
+import '../../../../core/utils/app_log.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -49,9 +50,7 @@ class _RegisterPageState extends State<RegisterPage> {
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lỗi: ${e.toString()}')),
-        );
+        AppLog.error('Lỗi: ${e.toString()}');
       }
     }
   }
@@ -69,9 +68,7 @@ class _RegisterPageState extends State<RegisterPage> {
             if (state is AuthAuthenticated) {
               context.go('/main');
             } else if (state is AuthError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(state.message)),
-              );
+              AppLog.error(state.message);
             }
           },
           child: SingleChildScrollView(

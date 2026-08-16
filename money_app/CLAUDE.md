@@ -55,6 +55,16 @@ và nhận 400 từ mọi endpoint.
 - Font: Roboto đóng gói trong `assets/fonts/`, khai báo ở `pubspec.yaml`, bật ở `AppTheme.lightTheme`.
   Không có bản SemiBold nên `FontWeight.w600` render ra Bold.
 
+## Báo kết quả thao tác
+
+**Không dùng `showSnackBar`.** Mọi thông báo đi qua `core/utils/app_log.dart`:
+`AppLog.info(...)` khi thành công, `AppLog.error(...)` khi hỏng — ra thẳng debug console.
+Snackbar tự tắt sau vài giây, cắt cụt thông điệp dài và chồng lên nội dung, đúng lúc cần
+đọc kỹ một lỗi thì nó đã biến mất.
+
+Gom về một chỗ chứ không rải `debugPrint`: muốn đổi cách hiển thị sau này thì chỉ sửa
+trong `AppLog`.
+
 ## Widget dùng chung
 
 `core/widgets/app_date_picker.dart` — **mọi chỗ chọn ngày phải dùng `showAppDatePicker`**,

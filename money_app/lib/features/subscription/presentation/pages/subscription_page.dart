@@ -6,6 +6,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/subscription_plan.dart';
 import '../cubit/subscription_cubit.dart';
+import '../../../../core/utils/app_log.dart';
 
 class SubscriptionPage extends StatefulWidget {
   const SubscriptionPage({super.key});
@@ -162,9 +163,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
   /// chung chung — API cần đúng id của gói.
   void _upgrade(BuildContext context, List<SubscriptionPlanOption> plans) {
     if (plans.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Hiện chưa có gói nào để đăng ký.')),
-      );
+      AppLog.info('Hiện chưa có gói nào để đăng ký.');
       return;
     }
 

@@ -12,6 +12,7 @@ import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../domain/entities/recurring_transaction.dart';
 import '../cubit/recurring_cubit.dart';
 import '../../../../core/widgets/app_date_picker.dart';
+import '../../../../core/utils/app_log.dart';
 
 /// Tạo/sửa quy tắc sinh giao dịch định kỳ (tiền nhà, lương, phí thuê bao...).
 ///
@@ -511,7 +512,6 @@ class _RecurringFormPageState extends State<RecurringFormPage> {
   }
 
   Future<void> _onSave(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
     setState(() => _saving = true);
@@ -546,16 +546,12 @@ class _RecurringFormPageState extends State<RecurringFormPage> {
       }
 
       if (!mounted) return;
-      messenger.showSnackBar(
-        SnackBar(content: Text(isEditing ? 'Đã cập nhật' : 'Đã tạo quy tắc định kỳ')),
-      );
+      AppLog.info(isEditing ? 'Đã cập nhật' : 'Đã tạo quy tắc định kỳ');
       navigator.pop(true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(
-        SnackBar(content: Text('Không lưu được: ${_friendlyError(e)}')),
-      );
+      AppLog.error('Không lưu được: ${_friendlyError(e)}');
     }
   }
 

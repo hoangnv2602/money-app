@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 
+/// Lối tắt tới những màn hình không nằm sẵn ở thanh dưới hay nút cộng.
+///
+/// Cố ý **không** lặp lại ví hay ngân sách: hai thứ đó đã là tab riêng, đặt thêm ở đây
+/// chỉ tổ chiếm chỗ của những màn hình đang bị chôn trong menu Tài khoản.
 class QuickActions extends StatelessWidget {
-  final VoidCallback? onAddTransaction;
-  final VoidCallback? onViewWallets;
-  final VoidCallback? onViewCategories;
-  final VoidCallback? onSubscription;
+  final VoidCallback onAddTransaction;
+  final VoidCallback onGoals;
+  final VoidCallback onReminders;
+  final VoidCallback onSubscription;
 
   const QuickActions({
     super.key,
-    this.onAddTransaction,
-    this.onViewWallets,
-    this.onViewCategories,
-    this.onSubscription,
+    required this.onAddTransaction,
+    required this.onGoals,
+    required this.onReminders,
+    required this.onSubscription,
   });
 
   @override
@@ -30,36 +34,36 @@ class QuickActions extends StatelessWidget {
             Expanded(
               child: _buildActionButton(
                 icon: Icons.add_circle_outline,
-                label: 'Thêm',
+                label: 'Ghi chép',
                 color: AppTheme.primaryColor,
-                onTap: onAddTransaction ?? () {},
+                onTap: onAddTransaction,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _buildActionButton(
-                icon: Icons.account_balance_wallet,
-                label: 'Wallets',
+                icon: Icons.flag_outlined,
+                label: 'Mục tiêu',
                 color: AppTheme.secondaryColor,
-                onTap: onViewWallets ?? () {},
+                onTap: onGoals,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _buildActionButton(
-                icon: Icons.category,
-                label: 'Categories',
+                icon: Icons.notifications_none,
+                label: 'Nhắc nhở',
                 color: AppTheme.warningColor,
-                onTap: onViewCategories ?? () {},
+                onTap: onReminders,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _buildActionButton(
                 icon: Icons.workspace_premium,
-                label: 'Pro',
-                color: const Color(0xFFFFD700),
-                onTap: onSubscription ?? () {},
+                label: 'Gói Pro',
+                color: const Color(0xFFB8860B),
+                onTap: onSubscription,
               ),
             ),
           ],

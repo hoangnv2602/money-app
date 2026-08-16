@@ -22,6 +22,9 @@ import '../widgets/monthly_report.dart';
 import '../widgets/top_spending.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/sync/services/connectivity_service.dart';
+import '../../../subscription/presentation/pages/subscription_page.dart';
+import '../../../reminder/presentation/pages/reminder_list_page.dart';
+import '../../../goal/presentation/pages/goal_list_page.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -176,6 +179,28 @@ class _MainPageState extends State<MainPage> {
         ),
       ),
     );
+  }
+
+  /// Mở một màn hình rồi nạp lại trang chủ khi quay về: người dùng có thể vừa thêm
+  /// mục tiêu hay giao dịch định kỳ, số liệu ở đây phải đổi theo.
+  Future<void> _openPage(Widget page) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+    if (mounted) await _reload();
+  }
+
+  Future<void> _openAddTransaction(BuildContext context) async {
+    final height = MediaQuery.of(context).size.height;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
+      backgroundColor: Colors.transparent,
+      builder: (_) => AddTransactionSheet(height: height),
+    );
+
+    if (mounted) await _reload();
   }
 
   Widget _buildFAB() {
@@ -338,25 +363,30 @@ class _MainPageState extends State<MainPage> {
             );
           }
 
-          return const SingleChildScrollView(
+          return SingleChildScrollView(
             // Luôn cuộn được để kéo-làm-mới hoạt động cả khi nội dung ngắn.
-            physics: AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.all(16),
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                BalanceCard(),
-                SizedBox(height: 24),
-                QuickActions(),
-                SizedBox(height: 24),
-                MoneyInsider(),
-                SizedBox(height: 24),
-                MonthlyReport(),
-                SizedBox(height: 24),
-                TopSpending(),
-                SizedBox(height: 24),
-                RecentTransactions(),
-                SizedBox(height: 24),
+                const BalanceCard(),
+                const SizedBox(height: 24),
+                QuickActions(
+                  onAddTransaction: () => _openAddTransaction(context),
+                  onGoals: () => _openPage(const GoalListPage()),
+                  onReminders: () => _openPage(const ReminderListPage()),
+                  onSubscription: () => _openPage(const SubscriptionPage()),
+                ),
+                const SizedBox(height: 24),
+                const MoneyInsider(),
+                const SizedBox(height: 24),
+                const MonthlyReport(),
+                const SizedBox(height: 24),
+                const TopSpending(),
+                const SizedBox(height: 24),
+                const RecentTransactions(),
+                const SizedBox(height: 24),
               ],
             ),
           );

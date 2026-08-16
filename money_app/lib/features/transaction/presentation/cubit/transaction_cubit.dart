@@ -124,9 +124,13 @@ class TransactionCubit extends Cubit<TransactionState> {
   /// sẽ đếm lại từ trang 1 và nối trùng dữ liệu vào danh sách.
   final Map<String, int> _pages = {};
 
-  /// Kỳ đang có request bay trên đường — chặn hai lần gọi chồng nhau cho cùng một kỳ
-  /// khi người dùng vuốt nhanh.
-  final Set<String> _inFlight = {};
+  /// Lượt tải đang bay trên đường của từng kỳ.
+  ///
+  /// Giữ cả Future chứ không chỉ đánh dấu "đang bận": người gọi thứ hai phải **chờ**
+  /// lượt đang chạy chứ không được bỏ đi tay không. Trước đây chỉ có một Set và người
+  /// gọi thứ hai lặng lẽ thoát, nên nó thấy cache rỗng rồi kết luận là tải hỏng —
+  /// lưu giao dịch thứ hai là màn hình nhảy sang "Không tải được giao dịch".
+  final Map<String, Future<void>> _inFlight = {};
 
   /// Tăng mỗi khi cache đổi.
   ///
@@ -155,6 +159,8 @@ class TransactionCubit extends Cubit<TransactionState> {
   }
 
   Future<void> _onLocalChanged() async {
+    if (isClosed) return;
+
     _invalidateCache();
 
     if (state is! TransactionLoaded) return;
@@ -197,6 +203,9 @@ class TransactionCubit extends Cubit<TransactionState> {
     // Trang đã tải tới đâu là thuộc về từng kỳ, không phải một biến đếm dùng chung.
     _page = cached == null ? 1 : (_pages[key] ?? 1);
 
+    // Màn hình có thể đã đóng trong lúc chờ: người dùng bấm lưu rồi thoát ngay.
+    if (isClosed) return;
+
     if (cached != null) {
       // Hiện ngay dữ liệu cũ rồi mới lặng lẽ tải lại — đổi tab không còn nháy trắng.
       emit(cached);
@@ -212,7 +221,7 @@ class TransactionCubit extends Cubit<TransactionState> {
         walletId: _walletId, start: _start, end: _end, forceRefresh: forceRefresh);
 
     // Không có dữ liệu cũ mà tải cũng hỏng thì mới đưa người dùng sang màn hình lỗi.
-    if (cached == null && _cache[key] == null && key == _cacheKey()) {
+    if (cached == null && _cache[key] == null && key == _cacheKey() && !isClosed) {
       emit(const TransactionError('Không tải được giao dịch'));
     }
   }
@@ -229,7 +238,7 @@ class TransactionCubit extends Cubit<TransactionState> {
     final key = _keyFor(walletId, start, end);
 
     // Đã có sẵn và còn tươi, hoặc đang trên đường về — không việc gì phải gọi thêm.
-    if (_isFresh(key) || _inFlight.contains(key)) return;
+    if (_isFresh(key)) return;
 
     await _fetchInto(key, walletId: walletId, start: start, end: end);
   }
@@ -242,10 +251,29 @@ class TransactionCubit extends Cubit<TransactionState> {
     required DateTime? start,
     required DateTime? end,
     bool forceRefresh = false,
-  }) async {
-    if (_inFlight.contains(key)) return;
-    _inFlight.add(key);
+  }) {
+    // Đã có lượt cho đúng kỳ này thì dùng chung, đừng gọi API lần nữa. Trừ khi người
+    // dùng chủ động tải lại — lúc đó phải đi mạng thật, không nhận lại kết quả cũ.
+    final running = _inFlight[key];
+    if (running != null && !forceRefresh) return running;
 
+    final future =
+        _doFetch(key, walletId: walletId, start: start, end: end, forceRefresh: forceRefresh);
+    _inFlight[key] = future;
+
+    return future.whenComplete(() {
+      // Chỉ dọn nếu vẫn là lượt của mình: một lượt forceRefresh có thể đã thay chỗ.
+      if (identical(_inFlight[key], future)) _inFlight.remove(key);
+    });
+  }
+
+  Future<void> _doFetch(
+    String key, {
+    required String? walletId,
+    required DateTime? start,
+    required DateTime? end,
+    bool forceRefresh = false,
+  }) async {
     try {
       final transactions = await _repository.getTransactions(
         walletId: walletId,
@@ -279,17 +307,15 @@ class TransactionCubit extends Cubit<TransactionState> {
       _cache[key] = loaded;
       _fetchedAt[key] = DateTime.now();
       _pages[key] = 1;
-      cacheRevision.value++;
+      _bumpRevision();
 
-      if (key == _cacheKey()) {
+      if (key == _cacheKey() && !isClosed) {
         _page = 1;
         emit(loaded);
       }
     } catch (_) {
       // Nuốt lỗi ở đây là cố ý: nạp trước hỏng thì người dùng không cần biết, còn kỳ
       // đang xem thì loadTransactions tự quyết định có báo lỗi hay không.
-    } finally {
-      _inFlight.remove(key);
     }
   }
 
@@ -320,7 +346,13 @@ class TransactionCubit extends Cubit<TransactionState> {
     _cache.clear();
     _fetchedAt.clear();
     _pages.clear();
-    cacheRevision.value++;
+    _bumpRevision();
+  }
+
+  /// Một lượt tải có thể về sau khi màn hình đã đóng; bắn tín hiệu lúc đó là dùng
+  /// ChangeNotifier đã huỷ.
+  void _bumpRevision() {
+    if (!isClosed) cacheRevision.value++;
   }
 
   /// Tải thêm trang kế tiếp và nối vào danh sách đang hiển thị.
@@ -349,7 +381,7 @@ class TransactionCubit extends Cubit<TransactionState> {
       final key = _cacheKey();
       _cache[key] = merged;
       _pages[key] = _page;
-      cacheRevision.value++;
+      _bumpRevision();
       emit(merged);
     } catch (e) {
       // Tải thêm hỏng thì giữ nguyên phần đã có, không đá người dùng về màn hình lỗi.
@@ -396,7 +428,10 @@ class TransactionCubit extends Cubit<TransactionState> {
   @override
   Future<void> close() {
     _localChangesSub?.cancel();
-    cacheRevision.dispose();
+
+    // isClosed còn false ở lần gọi đầu; lần gọi thứ hai bỏ qua để không huỷ hai lần.
+    if (!isClosed) cacheRevision.dispose();
+
     return super.close();
   }
 }

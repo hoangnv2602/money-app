@@ -44,6 +44,7 @@ class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
           icon: Value(category.icon),
           color: Value(category.color),
           type: category.type,
+          groupName: Value(category.groupName),
         );
 
         batch.insert(

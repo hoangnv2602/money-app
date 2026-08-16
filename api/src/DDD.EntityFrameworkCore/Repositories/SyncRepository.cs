@@ -32,7 +32,9 @@ public class SyncRepository : ISyncRepository
     public async Task<IReadOnlyList<Category>> GetChangedCategoriesAsync(
         Guid customerId, DateTime? since, int limit) =>
         await Changed(
-            _context.Categories.Where(c => c.CustomerId == customerId || c.CustomerId == null),
+            _context.Categories
+                .Include(c => c.CategoryGroup)
+                .Where(c => c.CustomerId == customerId || c.CustomerId == null),
             since, limit);
 
     public async Task<IReadOnlyList<Budget>> GetChangedBudgetsAsync(

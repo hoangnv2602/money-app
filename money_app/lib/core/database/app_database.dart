@@ -23,8 +23,9 @@ class AppDatabase extends _$AppDatabase {
   /// v2: bỏ khái niệm "sổ" (book) — giao dịch/ngân sách gắn thẳng vào ví.
   /// v3: nền cho offline-first — tiền lưu bằng số nguyên, thêm cột đồng bộ.
   /// v4: ngân sách lưu được ở máy; bỏ cột số dư ví vì số dư nay tính ra.
+  /// v5: danh mục nhớ tên nhóm để màn chọn danh mục gom thành thẻ.
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   // For testing
   AppDatabase.forTesting(super.e);
@@ -62,6 +63,10 @@ class AppDatabase extends _$AppDatabase {
           await m.drop(categoriesTable);
           await m.drop(budgetsTable);
           await m.createAll();
+
+          // createAll dựng thẳng schema mới nhất, nên mọi bước sau đã có sẵn — chạy
+          // tiếp là thêm một cột đã tồn tại và migration ném lỗi.
+          return;
         }
 
         if (from < 4) {
@@ -74,6 +79,12 @@ class AppDatabase extends _$AppDatabase {
           // Ví thì đã có dữ liệu thật, nên bỏ cột phải giữ nguyên các dòng — đây là
           // kiểu migration bắt buộc từ nay về sau.
           await m.alterTable(TableMigration(walletsTable));
+        }
+
+        if (from < 5) {
+          // Thêm cột thì giữ nguyên dữ liệu; danh mục cũ để trống tên nhóm cho tới
+          // lượt đồng bộ kế tiếp.
+          await m.addColumn(categoriesTable, categoriesTable.groupName);
         }
       },
     );
@@ -161,6 +172,10 @@ class CategoriesTable extends Table with _SyncColumns {
   TextColumn get icon => text().nullable()();
   TextColumn get color => text().nullable()();
   IntColumn get type => integer()(); // 1 = income, 2 = expense, 3 = both
+
+  /// Tên nhóm, để màn chọn danh mục gom thành từng thẻ mà không phải hỏi API.
+  TextColumn get groupName => text().nullable()();
+
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
   @override

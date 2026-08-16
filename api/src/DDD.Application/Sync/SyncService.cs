@@ -141,6 +141,7 @@ public class SyncService : ISyncService
     private static CategorySyncDto MapCategory(CategoryEntity c) => new()
     {
         Name = c.Name,
+        CategoryGroupName = c.CategoryGroup?.Name,
         Icon = c.Icon,
         Color = c.Color,
         TransactionType = (int)c.TransactionType,

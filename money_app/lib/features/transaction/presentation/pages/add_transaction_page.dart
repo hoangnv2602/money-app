@@ -14,6 +14,7 @@ import '../widgets/amount_keypad.dart';
 import '../../domain/entities/transaction.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/utils/app_log.dart';
+import '../../../category/presentation/pages/category_picker_page.dart';
 
 class AddTransactionPage extends StatefulWidget {
   /// Giao dịch đang sửa. Null = tạo mới.
@@ -141,17 +142,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
   /// Danh mục lọc theo tab: 2 = chi tiêu, 1 = thu nhập, 3 = vay/nợ — khớp
   /// TransactionType của API.
-  List<Category> get _currentCategories {
-    final type = _transactionTypeOfTab;
-    return _categories.where((c) => c.type == type).toList();
-  }
-
-  int get _transactionTypeOfTab => switch (_selectedTabIndex) {
-        1 => 1,
-        2 => 3,
-        _ => 2,
-      };
-
   bool get _canSave {
     final amount =
         double.tryParse(_amountController.text.replaceAll(',', '')) ?? 0;
@@ -871,146 +861,31 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     );
   }
 
-  void _showCategoryPicker(BuildContext context) {
-    final categories = _currentCategories;
+  /// Mở màn chọn danh mục.
+  ///
+  /// Là một màn hình riêng chứ không phải bottom sheet nữa: danh mục đã lên tới mười
+  /// lăm cái chia làm nhiều nhóm, nhét vào nửa màn hình thì phải cuộn trong khung chật
+  /// và không có chỗ cho ô tìm kiếm.
+  Future<void> _showCategoryPicker(BuildContext context) async {
+    // Lần nạp trước hỏng thì thử lại ngay lúc người dùng cần, thay vì mở ra một màn
+    // hình trống rỗng không nói được vì sao.
+    if (_categories.isEmpty && (_categoryError != null || _loadingCategories)) {
+      await _loadCategories();
+      if (!mounted) return;
+    }
 
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) => Container(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              switch (_selectedTabIndex) {
-                0 => 'Chi tiêu',
-                1 => 'Thu nhập',
-                _ => 'Vay/Nợ',
-              },
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (_loadingCategories)
-              const Expanded(
-                child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-              )
-            else if (_categoryError != null)
-              Expanded(
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'Không tải được danh mục',
-                        style: TextStyle(color: AppTheme.textSecondary),
-                      ),
-                      const SizedBox(height: 8),
-                      OutlinedButton(
-                        onPressed: () {
-                          Navigator.pop(ctx);
-                          setState(() {
-                            _loadingCategories = true;
-                            _categoryError = null;
-                          });
-                          _loadCategories();
-                        },
-                        child: const Text('Thử lại'),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            else if (categories.isEmpty)
-              const Expanded(
-                child: Center(
-                  child: Text(
-                    'Chưa có danh mục nào cho loại giao dịch này',
-                    style: TextStyle(color: AppTheme.textSecondary),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              )
-            else
-            Expanded(
-              child: GridView.builder(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 4,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 0.75,
-                ),
-                itemCount: categories.length,
-                itemBuilder: (ctx, index) {
-                  final category = categories[index];
-                  final isSelected = _selectedCategory?.id == category.id;
-                  final color = _parseColor(category.color);
-
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() => _selectedCategory = category);
-                      Navigator.pop(ctx);
-                    },
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 52,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            color: isSelected ? color : color.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(14),
-                            border: isSelected
-                                ? Border.all(color: color, width: 2)
-                                : null,
-                          ),
-                          child: Icon(
-                            _getCategoryIcon(category.icon),
-                            color: isSelected ? Colors.white : color,
-                            size: 24,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          category.name,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                            color: isSelected ? color : AppTheme.textSecondary,
-                          ),
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 8),
-          ],
+    final picked = await Navigator.push<Category>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CategoryPickerPage(
+          categories: _categories,
+          selected: _selectedCategory,
+          initialTab: _selectedTabIndex,
         ),
       ),
     );
+
+    if (picked != null) setState(() => _selectedCategory = picked);
   }
 
   void _showDatePicker() async {

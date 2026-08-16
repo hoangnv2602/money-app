@@ -226,6 +226,7 @@ public class CategoryService : ICategoryService
             CustomerId = category.CustomerId,
             IsSystem = category.IsSystem,
             Name = category.Name,
+            CategoryGroupName = category.CategoryGroup?.Name,
             Color = category.Color,
             Icon = category.Icon,
             CategoryGroupId = category.CategoryGroupId,

@@ -1,0 +1,196 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:money_app/features/category/domain/entities/category.dart';
+import 'package:money_app/features/category/presentation/pages/category_picker_page.dart';
+
+void main() {
+  const categories = [
+    Category(
+      id: 'c-1',
+      name: 'Ăn uống',
+      icon: 'restaurant',
+      color: '#F97316',
+      type: 2,
+      groupName: 'Thiết yếu',
+    ),
+    Category(
+      id: 'c-2',
+      name: 'Cà phê',
+      icon: 'coffee',
+      color: '#A855F7',
+      type: 2,
+      groupName: 'Lối sống',
+    ),
+    Category(
+      id: 'c-3',
+      name: 'Lương',
+      icon: 'work',
+      color: '#22C55E',
+      type: 1,
+      groupName: 'Thu nhập',
+    ),
+    Category(
+      id: 'c-4',
+      name: 'Vay mượn',
+      icon: 'handshake',
+      color: '#F59E0B',
+      type: 3,
+      groupName: 'Lối sống',
+    ),
+  ];
+
+  Future<Category?> pump(
+    WidgetTester tester, {
+    Category? selected,
+    int initialTab = 0,
+  }) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    Category? result;
+
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: ElevatedButton(
+              onPressed: () async {
+                result = await Navigator.push<Category>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => CategoryPickerPage(
+                      categories: categories,
+                      selected: selected,
+                      initialTab: initialTab,
+                    ),
+                  ),
+                );
+              },
+              child: const Text('mở'),
+            ),
+          ),
+        ),
+      ),
+    ));
+
+    await tester.tap(find.text('mở'));
+    await tester.pumpAndSettle();
+
+    return result;
+  }
+
+  testWidgets('có tiêu đề, ba tab và ô tìm kiếm', (tester) async {
+    await pump(tester);
+
+    expect(find.text('Chọn nhóm'), findsOneWidget);
+    for (final tab in ['Khoản chi', 'Khoản thu', 'Vay/Nợ']) {
+      expect(find.text(tab), findsOneWidget);
+    }
+    expect(find.text('Tìm kiếm'), findsOneWidget);
+  });
+
+  testWidgets('gom danh mục theo nhóm', (tester) async {
+    await pump(tester);
+
+    expect(find.text('Thiết yếu'), findsOneWidget);
+    expect(find.text('Lối sống'), findsOneWidget);
+    expect(find.text('Ăn uống'), findsOneWidget);
+    expect(find.text('Cà phê'), findsOneWidget);
+  });
+
+  /// Danh mục thuộc về loại giao dịch; hiện lẫn lộn thì người dùng chọn được một danh
+  /// mục mà server sẽ từ chối.
+  testWidgets('mỗi tab chỉ hiện danh mục đúng loại', (tester) async {
+    await pump(tester);
+
+    expect(find.text('Lương'), findsNothing);
+
+    await tester.tap(find.text('Khoản thu'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lương'), findsOneWidget);
+    expect(find.text('Ăn uống'), findsNothing);
+
+    await tester.tap(find.text('Vay/Nợ'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vay mượn'), findsOneWidget);
+  });
+
+  testWidgets('mở đúng tab của loại giao dịch đang chọn', (tester) async {
+    await pump(tester, initialTab: 1);
+
+    expect(find.text('Lương'), findsOneWidget);
+  });
+
+  testWidgets('tìm kiếm lọc theo tên danh mục', (tester) async {
+    await pump(tester);
+
+    await tester.enterText(find.byType(TextField), 'cà');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cà phê'), findsOneWidget);
+    expect(find.text('Ăn uống'), findsNothing);
+  });
+
+  /// Gõ tên nhóm cũng phải ra: người dùng nhớ "thiết yếu" chứ không nhớ từng danh mục.
+  testWidgets('tìm kiếm lọc được cả theo tên nhóm', (tester) async {
+    await pump(tester);
+
+    await tester.enterText(find.byType(TextField), 'thiết yếu');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ăn uống'), findsOneWidget);
+    expect(find.text('Cà phê'), findsNothing);
+  });
+
+  testWidgets('không khớp gì thì nói rõ, không để màn hình trống', (tester) async {
+    await pump(tester);
+
+    await tester.enterText(find.byType(TextField), 'xyz');
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Không tìm thấy'), findsOneWidget);
+  });
+
+  testWidgets('chạm một danh mục thì trả về đúng danh mục đó', (tester) async {
+    Category? picked;
+
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: ElevatedButton(
+              onPressed: () async {
+                picked = await Navigator.push<Category>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const CategoryPickerPage(categories: categories),
+                  ),
+                );
+              },
+              child: const Text('mở'),
+            ),
+          ),
+        ),
+      ),
+    ));
+
+    await tester.tap(find.text('mở'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Cà phê'));
+    await tester.pumpAndSettle();
+
+    expect(picked?.id, 'c-2');
+  });
+
+  testWidgets('danh mục đang chọn có dấu tích', (tester) async {
+    await pump(tester, selected: categories[1]);
+
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+  });
+}

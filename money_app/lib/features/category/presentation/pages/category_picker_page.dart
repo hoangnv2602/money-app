@@ -1,0 +1,259 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/category_icons.dart';
+import '../../domain/entities/category.dart';
+
+/// Màn chọn danh mục.
+///
+/// Là một màn hình đầy đủ chứ không phải bottom sheet: người dùng có tới mười lăm danh
+/// mục chia làm nhiều nhóm, nhét vào nửa màn hình thì phải cuộn trong một khung chật.
+///
+/// Trả về [Category] đã chọn, hoặc null nếu người dùng quay lại.
+class CategoryPickerPage extends StatefulWidget {
+  final List<Category> categories;
+  final Category? selected;
+
+  /// Tab mở sẵn: 0 = khoản chi, 1 = khoản thu, 2 = vay/nợ.
+  final int initialTab;
+
+  const CategoryPickerPage({
+    super.key,
+    required this.categories,
+    this.selected,
+    this.initialTab = 0,
+  });
+
+  @override
+  State<CategoryPickerPage> createState() => _CategoryPickerPageState();
+}
+
+class _CategoryPickerPageState extends State<CategoryPickerPage> {
+  static const _tabLabels = ['Khoản chi', 'Khoản thu', 'Vay/Nợ'];
+
+  /// Thứ tự tab -> mã loại giao dịch của API.
+  static const _tabTypes = [2, 1, 3];
+
+  late int _tab;
+  String _keyword = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _tab = widget.initialTab;
+  }
+
+  List<Category> get _visible {
+    final keyword = _keyword.trim().toLowerCase();
+
+    return widget.categories.where((c) {
+      if (c.type != _tabTypes[_tab]) return false;
+      if (keyword.isEmpty) return true;
+
+      // Tìm cả theo tên nhóm: gõ "ăn" phải ra được mọi danh mục trong nhóm Ăn uống.
+      return c.name.toLowerCase().contains(keyword) ||
+          (c.groupName?.toLowerCase().contains(keyword) ?? false);
+    }).toList();
+  }
+
+  /// Gom theo nhóm, giữ nguyên thứ tự nhóm xuất hiện lần đầu.
+  Map<String, List<Category>> get _grouped {
+    final groups = <String, List<Category>>{};
+
+    for (final category in _visible) {
+      // Dữ liệu cache cũ chưa có tên nhóm; dồn vào một thẻ chung thay vì bỏ đi.
+      groups.putIfAbsent(category.groupName ?? 'Khác', () => []).add(category);
+    }
+
+    return groups;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = _grouped;
+
+    return Scaffold(
+      backgroundColor: AppTheme.backgroundColor,
+      appBar: AppBar(
+        backgroundColor: AppTheme.backgroundColor,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppTheme.textPrimary),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          'Chọn nhóm',
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.textPrimary,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: Column(
+        children: [
+          _buildTabs(),
+          Expanded(
+            child: groups.isEmpty
+                ? _buildEmpty()
+                : ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                    children: [
+                      for (final entry in groups.entries)
+                        _buildGroupCard(entry.key, entry.value),
+                    ],
+                  ),
+          ),
+          _buildSearch(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTabs() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < _tabLabels.length; i++)
+            Expanded(
+              child: GestureDetector(
+                onTap: () => setState(() => _tab = i),
+                behavior: HitTestBehavior.opaque,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  decoration: BoxDecoration(
+                    color: _tab == i ? Colors.white : Colors.transparent,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    _tabLabels[i],
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: _tab == i ? FontWeight.w600 : FontWeight.normal,
+                      color: _tab == i ? AppTheme.textPrimary : AppTheme.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGroupCard(String groupName, List<Category> items) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: Row(
+              children: [
+                Text(
+                  groupName,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          for (var i = 0; i < items.length; i++)
+            _buildRow(items[i], isLast: i == items.length - 1),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRow(Category category, {required bool isLast}) {
+    final color = parseCategoryColor(category.color);
+    final isSelected = category.id == widget.selected?.id;
+
+    return InkWell(
+      onTap: () => Navigator.pop(context, category),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          border: isLast
+              ? null
+              : const Border(bottom: BorderSide(color: Color(0xFFF1F5F9))),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              child: Icon(categoryIcon(category.icon), color: Colors.white, size: 20),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                category.name,
+                style: const TextStyle(fontSize: 16, color: AppTheme.textPrimary),
+              ),
+            ),
+            if (isSelected)
+              const Icon(Icons.check_circle, color: AppTheme.primaryColor, size: 22),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmpty() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Text(
+          _keyword.isEmpty
+              ? 'Chưa có danh mục nào cho loại này'
+              : 'Không tìm thấy danh mục nào khớp "$_keyword"',
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppTheme.textSecondary),
+        ),
+      ),
+    );
+  }
+
+  /// Ô tìm kiếm đặt dưới cùng, trong tầm ngón cái — danh sách dài thì đây là cách nhanh
+  /// nhất để tới đúng danh mục.
+  Widget _buildSearch() {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: SafeArea(
+        top: false,
+        child: TextField(
+          onChanged: (value) => setState(() => _keyword = value),
+          decoration: InputDecoration(
+            hintText: 'Tìm kiếm',
+            prefixIcon: const Icon(Icons.search, color: AppTheme.textSecondary),
+            filled: true,
+            fillColor: const Color(0xFFF1F5F9),
+            contentPadding: EdgeInsets.zero,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(24),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

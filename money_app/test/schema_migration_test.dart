@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -106,7 +107,7 @@ void main() {
       // Chạm vào database để Drift thực sự chạy migration.
       final transactions = await db.select(db.transactionsTable).get();
 
-      expect(db.schemaVersion, 4);
+      expect(db.schemaVersion, 5);
 
       // Bảng cache được dựng lại nên rỗng — đúng như migration mô tả.
       expect(transactions, isEmpty);
@@ -197,6 +198,37 @@ void main() {
         is_deleted INTEGER NOT NULL DEFAULT 0,
         is_synced INTEGER NOT NULL DEFAULT 1
       );
+      CREATE TABLE categories_table (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        category_id TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        icon TEXT NULL,
+        color TEXT NULL,
+        type INTEGER NOT NULL,
+        created_at INTEGER NOT NULL,
+        remote_updated_at INTEGER NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        is_synced INTEGER NOT NULL DEFAULT 1
+      );
+      CREATE TABLE transactions_table (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        transaction_id TEXT NOT NULL UNIQUE,
+        wallet_id TEXT NOT NULL,
+        category_id TEXT NULL,
+        description TEXT NOT NULL,
+        amount INTEGER NOT NULL,
+        transaction_type INTEGER NOT NULL,
+        transaction_date INTEGER NOT NULL,
+        note TEXT NULL,
+        transfer_group_id TEXT NULL,
+        counter_wallet_id TEXT NULL,
+        is_recurring INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NULL,
+        remote_updated_at INTEGER NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        is_synced INTEGER NOT NULL DEFAULT 1
+      );
     ''');
 
     db.execute(
@@ -244,6 +276,28 @@ void main() {
     expect(row.month, 8);
     expect(row.year, 2026);
     expect(Money.fromStorage(row.amount), 4000000.0);
+
+    await db.close();
+  });
+
+  test('nâng v3 lên v5 thì danh mục có thêm cột tên nhóm', () async {
+    createV3Database();
+
+    final db = AppDatabase.forTesting(NativeDatabase(file));
+
+    await db.into(db.categoriesTable).insert(
+          CategoriesTableCompanion.insert(
+            categoryId: 'c-1',
+            name: 'Cà phê',
+            type: 2,
+            groupName: const Value('Ăn uống'),
+            // Bảng dựng tay ở fixture v3 không có DEFAULT cho created_at.
+            createdAt: Value(DateTime(2026, 8, 1)),
+          ),
+        );
+
+    final row = await db.select(db.categoriesTable).getSingle();
+    expect(row.groupName, 'Ăn uống');
 
     await db.close();
   });

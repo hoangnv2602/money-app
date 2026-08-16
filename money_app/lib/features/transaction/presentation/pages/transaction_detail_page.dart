@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/transaction.dart';
-import '../cubit/transaction_cubit.dart';
+import '../../domain/repositories/transaction_repository.dart';
 import 'add_transaction_page.dart';
 
 /// Chi tiết một giao dịch: xem, sửa, sao chép, xoá.
@@ -281,7 +281,10 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
     final navigator = Navigator.of(context);
 
     try {
-      await sl<TransactionCubit>().deleteTransaction(_transaction.id);
+      // Gọi thẳng repository chứ không dựng thêm một TransactionCubit: cubit đăng ký
+      // kiểu factory nên ở đây sẽ ra một instance mới, và nó lại tự nạp lại toàn bộ
+      // lịch sử. Sổ giao dịch phía sau đã nghe tín hiệu đổi dữ liệu rồi.
+      await sl<TransactionRepository>().deleteTransaction(_transaction.id);
       if (!mounted) return;
 
       messenger.showSnackBar(const SnackBar(content: Text('Đã xoá giao dịch')));

@@ -362,7 +362,8 @@ void main() {
     final afterFirstLoad = reads;
 
     signal.add(null);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    // Cubit gom tín hiệu trong 400ms rồi mới nạp.
+    await Future<void>.delayed(const Duration(milliseconds: 600));
 
     expect(reads, greaterThan(afterFirstLoad), reason: 'có tín hiệu thì phải nạp lại');
     expect(reads, lessThan(afterFirstLoad + 5),

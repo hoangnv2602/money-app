@@ -11,6 +11,7 @@ import 'package:money_app/features/transaction/data/datasources/transaction_remo
 import 'package:money_app/features/transaction/data/repositories/transaction_repository_impl.dart';
 import 'package:money_app/features/transaction/domain/entities/transaction.dart';
 import 'package:money_app/features/transaction/domain/entities/transaction_totals.dart';
+import 'package:money_app/features/transaction/domain/repositories/transaction_repository.dart';
 import 'package:money_app/features/transaction/presentation/cubit/transaction_cubit.dart';
 
 /// Server có thật và trả về danh sách rỗng — đúng tình huống người dùng vừa cài app,
@@ -179,9 +180,105 @@ void main() {
 
     // Người dùng lưu từ sheet — một cubit hoàn toàn khác.
     await cubit.addTransaction(sheetPayload());
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    // Cubit gom tín hiệu đổi dữ liệu trong 400ms rồi mới nạp một lượt.
+    await Future<void>.delayed(const Duration(milliseconds: 600));
 
     expect((listCubit.state as TransactionLoaded).transactions, hasLength(1),
         reason: 'sổ giao dịch phải tự hiện giao dịch mới');
   });
+
+  /// Một thao tác xoá sinh ra nhiều lượt ghi xuống SQLite (xoá bản ghi, xếp hàng đợi,
+  /// đánh dấu đã đồng bộ). Nạp lại theo từng lượt thì màn hình chớp mấy lần liền.
+  test('nhiều lượt ghi dồn dập chỉ gây một lượt nạp lại', () async {
+    final finance = FinanceService(FinanceLocalDataSourceImpl(db), db);
+    var reads = 0;
+
+    final listCubit = TransactionCubit(
+      _CountingRepository(
+        TransactionRepositoryImpl(
+          remoteDataSource: _EmptyRemote(),
+          localDataSource: TransactionLocalDataSourceImpl(db),
+          financeService: finance,
+          outbox: SyncDao(db),
+        ),
+        () => reads++,
+      ),
+      localChanges: finance.watchChanges(),
+    );
+    addTearDown(listCubit.close);
+
+    await listCubit.loadTransactions();
+    final before = reads;
+
+    // Năm lượt ghi cách nhau một nhịp, đúng kiểu một thao tác xoá kèm đồng bộ gây ra:
+    // xoá bản ghi -> xếp hàng đợi -> gửi lên -> đánh dấu đã đồng bộ. Ghi liền tay thì
+    // Drift tự gộp thành một sự kiện và không tái hiện được vấn đề.
+    final local = TransactionLocalDataSourceImpl(db);
+    for (var i = 0; i < 5; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      await local.saveTransaction(Transaction(
+        id: 'tx-burst-$i',
+        walletId: 'w-1',
+        description: 'Ghi liên tiếp $i',
+        amount: 1000,
+        type: TransactionType.expense,
+        transactionDate: DateTime(2026, 8, 16),
+        createdAt: DateTime(2026, 8, 16),
+      ));
+    }
+
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+
+    expect(reads - before, 1,
+        reason: 'gom lại thành đúng một lượt nạp, không phải năm');
+  });
+}
+
+/// Đếm số lượt đọc để bắt việc nạp lại thừa.
+class _CountingRepository implements TransactionRepository {
+  final TransactionRepository _inner;
+  final void Function() _onRead;
+
+  _CountingRepository(this._inner, this._onRead);
+
+  @override
+  Future<List<Transaction>> getTransactions({
+    String? walletId,
+    DateTime? startDate,
+    DateTime? endDate,
+    int page = 1,
+    int pageSize = 50,
+    bool forceRefresh = false,
+  }) {
+    _onRead();
+    return _inner.getTransactions(
+      walletId: walletId,
+      startDate: startDate,
+      endDate: endDate,
+      page: page,
+      pageSize: pageSize,
+      forceRefresh: forceRefresh,
+    );
+  }
+
+  @override
+  Future<TransactionTotals> getTotals({
+    String? walletId,
+    DateTime? startDate,
+    DateTime? endDate,
+  }) =>
+      _inner.getTotals(walletId: walletId, startDate: startDate, endDate: endDate);
+
+  @override
+  Future<Transaction> getTransaction(String id) => _inner.getTransaction(id);
+  @override
+  Future<Transaction> createTransaction(Map<String, dynamic> data) =>
+      _inner.createTransaction(data);
+  @override
+  Future<void> createTransfer(Map<String, dynamic> data) => _inner.createTransfer(data);
+  @override
+  Future<Transaction> updateTransaction(String id, Map<String, dynamic> data) =>
+      _inner.updateTransaction(id, data);
+  @override
+  Future<void> deleteTransaction(String id) => _inner.deleteTransaction(id);
 }

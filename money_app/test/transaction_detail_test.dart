@@ -13,6 +13,7 @@ import 'package:money_app/features/transaction/data/datasources/transaction_loca
 import 'package:money_app/features/transaction/data/datasources/transaction_remote_datasource.dart';
 import 'package:money_app/features/transaction/data/repositories/transaction_repository_impl.dart';
 import 'package:money_app/features/transaction/domain/entities/transaction.dart';
+import 'package:money_app/features/transaction/domain/repositories/transaction_repository.dart';
 import 'package:money_app/features/transaction/domain/entities/transaction_totals.dart';
 import 'package:money_app/features/transaction/presentation/cubit/transaction_cubit.dart';
 import 'package:money_app/features/transaction/presentation/pages/transaction_detail_page.dart';
@@ -126,6 +127,7 @@ void main() {
       outbox: dao,
     );
 
+    sl.registerLazySingleton<TransactionRepository>(() => repository);
     sl.registerLazySingleton<TransactionCubit>(() => TransactionCubit(repository));
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
     sl.registerLazySingleton<CategoryRepository>(() => _FakeCategoryRepository());

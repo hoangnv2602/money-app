@@ -815,16 +815,17 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// Chân danh sách: vòng quay khi đang tải thêm, hoặc câu tổng kết khi đã hết.
   /// Chân danh sách của đúng kỳ đang vẽ — trước đây đọc state của cubit nên trang kề
   /// hiện tổng số giao dịch của kỳ khác.
-  /// Mở chi tiết một giao dịch; quay về thì nạp lại vì có thể vừa sửa hoặc xoá.
+  /// Mở chi tiết một giao dịch.
   Future<void> _openDetail(Transaction transaction) async {
-    final changed = await Navigator.push<bool>(
+    await Navigator.push<bool>(
       context,
       MaterialPageRoute(
         builder: (_) => TransactionDetailPage(transaction: transaction),
       ),
     );
 
-    if (changed == true && mounted) _loadTransactions(refreshWallets: true);
+    // Không nạp lại ở đây: ghi vào SQLite đã bắn tín hiệu đổi dữ liệu và cubit tự nạp.
+    // Gọi thêm một lượt nữa là màn hình chớp hai lần cho cùng một thao tác.
   }
 
   /// Dòng nhỏ dưới tên: ghi chú, kèm tên ví khi đang xem gộp nhiều ví.

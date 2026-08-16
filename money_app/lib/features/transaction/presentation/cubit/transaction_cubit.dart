@@ -148,6 +148,14 @@ class TransactionCubit extends Cubit<TransactionState> {
   int _page = 1;
 
   StreamSubscription<void>? _localChangesSub;
+  Timer? _localChangesDebounce;
+
+  /// Gom các tín hiệu đổi dữ liệu dồn dập thành một lượt nạp.
+  ///
+  /// Một thao tác xoá sinh ra nhiều lượt ghi xuống SQLite: xoá bản ghi, xếp vào hàng
+  /// đợi, gửi lên server xong lại đánh dấu đã đồng bộ. Mỗi lượt ghi bắn một tín hiệu,
+  /// và nạp lại theo từng cái thì màn hình chớp mấy lần liền cho một thao tác.
+  static const Duration _localChangesWindow = Duration(milliseconds: 400);
 
   /// [localChanges] bắn mỗi khi dữ liệu trong máy đổi — chủ yếu là sau một lượt đồng bộ.
   ///
@@ -155,7 +163,10 @@ class TransactionCubit extends Cubit<TransactionState> {
   /// mạng, không ghi gì xuống SQLite, nên không tự kích hoạt chính mình.
   TransactionCubit(this._repository, {Stream<void>? localChanges})
       : super(TransactionInitial()) {
-    _localChangesSub = localChanges?.listen((_) => _onLocalChanged());
+    _localChangesSub = localChanges?.listen((_) {
+      _localChangesDebounce?.cancel();
+      _localChangesDebounce = Timer(_localChangesWindow, _onLocalChanged);
+    });
   }
 
   Future<void> _onLocalChanged() async {
@@ -425,6 +436,7 @@ class TransactionCubit extends Cubit<TransactionState> {
 
   @override
   Future<void> close() {
+    _localChangesDebounce?.cancel();
     _localChangesSub?.cancel();
 
     // isClosed còn false ở lần gọi đầu; lần gọi thứ hai bỏ qua để không huỷ hai lần.

@@ -19,7 +19,10 @@ class CategoryRepositoryImpl implements CategoryRepository {
     final cached = await _localDataSource.getCategories();
 
     if (cached.isNotEmpty) {
-      if (!forceRefresh) unawaited(_refreshQuietly());
+      // Không gọi mạng ở đây. Trước đây mỗi lượt đọc bắn thêm một lượt làm mới nền,
+      // mà lượt làm mới ghi xuống SQLite lại bắn sự kiện đổi dữ liệu -> màn hình đọc
+      // lại -> làm mới lần nữa: vòng lặp vô tận. Việc kéo dữ liệu về nay là của
+      // SyncEngine, đọc chỉ là đọc.
       return cached;
     }
 
@@ -33,14 +36,6 @@ class CategoryRepositoryImpl implements CategoryRepository {
   Future<void> _refresh() async {
     final categories = await _remoteDataSource.getCategories();
     await _localDataSource.saveCategories(categories);
-  }
-
-  Future<void> _refreshQuietly() async {
-    try {
-      await _refresh();
-    } catch (_) {
-      // Không có mạng là chuyện bình thường ở app offline-first.
-    }
   }
 
   @override

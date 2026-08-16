@@ -211,6 +211,7 @@ void main() {
       remoteDataSource: _OfflineWalletRemote(),
       localDataSource: walletLocal,
       financeService: finance,
+      outbox: SyncDao(db),
     );
 
     final budgetLocal = BudgetLocalDataSourceImpl(db);
@@ -234,6 +235,7 @@ void main() {
       _OfflineBudgetRemote(),
       budgetLocal,
       finance,
+      SyncDao(db),
     );
 
     final categoryLocal = CategoryLocalDataSourceImpl(db);

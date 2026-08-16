@@ -201,6 +201,8 @@ Future<void> initializeDependencies() async {
       remoteDataSource: sl<WalletRemoteDataSource>(),
       localDataSource: sl<WalletLocalDataSource>(),
       financeService: sl<FinanceService>(),
+      outbox: sl<SyncDao>(),
+      onQueued: () => sl<SyncEngine>().pushPending(),
     ),
   );
 
@@ -222,6 +224,8 @@ Future<void> initializeDependencies() async {
       sl<BudgetRemoteDataSource>(),
       sl<BudgetLocalDataSource>(),
       sl<FinanceService>(),
+      sl<SyncDao>(),
+      onQueued: () => sl<SyncEngine>().pushPending(),
     ),
   );
 
@@ -238,10 +242,18 @@ Future<void> initializeDependencies() async {
   sl.registerFactory<AuthCubit>(() => AuthCubit(sl<AuthRepository>()));
 
   sl.registerFactory<TransactionCubit>(
-    () => TransactionCubit(sl<TransactionRepository>()),
+    () => TransactionCubit(
+      sl<TransactionRepository>(),
+      localChanges: sl<FinanceService>().watchChanges(),
+    ),
   );
 
-  sl.registerFactory<WalletCubit>(() => WalletCubit(sl<WalletRepository>()));
+  sl.registerFactory<WalletCubit>(
+    () => WalletCubit(
+      sl<WalletRepository>(),
+      localChanges: sl<FinanceService>().watchChanges(),
+    ),
+  );
 
   sl.registerFactory<CategoryCubit>(
     () => CategoryCubit(sl<CategoryRepository>()),

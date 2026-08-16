@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
@@ -19,6 +21,7 @@ import '../widgets/money_insider.dart';
 import '../widgets/monthly_report.dart';
 import '../widgets/top_spending.dart';
 import '../../../../core/sync/sync_engine.dart';
+import '../../../../core/sync/services/connectivity_service.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -34,6 +37,12 @@ class _MainPageState extends State<MainPage> {
   late final HomeCubit _homeCubit;
   late final WalletCubit _walletCubit;
 
+  StreamSubscription<bool>? _connectionSub;
+
+  /// Chặn hai lượt đồng bộ chạy chồng nhau: vào app đúng lúc mạng vừa có lại thì cả hai
+  /// nguồn cùng kích hoạt, và hàng đợi sẽ bị gửi trùng.
+  bool _syncing = false;
+
   @override
   void initState() {
     super.initState();
@@ -41,6 +50,12 @@ class _MainPageState extends State<MainPage> {
     _walletCubit = sl<WalletCubit>()..loadWallets();
 
     _syncInBackground();
+
+    // Có mạng trở lại thì đẩy ngay những gì đã ghi lúc offline. Không có bước này thì
+    // hàng đợi nằm im tới lần mở app sau, và người dùng tưởng đã lưu lên server rồi.
+    _connectionSub = sl<ConnectivityService>().connectionStream.listen((online) {
+      if (online) _syncInBackground();
+    });
   }
 
   /// Đồng bộ một lượt khi vào app: đẩy những gì đã ghi lúc không có mạng, rồi kéo về
@@ -49,7 +64,11 @@ class _MainPageState extends State<MainPage> {
   /// Chạy ở nền và nuốt lỗi: mất mạng là chuyện bình thường, các màn hình đã có dữ liệu
   /// trong máy để hiển thị nên không có gì để báo cho người dùng.
   Future<void> _syncInBackground() async {
+    if (_syncing) return;
+    _syncing = true;
+
     final outcome = await sl<SyncEngine>().syncNow();
+    _syncing = false;
 
     // Có dữ liệu mới về thì nạp lại những gì đang hiện; không thì để yên cho khỏi nháy.
     if (!mounted || !outcome.changedAnything) return;
@@ -60,6 +79,7 @@ class _MainPageState extends State<MainPage> {
 
   @override
   void dispose() {
+    _connectionSub?.cancel();
     _homeCubit.close();
     _walletCubit.close();
     super.dispose();

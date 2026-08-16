@@ -97,9 +97,13 @@ Số dư ví, tổng thu/chi và số đã tiêu của ngân sách **tính tại
 không hỏi API. Ví, giao dịch, ngân sách và danh mục đều đọc từ máy trước; mục tiêu, nhắc
 nhở, định kỳ và gói đăng ký thì vẫn online-only.
 
-`FinanceService.watchChanges()` đã có nhưng **chưa ai nghe**. Muốn nối vào cubit thì
-phải tránh vòng lặp: mỗi lượt làm mới ghi xuống SQLite lại bắn một sự kiện, sự kiện đó
-kích hoạt lượt đọc mới, lượt đọc lại làm mới lần nữa.
+**Đọc là đọc thuần — không gọi mạng.** Repository chỉ đọc SQLite; kéo dữ liệu về là việc
+của `SyncEngine`. Trước đây mỗi lượt đọc bắn kèm một lượt làm mới nền, và đó chính là thứ
+khiến không thể nghe `watchChanges` (đọc → làm mới → ghi → báo đổi → đọc lại, vô tận).
+Đừng thêm lại lời gọi mạng vào đường đọc.
+
+`TransactionCubit` và `WalletCubit` nghe `FinanceService.watchChanges()` để nạp lại sau
+mỗi lượt đồng bộ.
 
 ## Ghi khi không có mạng
 
@@ -111,8 +115,11 @@ người dùng vừa tạo mà chưa kịp gửi.
 Khi áp dữ liệu server về, bản ghi có `isSynced = false` **bị bỏ qua**: đó là thay đổi tại
 máy chưa gửi đi, đè lên là mất trắng và im lặng.
 
-Đường ghi của ví và ngân sách **chưa qua hàng đợi** — vẫn gọi thẳng API, mất mạng là lỗi.
-`SyncEngine` đã hiểu cả hai loại, chỉ còn thiếu chỗ xếp hàng ở repository.
+Giao dịch, ví và ngân sách đều ghi qua hàng đợi. Danh mục thì không — chủ yếu do server
+cấp sẵn.
+
+`MainPage` đồng bộ một lượt lúc vào app và mỗi khi mạng có lại (`ConnectivityService`),
+có cờ chặn hai lượt chạy chồng nhau.
 
 ## Cache và làm mới
 

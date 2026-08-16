@@ -7,7 +7,8 @@ import '../../../../core/utils/money.dart';
 abstract class WalletLocalDataSource {
   Future<List<Wallet>> getWallets({String? customerId});
   Future<Wallet?> getWallet(String id);
-  Future<void> saveWallet(Wallet wallet);
+  /// [isSynced] false = ví do người dùng tạo tại máy, chưa đẩy lên được.
+  Future<void> saveWallet(Wallet wallet, {bool isSynced = true});
   Future<void> saveWallets(List<Wallet> wallets);
   Future<void> deleteWallet(String id);
   Future<void> clearWallets();
@@ -43,13 +44,13 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
   }
 
   @override
-  Future<void> saveWallet(Wallet wallet) async {
+  Future<void> saveWallet(Wallet wallet, {bool isSynced = true}) async {
     await _database
         .into(_database.walletsTable)
         .insert(
-          _toCompanion(wallet),
+          _toCompanion(wallet, isSynced: isSynced),
           onConflict: DoUpdate(
-            (_) => _toCompanion(wallet),
+            (_) => _toCompanion(wallet, isSynced: isSynced),
             target: [_database.walletsTable.walletId],
           ),
         );
@@ -93,7 +94,7 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
     );
   }
 
-  WalletsTableCompanion _toCompanion(Wallet wallet) {
+  WalletsTableCompanion _toCompanion(Wallet wallet, {bool isSynced = true}) {
     return WalletsTableCompanion.insert(
       walletId: wallet.id,
       customerId: Value(wallet.customerId),
@@ -110,6 +111,7 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
       createdAt: wallet.createdAt == null
           ? const Value.absent()
           : Value(wallet.createdAt!),
+      isSynced: Value(isSynced),
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
@@ -141,7 +143,29 @@ class TransactionCubit extends Cubit<TransactionState> {
 
   int _page = 1;
 
-  TransactionCubit(this._repository) : super(TransactionInitial());
+  StreamSubscription<void>? _localChangesSub;
+
+  /// [localChanges] bắn mỗi khi dữ liệu trong máy đổi — chủ yếu là sau một lượt đồng bộ.
+  ///
+  /// An toàn để nghe vì đường đọc của repository nay là đọc thuần: nạp lại không gọi
+  /// mạng, không ghi gì xuống SQLite, nên không tự kích hoạt chính mình.
+  TransactionCubit(this._repository, {Stream<void>? localChanges})
+      : super(TransactionInitial()) {
+    _localChangesSub = localChanges?.listen((_) => _onLocalChanged());
+  }
+
+  Future<void> _onLocalChanged() async {
+    _invalidateCache();
+
+    if (state is! TransactionLoaded) return;
+
+    await loadTransactions(
+      walletId: _walletId,
+      allWallets: _walletId == null,
+      start: _start,
+      end: _end,
+    );
+  }
 
   String? get walletId => _walletId;
   DateTime? get start => _start;
@@ -371,6 +395,7 @@ class TransactionCubit extends Cubit<TransactionState> {
 
   @override
   Future<void> close() {
+    _localChangesSub?.cancel();
     cacheRevision.dispose();
     return super.close();
   }

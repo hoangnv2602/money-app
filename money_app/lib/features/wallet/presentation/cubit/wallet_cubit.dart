@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import '../../domain/entities/wallet.dart';
@@ -41,7 +43,21 @@ class WalletError extends WalletState {
 class WalletCubit extends Cubit<WalletState> {
   final WalletRepository _repository;
 
-  WalletCubit(this._repository) : super(WalletInitial());
+  StreamSubscription<void>? _localChangesSub;
+
+  /// [localChanges] bắn sau mỗi lượt đồng bộ; nghe được vì đọc nay là đọc thuần.
+  WalletCubit(this._repository, {Stream<void>? localChanges})
+      : super(WalletInitial()) {
+    _localChangesSub = localChanges?.listen((_) {
+      if (state is WalletLoaded) loadWallets();
+    });
+  }
+
+  @override
+  Future<void> close() {
+    _localChangesSub?.cancel();
+    return super.close();
+  }
 
   Future<void> loadWallets({String? customerId, bool forceRefresh = false}) async {
     emit(WalletLoading());

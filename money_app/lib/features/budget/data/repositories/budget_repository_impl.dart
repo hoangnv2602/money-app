@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:uuid/uuid.dart';
+
 import '../../../../core/finance/finance_service.dart';
+import '../../../../core/sync/dao/sync_dao.dart';
 import '../../domain/entities/budget.dart';
 import '../../domain/repositories/budget_repository.dart';
 import '../datasources/budget_local_datasource.dart';
@@ -14,12 +17,20 @@ class BudgetRepositoryImpl implements BudgetRepository {
   final BudgetRemoteDataSource _remoteDataSource;
   final BudgetLocalDataSource _localDataSource;
   final FinanceService _financeService;
+  final SyncDao _outbox;
+
+  /// Gọi sau khi xếp hàng xong, để thử gửi ngay nếu đang có mạng.
+  final Future<void> Function()? onQueued;
+
+  final Uuid _uuid = const Uuid();
 
   BudgetRepositoryImpl(
     this._remoteDataSource,
     this._localDataSource,
     this._financeService,
-  );
+    this._outbox, {
+    this.onQueued,
+  });
 
   @override
   Future<List<Budget>> getBudgets({
@@ -38,13 +49,11 @@ class BudgetRepositoryImpl implements BudgetRepository {
       walletId: walletId,
     );
 
+    // Không gọi mạng ở đây. Trước đây mỗi lượt đọc bắn thêm một lượt làm mới nền,
+    // mà lượt làm mới ghi xuống SQLite lại bắn sự kiện đổi dữ liệu -> màn hình đọc lại
+    // -> làm mới lần nữa: vòng lặp vô tận. Kéo dữ liệu về nay là việc của SyncEngine,
+    // đọc chỉ là đọc.
     if (cached.isNotEmpty) {
-      if (!forceRefresh) {
-        unawaited(
-          _refreshQuietly(month: month, year: year, walletId: walletId),
-        );
-      }
-
       return _withSpent(cached);
     }
 
@@ -87,18 +96,6 @@ class BudgetRepositoryImpl implements BudgetRepository {
     await _localDataSource.saveBudgets(budgets);
   }
 
-  Future<void> _refreshQuietly({
-    int? month,
-    int? year,
-    String? walletId,
-  }) async {
-    try {
-      await _refresh(month: month, year: year, walletId: walletId);
-    } catch (_) {
-      // Không có mạng là chuyện bình thường ở app offline-first.
-    }
-  }
-
   @override
   Future<Budget> getBudget(String id) async {
     try {
@@ -115,17 +112,48 @@ class BudgetRepositoryImpl implements BudgetRepository {
 
   @override
   Future<Budget> createBudget(Map<String, dynamic> data) async {
-    final budget = await _remoteDataSource.createBudget(
+    final id = data['id'] as String? ?? _uuid.v4();
+
+    final budget = Budget(
+      id: id,
+      walletId: data['walletId'] as String?,
       name: data['name'] as String,
+      currency: data['currency'] as String? ?? 'VND',
       amount: (data['amount'] as num).toDouble(),
+      spentAmount: 0,
       month: data['month'] as int,
       year: data['year'] as int,
       categoryId: data['categoryId'] as String?,
-      walletId: data['walletId'] as String?,
+      createdAt: DateTime.now(),
     );
 
-    await _localDataSource.saveBudgets([budget]);
+    await _localDataSource.saveBudgets([budget], isSynced: false);
+
+    await _outbox.queueForSync(
+      entityType: 'budget',
+      entityId: id,
+      actionType: SyncActionType.create,
+      payload: {
+        'id': id,
+        'name': budget.name,
+        'amount': budget.amount,
+        'month': budget.month,
+        'year': budget.year,
+        'categoryId': budget.categoryId,
+        'walletId': budget.walletId,
+      },
+    );
+
+    unawaited(_flushQuietly());
     return budget;
+  }
+
+  Future<void> _flushQuietly() async {
+    try {
+      await onQueued?.call();
+    } catch (_) {
+      // Không có mạng là chuyện bình thường ở app offline-first.
+    }
   }
 
   @override
@@ -137,7 +165,15 @@ class BudgetRepositoryImpl implements BudgetRepository {
 
   @override
   Future<void> deleteBudget(String id) async {
-    await _remoteDataSource.deleteBudget(id);
     await _localDataSource.deleteBudget(id);
+
+    await _outbox.queueForSync(
+      entityType: 'budget',
+      entityId: id,
+      actionType: SyncActionType.delete,
+      payload: const {},
+    );
+
+    unawaited(_flushQuietly());
   }
 }

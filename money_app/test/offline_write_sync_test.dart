@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +15,12 @@ import 'package:money_app/features/transaction/data/datasources/transaction_remo
 import 'package:money_app/features/transaction/data/repositories/transaction_repository_impl.dart';
 import 'package:money_app/features/transaction/domain/entities/transaction.dart';
 import 'package:money_app/features/transaction/domain/entities/transaction_totals.dart';
+import 'package:money_app/features/transaction/domain/repositories/transaction_repository.dart';
+import 'package:money_app/features/transaction/presentation/cubit/transaction_cubit.dart';
+import 'package:money_app/features/wallet/data/datasources/wallet_local_datasource.dart';
+import 'package:money_app/features/wallet/data/datasources/wallet_remote_datasource.dart';
+import 'package:money_app/features/wallet/data/repositories/wallet_repository_impl.dart';
+import 'package:money_app/features/wallet/domain/entities/wallet.dart';
 
 /// Server giả: đếm lời gọi, và bật/tắt được để giả lập mất mạng.
 class _FakeServer implements SyncApi {
@@ -294,4 +302,143 @@ void main() {
 
     expect(deletes, hasLength(1));
   });
+
+  test('ví tạo lúc offline cũng nằm trong hàng đợi và gửi lên đúng chỗ', () async {
+    final walletRepo = WalletRepositoryImpl(
+      remoteDataSource: _NeverWalletRemote(),
+      localDataSource: WalletLocalDataSourceImpl(db),
+      financeService: finance,
+      outbox: dao,
+    );
+
+    final created = await walletRepo.createWallet({
+      'name': 'Ví mới',
+      'currency': 'VND',
+      'walletType': 1,
+      'initialBalance': 200000.0,
+    });
+
+    final rows = await (db.select(db.walletsTable)
+          ..where((t) => t.walletId.equals(created.id)))
+        .getSingle();
+    expect(rows.isSynced, isFalse);
+
+    server.online = true;
+    await engine.pushPending();
+
+    expect(server.received, contains('POST /wallets'));
+  });
+
+  /// Đọc phải là đọc thuần. Còn gọi mạng trong lúc đọc thì bật watchChanges lên là
+  /// vòng lặp vô tận: đọc -> làm mới -> ghi -> báo đổi -> đọc lại.
+  test('đọc dữ liệu không gọi mạng, kể cả khi đang có mạng', () async {
+    await createOffline();
+    server.online = true;
+
+    final before = server.received.length;
+
+    await repository.getTransactions();
+    await repository.getTotals();
+
+    expect(server.received.length, before);
+  });
+
+  test('cubit nghe tín hiệu đổi dữ liệu mà không tự kích hoạt lại chính nó', () async {
+    // Phải có sẵn dữ liệu, không thì lượt nạp đầu ném lỗi và cubit ở trạng thái lỗi —
+    // lúc đó tín hiệu bị bỏ qua, đúng như thiết kế.
+    await createOffline();
+
+    var reads = 0;
+    final signal = StreamController<void>.broadcast();
+    addTearDown(signal.close);
+
+    final cubit = TransactionCubit(
+      _CountingRepository(repository, () => reads++),
+      localChanges: signal.stream,
+    );
+    addTearDown(cubit.close);
+
+    await cubit.loadTransactions();
+    final afterFirstLoad = reads;
+
+    signal.add(null);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    expect(reads, greaterThan(afterFirstLoad), reason: 'có tín hiệu thì phải nạp lại');
+    expect(reads, lessThan(afterFirstLoad + 5),
+        reason: 'nạp lại một lần rồi dừng, không tự gọi mình mãi');
+  });
+}
+
+/// Đếm số lượt đọc để bắt vòng lặp nếu có.
+class _CountingRepository implements TransactionRepository {
+  final TransactionRepository _inner;
+  final void Function() _onRead;
+
+  _CountingRepository(this._inner, this._onRead);
+
+  @override
+  Future<List<Transaction>> getTransactions({
+    String? walletId,
+    DateTime? startDate,
+    DateTime? endDate,
+    int page = 1,
+    int pageSize = 50,
+    bool forceRefresh = false,
+  }) {
+    _onRead();
+    return _inner.getTransactions(
+      walletId: walletId,
+      startDate: startDate,
+      endDate: endDate,
+      page: page,
+      pageSize: pageSize,
+      forceRefresh: forceRefresh,
+    );
+  }
+
+  @override
+  Future<TransactionTotals> getTotals({
+    String? walletId,
+    DateTime? startDate,
+    DateTime? endDate,
+  }) =>
+      _inner.getTotals(walletId: walletId, startDate: startDate, endDate: endDate);
+
+  @override
+  Future<Transaction> getTransaction(String id) => _inner.getTransaction(id);
+  @override
+  Future<Transaction> createTransaction(Map<String, dynamic> data) =>
+      _inner.createTransaction(data);
+  @override
+  Future<void> createTransfer(Map<String, dynamic> data) => _inner.createTransfer(data);
+  @override
+  Future<Transaction> updateTransaction(String id, Map<String, dynamic> data) =>
+      _inner.updateTransaction(id, data);
+  @override
+  Future<void> deleteTransaction(String id) => _inner.deleteTransaction(id);
+}
+
+class _NeverWalletRemote implements WalletRemoteDataSource {
+  @override
+  Future<List<Wallet>> getWallets() async => throw Exception('Không có mạng');
+  @override
+  Future<Wallet> getWallet(String id) async => throw Exception('Không có mạng');
+  @override
+  Future<Wallet> createWallet({
+    required String name,
+    required String currency,
+    required int walletType,
+    String? bankName,
+    double initialBalance = 0,
+    String color = '#2563EB',
+    bool isDefault = false,
+    bool excludeFromTotal = false,
+  }) async =>
+      throw Exception('Không có mạng');
+  @override
+  Future<Wallet> updateWallet(String id, Map<String, dynamic> data) async =>
+      throw Exception('Không có mạng');
+  @override
+  Future<void> deleteWallet(String id) async => throw Exception('Không có mạng');
 }

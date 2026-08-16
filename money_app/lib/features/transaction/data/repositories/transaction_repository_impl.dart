@@ -60,22 +60,11 @@ class TransactionRepositoryImpl implements TransactionRepository {
       endDate: endDate,
     );
 
-    // Có sẵn thì hiện ngay và làm mới ở nền cho lượt đọc sau. Màn hình chưa nghe
-    // FinanceService.watchChanges nên dữ liệu mới về chỉ hiện ở lần nạp kế tiếp —
-    // nghe được thì phải tránh vòng lặp: mỗi lượt ghi lại kích hoạt một lượt đọc mới.
+    // Không gọi mạng ở đây. Trước đây mỗi lượt đọc bắn thêm một lượt làm mới nền,
+    // mà lượt làm mới ghi xuống SQLite lại bắn sự kiện đổi dữ liệu -> màn hình đọc lại
+    // -> làm mới lần nữa: vòng lặp vô tận. Kéo dữ liệu về nay là việc của SyncEngine,
+    // đọc chỉ là đọc.
     if (cached.isNotEmpty) {
-      if (!forceRefresh) {
-        unawaited(
-          _refreshQuietly(
-            walletId: walletId,
-            startDate: startDate,
-            endDate: endDate,
-            page: page,
-            pageSize: pageSize,
-          ),
-        );
-      }
-
       return cached;
     }
 
@@ -88,29 +77,6 @@ class TransactionRepositoryImpl implements TransactionRepository {
       page: page,
       pageSize: pageSize,
     );
-  }
-
-  /// Làm mới ở nền: hỏng thì im lặng bỏ qua, vì người dùng đang xem dữ liệu cũ và
-  /// không có gì để họ phải xử lý. Không nuốt ở đây thì mất mạng sẽ đẩy ra một lỗi
-  /// async không ai bắt.
-  Future<void> _refreshQuietly({
-    String? walletId,
-    DateTime? startDate,
-    DateTime? endDate,
-    required int page,
-    required int pageSize,
-  }) async {
-    try {
-      await _refresh(
-        walletId: walletId,
-        startDate: startDate,
-        endDate: endDate,
-        page: page,
-        pageSize: pageSize,
-      );
-    } catch (_) {
-      // Không có mạng là chuyện bình thường ở app offline-first.
-    }
   }
 
   Future<List<Transaction>> _refresh({

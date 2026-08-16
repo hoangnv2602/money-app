@@ -7,7 +7,8 @@ import '../../domain/entities/budget.dart';
 abstract class BudgetLocalDataSource {
   Future<List<Budget>> getBudgets({int? month, int? year, String? walletId});
   Future<Budget?> getBudget(String id);
-  Future<void> saveBudgets(List<Budget> budgets);
+  /// [isSynced] false = ngân sách tạo tại máy, chưa đẩy lên được.
+  Future<void> saveBudgets(List<Budget> budgets, {bool isSynced = true});
   Future<void> deleteBudget(String id);
 }
 
@@ -45,10 +46,10 @@ class BudgetLocalDataSourceImpl implements BudgetLocalDataSource {
   }
 
   @override
-  Future<void> saveBudgets(List<Budget> budgets) async {
+  Future<void> saveBudgets(List<Budget> budgets, {bool isSynced = true}) async {
     await _database.batch((batch) {
       for (final budget in budgets) {
-        final companion = _toCompanion(budget);
+        final companion = _toCompanion(budget, isSynced: isSynced);
 
         batch.insert(
           _database.budgetsTable,
@@ -86,7 +87,7 @@ class BudgetLocalDataSourceImpl implements BudgetLocalDataSource {
     );
   }
 
-  BudgetsTableCompanion _toCompanion(Budget budget) {
+  BudgetsTableCompanion _toCompanion(Budget budget, {bool isSynced = true}) {
     return BudgetsTableCompanion.insert(
       budgetId: budget.id,
       name: budget.name,
@@ -98,6 +99,7 @@ class BudgetLocalDataSourceImpl implements BudgetLocalDataSource {
       year: budget.year,
       isActive: Value(budget.isActive),
       createdAt: Value(budget.createdAt),
+      isSynced: Value(isSynced),
     );
   }
 }

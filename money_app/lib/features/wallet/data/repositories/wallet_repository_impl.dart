@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:uuid/uuid.dart';
+
 import '../../../../core/finance/finance_service.dart';
+import '../../../../core/sync/dao/sync_dao.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/repositories/wallet_repository.dart';
 import '../datasources/wallet_remote_datasource.dart';
@@ -11,11 +14,19 @@ class WalletRepositoryImpl implements WalletRepository {
   final WalletRemoteDataSource remoteDataSource;
   final WalletLocalDataSource localDataSource;
   final FinanceService financeService;
+  final SyncDao outbox;
+
+  /// Gọi sau khi xếp hàng xong, để thử gửi ngay nếu đang có mạng.
+  final Future<void> Function()? onQueued;
+
+  final Uuid _uuid = const Uuid();
 
   WalletRepositoryImpl({
     required this.remoteDataSource,
     required this.localDataSource,
     required this.financeService,
+    required this.outbox,
+    this.onQueued,
   });
 
   @override
@@ -28,7 +39,10 @@ class WalletRepositoryImpl implements WalletRepository {
     final cached = await localDataSource.getWallets(customerId: customerId);
 
     if (cached.isNotEmpty) {
-      if (!forceRefresh) unawaited(_refreshQuietly());
+      // Không gọi mạng ở đây. Trước đây mỗi lượt đọc bắn thêm một lượt làm mới nền,
+      // mà lượt làm mới ghi xuống SQLite lại bắn sự kiện đổi dữ liệu -> màn hình đọc
+      // lại -> làm mới lần nữa: vòng lặp vô tận. Việc kéo dữ liệu về nay là của
+      // SyncEngine, đọc chỉ là đọc.
       return _withComputedBalance(cached);
     }
 
@@ -61,38 +75,74 @@ class WalletRepositoryImpl implements WalletRepository {
     await localDataSource.saveWallets(wallets);
   }
 
-  Future<void> _refreshQuietly() async {
-    try {
-      await _refresh();
-    } catch (_) {
-      // Không có mạng là chuyện bình thường ở app offline-first.
-    }
-  }
-
   @override
   Future<Wallet> createWallet(Map<String, dynamic> data) async {
-    final result = await remoteDataSource.createWallet(
+    final id = data['id'] as String? ?? _uuid.v4();
+
+    final wallet = Wallet(
+      id: id,
+      customerId: data['customerId'] as String? ?? '',
       name: data['name'] as String,
-      currency: data['currency'] as String,
-      walletType: data['walletType'] as int,
-      bankName: data['bankName'] as String?,
-      initialBalance: data['initialBalance'] as double? ?? 0,
+      balance: (data['initialBalance'] as num?)?.toDouble() ?? 0,
+      initialBalance: (data['initialBalance'] as num?)?.toDouble() ?? 0,
+      currency: data['currency'] as String? ?? 'VND',
       color: data['color'] as String? ?? '#2563EB',
+      walletType: data['walletType'] as int? ?? 1,
+      bankName: data['bankName'] as String?,
       isDefault: data['isDefault'] as bool? ?? false,
       excludeFromTotal: data['excludeFromTotal'] as bool? ?? false,
+      createdAt: DateTime.now(),
     );
-    await localDataSource.saveWallet(result);
-    return result;
+
+    await localDataSource.saveWallet(wallet, isSynced: false);
+
+    await outbox.queueForSync(
+      entityType: 'wallet',
+      entityId: id,
+      actionType: SyncActionType.create,
+      payload: {
+        'id': id,
+        'name': wallet.name,
+        'currency': wallet.currency,
+        'walletType': wallet.walletType,
+        'bankName': wallet.bankName,
+        'initialBalance': wallet.initialBalance,
+        'color': wallet.color,
+        'isDefault': wallet.isDefault,
+        'excludeFromTotal': wallet.excludeFromTotal,
+      },
+    );
+
+    unawaited(_flushQuietly());
+    return wallet;
   }
 
   @override
   Future<Wallet> updateWallet(String id, Map<String, dynamic> data) async {
-    return remoteDataSource.updateWallet(id, data);
+    final updated = await remoteDataSource.updateWallet(id, data);
+    await localDataSource.saveWallet(updated);
+    return updated;
   }
 
   @override
   Future<void> deleteWallet(String id) async {
-    await remoteDataSource.deleteWallet(id);
     await localDataSource.deleteWallet(id);
+
+    await outbox.queueForSync(
+      entityType: 'wallet',
+      entityId: id,
+      actionType: SyncActionType.delete,
+      payload: const {},
+    );
+
+    unawaited(_flushQuietly());
+  }
+
+  Future<void> _flushQuietly() async {
+    try {
+      await onQueued?.call();
+    } catch (_) {
+      // Không có mạng là chuyện bình thường ở app offline-first.
+    }
   }
 }

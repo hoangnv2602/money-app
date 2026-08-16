@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 import 'package:money_app/core/database/app_database.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/core/finance/finance_local_datasource.dart';
@@ -154,5 +155,50 @@ void main() {
 
     expect(find.byType(AddTransactionSheet), findsOneWidget,
         reason: 'sheet phải còn nguyên, người dùng chưa lưu gì cả');
+  });
+
+  testWidgets('bố cục đúng như thiết kế: Huỷ, tiêu đề, ba tab, các dòng nhập',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: AddTransactionSheet(height: 800)),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Huỷ'), findsOneWidget);
+    expect(find.text('Thêm giao dịch'), findsOneWidget);
+
+    for (final tab in ['Khoản chi', 'Khoản thu', 'Vay/Nợ']) {
+      expect(find.text(tab), findsOneWidget);
+    }
+
+    expect(find.text('Số tiền'), findsOneWidget);
+    expect(find.text('Chọn nhóm'), findsOneWidget);
+    expect(find.text('Thêm chi tiết'), findsOneWidget);
+    expect(find.text('Lưu'), findsOneWidget);
+  });
+
+  testWidgets('hai nút mũi tên lùi/tiến một ngày', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: AddTransactionSheet(height: 800)),
+    ));
+    await tester.pumpAndSettle();
+
+    final today = DateFormat('EEEE, dd/MM/yyyy', 'vi').format(DateTime.now());
+    final yesterday = DateFormat('EEEE, dd/MM/yyyy', 'vi')
+        .format(DateTime.now().subtract(const Duration(days: 1)));
+
+    expect(find.text(today), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.chevron_left));
+    await tester.pumpAndSettle();
+
+    expect(find.text(yesterday), findsOneWidget,
+        reason: 'ghi bù cho hôm qua là thao tác thường xuyên nhất');
   });
 }

@@ -111,7 +111,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
   @override
   Widget build(BuildContext context) {
-    final dateFormat = DateFormat('EEEE, d MMMM y', 'vi');
+    final dateFormat = DateFormat('EEEE, dd/MM/yyyy', 'vi');
 
     return MultiBlocProvider(
       providers: [
@@ -147,17 +147,24 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                           children: [
                             Row(
                               children: [
-                                GestureDetector(
-                                  onTap: () => Navigator.pop(context),
-                                  child: const Icon(
-                                    Icons.close,
-                                    color: AppTheme.textSecondary,
-                                    size: 22,
+                                // Chữ "Huỷ" thay cho dấu X: rõ nghĩa hơn, và cân với
+                                // nút "Lưu" ở cuối màn hình.
+                                SizedBox(
+                                  width: 72,
+                                  child: GestureDetector(
+                                    onTap: () => Navigator.pop(context),
+                                    child: const Text(
+                                      'Huỷ',
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        color: AppTheme.textSecondary,
+                                      ),
+                                    ),
                                   ),
                                 ),
                                 const Expanded(
                                   child: Text(
-                                    'Thêm mới giao dịch',
+                                    'Thêm giao dịch',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontSize: 16,
@@ -166,7 +173,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 22),
+                                const SizedBox(width: 72),
                               ],
                             ),
                           ],
@@ -196,8 +203,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                                     _buildNotesInput(),
                                     _buildDivider(),
                                     _buildDatePicker(dateFormat),
-                                    _buildDivider(),
-                                    _buildMoreDetailsToggle(),
                                     if (_showMoreDetails) ...[
                                       _buildDivider(),
                                       _buildMoreDetails(),
@@ -205,6 +210,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                                   ],
                                 ),
                               ),
+                              const SizedBox(height: 12),
+                              _buildMoreDetailsToggle(),
                               const SizedBox(height: 24),
                             ],
                           ),
@@ -333,56 +340,68 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
   Widget _buildAmountInput() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
+          // Mã tiền tệ đóng khung để tách hẳn khỏi con số — nhìn là biết đang nhập
+          // bằng loại tiền nào của ví đang chọn.
           Container(
-            width: 40,
-            height: 40,
+            width: 52,
+            padding: const EdgeInsets.symmetric(vertical: 8),
             decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
             ),
-            child: const Icon(
-              Icons.attach_money,
-              color: AppTheme.primaryColor,
-              size: 20,
+            child: Text(
+              _selectedWallet?.currency ?? 'VND',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textSecondary,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
-          const Text('VND', style: TextStyle(fontSize: 14, color: AppTheme.textSecondary)),
           const SizedBox(width: 12),
           Expanded(
-            child: TextField(
-              controller: _amountController,
-              focusNode: _amountFocusNode,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[\d,]+')),
-              ],
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
-              ),
-              decoration: const InputDecoration(
-                hintText: '0',
-                hintStyle: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textSecondary,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Số tiền',
+                  style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                 ),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
-                isDense: true,
-              ),
-              onChanged: (_) => setState(() {}),
+                TextField(
+                  controller: _amountController,
+                  focusNode: _amountFocusNode,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[\d,]+')),
+                  ],
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textPrimary,
+                  ),
+                  decoration: const InputDecoration(
+                    hintText: '0',
+                    hintStyle: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.textSecondary,
+                    ),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.zero,
+                    isDense: true,
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: 12),
-          const Text('Số tiền', style: TextStyle(fontSize: 14, color: AppTheme.textSecondary)),
         ],
       ),
     );
@@ -460,7 +479,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
               maxLines: 2,
               style: const TextStyle(fontSize: 14, color: AppTheme.textPrimary),
               decoration: const InputDecoration(
-                hintText: 'Nội dung',
+                hintText: 'Ghi chú',
                 hintStyle: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
@@ -476,68 +495,91 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   }
 
   Widget _buildDatePicker(DateFormat dateFormat) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppTheme.primaryColor.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(
+              Icons.calendar_today_outlined,
+              color: AppTheme.primaryColor,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          // Hai nút lùi/tiến một ngày: ghi bù cho hôm qua là thao tác thường xuyên
+          // nhất, mở lịch chỉ để chọn ngày ở xa.
+          _buildDayStep(Icons.chevron_left, -1),
+          Expanded(
+            child: GestureDetector(
+              onTap: _showDatePicker,
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8),
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryColor.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  dateFormat.format(_selectedDate),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.primaryColor,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          _buildDayStep(Icons.chevron_right, 1),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDayStep(IconData icon, int days) {
+    // Không cho chọn ngày quá xa ở tương lai thì cũng không cần chặn ở đây: người dùng
+    // chủ động ghi trước, sổ giao dịch có hẳn một kỳ "Tương lai" cho việc đó.
     return GestureDetector(
-      onTap: _showDatePicker,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(
-                Icons.calendar_today_outlined,
-                color: AppTheme.primaryColor,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                dateFormat.format(_selectedDate),
-                style: const TextStyle(fontSize: 14, color: AppTheme.textPrimary),
-              ),
-            ),
-            const Icon(Icons.arrow_forward_ios, color: AppTheme.textSecondary, size: 14),
-          ],
+      onTap: () => setState(
+        () => _selectedDate = _selectedDate.add(Duration(days: days)),
+      ),
+      child: Container(
+        width: 34,
+        height: 34,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppTheme.primaryColor.withValues(alpha: 0.08),
         ),
+        child: Icon(icon, size: 20, color: AppTheme.primaryColor),
       ),
     );
   }
 
   Widget _buildMoreDetailsToggle() {
-    return GestureDetector(
-      onTap: () => setState(() => _showMoreDetails = !_showMoreDetails),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                _showMoreDetails ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                color: AppTheme.primaryColor,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 12),
-            const Expanded(
-              child: Text(
-                'Chi tiết thêm',
-                style: TextStyle(fontSize: 14, color: AppTheme.textPrimary),
-              ),
-            ),
-            const Icon(Icons.arrow_forward_ios, color: AppTheme.textSecondary, size: 14),
-          ],
+    return SizedBox(
+      width: double.infinity,
+      child: TextButton(
+        onPressed: () => setState(() => _showMoreDetails = !_showMoreDetails),
+        style: TextButton.styleFrom(
+          backgroundColor: const Color(0xFFF1F5F9),
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+        child: Text(
+          _showMoreDetails ? 'Thu gọn' : 'Thêm chi tiết',
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.primaryColor,
+          ),
         ),
       ),
     );

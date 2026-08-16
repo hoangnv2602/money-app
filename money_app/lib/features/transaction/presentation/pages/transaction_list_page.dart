@@ -347,45 +347,17 @@ class _TransactionListPageState extends State<TransactionListPage>
             children: [
               // Header
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                 color: Colors.white,
                 child: Row(
                   children: [
-                    const Icon(Icons.account_balance_wallet_outlined,
-                        color: AppTheme.textSecondary, size: 20),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => _showWalletSelector(context),
-                        child: Row(
-                          children: [
-                            // Tên ví đọc từ WalletCubit nên phải vẽ lại khi danh sách
-                            // ví về; không thì mở app với ví đã nhớ sẽ mắc kẹt ở
-                            // "Ví đã chọn" cho tới lần dựng lại kế tiếp.
-                            Flexible(
-                              child: BlocBuilder<WalletCubit, WalletState>(
-                                builder: (context, _) => Text(
-                                  _selectedWalletName(),
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      color: AppTheme.textPrimary,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            const Icon(Icons.arrow_drop_down,
-                                color: AppTheme.textSecondary, size: 20),
-                          ],
-                        ),
-                      ),
-                    ),
-                    IconButton(
+                    // Chỗ trống cân với nút bên phải để viên thuốc nằm đúng giữa.
+                    const SizedBox(width: 40),
+                    Expanded(child: Center(child: _buildWalletPill())),
+                    _buildCircleButton(
+                      Icons.refresh,
                       // Bấm tải lại là muốn số mới nhất, phải bỏ qua ngưỡng "còn tươi".
-                      onPressed: () =>
-                          _loadTransactions(refreshWallets: true, forceRefresh: true),
-                      icon: const Icon(Icons.refresh, color: AppTheme.textSecondary, size: 22),
+                      () => _loadTransactions(refreshWallets: true, forceRefresh: true),
                       tooltip: 'Tải lại',
                     ),
                   ],
@@ -399,6 +371,7 @@ class _TransactionListPageState extends State<TransactionListPage>
                   children: [
                     _buildBalanceSection(currencyFormat),
                     _buildPeriodTabs(),
+                    _buildSummary(currencyFormat),
                   ],
                 ),
               ),
@@ -453,31 +426,156 @@ class _TransactionListPageState extends State<TransactionListPage>
     );
   }
 
+  /// Ví đang xem, dạng viên thuốc bấm được — đây là bộ lọc chính của cả màn hình nên
+  /// phải nổi lên chứ không lẫn vào thanh tiêu đề.
+  Widget _buildWalletPill() {
+    return GestureDetector(
+      onTap: () => _showWalletSelector(context),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF1F5F9),
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.account_balance_wallet_outlined,
+                color: AppTheme.primaryColor, size: 18),
+            const SizedBox(width: 8),
+            // Tên ví đọc từ WalletCubit nên phải vẽ lại khi danh sách ví về; không thì
+            // mở app với ví đã nhớ sẽ mắc kẹt ở "Ví đã chọn".
+            BlocBuilder<WalletCubit, WalletState>(
+              builder: (context, _) => ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 160),
+                child: Text(
+                  _selectedWalletName(),
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppTheme.textPrimary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 2),
+            const Icon(Icons.unfold_more, color: AppTheme.textSecondary, size: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCircleButton(IconData icon, VoidCallback onTap, {String? tooltip}) {
+    final button = GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          color: Color(0xFFF1F5F9),
+        ),
+        child: Icon(icon, size: 20, color: AppTheme.textSecondary),
+      ),
+    );
+
+    return tooltip == null ? button : Tooltip(message: tooltip, child: button);
+  }
+
+  /// Tổng thu/chi của kỳ đang xem, nằm ngay dưới thanh kỳ.
+  ///
+  /// Đặt ở phần đầu cố định chứ không nằm trong danh sách cuộn: đây là con số người
+  /// dùng mở màn hình lên để xem, cuộn xuống một chút là mất thì phải cuộn ngược lại.
+  Widget _buildSummary(NumberFormat currencyFormat) {
+    return BlocBuilder<TransactionCubit, TransactionState>(
+      builder: (context, state) {
+        final loaded = state is TransactionLoaded ? state : null;
+        final income = loaded?.totalIncome ?? 0;
+        final expense = loaded?.totalExpense ?? 0;
+        final net = income - expense;
+
+        return Container(
+          width: double.infinity,
+          color: const Color(0xFFF8FAFC),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Column(
+            children: [
+              _buildSummaryRow('Tiền vào',
+                  '+${currencyFormat.format(income)} đ', Colors.green),
+              const SizedBox(height: 6),
+              _buildSummaryRow('Tiền ra',
+                  '-${currencyFormat.format(expense)} đ', Colors.red),
+              const Padding(
+                padding: EdgeInsets.only(left: 120, top: 8, bottom: 8),
+                child: Divider(height: 1),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '${net >= 0 ? '+' : ''}${currencyFormat.format(net)} đ',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: net >= 0 ? Colors.green : Colors.red,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSummaryRow(String label, String amount, Color color) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label,
+            style: const TextStyle(color: AppTheme.textSecondary, fontSize: 14)),
+        Text(
+          amount,
+          style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w600),
+        ),
+      ],
+    );
+  }
+
   Widget _buildPeriodSlot(int period) {
     final isSelected = period == _periodIndex;
 
     return InkWell(
       onTap: () => _periodTabController.animateTo(_tabOf(period)),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: isSelected ? AppTheme.primaryColor : Colors.transparent,
-              width: 2,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+            child: Text(
+              // Viết hoa để ba kỳ trông như một dải điều hướng, không lẫn với nội dung.
+              _labelOf(period).toUpperCase(),
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                letterSpacing: 0.3,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                color: isSelected ? AppTheme.textPrimary : AppTheme.textSecondary,
+              ),
             ),
           ),
-        ),
-        child: Text(
-          _labelOf(period),
-          textAlign: TextAlign.center,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-            color: isSelected ? AppTheme.primaryColor : AppTheme.textSecondary,
+          // Gạch chân ngắn hơn ô để chỉ đúng vào nhãn, không kéo dài sang hai bên.
+          Container(
+            height: 3,
+            margin: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: isSelected ? AppTheme.primaryColor : Colors.transparent,
+              borderRadius: BorderRadius.circular(2),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -526,7 +624,7 @@ class _TransactionListPageState extends State<TransactionListPage>
             .toList();
 
         return _balanceBox(
-          label: 'Số dư tất cả ví (${wallets.length} ví)',
+          label: 'Số dư',
           main: _formatMoney(totals[primary] ?? 0, primary, currencyFormat),
           others: others,
         );
@@ -653,56 +751,8 @@ class _TransactionListPageState extends State<TransactionListPage>
         );
       }
 
-      // Tổng của cả tháng do server tính (đã loại chuyển tiền). Cộng lại từ danh
-      // sách đang hiển thị sẽ sai ngay khi tháng đó có nhiều hơn một trang.
-      final totalIncome = state.totalIncome;
-      final totalExpense = state.totalExpense;
-
       return Column(
         children: [
-          // Summary
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            color: Colors.white,
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Tiền vào',
-                        style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
-                    Text('+${currencyFormat.format(totalIncome)} đ', style: const TextStyle(color: Colors.green, fontSize: 14, fontWeight: FontWeight.w600)),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Tiền ra',
-                        style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
-                    Text('-${currencyFormat.format(totalExpense)} đ', style: const TextStyle(color: Colors.red, fontSize: 14, fontWeight: FontWeight.w600)),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                const Divider(),
-                const SizedBox(height: 4),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Text(
-                      '${totalIncome >= totalExpense ? '+' : ''}${currencyFormat.format(totalIncome - totalExpense)} đ',
-                      style: TextStyle(
-                        color: totalIncome >= totalExpense ? Colors.green : Colors.red,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
           // Transaction list
           Expanded(
             child: _buildTransactionList(currencyFormat, period, state),

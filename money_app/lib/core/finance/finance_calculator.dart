@@ -30,9 +30,12 @@ class TxnType {
     _ => 0,
   };
 
-  /// Chỉ thu/chi mới là dòng tiền thật. Hai vế chuyển tiền chỉ dời tiền giữa hai ví của
-  /// cùng một người, cộng vào tổng chi là bịa ra một khoản chi không có thật.
-  static bool isRealCashFlow(int type) => type == income || type == expense;
+  /// Dòng tiền thật ra/vào ví. Hai vế chuyển tiền chỉ dời tiền giữa hai ví của cùng một
+  /// người, cộng vào tổng là bịa ra khoản thu chi không có thật.
+  ///
+  /// Khoản vay có tính: nó làm số dư tăng thật (xem [balanceSign]).
+  static bool isRealCashFlow(int type) =>
+      type == income || type == expense || type == debt;
 }
 
 /// Một dòng giao dịch đã ghép sẵn loại tiền của ví.
@@ -128,7 +131,11 @@ class FinanceCalculator {
 
       count++;
 
-      if (row.type == TxnType.income) income += row.amount;
+      // Khoản vay tính là tiền vào: nó làm số dư ví tăng thật, bỏ ra ngoài thì phần
+      // tóm tắt mâu thuẫn với chính số dư hiện ngay bên trên.
+      if (row.type == TxnType.income || row.type == TxnType.debt) {
+        income += row.amount;
+      }
       if (row.type == TxnType.expense) expense += row.amount;
     }
 

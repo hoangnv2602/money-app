@@ -78,6 +78,11 @@ lại), `isSynced`.
 Hai bản phải ra đúng cùng một con số; lệch nhau thì app và web-admin hiện hai số khác
 nhau cho cùng một tháng mà không ai biết bên nào sai.
 
+**"Tiền vào" gồm cả khoản vay**, không chỉ thu nhập: khoản vay làm số dư ví tăng thật
+(`balanceSign` dương), bỏ ra ngoài thì phần tóm tắt mâu thuẫn với số dư hiện ngay bên
+trên. Hai vế chuyển tiền thì vẫn nằm ngoài cả tiền vào lẫn tiền ra — chúng chỉ dời tiền
+giữa hai ví của cùng một người.
+
 Hàm ở đây là hàm thuần, nhận và trả số nguyên phần trăm đơn vị, không đụng database.
 Sửa quy tắc ở một bên thì phải sửa cả bên kia, chụp lại fixture bằng
 `test/fixtures/capture_snapshot.py`, rồi chạy `test/finance_parity_test.dart` — bộ test

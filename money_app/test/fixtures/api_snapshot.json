@@ -1,6 +1,6 @@
 {
   "_comment": "Chụp từ API thật với tài khoản demo. Dùng để đối chiếu bản tính phía client.",
-  "_capturedAt": "2026-08-16T10:09:28Z",
+  "_capturedAt": "2026-08-16T10:38:03Z",
   "_capturedAtNote": "spentAmount của ngân sách phụ thuộc thời điểm chụp (giao dịch tương lai chưa tính), nên bản tính client phải dùng đúng mốc này.",
   "wallets": [
     {
@@ -8,7 +8,7 @@
       "customerId": "d0000000-0000-0000-0000-000000000001",
       "name": "Tiền mặt",
       "initialBalance": 12000000.0,
-      "balance": 6592000.0,
+      "balance": 6472000.0,
       "currency": "VND",
       "color": "#22C55E",
       "walletType": 1,
@@ -142,6 +142,27 @@
       "isTransfer": false,
       "isRecurring": false,
       "createdAt": "2026-08-16T10:09:08.526029Z"
+    },
+    {
+      "id": "3ac08aeb-fbc2-4789-a8de-2b3f81e8add8",
+      "walletId": "d0000000-0000-0000-0000-0000000000a1",
+      "walletName": "Tiền mặt",
+      "categoryId": "d0000000-0000-0000-0000-0000000000cd",
+      "categoryName": "Giáo dục",
+      "categoryIcon": "school",
+      "categoryColor": "#6366F1",
+      "description": "Giáo dục",
+      "amount": 120000.0,
+      "transactionType": 2,
+      "transactionTypeName": "Chi tiêu",
+      "transactionDate": "2026-08-16T10:22:19.984Z",
+      "note": null,
+      "transferGroupId": null,
+      "counterWalletId": null,
+      "counterWalletName": null,
+      "isTransfer": false,
+      "isRecurring": false,
+      "createdAt": "2026-08-16T10:25:39.855412Z"
     },
     {
       "id": "5d7d26c3-54b4-429b-98a3-2fe33b40b58e",
@@ -375,27 +396,6 @@
       "createdAt": "2026-08-16T10:09:08.526029Z"
     },
     {
-      "id": "4d11c2d8-c643-4558-a324-b2777a5ca520",
-      "walletId": "d0000000-0000-0000-0000-0000000000a3",
-      "walletName": "Momo",
-      "categoryId": "d0000000-0000-0000-0000-0000000000c9",
-      "categoryName": "Hoá đơn & Tiện ích",
-      "categoryIcon": "receipt",
-      "categoryColor": "#64748B",
-      "description": "Hoá đơn & Tiện ích",
-      "amount": 55000.0,
-      "transactionType": 2,
-      "transactionTypeName": "Chi tiêu",
-      "transactionDate": "2026-08-07T00:00:00Z",
-      "note": "Youtube ngày 19",
-      "transferGroupId": null,
-      "counterWalletId": null,
-      "counterWalletName": null,
-      "isTransfer": false,
-      "isRecurring": false,
-      "createdAt": "2026-08-16T10:09:08.526029Z"
-    },
-    {
       "id": "d8c12d62-b65b-4745-907f-19891b99192e",
       "walletId": "d0000000-0000-0000-0000-0000000000a1",
       "walletName": "Tiền mặt",
@@ -409,6 +409,27 @@
       "transactionTypeName": "Chi tiêu",
       "transactionDate": "2026-08-07T00:00:00Z",
       "note": "Cà phê với khách",
+      "transferGroupId": null,
+      "counterWalletId": null,
+      "counterWalletName": null,
+      "isTransfer": false,
+      "isRecurring": false,
+      "createdAt": "2026-08-16T10:09:08.526029Z"
+    },
+    {
+      "id": "4d11c2d8-c643-4558-a324-b2777a5ca520",
+      "walletId": "d0000000-0000-0000-0000-0000000000a3",
+      "walletName": "Momo",
+      "categoryId": "d0000000-0000-0000-0000-0000000000c9",
+      "categoryName": "Hoá đơn & Tiện ích",
+      "categoryIcon": "receipt",
+      "categoryColor": "#64748B",
+      "description": "Hoá đơn & Tiện ích",
+      "amount": 55000.0,
+      "transactionType": 2,
+      "transactionTypeName": "Chi tiêu",
+      "transactionDate": "2026-08-07T00:00:00Z",
+      "note": "Youtube ngày 19",
       "transferGroupId": null,
       "counterWalletId": null,
       "counterWalletName": null,
@@ -480,27 +501,6 @@
       "createdAt": "2026-08-16T10:09:08.526029Z"
     },
     {
-      "id": "d0000000-0000-0000-0000-0000000000f6",
-      "walletId": "d0000000-0000-0000-0000-0000000000a4",
-      "walletName": "Tiết kiệm",
-      "categoryId": null,
-      "categoryName": null,
-      "categoryIcon": null,
-      "categoryColor": null,
-      "description": "Nhận tiền chuyển",
-      "amount": 5000000.0,
-      "transactionType": 5,
-      "transactionTypeName": "Nhận về",
-      "transactionDate": "2026-08-04T00:00:00Z",
-      "note": null,
-      "transferGroupId": "d0000000-0000-0000-0000-0000000000f4",
-      "counterWalletId": "d0000000-0000-0000-0000-0000000000a2",
-      "counterWalletName": "Vietcombank",
-      "isTransfer": true,
-      "isRecurring": false,
-      "createdAt": "2026-08-16T10:09:08.526029Z"
-    },
-    {
       "id": "d0000000-0000-0000-0000-0000000000f5",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
@@ -543,22 +543,22 @@
       "createdAt": "2026-08-16T10:09:08.526029Z"
     },
     {
-      "id": "d0000000-0000-0000-0000-0000000000f2",
-      "walletId": "d0000000-0000-0000-0000-0000000000a2",
-      "walletName": "Vietcombank",
+      "id": "d0000000-0000-0000-0000-0000000000f6",
+      "walletId": "d0000000-0000-0000-0000-0000000000a4",
+      "walletName": "Tiết kiệm",
       "categoryId": null,
       "categoryName": null,
       "categoryIcon": null,
       "categoryColor": null,
-      "description": "Chuyển tiền đi",
-      "amount": 3000000.0,
-      "transactionType": 4,
-      "transactionTypeName": "Chuyển đi",
-      "transactionDate": "2026-08-03T00:00:00Z",
+      "description": "Nhận tiền chuyển",
+      "amount": 5000000.0,
+      "transactionType": 5,
+      "transactionTypeName": "Nhận về",
+      "transactionDate": "2026-08-04T00:00:00Z",
       "note": null,
-      "transferGroupId": "d0000000-0000-0000-0000-0000000000f1",
-      "counterWalletId": "d0000000-0000-0000-0000-0000000000a1",
-      "counterWalletName": "Tiền mặt",
+      "transferGroupId": "d0000000-0000-0000-0000-0000000000f4",
+      "counterWalletId": "d0000000-0000-0000-0000-0000000000a2",
+      "counterWalletName": "Vietcombank",
       "isTransfer": true,
       "isRecurring": false,
       "createdAt": "2026-08-16T10:09:08.526029Z"
@@ -580,6 +580,27 @@
       "transferGroupId": "d0000000-0000-0000-0000-0000000000f1",
       "counterWalletId": "d0000000-0000-0000-0000-0000000000a2",
       "counterWalletName": "Vietcombank",
+      "isTransfer": true,
+      "isRecurring": false,
+      "createdAt": "2026-08-16T10:09:08.526029Z"
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000f2",
+      "walletId": "d0000000-0000-0000-0000-0000000000a2",
+      "walletName": "Vietcombank",
+      "categoryId": null,
+      "categoryName": null,
+      "categoryIcon": null,
+      "categoryColor": null,
+      "description": "Chuyển tiền đi",
+      "amount": 3000000.0,
+      "transactionType": 4,
+      "transactionTypeName": "Chuyển đi",
+      "transactionDate": "2026-08-03T00:00:00Z",
+      "note": null,
+      "transferGroupId": "d0000000-0000-0000-0000-0000000000f1",
+      "counterWalletId": "d0000000-0000-0000-0000-0000000000a1",
+      "counterWalletName": "Tiền mặt",
       "isTransfer": true,
       "isRecurring": false,
       "createdAt": "2026-08-16T10:09:08.526029Z"
@@ -1476,9 +1497,9 @@
       "name": "Tổng chi tiêu tháng",
       "currency": "VND",
       "amount": 15000000.0,
-      "spentAmount": 12618000.0,
-      "remainingAmount": 2382000.0,
-      "usagePercent": 84.12,
+      "spentAmount": 12738000.0,
+      "remainingAmount": 2262000.0,
+      "usagePercent": 84.92,
       "month": 8,
       "year": 2026,
       "categoryId": null,
@@ -1693,17 +1714,17 @@
   "totals": {
     "all_time|all": {
       "currency": "VND",
-      "totalIncome": 132200000.0,
-      "totalExpense": 72516000.0,
-      "netAmount": 59684000.0,
-      "transactionCount": 63
+      "totalIncome": 134200000.0,
+      "totalExpense": 72636000.0,
+      "netAmount": 61564000.0,
+      "transactionCount": 64
     },
     "all_time|d0000000-0000-0000-0000-0000000000a1": {
       "currency": "VND",
-      "totalIncome": 0,
-      "totalExpense": 10408000.0,
-      "netAmount": -10408000.0,
-      "transactionCount": 18
+      "totalIncome": 2000000.0,
+      "totalExpense": 10528000.0,
+      "netAmount": -8528000.0,
+      "transactionCount": 19
     },
     "all_time|d0000000-0000-0000-0000-0000000000a3": {
       "currency": "VND",
@@ -1735,17 +1756,17 @@
     },
     "thang_8|all": {
       "currency": "VND",
-      "totalIncome": 28000000.0,
-      "totalExpense": 15417000.0,
-      "netAmount": 12583000.0,
-      "transactionCount": 23
+      "totalIncome": 30000000.0,
+      "totalExpense": 15537000.0,
+      "netAmount": 14463000.0,
+      "transactionCount": 24
     },
     "thang_8|d0000000-0000-0000-0000-0000000000a1": {
       "currency": "VND",
-      "totalIncome": 0,
-      "totalExpense": 2443000.0,
-      "netAmount": -2443000.0,
-      "transactionCount": 7
+      "totalIncome": 2000000.0,
+      "totalExpense": 2563000.0,
+      "netAmount": -563000.0,
+      "transactionCount": 8
     },
     "thang_8|d0000000-0000-0000-0000-0000000000a3": {
       "currency": "VND",
@@ -1820,16 +1841,16 @@
     "tuong_lai|all": {
       "currency": "VND",
       "totalIncome": 0,
-      "totalExpense": 9089000.0,
-      "netAmount": -9089000.0,
-      "transactionCount": 4
+      "totalExpense": 9209000.0,
+      "netAmount": -9209000.0,
+      "transactionCount": 5
     },
     "tuong_lai|d0000000-0000-0000-0000-0000000000a1": {
       "currency": "VND",
       "totalIncome": 0,
-      "totalExpense": 290000.0,
-      "netAmount": -290000.0,
-      "transactionCount": 1
+      "totalExpense": 410000.0,
+      "netAmount": -410000.0,
+      "transactionCount": 2
     },
     "tuong_lai|d0000000-0000-0000-0000-0000000000a3": {
       "currency": "VND",

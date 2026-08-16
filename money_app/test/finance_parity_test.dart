@@ -203,6 +203,25 @@ void main() {
       expect(TxnType.isRealCashFlow(TxnType.transferIn), isFalse);
     });
 
+    /// Khoản vay làm số dư ví tăng thật. Bỏ nó ra khỏi "Tiền vào" thì phần tóm tắt mâu
+    /// thuẫn với chính số dư hiện ngay bên trên: ví tăng tiền mà tiền vào vẫn là 0.
+    test('khoản vay tính là tiền vào', () {
+      final borrow = rows.where((r) => r.type == TxnType.debt).toList();
+      expect(borrow, isNotEmpty, reason: 'dữ liệu demo có một khoản vay');
+
+      final wallet = borrow.first.walletId;
+      final totals = FinanceCalculator.totals(
+        rows: rows,
+        currency: borrow.first.currency,
+        walletId: wallet,
+      );
+
+      expect(totals.income, greaterThanOrEqualTo(borrow.first.amount),
+          reason: 'ví này không có thu nhập nào khác, tiền vào phải là khoản vay');
+      expect(TxnType.balanceSign(TxnType.debt), 1,
+          reason: 'dấu số dư và tiền vào phải cùng chiều');
+    });
+
     test('bản ghi đã xoá mềm bị bỏ qua ở mọi phép cộng', () {
       final first = rows.first;
       final withDeleted = [

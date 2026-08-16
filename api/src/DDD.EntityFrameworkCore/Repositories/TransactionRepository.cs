@@ -186,20 +186,31 @@ public class TransactionRepository : ITransactionRepository
             .FirstOrDefaultAsync(t => t.RecurringRuleId == recurringRuleId && t.TransactionDate == occurrence);
     }
 
+    /// <summary>
+    /// "Tiền vào" là tiền thật sự chảy vào ví, không chỉ mỗi thu nhập.
+    ///
+    /// Khoản vay (<see cref="TransactionType.Debt"/>) cũng làm số dư tăng — nó có
+    /// <c>BalanceSign</c> dương — nên bỏ nó ra ngoài thì phần tóm tắt mâu thuẫn với
+    /// chính số dư ngay bên trên: ví tăng tiền mà "Tiền vào" vẫn là 0.
+    /// </summary>
+    private static decimal SumIncoming(IEnumerable<(TransactionType Type, decimal Total)> rows) =>
+        rows.Where(r => r.Type is TransactionType.Income or TransactionType.Debt)
+            .Sum(r => r.Total);
+
+    private static decimal SumOutgoing(IEnumerable<(TransactionType Type, decimal Total)> rows) =>
+        rows.Where(r => r.Type == TransactionType.Expense).Sum(r => r.Total);
+
     public async Task<(decimal income, decimal expense)> GetMonthlyTotalsAsync(
         Guid customerId, int month, int year, string currency, Guid? walletId = null)
     {
-        // Một lần quét, gộp cả thu lẫn chi. Chuyển tiền không lọt vào vì chỉ nhận
-        // đúng hai loại Income và Expense.
-        var totals = await MonthQuery(customerId, month, year, currency, walletId)
+        // Một lần quét, gộp cả thu lẫn chi.
+        var rows = await MonthQuery(customerId, month, year, currency, walletId)
             .GroupBy(t => t.TransactionType)
             .Select(g => new { Type = g.Key, Total = g.Sum(t => t.Amount) })
             .ToListAsync();
 
-        var income = totals.FirstOrDefault(t => t.Type == TransactionType.Income)?.Total ?? 0m;
-        var expense = totals.FirstOrDefault(t => t.Type == TransactionType.Expense)?.Total ?? 0m;
-
-        return (income, expense);
+        var totals = rows.Select(r => (r.Type, r.Total)).ToList();
+        return (SumIncoming(totals), SumOutgoing(totals));
     }
 
     public async Task<(decimal income, decimal expense, int count)> GetTotalsAsync(
@@ -219,19 +230,16 @@ public class TransactionRepository : ITransactionRepository
 
         var count = await query.CountAsync();
 
-        // Chỉ Income/Expense mới là thu chi thật; hai vế chuyển tiền vẫn được đếm ở count
-        // nhưng không cộng vào tổng.
-        var rows = await query
-            .Where(t => t.TransactionType == TransactionType.Income
-                || t.TransactionType == TransactionType.Expense)
+        // Hai vế chuyển tiền vẫn được đếm ở count nhưng không cộng vào tổng.
+        var grouped = await query
+            .Where(t => t.TransactionType != TransactionType.TransferIn
+                && t.TransactionType != TransactionType.TransferOut)
             .GroupBy(t => t.TransactionType)
             .Select(g => new { Type = g.Key, Total = g.Sum(t => t.Amount) })
             .ToListAsync();
 
-        return (
-            rows.FirstOrDefault(r => r.Type == TransactionType.Income)?.Total ?? 0m,
-            rows.FirstOrDefault(r => r.Type == TransactionType.Expense)?.Total ?? 0m,
-            count);
+        var rows = grouped.Select(r => (r.Type, r.Total)).ToList();
+        return (SumIncoming(rows), SumOutgoing(rows), count);
     }
 
     public async Task<IReadOnlyList<CategorySpendingRow>> GetTopSpendingAsync(

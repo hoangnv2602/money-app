@@ -1,2 +1,3 @@
 export { RoleTable } from "./RoleTable";
-export { RoleDialog } from "./RoleDialog";
+export { RoleForm } from "./RoleForm";
+export { DeleteDialog } from "./DeleteDialog";

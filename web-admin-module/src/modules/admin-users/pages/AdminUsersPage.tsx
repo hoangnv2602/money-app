@@ -33,7 +33,7 @@ export function AdminUsersPage() {
   const [selectedUser, setSelectedUser] = useState<AdminUserDto | null>(null);
 
   const { data, isLoading, error } = useAdminUsers({ page, pageSize, search: debouncedSearch });
-  const { data: rolesData } = useRoles();
+  const { data: rolesData } = useRoles({ pageSize: 100 });
   const createUser = useCreateAdminUser();
   const updateUser = useUpdateAdminUser();
   const deleteUser = useDeleteAdminUser();
@@ -93,7 +93,7 @@ export function AdminUsersPage() {
     setSortDirection(direction);
   }, []);
 
-  const roles = (rolesData || []) as RoleDto[];
+  const roles = rolesData?.items ?? [];
 
   if (error) {
     return (

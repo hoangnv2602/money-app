@@ -71,28 +71,53 @@ export function RoleTable({
       render: (role: RoleDto) => role.description || "-",
     },
     {
+      key: "type",
+      header: "Type",
+      sortable: true,
+      render: (role: RoleDto) => (
+        <span
+          className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium ${
+            role.isAllAccess
+              ? "bg-amber-100 text-amber-800"
+              : "bg-slate-100 text-slate-700"
+          }`}
+        >
+          {role.isAllAccess ? "All" : "Custom"}
+        </span>
+      ),
+    },
+    {
       key: "permissions",
       header: "Permissions",
-      render: (role: RoleDto) => (
-        <div className="flex flex-wrap gap-1">
-          {role.permissions && role.permissions.length > 0 ? (
-            <>
-              {role.permissions.slice(0, 3).map((perm) => (
-                <span key={perm.id} className="inline-flex rounded bg-secondary px-2 py-0.5 text-xs">
-                  {perm.name}
-                </span>
-              ))}
-              {role.permissions.length > 3 && (
-                <span className="inline-flex rounded bg-secondary px-2 py-0.5 text-xs">
-                  +{role.permissions.length - 3} more
-                </span>
-              )}
-            </>
-          ) : (
-            <span className="text-xs text-muted-foreground">No permissions</span>
-          )}
-        </div>
-      ),
+      render: (role: RoleDto) => {
+        if (role.isAllAccess) {
+          return (
+            <span className="text-xs text-muted-foreground">
+              All permissions
+            </span>
+          );
+        }
+        return (
+          <div className="flex flex-wrap gap-1">
+            {role.permissions && role.permissions.length > 0 ? (
+              <>
+                {role.permissions.slice(0, 3).map((perm) => (
+                  <span key={perm.id} className="inline-flex rounded bg-secondary px-2 py-0.5 text-xs">
+                    {perm.name}
+                  </span>
+                ))}
+                {role.permissions.length > 3 && (
+                  <span className="inline-flex rounded bg-secondary px-2 py-0.5 text-xs">
+                    +{role.permissions.length - 3} more
+                  </span>
+                )}
+              </>
+            ) : (
+              <span className="text-xs text-muted-foreground">No permissions</span>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: "isActive",

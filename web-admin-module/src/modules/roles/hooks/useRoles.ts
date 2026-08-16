@@ -1,11 +1,11 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getRolesApi } from "@/modules/roles/api";
+import { getRolesApi, type GetRolesParams } from "@/modules/roles/api";
 
-export function useRoles() {
+export function useRoles(params?: GetRolesParams) {
   return useQuery({
-    queryKey: ["roles"],
-    queryFn: getRolesApi,
+    queryKey: ["roles", params],
+    queryFn: () => getRolesApi(params),
   });
 }

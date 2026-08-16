@@ -1,1 +1,3 @@
-export { RolesPage } from "./RolesPage";
+export * from "./RolesPage";
+export * from "./CreateRolePage";
+export * from "./EditRolePage";

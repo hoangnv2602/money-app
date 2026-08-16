@@ -41,6 +41,13 @@ public class DemoDataSeeder
 
     // Danh mục riêng của khách hàng mẫu
     private static readonly Guid CoffeeCategoryId = new("d0000000-0000-0000-0000-0000000000c8");
+    private static readonly Guid BillCategoryId = new("d0000000-0000-0000-0000-0000000000c9");
+    private static readonly Guid HealthCategoryId = new("d0000000-0000-0000-0000-0000000000ca");
+    private static readonly Guid EntertainCategoryId = new("d0000000-0000-0000-0000-0000000000cb");
+    private static readonly Guid KidsCategoryId = new("d0000000-0000-0000-0000-0000000000cc");
+    private static readonly Guid EducationCategoryId = new("d0000000-0000-0000-0000-0000000000cd");
+    private static readonly Guid InvestCategoryId = new("d0000000-0000-0000-0000-0000000000ce");
+    private static readonly Guid SideIncomeCategoryId = new("d0000000-0000-0000-0000-0000000000cf");
 
     private static readonly Guid MonthlyPlanId = new("d0000000-0000-0000-0000-0000000000e1");
     private static readonly Guid YearlyPlanId = new("d0000000-0000-0000-0000-0000000000e2");
@@ -75,8 +82,8 @@ public class DemoDataSeeder
         _context.Budgets.AddRange(budgets);
 
         _context.RecurringRules.Add(BuildRecurringRule(thisMonth, now));
-        _context.Goals.Add(BuildGoal(now));
-        _context.Reminders.Add(BuildReminder(now));
+        _context.Goals.AddRange(BuildGoals(now));
+        _context.Reminders.AddRange(BuildReminders(now));
 
         await UpsertPlansAsync(now, cancellationToken);
         _context.Subscriptions.Add(BuildSubscription(now));
@@ -181,7 +188,14 @@ public class DemoDataSeeder
             NewCategory(ShoppingCategoryId, "Mua sắm", "shopping_bag", "#8B5CF6", LifestyleGroupId, TransactionType.Expense, 4, now),
             NewCategory(SalaryCategoryId, "Lương", "work", "#22C55E", IncomeGroupId, TransactionType.Income, 5, now),
             NewCategory(BonusCategoryId, "Thưởng", "star", "#14B8A6", IncomeGroupId, TransactionType.Income, 6, now),
-            NewCategory(BorrowCategoryId, "Vay mượn", "handshake", "#F59E0B", LifestyleGroupId, TransactionType.Debt, 7, now)
+            NewCategory(BorrowCategoryId, "Vay mượn", "handshake", "#F59E0B", LifestyleGroupId, TransactionType.Debt, 7, now),
+            NewCategory(BillCategoryId, "Hoá đơn & Tiện ích", "receipt", "#64748B", EssentialGroupId, TransactionType.Expense, 8, now),
+            NewCategory(HealthCategoryId, "Sức khoẻ", "local_hospital", "#10B981", EssentialGroupId, TransactionType.Expense, 9, now),
+            NewCategory(EntertainCategoryId, "Giải trí", "movie", "#EC4899", LifestyleGroupId, TransactionType.Expense, 10, now),
+            NewCategory(KidsCategoryId, "Con cái", "child_care", "#F472B6", EssentialGroupId, TransactionType.Expense, 11, now),
+            NewCategory(EducationCategoryId, "Giáo dục", "school", "#6366F1", LifestyleGroupId, TransactionType.Expense, 12, now),
+            NewCategory(InvestCategoryId, "Đầu tư", "trending_up", "#0891B2", LifestyleGroupId, TransactionType.Expense, 13, now),
+            NewCategory(SideIncomeCategoryId, "Thu nhập khác", "payments", "#84CC16", IncomeGroupId, TransactionType.Income, 14, now)
         };
 
         foreach (var category in categories)
@@ -191,7 +205,7 @@ public class DemoDataSeeder
         }
 
         // Danh mục riêng: chỉ khách hàng mẫu nhìn thấy.
-        var coffee = NewCategory(CoffeeCategoryId, "Cà phê", "coffee", "#A855F7", LifestyleGroupId, TransactionType.Expense, 8, now);
+        var coffee = NewCategory(CoffeeCategoryId, "Cà phê", "coffee", "#A855F7", LifestyleGroupId, TransactionType.Expense, 15, now);
         coffee.CustomerId = CustomerId;
         _context.Categories.Add(coffee);
 
@@ -218,7 +232,8 @@ public class DemoDataSeeder
         new()
         {
             Id = CashWalletId, CustomerId = CustomerId, Name = "Tiền mặt", WalletType = WalletType.Cash,
-            InitialBalance = 2_000_000m, Currency = "VND", Color = "#22C55E", IsDefault = true, CreatedAt = now.AddMonths(-6)
+            // Đủ phủ 5 tháng chi tiêu trong dữ liệu mẫu — ví âm tiền trông như lỗi.
+            InitialBalance = 12_000_000m, Currency = "VND", Color = "#22C55E", IsDefault = true, CreatedAt = now.AddMonths(-6)
         },
         new()
         {
@@ -229,7 +244,7 @@ public class DemoDataSeeder
         {
             Id = EWalletId, CustomerId = CustomerId, Name = "Momo", WalletType = WalletType.EWallet,
             // Đủ để các khoản chi trong dữ liệu mẫu không đẩy ví xuống âm.
-            InitialBalance = 3_000_000m, Currency = "VND", Color = "#DB2777", CreatedAt = now.AddMonths(-5)
+            InitialBalance = 10_000_000m, Currency = "VND", Color = "#DB2777", CreatedAt = now.AddMonths(-5)
         },
         new()
         {
@@ -245,70 +260,150 @@ public class DemoDataSeeder
         }
     ];
 
+    /// <summary>
+    /// Sổ giao dịch trải trên năm tháng để báo cáo và biểu đồ có gì để vẽ.
+    /// </summary>
+    /// <remarks>
+    /// Quy ước hiển thị: <c>Description</c> là **tên danh mục**, <c>Note</c> là ghi chú
+    /// người dùng gõ. Danh sách hiện tên ở dòng chính và ghi chú ở dòng nhỏ bên dưới,
+    /// nên nhét cùng một câu vào cả hai trường sẽ ra hai dòng giống hệt nhau.
+    /// </remarks>
     private static List<Transaction> BuildTransactions(DateTime thisMonth, DateTime lastMonth, DateTime now)
     {
         var list = new List<Transaction>();
 
-        // Tháng trước: đủ một chu kỳ lương - chi tiêu để báo cáo có số liệu so sánh.
-        list.Add(Tx(lastMonth.AddDays(0), BankWalletId, SalaryCategoryId, "Lương tháng trước", 25_000_000m, TransactionType.Income, now));
-        list.Add(Tx(lastMonth.AddDays(4), BankWalletId, RentCategoryId, "Tiền nhà tháng trước", 6_000_000m, TransactionType.Expense, now));
-        list.Add(Tx(lastMonth.AddDays(9), CashWalletId, FoodCategoryId, "Đi chợ", 850_000m, TransactionType.Expense, now));
-        list.Add(Tx(lastMonth.AddDays(15), EWalletId, TransportCategoryId, "Xăng xe", 300_000m, TransactionType.Expense, now));
+        // ---- Ba tháng cũ hơn: đủ dày để báo cáo theo tháng có xu hướng ----
+        for (var back = 4; back >= 2; back--)
+        {
+            var month = thisMonth.AddMonths(-back);
 
-        // Tháng này
-        list.Add(Tx(thisMonth.AddDays(0), BankWalletId, SalaryCategoryId, "Lương tháng này", 25_000_000m, TransactionType.Income, now));
-        list.Add(Tx(thisMonth.AddDays(1), BankWalletId, BonusCategoryId, "Thưởng dự án", 3_000_000m, TransactionType.Income, now));
-        list.Add(Tx(thisMonth.AddDays(4), BankWalletId, RentCategoryId, "Tiền nhà", 6_000_000m, TransactionType.Expense, now));
-        list.Add(Tx(thisMonth.AddDays(5), CashWalletId, FoodCategoryId, "Đi chợ đầu tháng", 1_200_000m, TransactionType.Expense, now));
-        list.Add(Tx(thisMonth.AddDays(6), CashWalletId, CoffeeCategoryId, "Cà phê với khách", 85_000m, TransactionType.Expense, now));
-        list.Add(Tx(thisMonth.AddDays(7), EWalletId, FoodCategoryId, "Ăn trưa văn phòng", 450_000m, TransactionType.Expense, now));
-        list.Add(Tx(thisMonth.AddDays(8), EWalletId, TransportCategoryId, "Grab đi làm", 320_000m, TransactionType.Expense, now));
-        list.Add(Tx(thisMonth.AddDays(10), BankWalletId, ShoppingCategoryId, "Mua áo khoác", 1_500_000m, TransactionType.Expense, now));
-        list.Add(Tx(thisMonth.AddDays(12), CashWalletId, FoodCategoryId, "Ăn tối gia đình", 680_000m, TransactionType.Expense, now));
-        list.Add(Tx(thisMonth.AddDays(14), CashWalletId, BorrowCategoryId, "Mượn bạn tiền mặt", 2_000_000m, TransactionType.Debt, now));
+            list.Add(Tx(month.AddDays(0), BankWalletId, SalaryCategoryId, 25_000_000m, TransactionType.Income, now, "Lương tháng " + month.Month));
+            list.Add(Tx(month.AddDays(4), BankWalletId, RentCategoryId, 6_000_000m, TransactionType.Expense, now, "Tiền nhà + phí quản lý"));
+            list.Add(Tx(month.AddDays(5), BankWalletId, BillCategoryId, 780_000m + back * 40_000m, TransactionType.Expense, now, "Điện nước tháng " + month.Month));
+            list.Add(Tx(month.AddDays(7), CashWalletId, FoodCategoryId, 1_150_000m, TransactionType.Expense, now, "Đi chợ tuần 1"));
+            list.Add(Tx(month.AddDays(12), EWalletId, TransportCategoryId, 420_000m, TransactionType.Expense, now, "Grab đi làm"));
+            list.Add(Tx(month.AddDays(15), CashWalletId, FoodCategoryId, 980_000m, TransactionType.Expense, now, "Đi chợ tuần 3"));
+            list.Add(Tx(month.AddDays(18), EWalletId, EntertainCategoryId, 260_000m, TransactionType.Expense, now, "Xem phim cuối tuần"));
+            list.Add(Tx(month.AddDays(22), BankWalletId, KidsCategoryId, 1_800_000m, TransactionType.Expense, now, "Học phí con"));
+            list.Add(Tx(month.AddDays(25), CashWalletId, CoffeeCategoryId, 145_000m, TransactionType.Expense, now, "Cà phê với khách"));
+        }
+
+        // ---- Tháng trước: thêm vài khoản bất thường để so sánh có ý nghĩa ----
+        list.Add(Tx(lastMonth.AddDays(0), BankWalletId, SalaryCategoryId, 25_000_000m, TransactionType.Income, now, "Lương tháng " + lastMonth.Month));
+        list.Add(Tx(lastMonth.AddDays(2), BankWalletId, SideIncomeCategoryId, 4_200_000m, TransactionType.Income, now, "Nhận job freelance"));
+        list.Add(Tx(lastMonth.AddDays(4), BankWalletId, RentCategoryId, 6_000_000m, TransactionType.Expense, now, "Tiền nhà + phí quản lý"));
+        list.Add(Tx(lastMonth.AddDays(5), BankWalletId, BillCategoryId, 55_000m, TransactionType.Expense, now, "Youtube ngày 19"));
+        list.Add(Tx(lastMonth.AddDays(6), BankWalletId, BillCategoryId, 599_000m, TransactionType.Expense, now, "Phí thường niên thẻ tín dụng"));
+        list.Add(Tx(lastMonth.AddDays(9), CashWalletId, FoodCategoryId, 850_000m, TransactionType.Expense, now, "Đi chợ"));
+        list.Add(Tx(lastMonth.AddDays(11), BankWalletId, HealthCategoryId, 1_450_000m, TransactionType.Expense, now, "Khám sức khoẻ định kỳ"));
+        list.Add(Tx(lastMonth.AddDays(15), EWalletId, TransportCategoryId, 300_000m, TransactionType.Expense, now, "Xăng xe"));
+        list.Add(Tx(lastMonth.AddDays(19), BankWalletId, InvestCategoryId, 5_000_000m, TransactionType.Expense, now, "Mua chứng chỉ quỹ"));
+        list.Add(Tx(lastMonth.AddDays(21), EWalletId, EntertainCategoryId, 390_000m, TransactionType.Expense, now, "Ăn tiệc sinh nhật bạn"));
+        list.Add(Tx(lastMonth.AddDays(24), CashWalletId, KidsCategoryId, 290_000m, TransactionType.Expense, now, "Mô hình xe apollo 1:24"));
+        list.Add(Tx(lastMonth.AddDays(27), BankWalletId, EducationCategoryId, 1_200_000m, TransactionType.Expense, now, "Khoá học tiếng Anh"));
+
+        // ---- Tháng này ----
+        list.Add(Tx(thisMonth.AddDays(0), BankWalletId, SalaryCategoryId, 25_000_000m, TransactionType.Income, now, "Lương tháng " + thisMonth.Month));
+        list.Add(Tx(thisMonth.AddDays(1), BankWalletId, BonusCategoryId, 3_000_000m, TransactionType.Income, now, "Thưởng dự án quý"));
+        list.Add(Tx(thisMonth.AddDays(4), BankWalletId, RentCategoryId, 6_000_000m, TransactionType.Expense, now, "Tiền nhà + phí quản lý"));
+        list.Add(Tx(thisMonth.AddDays(5), CashWalletId, FoodCategoryId, 1_200_000m, TransactionType.Expense, now, "Đi chợ đầu tháng"));
+        list.Add(Tx(thisMonth.AddDays(5), BankWalletId, BillCategoryId, 820_000m, TransactionType.Expense, now, "Điện nước tháng " + thisMonth.Month));
+        list.Add(Tx(thisMonth.AddDays(6), CashWalletId, CoffeeCategoryId, 85_000m, TransactionType.Expense, now, "Cà phê với khách"));
+        list.Add(Tx(thisMonth.AddDays(6), EWalletId, BillCategoryId, 55_000m, TransactionType.Expense, now, "Youtube ngày 19"));
+        list.Add(Tx(thisMonth.AddDays(7), EWalletId, FoodCategoryId, 450_000m, TransactionType.Expense, now, "Ăn trưa văn phòng"));
+        list.Add(Tx(thisMonth.AddDays(8), EWalletId, TransportCategoryId, 320_000m, TransactionType.Expense, now, "Grab đi làm"));
+        list.Add(Tx(thisMonth.AddDays(9), BankWalletId, InvestCategoryId, 440_000m, TransactionType.Expense, now, "Gói AI 2/12"));
+        list.Add(Tx(thisMonth.AddDays(10), BankWalletId, ShoppingCategoryId, 1_500_000m, TransactionType.Expense, now, "Mua áo khoác"));
+        list.Add(Tx(thisMonth.AddDays(11), CashWalletId, FoodCategoryId, 188_000m, TransactionType.Expense, now, "Cà thẻ: mắm nha trang 584"));
+        list.Add(Tx(thisMonth.AddDays(12), CashWalletId, FoodCategoryId, 680_000m, TransactionType.Expense, now, "Ăn tối gia đình"));
+        list.Add(Tx(thisMonth.AddDays(13), EWalletId, HealthCategoryId, 350_000m, TransactionType.Expense, now, "Mua thuốc"));
+        list.Add(Tx(thisMonth.AddDays(14), CashWalletId, BorrowCategoryId, 2_000_000m, TransactionType.Debt, now, "Mượn bạn tiền mặt"));
+        list.Add(Tx(thisMonth.AddDays(15), CashWalletId, KidsCategoryId, 290_000m, TransactionType.Expense, now, "Đồ chơi cho con"));
+        list.Add(Tx(thisMonth.AddDays(9), EWalletId, EntertainCategoryId, 240_000m, TransactionType.Expense, now, "Vé xem phim"));
 
         // Chuyển tiền: hai vế đối ứng cùng TransferGroupId, phải bị loại khỏi thống kê thu/chi.
         var transferGroupId = new Guid("d0000000-0000-0000-0000-0000000000f1");
         var transferDate = thisMonth.AddDays(2);
 
-        list.Add(new Transaction
-        {
-            Id = new Guid("d0000000-0000-0000-0000-0000000000f2"),
-            WalletId = BankWalletId, CounterWalletId = CashWalletId, TransferGroupId = transferGroupId,
-            TransactionType = TransactionType.TransferOut, Amount = 3_000_000m,
-            Description = "Chuyển tiền: Vietcombank → Tiền mặt", TransactionDate = transferDate, CreatedAt = now
-        });
-        list.Add(new Transaction
-        {
-            Id = new Guid("d0000000-0000-0000-0000-0000000000f3"),
-            WalletId = CashWalletId, CounterWalletId = BankWalletId, TransferGroupId = transferGroupId,
-            TransactionType = TransactionType.TransferIn, Amount = 3_000_000m,
-            Description = "Chuyển tiền: Vietcombank → Tiền mặt", TransactionDate = transferDate, CreatedAt = now
-        });
+        list.Add(Transfer(new Guid("d0000000-0000-0000-0000-0000000000f2"), BankWalletId, CashWalletId,
+            transferGroupId, TransactionType.TransferOut, 3_000_000m, transferDate, now));
+        list.Add(Transfer(new Guid("d0000000-0000-0000-0000-0000000000f3"), CashWalletId, BankWalletId,
+            transferGroupId, TransactionType.TransferIn, 3_000_000m, transferDate, now));
 
-        // Giao dịch ở ví ngoại tệ, để kiểm tra phần tổng tách theo loại tiền.
-        list.Add(Tx(thisMonth.AddDays(3), UsdWalletId, ShoppingCategoryId, "Mua sách nước ngoài", 40m, TransactionType.Expense, now));
+        // Chuyển sang ví tiết kiệm — để mục tiêu tiết kiệm có tiến độ nhúc nhích.
+        var savingGroupId = new Guid("d0000000-0000-0000-0000-0000000000f4");
+        var savingDate = thisMonth.AddDays(3);
 
-        // Giao dịch đặt trước cho tương lai — sổ giao dịch có kỳ "Tương lai" nên dữ liệu
-        // mẫu cần ít nhất một khoản nằm sau thời điểm hiện tại.
-        list.Add(Tx(now.AddDays(10), BankWalletId, ShoppingCategoryId, "Đặt cọc chuyến du lịch", 2_500_000m, TransactionType.Expense, now));
-        list.Add(Tx(thisMonth.AddMonths(1).AddDays(4), BankWalletId, RentCategoryId, "Tiền nhà tháng sau", 6_000_000m, TransactionType.Expense, now));
+        list.Add(Transfer(new Guid("d0000000-0000-0000-0000-0000000000f5"), BankWalletId, SavingsWalletId,
+            savingGroupId, TransactionType.TransferOut, 5_000_000m, savingDate, now));
+        list.Add(Transfer(new Guid("d0000000-0000-0000-0000-0000000000f6"), SavingsWalletId, BankWalletId,
+            savingGroupId, TransactionType.TransferIn, 5_000_000m, savingDate, now));
+
+        // Ví ngoại tệ: phần tổng phải tách theo loại tiền, không quy đổi.
+        list.Add(Tx(thisMonth.AddDays(3), UsdWalletId, ShoppingCategoryId, 40m, TransactionType.Expense, now, "Mua sách nước ngoài"));
+        list.Add(Tx(thisMonth.AddDays(8), UsdWalletId, InvestCategoryId, 25m, TransactionType.Expense, now, "Phí dịch vụ đám mây"));
+        list.Add(Tx(lastMonth.AddDays(14), UsdWalletId, SideIncomeCategoryId, 300m, TransactionType.Income, now, "Thanh toán khách nước ngoài"));
+
+        // Giao dịch đặt trước — sổ giao dịch có kỳ "Tương lai" nên cần khoản nằm sau hiện tại.
+        list.Add(Tx(now.AddDays(3), EWalletId, BillCategoryId, 299_000m, TransactionType.Expense, now, "Gia hạn gói cước"));
+        list.Add(Tx(now.AddDays(10), BankWalletId, ShoppingCategoryId, 2_500_000m, TransactionType.Expense, now, "Đặt cọc chuyến du lịch"));
+        list.Add(Tx(thisMonth.AddMonths(1).AddDays(4), BankWalletId, RentCategoryId, 6_000_000m, TransactionType.Expense, now, "Tiền nhà tháng sau"));
 
         return list;
     }
 
+    /// <summary>
+    /// <paramref name="note"/> là ghi chú người dùng gõ; tên hiển thị lấy từ danh mục.
+    /// </summary>
     private static Transaction Tx(
-        DateTime date, Guid walletId, Guid categoryId, string description,
-        decimal amount, TransactionType type, DateTime now) => new()
+        DateTime date, Guid walletId, Guid categoryId,
+        decimal amount, TransactionType type, DateTime now, string note) => new()
         {
             WalletId = walletId,
             CategoryId = categoryId,
-            Description = description,
+            Description = CategoryNames[categoryId],
+            Note = note,
             Amount = amount,
             TransactionType = type,
             TransactionDate = date,
             CreatedAt = now
         };
+
+    private static Transaction Transfer(
+        Guid id, Guid walletId, Guid counterWalletId, Guid groupId,
+        TransactionType type, decimal amount, DateTime date, DateTime now) => new()
+        {
+            Id = id,
+            WalletId = walletId,
+            CounterWalletId = counterWalletId,
+            TransferGroupId = groupId,
+            TransactionType = type,
+            Amount = amount,
+            // Chuyển tiền không có danh mục nên mô tả chính là tên hiển thị.
+            Description = type == TransactionType.TransferOut ? "Chuyển tiền đi" : "Nhận tiền chuyển",
+            TransactionDate = date,
+            CreatedAt = now
+        };
+
+    /// <summary>Tên danh mục dùng làm tên hiển thị của giao dịch.</summary>
+    private static readonly Dictionary<Guid, string> CategoryNames = new()
+    {
+        [FoodCategoryId] = "Ăn uống",
+        [RentCategoryId] = "Nhà cửa",
+        [TransportCategoryId] = "Di chuyển",
+        [ShoppingCategoryId] = "Mua sắm",
+        [SalaryCategoryId] = "Lương",
+        [BonusCategoryId] = "Thưởng",
+        [BorrowCategoryId] = "Vay mượn",
+        [CoffeeCategoryId] = "Cà phê",
+        [BillCategoryId] = "Hoá đơn & Tiện ích",
+        [HealthCategoryId] = "Sức khoẻ",
+        [EntertainCategoryId] = "Giải trí",
+        [KidsCategoryId] = "Con cái",
+        [EducationCategoryId] = "Giáo dục",
+        [InvestCategoryId] = "Đầu tư",
+        [SideIncomeCategoryId] = "Thu nhập khác",
+    };
 
     private static List<Budget> BuildBudgets(DateTime thisMonth, DateTime now) =>
     [
@@ -345,6 +440,31 @@ public class DemoDataSeeder
             Id = new Guid("d0000000-0000-0000-0000-0000000000d5"), CustomerId = CustomerId,
             WalletId = UsdWalletId, Name = "Chi tiêu USD", Currency = "USD", Amount = 200m,
             Month = thisMonth.Month, Year = thisMonth.Year, CreatedAt = now
+        },
+        new()
+        {
+            Id = new Guid("d0000000-0000-0000-0000-0000000000d6"), CustomerId = CustomerId,
+            CategoryId = BillCategoryId, Name = "Hoá đơn & Tiện ích", Currency = "VND", Amount = 1_500_000m,
+            Month = thisMonth.Month, Year = thisMonth.Year, CreatedAt = now
+        },
+        new()
+        {
+            Id = new Guid("d0000000-0000-0000-0000-0000000000d7"), CustomerId = CustomerId,
+            CategoryId = EntertainCategoryId, Name = "Giải trí", Currency = "VND", Amount = 800_000m,
+            Month = thisMonth.Month, Year = thisMonth.Year, CreatedAt = now
+        },
+        new()
+        {
+            Id = new Guid("d0000000-0000-0000-0000-0000000000d8"), CustomerId = CustomerId,
+            CategoryId = KidsCategoryId, Name = "Con cái", Currency = "VND", Amount = 2_500_000m,
+            Month = thisMonth.Month, Year = thisMonth.Year, CreatedAt = now
+        },
+        // Ngân sách của tháng trước: màn hình đổi tháng phải có gì để hiện.
+        new()
+        {
+            Id = new Guid("d0000000-0000-0000-0000-0000000000d9"), CustomerId = CustomerId,
+            CategoryId = FoodCategoryId, Name = "Ăn uống", Currency = "VND", Amount = 4_000_000m,
+            Month = thisMonth.AddMonths(-1).Month, Year = thisMonth.AddMonths(-1).Year, CreatedAt = now
         }
     ];
 
@@ -365,8 +485,14 @@ public class DemoDataSeeder
         CreatedAt = now.AddMonths(-6)
     };
 
-    private static Goal BuildGoal(DateTime now) => new()
-    {
+    /// <summary>
+    /// Mục tiêu ở đủ ba trạng thái để màn hình có cả ba kiểu thẻ: đang chạy, sắp xong,
+    /// và một cái quá hạn.
+    /// </summary>
+    private static List<Goal> BuildGoals(DateTime now) =>
+    [
+        new()
+        {
         Id = new Guid("d0000000-0000-0000-0000-0000000000b9"),
         CustomerId = CustomerId,
         WalletId = SavingsWalletId,
@@ -374,23 +500,78 @@ public class DemoDataSeeder
         Description = "Tiết kiệm mua xe trong 12 tháng",
         TargetAmount = 60_000_000m,
         TargetDate = now.AddMonths(6),
-        Status = GoalStatus.InProgress,
-        IsActive = true,
-        CreatedAt = now.AddMonths(-6)
-    };
+            Status = GoalStatus.InProgress,
+            IsActive = true,
+            CreatedAt = now.AddMonths(-6)
+        },
+        new()
+        {
+            Id = new Guid("d0000000-0000-0000-0000-0000000000bb"),
+            CustomerId = CustomerId,
+            WalletId = BankWalletId,
+            Name = "Quỹ dự phòng",
+            Description = "Sáu tháng chi phí sinh hoạt",
+            TargetAmount = 100_000_000m,
+            TargetDate = now.AddMonths(14),
+            Status = GoalStatus.InProgress,
+            IsActive = true,
+            CreatedAt = now.AddMonths(-4)
+        },
+        new()
+        {
+            Id = new Guid("d0000000-0000-0000-0000-0000000000bc"),
+            CustomerId = CustomerId,
+            WalletId = EWalletId,
+            Name = "Đổi điện thoại",
+            Description = "Hạn đã qua mà chưa đủ tiền",
+            TargetAmount = 20_000_000m,
+            TargetDate = now.AddDays(-12),
+            Status = GoalStatus.InProgress,
+            IsActive = true,
+            CreatedAt = now.AddMonths(-8)
+        }
+    ];
 
-    private static Reminder BuildReminder(DateTime now) => new()
-    {
-        Id = new Guid("d0000000-0000-0000-0000-0000000000ba"),
-        CustomerId = CustomerId,
-        Title = "Đóng tiền nhà",
-        Message = "Nhớ chuyển khoản tiền nhà trước ngày 5",
-        ReminderType = ReminderType.Recurring,
-        RemindAt = now.AddDays(3),
-        IsSent = false,
-        IsActive = true,
-        CreatedAt = now
-    };
+    /// <summary>Nhắc nhở đủ ba kiểu: sắp tới, quá hạn, và một cái đã xử lý xong.</summary>
+    private static List<Reminder> BuildReminders(DateTime now) =>
+    [
+        new()
+        {
+            Id = new Guid("d0000000-0000-0000-0000-0000000000ba"),
+            CustomerId = CustomerId,
+            Title = "Đóng tiền nhà",
+            Message = "Nhớ chuyển khoản tiền nhà trước ngày 5",
+            ReminderType = ReminderType.Recurring,
+            RemindAt = now.AddDays(3),
+            IsSent = false,
+            IsActive = true,
+            CreatedAt = now
+        },
+        new()
+        {
+            Id = new Guid("d0000000-0000-0000-0000-0000000000bd"),
+            CustomerId = CustomerId,
+            Title = "Đóng phí bảo hiểm",
+            Message = "Gọi tổng đài xác nhận trước khi chuyển",
+            ReminderType = ReminderType.Bill,
+            RemindAt = now.AddDays(-4),
+            IsSent = false,
+            IsActive = true,
+            CreatedAt = now.AddDays(-20)
+        },
+        new()
+        {
+            Id = new Guid("d0000000-0000-0000-0000-0000000000be"),
+            CustomerId = CustomerId,
+            Title = "Rà soát ngân sách tháng",
+            Message = null,
+            ReminderType = ReminderType.Budget,
+            RemindAt = now.AddDays(-9),
+            IsSent = true,
+            IsActive = true,
+            CreatedAt = now.AddDays(-30)
+        }
+    ];
 
     private async Task UpsertPlansAsync(DateTime now, CancellationToken cancellationToken)
     {

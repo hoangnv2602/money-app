@@ -1,0 +1,158 @@
+import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:money_app/core/database/app_database.dart';
+import 'package:money_app/core/di/injection.dart';
+import 'package:money_app/core/finance/finance_local_datasource.dart';
+import 'package:money_app/core/finance/finance_service.dart';
+import 'package:money_app/core/sync/dao/sync_dao.dart';
+import 'package:money_app/core/utils/money.dart';
+import 'package:money_app/features/category/domain/entities/category.dart';
+import 'package:money_app/features/category/domain/repositories/category_repository.dart';
+import 'package:money_app/features/transaction/data/datasources/transaction_local_datasource.dart';
+import 'package:money_app/features/transaction/data/datasources/transaction_remote_datasource.dart';
+import 'package:money_app/features/transaction/data/repositories/transaction_repository_impl.dart';
+import 'package:money_app/features/transaction/domain/entities/transaction.dart';
+import 'package:money_app/features/transaction/domain/entities/transaction_totals.dart';
+import 'package:money_app/features/transaction/presentation/cubit/transaction_cubit.dart';
+import 'package:money_app/features/transaction/presentation/pages/add_transaction_page.dart';
+import 'package:money_app/features/wallet/domain/entities/wallet.dart';
+import 'package:money_app/features/wallet/domain/repositories/wallet_repository.dart';
+import 'package:money_app/features/wallet/presentation/cubit/wallet_cubit.dart';
+
+class _EmptyRemote implements TransactionRemoteDataSource {
+  @override
+  Future<List<Transaction>> getTransactions({
+    String? walletId,
+    DateTime? startDate,
+    DateTime? endDate,
+    int page = 1,
+    int pageSize = 50,
+  }) async =>
+      const [];
+  @override
+  Future<TransactionTotals> getTotals({
+    String? walletId,
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async =>
+      const TransactionTotals();
+  @override
+  Future<Transaction> getTransaction(String id) async => throw UnimplementedError();
+  @override
+  Future<Transaction> createTransaction({
+    required String walletId,
+    required String categoryId,
+    required String description,
+    required double amount,
+    required int transactionType,
+    required DateTime transactionDate,
+    String? note,
+  }) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> createTransfer({
+    required String fromWalletId,
+    required String toWalletId,
+    required double amount,
+    double? receivedAmount,
+    required DateTime transactionDate,
+    String? description,
+    String? note,
+  }) async =>
+      throw UnimplementedError();
+  @override
+  Future<Transaction> updateTransaction(String id, Map<String, dynamic> data) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> deleteTransaction(String id) async {}
+}
+
+class _FakeWalletRepository implements WalletRepository {
+  @override
+  Future<List<Wallet>> getWallets({String? customerId, bool forceRefresh = false}) async =>
+      const [Wallet(id: 'w-1', customerId: 'c1', name: 'Tiền mặt', balance: 1000000)];
+  @override
+  Future<Wallet> createWallet(Map<String, dynamic> data) => throw UnimplementedError();
+  @override
+  Future<Wallet> updateWallet(String id, Map<String, dynamic> data) =>
+      throw UnimplementedError();
+  @override
+  Future<void> deleteWallet(String id) => throw UnimplementedError();
+}
+
+class _FakeCategoryRepository implements CategoryRepository {
+  @override
+  Future<List<Category>> getCategories({bool forceRefresh = false}) async => const [
+        Category(id: 'c-1', name: 'Ăn uống', icon: 'restaurant', color: '#FF6B6B', type: 2),
+      ];
+  @override
+  Future<Category> createCategory(Category category) => throw UnimplementedError();
+  @override
+  Future<void> deleteCategory(String id) => throw UnimplementedError();
+}
+
+/// Sheet thêm giao dịch chỉ được đóng khi người dùng lưu hoặc bấm huỷ — **không** theo
+/// state của cubit.
+///
+/// Bản cũ có một BlocListener đóng sheet mỗi khi state thành TransactionLoaded. Từ khi
+/// cubit phát Loaded ở mọi lượt nạp lại (kể cả do đồng bộ nền), listener đó vừa làm
+/// sheet tự đóng lúc người dùng đang nhập, vừa gây pop hai lần lúc lưu — go_router ném
+/// "You have popped the last page off of the stack".
+void main() {
+  late AppDatabase db;
+  late TransactionCubit cubit;
+
+  setUpAll(() => initializeDateFormatting('vi'));
+
+  setUp(() async {
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+
+    await db.into(db.walletsTable).insert(WalletsTableCompanion.insert(
+          walletId: 'w-1',
+          name: 'Tiền mặt',
+          initialBalance: Value(Money.toStorage(1000000)),
+        ));
+
+    final finance = FinanceService(FinanceLocalDataSourceImpl(db), db);
+
+    cubit = TransactionCubit(TransactionRepositoryImpl(
+      remoteDataSource: _EmptyRemote(),
+      localDataSource: TransactionLocalDataSourceImpl(db),
+      financeService: finance,
+      outbox: SyncDao(db),
+    ));
+
+    sl.registerFactory<TransactionCubit>(() => cubit);
+    sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
+    sl.registerLazySingleton<CategoryRepository>(() => _FakeCategoryRepository());
+  });
+
+  tearDown(() async {
+    await sl.reset();
+    await db.close();
+  });
+
+  testWidgets('cubit phát Loaded không làm sheet tự đóng', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: AddTransactionSheet(height: 800),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AddTransactionSheet), findsOneWidget);
+
+    // Đúng thứ xảy ra khi một lượt đồng bộ nền hoàn tất trong lúc người dùng đang nhập.
+    await cubit.loadTransactions();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AddTransactionSheet), findsOneWidget,
+        reason: 'sheet phải còn nguyên, người dùng chưa lưu gì cả');
+  });
+}

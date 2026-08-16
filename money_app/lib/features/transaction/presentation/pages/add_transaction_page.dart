@@ -120,17 +120,17 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       ],
       child: Builder(
         builder: (context) {
-          return BlocListener<TransactionCubit, TransactionState>(
-            listener: (context, state) {
-              if (state is TransactionLoaded) {
-                Navigator.pop(context);
-              } else if (state is TransactionError) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(state.message)),
-                );
-              }
-            },
-            child: GestureDetector(
+          // Cố ý KHÔNG nghe state của cubit để đóng sheet.
+          //
+          // Trước đây có một BlocListener đóng sheet mỗi khi state thành
+          // TransactionLoaded. Điều đó chỉ đúng khi cubit chỉ phát Loaded sau một lần
+          // lưu thành công; nay nó phát Loaded ở mọi lượt nạp lại — kể cả lượt do đồng
+          // bộ nền kích hoạt — nên sheet có thể tự đóng khi người dùng đang nhập dở, và
+          // lúc lưu thì đóng hai lần (một từ listener, một từ _onSave) khiến go_router
+          // pop luôn cả trang bên dưới.
+          //
+          // Việc đóng sheet thuộc về _onSave: nó biết lưu thành công hay không.
+          return GestureDetector(
               onTap: () => FocusScope.of(context).unfocus(),
               child: Container(
                 decoration: const BoxDecoration(
@@ -215,7 +215,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                   ),
                 ),
               ),
-            ),
           );
         },
       ),

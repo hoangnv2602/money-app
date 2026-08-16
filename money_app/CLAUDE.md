@@ -101,6 +101,19 @@ nhở, định kỳ và gói đăng ký thì vẫn online-only.
 phải tránh vòng lặp: mỗi lượt làm mới ghi xuống SQLite lại bắn một sự kiện, sự kiện đó
 kích hoạt lượt đọc mới, lượt đọc lại làm mới lần nữa.
 
+## Ghi khi không có mạng
+
+Tạo/xoá giao dịch **không chờ server**: ghi vào SQLite với id sinh tại máy (`uuid`),
+đánh dấu `isSynced = false`, rồi xếp vào `SyncQueue`. `SyncEngine.syncNow()` đẩy hàng đợi
+lên trước rồi mới kéo thay đổi về — kéo trước thì bản server (cũ hơn) ghi đè lên thứ
+người dùng vừa tạo mà chưa kịp gửi.
+
+Khi áp dữ liệu server về, bản ghi có `isSynced = false` **bị bỏ qua**: đó là thay đổi tại
+máy chưa gửi đi, đè lên là mất trắng và im lặng.
+
+Đường ghi của ví và ngân sách **chưa qua hàng đợi** — vẫn gọi thẳng API, mất mạng là lỗi.
+`SyncEngine` đã hiểu cả hai loại, chỉ còn thiếu chỗ xếp hàng ở repository.
+
 ## Cache và làm mới
 
 `TransactionCubit` cache theo khoá (ví + khoảng thời gian) để đổi tab không gọi lại API. Khi đổi dữ

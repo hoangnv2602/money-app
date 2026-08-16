@@ -52,16 +52,13 @@ import '../database/app_database.dart';
 import '../network/api_service.dart';
 import '../sync/dao/sync_dao.dart';
 import '../sync/services/connectivity_service.dart';
-import '../sync/services/retry_handler.dart';
 import '../sync/services/sync_logger.dart';
-import '../sync/services/sync_scheduler.dart';
-import '../sync/sync_executor.dart';
-import '../sync/sync_manager.dart';
-import '../sync/sync_service.dart';
 import '../finance/finance_local_datasource.dart';
 import '../finance/finance_service.dart';
 import '../../features/budget/data/datasources/budget_local_datasource.dart';
 import '../../features/category/data/datasources/category_local_datasource.dart';
+import '../sync/sync_api.dart';
+import '../sync/sync_engine.dart';
 
 final sl = GetIt.instance;
 
@@ -107,44 +104,6 @@ Future<void> initializeDependencies() async {
   // Connectivity Service
   sl.registerSingleton<ConnectivityService>(
     ConnectivityService(connectivity: sl<Connectivity>(), logger: sl<Logger>()),
-  );
-
-  // Retry Handler
-  sl.registerSingleton<RetryHandler>(
-    RetryHandler(logger: sl<Logger>(), config: RetryConfig.sync),
-  );
-
-  // Sync Scheduler
-  sl.registerSingleton<SyncScheduler>(
-    SyncScheduler(logger: sl<Logger>(), config: const SyncScheduleConfig()),
-  );
-
-  // Sync Executor
-  sl.registerLazySingleton<SyncExecutor>(
-    () => SyncExecutor(
-      dio: sl<Dio>(),
-      syncDao: sl<SyncDao>(),
-      logger: sl<SyncLogger>(),
-      config: const SyncExecutorConfig(),
-    ),
-  );
-
-  // Sync Service
-  sl.registerSingleton<SyncService>(
-    SyncService(
-      syncDao: sl<SyncDao>(),
-      connectivityService: sl<ConnectivityService>(),
-      executor: sl<SyncExecutor>(),
-      scheduler: sl<SyncScheduler>(),
-      retryHandler: sl<RetryHandler>(),
-      logger: sl<SyncLogger>(),
-      config: const SyncConfig(),
-    ),
-  );
-
-  // Sync Manager (main entry point)
-  sl.registerSingleton<SyncManager>(
-    SyncManager(syncService: sl<SyncService>(), logger: sl<SyncLogger>()),
   );
 
   // ========== DATA SOURCES ==========
@@ -221,11 +180,19 @@ Future<void> initializeDependencies() async {
     () => FinanceService(sl<FinanceLocalDataSource>(), sl<AppDatabase>()),
   );
 
+  sl.registerLazySingleton<SyncApi>(() => SyncApiImpl(sl<ApiService>()));
+  sl.registerLazySingleton<SyncEngine>(
+    () => SyncEngine(sl<AppDatabase>(), sl<SyncDao>(), sl<SyncApi>()),
+  );
+
   sl.registerLazySingleton<TransactionRepository>(
     () => TransactionRepositoryImpl(
       remoteDataSource: sl<TransactionRemoteDataSource>(),
       localDataSource: sl<TransactionLocalDataSource>(),
       financeService: sl<FinanceService>(),
+      outbox: sl<SyncDao>(),
+      // Vừa xếp hàng xong thì thử gửi ngay; không có mạng thì im lặng bỏ qua.
+      onQueued: () => sl<SyncEngine>().pushPending(),
     ),
   );
 
@@ -308,8 +275,6 @@ Future<void> initializeDependencies() async {
     () => RecurringCubit(sl<RecurringRepository>()),
   );
 
-  // ========== INITIALIZE SYNC ==========
-  // Note: SyncManager and SyncService initialization happens when needed
 }
 
 // ========== HELPER FUNCTIONS ==========

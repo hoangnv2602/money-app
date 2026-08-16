@@ -18,6 +18,7 @@ import '../widgets/quick_actions.dart';
 import '../widgets/money_insider.dart';
 import '../widgets/monthly_report.dart';
 import '../widgets/top_spending.dart';
+import '../../../../core/sync/sync_engine.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -38,6 +39,23 @@ class _MainPageState extends State<MainPage> {
     super.initState();
     _homeCubit = sl<HomeCubit>()..load();
     _walletCubit = sl<WalletCubit>()..loadWallets();
+
+    _syncInBackground();
+  }
+
+  /// Đồng bộ một lượt khi vào app: đẩy những gì đã ghi lúc không có mạng, rồi kéo về
+  /// thay đổi từ máy khác.
+  ///
+  /// Chạy ở nền và nuốt lỗi: mất mạng là chuyện bình thường, các màn hình đã có dữ liệu
+  /// trong máy để hiển thị nên không có gì để báo cho người dùng.
+  Future<void> _syncInBackground() async {
+    final outcome = await sl<SyncEngine>().syncNow();
+
+    // Có dữ liệu mới về thì nạp lại những gì đang hiện; không thì để yên cho khỏi nháy.
+    if (!mounted || !outcome.changedAnything) return;
+
+    _homeCubit.load();
+    _walletCubit.loadWallets();
   }
 
   @override

@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:uuid/uuid.dart';
+
 import '../../../../core/finance/finance_service.dart';
+import '../../../../core/sync/dao/sync_dao.dart';
 import '../../../../core/utils/money.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/entities/transaction_totals.dart';
@@ -17,11 +20,19 @@ class TransactionRepositoryImpl implements TransactionRepository {
   final TransactionRemoteDataSource remoteDataSource;
   final TransactionLocalDataSource localDataSource;
   final FinanceService financeService;
+  final SyncDao outbox;
+
+  /// Gọi sau khi xếp hàng xong, để thử gửi ngay nếu đang có mạng.
+  final Future<void> Function()? onQueued;
+
+  final Uuid _uuid = const Uuid();
 
   TransactionRepositoryImpl({
     required this.remoteDataSource,
     required this.localDataSource,
     required this.financeService,
+    required this.outbox,
+    this.onQueued,
   });
 
   @override
@@ -154,19 +165,58 @@ class TransactionRepositoryImpl implements TransactionRepository {
     }
   }
 
+  /// Ghi vào máy trước, xếp hàng gửi sau.
+  ///
+  /// Không chờ server: người dùng bấm lưu lúc không có mạng vẫn phải thấy giao dịch
+  /// xuất hiện ngay. Id sinh tại máy nên bản ghi tồn tại đầy đủ trước khi server biết
+  /// tới nó, và khi hàng đợi gửi lên thì server nhận đúng id đó.
   @override
   Future<Transaction> createTransaction(Map<String, dynamic> data) async {
-    final result = await remoteDataSource.createTransaction(
+    final id = data['id'] as String? ?? _uuid.v4();
+
+    final transaction = Transaction(
+      id: id,
       walletId: data['walletId'] as String,
-      categoryId: data['categoryId'] as String,
+      categoryId: data['categoryId'] as String?,
       description: data['description'] as String,
       amount: (data['amount'] as num).toDouble(),
-      transactionType: data['transactionType'] as int,
+      type: TransactionTypeExtension.fromValue(data['transactionType'] as int),
       transactionDate: data['transactionDate'] as DateTime,
       note: data['note'] as String?,
+      createdAt: DateTime.now(),
     );
-    await localDataSource.saveTransaction(result);
-    return result;
+
+    await localDataSource.saveTransaction(transaction, isSynced: false);
+
+    await outbox.queueForSync(
+      entityType: 'transaction',
+      entityId: id,
+      actionType: SyncActionType.create,
+      payload: {
+        'id': id,
+        'walletId': transaction.walletId,
+        'categoryId': transaction.categoryId,
+        'description': transaction.description,
+        'amount': transaction.amount,
+        'transactionType': transaction.type.value,
+        'transactionDate': transaction.transactionDate.toUtc().toIso8601String(),
+        'note': transaction.note,
+      },
+    );
+
+    // Có mạng thì gửi đi luôn cho người dùng thấy dấu "đã đồng bộ" sớm; không có thì
+    // thôi, hàng đợi vẫn giữ nguyên và lượt đồng bộ sau sẽ lo.
+    unawaited(_flushQuietly());
+
+    return transaction;
+  }
+
+  Future<void> _flushQuietly() async {
+    try {
+      await onQueued?.call();
+    } catch (_) {
+      // Không có mạng là chuyện bình thường ở app offline-first.
+    }
   }
 
   @override
@@ -187,12 +237,22 @@ class TransactionRepositoryImpl implements TransactionRepository {
     String id,
     Map<String, dynamic> data,
   ) async {
-    return remoteDataSource.updateTransaction(id, data);
+    final updated = await remoteDataSource.updateTransaction(id, data);
+    await localDataSource.saveTransaction(updated);
+    return updated;
   }
 
   @override
   Future<void> deleteTransaction(String id) async {
-    await remoteDataSource.deleteTransaction(id);
     await localDataSource.deleteTransaction(id);
+
+    await outbox.queueForSync(
+      entityType: 'transaction',
+      entityId: id,
+      actionType: SyncActionType.delete,
+      payload: const {},
+    );
+
+    unawaited(_flushQuietly());
   }
 }

@@ -11,7 +11,8 @@ abstract class TransactionLocalDataSource {
     DateTime? endDate,
   });
   Future<Transaction?> getTransaction(String id);
-  Future<void> saveTransaction(Transaction transaction);
+  /// [isSynced] false = bản ghi do người dùng tạo tại máy, chưa đẩy lên được.
+  Future<void> saveTransaction(Transaction transaction, {bool isSynced = true});
   Future<void> saveTransactions(List<Transaction> transactions);
   Future<void> deleteTransaction(String id);
   Future<void> clearTransactions();
@@ -56,11 +57,13 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
   }
 
   @override
-  Future<void> saveTransaction(Transaction transaction) async {
+  Future<void> saveTransaction(Transaction transaction, {bool isSynced = true}) async {
+    final companion = _toCompanion(transaction, isSynced: isSynced);
+
     await _database.into(_database.transactionsTable).insert(
-          _toCompanion(transaction),
+          companion,
           onConflict: DoUpdate(
-            (_) => _toCompanion(transaction),
+            (_) => companion,
             target: [_database.transactionsTable.transactionId],
           ),
         );
@@ -102,7 +105,7 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
     );
   }
 
-  TransactionsTableCompanion _toCompanion(Transaction transaction) {
+  TransactionsTableCompanion _toCompanion(Transaction transaction, {bool isSynced = true}) {
     return TransactionsTableCompanion.insert(
       transactionId: transaction.id,
       walletId: transaction.walletId,
@@ -116,6 +119,7 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
       counterWalletId: Value(transaction.counterWalletId),
       isRecurring: Value(transaction.isRecurring),
       createdAt: Value(transaction.createdAt),
+      isSynced: Value(isSynced),
     );
   }
 }

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:money_app/core/database/app_database.dart';
 import 'package:money_app/core/finance/finance_local_datasource.dart';
 import 'package:money_app/core/finance/finance_service.dart';
+import 'package:money_app/core/sync/dao/sync_dao.dart';
 import 'package:money_app/features/transaction/data/datasources/transaction_local_datasource.dart';
 import 'package:money_app/features/transaction/data/datasources/transaction_remote_datasource.dart';
 import 'package:money_app/features/transaction/data/repositories/transaction_repository_impl.dart';
@@ -203,6 +204,7 @@ void main() {
       remoteDataSource: _OfflineTransactionRemote(),
       localDataSource: txnLocal,
       financeService: finance,
+      outbox: SyncDao(db),
     );
 
     wallets = WalletRepositoryImpl(

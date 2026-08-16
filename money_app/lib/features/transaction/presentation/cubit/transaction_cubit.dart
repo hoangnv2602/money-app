@@ -363,11 +363,16 @@ class TransactionCubit extends Cubit<TransactionState> {
     _bumpRevision();
   }
 
-  /// Nạp lại ngay lập tức, bỏ qua ngưỡng "còn tươi".
+  /// Nạp lại ngay lập tức, bỏ qua ngưỡng "còn tươi" nhưng **không gọi mạng**.
   ///
-  /// Dành cho thay đổi xảy ra **ngoài** cubit này — ví dụ màn chi tiết xoá giao dịch
-  /// qua repository. Không có hàm này thì lượt nạp sau đó trúng cache còn tươi và trả
-  /// lại đúng danh sách cũ, kèm cả dòng vừa bị xoá.
+  /// Dùng sau mỗi lần ghi, và cho cả thay đổi xảy ra ngoài cubit này (màn chi tiết xoá
+  /// qua repository). Không có nó thì lượt nạp sau đó trúng cache còn tươi và trả lại
+  /// danh sách cũ y nguyên.
+  ///
+  /// Cố ý không dùng forceRefresh: ghi xong là SQLite đã có dữ liệu mới và đó là thứ
+  /// màn hình hiển thị. Bắt nút Lưu chờ thêm một lượt GET nữa chỉ để nhận lại đúng
+  /// những gì vừa ghi là làm người dùng đứng nhìn nút quay, mạng chậm thì chờ càng lâu.
+  /// Việc đẩy lên server đã có hàng đợi lo.
   Future<void> reloadNow() {
     _invalidateCache();
 
@@ -423,23 +428,20 @@ class TransactionCubit extends Cubit<TransactionState> {
   /// vừa nhập thay vì đóng đi và mất trắng.
   Future<void> addTransaction(Map<String, dynamic> data) async {
     await _repository.createTransaction(data);
-    _invalidateCache();
-    await loadTransactions(start: _start, end: _end, forceRefresh: true);
+    await reloadNow();
   }
 
   /// Ném lại lỗi cho form xử lý, giống [addTransaction]: nuốt lỗi rồi emit
   /// TransactionError thì form đóng lại và người dùng mất phần vừa sửa.
   Future<void> updateTransaction(String id, Map<String, dynamic> data) async {
     await _repository.updateTransaction(id, data);
-    _invalidateCache();
-    await loadTransactions(start: _start, end: _end, forceRefresh: true);
+    await reloadNow();
   }
 
   Future<void> deleteTransaction(String id) async {
     try {
       await _repository.deleteTransaction(id);
-      _invalidateCache();
-      await loadTransactions(start: _start, end: _end, forceRefresh: true);
+      await reloadNow();
     } catch (e) {
       emit(TransactionError(e.toString()));
     }
@@ -449,8 +451,7 @@ class TransactionCubit extends Cubit<TransactionState> {
   /// Ném lại lỗi cho form xử lý, giống addTransaction.
   Future<void> transfer(Map<String, dynamic> data) async {
     await _repository.createTransfer(data);
-    _invalidateCache();
-    await loadTransactions(start: _start, end: _end, forceRefresh: true);
+    await reloadNow();
   }
 
   @override

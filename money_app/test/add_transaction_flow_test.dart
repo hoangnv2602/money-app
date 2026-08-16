@@ -232,6 +232,29 @@ void main() {
         reason: 'giao dịch đã dời sang tháng khác, kỳ này không được giữ lại');
   });
 
+  /// Ghi xong là dữ liệu trong máy đã đủ để hiển thị. Chờ thêm một lượt gọi mạng nữa
+  /// mới đóng form là bắt người dùng đứng nhìn nút Lưu quay, và mạng càng chậm thì
+  /// càng lâu — trong khi kết quả hiện ra y hệt.
+  test('bấm Lưu không chờ mạng', () async {
+    final slow = _SlowRemote(const Duration(seconds: 2));
+
+    final cubit = TransactionCubit(TransactionRepositoryImpl(
+      remoteDataSource: slow,
+      localDataSource: TransactionLocalDataSourceImpl(db),
+      financeService: FinanceService(FinanceLocalDataSourceImpl(db), db),
+      outbox: SyncDao(db),
+    ));
+    addTearDown(cubit.close);
+
+    final watch = Stopwatch()..start();
+    await cubit.addTransaction(sheetPayload());
+    watch.stop();
+
+    expect(watch.elapsed, lessThan(const Duration(milliseconds: 500)),
+        reason: 'mạng chậm 2 giây mà nút Lưu vẫn phải trả về ngay');
+    expect((cubit.state as TransactionLoaded).transactions, hasLength(1));
+  });
+
   /// Kỳ kề bên đã được nạp trước nên giữ sẵn nội dung cũ. Sửa ngày đẩy giao dịch sang
   /// đúng kỳ đó mà không làm mới thì vuốt sang là thấy danh sách thiếu.
   test('sửa ngày xong thì kỳ kề bên cũng phải được làm mới', () async {
@@ -433,4 +456,63 @@ class _CountingRepository implements TransactionRepository {
       _inner.updateTransaction(id, data);
   @override
   Future<void> deleteTransaction(String id) => _inner.deleteTransaction(id);
+}
+
+/// Mạng chạy được nhưng chậm, để đo xem nút Lưu có chờ nó không.
+class _SlowRemote implements TransactionRemoteDataSource {
+  final Duration delay;
+
+  _SlowRemote(this.delay);
+
+  @override
+  Future<List<Transaction>> getTransactions({
+    String? walletId,
+    DateTime? startDate,
+    DateTime? endDate,
+    int page = 1,
+    int pageSize = 50,
+  }) async {
+    await Future<void>.delayed(delay);
+    return const [];
+  }
+
+  @override
+  Future<TransactionTotals> getTotals({
+    String? walletId,
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
+    await Future<void>.delayed(delay);
+    return const TransactionTotals();
+  }
+
+  @override
+  Future<Transaction> getTransaction(String id) async => throw UnimplementedError();
+  @override
+  Future<Transaction> createTransaction({
+    required String walletId,
+    required String categoryId,
+    required String description,
+    required double amount,
+    required int transactionType,
+    required DateTime transactionDate,
+    String? note,
+  }) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> createTransfer({
+    required String fromWalletId,
+    required String toWalletId,
+    required double amount,
+    double? receivedAmount,
+    required DateTime transactionDate,
+    String? description,
+    String? note,
+  }) async =>
+      throw UnimplementedError();
+  @override
+  Future<Transaction> updateTransaction(String id, Map<String, dynamic> data) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> deleteTransaction(String id) async {}
 }

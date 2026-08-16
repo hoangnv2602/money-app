@@ -60,7 +60,12 @@ class WalletCubit extends Cubit<WalletState> {
   }
 
   Future<void> loadWallets({String? customerId, bool forceRefresh = false}) async {
-    emit(WalletLoading());
+    final previous = state;
+
+    // Đã có danh sách thì giữ nguyên trên màn hình trong lúc nạp lại — cùng lý do như
+    // HomeCubit: chớp trắng sau mỗi thao tác nhỏ.
+    if (previous is! WalletLoaded) emit(WalletLoading());
+
     try {
       final wallets = await _repository.getWallets(customerId: customerId, forceRefresh: forceRefresh);
       final total = wallets.fold<double>(
@@ -69,6 +74,13 @@ class WalletCubit extends Cubit<WalletState> {
       );
       emit(WalletLoaded(wallets: wallets, totalBalance: total));
     } catch (e) {
+      // Giữ danh sách cũ nếu đang có: lượt làm mới ngầm hỏng không đáng để đá người
+      // dùng sang màn hình lỗi.
+      if (previous is WalletLoaded) {
+        emit(previous);
+        return;
+      }
+
       emit(WalletError(e.toString()));
     }
   }

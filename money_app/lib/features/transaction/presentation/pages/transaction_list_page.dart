@@ -6,6 +6,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../domain/entities/transaction.dart';
+import '../../domain/transaction_period.dart';
+import '../../../../core/widgets/app_date_picker.dart';
 import '../cubit/transaction_cubit.dart';
 import '../../../../core/preferences/last_wallet_store.dart';
 import 'transaction_detail_page.dart';
@@ -25,24 +27,30 @@ class _TransactionListPageState extends State<TransactionListPage>
   late final TransactionCubit _transactionCubit;
   late final WalletCubit _walletCubit;
 
-  /// Chỉ số kỳ, đếm lùi về quá khứ:
-  ///   0 = Tương lai (mọi giao dịch sau thời điểm hiện tại)
-  ///   1 = Tháng này (đầu tháng -> bây giờ)
-  ///   2 = Tháng trước (trọn tháng)
-  ///   3+ = các tháng cũ hơn, trọn tháng
-  int _periodIndex = _kThisMonth;
+  /// Chỉ số kỳ, đếm lùi về quá khứ — xem [TransactionPeriod].
+  int _periodIndex = _kCurrent;
 
-  static const int _kFuture = 0;
-  static const int _kThisMonth = 1;
+  static const int _kFuture = TransactionPeriod.future;
+  static const int _kCurrent = TransactionPeriod.current;
 
-  /// Số kỳ vuốt được: tương lai + tháng này + các tháng đã qua **có phát sinh**.
+  /// Cách chia kỳ, đổi được ở menu ba chấm.
+  PeriodMode _periodMode = PeriodMode.month;
+
+  /// Khoảng người dùng tự đặt; chỉ có nghĩa khi [_periodMode] là [PeriodMode.custom].
+  DateTimeRange? _customRange;
+
+  /// Số kỳ vuốt được, tính theo cách chia kỳ đang chọn.
+  int _periodCount = TransactionPeriod.minCount;
+
+  /// Từ khoá đang lọc; rỗng là không lọc.
   ///
-  /// Không dựng sẵn ba năm nữa: người dùng mới dùng app một tháng mà vuốt qua ba chục
-  /// tab trống thì chẳng khác gì màn hình hỏng.
-  int _periodCount = _minPeriodCount;
+  /// Lọc ngay trên máy, trong phạm vi những giao dịch của kỳ đã tải về. API chưa có
+  /// tìm kiếm, mà gọi thêm một vòng mạng cho mỗi ký tự gõ vào thì vừa chậm vừa hỏng
+  /// khi mất mạng — sổ giao dịch là màn hình chạy được offline.
+  String _keyword = '';
 
-  /// Tối thiểu ba kỳ để thanh kỳ luôn đủ ba ô, kể cả khi chưa có giao dịch nào.
-  static const int _minPeriodCount = 3;
+  /// Đang mở ô tìm kiếm (thay chỗ viên thuốc ví trên thanh đầu).
+  bool _searching = false;
 
   /// Tab xếp theo dòng thời gian: tháng cũ nhất ở trái, "Tương lai" ở tận cùng bên phải.
   /// Chỉ số kỳ lại đếm ngược (0 = tương lai) nên hai chiều phải quy đổi cho nhau.
@@ -70,6 +78,8 @@ class _TransactionListPageState extends State<TransactionListPage>
   String? _selectedWalletId;
 
   final _lastWallet = sl<LastWalletStore>();
+
+  final _searchController = TextEditingController();
 
   /// Mỗi kỳ một ScrollController riêng.
   ///
@@ -128,11 +138,20 @@ class _TransactionListPageState extends State<TransactionListPage>
     final count = _periodCountFor(earliest);
     if (count == _periodCount) return;
 
+    _rebuildTabs(count);
+  }
+
+  /// Dựng lại thanh kỳ với [count] ô.
+  ///
+  /// Tách riêng vì có hai đường dẫn tới đây: dữ liệu đổi (thêm giao dịch cho tháng cũ
+  /// hơn) và người dùng đổi cách chia kỳ ở menu ba chấm.
+  void _rebuildTabs(int count) {
     final previous = _periodTabController;
 
     setState(() {
       _periodCount = count;
-      // Kỳ đang xem có thể nằm ngoài phạm vi mới (dữ liệu cũ vừa bị xoá hết).
+      // Kỳ đang xem có thể nằm ngoài phạm vi mới (dữ liệu cũ vừa bị xoá hết, hoặc vừa
+      // đổi sang khoảng tuỳ chọn chỉ có đúng một kỳ).
       _periodIndex = _periodIndex.clamp(0, _periodCount - 1);
       _periodTabController = _newTabController();
     });
@@ -144,21 +163,13 @@ class _TransactionListPageState extends State<TransactionListPage>
     });
   }
 
-  /// Số kỳ cần có để vuốt tới tận tháng của giao dịch cũ nhất.
-  static int _periodCountFor(DateTime? earliest) {
-    if (earliest == null) return _minPeriodCount;
-
-    final now = DateTime.now();
-    final monthsBack =
-        (now.year - earliest.year) * 12 + (now.month - earliest.month);
-
-    // +2 cho kỳ "Tương lai" và "Tháng này".
-    return (monthsBack + 2).clamp(_minPeriodCount, 1200);
-  }
+  int _periodCountFor(DateTime? earliest) =>
+      TransactionPeriod.count(_periodMode, earliest, now: DateTime.now());
 
   @override
   void dispose() {
     _disposeTabController(_periodTabController);
+    _searchController.dispose();
     for (final controller in _scrollControllers.values) {
       controller.dispose();
     }
@@ -195,49 +206,19 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// - Tương lai: từ bây giờ trở đi, không có mốc kết thúc.
   /// - Tháng này: đầu tháng đến thời điểm hiện tại (không lấn sang phần còn lại của tháng).
   /// - Tháng cũ hơn: trọn tháng.
-  ({DateTime? start, DateTime? end}) _rangeOf(int index) {
-    // Cắt mốc "bây giờ" xuống phút: để nguyên mili-giây thì mỗi lần đổi tab lại ra một
-    // khoảng khác nhau, cache của cubit không bao giờ trúng.
-    final raw = DateTime.now();
-    final now = DateTime(raw.year, raw.month, raw.day, raw.hour, raw.minute);
-
-    // Ranh giới giữa "đã qua" và "tương lai" đặt ở **cuối** phút hiện tại, không phải
-    // đầu phút. Cắt xuống đầu phút thì giao dịch vừa lưu lúc 14:23:45 nằm sau mốc
-    // 14:23:00 và bị xếp vào tab Tương lai — người dùng lưu xong không thấy đâu, phải
-    // tải lại (lúc đó mốc mới nhích qua) mới hiện ra.
-    final boundary = now.add(const Duration(minutes: 1));
-
-    if (index == _kFuture) {
-      return (start: boundary, end: null);
-    }
-
-    if (index == _kThisMonth) {
-      return (
-        start: DateTime(now.year, now.month, 1),
-        // Trừ một giây để không chồng lấn với tab Tương lai; Drift lưu DateTime ở độ
-        // phân giải giây nên đây là bước nhỏ nhất có ý nghĩa.
-        end: boundary.subtract(const Duration(seconds: 1)),
+  ({DateTime? start, DateTime? end}) _rangeOf(int index) => TransactionPeriod.range(
+        _periodMode,
+        index,
+        now: DateTime.now(),
+        custom: _customRange,
       );
-    }
 
-    // index 2 = tháng trước, 3 = hai tháng trước...
-    final monthStart = DateTime(now.year, now.month - (index - 1), 1);
-    final monthEnd = DateTime(monthStart.year, monthStart.month + 1, 1)
-        .subtract(const Duration(seconds: 1));
-
-    return (start: monthStart, end: monthEnd);
-  }
-
-  String _labelOf(int index) {
-    if (index == _kFuture) return 'Tương lai';
-    if (index == _kThisMonth) return 'Tháng này';
-    if (index == 2) return 'Tháng trước';
-
-    final now = DateTime.now();
-    final month = DateTime(now.year, now.month - (index - 1), 1);
-    return '${month.month.toString().padLeft(2, '0')}/${month.year}';
-  }
-
+  String _labelOf(int index) => TransactionPeriod.label(
+        _periodMode,
+        index,
+        now: DateTime.now(),
+        custom: _customRange,
+      );
 
 
   ScrollController _scrollControllerFor(int period) =>
@@ -349,19 +330,7 @@ class _TransactionListPageState extends State<TransactionListPage>
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                 color: Colors.white,
-                child: Row(
-                  children: [
-                    // Chỗ trống cân với nút bên phải để viên thuốc nằm đúng giữa.
-                    const SizedBox(width: 40),
-                    Expanded(child: Center(child: _buildWalletPill())),
-                    _buildCircleButton(
-                      Icons.refresh,
-                      // Bấm tải lại là muốn số mới nhất, phải bỏ qua ngưỡng "còn tươi".
-                      () => _loadTransactions(refreshWallets: true, forceRefresh: true),
-                      tooltip: 'Tải lại',
-                    ),
-                  ],
-                ),
+                child: _searching ? _buildSearchBar() : _buildHeaderBar(),
               ),
 
               // Balance & Period tabs
@@ -413,6 +382,10 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// Thanh kỳ: luôn chỉ ba ô, trượt theo kỳ đang xem. Vuốt nội dung bên dưới vẫn đi
   /// qua được mọi kỳ — thanh này chỉ là chỗ chạm nhanh và cho biết đang ở đâu.
   Widget _buildPeriodTabs() {
+    // Khoảng tuỳ chọn chỉ có đúng một kỳ: không có kỳ nào bên cạnh để vuốt sang, nên
+    // thay ba ô bằng chính khoảng đang xem, bấm vào để chọn lại.
+    if (_periodMode == PeriodMode.custom) return _buildCustomRangeBar();
+
     final window = _visibleWindow();
 
     return Container(
@@ -424,6 +397,205 @@ class _TransactionListPageState extends State<TransactionListPage>
         ],
       ),
     );
+  }
+
+  Widget _buildCustomRangeBar() {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+      child: Center(
+        child: GestureDetector(
+          onTap: () => _selectPeriodMode(PeriodMode.custom),
+          behavior: HitTestBehavior.opaque,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.date_range, size: 18, color: AppTheme.primaryColor),
+              const SizedBox(width: 8),
+              Text(
+                _labelOf(0),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.primaryColor,
+                ),
+              ),
+              const SizedBox(width: 4),
+              const Icon(Icons.edit, size: 14, color: AppTheme.primaryColor),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Thanh đầu lúc bình thường: ví đang xem nằm giữa, tìm kiếm và menu nằm phải.
+  Widget _buildHeaderBar() {
+    return Row(
+      children: [
+        // Chỗ trống cân đúng bằng cụm nút bên phải để viên thuốc nằm giữa màn hình.
+        const SizedBox(width: 84),
+        Expanded(child: Center(child: _buildWalletPill())),
+        _buildCircleButton(
+          Icons.search,
+          () => setState(() => _searching = true),
+          tooltip: 'Tìm giao dịch',
+        ),
+        const SizedBox(width: 4),
+        _buildMenuButton(),
+      ],
+    );
+  }
+
+  /// Thanh đầu lúc đang tìm: ô nhập chiếm hết chỗ, nút X để thoát.
+  ///
+  /// Thay chỗ viên thuốc ví chứ không chen thêm một hàng nữa: tìm kiếm là việc làm
+  /// trong chốc lát, đẩy cả màn hình tụt xuống một dòng thì mỗi lần bật tắt là mỗi lần
+  /// danh sách nhảy.
+  Widget _buildSearchBar() {
+    return Row(
+      children: [
+        Expanded(
+          child: SizedBox(
+            height: 40,
+            child: TextField(
+              controller: _searchController,
+              autofocus: true,
+              onChanged: (value) => setState(() => _keyword = value),
+              style: const TextStyle(fontSize: 15, color: AppTheme.textPrimary),
+              decoration: InputDecoration(
+                hintText: 'Tìm theo tên, ghi chú, danh mục',
+                hintStyle:
+                    const TextStyle(fontSize: 15, color: AppTheme.textSecondary),
+                prefixIcon:
+                    const Icon(Icons.search, size: 20, color: AppTheme.textSecondary),
+                filled: true,
+                fillColor: const Color(0xFFF1F5F9),
+                contentPadding: EdgeInsets.zero,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 4),
+        _buildCircleButton(Icons.close, _closeSearch, tooltip: 'Đóng tìm kiếm'),
+      ],
+    );
+  }
+
+  void _closeSearch() {
+    _searchController.clear();
+    setState(() {
+      _searching = false;
+      _keyword = '';
+    });
+  }
+
+  Widget _buildMenuButton() {
+    return PopupMenuButton<Object>(
+      tooltip: 'Tuỳ chọn',
+      position: PopupMenuPosition.under,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      onSelected: (value) {
+        if (value is PeriodMode) {
+          _selectPeriodMode(value);
+        } else {
+          // Bấm tải lại là muốn số mới nhất, phải bỏ qua ngưỡng "còn tươi".
+          _loadTransactions(refreshWallets: true, forceRefresh: true);
+        }
+      },
+      itemBuilder: (context) => [
+        const PopupMenuItem<Object>(
+          value: 'refresh',
+          child: Row(
+            children: [
+              Icon(Icons.refresh, size: 20, color: AppTheme.textSecondary),
+              SizedBox(width: 12),
+              Text('Tải lại'),
+            ],
+          ),
+        ),
+        const PopupMenuDivider(),
+        for (final mode in PeriodMode.values)
+          PopupMenuItem<Object>(
+            value: mode,
+            child: Row(
+              children: [
+                // Dấu tích cho biết đang xem theo cách nào; chỗ trống giữ nguyên bề
+                // rộng để các dòng không so le nhau.
+                SizedBox(
+                  width: 20,
+                  child: mode == _periodMode
+                      ? const Icon(Icons.check, size: 20, color: AppTheme.primaryColor)
+                      : null,
+                ),
+                const SizedBox(width: 12),
+                // Menu chỉ rộng 256px; "Khoảng thời gian tuỳ chọn" dài hơn thế nên
+                // phải cho xuống dòng, không thì tràn ra ngoài và mất chữ.
+                Expanded(child: Text(TransactionPeriod.modeLabel(mode))),
+              ],
+            ),
+          ),
+      ],
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          color: Color(0xFFF1F5F9),
+        ),
+        child: const Icon(Icons.more_vert, size: 20, color: AppTheme.textSecondary),
+      ),
+    );
+  }
+
+  /// Đổi cách chia kỳ. Chọn khoảng tuỳ chọn thì hỏi ngày trước; huỷ giữa chừng là giữ
+  /// nguyên cách đang xem, không bỏ người dùng lại ở một khoảng rỗng.
+  Future<void> _selectPeriodMode(PeriodMode mode) async {
+    DateTimeRange? custom;
+
+    if (mode == PeriodMode.custom) {
+      custom = await _askCustomRange();
+      if (custom == null) return;
+    }
+
+    final earliest = await sl<FinanceService>().earliestTransactionDate();
+    if (!mounted) return;
+
+    _periodMode = mode;
+    _customRange = custom;
+    // Về kỳ đang diễn ra: giữ nguyên chỉ số cũ thì "3 tháng trước" thành "3 tuần
+    // trước", người dùng đổi cách xem chứ không đổi chỗ đang đứng.
+    _periodIndex = mode == PeriodMode.custom ? 0 : _kCurrent;
+
+    _rebuildTabs(_periodCountFor(earliest));
+    _loadTransactions();
+  }
+
+  Future<DateTimeRange?> _askCustomRange() async {
+    final now = DateTime.now();
+
+    final start = await showAppDatePicker(
+      context: context,
+      initialDate: _customRange?.start ?? DateTime(now.year, now.month, 1),
+      title: 'Từ ngày',
+    );
+    if (start == null || !mounted) return null;
+
+    final end = await showAppDatePicker(
+      context: context,
+      initialDate: _customRange?.end ?? now,
+      // Chặn ngay ở lịch thay vì báo lỗi sau: khoảng ngược đầu đuôi thì truy vấn nào
+      // cũng trả về rỗng, mà người dùng không hiểu vì sao.
+      firstDate: start,
+      title: 'Đến ngày',
+    );
+    if (end == null) return null;
+
+    return DateTimeRange(start: start, end: end);
   }
 
   /// Ví đang xem, dạng viên thuốc bấm được — đây là bộ lọc chính của cả màn hình nên
@@ -445,16 +617,20 @@ class _TransactionListPageState extends State<TransactionListPage>
             const SizedBox(width: 8),
             // Tên ví đọc từ WalletCubit nên phải vẽ lại khi danh sách ví về; không thì
             // mở app với ví đã nhớ sẽ mắc kẹt ở "Ví đã chọn".
-            BlocBuilder<WalletCubit, WalletState>(
-              builder: (context, _) => ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 160),
-                child: Text(
-                  _selectedWalletName(),
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppTheme.textPrimary,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
+            // Co lại được khi hết chỗ: thanh đầu còn hai nút và một khoảng cân bằng
+            // bên trái, nên trên máy hẹp tên ví dài sẽ tràn nếu bị cố định bề rộng.
+            Flexible(
+              child: BlocBuilder<WalletCubit, WalletState>(
+                builder: (context, _) => ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 160),
+                  child: Text(
+                    _selectedWalletName(),
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppTheme.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -492,6 +668,15 @@ class _TransactionListPageState extends State<TransactionListPage>
     return BlocBuilder<TransactionCubit, TransactionState>(
       builder: (context, state) {
         final loaded = state is TransactionLoaded ? state : null;
+
+        // Đang lọc thì tổng của cả kỳ không còn mô tả đúng danh sách bên dưới nữa.
+        // Để nguyên hai con số cũ cạnh một danh sách đã bị cắt bớt là nói dối; thay
+        // bằng số kết quả, thứ duy nhất đúng lúc này.
+        if (_keyword.trim().isNotEmpty) {
+          final matched = _filter(loaded?.transactions ?? const []).length;
+          return _buildFilterBanner(matched);
+        }
+
         final income = loaded?.totalIncome ?? 0;
         final expense = loaded?.totalExpense ?? 0;
         final net = income - expense;
@@ -527,6 +712,41 @@ class _TransactionListPageState extends State<TransactionListPage>
         );
       },
     );
+  }
+
+  Widget _buildFilterBanner(int matched) {
+    return Container(
+      width: double.infinity,
+      color: const Color(0xFFF8FAFC),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Text(
+        // Nói rõ "đã tải": lọc chạy trên máy, giao dịch của những trang chưa cuộn tới
+        // thì chưa có ở đây. Ghi trống trơn "12 kết quả" là hứa nhiều hơn thực tế.
+        matched == 0
+            ? 'Không có giao dịch nào đã tải khớp "$_keyword"'
+            : '$matched giao dịch đã tải khớp "$_keyword"',
+        style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+      ),
+    );
+  }
+
+  /// Lọc theo từ khoá: tên giao dịch, ghi chú, danh mục và ví.
+  ///
+  /// Bốn trường này là tất cả những gì hiện trên một dòng giao dịch — người dùng gõ
+  /// lại thứ họ vừa nhìn thấy, nên tìm ở đâu khác cũng vô ích.
+  List<Transaction> _filter(List<Transaction> transactions) {
+    final keyword = _keyword.trim().toLowerCase();
+    if (keyword.isEmpty) return transactions;
+
+    bool has(String? value) => value?.toLowerCase().contains(keyword) ?? false;
+
+    return transactions
+        .where((tx) =>
+            has(tx.description) ||
+            has(tx.note) ||
+            has(tx.categoryName) ||
+            has(tx.walletName))
+        .toList();
   }
 
   Widget _buildSummaryRow(String label, String amount, Color color) {
@@ -735,7 +955,9 @@ class _TransactionListPageState extends State<TransactionListPage>
     }
 
     if (state is TransactionLoaded) {
-      if (state.transactions.isEmpty) {
+      final visible = _filter(state.transactions);
+
+      if (visible.isEmpty) {
         return Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -743,7 +965,10 @@ class _TransactionListPageState extends State<TransactionListPage>
               const Icon(Icons.receipt_long_outlined, size: 64, color: AppTheme.textSecondary),
               const SizedBox(height: 16),
               Text(
-                'Không có giao dịch nào trong kỳ "${_labelOf(period)}"',
+                _keyword.trim().isEmpty
+                    ? 'Không có giao dịch nào trong kỳ "${_labelOf(period)}"'
+                    : 'Không tìm thấy giao dịch nào khớp "$_keyword"',
+                textAlign: TextAlign.center,
                 style: const TextStyle(color: AppTheme.textSecondary),
               ),
             ],
@@ -755,7 +980,7 @@ class _TransactionListPageState extends State<TransactionListPage>
         children: [
           // Transaction list
           Expanded(
-            child: _buildTransactionList(currencyFormat, period, state),
+            child: _buildTransactionList(currencyFormat, period, state, visible),
           ),
         ],
       );
@@ -768,17 +993,20 @@ class _TransactionListPageState extends State<TransactionListPage>
     NumberFormat currencyFormat,
     int period,
     TransactionLoaded data,
+    List<Transaction> transactions,
   ) {
     // Group by date
     final grouped = <DateTime, List<Transaction>>{};
-    for (final tx in data.transactions) {
+    for (final tx in transactions) {
       final date = DateTime(tx.transactionDate.year, tx.transactionDate.month, tx.transactionDate.day);
       grouped.putIfAbsent(date, () => []).add(tx);
     }
 
     // Kỳ đã qua: mới nhất lên đầu, vì thứ vừa xảy ra là thứ người dùng quan tâm.
     // Kỳ tương lai thì ngược lại: khoản sắp phải trả trước, khoản còn xa xuống dưới.
-    final upcomingFirst = period == _kFuture;
+    // Khoảng tuỳ chọn cũng mang chỉ số 0 nhưng không phải kỳ tương lai — nó là một
+    // khoảng đã trôi qua, phải xếp mới nhất lên đầu như mọi kỳ cũ khác.
+    final upcomingFirst = period == _kFuture && _periodMode != PeriodMode.custom;
 
     final sortedDates = grouped.keys.toList()
       ..sort((a, b) => upcomingFirst ? a.compareTo(b) : b.compareTo(a));

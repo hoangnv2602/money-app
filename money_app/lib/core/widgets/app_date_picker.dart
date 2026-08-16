@@ -8,11 +8,15 @@ import '../theme/app_theme.dart';
 /// Thay cho `showDatePicker` của Material vì hai lý do: nó bắt đầu tuần từ Chủ Nhật
 /// (người Việt xem lịch từ Thứ 2), và giao diện của nó không đi cùng phần còn lại của
 /// app. Gom về một chỗ để mọi màn hình chọn ngày trông và cư xử giống nhau.
+///
+/// [title] chỉ cần khi màn hình gọi tới mở lịch nhiều lần liên tiếp (chọn khoảng: từ
+/// ngày, rồi đến ngày) — không có nó thì hai lượt trông y hệt nhau.
 Future<DateTime?> showAppDatePicker({
   required BuildContext context,
   required DateTime initialDate,
   DateTime? firstDate,
   DateTime? lastDate,
+  String? title,
 }) {
   return showDialog<DateTime>(
     context: context,
@@ -20,6 +24,7 @@ Future<DateTime?> showAppDatePicker({
       initialDate: initialDate,
       firstDate: firstDate,
       lastDate: lastDate,
+      title: title,
     ),
   );
 }
@@ -28,12 +33,14 @@ class AppDatePickerDialog extends StatefulWidget {
   final DateTime initialDate;
   final DateTime? firstDate;
   final DateTime? lastDate;
+  final String? title;
 
   const AppDatePickerDialog({
     super.key,
     required this.initialDate,
     this.firstDate,
     this.lastDate,
+    this.title,
   });
 
   @override
@@ -98,6 +105,18 @@ class _AppDatePickerDialogState extends State<AppDatePickerDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (widget.title != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  widget.title!,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+              ),
             _buildHeader(),
             const SizedBox(height: 12),
             if (_pickingMonth) _buildMonthGrid() else _buildDayGrid(),

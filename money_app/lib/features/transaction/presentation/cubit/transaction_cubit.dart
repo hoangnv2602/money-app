@@ -352,12 +352,31 @@ class TransactionCubit extends Cubit<TransactionState> {
   static String _keyFor(String? walletId, DateTime? start, DateTime? end) =>
       '${walletId ?? 'all'}|${start?.toIso8601String() ?? ''}|${end?.toIso8601String() ?? ''}';
 
-  /// Dữ liệu đã đổi (thêm/sửa/xoá/chuyển tiền) thì mọi kỳ đều có thể sai — bỏ hết cache.
+  /// Dữ liệu đã đổi (thêm/sửa/xoá/chuyển tiền) thì mọi kỳ đều có thể sai.
+  ///
+  /// Đánh dấu tất cả là cũ nhưng **giữ lại nội dung**: xoá sạch thì lượt nạp kế tiếp
+  /// thấy cache rỗng và bật màn hình chờ, tức là chớp trắng sau mỗi thao tác nhỏ. Giữ
+  /// lại thì người dùng nhìn số cũ thêm vài chục mili giây rồi nó tự thay bằng số mới.
   void _invalidateCache() {
-    _cache.clear();
     _fetchedAt.clear();
     _pages.clear();
     _bumpRevision();
+  }
+
+  /// Nạp lại ngay lập tức, bỏ qua ngưỡng "còn tươi".
+  ///
+  /// Dành cho thay đổi xảy ra **ngoài** cubit này — ví dụ màn chi tiết xoá giao dịch
+  /// qua repository. Không có hàm này thì lượt nạp sau đó trúng cache còn tươi và trả
+  /// lại đúng danh sách cũ, kèm cả dòng vừa bị xoá.
+  Future<void> reloadNow() {
+    _invalidateCache();
+
+    return loadTransactions(
+      walletId: _walletId,
+      allWallets: _walletId == null,
+      start: _start,
+      end: _end,
+    );
   }
 
   /// Một lượt tải có thể về sau khi màn hình đã đóng; bắn tín hiệu lúc đó là dùng

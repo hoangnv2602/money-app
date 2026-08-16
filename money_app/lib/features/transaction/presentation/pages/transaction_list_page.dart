@@ -818,6 +818,16 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// Chân danh sách: vòng quay khi đang tải thêm, hoặc câu tổng kết khi đã hết.
   /// Chân danh sách của đúng kỳ đang vẽ — trước đây đọc state của cubit nên trang kề
   /// hiện tổng số giao dịch của kỳ khác.
+  /// Nạp lại sau khi màn chi tiết sửa hoặc xoá.
+  ///
+  /// Dùng reloadNow chứ không phải _loadTransactions: thay đổi xảy ra ngoài cubit này
+  /// nên cache trong nó vẫn còn "tươi" và một lượt nạp thường sẽ trả lại y nguyên danh
+  /// sách cũ, kèm cả dòng vừa bị xoá.
+  Future<void> _reloadAfterChange() async {
+    _walletCubit.loadWallets();
+    await _transactionCubit.reloadNow();
+  }
+
   /// Mở chi tiết một giao dịch.
   Future<void> _openDetail(Transaction transaction) async {
     await Navigator.push<bool>(
@@ -828,7 +838,7 @@ class _TransactionListPageState extends State<TransactionListPage>
           // Nạp lại **trước** khi màn chi tiết đóng: sổ giao dịch hiện ra là đã đúng
           // rồi. Để nó tự nạp sau khi điều hướng thì người dùng thấy dòng vừa xoá còn
           // nằm đó thêm một nhịp rồi mới biến mất.
-          onChanged: () => _loadTransactions(refreshWallets: true),
+          onChanged: _reloadAfterChange,
         ),
       ),
     );

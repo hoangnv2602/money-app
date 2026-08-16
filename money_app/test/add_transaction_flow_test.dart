@@ -187,6 +187,60 @@ void main() {
         reason: 'sổ giao dịch phải tự hiện giao dịch mới');
   });
 
+  /// Màn chi tiết xoá giao dịch qua repository, tức là **ngoài** cubit của sổ giao
+  /// dịch. Cache trong cubit vẫn còn "tươi" nên một lượt nạp thường sẽ trả lại y nguyên
+  /// danh sách cũ — dòng vừa xoá vẫn nằm đó.
+  test('xoá ở nơi khác rồi reloadNow thì danh sách hết dòng đó', () async {
+    final local = TransactionLocalDataSourceImpl(db);
+    final repository = TransactionRepositoryImpl(
+      remoteDataSource: _EmptyRemote(),
+      localDataSource: local,
+      financeService: FinanceService(FinanceLocalDataSourceImpl(db), db),
+      outbox: SyncDao(db),
+    );
+
+    final listCubit = TransactionCubit(repository);
+    addTearDown(listCubit.close);
+
+    final created = await repository.createTransaction({
+      'walletId': 'w-1',
+      'categoryId': 'c-1',
+      'description': 'Sẽ bị xoá',
+      'amount': 50000.0,
+      'transactionType': 2,
+      'transactionDate': DateTime.now(),
+    });
+
+    await listCubit.loadTransactions();
+    expect((listCubit.state as TransactionLoaded).transactions, hasLength(1));
+
+    // Xoá bằng repository, không qua cubit — đúng như màn chi tiết đang làm.
+    await repository.deleteTransaction(created.id);
+
+    // Nạp lại kiểu thường: cache còn tươi nên trả lại đúng danh sách cũ.
+    await listCubit.loadTransactions();
+    expect((listCubit.state as TransactionLoaded).transactions, hasLength(1),
+        reason: 'đây chính là lý do phải có reloadNow');
+
+    await listCubit.reloadNow();
+    expect((listCubit.state as TransactionLoaded).transactions, isEmpty);
+  });
+
+  /// Nạp lại sau một thao tác không được bật màn hình chờ: chớp trắng rồi hiện lại gần
+  /// như y nguyên là cảm giác giật.
+  test('nạp lại sau thay đổi không nháy màn hình chờ', () async {
+    await cubit.addTransaction(sheetPayload());
+
+    final seen = <TransactionState>[];
+    final sub = cubit.stream.listen(seen.add);
+    addTearDown(sub.cancel);
+
+    await cubit.reloadNow();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(seen.whereType<TransactionLoading>(), isEmpty);
+  });
+
   /// Một thao tác xoá sinh ra nhiều lượt ghi xuống SQLite (xoá bản ghi, xếp hàng đợi,
   /// đánh dấu đã đồng bộ). Nạp lại theo từng lượt thì màn hình chớp mấy lần liền.
   test('nhiều lượt ghi dồn dập chỉ gây một lượt nạp lại', () async {

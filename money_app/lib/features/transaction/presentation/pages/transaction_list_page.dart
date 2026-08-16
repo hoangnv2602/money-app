@@ -725,7 +725,20 @@ class _TransactionListPageState extends State<TransactionListPage>
       final date = DateTime(tx.transactionDate.year, tx.transactionDate.month, tx.transactionDate.day);
       grouped.putIfAbsent(date, () => []).add(tx);
     }
-    final sortedDates = grouped.keys.toList()..sort((a, b) => b.compareTo(a));
+
+    // Kỳ đã qua: mới nhất lên đầu, vì thứ vừa xảy ra là thứ người dùng quan tâm.
+    // Kỳ tương lai thì ngược lại: khoản sắp phải trả trước, khoản còn xa xuống dưới.
+    final upcomingFirst = period == _kFuture;
+
+    final sortedDates = grouped.keys.toList()
+      ..sort((a, b) => upcomingFirst ? a.compareTo(b) : b.compareTo(a));
+
+    if (upcomingFirst) {
+      // Trong cùng một ngày cũng phải theo chiều đó; danh sách gốc đang xếp giảm dần.
+      for (final day in grouped.values) {
+        day.sort((a, b) => a.transactionDate.compareTo(b.transactionDate));
+      }
+    }
 
     return ListView.builder(
       controller: _scrollControllerFor(period),

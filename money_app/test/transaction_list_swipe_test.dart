@@ -432,6 +432,65 @@ void main() {
 
     expect(tester.widget<TabBarView>(find.byType(TabBarView)).children, hasLength(3));
   });
+
+  /// Kỳ đã qua xếp mới nhất lên đầu; kỳ tương lai thì ngược lại — khoản sắp phải trả
+  /// trước, khoản còn xa xuống dưới.
+  testWidgets('tab Tương lai xếp từ gần tới xa', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    await db.into(db.walletsTable).insert(
+          WalletsTableCompanion.insert(walletId: 'w1', name: 'Ví chính'),
+        );
+
+    final now = DateTime.now();
+    for (final (days, name) in [(3, 'Gần nhất'), (10, 'Giữa'), (25, 'Xa nhất')]) {
+      await db.into(db.transactionsTable).insert(
+            TransactionsTableCompanion.insert(
+              transactionId: 'tx-$days',
+              walletId: 'w1',
+              description: name,
+              amount: 1000,
+              transactionType: 2,
+              transactionDate: now.add(Duration(days: days)),
+            ),
+          );
+    }
+
+    final finance = FinanceService(FinanceLocalDataSourceImpl(db), db);
+
+    await sl.reset();
+    SharedPreferences.setMockInitialValues({});
+    sl.registerSingletonAsync<SharedPreferences>(SharedPreferences.getInstance);
+    await sl.isReady<SharedPreferences>();
+    sl.registerLazySingleton<LastWalletStore>(
+      () => LastWalletStore(sl<SharedPreferences>()),
+    );
+    sl.registerLazySingleton<FinanceService>(() => finance);
+    sl.registerFactory<TransactionCubit>(
+      () => TransactionCubit(TransactionRepositoryImpl(
+        remoteDataSource: _OfflineRemote(),
+        localDataSource: TransactionLocalDataSourceImpl(db),
+        financeService: finance,
+        outbox: SyncDao(db),
+      )),
+    );
+    sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
+
+    await tester.pumpWidget(const MaterialApp(home: TransactionListPage()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Tương lai'));
+    await tester.pumpAndSettle();
+
+    double topOf(String name) => tester.getTopLeft(find.text(name)).dy;
+
+    expect(topOf('Gần nhất'), lessThan(topOf('Giữa')));
+    expect(topOf('Giữa'), lessThan(topOf('Xa nhất')));
+  });
 }
 
 /// Mạng hỏng — buộc màn hình đọc từ SQLite, đúng như lúc vừa ghi xong tại máy.

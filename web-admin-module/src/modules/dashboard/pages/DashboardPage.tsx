@@ -3,7 +3,7 @@
 import { StatsCard } from "../components/StatsCard"
 import { RecentSubscriptionsCard } from "../components/RecentSubscriptionsCard"
 import { TopCategoriesCard } from "../components/TopCategoriesCard"
-import { Users, DollarSign, BookOpen, CreditCard } from "lucide-react"
+import { Users, DollarSign, ArrowLeftRight, CreditCard } from "lucide-react"
 import { useDashboardStats } from "../hooks"
 
 export function DashboardPage() {
@@ -48,10 +48,10 @@ export function DashboardPage() {
           description="Total revenue to date"
         />
         <StatsCard
-          title="Total Books"
-          value={stats?.totalBooks || 0}
-          icon={BookOpen}
-          description="Books in library"
+          title="Total Transactions"
+          value={stats?.totalTransactions || 0}
+          icon={ArrowLeftRight}
+          description="Transactions recorded"
         />
         <StatsCard
           title="Active Subscriptions"

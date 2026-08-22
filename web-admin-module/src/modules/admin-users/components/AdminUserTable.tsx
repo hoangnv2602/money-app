@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Pencil, Trash2, Plus, User } from "lucide-react";
 import type { AdminUserDto } from "@/modules/admin-users/types";
-import { adminUserService } from "@/modules/admin-users/services";
+import { formatLastLogin } from "@/modules/admin-users/utils";
 import { Button } from "@/shared/ui/button";
 import { DataTable, Column, FilterConfig, SortDirection } from "@/shared/components/DataTable";
 
@@ -122,7 +122,7 @@ export function AdminUserTable({
       sortable: true,
       render: (user) => (
         <span className="text-sm text-muted-foreground">
-          {adminUserService.formatLastLogin(user.lastLoginAt)}
+          {formatLastLogin(user.lastLoginAt)}
         </span>
       ),
     },

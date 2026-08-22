@@ -2,9 +2,8 @@
 
 import { useState, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import { useRoles, useCreateRole, useUpdateRole, useDeleteRole } from "@/modules/roles/hooks"
-import { usePermissions } from "@/modules/permissions/hooks"
-import { RoleTable, DeleteDialog } from "@/modules/roles/components"
+import { useRoles, useDeleteRole } from "@/modules/roles/hooks"
+import { RoleTable } from "@/modules/roles/components"
 import type { RoleDto } from "@/modules/roles/types"
 import type { SortDirection } from "@/shared/components/DataTable"
 import { useDebounce } from "@/shared/hooks"
@@ -37,8 +36,7 @@ export function RolesPage() {
     search: debouncedSearch,
     isActive: filterValues.isActive,
   })
-  const createRole = useCreateRole()
-  const updateRole = useUpdateRole()
+  // Tạo/sửa vai trò nằm ở trang riêng (/roles/new, /roles/[id]/edit), trang này chỉ xoá.
   const deleteRole = useDeleteRole()
 
   const handleSearch = useCallback((value: string) => {

@@ -2,14 +2,14 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { createRoleApi } from "@/modules/roles/api";
 import type { CreateRoleRequest } from "@/modules/roles/types";
+import { rolesApi } from "@/modules/roles/api";
 
 export function useCreateRole() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: CreateRoleRequest) => createRoleApi(data),
+    mutationFn: (data: CreateRoleRequest) => rolesApi.create(data),
     onSuccess: () => {
       toast.success("Role created successfully");
       queryClient.invalidateQueries({ queryKey: ["roles"] });

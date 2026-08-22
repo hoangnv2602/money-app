@@ -1,7 +1,7 @@
 "use client";
 
 import type { User } from "../types/auth.types";
-import { notificationSignalR } from "@/shared/services/notification/notification.signalr.service";
+import { notificationSignalR } from "@/shared/notifications/notification.signalr";
 
 // Separate storage keys
 const TOKEN_KEY = "auth_token";

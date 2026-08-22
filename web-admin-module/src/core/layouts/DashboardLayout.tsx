@@ -13,8 +13,8 @@ import {
 } from "@/shared/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar"
 import { Settings, LogOut, User } from "lucide-react"
-import { authStore } from "@/modules/auth/store/auth.store"
-import { NotificationBell } from "@/shared/components/NotificationBell/NotificationBell"
+import { authStore } from "@/modules/auth/store"
+import { NotificationBell } from "@/shared/notifications"
 
 function DashboardContent({ children }: { children: ReactNode }) {
   const router = useRouter()

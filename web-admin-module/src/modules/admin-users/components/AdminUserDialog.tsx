@@ -18,7 +18,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Switch } from "@/shared/ui/switch";
 import type { AdminUserDto } from "@/modules/admin-users/types";
-import type { RoleDto } from "@/modules/roles/types";
+import type { RoleDto } from "@/modules/roles";
 import type { CreateAdminUserFormData, UpdateAdminUserFormData } from "@/modules/admin-users/schemas";
 import { createAdminUserSchema, updateAdminUserSchema } from "@/modules/admin-users/schemas";
 

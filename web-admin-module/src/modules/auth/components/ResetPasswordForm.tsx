@@ -8,7 +8,7 @@ import { Loader2, CheckCircle, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-import { resetPasswordApi } from "@/modules/auth/api";
+import { authApi } from "@/modules/auth/api";
 
 export function ResetPasswordForm() {
   const router = useRouter();
@@ -36,7 +36,7 @@ export function ResetPasswordForm() {
 
     setIsLoading(true);
     try {
-      await resetPasswordApi({ token, newPassword: password });
+      await authApi.resetPassword({ token, newPassword: password });
       setIsDone(true);
     } catch (err) {
       // Token sai/hết hạn được API trả về kèm thông báo cụ thể

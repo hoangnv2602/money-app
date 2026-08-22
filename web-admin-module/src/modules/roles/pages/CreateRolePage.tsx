@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { useCreateRole } from "@/modules/roles/hooks";
-import { usePermissions } from "@/modules/permissions/hooks";
+import { usePermissions } from "@/modules/permissions";
 import { RoleForm } from "@/modules/roles/components/RoleForm";
-import type { CreateRoleFormData } from "@/modules/roles/schemas";
+import type { RoleFormData } from "@/modules/roles/schemas";
 
 export function CreateRolePage() {
   const router = useRouter();
@@ -14,7 +14,7 @@ export function CreateRolePage() {
   const permissions = permissionsData?.items ?? [];
   const createRole = useCreateRole();
 
-  const handleSubmit = (data: CreateRoleFormData) => {
+  const handleSubmit = (data: RoleFormData) => {
     createRole.mutate(data, {
       onSuccess: () => router.push("/roles"),
     });

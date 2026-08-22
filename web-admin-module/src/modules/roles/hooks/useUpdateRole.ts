@@ -2,15 +2,15 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { updateRoleApi } from "@/modules/roles/api";
 import type { UpdateRoleRequest } from "@/modules/roles/types";
+import { rolesApi } from "@/modules/roles/api";
 
 export function useUpdateRole() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateRoleRequest }) =>
-      updateRoleApi(id, data),
+      rolesApi.update(id, data),
     onSuccess: () => {
       toast.success("Role updated successfully");
       queryClient.invalidateQueries({ queryKey: ["roles"] });

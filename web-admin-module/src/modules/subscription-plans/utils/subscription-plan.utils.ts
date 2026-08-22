@@ -1,31 +1,13 @@
-import type { SubscriptionPlanDto } from "../types";
-
-/**
- * Check if subscription plan is active
- */
-export function isActivePlan(plan: SubscriptionPlanDto): boolean {
-  return plan.isActive;
+export function formatPrice(price: number): string {
+  return new Intl.NumberFormat("vi-VN", {
+    style: "currency",
+    currency: "VND",
+  }).format(price);
 }
 
-/**
- * Check if subscription plan is default
- */
-export function isDefaultPlan(plan: SubscriptionPlanDto): boolean {
-  return plan.isDefault;
-}
-
-/**
- * Format plan features as list
- */
-export function formatFeatures(features?: string[]): string {
-  if (!features || features.length === 0) return "-";
-  return features.join(", ");
-}
-
-/**
- * Calculate price per day
- */
-export function getPricePerDay(plan: SubscriptionPlanDto): number {
-  if (!plan.durationDays) return 0;
-  return Math.round(plan.price / plan.durationDays);
+export function formatDuration(days: number): string {
+  if (days === 7) return "Weekly";
+  if (days === 30) return "Monthly";
+  if (days === 365) return "Yearly";
+  return `${days} days`;
 }

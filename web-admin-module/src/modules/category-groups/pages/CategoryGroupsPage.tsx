@@ -7,7 +7,7 @@ import { CategoryGroupDialog } from "@/modules/category-groups/components/Catego
 import { DataTable, Column } from "@/shared/components/DataTable"
 import { Button } from "@/shared/ui/button"
 import { Badge } from "@/shared/ui/badge"
-import { DeleteDialog } from "@/shared/components/DeleteDialog"
+import { DeleteDialog } from "@/shared/components"
 import { Plus } from "lucide-react"
 import type { CategoryGroup } from "@/modules/category-groups/types"
 import type { CreateCategoryGroupFormData, UpdateCategoryGroupFormData } from "@/modules/category-groups/schemas"

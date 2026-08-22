@@ -1,4 +1,4 @@
-import { DashboardPage } from "@/modules/dashboard/pages/DashboardPage";
+import { DashboardPage } from "@/modules/dashboard";
 
 export default function DashboardRoute() {
   return <DashboardPage />;

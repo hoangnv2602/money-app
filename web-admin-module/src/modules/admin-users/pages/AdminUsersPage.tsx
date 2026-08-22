@@ -3,10 +3,9 @@
 import { useState, useCallback } from "react";
 import { useDebounce } from "@/shared/hooks";
 import { useAdminUsers, useCreateAdminUser, useUpdateAdminUser, useDeleteAdminUser } from "@/modules/admin-users/hooks";
-import { useRoles } from "@/modules/roles/hooks";
+import { useRoles } from "@/modules/roles";
 import { AdminUserTable, AdminUserDialog } from "@/modules/admin-users/components";
 import type { AdminUserDto } from "@/modules/admin-users/types";
-import type { RoleDto } from "@/modules/roles/types";
 import type { CreateAdminUserFormData, UpdateAdminUserFormData } from "@/modules/admin-users/schemas";
 import {
   AlertDialog,
@@ -140,7 +139,7 @@ export function AdminUsersPage() {
             key: "roleId",
             label: "Role",
             type: "select",
-            options: roles.map((r) => ({ label: r.name, value: r.id })),
+            options: roles.map((r: { id: string; name: string }) => ({ label: r.name, value: r.id })),
             placeholder: "All roles",
           },
         ]}

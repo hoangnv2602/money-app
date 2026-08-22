@@ -2,15 +2,15 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { updateAdminUserApi } from "@/modules/admin-users/api";
 import type { UpdateAdminUserRequest } from "@/modules/admin-users/types";
+import { adminUsersApi } from "@/modules/admin-users/api";
 
 export function useUpdateAdminUser() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateAdminUserRequest }) =>
-      updateAdminUserApi(id, data),
+      adminUsersApi.update(id, data),
     onSuccess: () => {
       toast.success("Admin user updated successfully");
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });

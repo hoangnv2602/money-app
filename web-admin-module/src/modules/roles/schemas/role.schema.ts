@@ -2,22 +2,16 @@ import { z } from "zod";
 
 export const roleTypeSchema = z.enum(["All", "Custom"]);
 
-export const createRoleSchema = z.object({
+/**
+ * Form vai trò luôn thu đủ mọi trường, nên tạo và sửa dùng chung một schema.
+ * Trước đây có thêm `updateRoleSchema` với mọi trường optional, và `RoleForm` phải nhận
+ * union của hai kiểu — union đó là nguồn của lỗi type ở cả CreateRolePage và EditRolePage.
+ */
+export const roleFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
   description: z.string().optional(),
-  type: roleTypeSchema.default("Custom"),
-  permissionIds: z
-    .array(z.string())
-    .min(1, "At least one permission is required"),
+  type: roleTypeSchema,
+  permissionIds: z.array(z.string()),
 });
 
-export const updateRoleSchema = z.object({
-  name: z.string().min(1, "Name is required").optional(),
-  description: z.string().optional(),
-  type: roleTypeSchema.optional(),
-  permissionIds: z.array(z.string()).optional(),
-});
-
-export type RoleType = z.infer<typeof roleTypeSchema>;
-export type CreateRoleFormData = z.infer<typeof createRoleSchema>;
-export type UpdateRoleFormData = z.infer<typeof updateRoleSchema>;
+export type RoleFormData = z.infer<typeof roleFormSchema>;

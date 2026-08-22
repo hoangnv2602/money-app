@@ -13,6 +13,7 @@ import '../../features/reminder/presentation/pages/reminder_list_page.dart';
 import '../../features/wallet/domain/entities/wallet.dart';
 import '../../features/wallet/presentation/pages/wallet_form_page.dart';
 import '../../features/wallet/presentation/pages/wallet_list_page.dart';
+import '../../features/budget/presentation/pages/budget_form_page.dart';
 import '../../features/budget/presentation/pages/budget_list_page.dart';
 import '../../features/subscription/presentation/pages/subscription_page.dart';
 import '../../features/recurring_transaction/presentation/pages/recurring_transaction_list_page.dart';
@@ -114,6 +115,17 @@ class AppRouter {
       ),
 
       // Budgets
+      // Form ngân sách nhận BudgetFormArgs qua `extra`: có Budget = sửa, không có =
+      // tạo mới cho tháng đang xem. Route này từng thiếu nên nút "Thêm ngân sách"
+      // không mở được gì.
+      GoRoute(
+        path: '/budget-form',
+        name: 'budget-form',
+        builder: (context, state) => BudgetFormPage(
+          args: state.extra as BudgetFormArgs? ?? const BudgetFormArgs(),
+        ),
+      ),
+
       GoRoute(
         path: '/budgets',
         name: 'budgets',

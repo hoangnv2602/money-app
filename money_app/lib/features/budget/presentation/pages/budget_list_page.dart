@@ -8,6 +8,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/budget.dart';
 import '../cubit/budget_cubit.dart';
+import 'budget_form_page.dart';
 
 class BudgetListPage extends StatefulWidget {
   const BudgetListPage({super.key});
@@ -35,10 +36,20 @@ class _BudgetListPageState extends State<BudgetListPage> {
 
   Future<void> _loadBudgets() => _budgetCubit.loadBudgets();
 
-  /// Mở form tạo ngân sách rồi nạp lại khi quay về — nếu không, ngân sách vừa tạo
-  /// sẽ không xuất hiện cho tới lần mở màn hình sau.
-  Future<void> _openBudgetForm() async {
-    await context.push('/home/budget-form');
+  /// Mở form ngân sách rồi nạp lại khi quay về — nếu không, ngân sách vừa tạo hoặc vừa
+  /// sửa sẽ không xuất hiện cho tới lần mở màn hình sau.
+  ///
+  /// Truyền tháng đang xem xuống form: xem tháng sau rồi bấm thêm mà ngân sách rơi vào
+  /// tháng hiện tại là sai.
+  Future<void> _openBudgetForm({Budget? budget}) async {
+    await context.push(
+      '/budget-form',
+      extra: BudgetFormArgs(
+        budget: budget,
+        month: _budgetCubit.month,
+        year: _budgetCubit.year,
+      ),
+    );
     if (mounted) await _loadBudgets();
   }
 
@@ -178,7 +189,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
           ),
           const SizedBox(height: 24),
           ElevatedButton.icon(
-            onPressed: () => context.push('/home/budget-form'),
+            onPressed: _openBudgetForm,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.successColor,
               foregroundColor: Colors.white,
@@ -420,6 +431,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
 
   Widget _buildBudgetRow(Budget budget, NumberFormat format, String unit) {
     return InkWell(
+      onTap: () => _openBudgetForm(budget: budget),
       onLongPress: () => _confirmDelete(budget),
       child: _buildCategoryProgressItem(
         // Tên danh mục là thứ người dùng nhận ra; tên ngân sách chỉ là nhãn tự đặt.

@@ -109,6 +109,19 @@ trong `AppLog`.
 đừng gọi `showDatePicker` của Material: nó bắt đầu tuần từ Chủ Nhật và giao diện lạc lõng
 với phần còn lại của app.
 
+## Ghi offline-first nuốt mất lỗi của server
+
+Ví, giao dịch và **ngân sách** ghi vào SQLite rồi xếp hàng đồng bộ, repository trả về ngay. Nghĩa là
+form **không bao giờ thấy** lỗi 4xx của server: nó rơi vào lượt đồng bộ sau. Bản ghi cục bộ ở lại
+mãi, người dùng tưởng đã lưu xong, còn server thì không có gì.
+
+Luật nào server kiểm được mà client cũng kiểm được thì **kiểm luôn ở client trước khi ghi** — xem
+`_duplicateMessage` trong `budget_form_page.dart` cho luật "mỗi nhóm một ngân sách một tháng".
+Kiểm này đọc cache cục bộ nên vẫn sót trường hợp bản ghi do thiết bị khác tạo; đó là lý do vẫn cần
+một chỗ hiển thị lượt đồng bộ hỏng.
+
+Sửa thì khác: `updateBudget` gọi thẳng API nên form bắt được lỗi bình thường.
+
 ## Thiết bị đăng nhập
 
 `core/device/device_identity.dart` giữ danh tính máy này: `deviceId` là UUID sinh một lần rồi lưu

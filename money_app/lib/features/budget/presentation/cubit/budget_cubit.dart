@@ -39,22 +39,17 @@ class BudgetCubit extends Cubit<BudgetState> {
     return loadBudgets(month: target.month, year: target.year);
   }
 
+  /// Ném lại lỗi cho form xử lý: nuốt lỗi rồi emit BudgetError thì form đã đóng đi và
+  /// người dùng mất phần vừa nhập, trong khi lỗi hay gặp nhất ở đây — trùng ngân sách
+  /// cùng danh mục và tháng — là thứ họ sửa được ngay tại chỗ.
   Future<void> createBudget(CreateBudgetRequest request) async {
-    try {
-      await _repository.createBudget(request);
-      await loadBudgets();
-    } catch (e) {
-      emit(BudgetError(AppException.from(e).message));
-    }
+    await _repository.createBudget(request);
+    await loadBudgets();
   }
 
   Future<void> updateBudget(String id, UpdateBudgetRequest request) async {
-    try {
-      await _repository.updateBudget(id, request);
-      await loadBudgets();
-    } catch (e) {
-      emit(BudgetError(AppException.from(e).message));
-    }
+    await _repository.updateBudget(id, request);
+    await loadBudgets();
   }
 
   Future<void> deleteBudget(String id) async {

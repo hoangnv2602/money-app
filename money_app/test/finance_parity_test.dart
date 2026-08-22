@@ -99,6 +99,15 @@ void main() {
       expect(mine.count, expected['transactionCount'] as int,
           reason: 'số giao dịch lệch ở ${entry.key}');
 
+      // Hai vế chuyển ví nằm ngoài thu/chi ở cả hai bên. Lệch ở đây nghĩa là một bên
+      // đã lỡ cộng chuyển tiền vào tổng, và số thu chi lập tức bị thổi phồng.
+      expect(Money.fromStorage(mine.transferIn),
+          (expected['totalTransferIn'] as num).toDouble(),
+          reason: 'tiền chuyển vào lệch ở ${entry.key}');
+      expect(Money.fromStorage(mine.transferOut),
+          (expected['totalTransferOut'] as num).toDouble(),
+          reason: 'tiền chuyển ra lệch ở ${entry.key}');
+
       checked++;
     }
 

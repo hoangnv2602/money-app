@@ -224,6 +224,8 @@ class TransactionCubit extends Cubit<TransactionState> {
         currency: totals.currency,
         totalIncome: totals.income,
         totalExpense: totals.expense,
+        totalTransferIn: totals.transferIn,
+        totalTransferOut: totals.transferOut,
         totalCount: totals.count,
       );
 

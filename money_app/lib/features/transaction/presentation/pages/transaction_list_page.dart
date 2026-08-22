@@ -681,6 +681,10 @@ class _TransactionListPageState extends State<TransactionListPage>
         final expense = loaded?.totalExpense ?? 0;
         final net = income - expense;
 
+        // Đơn vị lấy theo loại tiền của phạm vi đang xem, không gắn cứng "đ": ví USD
+        // từng hiện "-65 đ" cho 65 đô.
+        final unit = loaded?.currency ?? 'VND';
+
         return Container(
           width: double.infinity,
           color: const Color(0xFFF8FAFC),
@@ -688,10 +692,16 @@ class _TransactionListPageState extends State<TransactionListPage>
           child: Column(
             children: [
               _buildSummaryRow('Tiền vào',
-                  '+${currencyFormat.format(income)} đ', Colors.green),
+                  _signedMoney(income, unit, currencyFormat, positive: true),
+                  Colors.green),
               const SizedBox(height: 6),
               _buildSummaryRow('Tiền ra',
-                  '-${currencyFormat.format(expense)} đ', Colors.red),
+                  _signedMoney(expense, unit, currencyFormat, positive: false),
+                  Colors.red),
+              if (loaded != null && loaded.hasTransfers) ...[
+                const SizedBox(height: 6),
+                _buildTransferRow(loaded, unit, currencyFormat),
+              ],
               const Padding(
                 padding: EdgeInsets.only(left: 120, top: 8, bottom: 8),
                 child: Divider(height: 1),
@@ -699,7 +709,7 @@ class _TransactionListPageState extends State<TransactionListPage>
               Align(
                 alignment: Alignment.centerRight,
                 child: Text(
-                  '${net >= 0 ? '+' : ''}${currencyFormat.format(net)} đ',
+                  _signedMoney(net.abs(), unit, currencyFormat, positive: net >= 0),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -707,11 +717,111 @@ class _TransactionListPageState extends State<TransactionListPage>
                   ),
                 ),
               ),
+              if (_otherCurrenciesNote(unit) case final note?) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    note,
+                    style: const TextStyle(
+                        color: AppTheme.textSecondary, fontSize: 12, height: 1.3),
+                  ),
+                ),
+              ],
             ],
           ),
         );
       },
     );
+  }
+
+  /// Số tiền kèm dấu và đơn vị. Số 0 không mang dấu — "-0 đ" trông như một lỗi.
+  String _signedMoney(
+    double amount,
+    String currency,
+    NumberFormat format, {
+    required bool positive,
+  }) {
+    final sign = amount == 0 ? '' : (positive ? '+' : '-');
+    final unit = currency == 'VND' ? 'đ' : currency;
+    return '$sign${format.format(amount)} $unit';
+  }
+
+  /// Dòng "Chuyển ví".
+  ///
+  /// Chuyển tiền giữa hai ví của chính mình không phải thu nhập cũng không phải chi
+  /// tiêu, nên không được cộng vào hai dòng trên. Nhưng danh sách bên dưới **có** hiện
+  /// những khoản đó, nên không nói gì thì người dùng thấy "Tiền vào 0" ngay trên một
+  /// dòng cộng 5 triệu và kết luận là phần tổng bị hỏng.
+  Widget _buildTransferRow(
+    TransactionLoaded loaded,
+    String unit,
+    NumberFormat currencyFormat,
+  ) {
+    final net = loaded.totalTransferIn - loaded.totalTransferOut;
+
+    // Xem gộp mọi ví thì hai vế của cùng một lần chuyển triệt tiêu nhau, net luôn bằng
+    // 0. Hiện "0 đ" ở đó thì vô nghĩa, nên đổi sang số tiền đã dịch chuyển: đúng ý
+    // "tiền có đi lại, nhưng không rời khỏi túi bạn".
+    final movedInside = net == 0;
+    final gross = loaded.totalTransferIn > loaded.totalTransferOut
+        ? loaded.totalTransferIn
+        : loaded.totalTransferOut;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Row(
+            children: [
+              const Text('Chuyển ví',
+                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 14)),
+              const SizedBox(width: 6),
+              Tooltip(
+                message: movedInside
+                    ? 'Tiền chuyển qua lại giữa các ví của bạn.\n'
+                        'Không phải thu nhập hay chi tiêu nên không tính vào hai dòng trên.'
+                    : 'Tiền chuyển từ ví khác của bạn sang.\n'
+                        'Không phải thu nhập hay chi tiêu nên không tính vào hai dòng trên.',
+                child: Icon(Icons.help_outline,
+                    size: 14, color: AppTheme.textSecondary.withValues(alpha: 0.7)),
+              ),
+            ],
+          ),
+        ),
+        Text(
+          movedInside
+              ? _signedMoney(gross, unit, currencyFormat, positive: true)
+                  .replaceFirst('+', '')
+              : _signedMoney(net.abs(), unit, currencyFormat, positive: net >= 0),
+          style: const TextStyle(
+              color: AppTheme.textSecondary, fontSize: 15, fontWeight: FontWeight.w600),
+        ),
+      ],
+    );
+  }
+
+  /// Cảnh báo khi phạm vi đang xem có ví ở loại tiền khác.
+  ///
+  /// Hai tổng chỉ cộng được trong cùng một loại tiền — app không có tỷ giá. Xem gộp mọi
+  /// ví mà có cả ví USD lẫn ví VND thì danh sách hiện cả hai, còn phần tổng chỉ tính
+  /// một loại. Không nói ra thì con số trông như bị thiếu.
+  String? _otherCurrenciesNote(String unit) {
+    if (_selectedWalletId != null) return null;
+
+    final walletState = _walletCubit.state;
+    if (walletState is! WalletLoaded) return null;
+
+    final others = walletState.wallets
+        .map((w) => w.currency)
+        .where((c) => c != unit)
+        .toSet();
+
+    if (others.isEmpty) return null;
+
+    final unitLabel = unit == 'VND' ? 'VND' : unit;
+    return 'Chỉ tính giao dịch bằng $unitLabel. '
+        'Ví ${others.join(', ')} không cộng vào đây.';
   }
 
   Widget _buildFilterBanner(int matched) {

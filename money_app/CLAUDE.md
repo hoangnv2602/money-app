@@ -109,6 +109,26 @@ trong `AppLog`.
 đừng gọi `showDatePicker` của Material: nó bắt đầu tuần từ Chủ Nhật và giao diện lạc lõng
 với phần còn lại của app.
 
+## Sổ giao dịch: phần tổng phải giải thích được danh sách
+
+**Chuyển ví không phải thu nhập cũng không phải chi tiêu**, nên không cộng vào tiền vào/ra. Nhưng
+danh sách **có** hiện những dòng đó, nên `Totals` mang thêm `transferIn`/`transferOut` và phần tóm
+tắt có dòng "Chuyển ví". Thiếu dòng đó thì ví tiết kiệm hiện "Tiền vào 0" ngay trên một dòng
+`+5.000.000` và trông như hỏng — đây là lỗi đã xảy ra thật.
+
+**Hai tổng chỉ cộng trong một loại tiền** (app không có tỷ giá), lấy theo ví đang lọc hoặc ví mặc
+định khi xem gộp. Xem gộp mà có ví khác loại tiền thì danh sách hiện cả hai còn tổng chỉ tính một —
+phải nói ra bằng dòng "Chỉ tính giao dịch bằng VND...".
+
+**Đừng gắn cứng `đ`** ở phần tổng: ví USD từng hiện "-65 đ" cho 65 đô.
+
+**Kỳ "Tương lai" có `endDate = null`** ("từ bây giờ trở đi"). Mọi chỗ lọc theo ngày phải xử lý **từng
+mốc độc lập** — datasource từng chỉ gửi ngày khi có *cả hai* mốc, nên tab Tương lai không gửi mốc nào
+và API trả về 50 giao dịch mới nhất của mọi thời điểm.
+
+`_refresh` của repository đọc lại từ SQLite sau khi lưu, không trả thẳng kết quả API: chỗ gọi hỏi một
+phạm vi thì phải nhận đúng phạm vi đó.
+
 ## Ghi offline-first nuốt mất lỗi của server
 
 Ví, giao dịch và **ngân sách** ghi vào SQLite rồi xếp hàng đồng bộ, repository trả về ngay. Nghĩa là

@@ -3,6 +3,18 @@ using DDD.Budgets;
 namespace DDD.Transactions;
 
 /// <param name="Amount">Tổng chi của danh mục trong kỳ.</param>
+/// <summary>
+/// Tổng của một phạm vi. Hai vế chuyển ví tách riêng chứ không gộp vào thu/chi: chuyển
+/// tiền giữa hai ví của cùng một người không phải thu nhập cũng không phải chi tiêu,
+/// nhưng sổ giao dịch vẫn hiện chúng nên phần tóm tắt phải nói ra được.
+/// </summary>
+public record TransactionTotalsRow(
+    decimal Income,
+    decimal Expense,
+    decimal TransferIn,
+    decimal TransferOut,
+    int Count);
+
 public record CategorySpendingRow(
     Guid CategoryId, string CategoryName, string? Icon, string? Color, decimal Amount);
 
@@ -65,7 +77,7 @@ public interface ITransactionRepository
     /// Tổng thu/chi và số lượng giao dịch của một phạm vi tuỳ ý. Ngày để null nghĩa là
     /// không giới hạn thời gian — dùng cho màn hình xem toàn bộ lịch sử của một ví.
     /// </summary>
-    Task<(decimal income, decimal expense, int count)> GetTotalsAsync(
+    Task<TransactionTotalsRow> GetTotalsAsync(
         Guid customerId, Guid? walletId, DateTime? startDate, DateTime? endDate, string currency);
 
     /// <summary>Các danh mục chi nhiều nhất trong tháng, giảm dần.</summary>

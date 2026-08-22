@@ -77,16 +77,18 @@ public class TransactionService : ITransactionService
 
         var currency = await ResolveCurrencyAsync(customerId, walletId);
 
-        var (income, expense, count) = await _transactionRepository
+        var totals = await _transactionRepository
             .GetTotalsAsync(customerId, walletId, startDate, endDate, currency);
 
         return new TransactionTotalsDto
         {
             Currency = currency,
-            TotalIncome = income,
-            TotalExpense = expense,
-            NetAmount = income - expense,
-            TransactionCount = count
+            TotalIncome = totals.Income,
+            TotalExpense = totals.Expense,
+            NetAmount = totals.Income - totals.Expense,
+            TotalTransferIn = totals.TransferIn,
+            TotalTransferOut = totals.TransferOut,
+            TransactionCount = totals.Count
         };
     }
 

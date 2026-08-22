@@ -135,6 +135,21 @@ cũng nhả chỗ trong hạn mức, nếu không thì tự đăng xuất rồi 
 
 `FcmToken` xoay vòng ngoài luồng đăng nhập, nên có endpoint riêng `PUT /api/devices/fcm-token`.
 
+## Tổng thu/chi trả về cả hai vế chuyển ví
+
+`TransactionTotalsDto` có `totalTransferIn`/`totalTransferOut` **nằm ngoài** `totalIncome`/
+`totalExpense`. Chuyển tiền giữa hai ví của cùng một người không phải thu nhập cũng không phải chi
+tiêu, nhưng sổ giao dịch bên app vẫn hiện những dòng đó — không trả hai số này thì app hiện
+"tiền vào 0" ngay trên một dòng cộng tiền và người dùng kết luận là phần tổng hỏng.
+
+Client có bản tính song song trong `money_app/lib/core/finance/finance_calculator.dart`. Đổi quy tắc
+ở đây thì phải đổi cả bên đó và chụp lại fixture:
+`python3 money_app/test/fixtures/capture_snapshot.py` rồi chạy `flutter test test/finance_parity_test.dart`.
+
+`GET /api/transactions` lọc **từng mốc ngày độc lập** (chỉ `startDate`, chỉ `endDate`, hoặc cả hai) —
+kỳ "Tương lai" bên app là `startDate` không kèm `endDate`. Riêng `GET /api/transactions/wallet/{id}`
+(route cho admin) vẫn chỉ lọc khi có đủ hai mốc; app không dùng route đó.
+
 ## Đồng bộ cho thiết bị
 
 `GET /api/sync/changes?since=` trả gói thay đổi của ví, giao dịch, danh mục, ngân sách kể từ mốc

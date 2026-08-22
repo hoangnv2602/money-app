@@ -74,13 +74,30 @@ class Totals {
   final int income;
   final int expense;
 
+  /// Hai vế chuyển ví, **không** nằm trong [income]/[expense].
+  ///
+  /// Vẫn tính ra vì sổ giao dịch có hiện những dòng đó: không có hai số này thì phần
+  /// tóm tắt hiện "tiền vào 0" ngay bên trên một dòng cộng tiền 5 triệu, và không có
+  /// cách nào giải thích cho người dùng.
+  final int transferIn;
+  final int transferOut;
+
   /// Đếm **mọi** giao dịch trong phạm vi, kể cả hai vế chuyển tiền — khớp với API,
   /// nơi count dùng để biết còn dữ liệu để tải thêm hay không.
   final int count;
 
-  const Totals({this.income = 0, this.expense = 0, this.count = 0});
+  const Totals({
+    this.income = 0,
+    this.expense = 0,
+    this.transferIn = 0,
+    this.transferOut = 0,
+    this.count = 0,
+  });
 
   int get net => income - expense;
+
+  /// Phạm vi này có dịch chuyển tiền giữa các ví hay không.
+  bool get hasTransfers => transferIn != 0 || transferOut != 0;
 }
 
 class FinanceCalculator {
@@ -120,6 +137,8 @@ class FinanceCalculator {
   }) {
     var income = 0;
     var expense = 0;
+    var transferIn = 0;
+    var transferOut = 0;
     var count = 0;
 
     for (final row in rows) {
@@ -137,9 +156,17 @@ class FinanceCalculator {
         income += row.amount;
       }
       if (row.type == TxnType.expense) expense += row.amount;
+      if (row.type == TxnType.transferIn) transferIn += row.amount;
+      if (row.type == TxnType.transferOut) transferOut += row.amount;
     }
 
-    return Totals(income: income, expense: expense, count: count);
+    return Totals(
+      income: income,
+      expense: expense,
+      transferIn: transferIn,
+      transferOut: transferOut,
+      count: count,
+    );
   }
 
   /// Số đã tiêu của một ngân sách trong tháng.

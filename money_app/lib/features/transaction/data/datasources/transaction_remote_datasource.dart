@@ -52,8 +52,14 @@ class TransactionRemoteDataSourceImpl implements TransactionRemoteDataSource {
     final query = <String, dynamic>{'page': page, 'pageSize': pageSize};
 
     if (walletId != null) query['walletId'] = walletId;
-    if (startDate != null && endDate != null) {
+
+    // Gửi từng mốc độc lập. Trước đây chỉ gửi khi có **cả hai**, mà kỳ "Tương lai" cố ý
+    // để endDate null ("từ bây giờ trở đi") — nên không mốc nào được gửi và API trả về
+    // 50 giao dịch mới nhất của mọi thời điểm, tức là tab Tương lai đầy giao dịch cũ.
+    if (startDate != null) {
       query['startDate'] = startDate.toUtc().toIso8601String();
+    }
+    if (endDate != null) {
       query['endDate'] = endDate.toUtc().toIso8601String();
     }
 

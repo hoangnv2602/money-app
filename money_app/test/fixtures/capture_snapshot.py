@@ -17,7 +17,17 @@ API = 'http://localhost:5399/api'
 
 def login():
     req = urllib.request.Request(API + '/auth/login', method='POST',
-        data=json.dumps({'email': 'demo@supperapp.com', 'password': 'Demo@12345'}).encode(),
+        # deviceId cố định: đăng nhập của khách hàng bắt buộc có thông tin thiết bị, và
+        # dùng lại đúng một id thì script không ăn dần hạn mức thiết bị của tài khoản demo.
+        data=json.dumps({
+            'email': 'demo@supperapp.com',
+            'password': 'Demo@12345',
+            'device': {
+                'deviceId': 'parity-snapshot-script',
+                'deviceName': 'Script chụp fixture',
+                'platform': 'linux',
+            },
+        }).encode(),
         headers={'Content-Type': 'application/json'})
     with urllib.request.urlopen(req) as r:
         return json.load(r)['data']['accessToken']

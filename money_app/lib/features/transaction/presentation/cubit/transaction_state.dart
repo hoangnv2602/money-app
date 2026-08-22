@@ -27,6 +27,11 @@ class TransactionLoaded extends TransactionState {
   final double totalIncome;
   final double totalExpense;
 
+  /// Hai vế chuyển ví trong kỳ, **không** nằm trong hai tổng trên. Cần để phần tóm tắt
+  /// giải thích được vì sao danh sách có dòng cộng tiền mà "tiền vào" bằng 0.
+  final double totalTransferIn;
+  final double totalTransferOut;
+
   /// Tổng số giao dịch của phạm vi (không phải số dòng đang hiển thị).
   final int totalCount;
 
@@ -41,11 +46,15 @@ class TransactionLoaded extends TransactionState {
     this.currency = 'VND',
     this.totalIncome = 0,
     this.totalExpense = 0,
+    this.totalTransferIn = 0,
+    this.totalTransferOut = 0,
     this.totalCount = 0,
     this.isLoadingMore = false,
   });
 
   double get net => totalIncome - totalExpense;
+
+  bool get hasTransfers => totalTransferIn != 0 || totalTransferOut != 0;
 
   /// Còn giao dịch chưa tải về hay không.
   bool get hasMore => transactions.length < totalCount;
@@ -64,6 +73,8 @@ class TransactionLoaded extends TransactionState {
         currency: currency,
         totalIncome: totalIncome,
         totalExpense: totalExpense,
+        totalTransferIn: totalTransferIn,
+        totalTransferOut: totalTransferOut,
         totalCount: totalCount,
         isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       );
@@ -77,6 +88,8 @@ class TransactionLoaded extends TransactionState {
         currency,
         totalIncome,
         totalExpense,
+        totalTransferIn,
+        totalTransferOut,
         totalCount,
         isLoadingMore,
       ];

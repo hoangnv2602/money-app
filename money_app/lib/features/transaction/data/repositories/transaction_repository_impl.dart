@@ -98,7 +98,15 @@ class TransactionRepositoryImpl implements TransactionRepository {
     );
 
     await localDataSource.saveTransactions(transactions);
-    return transactions;
+
+    // Đọc lại từ máy thay vì trả thẳng kết quả của API: chỗ gọi hỏi một phạm vi, và
+    // phải nhận đúng phạm vi đó. Trả thẳng thì bất cứ lệch nào ở tầng mạng cũng biến
+    // thành giao dịch lạ nằm trong kỳ người dùng đang xem.
+    return localDataSource.getTransactions(
+      walletId: walletId,
+      startDate: startDate,
+      endDate: endDate,
+    );
   }
 
   @override
@@ -118,6 +126,8 @@ class TransactionRepositoryImpl implements TransactionRepository {
     return TransactionTotals(
       income: Money.fromStorage(totals.income),
       expense: Money.fromStorage(totals.expense),
+      transferIn: Money.fromStorage(totals.transferIn),
+      transferOut: Money.fromStorage(totals.transferOut),
       currency: await financeService.resolveCurrency(walletId),
       count: totals.count,
     );

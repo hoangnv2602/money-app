@@ -214,7 +214,7 @@ public class TransactionRepository : ITransactionRepository
         return (SumIncoming(totals), SumOutgoing(totals));
     }
 
-    public async Task<(decimal income, decimal expense, int count)> GetTotalsAsync(
+    public async Task<TransactionTotalsRow> GetTotalsAsync(
         Guid customerId, Guid? walletId, DateTime? startDate, DateTime? endDate, string currency)
     {
         var query = _context.Transactions
@@ -231,16 +231,28 @@ public class TransactionRepository : ITransactionRepository
 
         var count = await query.CountAsync();
 
-        // Hai vế chuyển tiền vẫn được đếm ở count nhưng không cộng vào tổng.
+        // Gom theo loại rồi mới tách: hai vế chuyển tiền không cộng vào thu/chi nhưng
+        // vẫn phải trả về, để phần tóm tắt của sổ giao dịch giải thích được vì sao danh
+        // sách có một dòng cộng tiền mà "tiền vào" lại bằng 0.
         var grouped = await query
-            .Where(t => t.TransactionType != TransactionType.TransferIn
-                && t.TransactionType != TransactionType.TransferOut)
             .GroupBy(t => t.TransactionType)
             .Select(g => new { Type = g.Key, Total = g.Sum(t => t.Amount) })
             .ToListAsync();
 
-        var rows = grouped.Select(r => (r.Type, r.Total)).ToList();
-        return (SumIncoming(rows), SumOutgoing(rows), count);
+        var cashFlow = grouped
+            .Where(r => r.Type != TransactionType.TransferIn && r.Type != TransactionType.TransferOut)
+            .Select(r => (r.Type, r.Total))
+            .ToList();
+
+        decimal SumOf(TransactionType type)
+            => grouped.FirstOrDefault(r => r.Type == type)?.Total ?? 0m;
+
+        return new TransactionTotalsRow(
+            Income: SumIncoming(cashFlow),
+            Expense: SumOutgoing(cashFlow),
+            TransferIn: SumOf(TransactionType.TransferIn),
+            TransferOut: SumOf(TransactionType.TransferOut),
+            Count: count);
     }
 
     public async Task<IReadOnlyList<CategorySpendingRow>> GetTopSpendingAsync(

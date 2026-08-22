@@ -29,7 +29,9 @@ abstract class TransactionRemoteDataSource {
   Future<Transaction> createTransaction(CreateTransactionRequest request);
 
   /// Chuyển tiền giữa hai ví: server ghi hai vế đối ứng trong một lần gọi.
-  Future<void> createTransfer(CreateTransferRequest request);
+  /// Trả về **hai vế** server vừa ghi, để chỗ gọi lưu xuống máy — không thì màn hình
+  /// phải chờ lượt đồng bộ sau mới thấy khoản vừa chuyển.
+  Future<List<Transaction>> createTransfer(CreateTransferRequest request);
 
   Future<Transaction> updateTransaction(String id, UpdateTransactionRequest request);
   Future<void> deleteTransaction(String id);
@@ -111,8 +113,16 @@ class TransactionRemoteDataSourceImpl implements TransactionRemoteDataSource {
   }
 
   @override
-  Future<void> createTransfer(CreateTransferRequest request) async {
-    await _apiService.post('/transactions/transfer', data: request.toJson());
+  Future<List<Transaction>> createTransfer(CreateTransferRequest request) async {
+    final response =
+        await _apiService.post('/transactions/transfer', data: request.toJson());
+
+    // { transferGroupId, outgoing, incoming }
+    final data = response.data as Map<String, dynamic>;
+    return [
+      Transaction.fromJson(data['outgoing'] as Map<String, dynamic>),
+      Transaction.fromJson(data['incoming'] as Map<String, dynamic>),
+    ];
   }
 
   @override

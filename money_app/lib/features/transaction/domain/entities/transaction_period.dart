@@ -44,22 +44,27 @@ class TransactionPeriod {
       );
     }
 
-    // Cắt mốc "bây giờ" xuống phút: để nguyên mili-giây thì mỗi lần đổi tab lại ra một
-    // khoảng khác nhau, cache của cubit không bao giờ trúng.
-    final minute = DateTime(now.year, now.month, now.day, now.hour, now.minute);
+    final today = _dateOnly(now);
 
-    // Ranh giới giữa "đã qua" và "tương lai" đặt ở **cuối** phút hiện tại, không phải
-    // đầu phút. Cắt xuống đầu phút thì giao dịch vừa lưu lúc 14:23:45 nằm sau mốc
-    // 14:23:00 và bị xếp vào kỳ Tương lai — người dùng lưu xong không thấy đâu.
-    final boundary = minute.add(const Duration(minutes: 1));
+    // Ranh giới giữa "đã qua" và "tương lai" đặt ở **hết ngày hôm nay**, không phải ở
+    // thời điểm hiện tại.
+    //
+    // Cắt theo phút thì mốc trôi liên tục, và cả hai hệ quả đều đã xảy ra thật:
+    // - khoá cache của kỳ đang xem đổi mỗi phút, nên dữ liệu vừa tải xong đã lạc khoá;
+    // - khoản ghi lúc 15:07 nằm sau mốc tính lúc 15:05, rơi khỏi kỳ đang xem và chỉ
+    //   hiện lại sau khi mở lại app — chuyển tiền xong không thấy tiền đâu.
+    //
+    // Theo ngày thì mốc đứng yên suốt cả ngày, và "lát nữa hôm nay" vốn cũng không phải
+    // là tương lai theo cách người dùng hiểu.
+    final boundary = today.add(const Duration(days: 1));
 
     if (index == future) return (start: boundary, end: null);
 
     final back = index - current;
-    final start = _shift(mode, _startOfUnit(mode, minute), -back);
+    final start = _shift(mode, _startOfUnit(mode, today), -back);
 
     if (back == 0) {
-      // Kỳ đang diễn ra dừng ở hiện tại, không lấn sang phần còn lại của kỳ.
+      // Kỳ đang diễn ra dừng ở hết hôm nay, không lấn sang phần còn lại của kỳ.
       // Trừ một giây để không chồng lấn với kỳ Tương lai; Drift lưu DateTime ở độ phân
       // giải giây nên đây là bước nhỏ nhất có ý nghĩa.
       return (start: start, end: boundary.subtract(const Duration(seconds: 1)));

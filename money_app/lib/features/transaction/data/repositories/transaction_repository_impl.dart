@@ -200,9 +200,17 @@ class TransactionRepositoryImpl implements TransactionRepository {
     }
   }
 
+  /// Chuyển tiền đi thẳng API (cần server ghi hai vế trong một lần), nhưng kết quả
+  /// **phải** được lưu xuống máy ngay.
+  ///
+  /// Mọi thao tác khác ghi vào SQLite trước rồi mới đồng bộ, nên màn hình thấy kết quả
+  /// tức thì. Riêng chuyển tiền trước đây chỉ gọi API: đọc lại là đọc SQLite, chưa có
+  /// hai vế mới, nên khoản vừa chuyển không hiện ra và số dư ví cũng chưa đổi — phải
+  /// chờ lượt đồng bộ hoặc tự kéo làm mới.
   @override
   Future<void> createTransfer(CreateTransferRequest request) async {
-    await remoteDataSource.createTransfer(request);
+    final legs = await remoteDataSource.createTransfer(request);
+    await localDataSource.saveTransactions(legs);
   }
 
   /// Sửa cũng đi qua hàng đợi như tạo và xoá.

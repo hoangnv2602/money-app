@@ -15,11 +15,16 @@ void main() {
       TransactionPeriod.label(mode, index, now: now, custom: custom);
 
   group('kỳ tương lai', () {
-    test('bắt đầu ở cuối phút hiện tại và không có mốc kết thúc', () {
+    /// Bắt đầu từ **ngày mai**, không phải từ phút sau.
+    ///
+    /// Mốc theo phút trôi liên tục nên khoá cache của kỳ đang xem đổi mỗi phút, và
+    /// khoản vừa ghi rơi ra ngoài kỳ ngay sau khi lưu. Theo ngày thì mốc đứng yên, và
+    /// "lát nữa hôm nay" cũng không phải tương lai theo cách người dùng hiểu.
+    test('bắt đầu từ đầu ngày mai và không có mốc kết thúc', () {
       for (final mode in [PeriodMode.week, PeriodMode.month, PeriodMode.quarter]) {
         final r = range(mode, TransactionPeriod.future);
 
-        expect(r.start, DateTime(2026, 8, 16, 14, 24), reason: '$mode');
+        expect(r.start, DateTime(2026, 8, 17), reason: '$mode');
         expect(r.end, isNull, reason: '$mode');
       }
     });
@@ -31,7 +36,7 @@ void main() {
 
       // 16/8/2026 là Chủ Nhật; Thứ 2 của tuần đó là 10/8.
       expect(r.start, DateTime(2026, 8, 10));
-      expect(r.end, DateTime(2026, 8, 16, 14, 23, 59));
+      expect(r.end, DateTime(2026, 8, 16, 23, 59, 59));
     });
 
     test('tuần trước là trọn bảy ngày', () {
@@ -57,11 +62,11 @@ void main() {
   });
 
   group('theo tháng', () {
-    test('tháng này dừng ở hiện tại, không lấn sang phần còn lại của tháng', () {
+    test('tháng này dừng ở hết hôm nay, không lấn sang phần còn lại của tháng', () {
       final r = range(PeriodMode.month, TransactionPeriod.current);
 
       expect(r.start, DateTime(2026, 8, 1));
-      expect(r.end, DateTime(2026, 8, 16, 14, 23, 59));
+      expect(r.end, DateTime(2026, 8, 16, 23, 59, 59));
     });
 
     test('tháng cũ là trọn tháng', () {
@@ -91,7 +96,7 @@ void main() {
 
       // Tháng 8 thuộc quý 3, bắt đầu từ 1/7.
       expect(r.start, DateTime(2026, 7, 1));
-      expect(r.end, DateTime(2026, 8, 16, 14, 23, 59));
+      expect(r.end, DateTime(2026, 8, 16, 23, 59, 59));
     });
 
     test('quý trước là trọn ba tháng', () {

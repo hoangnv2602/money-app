@@ -61,7 +61,7 @@ class _OfflineTransactionRemote implements TransactionRemoteDataSource {
   @override
   Future<Transaction> createTransaction(CreateTransactionRequest request) async => throw _OfflineException();
   @override
-  Future<void> createTransfer(CreateTransferRequest request) async => throw _OfflineException();
+  Future<List<Transaction>> createTransfer(CreateTransferRequest request) async => throw _OfflineException();
   @override
   Future<Transaction> updateTransaction(
     String id,

@@ -93,32 +93,40 @@ public class TransactionTextLimitTests
     }
 
     /// <summary>
-    /// Tên mặc định là "Chuyển tiền: {ví nguồn} → {ví đích}". Tên ví tối đa 100 ký tự
-    /// mỗi bên, nên chuỗi ghép lại vẫn phải nằm trong 255.
+    /// Mỗi vế mang nhãn theo chiều tiền, không nhét tên hai ví vào tên giao dịch: ví bên
+    /// kia đã có ở CounterWalletId và client hiện nó ở dòng phụ.
     /// </summary>
     [Fact]
-    public async Task Ten_mac_dinh_ghep_tu_hai_ten_vi_dai_nhat_van_vua_cot()
+    public async Task Hai_ve_mang_nhan_theo_chieu_tien()
     {
-        var longName = new string('v', 100);
-        foreach (var id in new[] { _fromWalletId, _toWalletId })
-        {
-            _wallets.GetByIdAsync(id).Returns(new Wallet
-            {
-                Id = id,
-                CustomerId = _customerId,
-                Name = longName,
-                Currency = "VND"
-            });
-        }
-
-        Transaction? saved = null;
+        Transaction? outgoing = null;
+        Transaction? incoming = null;
         await _transactions.AddTransferAsync(
-            Arg.Do<Transaction>(t => saved = t), Arg.Any<Transaction>());
+            Arg.Do<Transaction>(t => outgoing = t),
+            Arg.Do<Transaction>(t => incoming = t));
 
         await CreateService().CreateTransferAsync(Transfer());
 
-        Assert.NotNull(saved);
-        Assert.True(saved!.Description.Length <= 255,
-            $"tên mặc định dài {saved.Description.Length} ký tự, vượt cột 255");
+        Assert.Equal("Chuyển tiền", outgoing!.Description);
+        Assert.Equal("Nhận tiền", incoming!.Description);
+
+        // Ví bên kia vẫn phải ghi lại, đó mới là chỗ client đọc ra "Đến Momo".
+        Assert.Equal(_toWalletId, outgoing.CounterWalletId);
+        Assert.Equal(_fromWalletId, incoming.CounterWalletId);
+    }
+
+    [Fact]
+    public async Task Ten_tu_dat_thi_giu_nguyen_cho_ca_hai_ve()
+    {
+        Transaction? outgoing = null;
+        Transaction? incoming = null;
+        await _transactions.AddTransferAsync(
+            Arg.Do<Transaction>(t => outgoing = t),
+            Arg.Do<Transaction>(t => incoming = t));
+
+        await CreateService().CreateTransferAsync(Transfer(description: "Góp tiền cưới"));
+
+        Assert.Equal("Góp tiền cưới", outgoing!.Description);
+        Assert.Equal("Góp tiền cưới", incoming!.Description);
     }
 }

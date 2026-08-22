@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -14,7 +15,26 @@ import 'transaction_detail_page.dart';
 import '../../../../core/finance/finance_service.dart';
 
 class TransactionListPage extends StatefulWidget {
-  const TransactionListPage({super.key});
+  const TransactionListPage({super.key, this.cubit, this.reloadSignal});
+
+  /// Cubit do màn hình bao ngoài giữ, để nơi đó nạp lại được sau mỗi thao tác.
+  ///
+  /// Trang này nằm trong `IndexedStack` của `MainPage`, còn màn thêm/chuyển tiền mở
+  /// **chồng lên trên** rồi đóng lại. Nếu mỗi bên tự lấy một cubit riêng từ `sl` thì
+  /// bên ghi xong không có cách nào bảo bên đang hiển thị nạp lại — chuyển tiền xong
+  /// danh sách vẫn là danh sách cũ cho tới khi mở lại app.
+  ///
+  /// Để null thì trang tự lo lấy và đóng cubit của mình (dùng khi mở như một route
+  /// độc lập).
+  final TransactionCubit? cubit;
+
+  /// Đổi giá trị mỗi khi có thao tác làm đổi dữ liệu ở màn hình bao ngoài.
+  ///
+  /// Trang này nằm trong `IndexedStack` nên không dựng lại khi màn thêm/chuyển tiền
+  /// đóng: không có tín hiệu thì nó vẫn vẽ đúng danh sách trước thao tác. Nạp lại từ
+  /// đây (chứ không phải gọi thẳng cubit) vì mốc cuối của kỳ đang xem do trang tính,
+  /// và tab đang hiển thị đọc dữ liệu theo đúng mốc đó.
+  final ValueListenable<int>? reloadSignal;
 
   @override
   State<TransactionListPage> createState() => _TransactionListPageState();
@@ -95,8 +115,12 @@ class _TransactionListPageState extends State<TransactionListPage>
   @override
   void initState() {
     super.initState();
-    _transactionCubit = sl<TransactionCubit>();
+    _transactionCubit = (widget.cubit ?? sl<TransactionCubit>())
+      // Mốc cuối của kỳ đang diễn ra là "bây giờ", nên phải tính lại mỗi lượt nạp —
+      // xem [TransactionCubit.currentRange].
+      ..currentRange = () => _rangeOf(_periodIndex);
     _walletCubit = sl<WalletCubit>()..loadWallets();
+    widget.reloadSignal?.addListener(_onReloadSignal);
 
     // Mở lại đúng ví lần trước đang xem thay vì luôn bắt đầu ở "Tất cả ví".
     _selectedWalletId = _lastWallet.read();
@@ -166,14 +190,21 @@ class _TransactionListPageState extends State<TransactionListPage>
   int _periodCountFor(DateTime? earliest) =>
       TransactionPeriod.count(_periodMode, earliest, now: DateTime.now());
 
+  /// Vừa có thao tác ghi ở nơi khác: tính lại mốc kỳ rồi nạp lại kỳ đang xem.
+  void _onReloadSignal() {
+    if (mounted) _loadTransactions(refreshWallets: true);
+  }
+
   @override
   void dispose() {
+    widget.reloadSignal?.removeListener(_onReloadSignal);
     _disposeTabController(_periodTabController);
     _searchController.dispose();
     for (final controller in _scrollControllers.values) {
       controller.dispose();
     }
-    _transactionCubit.close();
+    // Cubit mượn của màn hình bao ngoài thì để nơi đó đóng.
+    if (widget.cubit == null) _transactionCubit.close();
     _walletCubit.close();
     super.dispose();
   }
@@ -1322,12 +1353,40 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// Dòng nhỏ dưới tên: ghi chú, kèm tên ví khi đang xem gộp nhiều ví.
   String? _subtitleOf(Transaction tx) {
     final parts = [
-      if (tx.subtitle != null) tx.subtitle!,
+      ?_transferCounterparty(tx),
+      ?tx.subtitle,
       // Xem gộp thì phải biết giao dịch thuộc ví nào.
       if (_selectedWalletId == null && tx.walletName != null) tx.walletName!,
     ];
 
     return parts.isEmpty ? null : parts.join(' • ');
+  }
+
+  /// `Đến <ví>` / `Từ <ví>` cho một vế chuyển tiền.
+  ///
+  /// Tên ví tra từ danh sách ví đang có, không chỉ dựa vào `counterWalletName` của bản
+  /// ghi: bảng giao dịch trong máy chỉ lưu **id**, nên dòng đọc từ cache không mang theo
+  /// tên nào cả. Chỉ dựa vào trường của bản ghi thì dòng nhỏ biến mất ngay sau lần đồng
+  /// bộ đầu tiên.
+  String? _transferCounterparty(Transaction tx) {
+    if (!tx.isTransfer) return null;
+
+    // Entity đã tự lo khi bản ghi còn mang tên (vừa nhận từ API).
+    if (tx.counterWalletName?.trim().isNotEmpty ?? false) return null;
+
+    final counterId = tx.counterWalletId;
+    if (counterId == null) return null;
+
+    final state = _walletCubit.state;
+    if (state is! WalletLoaded) return null;
+
+    final name = state.wallets
+        .where((w) => w.id == counterId)
+        .map((w) => w.name)
+        .firstOrNull;
+    if (name == null || name.trim().isEmpty) return null;
+
+    return tx.type == TransactionType.transferOut ? 'Đến $name' : 'Từ $name';
   }
 
   Widget _buildListFooter(TransactionLoaded state) {

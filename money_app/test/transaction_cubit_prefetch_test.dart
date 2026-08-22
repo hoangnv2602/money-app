@@ -54,7 +54,7 @@ class _FakeRepository implements TransactionRepository {
   Future<Transaction> createTransaction(CreateTransactionRequest request) =>
       throw UnimplementedError();
   @override
-  Future<void> createTransfer(CreateTransferRequest request) => throw UnimplementedError();
+  Future<List<Transaction>> createTransfer(CreateTransferRequest request) => throw UnimplementedError();
   @override
   Future<Transaction> updateTransaction(String id, UpdateTransactionRequest request) =>
       throw UnimplementedError();

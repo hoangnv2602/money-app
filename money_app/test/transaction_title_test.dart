@@ -53,14 +53,16 @@ void main() {
     expect(txn(categoryName: null, description: 'Khoản chi').title, 'Khoản chi');
   });
 
-  test('chuyển tiền không có danh mục nên giữ nguyên mô tả', () {
+  /// Chuyển tiền không có danh mục, và mô tả do server sinh nên không dùng làm tiêu đề:
+  /// tiêu đề nói chiều tiền, ví bên kia xuống dòng nhỏ. Chi tiết ở transfer_display_test.
+  test('chuyển tiền dùng nhãn theo chiều tiền, không lấy mô tả làm tiêu đề', () {
     final transfer = txn(
       categoryName: null,
       description: 'Chuyển tiền từ Tiền mặt sang Vietcombank',
       type: TransactionType.transferOut,
     );
 
-    expect(transfer.title, 'Chuyển tiền từ Tiền mặt sang Vietcombank');
-    expect(transfer.subtitle, isNull);
+    expect(transfer.title, 'Chuyển tiền');
+    expect(transfer.subtitle, isNull, reason: 'không có tên ví bên kia thì không có gì để nói');
   });
 }

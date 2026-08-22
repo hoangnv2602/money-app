@@ -145,9 +145,15 @@ class Transaction extends Equatable {
   ///
   /// Không dùng [description] vì nó thường chính là ghi chú người dùng gõ, mà ghi chú
   /// đã nằm ở dòng nhỏ bên dưới — hiện cả hai chỗ là lặp lại một câu hai lần.
-  /// Chuyển tiền không có danh mục nên lấy [description] ("Chuyển tiền từ ... sang ...").
+  ///
+  /// Chuyển tiền không có danh mục nên dùng nhãn theo chiều tiền, và **không** đọc
+  /// [description]: chuỗi đó do server sinh ("Chuyển tiền: Tiền mặt → Momo"), nhét cả
+  /// tên hai ví vào dòng tiêu đề làm nó dài và lặp với dòng nhỏ bên dưới. Suy từ loại
+  /// nên dòng cũ trong máy cũng hiện đúng, không cần vá dữ liệu.
   String get title {
-    if (isTransfer) return description;
+    if (isTransfer) {
+      return type == TransactionType.transferOut ? 'Chuyển tiền' : 'Nhận tiền';
+    }
 
     final name = categoryName?.trim();
     if (name != null && name.isNotEmpty) return name;
@@ -159,7 +165,23 @@ class Transaction extends Equatable {
   ///
   /// Bỏ qua ghi chú trùng y hệt [title] — dữ liệu cũ được ghi khi form còn nhét ghi chú
   /// vào cả hai trường.
+  ///
+  /// Với chuyển tiền, thứ người dùng cần biết là **ví bên kia**: chuyển đi thì đến đâu,
+  /// nhận về thì từ đâu. Có tiền tố "Đến"/"Từ" vì ở chế độ xem gộp mọi ví, dòng nhỏ còn
+  /// kèm cả tên ví của chính giao dịch — hai tên ví cạnh nhau mà không nói rõ cái nào
+  /// là cái nào thì đọc không ra.
   String? get subtitle {
+    if (isTransfer) {
+      final counter = counterWalletName?.trim();
+      final parts = [
+        if (counter != null && counter.isNotEmpty)
+          type == TransactionType.transferOut ? 'Đến $counter' : 'Từ $counter',
+        if (note?.trim().isNotEmpty ?? false) note!.trim(),
+      ];
+
+      return parts.isEmpty ? null : parts.join(' • ');
+    }
+
     final text = (note?.trim().isNotEmpty ?? false) ? note!.trim() : description.trim();
     if (text.isEmpty || text == title) return null;
 

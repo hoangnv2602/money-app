@@ -40,6 +40,12 @@ class _MainPageState extends State<MainPage> {
   late final HomeCubit _homeCubit;
   late final WalletCubit _walletCubit;
 
+  /// Giữ ở đây để [_reload] chạm tới được — xem [TransactionListPage.cubit].
+  late final TransactionCubit _transactionCubit;
+
+  /// Đánh nhịp cho sổ giao dịch nạp lại — xem [TransactionListPage.reloadSignal].
+  final ValueNotifier<int> _dataTick = ValueNotifier<int>(0);
+
   StreamSubscription<bool>? _connectionSub;
 
   /// Chặn hai lượt đồng bộ chạy chồng nhau: vào app đúng lúc mạng vừa có lại thì cả hai
@@ -51,6 +57,7 @@ class _MainPageState extends State<MainPage> {
     super.initState();
     _homeCubit = sl<HomeCubit>()..load();
     _walletCubit = sl<WalletCubit>()..loadWallets();
+    _transactionCubit = sl<TransactionCubit>();
 
     _syncInBackground();
 
@@ -85,11 +92,17 @@ class _MainPageState extends State<MainPage> {
     _connectionSub?.cancel();
     _homeCubit.close();
     _walletCubit.close();
+    _transactionCubit.close();
+    _dataTick.dispose();
     super.dispose();
   }
 
   /// Gọi sau mỗi thao tác làm đổi số liệu (thêm ví, thêm giao dịch).
+  /// Sổ giao dịch cũng phải nạp lại: nó nằm trong `IndexedStack` nên không dựng lại
+  /// khi màn thêm mới đóng, và cache của cubit vẫn giữ danh sách trước thao tác.
   Future<void> _reload() async {
+    _dataTick.value++;
+
     await Future.wait([_homeCubit.refresh(), _walletCubit.loadWallets()]);
   }
 
@@ -99,7 +112,7 @@ class _MainPageState extends State<MainPage> {
       providers: [
         BlocProvider.value(value: _homeCubit),
         BlocProvider.value(value: _walletCubit),
-        BlocProvider(create: (_) => sl<TransactionCubit>()),
+        BlocProvider.value(value: _transactionCubit),
       ],
       child: Scaffold(
         body: SafeArea(
@@ -107,7 +120,10 @@ class _MainPageState extends State<MainPage> {
             index: _currentIndex,
             children: [
               _buildHomeTab(),
-              const TransactionListPage(),
+              TransactionListPage(
+                cubit: _transactionCubit,
+                reloadSignal: _dataTick,
+              ),
               const BudgetListPage(),
               const WalletListPage(),
             ],

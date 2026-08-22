@@ -76,7 +76,7 @@ class _NeverRemote implements TransactionRemoteDataSource {
   Future<Transaction> createTransaction(CreateTransactionRequest request) async =>
       throw Exception('Không có mạng');
   @override
-  Future<void> createTransfer(CreateTransferRequest request) async =>
+  Future<List<Transaction>> createTransfer(CreateTransferRequest request) async =>
       throw Exception('Không có mạng');
   @override
   Future<Transaction> updateTransaction(String id, UpdateTransactionRequest request) async =>

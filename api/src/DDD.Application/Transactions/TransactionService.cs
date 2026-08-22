@@ -241,8 +241,15 @@ public class TransactionService : ITransactionService
                 $"Hai ví khác loại tiền ({from.Currency} và {to.Currency}), phải truyền receivedAmount đã quy đổi.");
 
         var groupId = Guid.NewGuid();
-        var description = string.IsNullOrWhiteSpace(request.Description)
-            ? $"Chuyển tiền: {from.Name} → {to.Name}"
+
+        // Mỗi vế mang nhãn theo chiều tiền, không nhét tên hai ví vào đây: ví bên kia đã
+        // nằm ở CounterWalletName, và client hiện nó ở dòng phụ. Ghép cả hai tên vào
+        // description làm dòng tiêu đề dài ra rồi lặp lại đúng thứ ngay bên dưới.
+        var outgoingDescription = string.IsNullOrWhiteSpace(request.Description)
+            ? "Chuyển tiền"
+            : request.Description;
+        var incomingDescription = string.IsNullOrWhiteSpace(request.Description)
+            ? "Nhận tiền"
             : request.Description;
 
         var outgoing = new Transaction
@@ -252,7 +259,7 @@ public class TransactionService : ITransactionService
             TransferGroupId = groupId,
             TransactionType = TransactionType.TransferOut,
             Amount = request.Amount,
-            Description = description,
+            Description = outgoingDescription,
             Note = request.Note,
             TransactionDate = request.TransactionDate
         };
@@ -264,7 +271,7 @@ public class TransactionService : ITransactionService
             TransferGroupId = groupId,
             TransactionType = TransactionType.TransferIn,
             Amount = receivedAmount,
-            Description = description,
+            Description = incomingDescription,
             Note = request.Note,
             TransactionDate = request.TransactionDate
         };

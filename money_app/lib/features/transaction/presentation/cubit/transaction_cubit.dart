@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/repositories/transaction_repository.dart';
@@ -81,6 +82,17 @@ class TransactionCubit extends Cubit<TransactionState> {
     });
   }
 
+  /// Khoảng thời gian của kỳ đang xem, hỏi lại **ngay trước mỗi lượt nạp lại**.
+  ///
+  /// Kỳ "đang diễn ra" kết thúc ở thời điểm hiện tại, nhưng mốc đó được tính một lần
+  /// lúc dựng màn hình rồi nằm im. Giao dịch ghi sau đó — dù chỉ vài phút — rơi ra
+  /// ngoài khoảng và không hiện lên cho tới khi người dùng tự tải lại; chuyển tiền
+  /// xong không thấy tiền đâu chính là chỗ này. Hỏi lại mốc trước khi nạp thì khoản
+  /// vừa ghi luôn nằm trong kỳ.
+  ///
+  /// Để null thì giữ nguyên mốc của lượt nạp gần nhất.
+  ({DateTime? start, DateTime? end}) Function()? currentRange;
+
   Future<void> _onLocalChanged() async {
     if (isClosed) return;
 
@@ -88,11 +100,17 @@ class TransactionCubit extends Cubit<TransactionState> {
 
     if (state is! TransactionLoaded) return;
 
-    await loadTransactions(
+    await _reloadCurrent();
+  }
+
+  Future<void> _reloadCurrent() {
+    final range = currentRange?.call();
+
+    return loadTransactions(
       walletId: _walletId,
       allWallets: _walletId == null,
-      start: _start,
-      end: _end,
+      start: range == null ? _start : range.start,
+      end: range == null ? _end : range.end,
     );
   }
 
@@ -290,12 +308,7 @@ class TransactionCubit extends Cubit<TransactionState> {
   Future<void> reloadNow() {
     _invalidateCache();
 
-    return loadTransactions(
-      walletId: _walletId,
-      allWallets: _walletId == null,
-      start: _start,
-      end: _end,
-    );
+    return _reloadCurrent();
   }
 
   /// Một lượt tải có thể về sau khi màn hình đã đóng; bắn tín hiệu lúc đó là dùng

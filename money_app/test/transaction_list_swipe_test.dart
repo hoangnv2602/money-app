@@ -76,7 +76,7 @@ class _FakeTransactionRepository implements TransactionRepository {
   Future<Transaction> createTransaction(CreateTransactionRequest request) =>
       throw UnimplementedError();
   @override
-  Future<void> createTransfer(CreateTransferRequest request) => throw UnimplementedError();
+  Future<List<Transaction>> createTransfer(CreateTransferRequest request) => throw UnimplementedError();
   @override
   Future<Transaction> updateTransaction(String id, UpdateTransactionRequest request) =>
       throw UnimplementedError();
@@ -554,7 +554,7 @@ class _OfflineRemote implements TransactionRemoteDataSource {
   Future<Transaction> createTransaction(CreateTransactionRequest request) async =>
       throw Exception('offline');
   @override
-  Future<void> createTransfer(CreateTransferRequest request) async =>
+  Future<List<Transaction>> createTransfer(CreateTransferRequest request) async =>
       throw Exception('offline');
   @override
   Future<Transaction> updateTransaction(String id, UpdateTransactionRequest request) async =>

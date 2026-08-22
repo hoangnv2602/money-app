@@ -35,6 +35,18 @@ public class ApiError
 
     /// <summary>Field-level validation messages, keyed by field name.</summary>
     public IDictionary<string, string[]>? ValidationErrors { get; init; }
+
+    /// <summary>
+    /// Chỉ có ở lỗi <c>DEVICE_LIMIT_REACHED</c>: các thiết bị đang chiếm hạn mức.
+    ///
+    /// Cố ý để kiểu cụ thể thay vì một túi <c>object</c> chung: client cần biết hình dạng
+    /// để hiện màn "chọn thiết bị để đăng xuất", và kiểu cụ thể thì có mặt trong OpenAPI.
+    /// Lúc bị chặn người dùng chưa có token nên không gọi được <c>GET /api/devices</c>.
+    /// </summary>
+    public IReadOnlyList<Devices.CustomerDeviceDto>? Devices { get; init; }
+
+    /// <summary>Số thiết bị tối đa của gói, đi cùng <see cref="Devices"/>.</summary>
+    public int? MaxDevices { get; init; }
 }
 
 public class ApiMeta

@@ -3,6 +3,7 @@ using DDD.Abstractions.Infrastructure;
 using DDD.Abstractions;
 using DDD.AdminUsers;
 using DDD.Customers;
+using DDD.Devices;
 using DDD.Exceptions;
 using DDD.Notifications;
 using DDD.Roles;
@@ -22,6 +23,7 @@ public class AuthService : IAuthService
     private readonly ICurrentUser _currentUser;
     private readonly IPasswordResetTokenRepository _passwordResetTokenRepository;
     private readonly IEmailService _emailService;
+    private readonly ICustomerDeviceService _deviceService;
 
     public AuthService(
         ICustomerRepository customerRepository,
@@ -34,7 +36,8 @@ public class AuthService : IAuthService
         AuthOptions authOptions,
         ICurrentUser currentUser,
         IPasswordResetTokenRepository passwordResetTokenRepository,
-        IEmailService emailService)
+        IEmailService emailService,
+        ICustomerDeviceService deviceService)
     {
         _customerRepository = customerRepository;
         _adminRepository = adminRepository;
@@ -47,10 +50,14 @@ public class AuthService : IAuthService
         _currentUser = currentUser;
         _passwordResetTokenRepository = passwordResetTokenRepository;
         _emailService = emailService;
+        _deviceService = deviceService;
     }
 
-    public async Task<LoginResponse> LoginAsync(string email, string password)
+    public async Task<LoginResponse> LoginAsync(LoginRequest request)
     {
+        var email = request.Email;
+        var password = request.Password;
+
         // Try admin first
         var admin = await _adminRepository.GetByEmailAsync(email);
         if (admin != null)
@@ -95,6 +102,13 @@ public class AuthService : IAuthService
         if (!customerValid)
             throw new InvalidCredentialsException();
 
+        // Ghi nhận thiết bị trước khi cấp token: hết hạn mức thì phải là đăng nhập thất
+        // bại, không phải cấp token rồi mới báo lỗi.
+        var deviceId = await _deviceService.RegisterForLoginAsync(
+            customer.Id,
+            RequireDevice(request.Device),
+            request.RevokeDeviceId);
+
         customer.LastLoginAt = DateTime.UtcNow;
         await _customerRepository.UpdateAsync(customer);
 
@@ -105,7 +119,7 @@ public class AuthService : IAuthService
             customerId: customer.Id
         );
 
-        var refreshToken = await IssueRefreshTokenAsync(customer.Id);
+        var refreshToken = await IssueRefreshTokenAsync(customer.Id, deviceId);
 
         return new LoginResponse
         {
@@ -129,8 +143,15 @@ public class AuthService : IAuthService
     /// thẳng màn hình chính — bắt đăng nhập lại sau khi vừa đăng ký là thừa một bước.
     /// Đồng thời bắn thông báo realtime cho web admin.
     /// </summary>
-    public async Task<LoginResponse> RegisterAsync(string email, string password, string fullName, string? phoneNumber)
+    public async Task<LoginResponse> RegisterAsync(RegisterRequest request)
     {
+        var email = request.Email;
+        var password = request.Password;
+        var fullName = request.FullName;
+        var phoneNumber = request.PhoneNumber;
+
+        var device = RequireDevice(request.Device);
+
         var existing = await _customerRepository.GetByEmailAsync(email);
         if (existing != null)
             throw new InvalidOperationException("Email already registered");
@@ -172,7 +193,10 @@ public class AuthService : IAuthService
             customerId: customer.Id
         );
 
-        var refreshToken = await IssueRefreshTokenAsync(customer.Id);
+        // Tài khoản mới chưa có gói nên hạn mức là free tier — thiết bị đầu tiên luôn vừa.
+        var newDeviceId = await _deviceService.RegisterForLoginAsync(customer.Id, device);
+
+        var refreshToken = await IssueRefreshTokenAsync(customer.Id, newDeviceId);
 
         return new LoginResponse
         {
@@ -189,6 +213,15 @@ public class AuthService : IAuthService
             }
         };
     }
+
+    /// <summary>
+    /// Thiếu thông tin thiết bị là 400 chứ không phải bỏ qua: không có deviceId thì không
+    /// đếm được thiết bị, và hạn mức theo gói trở thành vô nghĩa.
+    /// </summary>
+    private static DeviceRegistrationDto RequireDevice(DeviceRegistrationDto? device)
+        => device is null || string.IsNullOrWhiteSpace(device.DeviceId)
+            ? throw new ArgumentException("Thiếu thông tin thiết bị.")
+            : device;
 
     /// <summary>
     /// Register a new admin account (for webadmin).
@@ -264,7 +297,11 @@ public class AuthService : IAuthService
         token.RevokedAt = DateTime.UtcNow;
         await _refreshTokenRepository.UpdateAsync(token);
 
-        var newRefreshToken = await IssueRefreshTokenAsync(customer.Id);
+        var newRefreshToken = await IssueRefreshTokenAsync(customer.Id, token.CustomerDeviceId);
+
+        // Đóng dấu thiết bị còn dùng, để lúc đầy hạn mức người dùng biết cái nào nên bỏ.
+        if (token.CustomerDeviceId is { } deviceId)
+            await _deviceService.TouchAsync(deviceId);
 
         var accessToken = _jwtService.GenerateToken(
             userId: customer.Id,
@@ -356,12 +393,21 @@ public class AuthService : IAuthService
             {
                 stored.RevokedAt = DateTime.UtcNow;
                 await _refreshTokenRepository.UpdateAsync(stored);
+
+                // Đăng xuất phải nhả luôn chỗ trong hạn mức thiết bị, không thì người dùng
+                // tự đăng xuất rồi đăng nhập lại vẫn bị chặn vì thiết bị cũ còn chiếm chỗ.
+                if (stored.CustomerDeviceId is { } deviceId)
+                    await _deviceService.RevokeAsync(deviceId);
             }
 
             return;
         }
 
         await _refreshTokenRepository.DeleteByCustomerIdAsync(id);
+
+        // Đăng xuất mọi nơi: nhả toàn bộ hạn mức.
+        foreach (var device in await _deviceService.GetMyDevicesAsync(currentDeviceId: null))
+            await _deviceService.RevokeAsync(device.Id);
     }
 
     public async Task ChangePasswordAsync(string currentPassword, string newPassword)
@@ -493,13 +539,14 @@ public class AuthService : IAuthService
     /// Sinh refresh token mới. Chuỗi gốc chỉ trả về cho client một lần duy nhất ở đây;
     /// DB chỉ giữ hash của nó.
     /// </summary>
-    private async Task<string> IssueRefreshTokenAsync(Guid customerId)
+    private async Task<string> IssueRefreshTokenAsync(Guid customerId, Guid? customerDeviceId)
     {
         var rawToken = GenerateUrlSafeToken();
 
         await _refreshTokenRepository.AddAsync(new RefreshToken
         {
             CustomerId = customerId,
+            CustomerDeviceId = customerDeviceId,
             TokenHash = HashToken(rawToken),
             ExpiresAt = DateTime.UtcNow.AddDays(_authOptions.RefreshTokenLifetimeDays)
         });

@@ -60,7 +60,7 @@ chung (`TargetFramework`, `Nullable`...) ở `Directory.Build.props`.
 
 ```bash
 dotnet run --project src/DDD.HttpApi.Host        # :5177, tự lấy Development
-dotnet test                                       # 109 test, chạy ~300ms
+dotnet test                                       # 123 test, chạy ~300ms
 dotnet run --project src/DDD.DbMigrator           # áp migration
 dotnet run --project src/DDD.DbMigrator -- demo   # + dữ liệu demo
 ```
@@ -106,6 +106,34 @@ hiện tại; nếu một file configuration đang dở dang thì migration sẽ
   client tự tính là bắt đầu lệch nhau.
 - `RelatedId` kiểu trỏ nhiều bảng (như `Reminder`) thì không có khoá ngoại, nên service **phải** tự
   kiểm chủ sở hữu và chịu được trường hợp bản ghi gốc đã bị xoá.
+
+## Thiết bị đăng nhập và hạn mức theo gói
+
+Bảng `CustomerDevices`: **một dòng cho mỗi cặp (khách hàng, deviceId), tồn tại mãi**. Đăng xuất là
+đặt `RevokedAt`, đăng nhập lại trên đúng thiết bị đó thì xoá dấu trên chính dòng cũ. Tạo dòng mới
+mỗi lần đăng nhập sẽ khiến người dùng mở lại app vài lần là hết hạn mức dù chỉ có một cái điện thoại.
+
+`deviceId` **do client sinh** và lưu trong máy, không phải id phần cứng: iOS/Android không cho đọc,
+và định danh không xoá được thì người dùng cũng không dứt được khỏi thiết bị cũ.
+
+Hạn mức = `SubscriptionPlan.MaxDevices` của gói đang hiệu lực, không có gói thì
+`CustomerDeviceService.FreeTierMaxDevices`. Phải kiểm **cả `EndDate`**, không chỉ `Status == "Active"`:
+`ISubscriptionRepository.GetActiveByCustomerIdAsync` chỉ lọc theo Status, nên gói hết hạn chưa kịp đổi
+Status sẽ âm thầm cho thêm thiết bị.
+
+**Đăng nhập của khách hàng bắt buộc có `device`** — thiếu là 400. Cho qua thì hạn mức thành vô nghĩa.
+Tài khoản quản trị không bị ảnh hưởng: nhánh admin trả về trước khi tới đoạn kiểm thiết bị.
+
+Hết hạn mức thì trả **403 `DEVICE_LIMIT_REACHED` kèm `error.devices` và `error.maxDevices`**. Danh sách
+phải đi cùng lỗi chứ không để client gọi `GET /api/devices`: lúc đó người dùng chưa có token nào.
+Vì lý do tương tự, `LoginRequest` có `revokeDeviceId` — "đăng nhập và đăng xuất giúp tôi thiết bị này",
+server kiểm mật khẩu trước rồi mới thu hồi.
+
+**Thu hồi thiết bị phải thu hồi luôn refresh token của nó** (`RefreshToken.CustomerDeviceId`). Thiếu
+bước đó thì thiết bị vừa bị "đăng xuất" vẫn tự làm mới token và sống tới khi vé hết hạn. Đăng xuất
+cũng nhả chỗ trong hạn mức, nếu không thì tự đăng xuất rồi đăng nhập lại vẫn bị chặn.
+
+`FcmToken` xoay vòng ngoài luồng đăng nhập, nên có endpoint riêng `PUT /api/devices/fcm-token`.
 
 ## Đồng bộ cho thiết bị
 

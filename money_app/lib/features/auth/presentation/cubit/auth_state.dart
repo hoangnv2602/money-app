@@ -30,3 +30,20 @@ class AuthError extends AuthState {
   @override
   List<Object?> get props => [message];
 }
+
+/// Đăng nhập bị chặn vì đã đủ số thiết bị của gói. Mang theo danh sách thiết bị để màn
+/// đăng nhập hỏi ngay "đăng xuất cái nào" — lúc này người dùng chưa có token.
+class AuthDeviceLimitReached extends AuthState {
+  final String message;
+  final int maxDevices;
+  final List<CustomerDevice> devices;
+
+  const AuthDeviceLimitReached({
+    required this.message,
+    required this.maxDevices,
+    required this.devices,
+  });
+
+  @override
+  List<Object?> get props => [message, maxDevices, devices.map((d) => d.id).toList()];
+}

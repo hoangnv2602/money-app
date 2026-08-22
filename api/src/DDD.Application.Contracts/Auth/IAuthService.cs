@@ -3,8 +3,12 @@ namespace DDD.Auth;
 
 public interface IAuthService
 {
-    Task<LoginResponse> LoginAsync(string email, string password);
-    Task<LoginResponse> RegisterAsync(string email, string password, string fullName, string? phoneNumber);
+    /// <exception cref="DDD.Exceptions.DeviceLimitReachedException">
+    /// Tài khoản khách hàng đã dùng hết số thiết bị của gói.
+    /// </exception>
+    Task<LoginResponse> LoginAsync(LoginRequest request);
+
+    Task<LoginResponse> RegisterAsync(RegisterRequest request);
     Task<LoginResponse> AdminRegisterAsync(string email, string password, string fullName, string? phoneNumber, Guid? roleId);
     Task<LoginResponse> RefreshTokenAsync(string refreshToken);
 

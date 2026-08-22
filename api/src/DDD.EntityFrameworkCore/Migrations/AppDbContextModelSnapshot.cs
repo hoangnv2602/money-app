@@ -123,6 +123,9 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("CustomerDeviceId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("CustomerId")
                         .HasColumnType("uuid");
 
@@ -146,6 +149,8 @@ namespace DDD.EntityFrameworkCore.Migrations
                         .HasColumnType("character varying(128)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CustomerDeviceId");
 
                     b.HasIndex("CustomerId");
 
@@ -374,6 +379,51 @@ namespace DDD.EntityFrameworkCore.Migrations
                         .IsUnique();
 
                     b.ToTable("Customers", (string)null);
+                });
+
+            modelBuilder.Entity("DDD.Devices.CustomerDevice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DeviceId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("DeviceName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("FcmToken")
+                        .HasMaxLength(4096)
+                        .HasColumnType("character varying(4096)");
+
+                    b.Property<DateTime>("LastSeenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Platform")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId", "DeviceId")
+                        .IsUnique();
+
+                    b.HasIndex("CustomerId", "RevokedAt");
+
+                    b.ToTable("CustomerDevices", (string)null);
                 });
 
             modelBuilder.Entity("DDD.Goals.Goal", b =>
@@ -688,6 +738,9 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("MaxDevices")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -851,7 +904,7 @@ namespace DDD.EntityFrameworkCore.Migrations
 
                     b.HasIndex("RolesId");
 
-                    b.ToTable("PermissionRole", (string)null);
+                    b.ToTable("PermissionRole");
                 });
 
             modelBuilder.Entity("DDD.AdminUsers.Admin", b =>
@@ -866,6 +919,10 @@ namespace DDD.EntityFrameworkCore.Migrations
 
             modelBuilder.Entity("DDD.Auth.RefreshToken", b =>
                 {
+                    b.HasOne("DDD.Devices.CustomerDevice", "CustomerDevice")
+                        .WithMany()
+                        .HasForeignKey("CustomerDeviceId");
+
                     b.HasOne("DDD.Customers.Customer", "Customer")
                         .WithMany("RefreshTokens")
                         .HasForeignKey("CustomerId")
@@ -873,6 +930,8 @@ namespace DDD.EntityFrameworkCore.Migrations
                         .IsRequired();
 
                     b.Navigation("Customer");
+
+                    b.Navigation("CustomerDevice");
                 });
 
             modelBuilder.Entity("DDD.Budgets.Budget", b =>
@@ -926,6 +985,17 @@ namespace DDD.EntityFrameworkCore.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("DDD.Devices.CustomerDevice", b =>
+                {
+                    b.HasOne("DDD.Customers.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
                 });
 
             modelBuilder.Entity("DDD.Goals.Goal", b =>

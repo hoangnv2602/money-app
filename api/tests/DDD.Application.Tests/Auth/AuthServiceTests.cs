@@ -4,6 +4,7 @@ using DDD.AdminUsers;
 using DDD.Auth;
 using DDD.Common;
 using DDD.Customers;
+using DDD.Devices;
 using DDD.Exceptions;
 using DDD.Notifications;
 using DDD.Roles;
@@ -23,6 +24,7 @@ public class AuthServiceTests
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
     private readonly IPasswordResetTokenRepository _resetTokens = Substitute.For<IPasswordResetTokenRepository>();
     private readonly IEmailService _emailService = Substitute.For<IEmailService>();
+    private readonly ICustomerDeviceService _devices = Substitute.For<ICustomerDeviceService>();
     private readonly AuthOptions _options = new()
     {
         AccessTokenLifetimeMinutes = 60,
@@ -33,7 +35,21 @@ public class AuthServiceTests
 
     private AuthService CreateService() => new(
         _customers, _admins, _roles, _refreshTokens, _passwordHasher, _jwtService, _notifications, _options,
-        _currentUser, _resetTokens, _emailService);
+        _currentUser, _resetTokens, _emailService, _devices);
+
+    private static DeviceRegistrationDto TestDevice => new()
+    {
+        DeviceId = "device-1",
+        DeviceName = "Android 13",
+        Platform = "android"
+    };
+
+    private static LoginRequest LoginOf(string email, string password) => new()
+    {
+        Email = email,
+        Password = password,
+        Device = TestDevice
+    };
 
     private Customer ArrangeCustomer(string email = "user@test.local")
     {
@@ -51,7 +67,7 @@ public class AuthServiceTests
         _passwordHasher.Verify("wrong", customer.PasswordHash).Returns(false);
 
         await Assert.ThrowsAsync<InvalidCredentialsException>(
-            () => CreateService().LoginAsync(customer.Email, "wrong"));
+            () => CreateService().LoginAsync(LoginOf(customer.Email, "wrong")));
     }
 
     [Fact]
@@ -62,7 +78,7 @@ public class AuthServiceTests
         _jwtService.GenerateToken(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<Guid?>())
             .Returns("access-token");
 
-        await CreateService().LoginAsync(customer.Email, "right");
+        await CreateService().LoginAsync(LoginOf(customer.Email, "right"));
 
         _jwtService.Received(1).GenerateToken(customer.Id, customer.Email, "Customer", customer.Id);
     }
@@ -73,7 +89,7 @@ public class AuthServiceTests
         var customer = ArrangeCustomer();
         _passwordHasher.Verify("right", customer.PasswordHash).Returns(true);
 
-        var response = await CreateService().LoginAsync(customer.Email, "right");
+        var response = await CreateService().LoginAsync(LoginOf(customer.Email, "right"));
 
         Assert.False(string.IsNullOrWhiteSpace(response.RefreshToken));
         await _refreshTokens.Received(1).AddAsync(Arg.Is<RefreshToken>(t => t.CustomerId == customer.Id));
@@ -92,7 +108,7 @@ public class AuthServiceTests
         RefreshToken? saved = null;
         await _refreshTokens.AddAsync(Arg.Do<RefreshToken>(t => saved = t));
 
-        var response = await CreateService().LoginAsync(customer.Email, "right");
+        var response = await CreateService().LoginAsync(LoginOf(customer.Email, "right"));
 
         Assert.NotNull(saved);
         Assert.NotEqual(response.RefreshToken, saved!.TokenHash);
@@ -164,7 +180,7 @@ public class AuthServiceTests
             .Returns("access-token");
 
         var response = await CreateService()
-            .RegisterAsync("new@test.local", "Test@12345", "New User", null);
+            .RegisterAsync(new RegisterRequest { Email = "new@test.local", Password = "Test@12345", FullName = "New User", PhoneNumber = null, Device = TestDevice });
 
         Assert.Equal("access-token", response.AccessToken);
         Assert.False(string.IsNullOrWhiteSpace(response.RefreshToken));
@@ -179,7 +195,7 @@ public class AuthServiceTests
         Customer? saved = null;
         await _customers.AddAsync(Arg.Do<Customer>(c => saved = c));
 
-        await CreateService().RegisterAsync("new@test.local", "Test@12345", "New User", null);
+        await CreateService().RegisterAsync(new RegisterRequest { Email = "new@test.local", Password = "Test@12345", FullName = "New User", PhoneNumber = null, Device = TestDevice });
 
         Assert.NotNull(saved);
         _jwtService.Received(1).GenerateToken(saved!.Id, "new@test.local", "Customer", saved.Id);

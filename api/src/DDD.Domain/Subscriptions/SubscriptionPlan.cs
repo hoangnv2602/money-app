@@ -26,6 +26,12 @@ public class SubscriptionPlan
 
     public int DurationDays { get; set; } = 30;
 
+    /// <summary>
+    /// Số thiết bị được đăng nhập cùng lúc. Người chưa có gói nào đang hiệu lực thì dùng
+    /// hằng số free tier trong <c>CustomerDeviceService</c>, không phải giá trị ở đây.
+    /// </summary>
+    public int MaxDevices { get; set; } = 1;
+
     public bool IsActive { get; set; } = true;
 
     public int SortOrder { get; set; } = 0;

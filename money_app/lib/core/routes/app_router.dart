@@ -7,6 +7,7 @@ import '../../features/home/presentation/pages/main_page.dart';
 import '../../features/transaction/presentation/pages/transaction_list_page.dart';
 import '../../features/transaction/presentation/pages/add_transaction_page.dart';
 import '../../features/transaction/presentation/pages/transfer_page.dart';
+import '../../features/device/presentation/pages/device_list_page.dart';
 import '../../features/goal/presentation/pages/goal_list_page.dart';
 import '../../features/reminder/presentation/pages/reminder_list_page.dart';
 import '../../features/wallet/domain/entities/wallet.dart';
@@ -87,6 +88,13 @@ class AppRouter {
         path: '/transactions/add',
         name: 'add-transaction',
         builder: (context, state) => const AddTransactionPage(),
+      ),
+
+      // Thiết bị đã đăng nhập
+      GoRoute(
+        path: '/devices',
+        name: 'devices',
+        builder: (context, state) => const DeviceListPage(),
       ),
 
       // Wallets

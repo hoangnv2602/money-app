@@ -1,9 +1,17 @@
+import '../../../../core/device/device_identity.dart';
 import '../../../../core/network/api_service.dart';
 import '../../domain/entities/user.dart';
 
 /// Abstract interface for auth remote data source
 abstract class AuthRemoteDataSource {
-  Future<Map<String, dynamic>> login(String email, String password);
+  /// [revokeDeviceId] là thiết bị người dùng chọn đăng xuất để nhường chỗ, sau khi lần
+  /// gọi trước trả về DEVICE_LIMIT_REACHED.
+  Future<Map<String, dynamic>> login(
+    String email,
+    String password, {
+    String? revokeDeviceId,
+  });
+
   Future<Map<String, dynamic>> register(String email, String password, String name);
   Future<void> logout({String? refreshToken});
 
@@ -15,14 +23,28 @@ abstract class AuthRemoteDataSource {
 /// Implementation using ApiService
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final ApiService _apiService;
+  final DeviceIdentity _deviceIdentity;
 
-  AuthRemoteDataSourceImpl(this._apiService);
+  AuthRemoteDataSourceImpl(this._apiService, this._deviceIdentity);
 
   @override
-  Future<Map<String, dynamic>> login(String email, String password) async {
+  Future<Map<String, dynamic>> login(
+    String email,
+    String password, {
+    String? revokeDeviceId,
+  }) async {
+    // Thiếu thông tin thiết bị thì API trả 400: hạn mức theo gói không đếm được nếu
+    // không biết đây là thiết bị nào.
+    final device = await _deviceIdentity.current();
+
     final response = await _apiService.post(
       '/auth/login',
-      data: {'email': email, 'password': password},
+      data: {
+        'email': email,
+        'password': password,
+        'device': device.toJson(),
+        'revokeDeviceId': ?revokeDeviceId,
+      },
     );
     return response.data as Map<String, dynamic>;
   }
@@ -36,7 +58,14 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     final response = await _apiService.post(
       '/auth/register',
       // API nhận 'fullName'; gửi 'name' thì tài khoản tạo ra có họ tên rỗng.
-      data: {'email': email, 'password': password, 'fullName': name},
+      data: {
+        'email': email,
+        'password': password,
+        'fullName': name,
+        // Đăng ký cũng trả refresh token dùng được ngay, nên thiết bị phải được ghi
+        // nhận từ đây chứ không chờ lần đăng nhập sau.
+        'device': (await _deviceIdentity.current()).toJson(),
+      },
     );
     return response.data as Map<String, dynamic>;
   }

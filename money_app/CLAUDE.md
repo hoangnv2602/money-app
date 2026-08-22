@@ -109,6 +109,24 @@ trong `AppLog`.
 đừng gọi `showDatePicker` của Material: nó bắt đầu tuần từ Chủ Nhật và giao diện lạc lõng
 với phần còn lại của app.
 
+## Thiết bị đăng nhập
+
+`core/device/device_identity.dart` giữ danh tính máy này: `deviceId` là UUID sinh một lần rồi lưu
+trong `SharedPreferences`. **Mọi lần đăng nhập và đăng ký đều phải gửi kèm** — API trả 400 nếu thiếu,
+vì không có id thì không đếm được thiết bị theo gói.
+
+Tên thiết bị hiện chỉ tới mức nền tảng ("Android", "Web (macOS)") vì lấy tên máy thật cần thêm
+`device_info_plus`. Ghi "Android" còn hơn đoán sai một cái tên.
+
+Đăng nhập khi đã đủ hạn mức thì API trả 403 `DEVICE_LIMIT_REACHED`; `AppException.from` bóc nó thành
+`DeviceLimitException` **kèm danh sách thiết bị**, `AuthCubit` emit `AuthDeviceLimitReached`, và màn
+đăng nhập mở `showDeviceLimitSheet` để người dùng chọn máy muốn đăng xuất rồi đăng nhập lại với
+`revokeDeviceId`. Đừng tự chọn hộ — đăng xuất nhầm là người dùng mất phiên đang dùng.
+
+`FcmToken` hiện luôn null: app chưa có Firebase. Khi thêm `firebase_messaging`, đặt token vào
+`DeviceIdentity.fcmToken` và gọi `DeviceRepository.updateFcmToken` mỗi lần Firebase làm mới — token
+xoay vòng ngoài luồng đăng nhập, chờ tới lần đăng nhập sau là mất thông báo suốt thời gian đó.
+
 ## Lưu trữ cục bộ (SQLite qua Drift)
 
 **Tiền lưu bằng số nguyên phần trăm đơn vị** — 10.000 đ là `1000000`. Quy đổi qua

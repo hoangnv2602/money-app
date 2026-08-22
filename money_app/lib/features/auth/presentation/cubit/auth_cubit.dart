@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../device/domain/entities/customer_device.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
 
@@ -11,14 +12,28 @@ class AuthCubit extends Cubit<AuthState> {
 
   AuthCubit(this._repository) : super(AuthInitial());
 
-  Future<void> login(String email, String password) async {
+  /// [revokeDeviceId] là thiết bị người dùng vừa chọn đăng xuất để nhường chỗ.
+  Future<void> login(String email, String password, {String? revokeDeviceId}) async {
     emit(AuthLoading());
     try {
-      await _repository.login(email, password);
+      await _repository.login(email, password, revokeDeviceId: revokeDeviceId);
       final user = await _repository.getCurrentUser();
       emit(AuthAuthenticated(user: user));
     } catch (e) {
-      emit(AuthError(AppException.from(e).message));
+      final failure = AppException.from(e);
+
+      // Hết hạn mức thiết bị không phải lỗi để đọc rồi bỏ qua: màn hình cần danh sách
+      // thiết bị để hỏi người dùng muốn đăng xuất cái nào.
+      if (failure is DeviceLimitException) {
+        emit(AuthDeviceLimitReached(
+          message: failure.message,
+          maxDevices: failure.maxDevices,
+          devices: failure.devices,
+        ));
+        return;
+      }
+
+      emit(AuthError(failure.message));
     }
   }
 

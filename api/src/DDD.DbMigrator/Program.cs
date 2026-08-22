@@ -43,6 +43,9 @@ public class Program
                     break;
 
                 case "demo":
+                    // Áp migration trước: seed vào schema cũ thì hoặc nổ giữa chừng, hoặc
+                    // âm thầm bỏ qua cột mới và để lại dữ liệu mẫu không đúng.
+                    await MigrateAsync(context);
                     await SeedDemoAsync(context);
                     break;
 

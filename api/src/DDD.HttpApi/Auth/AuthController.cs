@@ -20,7 +20,7 @@ public class AuthController : ControllerBase
     [AllowAnonymous]
     public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginRequest request)
     {
-        var response = await _authService.LoginAsync(request.Email, request.Password);
+        var response = await _authService.LoginAsync(request);
         return Ok(response);
     }
 
@@ -31,11 +31,7 @@ public class AuthController : ControllerBase
     [AllowAnonymous]
     public async Task<ActionResult<LoginResponse>> Register([FromBody] RegisterRequest request)
     {
-        var response = await _authService.RegisterAsync(
-            request.Email, 
-            request.Password, 
-            request.FullName, 
-            request.PhoneNumber);
+        var response = await _authService.RegisterAsync(request);
         return Ok(response);
     }
 

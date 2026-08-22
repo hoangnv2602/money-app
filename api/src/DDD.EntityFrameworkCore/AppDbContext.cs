@@ -4,6 +4,7 @@ using DDD.Budgets;
 using DDD.Categories;
 using DDD.Common;
 using DDD.Customers;
+using DDD.Devices;
 using DDD.Goals;
 using DDD.Permissions;
 using DDD.RecurringRules;
@@ -34,6 +35,7 @@ public class AppDbContext : DbContext
     public DbSet<Subscription> Subscriptions { get; set; } = null!;
     public DbSet<RefreshToken> RefreshTokens { get; set; } = null!;
     public DbSet<PasswordResetToken> PasswordResetTokens { get; set; } = null!;
+    public DbSet<CustomerDevice> CustomerDevices { get; set; } = null!;
 
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {

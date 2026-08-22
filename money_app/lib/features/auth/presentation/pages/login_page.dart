@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../device/presentation/widgets/device_limit_sheet.dart';
 import '../cubit/auth_cubit.dart';
 import '../../../../core/utils/app_log.dart';
 
@@ -66,6 +67,25 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  /// Hết hạn mức thiết bị: hỏi ngay muốn đăng xuất cái nào rồi đăng nhập lại kèm lựa
+  /// chọn đó. Không tự chọn hộ — đăng xuất sai thiết bị là người dùng mất phiên đang dùng.
+  Future<void> _askWhichDeviceToRevoke(AuthDeviceLimitReached state) async {
+    final revokeDeviceId = await showDeviceLimitSheet(
+      context,
+      message: state.message,
+      maxDevices: state.maxDevices,
+      devices: state.devices,
+    );
+
+    if (!mounted || revokeDeviceId == null) return;
+
+    await _authCubit.login(
+      _emailController.text,
+      _passwordController.text,
+      revokeDeviceId: revokeDeviceId,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider<AuthCubit>.value(
@@ -76,6 +96,8 @@ class _LoginPageState extends State<LoginPage> {
             listener: (context, state) {
               if (state is AuthAuthenticated) {
                 context.go('/main');
+              } else if (state is AuthDeviceLimitReached) {
+                _askWhichDeviceToRevoke(state);
               } else if (state is AuthError) {
                 AppLog.error(state.message);
               }

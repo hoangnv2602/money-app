@@ -57,7 +57,8 @@ public class SubscriptionService : ISubscriptionService
             DiscountedPrice = request.DiscountedPrice,
             DurationDays = request.DurationDays,
             IsActive = true,
-            SortOrder = request.SortOrder
+            SortOrder = request.SortOrder,
+            MaxDevices = request.MaxDevices
         };
 
         await _planRepository.AddAsync(plan);
@@ -79,6 +80,7 @@ public class SubscriptionService : ISubscriptionService
         if (request.DurationDays.HasValue) plan.DurationDays = request.DurationDays.Value;
         if (request.IsActive.HasValue) plan.IsActive = request.IsActive.Value;
         if (request.SortOrder.HasValue) plan.SortOrder = request.SortOrder.Value;
+        if (request.MaxDevices.HasValue) plan.MaxDevices = request.MaxDevices.Value;
 
         plan.UpdatedAt = DateTime.UtcNow;
         await _planRepository.UpdateAsync(plan);
@@ -149,7 +151,8 @@ public class SubscriptionService : ISubscriptionService
             DiscountedPrice = plan.DiscountedPrice,
             DurationDays = plan.DurationDays,
             IsActive = plan.IsActive,
-            SortOrder = plan.SortOrder
+            SortOrder = plan.SortOrder,
+            MaxDevices = plan.MaxDevices
         };
     }
 

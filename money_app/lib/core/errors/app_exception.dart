@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../../features/device/domain/entities/customer_device.dart';
+
 /// Lỗi duy nhất mà tầng data ném ra, và `message` luôn là tiếng Việt hiển thị
 /// thẳng cho người dùng được.
 ///
@@ -24,6 +26,9 @@ class AppException implements Exception {
         DioException e => AppException._fromDio(e),
         _ => const AppException('Đã xảy ra lỗi không mong muốn. Vui lòng thử lại.'),
       };
+
+  /// Mã lỗi báo tài khoản đã dùng hết số thiết bị của gói.
+  static const deviceLimitReachedCode = 'DEVICE_LIMIT_REACHED';
 
   factory AppException._fromDio(DioException error) {
     final status = error.response?.statusCode;
@@ -58,13 +63,26 @@ class AppException implements Exception {
     if (body is Map) {
       final apiError = body['error'];
       if (apiError is Map) {
+        final code = apiError['code'] as String?;
         final message = apiError['message'];
-        if (message is String && message.isNotEmpty) {
-          return AppException(
-            message,
+
+        // Hết hạn mức thiết bị: danh sách thiết bị đi kèm ngay trong lỗi, vì lúc này
+        // app chưa có token để gọi GET /api/devices mà xem.
+        if (code == deviceLimitReachedCode) {
+          return DeviceLimitException(
+            message is String && message.isNotEmpty
+                ? message
+                : 'Bạn đã dùng hết số thiết bị của gói.',
             statusCode: status,
-            code: apiError['code'] as String?,
+            maxDevices: apiError['maxDevices'] as int? ?? 0,
+            devices: ((apiError['devices'] as List<dynamic>?) ?? const [])
+                .map((e) => CustomerDevice.fromJson(e as Map<String, dynamic>))
+                .toList(),
           );
+        }
+
+        if (message is String && message.isNotEmpty) {
+          return AppException(message, statusCode: status, code: code);
         }
       }
     }
@@ -85,4 +103,20 @@ class AppException implements Exception {
   /// tiếng Việt thay vì chuỗi debug của Dio.
   @override
   String toString() => message;
+}
+
+/// Đăng nhập bị chặn vì đã đủ số thiết bị của gói.
+///
+/// Mang theo danh sách thiết bị để màn đăng nhập hỏi ngay "đăng xuất cái nào" — người
+/// dùng chưa có token nên không tự gọi được `GET /api/devices`.
+class DeviceLimitException extends AppException {
+  final int maxDevices;
+  final List<CustomerDevice> devices;
+
+  const DeviceLimitException(
+    super.message, {
+    super.statusCode,
+    required this.maxDevices,
+    required this.devices,
+  }) : super(code: AppException.deviceLimitReachedCode);
 }

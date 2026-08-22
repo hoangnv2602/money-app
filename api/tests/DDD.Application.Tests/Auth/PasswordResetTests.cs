@@ -3,6 +3,7 @@ using DDD.Abstractions;
 using DDD.AdminUsers;
 using DDD.Auth;
 using DDD.Customers;
+using DDD.Devices;
 using DDD.Notifications;
 using DDD.Roles;
 using NSubstitute;
@@ -21,6 +22,7 @@ public class PasswordResetTests
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
     private readonly IPasswordResetTokenRepository _resetTokens = Substitute.For<IPasswordResetTokenRepository>();
     private readonly IEmailService _emailService = Substitute.For<IEmailService>();
+    private readonly ICustomerDeviceService _devices = Substitute.For<ICustomerDeviceService>();
 
     private readonly AuthOptions _options = new()
     {
@@ -30,7 +32,7 @@ public class PasswordResetTests
 
     private AuthService CreateService() => new(
         _customers, _admins, _roles, _refreshTokens, _passwordHasher, _jwtService, _notifications, _options,
-        _currentUser, _resetTokens, _emailService);
+        _currentUser, _resetTokens, _emailService, _devices);
 
     private static Customer Customer(string email) =>
         new() { Id = Guid.NewGuid(), Email = email, PasswordHash = "old-hash", FullName = "User" };

@@ -49,6 +49,18 @@ public class ExceptionHandlingMiddleware
 
         var errorResponse = exception switch
         {
+            // Hết hạn mức thiết bị: 403 kèm danh sách thiết bị, vì lúc này người dùng chưa
+            // có token để tự gọi GET /api/devices mà xem.
+            DeviceLimitReachedException deviceEx => new ErrorResponse
+            {
+                StatusCode = (int)HttpStatusCode.Forbidden,
+                Message = deviceEx.Message,
+                ErrorCode = "DEVICE_LIMIT_REACHED",
+                TraceId = traceId,
+                Devices = deviceEx.Devices,
+                MaxDevices = deviceEx.MaxDevices
+            },
+
             // Entity Framework Core - DbUpdateException
             DbUpdateException dbEx => HandleDbUpdateException(dbEx, traceId),
 
@@ -78,7 +90,9 @@ public class ExceptionHandlingMiddleware
             Message = errorResponse.Message,
             TraceId = errorResponse.TraceId,
             Detail = errorResponse.Detail,
-            ValidationErrors = errorResponse.ValidationErrors
+            ValidationErrors = errorResponse.ValidationErrors,
+            Devices = errorResponse.Devices,
+            MaxDevices = errorResponse.MaxDevices
         });
 
         await context.Response.WriteAsync(JsonSerializer.Serialize(envelope, jsonOptions));
@@ -370,6 +384,13 @@ public class ErrorResponse
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Dictionary<string, string[]>? ValidationErrors { get; set; }
+
+    /// <summary>Chỉ dùng cho DEVICE_LIMIT_REACHED — xem <see cref="ApiError.Devices"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<DDD.Devices.CustomerDeviceDto>? Devices { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? MaxDevices { get; set; }
 }
 
 /// <summary>

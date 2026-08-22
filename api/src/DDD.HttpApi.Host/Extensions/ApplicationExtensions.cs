@@ -6,6 +6,7 @@ using DDD.Categories;
 using DDD.Common;
 using DDD.Customers;
 using DDD.Dashboard;
+using DDD.Devices;
 using DDD.Goals;
 using DDD.Notifications;
 using DDD.Payments;
@@ -47,6 +48,7 @@ public static class ApplicationExtensions
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<IAdminUserService, AdminUserService>();
         services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<ICustomerDeviceService, CustomerDeviceService>();
 
         return services;
     }

@@ -9,6 +9,7 @@ import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../subscription/presentation/cubit/subscription_cubit.dart';
 import '../../domain/entities/wallet.dart';
 import '../cubit/wallet_cubit.dart';
+import '../../../device/presentation/pages/device_list_page.dart';
 import '../../../goal/presentation/pages/goal_list_page.dart';
 import '../../../reminder/presentation/pages/reminder_list_page.dart';
 import 'add_wallet_page.dart';
@@ -127,6 +128,16 @@ class _WalletListPageContent extends StatelessWidget {
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(builder: (_) => const ReminderListPage()),
+                        ),
+                      ),
+                      _buildDivider(),
+                      _buildMenuItem(
+                        icon: Icons.devices_outlined,
+                        iconColor: Colors.deepPurple,
+                        label: 'Thiết bị đã đăng nhập',
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const DeviceListPage()),
                         ),
                       ),
                       _buildDivider(),

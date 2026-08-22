@@ -10,4 +10,7 @@ public class UpdateSubscriptionPlanRequest
     public int? DurationDays { get; set; }
     public bool? IsActive { get; set; }
     public int? SortOrder { get; set; }
+
+    /// <summary>Số thiết bị được đăng nhập cùng lúc với gói này.</summary>
+    public int? MaxDevices { get; set; }
 }

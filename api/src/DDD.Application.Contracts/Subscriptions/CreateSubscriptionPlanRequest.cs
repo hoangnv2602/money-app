@@ -9,4 +9,7 @@ public class CreateSubscriptionPlanRequest
     public decimal? DiscountedPrice { get; set; }
     public int DurationDays { get; set; } = 30;
     public int SortOrder { get; set; } = 0;
+
+    /// <summary>Số thiết bị được đăng nhập cùng lúc với gói này.</summary>
+    public int MaxDevices { get; set; } = 1;
 }

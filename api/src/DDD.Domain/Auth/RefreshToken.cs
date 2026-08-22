@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using DDD.Customers;
+using DDD.Devices;
 
 namespace DDD.Auth;
 
@@ -25,6 +26,15 @@ public class RefreshToken
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public DateTime? RevokedAt { get; set; }
+
+    /// <summary>
+    /// Thiết bị đã đổi lấy vé này. Thu hồi thiết bị phải thu hồi luôn vé của nó, nếu
+    /// không thì thiết bị bị "đăng xuất" vẫn tự làm mới token và sống tiếp.
+    ///
+    /// Nullable vì các vé cấp trước khi có bảng thiết bị không gắn với thiết bị nào.
+    /// </summary>
+    public Guid? CustomerDeviceId { get; set; }
+    public CustomerDevice? CustomerDevice { get; set; }
 
     [MaxLength(50)]
     public string? DeviceInfo { get; set; }

@@ -11,6 +11,10 @@ import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/cubit/auth_cubit.dart';
 import '../../features/budget/data/datasources/budget_remote_datasource.dart';
+import '../../features/device/data/datasources/device_remote_datasource.dart';
+import '../../features/device/data/repositories/device_repository_impl.dart';
+import '../../features/device/domain/repositories/device_repository.dart';
+import '../../features/device/presentation/cubit/device_cubit.dart';
 import '../../features/goal/data/datasources/goal_remote_datasource.dart';
 import '../../features/goal/data/repositories/goal_repository_impl.dart';
 import '../../features/goal/domain/repositories/goal_repository.dart';
@@ -59,6 +63,7 @@ import '../../features/budget/data/datasources/budget_local_datasource.dart';
 import '../../features/category/data/datasources/category_local_datasource.dart';
 import '../sync/sync_api.dart';
 import '../sync/sync_engine.dart';
+import '../device/device_identity.dart';
 import '../preferences/last_wallet_store.dart';
 
 final sl = GetIt.instance;
@@ -68,6 +73,8 @@ Future<void> initializeDependencies() async {
   final sharedPreferences = await SharedPreferences.getInstance();
   sl.registerSingleton<SharedPreferences>(sharedPreferences);
   sl.registerLazySingleton<LastWalletStore>(() => LastWalletStore(sl<SharedPreferences>()));
+  // Danh tính thiết bị: luồng đăng nhập cần trước cả khi có token.
+  sl.registerLazySingleton<DeviceIdentity>(() => DeviceIdentity(sl<SharedPreferences>()));
   sl.registerSingleton<FlutterSecureStorage>(const FlutterSecureStorage());
   sl.registerSingleton<Connectivity>(Connectivity());
 
@@ -112,7 +119,12 @@ Future<void> initializeDependencies() async {
 
   // Auth
   sl.registerLazySingleton<AuthRemoteDataSource>(
-    () => AuthRemoteDataSourceImpl(sl<ApiService>()),
+    () => AuthRemoteDataSourceImpl(sl<ApiService>(), sl<DeviceIdentity>()),
+  );
+
+  // Device
+  sl.registerLazySingleton<DeviceRemoteDataSource>(
+    () => DeviceRemoteDataSourceImpl(sl<ApiService>(), sl<DeviceIdentity>()),
   );
 
   // Transaction
@@ -273,6 +285,11 @@ Future<void> initializeDependencies() async {
     () => GoalRepositoryImpl(sl<GoalRemoteDataSource>()),
   );
   sl.registerFactory<GoalCubit>(() => GoalCubit(sl<GoalRepository>()));
+
+  sl.registerLazySingleton<DeviceRepository>(
+    () => DeviceRepositoryImpl(sl<DeviceRemoteDataSource>()),
+  );
+  sl.registerFactory<DeviceCubit>(() => DeviceCubit(sl<DeviceRepository>()));
 
   sl.registerLazySingleton<ReminderRepository>(
     () => ReminderRepositoryImpl(sl<ReminderRemoteDataSource>()),

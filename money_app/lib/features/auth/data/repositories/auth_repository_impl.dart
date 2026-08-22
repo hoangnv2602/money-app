@@ -16,8 +16,10 @@ class AuthRepositoryImpl implements AuthRepository {
   });
 
   @override
-  Future<String> login(String email, String password) async {
-    return _storeTokens(await remoteDataSource.login(email, password));
+  Future<String> login(String email, String password, {String? revokeDeviceId}) async {
+    return _storeTokens(
+      await remoteDataSource.login(email, password, revokeDeviceId: revokeDeviceId),
+    );
   }
 
   @override

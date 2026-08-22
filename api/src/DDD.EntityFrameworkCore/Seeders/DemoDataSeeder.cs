@@ -589,20 +589,31 @@ public class DemoDataSeeder
             new SubscriptionPlan
             {
                 Id = MonthlyPlanId, Name = "Premium tháng", Description = "Không giới hạn ví và ngân sách",
-                PlanType = "Monthly", Price = 49_000m, DurationDays = 30, SortOrder = 1, IsActive = true, CreatedAt = now
+                PlanType = "Monthly", Price = 49_000m, DurationDays = 30, SortOrder = 1, IsActive = true,
+                MaxDevices = 2, CreatedAt = now
             },
             new SubscriptionPlan
             {
                 Id = YearlyPlanId, Name = "Premium năm", Description = "Tiết kiệm 2 tháng so với gói tháng",
                 PlanType = "Yearly", Price = 490_000m, DiscountedPrice = 390_000m, DurationDays = 365,
-                SortOrder = 2, IsActive = true, CreatedAt = now
+                SortOrder = 2, IsActive = true, MaxDevices = 3, CreatedAt = now
             }
         };
 
         foreach (var plan in plans)
         {
-            if (!await _context.SubscriptionPlans.AnyAsync(p => p.Id == plan.Id, cancellationToken))
+            var existing = await _context.SubscriptionPlans
+                .FirstOrDefaultAsync(p => p.Id == plan.Id, cancellationToken);
+
+            if (existing is null)
+            {
                 _context.SubscriptionPlans.Add(plan);
+                continue;
+            }
+
+            // Gói đã có thì giữ nguyên giá và mô tả (có thể đã sửa từ web admin), nhưng
+            // đồng bộ hạn mức thiết bị — cột này mới thêm nên bản ghi cũ đang là mặc định.
+            existing.MaxDevices = plan.MaxDevices;
         }
 
         await _context.SaveChangesAsync(cancellationToken);

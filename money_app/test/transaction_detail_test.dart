@@ -20,6 +20,11 @@ import 'package:money_app/features/transaction/presentation/pages/transaction_de
 import 'package:money_app/features/wallet/domain/entities/wallet.dart';
 import 'package:money_app/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:money_app/features/wallet/presentation/cubit/wallet_cubit.dart';
+import 'package:money_app/features/transaction/domain/requests/create_transaction_request.dart';
+import 'package:money_app/features/transaction/domain/requests/create_transfer_request.dart';
+import 'package:money_app/features/transaction/domain/requests/update_transaction_request.dart';
+import 'package:money_app/features/wallet/domain/requests/create_wallet_request.dart';
+import 'package:money_app/features/wallet/domain/requests/update_wallet_request.dart';
 
 class _OfflineRemote implements TransactionRemoteDataSource {
   @override
@@ -41,29 +46,13 @@ class _OfflineRemote implements TransactionRemoteDataSource {
   @override
   Future<Transaction> getTransaction(String id) async => throw UnimplementedError();
   @override
-  Future<Transaction> createTransaction({
-    required String walletId,
-    required String categoryId,
-    required String description,
-    required double amount,
-    required int transactionType,
-    required DateTime transactionDate,
-    String? note,
-  }) async =>
+  Future<Transaction> createTransaction(CreateTransactionRequest request) async =>
       throw UnimplementedError();
   @override
-  Future<void> createTransfer({
-    required String fromWalletId,
-    required String toWalletId,
-    required double amount,
-    double? receivedAmount,
-    required DateTime transactionDate,
-    String? description,
-    String? note,
-  }) async =>
+  Future<void> createTransfer(CreateTransferRequest request) async =>
       throw UnimplementedError();
   @override
-  Future<Transaction> updateTransaction(String id, Map<String, dynamic> data) async =>
+  Future<Transaction> updateTransaction(String id, UpdateTransactionRequest request) async =>
       throw UnimplementedError();
   @override
   Future<void> deleteTransaction(String id) async {}
@@ -74,9 +63,9 @@ class _FakeWalletRepository implements WalletRepository {
   Future<List<Wallet>> getWallets({String? customerId, bool forceRefresh = false}) async =>
       const [Wallet(id: 'w-1', customerId: 'c1', name: 'Tiền mặt', balance: 1000000)];
   @override
-  Future<Wallet> createWallet(Map<String, dynamic> data) => throw UnimplementedError();
+  Future<Wallet> createWallet(CreateWalletRequest request) => throw UnimplementedError();
   @override
-  Future<Wallet> updateWallet(String id, Map<String, dynamic> data) =>
+  Future<Wallet> updateWallet(String id, UpdateWalletRequest request) =>
       throw UnimplementedError();
   @override
   Future<void> deleteWallet(String id) => throw UnimplementedError();

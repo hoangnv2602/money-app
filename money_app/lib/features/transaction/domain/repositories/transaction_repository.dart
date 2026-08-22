@@ -1,5 +1,8 @@
 import '../entities/transaction.dart';
 import '../entities/transaction_totals.dart';
+import '../requests/create_transaction_request.dart';
+import '../requests/create_transfer_request.dart';
+import '../requests/update_transaction_request.dart';
 
 abstract class TransactionRepository {
   /// Sổ giao dịch. walletId null = gộp mọi ví của người dùng.
@@ -24,8 +27,8 @@ abstract class TransactionRepository {
   });
 
   Future<Transaction> getTransaction(String id);
-  Future<Transaction> createTransaction(Map<String, dynamic> data);
-  Future<void> createTransfer(Map<String, dynamic> data);
-  Future<Transaction> updateTransaction(String id, Map<String, dynamic> data);
+  Future<Transaction> createTransaction(CreateTransactionRequest request);
+  Future<void> createTransfer(CreateTransferRequest request);
+  Future<Transaction> updateTransaction(String id, UpdateTransactionRequest request);
   Future<void> deleteTransaction(String id);
 }

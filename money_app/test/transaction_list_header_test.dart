@@ -16,6 +16,11 @@ import 'package:money_app/features/wallet/domain/entities/wallet.dart';
 import 'package:money_app/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:money_app/features/wallet/presentation/cubit/wallet_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:money_app/features/transaction/domain/requests/create_transaction_request.dart';
+import 'package:money_app/features/transaction/domain/requests/create_transfer_request.dart';
+import 'package:money_app/features/transaction/domain/requests/update_transaction_request.dart';
+import 'package:money_app/features/wallet/domain/requests/create_wallet_request.dart';
+import 'package:money_app/features/wallet/domain/requests/update_wallet_request.dart';
 
 /// Ba giao dịch phủ đủ các trường mà ô tìm kiếm phải soi tới. Nhớ rằng dòng giao dịch
 /// hiện **danh mục** làm tên và ghi chú (hoặc mô tả) làm dòng nhỏ bên dưới — nên tìm
@@ -89,12 +94,12 @@ class _FakeTransactionRepository implements TransactionRepository {
   @override
   Future<Transaction> getTransaction(String id) => throw UnimplementedError();
   @override
-  Future<Transaction> createTransaction(Map<String, dynamic> data) =>
+  Future<Transaction> createTransaction(CreateTransactionRequest request) =>
       throw UnimplementedError();
   @override
-  Future<void> createTransfer(Map<String, dynamic> data) => throw UnimplementedError();
+  Future<void> createTransfer(CreateTransferRequest request) => throw UnimplementedError();
   @override
-  Future<Transaction> updateTransaction(String id, Map<String, dynamic> data) =>
+  Future<Transaction> updateTransaction(String id, UpdateTransactionRequest request) =>
       throw UnimplementedError();
   @override
   Future<void> deleteTransaction(String id) => throw UnimplementedError();
@@ -114,9 +119,9 @@ class _FakeWalletRepository implements WalletRepository {
       ];
 
   @override
-  Future<Wallet> createWallet(Map<String, dynamic> data) => throw UnimplementedError();
+  Future<Wallet> createWallet(CreateWalletRequest request) => throw UnimplementedError();
   @override
-  Future<Wallet> updateWallet(String id, Map<String, dynamic> data) =>
+  Future<Wallet> updateWallet(String id, UpdateWalletRequest request) =>
       throw UnimplementedError();
   @override
   Future<void> deleteWallet(String id) => throw UnimplementedError();

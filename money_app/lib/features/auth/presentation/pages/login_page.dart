@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../cubit/auth_cubit.dart';
 import '../../../../core/utils/app_log.dart';
@@ -60,7 +61,7 @@ class _LoginPageState extends State<LoginPage> {
       }
     } catch (e) {
       if (mounted) {
-        AppLog.error('Lỗi: ${e.toString()}');
+        AppLog.error('Lỗi: ${AppException.from(e).message}');
       }
     }
   }

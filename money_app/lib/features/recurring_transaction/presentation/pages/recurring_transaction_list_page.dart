@@ -5,27 +5,27 @@ import 'package:intl/intl.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/recurring_transaction.dart';
-import '../cubit/recurring_cubit.dart';
-import 'recurring_form_page.dart';
+import '../cubit/recurring_transaction_cubit.dart';
+import 'recurring_transaction_form_page.dart';
 
 /// Danh sách quy tắc sinh giao dịch định kỳ của người dùng.
 ///
 /// Quy tắc chỉ mô tả "khi nào sinh cái gì" — giao dịch thật do job nền ở server tạo ra
 /// khi tới hạn, nên ở đây chỉ quản lý quy tắc, không phải giao dịch.
-class RecurringListPage extends StatefulWidget {
-  const RecurringListPage({super.key});
+class RecurringTransactionListPage extends StatefulWidget {
+  const RecurringTransactionListPage({super.key});
 
   @override
-  State<RecurringListPage> createState() => _RecurringListPageState();
+  State<RecurringTransactionListPage> createState() => _RecurringListPageState();
 }
 
-class _RecurringListPageState extends State<RecurringListPage> {
-  late final RecurringCubit _cubit;
+class _RecurringListPageState extends State<RecurringTransactionListPage> {
+  late final RecurringTransactionCubit _cubit;
 
   @override
   void initState() {
     super.initState();
-    _cubit = sl<RecurringCubit>()..loadRecurringTransactions();
+    _cubit = sl<RecurringTransactionCubit>()..loadRecurringTransactions();
   }
 
   @override
@@ -39,14 +39,14 @@ class _RecurringListPageState extends State<RecurringListPage> {
   Future<void> _openForm([RecurringTransaction? item]) async {
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => RecurringFormPage(recurringTransaction: item)),
+      MaterialPageRoute(builder: (_) => RecurringTransactionFormPage(recurringTransaction: item)),
     );
     if (mounted) await _reload();
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<RecurringCubit>.value(
+    return BlocProvider<RecurringTransactionCubit>.value(
       value: _cubit,
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
@@ -63,13 +63,13 @@ class _RecurringListPageState extends State<RecurringListPage> {
           ),
           centerTitle: true,
         ),
-        body: BlocBuilder<RecurringCubit, RecurringState>(
+        body: BlocBuilder<RecurringTransactionCubit, RecurringTransactionState>(
           builder: (context, state) {
-            if (state is RecurringLoading) {
+            if (state is RecurringTransactionLoading) {
               return const Center(child: CircularProgressIndicator());
             }
 
-            if (state is RecurringError) {
+            if (state is RecurringTransactionError) {
               return Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -88,7 +88,7 @@ class _RecurringListPageState extends State<RecurringListPage> {
             }
 
             final items =
-                state is RecurringLoaded ? state.recurringTransactions : const [];
+                state is RecurringTransactionLoaded ? state.recurringTransactions : const [];
 
             if (items.isEmpty) return _buildEmptyState();
 

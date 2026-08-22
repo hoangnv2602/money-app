@@ -1,56 +1,13 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/budget.dart';
 import '../../domain/repositories/budget_repository.dart';
+import '../../domain/requests/create_budget_request.dart';
+import '../../domain/requests/update_budget_request.dart';
 
-// State
-abstract class BudgetState extends Equatable {
-  const BudgetState();
+part 'budget_state.dart';
 
-  @override
-  List<Object?> get props => [];
-}
-
-class BudgetInitial extends BudgetState {}
-
-class BudgetLoading extends BudgetState {}
-
-class BudgetLoaded extends BudgetState {
-  final List<Budget> budgets;
-
-  /// Tháng đang xem — ngân sách luôn gắn với một tháng cụ thể.
-  final int month;
-  final int year;
-
-  const BudgetLoaded({
-    required this.budgets,
-    required this.month,
-    required this.year,
-  });
-
-  /// Gom theo loại tiền: cộng hạn mức VND với USD là số vô nghĩa.
-  Map<String, List<Budget>> get byCurrency {
-    final map = <String, List<Budget>>{};
-    for (final b in budgets) {
-      map.putIfAbsent(b.currency, () => []).add(b);
-    }
-    return map;
-  }
-
-  @override
-  List<Object?> get props => [budgets, month, year];
-}
-
-class BudgetError extends BudgetState {
-  final String message;
-
-  const BudgetError(this.message);
-
-  @override
-  List<Object?> get props => [message];
-}
-
-// Cubit
 class BudgetCubit extends Cubit<BudgetState> {
   final BudgetRepository _repository;
 
@@ -72,7 +29,7 @@ class BudgetCubit extends Cubit<BudgetState> {
       final budgets = await _repository.getBudgets(month: _month, year: _year);
       emit(BudgetLoaded(budgets: budgets, month: _month, year: _year));
     } catch (e) {
-      emit(BudgetError(e.toString()));
+      emit(BudgetError(AppException.from(e).message));
     }
   }
 
@@ -82,21 +39,21 @@ class BudgetCubit extends Cubit<BudgetState> {
     return loadBudgets(month: target.month, year: target.year);
   }
 
-  Future<void> createBudget(Map<String, dynamic> data) async {
+  Future<void> createBudget(CreateBudgetRequest request) async {
     try {
-      await _repository.createBudget(data);
+      await _repository.createBudget(request);
       await loadBudgets();
     } catch (e) {
-      emit(BudgetError(e.toString()));
+      emit(BudgetError(AppException.from(e).message));
     }
   }
 
-  Future<void> updateBudget(String id, Map<String, dynamic> data) async {
+  Future<void> updateBudget(String id, UpdateBudgetRequest request) async {
     try {
-      await _repository.updateBudget(id, data);
+      await _repository.updateBudget(id, request);
       await loadBudgets();
     } catch (e) {
-      emit(BudgetError(e.toString()));
+      emit(BudgetError(AppException.from(e).message));
     }
   }
 
@@ -105,7 +62,7 @@ class BudgetCubit extends Cubit<BudgetState> {
       await _repository.deleteBudget(id);
       await loadBudgets();
     } catch (e) {
-      emit(BudgetError(e.toString()));
+      emit(BudgetError(AppException.from(e).message));
     }
   }
 }

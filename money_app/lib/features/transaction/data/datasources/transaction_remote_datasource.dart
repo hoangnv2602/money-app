@@ -1,5 +1,8 @@
 import '../../../../core/network/api_service.dart';
 import '../../domain/entities/transaction.dart';
+import '../../domain/requests/create_transaction_request.dart';
+import '../../domain/requests/create_transfer_request.dart';
+import '../../domain/requests/update_transaction_request.dart';
 import '../../domain/entities/transaction_totals.dart';
 
 /// Abstract interface for transaction remote data source
@@ -23,28 +26,12 @@ abstract class TransactionRemoteDataSource {
 
   Future<Transaction> getTransaction(String id);
 
-  Future<Transaction> createTransaction({
-    required String walletId,
-    required String categoryId,
-    required String description,
-    required double amount,
-    required int transactionType,
-    required DateTime transactionDate,
-    String? note,
-  });
+  Future<Transaction> createTransaction(CreateTransactionRequest request);
 
   /// Chuyển tiền giữa hai ví: server ghi hai vế đối ứng trong một lần gọi.
-  Future<void> createTransfer({
-    required String fromWalletId,
-    required String toWalletId,
-    required double amount,
-    double? receivedAmount,
-    required DateTime transactionDate,
-    String? description,
-    String? note,
-  });
+  Future<void> createTransfer(CreateTransferRequest request);
 
-  Future<Transaction> updateTransaction(String id, Map<String, dynamic> data);
+  Future<Transaction> updateTransaction(String id, UpdateTransactionRequest request);
   Future<void> deleteTransaction(String id);
 }
 
@@ -111,60 +98,23 @@ class TransactionRemoteDataSourceImpl implements TransactionRemoteDataSource {
   }
 
   @override
-  Future<Transaction> createTransaction({
-    required String walletId,
-    required String categoryId,
-    required String description,
-    required double amount,
-    required int transactionType,
-    required DateTime transactionDate,
-    String? note,
-  }) async {
-    final response = await _apiService.post(
-      '/transactions',
-      data: {
-        'walletId': walletId,
-        'categoryId': categoryId,
-        'description': description,
-        'amount': amount,
-        'transactionType': transactionType,
-        'transactionDate': transactionDate.toUtc().toIso8601String(),
-        'note': note,
-      },
-    );
+  Future<Transaction> createTransaction(CreateTransactionRequest request) async {
+    final response =
+        await _apiService.post('/transactions', data: request.toJson());
     return Transaction.fromJson(response.data as Map<String, dynamic>);
   }
 
   @override
-  Future<void> createTransfer({
-    required String fromWalletId,
-    required String toWalletId,
-    required double amount,
-    double? receivedAmount,
-    required DateTime transactionDate,
-    String? description,
-    String? note,
-  }) async {
-    await _apiService.post(
-      '/transactions/transfer',
-      data: {
-        'fromWalletId': fromWalletId,
-        'toWalletId': toWalletId,
-        'amount': amount,
-        'receivedAmount': receivedAmount,
-        'transactionDate': transactionDate.toUtc().toIso8601String(),
-        'description': description,
-        'note': note,
-      },
-    );
+  Future<void> createTransfer(CreateTransferRequest request) async {
+    await _apiService.post('/transactions/transfer', data: request.toJson());
   }
 
   @override
   Future<Transaction> updateTransaction(
     String id,
-    Map<String, dynamic> data,
+    UpdateTransactionRequest request,
   ) async {
-    final response = await _apiService.put('/transactions/$id', data: data);
+    final response = await _apiService.put('/transactions/$id', data: request.toJson());
     return Transaction.fromJson(response.data as Map<String, dynamic>);
   }
 

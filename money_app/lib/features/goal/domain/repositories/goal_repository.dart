@@ -1,8 +1,10 @@
 import '../entities/goal.dart';
+import '../requests/create_goal_request.dart';
+import '../requests/update_goal_request.dart';
 
 abstract class GoalRepository {
   Future<List<Goal>> getGoals();
-  Future<Goal> createGoal(Map<String, dynamic> data);
-  Future<Goal> updateGoal(String id, Map<String, dynamic> data);
+  Future<Goal> createGoal(CreateGoalRequest request);
+  Future<Goal> updateGoal(String id, UpdateGoalRequest request);
   Future<void> deleteGoal(String id);
 }

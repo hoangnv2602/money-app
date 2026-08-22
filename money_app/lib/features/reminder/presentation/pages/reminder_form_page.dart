@@ -10,6 +10,8 @@ import '../../domain/entities/reminder.dart';
 import '../cubit/reminder_cubit.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/utils/app_log.dart';
+import '../../domain/requests/create_reminder_request.dart';
+import '../../domain/requests/update_reminder_request.dart';
 
 /// Một lựa chọn trong danh sách bản ghi gắn kèm (ngân sách hoặc mục tiêu).
 class _RelatedOption {
@@ -376,21 +378,31 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
 
     setState(() => _saving = true);
 
-    final data = <String, dynamic>{
-      'title': _titleController.text.trim(),
-      'message': _messageController.text.trim().isEmpty
-          ? null
-          : _messageController.text.trim(),
-      'reminderType': _type,
-      'relatedId': _needsRelated ? _relatedId : null,
-      'remindAt': _remindAt.toUtc().toIso8601String(),
-    };
+    final title = _titleController.text.trim();
+    final message = _messageController.text.trim().isEmpty
+        ? null
+        : _messageController.text.trim();
 
     try {
       if (isEditing) {
-        await _cubit.updateReminder(widget.reminder!.id, data);
+        // Loại nhắc nhở và bản ghi liên quan không sửa được sau khi tạo — hợp đồng
+        // UpdateReminderRequest bên api/ không nhận hai trường đó.
+        await _cubit.updateReminder(
+          widget.reminder!.id,
+          UpdateReminderRequest(
+            title: title,
+            message: message,
+            remindAt: _remindAt.toUtc(),
+          ),
+        );
       } else {
-        await _cubit.createReminder(data);
+        await _cubit.createReminder(CreateReminderRequest(
+          title: title,
+          message: message,
+          reminderType: _type,
+          relatedId: _needsRelated ? _relatedId : null,
+          remindAt: _remindAt.toUtc(),
+        ));
       }
 
       if (!mounted) return;

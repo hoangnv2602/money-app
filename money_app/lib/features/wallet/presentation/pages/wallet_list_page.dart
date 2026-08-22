@@ -630,7 +630,7 @@ class _WalletListPageContent extends StatelessWidget {
                   ),
                 ),
               ),
-            if (trailing != null) trailing,
+            ?trailing,
             if (trailing == null && badge == null)
               const Icon(Icons.arrow_forward_ios, color: AppTheme.textSecondary, size: 14),
           ],

@@ -1,37 +1,10 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
+import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/home_overview.dart';
 import '../../domain/repositories/home_repository.dart';
 
-abstract class HomeState extends Equatable {
-  const HomeState();
-
-  @override
-  List<Object?> get props => [];
-}
-
-class HomeInitial extends HomeState {}
-
-class HomeLoading extends HomeState {}
-
-class HomeLoaded extends HomeState {
-  final HomeOverview overview;
-
-  const HomeLoaded(this.overview);
-
-  @override
-  List<Object?> get props => [overview];
-}
-
-class HomeError extends HomeState {
-  final String message;
-
-  const HomeError(this.message);
-
-  @override
-  List<Object?> get props => [message];
-}
+part 'home_state.dart';
 
 /// Nguồn dữ liệu duy nhất của màn hình tổng quan. Các widget con đọc chung một state
 /// thay vì mỗi widget tự gọi API — trước đây BalanceCard và RecentTransactions mỗi cái
@@ -72,7 +45,7 @@ class HomeCubit extends Cubit<HomeState> {
         return;
       }
 
-      emit(HomeError(e.toString()));
+      emit(HomeError(AppException.from(e).message));
     }
   }
 

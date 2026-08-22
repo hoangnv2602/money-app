@@ -6,6 +6,9 @@ import '../../../../core/finance/finance_service.dart';
 import '../../../../core/sync/dao/sync_dao.dart';
 import '../../../../core/utils/money.dart';
 import '../../domain/entities/transaction.dart';
+import '../../domain/requests/create_transaction_request.dart';
+import '../../domain/requests/create_transfer_request.dart';
+import '../../domain/requests/update_transaction_request.dart';
 import '../../domain/entities/transaction_totals.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../datasources/transaction_remote_datasource.dart';
@@ -137,18 +140,29 @@ class TransactionRepositoryImpl implements TransactionRepository {
   /// xuất hiện ngay. Id sinh tại máy nên bản ghi tồn tại đầy đủ trước khi server biết
   /// tới nó, và khi hàng đợi gửi lên thì server nhận đúng id đó.
   @override
-  Future<Transaction> createTransaction(Map<String, dynamic> data) async {
-    final id = data['id'] as String? ?? _uuid.v4();
+  Future<Transaction> createTransaction(CreateTransactionRequest request) async {
+    final withId = request.id != null
+        ? request
+        : CreateTransactionRequest(
+            id: _uuid.v4(),
+            walletId: request.walletId,
+            categoryId: request.categoryId,
+            description: request.description,
+            amount: request.amount,
+            transactionType: request.transactionType,
+            transactionDate: request.transactionDate,
+            note: request.note,
+          );
 
     final transaction = Transaction(
-      id: id,
-      walletId: data['walletId'] as String,
-      categoryId: data['categoryId'] as String?,
-      description: data['description'] as String,
-      amount: (data['amount'] as num).toDouble(),
-      type: TransactionTypeExtension.fromValue(data['transactionType'] as int),
-      transactionDate: data['transactionDate'] as DateTime,
-      note: data['note'] as String?,
+      id: withId.id!,
+      walletId: withId.walletId,
+      categoryId: withId.categoryId,
+      description: withId.description,
+      amount: withId.amount,
+      type: TransactionTypeExtension.fromValue(withId.transactionType),
+      transactionDate: withId.transactionDate,
+      note: withId.note,
       createdAt: DateTime.now(),
     );
 
@@ -156,18 +170,9 @@ class TransactionRepositoryImpl implements TransactionRepository {
 
     await outbox.queueForSync(
       entityType: 'transaction',
-      entityId: id,
+      entityId: transaction.id,
       actionType: SyncActionType.create,
-      payload: {
-        'id': id,
-        'walletId': transaction.walletId,
-        'categoryId': transaction.categoryId,
-        'description': transaction.description,
-        'amount': transaction.amount,
-        'transactionType': transaction.type.value,
-        'transactionDate': transaction.transactionDate.toUtc().toIso8601String(),
-        'note': transaction.note,
-      },
+      payload: withId.toJson(),
     );
 
     // Có mạng thì gửi đi luôn cho người dùng thấy dấu "đã đồng bộ" sớm; không có thì
@@ -186,16 +191,8 @@ class TransactionRepositoryImpl implements TransactionRepository {
   }
 
   @override
-  Future<void> createTransfer(Map<String, dynamic> data) async {
-    await remoteDataSource.createTransfer(
-      fromWalletId: data['fromWalletId'] as String,
-      toWalletId: data['toWalletId'] as String,
-      amount: (data['amount'] as num).toDouble(),
-      receivedAmount: (data['receivedAmount'] as num?)?.toDouble(),
-      transactionDate: data['transactionDate'] as DateTime,
-      description: data['description'] as String?,
-      note: data['note'] as String?,
-    );
+  Future<void> createTransfer(CreateTransferRequest request) async {
+    await remoteDataSource.createTransfer(request);
   }
 
   /// Sửa cũng đi qua hàng đợi như tạo và xoá.
@@ -205,40 +202,42 @@ class TransactionRepositoryImpl implements TransactionRepository {
   @override
   Future<Transaction> updateTransaction(
     String id,
-    Map<String, dynamic> data,
+    UpdateTransactionRequest request,
   ) async {
     final current = await localDataSource.getTransaction(id);
 
     final updated = Transaction(
       id: id,
-      walletId: data['walletId'] as String? ?? current?.walletId ?? '',
-      categoryId: data['categoryId'] as String? ?? current?.categoryId,
-      description: data['description'] as String? ?? current?.description ?? '',
-      amount: (data['amount'] as num?)?.toDouble() ?? current?.amount ?? 0,
-      type: data['transactionType'] == null
+      walletId: request.walletId ?? current?.walletId ?? '',
+      categoryId: request.categoryId ?? current?.categoryId,
+      description: request.description ?? current?.description ?? '',
+      amount: request.amount ?? current?.amount ?? 0,
+      type: request.transactionType == null
           ? (current?.type ?? TransactionType.expense)
-          : TransactionTypeExtension.fromValue(data['transactionType'] as int),
+          : TransactionTypeExtension.fromValue(request.transactionType!),
       transactionDate:
-          data['transactionDate'] as DateTime? ?? current?.transactionDate ?? DateTime.now(),
-      note: data['note'] as String?,
+          request.transactionDate ?? current?.transactionDate ?? DateTime.now(),
+      note: request.note,
       createdAt: current?.createdAt ?? DateTime.now(),
     );
 
+    // Gửi trạng thái sau khi gộp, không gửi nguyên request: hàng đợi có thể chạy rất
+    // lâu sau, và bản ghi trong máy đã là bản đúng.
     await localDataSource.saveTransaction(updated, isSynced: false);
 
     await outbox.queueForSync(
       entityType: 'transaction',
       entityId: id,
       actionType: SyncActionType.update,
-      payload: {
-        'walletId': updated.walletId,
-        'categoryId': updated.categoryId,
-        'description': updated.description,
-        'amount': updated.amount,
-        'transactionType': updated.type.value,
-        'transactionDate': updated.transactionDate.toUtc().toIso8601String(),
-        'note': updated.note,
-      },
+      payload: UpdateTransactionRequest(
+        walletId: updated.walletId,
+        categoryId: updated.categoryId,
+        description: updated.description,
+        amount: updated.amount,
+        transactionType: updated.type.value,
+        transactionDate: updated.transactionDate.toUtc(),
+        note: updated.note,
+      ).toJson(),
     );
 
     unawaited(_flushQuietly());

@@ -1,4 +1,6 @@
 import '../entities/budget.dart';
+import '../requests/create_budget_request.dart';
+import '../requests/update_budget_request.dart';
 
 abstract class BudgetRepository {
   /// Ngân sách của người đang đăng nhập; walletId chỉ là bộ lọc thêm.
@@ -12,7 +14,7 @@ abstract class BudgetRepository {
   });
 
   Future<Budget> getBudget(String id);
-  Future<Budget> createBudget(Map<String, dynamic> data);
-  Future<Budget> updateBudget(String id, Map<String, dynamic> data);
+  Future<Budget> createBudget(CreateBudgetRequest request);
+  Future<Budget> updateBudget(String id, UpdateBudgetRequest request);
   Future<void> deleteBudget(String id);
 }

@@ -1,6 +1,4 @@
-import 'package:equatable/equatable.dart';
-
-import '../../domain/entities/wallet.dart';
+part of 'wallet_cubit.dart';
 
 abstract class WalletState extends Equatable {
   const WalletState();
@@ -17,7 +15,10 @@ class WalletLoaded extends WalletState {
   final List<Wallet> wallets;
   final double totalBalance;
 
-  const WalletLoaded({required this.wallets, required this.totalBalance});
+  const WalletLoaded({
+    required this.wallets,
+    required this.totalBalance,
+  });
 
   @override
   List<Object?> get props => [wallets, totalBalance];

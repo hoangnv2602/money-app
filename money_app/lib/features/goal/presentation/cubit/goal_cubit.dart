@@ -1,40 +1,12 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
+import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/goal.dart';
 import '../../domain/repositories/goal_repository.dart';
+import '../../domain/requests/create_goal_request.dart';
+import '../../domain/requests/update_goal_request.dart';
 
-abstract class GoalState extends Equatable {
-  const GoalState();
-
-  @override
-  List<Object?> get props => [];
-}
-
-class GoalInitial extends GoalState {}
-
-class GoalLoading extends GoalState {}
-
-class GoalLoaded extends GoalState {
-  final List<Goal> goals;
-
-  const GoalLoaded(this.goals);
-
-  /// Mục tiêu còn theo đuổi — dùng cho phần tóm tắt ở đầu màn hình.
-  List<Goal> get inProgress => goals.where((g) => g.status == 1).toList();
-
-  @override
-  List<Object?> get props => [goals];
-}
-
-class GoalError extends GoalState {
-  final String message;
-
-  const GoalError(this.message);
-
-  @override
-  List<Object?> get props => [message];
-}
+part 'goal_state.dart';
 
 class GoalCubit extends Cubit<GoalState> {
   final GoalRepository _repository;
@@ -46,18 +18,18 @@ class GoalCubit extends Cubit<GoalState> {
     try {
       emit(GoalLoaded(await _repository.getGoals()));
     } catch (e) {
-      emit(GoalError(e.toString()));
+      emit(GoalError(AppException.from(e).message));
     }
   }
 
   /// Ném lại lỗi cho form xử lý; danh sách chỉ nạp lại khi lưu thành công.
-  Future<void> createGoal(Map<String, dynamic> data) async {
-    await _repository.createGoal(data);
+  Future<void> createGoal(CreateGoalRequest request) async {
+    await _repository.createGoal(request);
     await loadGoals();
   }
 
-  Future<void> updateGoal(String id, Map<String, dynamic> data) async {
-    await _repository.updateGoal(id, data);
+  Future<void> updateGoal(String id, UpdateGoalRequest request) async {
+    await _repository.updateGoal(id, request);
     await loadGoals();
   }
 
@@ -66,7 +38,7 @@ class GoalCubit extends Cubit<GoalState> {
       await _repository.deleteGoal(id);
       await loadGoals();
     } catch (e) {
-      emit(GoalError(e.toString()));
+      emit(GoalError(AppException.from(e).message));
     }
   }
 }

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../category/domain/entities/category.dart';
 import '../../../category/domain/repositories/category_repository.dart';
@@ -16,6 +16,8 @@ import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../category/presentation/pages/category_picker_page.dart';
 import '../../../../core/widgets/note_editor_page.dart';
+import '../../domain/requests/create_transaction_request.dart';
+import '../../domain/requests/update_transaction_request.dart';
 
 class AddTransactionPage extends StatefulWidget {
   /// Giao dịch đang sửa. Null = tạo mới.
@@ -119,7 +121,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _categoryError = e.toString();
+        _categoryError = AppException.from(e).message;
         _loadingCategories = false;
       });
     }
@@ -506,7 +508,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
   Widget _buildCategorySection() {
     return GestureDetector(
-      onTap: () => _showCategoryPicker(context),
+      onTap: () => _showCategoryPicker(),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
@@ -881,7 +883,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   /// Là một màn hình riêng chứ không phải bottom sheet nữa: danh mục đã lên tới mười
   /// lăm cái chia làm nhiều nhóm, nhét vào nửa màn hình thì phải cuộn trong khung chật
   /// và không có chỗ cho ô tìm kiếm.
-  Future<void> _showCategoryPicker(BuildContext context) async {
+  Future<void> _showCategoryPicker() async {
     // Lần nạp trước hỏng thì thử lại ngay lúc người dùng cần, thay vì mở ra một màn
     // hình trống rỗng không nói được vì sao.
     if (_categories.isEmpty && (_categoryError != null || _loadingCategories)) {
@@ -926,19 +928,10 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       _ => 3,
     };
 
-    // Id ở API là Guid dạng chuỗi — không parse sang int, và ngày giờ để nguyên
-    // DateTime vì repository mới nhận đúng kiểu đó.
-    final data = {
-      'walletId': _selectedWallet!.id,
-      'categoryId': _selectedCategory!.id,
-      // Tên giao dịch là tên danh mục, KHÔNG phải ghi chú. Trước đây nhét ghi chú vào
-      // đây nên danh sách hiện cùng một câu ở cả dòng chính lẫn dòng phụ.
-      'description': _selectedCategory?.name ?? 'Giao dịch',
-      'amount': amount,
-      'transactionType': transactionType,
-      'transactionDate': _selectedDate,
-      'note': _notesController.text.isEmpty ? null : _notesController.text,
-    };
+    // Tên giao dịch là tên danh mục, KHÔNG phải ghi chú. Trước đây nhét ghi chú vào
+    // đây nên danh sách hiện cùng một câu ở cả dòng chính lẫn dòng phụ.
+    final description = _selectedCategory?.name ?? 'Giao dịch';
+    final note = _notesController.text.isEmpty ? null : _notesController.text;
 
     final navigator = Navigator.of(context);
 
@@ -946,9 +939,28 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
     try {
       if (_isEditing) {
-        await _transactionCubit.updateTransaction(widget.existing!.id, data);
+        await _transactionCubit.updateTransaction(
+          widget.existing!.id,
+          UpdateTransactionRequest(
+            walletId: _selectedWallet!.id,
+            categoryId: _selectedCategory!.id,
+            description: description,
+            amount: amount,
+            transactionType: transactionType,
+            transactionDate: _selectedDate,
+            note: note,
+          ),
+        );
       } else {
-        await _transactionCubit.addTransaction(data);
+        await _transactionCubit.addTransaction(CreateTransactionRequest(
+          walletId: _selectedWallet!.id,
+          categoryId: _selectedCategory!.id,
+          description: description,
+          amount: amount,
+          transactionType: transactionType,
+          transactionDate: _selectedDate,
+          note: note,
+        ));
       }
       if (!mounted) return;
 

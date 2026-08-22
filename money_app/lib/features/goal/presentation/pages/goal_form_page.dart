@@ -11,6 +11,8 @@ import '../../domain/entities/goal.dart';
 import '../cubit/goal_cubit.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/utils/app_log.dart';
+import '../../domain/requests/create_goal_request.dart';
+import '../../domain/requests/update_goal_request.dart';
 
 /// Tạo/sửa mục tiêu tiết kiệm.
 class GoalFormPage extends StatefulWidget {
@@ -320,21 +322,31 @@ class _GoalFormPageState extends State<GoalFormPage> {
 
     setState(() => _saving = true);
 
-    final data = <String, dynamic>{
-      'name': _nameController.text.trim(),
-      'description': _descriptionController.text.trim().isEmpty
-          ? null
-          : _descriptionController.text.trim(),
-      'walletId': _wallet?.id,
-      'targetAmount': _amount,
-      'targetDate': _targetDate?.toUtc().toIso8601String(),
-    };
+    final name = _nameController.text.trim();
+    final description = _descriptionController.text.trim().isEmpty
+        ? null
+        : _descriptionController.text.trim();
 
     try {
       if (isEditing) {
-        await _goalCubit.updateGoal(widget.goal!.id, data);
+        await _goalCubit.updateGoal(
+          widget.goal!.id,
+          UpdateGoalRequest(
+            name: name,
+            description: description,
+            walletId: _wallet?.id,
+            targetAmount: _amount,
+            targetDate: _targetDate?.toUtc(),
+          ),
+        );
       } else {
-        await _goalCubit.createGoal(data);
+        await _goalCubit.createGoal(CreateGoalRequest(
+          name: name,
+          description: description,
+          walletId: _wallet?.id,
+          targetAmount: _amount,
+          targetDate: _targetDate?.toUtc(),
+        ));
       }
 
       if (!mounted) return;

@@ -5,6 +5,8 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/sync/dao/sync_dao.dart';
 import '../../domain/entities/wallet.dart';
+import '../../domain/requests/create_wallet_request.dart';
+import '../../domain/requests/update_wallet_request.dart';
 import '../../domain/repositories/wallet_repository.dart';
 import '../datasources/wallet_remote_datasource.dart';
 import '../../../wallet/data/datasources/wallet_local_datasource.dart';
@@ -76,21 +78,35 @@ class WalletRepositoryImpl implements WalletRepository {
   }
 
   @override
-  Future<Wallet> createWallet(Map<String, dynamic> data) async {
-    final id = data['id'] as String? ?? _uuid.v4();
+  Future<Wallet> createWallet(CreateWalletRequest request) async {
+    // Id sinh tại máy: ví phải tồn tại đầy đủ trong SQLite trước khi server biết tới nó.
+    final withId = request.id != null
+        ? request
+        : CreateWalletRequest(
+            id: _uuid.v4(),
+            name: request.name,
+            walletType: request.walletType,
+            currency: request.currency,
+            color: request.color,
+            bankName: request.bankName,
+            initialBalance: request.initialBalance,
+            isDefault: request.isDefault,
+            excludeFromTotal: request.excludeFromTotal,
+          );
+    final id = withId.id!;
 
     final wallet = Wallet(
       id: id,
-      customerId: data['customerId'] as String? ?? '',
-      name: data['name'] as String,
-      balance: (data['initialBalance'] as num?)?.toDouble() ?? 0,
-      initialBalance: (data['initialBalance'] as num?)?.toDouble() ?? 0,
-      currency: data['currency'] as String? ?? 'VND',
-      color: data['color'] as String? ?? '#2563EB',
-      walletType: data['walletType'] as int? ?? 1,
-      bankName: data['bankName'] as String?,
-      isDefault: data['isDefault'] as bool? ?? false,
-      excludeFromTotal: data['excludeFromTotal'] as bool? ?? false,
+      customerId: '',
+      name: withId.name,
+      balance: withId.initialBalance,
+      initialBalance: withId.initialBalance,
+      currency: withId.currency,
+      color: withId.color,
+      walletType: withId.walletType,
+      bankName: withId.bankName,
+      isDefault: withId.isDefault,
+      excludeFromTotal: withId.excludeFromTotal,
       createdAt: DateTime.now(),
     );
 
@@ -100,17 +116,7 @@ class WalletRepositoryImpl implements WalletRepository {
       entityType: 'wallet',
       entityId: id,
       actionType: SyncActionType.create,
-      payload: {
-        'id': id,
-        'name': wallet.name,
-        'currency': wallet.currency,
-        'walletType': wallet.walletType,
-        'bankName': wallet.bankName,
-        'initialBalance': wallet.initialBalance,
-        'color': wallet.color,
-        'isDefault': wallet.isDefault,
-        'excludeFromTotal': wallet.excludeFromTotal,
-      },
+      payload: withId.toJson(),
     );
 
     unawaited(_flushQuietly());
@@ -118,8 +124,8 @@ class WalletRepositoryImpl implements WalletRepository {
   }
 
   @override
-  Future<Wallet> updateWallet(String id, Map<String, dynamic> data) async {
-    final updated = await remoteDataSource.updateWallet(id, data);
+  Future<Wallet> updateWallet(String id, UpdateWalletRequest request) async {
+    final updated = await remoteDataSource.updateWallet(id, request);
     await localDataSource.saveWallet(updated);
     return updated;
   }

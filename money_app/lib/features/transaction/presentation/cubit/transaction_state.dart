@@ -1,6 +1,4 @@
-import 'package:equatable/equatable.dart';
-
-import '../../domain/entities/transaction.dart';
+part of 'transaction_cubit.dart';
 
 abstract class TransactionState extends Equatable {
   const TransactionState();
@@ -16,10 +14,72 @@ class TransactionLoading extends TransactionState {}
 class TransactionLoaded extends TransactionState {
   final List<Transaction> transactions;
 
-  const TransactionLoaded(this.transactions);
+  /// Ví đang lọc; null = đang xem gộp mọi ví.
+  final String? walletId;
+
+  /// Khoảng thời gian đang xem; cả hai null = toàn bộ lịch sử.
+  /// [end] null mà [start] có giá trị nghĩa là "từ mốc đó trở về sau" (kỳ tương lai).
+  final DateTime? start;
+  final DateTime? end;
+
+  final String currency;
+
+  final double totalIncome;
+  final double totalExpense;
+
+  /// Tổng số giao dịch của phạm vi (không phải số dòng đang hiển thị).
+  final int totalCount;
+
+  /// Đang tải thêm trang tiếp theo — dùng để hiện vòng quay ở cuối danh sách.
+  final bool isLoadingMore;
+
+  const TransactionLoaded({
+    required this.transactions,
+    this.walletId,
+    this.start,
+    this.end,
+    this.currency = 'VND',
+    this.totalIncome = 0,
+    this.totalExpense = 0,
+    this.totalCount = 0,
+    this.isLoadingMore = false,
+  });
+
+  double get net => totalIncome - totalExpense;
+
+  /// Còn giao dịch chưa tải về hay không.
+  bool get hasMore => transactions.length < totalCount;
+
+  bool get isAllTime => start == null && end == null;
+
+  TransactionLoaded copyWith({
+    List<Transaction>? transactions,
+    bool? isLoadingMore,
+  }) =>
+      TransactionLoaded(
+        transactions: transactions ?? this.transactions,
+        walletId: walletId,
+        start: start,
+        end: end,
+        currency: currency,
+        totalIncome: totalIncome,
+        totalExpense: totalExpense,
+        totalCount: totalCount,
+        isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      );
 
   @override
-  List<Object?> get props => [transactions];
+  List<Object?> get props => [
+        transactions,
+        walletId,
+        start,
+        end,
+        currency,
+        totalIncome,
+        totalExpense,
+        totalCount,
+        isLoadingMore,
+      ];
 }
 
 class TransactionError extends TransactionState {

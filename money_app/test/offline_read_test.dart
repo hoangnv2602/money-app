@@ -24,6 +24,13 @@ import 'package:money_app/features/category/data/datasources/category_remote_dat
 import 'package:money_app/features/category/data/repositories/category_repository_impl.dart';
 import 'package:money_app/features/category/domain/entities/category.dart';
 import 'package:money_app/features/wallet/domain/entities/wallet.dart';
+import 'package:money_app/features/transaction/domain/requests/create_transaction_request.dart';
+import 'package:money_app/features/transaction/domain/requests/create_transfer_request.dart';
+import 'package:money_app/features/wallet/domain/requests/update_wallet_request.dart';
+import 'package:money_app/features/budget/domain/requests/update_budget_request.dart';
+import 'package:money_app/features/transaction/domain/requests/update_transaction_request.dart';
+import 'package:money_app/features/wallet/domain/requests/create_wallet_request.dart';
+import 'package:money_app/features/budget/domain/requests/create_budget_request.dart';
 
 /// Mạng chết hoàn toàn — mọi lời gọi đều ném lỗi.
 class _OfflineException implements Exception {
@@ -52,29 +59,13 @@ class _OfflineTransactionRemote implements TransactionRemoteDataSource {
   Future<Transaction> getTransaction(String id) async =>
       throw _OfflineException();
   @override
-  Future<Transaction> createTransaction({
-    required String walletId,
-    required String categoryId,
-    required String description,
-    required double amount,
-    required int transactionType,
-    required DateTime transactionDate,
-    String? note,
-  }) async => throw _OfflineException();
+  Future<Transaction> createTransaction(CreateTransactionRequest request) async => throw _OfflineException();
   @override
-  Future<void> createTransfer({
-    required String fromWalletId,
-    required String toWalletId,
-    required double amount,
-    double? receivedAmount,
-    required DateTime transactionDate,
-    String? description,
-    String? note,
-  }) async => throw _OfflineException();
+  Future<void> createTransfer(CreateTransferRequest request) async => throw _OfflineException();
   @override
   Future<Transaction> updateTransaction(
     String id,
-    Map<String, dynamic> data,
+    UpdateTransactionRequest request,
   ) async => throw _OfflineException();
   @override
   Future<void> deleteTransaction(String id) async => throw _OfflineException();
@@ -86,18 +77,9 @@ class _OfflineWalletRemote implements WalletRemoteDataSource {
   @override
   Future<Wallet> getWallet(String id) async => throw _OfflineException();
   @override
-  Future<Wallet> createWallet({
-    required String name,
-    required String currency,
-    required int walletType,
-    String? bankName,
-    double initialBalance = 0,
-    String color = '#2563EB',
-    bool isDefault = false,
-    bool excludeFromTotal = false,
-  }) async => throw _OfflineException();
+  Future<Wallet> createWallet(CreateWalletRequest request) async => throw _OfflineException();
   @override
-  Future<Wallet> updateWallet(String id, Map<String, dynamic> data) async =>
+  Future<Wallet> updateWallet(String id, UpdateWalletRequest request) async =>
       throw _OfflineException();
   @override
   Future<void> deleteWallet(String id) async => throw _OfflineException();
@@ -113,16 +95,9 @@ class _OfflineBudgetRemote implements BudgetRemoteDataSource {
   @override
   Future<Budget> getBudget(String id) async => throw _OfflineException();
   @override
-  Future<Budget> createBudget({
-    required String name,
-    required double amount,
-    required int month,
-    required int year,
-    String? categoryId,
-    String? walletId,
-  }) async => throw _OfflineException();
+  Future<Budget> createBudget(CreateBudgetRequest request) async => throw _OfflineException();
   @override
-  Future<Budget> updateBudget(String id, Map<String, dynamic> data) async =>
+  Future<Budget> updateBudget(String id, UpdateBudgetRequest request) async =>
       throw _OfflineException();
   @override
   Future<void> deleteBudget(String id) async => throw _OfflineException();

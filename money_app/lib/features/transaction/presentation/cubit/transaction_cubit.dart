@@ -1,104 +1,16 @@
 import 'dart:async';
-
+import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:equatable/equatable.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/repositories/transaction_repository.dart';
+import '../../domain/requests/create_transaction_request.dart';
+import '../../domain/requests/create_transfer_request.dart';
+import '../../domain/requests/update_transaction_request.dart';
 
-// State
-abstract class TransactionState extends Equatable {
-  const TransactionState();
+part 'transaction_state.dart';
 
-  @override
-  List<Object?> get props => [];
-}
-
-class TransactionInitial extends TransactionState {}
-
-class TransactionLoading extends TransactionState {}
-
-class TransactionLoaded extends TransactionState {
-  final List<Transaction> transactions;
-
-  /// Ví đang lọc; null = đang xem gộp mọi ví.
-  final String? walletId;
-
-  /// Khoảng thời gian đang xem; cả hai null = toàn bộ lịch sử.
-  /// [end] null mà [start] có giá trị nghĩa là "từ mốc đó trở về sau" (kỳ tương lai).
-  final DateTime? start;
-  final DateTime? end;
-
-  final String currency;
-
-  final double totalIncome;
-  final double totalExpense;
-
-  /// Tổng số giao dịch của phạm vi (không phải số dòng đang hiển thị).
-  final int totalCount;
-
-  /// Đang tải thêm trang tiếp theo — dùng để hiện vòng quay ở cuối danh sách.
-  final bool isLoadingMore;
-
-  const TransactionLoaded({
-    required this.transactions,
-    this.walletId,
-    this.start,
-    this.end,
-    this.currency = 'VND',
-    this.totalIncome = 0,
-    this.totalExpense = 0,
-    this.totalCount = 0,
-    this.isLoadingMore = false,
-  });
-
-  double get net => totalIncome - totalExpense;
-
-  /// Còn giao dịch chưa tải về hay không.
-  bool get hasMore => transactions.length < totalCount;
-
-  bool get isAllTime => start == null && end == null;
-
-  TransactionLoaded copyWith({
-    List<Transaction>? transactions,
-    bool? isLoadingMore,
-  }) =>
-      TransactionLoaded(
-        transactions: transactions ?? this.transactions,
-        walletId: walletId,
-        start: start,
-        end: end,
-        currency: currency,
-        totalIncome: totalIncome,
-        totalExpense: totalExpense,
-        totalCount: totalCount,
-        isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-      );
-
-  @override
-  List<Object?> get props => [
-        transactions,
-        walletId,
-        start,
-        end,
-        currency,
-        totalIncome,
-        totalExpense,
-        totalCount,
-        isLoadingMore,
-      ];
-}
-
-class TransactionError extends TransactionState {
-  final String message;
-
-  const TransactionError(this.message);
-
-  @override
-  List<Object?> get props => [message];
-}
-
-// Cubit
 class TransactionCubit extends Cubit<TransactionState> {
   /// Số giao dịch tải mỗi lần. Danh sách gom nhóm theo ngày nên trang quá nhỏ sẽ
   /// liên tục cắt ngang một ngày; 50 là mức cân bằng giữa tốc độ mở màn và số lần tải.
@@ -426,15 +338,15 @@ class TransactionCubit extends Cubit<TransactionState> {
 
   /// Ném lại lỗi cho màn hình gọi: form cần biết để giữ nguyên dữ liệu người dùng
   /// vừa nhập thay vì đóng đi và mất trắng.
-  Future<void> addTransaction(Map<String, dynamic> data) async {
-    await _repository.createTransaction(data);
+  Future<void> addTransaction(CreateTransactionRequest request) async {
+    await _repository.createTransaction(request);
     await reloadNow();
   }
 
   /// Ném lại lỗi cho form xử lý, giống [addTransaction]: nuốt lỗi rồi emit
   /// TransactionError thì form đóng lại và người dùng mất phần vừa sửa.
-  Future<void> updateTransaction(String id, Map<String, dynamic> data) async {
-    await _repository.updateTransaction(id, data);
+  Future<void> updateTransaction(String id, UpdateTransactionRequest request) async {
+    await _repository.updateTransaction(id, request);
     await reloadNow();
   }
 
@@ -443,14 +355,14 @@ class TransactionCubit extends Cubit<TransactionState> {
       await _repository.deleteTransaction(id);
       await reloadNow();
     } catch (e) {
-      emit(TransactionError(e.toString()));
+      emit(TransactionError(AppException.from(e).message));
     }
   }
 
   /// Chuyển tiền giữa hai ví rồi nạp lại danh sách.
   /// Ném lại lỗi cho form xử lý, giống addTransaction.
-  Future<void> transfer(Map<String, dynamic> data) async {
-    await _repository.createTransfer(data);
+  Future<void> transfer(CreateTransferRequest request) async {
+    await _repository.createTransfer(request);
     await reloadNow();
   }
 

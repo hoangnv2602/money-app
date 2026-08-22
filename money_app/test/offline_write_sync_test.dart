@@ -21,6 +21,11 @@ import 'package:money_app/features/wallet/data/datasources/wallet_local_datasour
 import 'package:money_app/features/wallet/data/datasources/wallet_remote_datasource.dart';
 import 'package:money_app/features/wallet/data/repositories/wallet_repository_impl.dart';
 import 'package:money_app/features/wallet/domain/entities/wallet.dart';
+import 'package:money_app/features/transaction/domain/requests/create_transaction_request.dart';
+import 'package:money_app/features/transaction/domain/requests/create_transfer_request.dart';
+import 'package:money_app/features/transaction/domain/requests/update_transaction_request.dart';
+import 'package:money_app/features/wallet/domain/requests/update_wallet_request.dart';
+import 'package:money_app/features/wallet/domain/requests/create_wallet_request.dart';
 
 /// Server giả: đếm lời gọi, và bật/tắt được để giả lập mất mạng.
 class _FakeServer implements SyncApi {
@@ -68,29 +73,13 @@ class _NeverRemote implements TransactionRemoteDataSource {
   @override
   Future<Transaction> getTransaction(String id) async => throw Exception('Không có mạng');
   @override
-  Future<Transaction> createTransaction({
-    required String walletId,
-    required String categoryId,
-    required String description,
-    required double amount,
-    required int transactionType,
-    required DateTime transactionDate,
-    String? note,
-  }) async =>
+  Future<Transaction> createTransaction(CreateTransactionRequest request) async =>
       throw Exception('Không có mạng');
   @override
-  Future<void> createTransfer({
-    required String fromWalletId,
-    required String toWalletId,
-    required double amount,
-    double? receivedAmount,
-    required DateTime transactionDate,
-    String? description,
-    String? note,
-  }) async =>
+  Future<void> createTransfer(CreateTransferRequest request) async =>
       throw Exception('Không có mạng');
   @override
-  Future<Transaction> updateTransaction(String id, Map<String, dynamic> data) async =>
+  Future<Transaction> updateTransaction(String id, UpdateTransactionRequest request) async =>
       throw Exception('Không có mạng');
   @override
   Future<void> deleteTransaction(String id) async => throw Exception('Không có mạng');
@@ -128,14 +117,14 @@ void main() {
   tearDown(() => db.close());
 
   Future<Transaction> createOffline({String note = 'Ăn trưa', double amount = 50000}) {
-    return repository.createTransaction({
-      'walletId': 'w-1',
-      'categoryId': 'c-1',
-      'description': note,
-      'amount': amount,
-      'transactionType': 2,
-      'transactionDate': DateTime.utc(2026, 8, 16, 11),
-    });
+    return repository.createTransaction(CreateTransactionRequest(
+      walletId: 'w-1',
+      categoryId: 'c-1',
+      description: note,
+      amount: amount,
+      transactionType: 2,
+      transactionDate: DateTime.utc(2026, 8, 16, 11),
+    ));
   }
 
   test('mất mạng vẫn tạo được giao dịch, và thấy ngay', () async {
@@ -311,12 +300,12 @@ void main() {
       outbox: dao,
     );
 
-    final created = await walletRepo.createWallet({
-      'name': 'Ví mới',
-      'currency': 'VND',
-      'walletType': 1,
-      'initialBalance': 200000.0,
-    });
+    final created = await walletRepo.createWallet(CreateWalletRequest(
+      name: 'Ví mới',
+      currency: 'VND',
+      walletType: 1,
+      initialBalance: 200000.0,
+    ));
 
     final rows = await (db.select(db.walletsTable)
           ..where((t) => t.walletId.equals(created.id)))
@@ -409,13 +398,13 @@ class _CountingRepository implements TransactionRepository {
   @override
   Future<Transaction> getTransaction(String id) => _inner.getTransaction(id);
   @override
-  Future<Transaction> createTransaction(Map<String, dynamic> data) =>
-      _inner.createTransaction(data);
+  Future<Transaction> createTransaction(CreateTransactionRequest request) =>
+      _inner.createTransaction(request);
   @override
-  Future<void> createTransfer(Map<String, dynamic> data) => _inner.createTransfer(data);
+  Future<void> createTransfer(CreateTransferRequest request) => _inner.createTransfer(request);
   @override
-  Future<Transaction> updateTransaction(String id, Map<String, dynamic> data) =>
-      _inner.updateTransaction(id, data);
+  Future<Transaction> updateTransaction(String id, UpdateTransactionRequest request) =>
+      _inner.updateTransaction(id, request);
   @override
   Future<void> deleteTransaction(String id) => _inner.deleteTransaction(id);
 }
@@ -426,19 +415,10 @@ class _NeverWalletRemote implements WalletRemoteDataSource {
   @override
   Future<Wallet> getWallet(String id) async => throw Exception('Không có mạng');
   @override
-  Future<Wallet> createWallet({
-    required String name,
-    required String currency,
-    required int walletType,
-    String? bankName,
-    double initialBalance = 0,
-    String color = '#2563EB',
-    bool isDefault = false,
-    bool excludeFromTotal = false,
-  }) async =>
+  Future<Wallet> createWallet(CreateWalletRequest request) async =>
       throw Exception('Không có mạng');
   @override
-  Future<Wallet> updateWallet(String id, Map<String, dynamic> data) async =>
+  Future<Wallet> updateWallet(String id, UpdateWalletRequest request) async =>
       throw Exception('Không có mạng');
   @override
   Future<void> deleteWallet(String id) async => throw Exception('Không có mạng');

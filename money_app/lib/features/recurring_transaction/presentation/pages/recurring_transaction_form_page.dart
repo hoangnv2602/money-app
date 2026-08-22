@@ -10,25 +10,27 @@ import '../../../category/domain/repositories/category_repository.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../domain/entities/recurring_transaction.dart';
-import '../cubit/recurring_cubit.dart';
+import '../cubit/recurring_transaction_cubit.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/utils/app_log.dart';
+import '../../domain/requests/create_recurring_transaction_request.dart';
+import '../../domain/requests/update_recurring_transaction_request.dart';
 
 /// Tạo/sửa quy tắc sinh giao dịch định kỳ (tiền nhà, lương, phí thuê bao...).
 ///
 /// Quy tắc phải đủ ví + danh mục + chu kỳ thì job nền mới sinh được giao dịch,
 /// nên form bắt buộc chọn đủ trước khi cho lưu.
-class RecurringFormPage extends StatefulWidget {
+class RecurringTransactionFormPage extends StatefulWidget {
   final RecurringTransaction? recurringTransaction;
 
-  const RecurringFormPage({super.key, this.recurringTransaction});
+  const RecurringTransactionFormPage({super.key, this.recurringTransaction});
 
   @override
-  State<RecurringFormPage> createState() => _RecurringFormPageState();
+  State<RecurringTransactionFormPage> createState() => _RecurringFormPageState();
 }
 
-class _RecurringFormPageState extends State<RecurringFormPage> {
-  late final RecurringCubit _recurringCubit;
+class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
+  late final RecurringTransactionCubit _recurringCubit;
   late final WalletCubit _walletCubit;
 
   final _descriptionController = TextEditingController();
@@ -53,7 +55,7 @@ class _RecurringFormPageState extends State<RecurringFormPage> {
   @override
   void initState() {
     super.initState();
-    _recurringCubit = sl<RecurringCubit>();
+    _recurringCubit = sl<RecurringTransactionCubit>();
     _walletCubit = sl<WalletCubit>()..loadWallets();
     _loadCategories();
 
@@ -115,7 +117,7 @@ class _RecurringFormPageState extends State<RecurringFormPage> {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider<RecurringCubit>.value(value: _recurringCubit),
+        BlocProvider<RecurringTransactionCubit>.value(value: _recurringCubit),
         BlocProvider<WalletCubit>.value(value: _walletCubit),
       ],
       child: Scaffold(
@@ -516,33 +518,35 @@ class _RecurringFormPageState extends State<RecurringFormPage> {
 
     setState(() => _saving = true);
 
-    // Đúng hình dạng CreateRecurringRuleRequest của API.
-    final data = <String, dynamic>{
-      'walletId': _wallet!.id,
-      'categoryId': _category!.id,
-      'description': _descriptionController.text.trim(),
-      'amount': _amount,
-      'transactionType': _transactionType,
-      'frequency': _frequency.value,
-      'dayOfMonth': _frequency.isMonthBased ? (_dayOfMonth ?? _startDate.day) : null,
-      'startDate': _startDate.toUtc().toIso8601String(),
-      'endDate': _endDate?.toUtc().toIso8601String(),
-    };
+    final description = _descriptionController.text.trim();
+    final dayOfMonth =
+        _frequency.isMonthBased ? (_dayOfMonth ?? _startDate.day) : null;
 
     try {
       if (isEditing) {
         // API chỉ cho sửa các trường này; đổi ví/danh mục thì xoá rồi tạo lại.
         await _recurringCubit.updateRecurringTransaction(
           widget.recurringTransaction!.id,
-          {
-            'description': data['description'],
-            'amount': data['amount'],
-            'frequency': data['frequency'],
-            'dayOfMonth': data['dayOfMonth'],
-          },
+          UpdateRecurringTransactionRequest(
+            description: description,
+            amount: _amount,
+            frequency: _frequency.value,
+            dayOfMonth: dayOfMonth,
+          ),
         );
       } else {
-        await _recurringCubit.createRecurringTransaction(data);
+        await _recurringCubit
+            .createRecurringTransaction(CreateRecurringTransactionRequest(
+          walletId: _wallet!.id,
+          categoryId: _category!.id,
+          description: description,
+          amount: _amount,
+          transactionType: _transactionType,
+          frequency: _frequency.value,
+          dayOfMonth: dayOfMonth,
+          startDate: _startDate.toUtc(),
+          endDate: _endDate?.toUtc(),
+        ));
       }
 
       if (!mounted) return;

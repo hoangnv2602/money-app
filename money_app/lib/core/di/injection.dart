@@ -30,10 +30,10 @@ import '../../features/category/data/datasources/category_remote_datasource.dart
 import '../../features/category/data/repositories/category_repository_impl.dart';
 import '../../features/category/domain/repositories/category_repository.dart';
 import '../../features/category/presentation/cubit/category_cubit.dart';
-import '../../features/recurring_transaction/data/datasources/recurring_remote_datasource.dart';
-import '../../features/recurring_transaction/data/repositories/recurring_repository_impl.dart';
-import '../../features/recurring_transaction/domain/repositories/recurring_repository.dart';
-import '../../features/recurring_transaction/presentation/cubit/recurring_cubit.dart';
+import '../../features/recurring_transaction/data/datasources/recurring_transaction_remote_datasource.dart';
+import '../../features/recurring_transaction/data/repositories/recurring_transaction_repository_impl.dart';
+import '../../features/recurring_transaction/domain/repositories/recurring_transaction_repository.dart';
+import '../../features/recurring_transaction/presentation/cubit/recurring_transaction_cubit.dart';
 import '../../features/subscription/data/datasources/subscription_remote_datasource.dart';
 import '../../features/subscription/data/repositories/subscription_repository_impl.dart';
 import '../../features/subscription/domain/repositories/subscription_repository.dart';
@@ -161,8 +161,8 @@ Future<void> initializeDependencies() async {
   );
 
   // Recurring
-  sl.registerLazySingleton<RecurringRemoteDataSource>(
-    () => RecurringRemoteDataSourceImpl(sl<ApiService>()),
+  sl.registerLazySingleton<RecurringTransactionRemoteDataSource>(
+    () => RecurringTransactionRemoteDataSourceImpl(sl<ApiService>()),
   );
 
   // ========== REPOSITORIES ==========
@@ -235,8 +235,8 @@ Future<void> initializeDependencies() async {
     () => SubscriptionRepositoryImpl(sl<SubscriptionRemoteDataSource>()),
   );
 
-  sl.registerLazySingleton<RecurringRepository>(
-    () => RecurringRepositoryImpl(sl<RecurringRemoteDataSource>()),
+  sl.registerLazySingleton<RecurringTransactionRepository>(
+    () => RecurringTransactionRepositoryImpl(sl<RecurringTransactionRemoteDataSource>()),
   );
 
   // ========== CUBITS ==========
@@ -285,8 +285,8 @@ Future<void> initializeDependencies() async {
     () => SubscriptionCubit(sl<SubscriptionRepository>()),
   );
 
-  sl.registerFactory<RecurringCubit>(
-    () => RecurringCubit(sl<RecurringRepository>()),
+  sl.registerFactory<RecurringTransactionCubit>(
+    () => RecurringTransactionCubit(sl<RecurringTransactionRepository>()),
   );
 
 }

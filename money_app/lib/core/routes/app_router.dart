@@ -9,10 +9,12 @@ import '../../features/transaction/presentation/pages/add_transaction_page.dart'
 import '../../features/transaction/presentation/pages/transfer_page.dart';
 import '../../features/goal/presentation/pages/goal_list_page.dart';
 import '../../features/reminder/presentation/pages/reminder_list_page.dart';
+import '../../features/wallet/domain/entities/wallet.dart';
+import '../../features/wallet/presentation/pages/wallet_form_page.dart';
 import '../../features/wallet/presentation/pages/wallet_list_page.dart';
 import '../../features/budget/presentation/pages/budget_list_page.dart';
 import '../../features/subscription/presentation/pages/subscription_page.dart';
-import '../../features/recurring_transaction/presentation/pages/recurring_list_page.dart';
+import '../../features/recurring_transaction/presentation/pages/recurring_transaction_list_page.dart';
 
 /// App router configuration using go_router
 class AppRouter {
@@ -94,6 +96,15 @@ class AppRouter {
         builder: (context, state) => const WalletListPage(),
       ),
 
+      // Màn chọn loại ví đẩy sang đây kèm WalletType qua `extra`. Route này từng
+      // thiếu, nên chọn loại ví xong là go_router báo lỗi không tìm thấy đường đi.
+      GoRoute(
+        path: '/wallet-form',
+        name: 'wallet-form',
+        builder: (context, state) =>
+            WalletFormPage(walletType: state.extra as WalletType),
+      ),
+
       // Budgets
       GoRoute(
         path: '/budgets',
@@ -112,7 +123,7 @@ class AppRouter {
       GoRoute(
         path: '/recurring',
         name: 'recurring',
-        builder: (context, state) => const RecurringListPage(),
+        builder: (context, state) => const RecurringTransactionListPage(),
       ),
 
     ],

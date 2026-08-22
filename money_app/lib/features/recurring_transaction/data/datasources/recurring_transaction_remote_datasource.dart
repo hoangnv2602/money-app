@@ -1,20 +1,22 @@
 import '../../../../core/network/api_service.dart';
 import '../../domain/entities/recurring_transaction.dart';
+import '../../domain/requests/create_recurring_transaction_request.dart';
+import '../../domain/requests/update_recurring_transaction_request.dart';
 
 /// Abstract interface for recurring transaction remote data source
-abstract class RecurringRemoteDataSource {
+abstract class RecurringTransactionRemoteDataSource {
   Future<List<RecurringTransaction>> getRecurringTransactions();
   Future<RecurringTransaction> getRecurringTransaction(String id);
-  Future<RecurringTransaction> createRecurringTransaction(Map<String, dynamic> data);
-  Future<RecurringTransaction> updateRecurringTransaction(String id, Map<String, dynamic> data);
+  Future<RecurringTransaction> createRecurringTransaction(CreateRecurringTransactionRequest request);
+  Future<RecurringTransaction> updateRecurringTransaction(String id, UpdateRecurringTransactionRequest request);
   Future<void> deleteRecurringTransaction(String id);
 }
 
 /// Implementation using ApiService
-class RecurringRemoteDataSourceImpl implements RecurringRemoteDataSource {
+class RecurringTransactionRemoteDataSourceImpl implements RecurringTransactionRemoteDataSource {
   final ApiService _apiService;
 
-  RecurringRemoteDataSourceImpl(this._apiService);
+  RecurringTransactionRemoteDataSourceImpl(this._apiService);
 
   @override
   Future<List<RecurringTransaction>> getRecurringTransactions() async {
@@ -32,24 +34,19 @@ class RecurringRemoteDataSourceImpl implements RecurringRemoteDataSource {
   }
 
   @override
-  Future<RecurringTransaction> createRecurringTransaction(
-    Map<String, dynamic> data,
-  ) async {
+  Future<RecurringTransaction> createRecurringTransaction(CreateRecurringTransactionRequest request) async {
     final response = await _apiService.post(
       '/recurring-transactions',
-      data: data,
+      data: request.toJson(),
     );
     return RecurringTransaction.fromJson(response.data as Map<String, dynamic>);
   }
 
   @override
-  Future<RecurringTransaction> updateRecurringTransaction(
-    String id,
-    Map<String, dynamic> data,
-  ) async {
+  Future<RecurringTransaction> updateRecurringTransaction(String id, UpdateRecurringTransactionRequest request) async {
     final response = await _apiService.put(
       '/recurring-transactions/$id',
-      data: data,
+      data: request.toJson(),
     );
     return RecurringTransaction.fromJson(response.data as Map<String, dynamic>);
   }

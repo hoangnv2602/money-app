@@ -9,7 +9,7 @@ import '../../../transaction/presentation/cubit/transaction_cubit.dart';
 import '../../../transaction/presentation/pages/transaction_list_page.dart';
 import '../../../transaction/presentation/pages/add_transaction_page.dart';
 import '../../../transaction/presentation/pages/transfer_page.dart';
-import '../../../recurring_transaction/presentation/pages/recurring_list_page.dart';
+import '../../../recurring_transaction/presentation/pages/recurring_transaction_list_page.dart';
 import '../../../wallet/presentation/pages/wallet_list_page.dart';
 import '../../../wallet/presentation/pages/add_wallet_page.dart';
 import '../../../budget/presentation/pages/budget_list_page.dart';
@@ -293,7 +293,7 @@ class _MainPageState extends State<MainPage> {
                   Navigator.pop(ctx);
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const RecurringListPage()),
+                    MaterialPageRoute(builder: (_) => const RecurringTransactionListPage()),
                   ).then((_) => _reload());
                 }),
               ],

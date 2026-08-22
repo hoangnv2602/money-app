@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:money_app/features/transaction/domain/transaction_period.dart';
+import 'package:money_app/features/transaction/domain/entities/transaction_period.dart';
 
 void main() {
   // Chủ Nhật 16/8/2026, 14:23. Chọn Chủ Nhật có chủ đích: đây là ngày mà cách tính

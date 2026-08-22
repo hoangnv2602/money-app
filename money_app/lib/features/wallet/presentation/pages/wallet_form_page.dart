@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/wallet.dart';
+import '../../domain/requests/create_wallet_request.dart';
 import '../cubit/wallet_cubit.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 
@@ -374,22 +375,19 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
 
   void _onSave() {
     final balance = double.tryParse(_balanceController.text.replaceAll(',', '')) ?? 0;
-    final goal = double.tryParse(_goalController.text.replaceAll(',', ''));
-
-    final data = {
-      'name': _nameController.text,
-      'currency': _selectedCurrency,
-      'walletType': _type.apiValue,
-      'bankName': _bankController.text.isNotEmpty ? _bankController.text : null,
-      'goalAmount': goal,
-      'endDate': _type == WalletType.savings ? _endDate : null,
-      'initialBalance': balance,
-      'color': _getWalletColor(_type),
-      'isDefault': false,
-      'excludeFromTotal': _excludeFromTotal,
-    };
-
-    context.read<WalletCubit>().createWallet(data);
+    // Ô "mục tiêu" và ngày kết thúc của ví tiết kiệm chưa đi tới đâu: cả WalletDto
+    // lẫn CreateWalletRequest bên api/ đều không có hai trường này. Trước đây form vẫn
+    // gửi lên và repository lặng lẽ bỏ đi — Map<String, dynamic> che mất chuyện đó.
+    // Muốn dùng thì phải mở rộng hợp đồng ở api/ trước.
+    context.read<WalletCubit>().createWallet(CreateWalletRequest(
+          name: _nameController.text,
+          currency: _selectedCurrency,
+          walletType: _type.apiValue,
+          bankName: _bankController.text.isNotEmpty ? _bankController.text : null,
+          initialBalance: balance,
+          color: _getWalletColor(_type),
+          excludeFromTotal: _excludeFromTotal,
+        ));
     context.pop();
     context.pop();
   }

@@ -5,6 +5,8 @@ import 'package:money_app/features/home/presentation/cubit/home_cubit.dart';
 import 'package:money_app/features/wallet/domain/entities/wallet.dart';
 import 'package:money_app/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:money_app/features/wallet/presentation/cubit/wallet_cubit.dart';
+import 'package:money_app/features/wallet/domain/requests/create_wallet_request.dart';
+import 'package:money_app/features/wallet/domain/requests/update_wallet_request.dart';
 
 /// Nạp lại sau một thao tác nhỏ (đóng sheet thêm giao dịch) không được quét sạch màn
 /// hình rồi vẽ lại: dữ liệu gần như y hệt, nhưng người dùng thấy cả trang chớp một nhịp.
@@ -39,9 +41,9 @@ class _FakeWalletRepository implements WalletRepository {
   }
 
   @override
-  Future<Wallet> createWallet(Map<String, dynamic> data) => throw UnimplementedError();
+  Future<Wallet> createWallet(CreateWalletRequest request) => throw UnimplementedError();
   @override
-  Future<Wallet> updateWallet(String id, Map<String, dynamic> data) =>
+  Future<Wallet> updateWallet(String id, UpdateWalletRequest request) =>
       throw UnimplementedError();
   @override
   Future<void> deleteWallet(String id) => throw UnimplementedError();

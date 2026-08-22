@@ -6,7 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../domain/entities/transaction.dart';
-import '../../domain/transaction_period.dart';
+import '../../domain/entities/transaction_period.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../cubit/transaction_cubit.dart';
 import '../../../../core/preferences/last_wallet_store.dart';

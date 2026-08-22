@@ -78,6 +78,10 @@ class AppDatabase extends _$AppDatabase {
 
           // Ví thì đã có dữ liệu thật, nên bỏ cột phải giữ nguyên các dòng — đây là
           // kiểu migration bắt buộc từ nay về sau.
+          // TableMigration là API drift còn đánh dấu experimental, nhưng đây là cách
+          // duy nhất drift cho phép bỏ cột mà giữ dữ liệu. Bỏ qua cảnh báo có chủ đích
+          // để `dart analyze` sạch — nếu drift đổi API thì chỗ này sẽ báo lỗi biên dịch.
+          // ignore: experimental_member_use
           await m.alterTable(TableMigration(walletsTable));
         }
 

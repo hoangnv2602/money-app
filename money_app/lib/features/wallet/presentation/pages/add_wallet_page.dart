@@ -112,7 +112,7 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
       onTap: () {
         setState(() => _selectedType = type);
         // Navigate to wallet form with selected type
-        context.push('/home/wallet-form', extra: type).then((_) => context.pop());
+        context.push('/wallet-form', extra: type);
       },
       child: Container(
         padding: const EdgeInsets.all(16),

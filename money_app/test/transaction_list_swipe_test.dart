@@ -22,6 +22,11 @@ import 'package:money_app/core/utils/money.dart';
 import 'package:money_app/features/transaction/data/datasources/transaction_local_datasource.dart';
 import 'package:money_app/features/transaction/data/datasources/transaction_remote_datasource.dart';
 import 'package:money_app/features/transaction/data/repositories/transaction_repository_impl.dart';
+import 'package:money_app/features/transaction/domain/requests/create_transaction_request.dart';
+import 'package:money_app/features/transaction/domain/requests/create_transfer_request.dart';
+import 'package:money_app/features/transaction/domain/requests/update_transaction_request.dart';
+import 'package:money_app/features/wallet/domain/requests/create_wallet_request.dart';
+import 'package:money_app/features/wallet/domain/requests/update_wallet_request.dart';
 
 /// Mỗi kỳ trả về một con số chi khác nhau, để nhìn vào màn hình là biết đang hiển thị
 /// dữ liệu của kỳ nào.
@@ -68,12 +73,12 @@ class _FakeTransactionRepository implements TransactionRepository {
   @override
   Future<Transaction> getTransaction(String id) => throw UnimplementedError();
   @override
-  Future<Transaction> createTransaction(Map<String, dynamic> data) =>
+  Future<Transaction> createTransaction(CreateTransactionRequest request) =>
       throw UnimplementedError();
   @override
-  Future<void> createTransfer(Map<String, dynamic> data) => throw UnimplementedError();
+  Future<void> createTransfer(CreateTransferRequest request) => throw UnimplementedError();
   @override
-  Future<Transaction> updateTransaction(String id, Map<String, dynamic> data) =>
+  Future<Transaction> updateTransaction(String id, UpdateTransactionRequest request) =>
       throw UnimplementedError();
   @override
   Future<void> deleteTransaction(String id) => throw UnimplementedError();
@@ -86,9 +91,9 @@ class _FakeWalletRepository implements WalletRepository {
       ];
 
   @override
-  Future<Wallet> createWallet(Map<String, dynamic> data) => throw UnimplementedError();
+  Future<Wallet> createWallet(CreateWalletRequest request) => throw UnimplementedError();
   @override
-  Future<Wallet> updateWallet(String id, Map<String, dynamic> data) =>
+  Future<Wallet> updateWallet(String id, UpdateWalletRequest request) =>
       throw UnimplementedError();
   @override
   Future<void> deleteWallet(String id) => throw UnimplementedError();
@@ -233,14 +238,14 @@ void main() {
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
 
     // Đúng thứ repository ghi ra khi người dùng bấm Lưu: thời điểm hiện tại, có cả giây.
-    await repository.createTransaction({
-      'walletId': 'w-1',
-      'categoryId': 'c-1',
-      'description': 'Vừa mới lưu',
-      'amount': 50000.0,
-      'transactionType': 2,
-      'transactionDate': DateTime.now(),
-    });
+    await repository.createTransaction(CreateTransactionRequest(
+      walletId: 'w-1',
+      categoryId: 'c-1',
+      description: 'Vừa mới lưu',
+      amount: 50000.0,
+      transactionType: 2,
+      transactionDate: DateTime.now(),
+    ));
 
     await tester.pumpWidget(const MaterialApp(home: TransactionListPage()));
     await tester.pumpAndSettle();
@@ -546,29 +551,13 @@ class _OfflineRemote implements TransactionRemoteDataSource {
   @override
   Future<Transaction> getTransaction(String id) async => throw Exception('offline');
   @override
-  Future<Transaction> createTransaction({
-    required String walletId,
-    required String categoryId,
-    required String description,
-    required double amount,
-    required int transactionType,
-    required DateTime transactionDate,
-    String? note,
-  }) async =>
+  Future<Transaction> createTransaction(CreateTransactionRequest request) async =>
       throw Exception('offline');
   @override
-  Future<void> createTransfer({
-    required String fromWalletId,
-    required String toWalletId,
-    required double amount,
-    double? receivedAmount,
-    required DateTime transactionDate,
-    String? description,
-    String? note,
-  }) async =>
+  Future<void> createTransfer(CreateTransferRequest request) async =>
       throw Exception('offline');
   @override
-  Future<Transaction> updateTransaction(String id, Map<String, dynamic> data) async =>
+  Future<Transaction> updateTransaction(String id, UpdateTransactionRequest request) async =>
       throw Exception('offline');
   @override
   Future<void> deleteTransaction(String id) async {}

@@ -1,10 +1,12 @@
 import '../../../../core/network/api_service.dart';
 import '../../domain/entities/goal.dart';
+import '../../domain/requests/create_goal_request.dart';
+import '../../domain/requests/update_goal_request.dart';
 
 abstract class GoalRemoteDataSource {
   Future<List<Goal>> getGoals();
-  Future<Goal> createGoal(Map<String, dynamic> data);
-  Future<Goal> updateGoal(String id, Map<String, dynamic> data);
+  Future<Goal> createGoal(CreateGoalRequest request);
+  Future<Goal> updateGoal(String id, UpdateGoalRequest request);
   Future<void> deleteGoal(String id);
 }
 
@@ -21,14 +23,14 @@ class GoalRemoteDataSourceImpl implements GoalRemoteDataSource {
   }
 
   @override
-  Future<Goal> createGoal(Map<String, dynamic> data) async {
-    final response = await _apiService.post('/goals', data: data);
+  Future<Goal> createGoal(CreateGoalRequest request) async {
+    final response = await _apiService.post('/goals', data: request.toJson());
     return Goal.fromJson(response.data as Map<String, dynamic>);
   }
 
   @override
-  Future<Goal> updateGoal(String id, Map<String, dynamic> data) async {
-    final response = await _apiService.put('/goals/$id', data: data);
+  Future<Goal> updateGoal(String id, UpdateGoalRequest request) async {
+    final response = await _apiService.put('/goals/$id', data: request.toJson());
     return Goal.fromJson(response.data as Map<String, dynamic>);
   }
 

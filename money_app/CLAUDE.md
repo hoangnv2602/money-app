@@ -6,17 +6,58 @@ Bloc/Cubit cho state, GetIt (`sl`) cho DI, Dio cho HTTP, Drift cho cache offline
 
 ```
 lib/features/<tên>/
-├── domain/entities/<tên>.dart          # entity + fromJson
+├── domain/entities/<tên>.dart              # entity + fromJson
+├── domain/requests/create_<tên>_request.dart   # nếu feature có tạo/sửa
+├── domain/requests/update_<tên>_request.dart
 ├── domain/repositories/<tên>_repository.dart
 ├── data/datasources/<tên>_remote_datasource.dart
 ├── data/repositories/<tên>_repository_impl.dart
 └── presentation/
-    ├── cubit/<tên>_cubit.dart          # state + cubit chung một file
-    └── pages/<tên>_list_page.dart, <tên>_form_page.dart
+    ├── cubit/<tên>_cubit.dart              # `part '<tên>_state.dart';`
+    ├── cubit/<tên>_state.dart              # `part of '<tên>_cubit.dart';`
+    ├── pages/<tên>_list_page.dart, <tên>_form_page.dart
+    └── widgets/                            # nếu có widget riêng của feature
 ```
 
+**State và cubit tách file bằng `part`/`part of`**, đúng convention của flutter_bloc:
+import file cubit là thấy luôn các state, không phải import thêm. Trước đây bảy feature
+khai state **hai lần** — một bản trong `*_cubit.dart` (bản đang chạy) và một bản trong
+`*_state.dart` không ai import.
+
+**Tên file và tên class phải khớp tên feature.** Feature `recurring_transaction` từng
+đặt file/class là `recurring_*`, nên grep theo tên feature không ra gì.
+
 Thêm feature mới thì phải đăng ký ở `lib/core/di/injection.dart` (datasource → repository → cubit) và
-gắn route ở `lib/core/routes/app_router.dart`. Quên đăng ký DI thì lỗi chỉ nổ lúc chạy.
+gắn route ở `lib/core/routes/app_router.dart`. Quên đăng ký DI thì lỗi chỉ nổ lúc chạy, và quên
+đăng ký route thì `context.push` chỉ báo lỗi lúc người dùng bấm — `/wallet-form` từng thiếu route
+đúng kiểu đó nên chọn loại ví xong là đứt.
+
+## Không truyền `Map<String, dynamic>` qua các tầng
+
+Tạo/sửa đi bằng request model có kiểu ở `domain/requests/`, **đặt tên trùng DTO cùng nghĩa bên
+`api/src/DDD.Application.Contracts/`** để đổi hợp đồng một bên là grep ra ngay bên kia:
+
+```dart
+await cubit.addTransaction(CreateTransactionRequest(
+  walletId: wallet.id, categoryId: category.id, amount: amount, ...));
+```
+
+Map che lỗi rất giỏi: form ví tiết kiệm từng gửi `goalAmount`/`endDate` mà cả `WalletDto` lẫn
+`CreateWalletRequest` bên `api/` đều không có hai trường đó, repository lặng lẽ bỏ đi và không
+ai biết. Với request model thì chỗ đó là lỗi biên dịch.
+
+Trường nào `null` trong request `Update*` nghĩa là **không đổi**, nên `toJson()` bỏ hẳn khoá đó
+ra khỏi payload.
+
+## Lỗi: chỉ có một kiểu, và thông điệp luôn là tiếng Việt
+
+`ApiService` quy mọi `DioException` về `AppException` (`core/errors/app_exception.dart`), lấy
+`error.message` tiếng Việt mà API trả sẵn trong lớp vỏ. Cubit emit `AppException.from(e).message`,
+**không emit `e.toString()`** — làm vậy là đẩy `DioException [bad response]: ...` ra thẳng màn hình
+người dùng, đúng như trước đây.
+
+Không có mạng, quá thời gian chờ, hay 4xx/5xx không kèm body thì `AppException` tự chọn câu tiếng
+Việt tương ứng theo mã HTTP.
 
 ## Lệnh
 
@@ -29,7 +70,7 @@ dart analyze lib                                        # phải sạch lỗi tr
 **Hot reload không đủ** khi đổi đăng ký DI, asset (font, ảnh) hay schema Drift — phải hot **restart**.
 Sửa xong mà "không thấy gì thay đổi" thì gần như luôn là lý do này.
 
-## Bốn cái bẫy đã mắc phải
+## Ba cái bẫy đã mắc phải
 
 **`fromJson` khai `required` cho trường mà API không trả** → parse ném lỗi → repository nuốt lỗi →
 màn hình trắng trơn không báo gì. Trường nào không chắc chắn có thì để nullable, và repository
@@ -37,9 +78,6 @@ màn hình trắng trơn không báo gì. Trường nào không chắc chắn c�
 
 **Tên trường JSON không phải lúc nào cũng đoán được.** `Category` trả `transactionType` chứ không phải
 `type`. Đọc DTO bên `api/src/DDD.Application.Contracts/` thay vì đoán.
-
-**`lib/core/constants/api_constants.dart` là file chết** — còn trỏ về `https://api.supperapp.com`,
-`/api/v1` và khái niệm `books` đã bỏ. Base URL thật nằm ở `ApiService.baseUrl`. Đừng import file đó.
 
 **Không hardcode id.** Category, ví, ngân sách đều dùng GUID lấy từ API. Từng có form gửi `'1'`–`'15'`
 và nhận 400 từ mọi endpoint.

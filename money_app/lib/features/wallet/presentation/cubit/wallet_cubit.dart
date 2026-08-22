@@ -1,45 +1,14 @@
 import 'dart:async';
-
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/wallet.dart';
+import '../../domain/requests/create_wallet_request.dart';
+import '../../domain/requests/update_wallet_request.dart';
 import '../../domain/repositories/wallet_repository.dart';
 
-// State
-abstract class WalletState extends Equatable {
-  const WalletState();
+part 'wallet_state.dart';
 
-  @override
-  List<Object?> get props => [];
-}
-
-class WalletInitial extends WalletState {}
-
-class WalletLoading extends WalletState {}
-
-class WalletLoaded extends WalletState {
-  final List<Wallet> wallets;
-  final double totalBalance;
-
-  const WalletLoaded({
-    required this.wallets,
-    required this.totalBalance,
-  });
-
-  @override
-  List<Object?> get props => [wallets, totalBalance];
-}
-
-class WalletError extends WalletState {
-  final String message;
-
-  const WalletError(this.message);
-
-  @override
-  List<Object?> get props => [message];
-}
-
-// Cubit
 class WalletCubit extends Cubit<WalletState> {
   final WalletRepository _repository;
 
@@ -81,25 +50,25 @@ class WalletCubit extends Cubit<WalletState> {
         return;
       }
 
-      emit(WalletError(e.toString()));
+      emit(WalletError(AppException.from(e).message));
     }
   }
 
-  Future<void> createWallet(Map<String, dynamic> data) async {
+  Future<void> createWallet(CreateWalletRequest request) async {
     try {
-      await _repository.createWallet(data);
-      await loadWallets(customerId: data['customerId'] as String?);
-    } catch (e) {
-      emit(WalletError(e.toString()));
-    }
-  }
-
-  Future<void> updateWallet(String id, Map<String, dynamic> data) async {
-    try {
-      await _repository.updateWallet(id, data);
+      await _repository.createWallet(request);
       await loadWallets();
     } catch (e) {
-      emit(WalletError(e.toString()));
+      emit(WalletError(AppException.from(e).message));
+    }
+  }
+
+  Future<void> updateWallet(String id, UpdateWalletRequest request) async {
+    try {
+      await _repository.updateWallet(id, request);
+      await loadWallets();
+    } catch (e) {
+      emit(WalletError(AppException.from(e).message));
     }
   }
 
@@ -108,7 +77,7 @@ class WalletCubit extends Cubit<WalletState> {
       await _repository.deleteWallet(id);
       await loadWallets();
     } catch (e) {
-      emit(WalletError(e.toString()));
+      emit(WalletError(AppException.from(e).message));
     }
   }
 }

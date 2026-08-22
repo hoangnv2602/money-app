@@ -9,6 +9,7 @@ import '../../../category/domain/repositories/category_repository.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../category/domain/entities/category.dart';
 import '../cubit/budget_cubit.dart';
+import '../../domain/requests/create_budget_request.dart';
 
 class BudgetFormPage extends StatefulWidget {
   const BudgetFormPage({super.key});
@@ -407,15 +408,13 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
 
     // categoryId là Guid dạng chuỗi; bỏ trống nghĩa là ngân sách tổng cho cả tháng.
     // Không gửi walletId: ngân sách áp dụng cho mọi ví của người dùng.
-    final data = {
-      'name': _selectedCategory?.name ?? 'Tổng cộng',
-      'amount': amount,
-      'month': now.month,
-      'year': now.year,
-      'categoryId': _selectedCategory?.id,
-    };
-
-    _budgetCubit.createBudget(data);
+    _budgetCubit.createBudget(CreateBudgetRequest(
+      name: _selectedCategory?.name ?? 'Tổng cộng',
+      amount: amount,
+      month: now.month,
+      year: now.year,
+      categoryId: _selectedCategory?.id,
+    ));
     context.pop();
   }
 

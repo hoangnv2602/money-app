@@ -10,6 +10,7 @@ import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../cubit/transaction_cubit.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/utils/app_log.dart';
+import '../../domain/requests/create_transfer_request.dart';
 
 /// Chuyển tiền giữa hai ví của chính người dùng.
 ///
@@ -472,15 +473,14 @@ class _TransferPageState extends State<TransferPage> {
     setState(() => _saving = true);
 
     try {
-      await _transactionCubit.transfer({
-        'fromWalletId': _fromWallet!.id,
-        'toWalletId': _toWallet!.id,
-        'amount': _amount,
-        'receivedAmount': _needsReceivedAmount ? _receivedAmount : null,
-        'transactionDate': _date,
-        'description': null,
-        'note': _noteController.text.isEmpty ? null : _noteController.text,
-      });
+      await _transactionCubit.transfer(CreateTransferRequest(
+        fromWalletId: _fromWallet!.id,
+        toWalletId: _toWallet!.id,
+        amount: _amount,
+        receivedAmount: _needsReceivedAmount ? _receivedAmount : null,
+        transactionDate: _date,
+        note: _noteController.text.isEmpty ? null : _noteController.text,
+      ));
 
       if (!mounted) return;
       AppLog.info('Đã chuyển tiền');

@@ -3,6 +3,9 @@ import 'package:money_app/features/transaction/domain/entities/transaction.dart'
 import 'package:money_app/features/transaction/domain/entities/transaction_totals.dart';
 import 'package:money_app/features/transaction/domain/repositories/transaction_repository.dart';
 import 'package:money_app/features/transaction/presentation/cubit/transaction_cubit.dart';
+import 'package:money_app/features/transaction/domain/requests/create_transaction_request.dart';
+import 'package:money_app/features/transaction/domain/requests/create_transfer_request.dart';
+import 'package:money_app/features/transaction/domain/requests/update_transaction_request.dart';
 
 /// Repository giả, đếm số lần gọi theo từng kỳ để kiểm chứng việc nạp trước có thật sự
 /// tiết kiệm request hay không.
@@ -48,12 +51,12 @@ class _FakeRepository implements TransactionRepository {
   @override
   Future<Transaction> getTransaction(String id) => throw UnimplementedError();
   @override
-  Future<Transaction> createTransaction(Map<String, dynamic> data) =>
+  Future<Transaction> createTransaction(CreateTransactionRequest request) =>
       throw UnimplementedError();
   @override
-  Future<void> createTransfer(Map<String, dynamic> data) => throw UnimplementedError();
+  Future<void> createTransfer(CreateTransferRequest request) => throw UnimplementedError();
   @override
-  Future<Transaction> updateTransaction(String id, Map<String, dynamic> data) =>
+  Future<Transaction> updateTransaction(String id, UpdateTransactionRequest request) =>
       throw UnimplementedError();
   @override
   Future<void> deleteTransaction(String id) => throw UnimplementedError();

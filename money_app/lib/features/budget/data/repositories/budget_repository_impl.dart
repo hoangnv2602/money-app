@@ -5,6 +5,8 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/sync/dao/sync_dao.dart';
 import '../../domain/entities/budget.dart';
+import '../../domain/requests/create_budget_request.dart';
+import '../../domain/requests/update_budget_request.dart';
 import '../../domain/repositories/budget_repository.dart';
 import '../datasources/budget_local_datasource.dart';
 import '../datasources/budget_remote_datasource.dart';
@@ -111,19 +113,32 @@ class BudgetRepositoryImpl implements BudgetRepository {
   }
 
   @override
-  Future<Budget> createBudget(Map<String, dynamic> data) async {
-    final id = data['id'] as String? ?? _uuid.v4();
+  Future<Budget> createBudget(CreateBudgetRequest request) async {
+    // Id sinh tại máy: ngân sách phải tồn tại đầy đủ trong SQLite trước khi server
+    // biết tới nó, và gửi lại cùng id thì server trả về chính bản ghi đó.
+    final withId = request.id != null
+        ? request
+        : CreateBudgetRequest(
+            id: _uuid.v4(),
+            walletId: request.walletId,
+            name: request.name,
+            currency: request.currency,
+            amount: request.amount,
+            month: request.month,
+            year: request.year,
+            categoryId: request.categoryId,
+          );
 
     final budget = Budget(
-      id: id,
-      walletId: data['walletId'] as String?,
-      name: data['name'] as String,
-      currency: data['currency'] as String? ?? 'VND',
-      amount: (data['amount'] as num).toDouble(),
+      id: withId.id!,
+      walletId: withId.walletId,
+      name: withId.name,
+      currency: withId.currency ?? 'VND',
+      amount: withId.amount,
       spentAmount: 0,
-      month: data['month'] as int,
-      year: data['year'] as int,
-      categoryId: data['categoryId'] as String?,
+      month: withId.month,
+      year: withId.year,
+      categoryId: withId.categoryId,
       createdAt: DateTime.now(),
     );
 
@@ -131,17 +146,9 @@ class BudgetRepositoryImpl implements BudgetRepository {
 
     await _outbox.queueForSync(
       entityType: 'budget',
-      entityId: id,
+      entityId: budget.id,
       actionType: SyncActionType.create,
-      payload: {
-        'id': id,
-        'name': budget.name,
-        'amount': budget.amount,
-        'month': budget.month,
-        'year': budget.year,
-        'categoryId': budget.categoryId,
-        'walletId': budget.walletId,
-      },
+      payload: withId.toJson(),
     );
 
     unawaited(_flushQuietly());
@@ -157,8 +164,8 @@ class BudgetRepositoryImpl implements BudgetRepository {
   }
 
   @override
-  Future<Budget> updateBudget(String id, Map<String, dynamic> data) async {
-    final budget = await _remoteDataSource.updateBudget(id, data);
+  Future<Budget> updateBudget(String id, UpdateBudgetRequest request) async {
+    final budget = await _remoteDataSource.updateBudget(id, request);
     await _localDataSource.saveBudgets([budget]);
     return budget;
   }

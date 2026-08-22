@@ -1,14 +1,11 @@
-using DDD.Application.Auth;
-using DDD.Application.Contracts.Abstractions;
-using DDD.Application.Contracts.Abstractions.Infrastructure;
-using DDD.Application.Contracts.Auth;
-using DDD.Application.Contracts.Notification;
-using DDD.Domain.Entities;
-using DDD.Domain.Interfaces.Repositories;
+using DDD.Abstractions.Infrastructure;
+using DDD.Abstractions;
+using DDD.AdminUsers;
+using DDD.Auth;
+using DDD.Customers;
+using DDD.Notifications;
+using DDD.Roles;
 using NSubstitute;
-using AdminEntity = DDD.Domain.Entities.Admin;
-using CustomerEntity = DDD.Domain.Entities.Customer;
-using PasswordResetTokenEntity = DDD.Domain.Entities.PasswordResetToken;
 
 namespace DDD.Application.Tests.Auth;
 
@@ -35,19 +32,19 @@ public class PasswordResetTests
         _customers, _admins, _roles, _refreshTokens, _passwordHasher, _jwtService, _notifications, _options,
         _currentUser, _resetTokens, _emailService);
 
-    private static CustomerEntity Customer(string email) =>
+    private static Customer Customer(string email) =>
         new() { Id = Guid.NewGuid(), Email = email, PasswordHash = "old-hash", FullName = "User" };
 
     [Fact]
     public async Task Forgot_password_stores_a_token_and_sends_the_link_by_email()
     {
         const string email = "user@test.local";
-        _admins.GetByEmailAsync(email).Returns((AdminEntity?)null);
+        _admins.GetByEmailAsync(email).Returns((Admin?)null);
         _customers.GetByEmailAsync(email).Returns(Customer(email));
 
         await CreateService().ForgotPasswordAsync(email);
 
-        await _resetTokens.Received(1).AddAsync(Arg.Is<PasswordResetTokenEntity>(t =>
+        await _resetTokens.Received(1).AddAsync(Arg.Is<PasswordResetToken>(t =>
             t.Email == email && !string.IsNullOrWhiteSpace(t.TokenHash) && t.UsedAt == null));
 
         await _emailService.Received(1).SendPasswordResetEmailAsync(
@@ -60,16 +57,16 @@ public class PasswordResetTests
     public async Task Forgot_password_never_stores_the_raw_token()
     {
         const string email = "user@test.local";
-        _admins.GetByEmailAsync(email).Returns((AdminEntity?)null);
+        _admins.GetByEmailAsync(email).Returns((Admin?)null);
         _customers.GetByEmailAsync(email).Returns(Customer(email));
 
         string? emailedLink = null;
         await _emailService.SendPasswordResetEmailAsync(
             Arg.Any<string>(), Arg.Do<string>(link => emailedLink = link), Arg.Any<CancellationToken>());
 
-        PasswordResetTokenEntity? stored = null;
-        _resetTokens.AddAsync(Arg.Do<PasswordResetTokenEntity>(t => stored = t))
-            .Returns(call => call.Arg<PasswordResetTokenEntity>());
+        PasswordResetToken? stored = null;
+        _resetTokens.AddAsync(Arg.Do<PasswordResetToken>(t => stored = t))
+            .Returns(call => call.Arg<PasswordResetToken>());
 
         await CreateService().ForgotPasswordAsync(email);
 
@@ -82,12 +79,12 @@ public class PasswordResetTests
     [Fact]
     public async Task Forgot_password_stays_silent_for_an_unknown_email()
     {
-        _admins.GetByEmailAsync(Arg.Any<string>()).Returns((AdminEntity?)null);
-        _customers.GetByEmailAsync(Arg.Any<string>()).Returns((CustomerEntity?)null);
+        _admins.GetByEmailAsync(Arg.Any<string>()).Returns((Admin?)null);
+        _customers.GetByEmailAsync(Arg.Any<string>()).Returns((Customer?)null);
 
         await CreateService().ForgotPasswordAsync("nobody@test.local");
 
-        await _resetTokens.DidNotReceive().AddAsync(Arg.Any<PasswordResetTokenEntity>());
+        await _resetTokens.DidNotReceive().AddAsync(Arg.Any<PasswordResetToken>());
         await _emailService.DidNotReceive().SendPasswordResetEmailAsync(
             Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
     }
@@ -96,7 +93,7 @@ public class PasswordResetTests
     public async Task Forgot_password_invalidates_tokens_issued_earlier()
     {
         const string email = "user@test.local";
-        _admins.GetByEmailAsync(email).Returns((AdminEntity?)null);
+        _admins.GetByEmailAsync(email).Returns((Admin?)null);
         _customers.GetByEmailAsync(email).Returns(Customer(email));
 
         await CreateService().ForgotPasswordAsync(email);
@@ -110,11 +107,11 @@ public class PasswordResetTests
     {
         const string email = "user@test.local";
         var customer = Customer(email);
-        _admins.GetByEmailAsync(email).Returns((AdminEntity?)null);
+        _admins.GetByEmailAsync(email).Returns((Admin?)null);
         _customers.GetByEmailAsync(email).Returns(customer);
         _passwordHasher.Hash("NewPassw0rd!").Returns("new-hash");
 
-        var token = new PasswordResetTokenEntity
+        var token = new PasswordResetToken
         {
             Email = email,
             UserType = AccountType.Customer,
@@ -135,9 +132,9 @@ public class PasswordResetTests
     {
         const string email = "user@test.local";
         var customer = Customer(email);
-        _admins.GetByEmailAsync(email).Returns((AdminEntity?)null);
+        _admins.GetByEmailAsync(email).Returns((Admin?)null);
         _customers.GetByEmailAsync(email).Returns(customer);
-        _resetTokens.GetByTokenHashAsync(Arg.Any<string>()).Returns(new PasswordResetTokenEntity
+        _resetTokens.GetByTokenHashAsync(Arg.Any<string>()).Returns(new PasswordResetToken
         {
             Email = email,
             ExpiresAt = DateTime.UtcNow.AddMinutes(30)
@@ -151,7 +148,7 @@ public class PasswordResetTests
     [Fact]
     public async Task Reset_password_rejects_a_token_that_was_already_used()
     {
-        _resetTokens.GetByTokenHashAsync(Arg.Any<string>()).Returns(new PasswordResetTokenEntity
+        _resetTokens.GetByTokenHashAsync(Arg.Any<string>()).Returns(new PasswordResetToken
         {
             Email = "user@test.local",
             ExpiresAt = DateTime.UtcNow.AddMinutes(30),
@@ -165,7 +162,7 @@ public class PasswordResetTests
     [Fact]
     public async Task Reset_password_rejects_an_expired_token()
     {
-        _resetTokens.GetByTokenHashAsync(Arg.Any<string>()).Returns(new PasswordResetTokenEntity
+        _resetTokens.GetByTokenHashAsync(Arg.Any<string>()).Returns(new PasswordResetToken
         {
             Email = "user@test.local",
             ExpiresAt = DateTime.UtcNow.AddMinutes(-1)
@@ -178,7 +175,7 @@ public class PasswordResetTests
     [Fact]
     public async Task Reset_password_rejects_an_unknown_token()
     {
-        _resetTokens.GetByTokenHashAsync(Arg.Any<string>()).Returns((PasswordResetTokenEntity?)null);
+        _resetTokens.GetByTokenHashAsync(Arg.Any<string>()).Returns((PasswordResetToken?)null);
 
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => CreateService().ResetPasswordAsync("made-up", "NewPassw0rd!"));
@@ -197,10 +194,10 @@ public class PasswordResetTests
     public async Task Reset_password_also_works_for_admin_accounts()
     {
         const string email = "admin@test.local";
-        var admin = new AdminEntity { Id = Guid.NewGuid(), Email = email, PasswordHash = "old", FullName = "Admin" };
+        var admin = new Admin { Id = Guid.NewGuid(), Email = email, PasswordHash = "old", FullName = "Admin" };
         _admins.GetByEmailAsync(email).Returns(admin);
         _passwordHasher.Hash("NewPassw0rd!").Returns("new-hash");
-        _resetTokens.GetByTokenHashAsync(Arg.Any<string>()).Returns(new PasswordResetTokenEntity
+        _resetTokens.GetByTokenHashAsync(Arg.Any<string>()).Returns(new PasswordResetToken
         {
             Email = email,
             UserType = AccountType.Admin,
@@ -221,14 +218,14 @@ public class PasswordResetTests
     public async Task Reset_password_touches_only_the_account_type_the_ticket_was_issued_for()
     {
         const string email = "same@test.local";
-        var admin = new AdminEntity { Id = Guid.NewGuid(), Email = email, PasswordHash = "admin-old", FullName = "Admin" };
+        var admin = new Admin { Id = Guid.NewGuid(), Email = email, PasswordHash = "admin-old", FullName = "Admin" };
         var customer = Customer(email);
         customer.PasswordHash = "customer-old";
 
         _admins.GetByEmailAsync(email).Returns(admin);
         _customers.GetByEmailAsync(email).Returns(customer);
         _passwordHasher.Hash("NewPassw0rd!").Returns("new-hash");
-        _resetTokens.GetByTokenHashAsync(Arg.Any<string>()).Returns(new PasswordResetTokenEntity
+        _resetTokens.GetByTokenHashAsync(Arg.Any<string>()).Returns(new PasswordResetToken
         {
             Email = email,
             UserType = AccountType.Customer,
@@ -239,6 +236,6 @@ public class PasswordResetTests
 
         Assert.Equal("new-hash", customer.PasswordHash);
         Assert.Equal("admin-old", admin.PasswordHash);
-        await _admins.DidNotReceive().UpdateAsync(Arg.Any<AdminEntity>());
+        await _admins.DidNotReceive().UpdateAsync(Arg.Any<Admin>());
     }
 }

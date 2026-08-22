@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Chỉ chứa controller. Reference duy nhất là Application.Contracts nên controller
+    không thể gọi thẳng repository hay chạm vào entity — muốn làm gì cũng phải qua
+    interface của application service.
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DDD.Application.Contracts\DDD.Application.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,15 +1,16 @@
 <Project>
+
+  <!--
+    Thuộc tính chung cho mọi project trong api/. Trước đây mỗi .csproj tự khai lại
+    TargetFramework/Nullable/ImplicitUsings, nên thêm project mới là lại có cơ hội khai lệch.
+  -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
-
-    <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-
-    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
-
-    <Version>1.0.0</Version>
-    <Company>SupperApp</Company>
-    <Authors>Hoang Nguyen</Authors>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
+
 </Project>

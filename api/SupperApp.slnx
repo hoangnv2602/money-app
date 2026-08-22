@@ -1,23 +1,16 @@
 <Solution>
-  <Folder Name="/shared/">
-    <Project Path="shared/Shared.Application.Contracts/Shared.Application.Contracts.csproj" />
-    <Project Path="shared/Shared.Application/Shared.Application.csproj" />
-    <Project Path="shared/Shared.Domain.Core/Shared.Domain.Core.csproj" />
-    <Project Path="shared/Shared.Domain/Shared.Domain.csproj" />
-    <Project Path="shared/Shared.EntityFrameworkCore/Shared.EntityFrameworkCore.csproj" />
-    <Project Path="shared/Utility/Utility.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/DDD.Domain.Shared/DDD.Domain.Shared.csproj" />
+    <Project Path="src/DDD.Domain/DDD.Domain.csproj" />
+    <Project Path="src/DDD.Application.Contracts/DDD.Application.Contracts.csproj" />
+    <Project Path="src/DDD.Application/DDD.Application.csproj" />
+    <Project Path="src/DDD.EntityFrameworkCore/DDD.EntityFrameworkCore.csproj" />
+    <Project Path="src/DDD.Infrastructure/DDD.Infrastructure.csproj" />
+    <Project Path="src/DDD.HttpApi/DDD.HttpApi.csproj" />
+    <Project Path="src/DDD.HttpApi.Host/DDD.HttpApi.Host.csproj" />
+    <Project Path="src/DDD.DbMigrator/DDD.DbMigrator.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DDD.Application.Tests/DDD.Application.Tests.csproj" />
-  </Folder>
-  <Folder Name="/src/">
-    <Project Path="src/DDD.Application.Contracts/DDD.Application.Contracts.csproj" />
-    <Project Path="src/DDD.Application/DDD.Application.csproj" />
-    <Project Path="src/DDD.DbMigrator/DDD.DbMigrator.csproj" />
-    <Project Path="src/DDD.Domain.Core/DDD.Domain.Core.csproj" />
-    <Project Path="src/DDD.Domain/DDD.Domain.csproj" />
-    <Project Path="src/DDD.EntityFrameworkCore/DDD.EntityFrameworkCore.csproj" />
-    <Project Path="src/DDD.HttpApi.Host/DDD.HttpApi.Host.csproj" />
-    <Project Path="src/DDD.Infrastructure/DDD.Infrastructure.csproj" />
   </Folder>
 </Solution>

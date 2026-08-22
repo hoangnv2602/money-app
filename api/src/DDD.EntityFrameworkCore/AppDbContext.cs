@@ -1,10 +1,22 @@
+using DDD.AdminUsers;
+using DDD.Auth;
+using DDD.Budgets;
+using DDD.Categories;
+using DDD.Common;
+using DDD.Customers;
+using DDD.Goals;
+using DDD.Permissions;
+using DDD.RecurringRules;
+using DDD.Reminders;
+using DDD.Roles;
+using DDD.Subscriptions;
+using DDD.Transactions;
+using DDD.Wallets;
 using Microsoft.EntityFrameworkCore;
-using Shared.EntityFrameworkCore.Base;
-using DDD.Domain.Entities;
 
 namespace DDD.EntityFrameworkCore;
 
-public class AppDbContext : AbpDbContext
+public class AppDbContext : DbContext
 {
     public DbSet<Admin> Admins { get; set; } = null!;
     public DbSet<Customer> Customers { get; set; } = null!;
@@ -33,17 +45,23 @@ public class AppDbContext : AbpDbContext
     /// Làm tập trung ở đây chứ không rải trong từng service: client đồng bộ delta bằng
     /// cách hỏi "có gì đổi sau mốc này", nên chỉ cần một đường ghi quên đóng dấu là bản
     /// ghi đó không bao giờ xuống tới máy người dùng — và lỗi kiểu ấy im lặng tuyệt đối.
+    ///
+    /// Chặn ở hai overload nhận <c>acceptAllChangesOnSuccess</c> vì đó là điểm hợp lưu:
+    /// <c>SaveChanges()</c> và <c>SaveChangesAsync(ct)</c> của EF đều gọi xuống đây. Trước đây
+    /// chỉ chặn hai overload không tham số nên bất kỳ ai gọi bản có tham số là bỏ qua đóng dấu.
     /// </summary>
-    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         StampSyncTimestamps();
-        return base.SaveChangesAsync(cancellationToken);
+        return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
-    public override int SaveChanges()
+    public override Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken = default)
     {
         StampSyncTimestamps();
-        return base.SaveChanges();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 
     private void StampSyncTimestamps()

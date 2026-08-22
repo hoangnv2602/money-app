@@ -1,4 +1,4 @@
-namespace DDD.Application.Contracts.Common;
+namespace DDD.Common;
 
 /// <summary>
 /// Envelope every API response is wrapped in, per docs/conventions.md.

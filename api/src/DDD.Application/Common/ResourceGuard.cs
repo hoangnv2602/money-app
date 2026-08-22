@@ -1,8 +1,10 @@
-using DDD.Application.Contracts.Abstractions;
-using DDD.Application.Contracts.Exceptions;
-using DDD.Domain.Interfaces.Repositories;
+using DDD.Abstractions;
+using DDD.AdminUsers;
+using DDD.Customers;
+using DDD.Exceptions;
+using DDD.Wallets;
 
-namespace DDD.Application.Common;
+namespace DDD.Common;
 
 /// <summary>
 /// Checks that the customer behind the current request actually owns the resource being

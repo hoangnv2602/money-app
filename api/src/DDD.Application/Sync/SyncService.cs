@@ -1,13 +1,10 @@
-using DDD.Application.Common;
-using DDD.Application.Contracts.Sync;
-using DDD.Domain.Entities;
-using WalletEntity = DDD.Domain.Entities.Wallet;
-using TransactionEntity = DDD.Domain.Entities.Transaction;
-using CategoryEntity = DDD.Domain.Entities.Category;
-using BudgetEntity = DDD.Domain.Entities.Budget;
-using DDD.Domain.Interfaces.Repositories;
+using DDD.Budgets;
+using DDD.Categories;
+using DDD.Common;
+using DDD.Transactions;
+using DDD.Wallets;
 
-namespace DDD.Application.Sync;
+namespace DDD.Sync;
 
 /// <summary>
 /// Gói thay đổi cho thiết bị: "từ mốc này tới giờ có gì mới, sửa, hoặc xoá".
@@ -102,14 +99,14 @@ public class SyncService : ISyncService
 
     private static Guid IdOf(ISyncable entity) => entity switch
     {
-        WalletEntity w => w.Id,
-        TransactionEntity t => t.Id,
-        CategoryEntity c => c.Id,
-        BudgetEntity b => b.Id,
+        Wallet w => w.Id,
+        Transaction t => t.Id,
+        Category c => c.Id,
+        Budget b => b.Id,
         _ => throw new InvalidOperationException($"Chưa hỗ trợ đồng bộ {entity.GetType().Name}."),
     };
 
-    private static WalletSyncDto MapWallet(WalletEntity w) => new()
+    private static WalletSyncDto MapWallet(Wallet w) => new()
     {
         Name = w.Name,
         InitialBalance = w.InitialBalance,
@@ -123,7 +120,7 @@ public class SyncService : ISyncService
         CreatedAt = w.CreatedAt,
     };
 
-    private static TransactionSyncDto MapTransaction(TransactionEntity t) => new()
+    private static TransactionSyncDto MapTransaction(Transaction t) => new()
     {
         WalletId = t.WalletId,
         CategoryId = t.CategoryId,
@@ -138,7 +135,7 @@ public class SyncService : ISyncService
         CreatedAt = t.CreatedAt,
     };
 
-    private static CategorySyncDto MapCategory(CategoryEntity c) => new()
+    private static CategorySyncDto MapCategory(Category c) => new()
     {
         Name = c.Name,
         CategoryGroupName = c.CategoryGroup?.Name,
@@ -149,7 +146,7 @@ public class SyncService : ISyncService
         CreatedAt = c.CreatedAt,
     };
 
-    private static BudgetSyncDto MapBudget(BudgetEntity b) => new()
+    private static BudgetSyncDto MapBudget(Budget b) => new()
     {
         Name = b.Name,
         WalletId = b.WalletId,

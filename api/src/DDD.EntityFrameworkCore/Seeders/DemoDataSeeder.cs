@@ -1,4 +1,13 @@
-using DDD.Domain.Entities;
+using DDD.Budgets;
+using DDD.Categories;
+using DDD.Customers;
+using DDD.EntityFrameworkCore;
+using DDD.Goals;
+using DDD.RecurringRules;
+using DDD.Reminders;
+using DDD.Subscriptions;
+using DDD.Transactions;
+using DDD.Wallets;
 using Microsoft.EntityFrameworkCore;
 
 namespace DDD.EntityFrameworkCore.Seeders;

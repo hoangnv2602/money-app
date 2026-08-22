@@ -1,23 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!--
+    Cài đặt cho các abstraction hạ tầng mà Application.Contracts khai báo (JWT, hash, email).
+    Không reference DDD.EntityFrameworkCore: hạ tầng ở đây không đọc ghi DB.
+  -->
   <ItemGroup>
-    <ProjectReference Include="..\DDD.EntityFrameworkCore\DDD.EntityFrameworkCore.csproj" />
     <ProjectReference Include="..\DDD.Application.Contracts\DDD.Application.Contracts.csproj" />
   </ItemGroup>
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-
   <ItemGroup>
-    <PackageReference Include="BCrypt.Net-Next" Version="4.1.0" />
-    <PackageReference Include="MailKit" Version="4.16.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.0" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
-    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.0.1" />
+    <PackageReference Include="BCrypt.Net-Next" />
+    <PackageReference Include="MailKit" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="MimeKit" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
   </ItemGroup>
 
 </Project>

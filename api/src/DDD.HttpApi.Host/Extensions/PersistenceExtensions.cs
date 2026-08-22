@@ -1,10 +1,23 @@
 using System.Reflection;
-using Microsoft.EntityFrameworkCore;
+using DDD.AdminUsers;
+using DDD.Auth;
+using DDD.Budgets;
+using DDD.Categories;
+using DDD.Customers;
+using DDD.Dashboard;
 using DDD.EntityFrameworkCore;
-using DDD.Domain.Interfaces.Repositories;
-using DDD.EntityFrameworkCore.Repositories;
+using DDD.Goals;
+using DDD.Permissions;
+using DDD.RecurringRules;
+using DDD.Reminders;
+using DDD.Roles;
+using DDD.Subscriptions;
+using DDD.Sync;
+using DDD.Transactions;
+using DDD.Wallets;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.OpenApi;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DDD.HttpApi.Host.Extensions;

@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-namespace DDD.Application.Contracts.Abstractions.Infrastructure;
+namespace DDD.Abstractions.Infrastructure;
 
 public interface IJwtService
 {

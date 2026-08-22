@@ -1,8 +1,7 @@
-using DDD.Application.Common;
-using DDD.Application.Contracts.Abstractions;
-using DDD.Application.Contracts.Exceptions;
-using DDD.Domain.Interfaces.Repositories;
-using WalletEntity = DDD.Domain.Entities.Wallet;
+using DDD.Abstractions;
+using DDD.Common;
+using DDD.Exceptions;
+using DDD.Wallets;
 using NSubstitute;
 
 namespace DDD.Application.Tests.Common;
@@ -96,7 +95,7 @@ public class ResourceGuardTests
     {
         SignedInAsCustomer(CustomerId);
         var walletId = Guid.NewGuid();
-        _wallets.GetByIdAsync(walletId).Returns(new WalletEntity { Id = walletId, CustomerId = OtherCustomerId });
+        _wallets.GetByIdAsync(walletId).Returns(new Wallet { Id = walletId, CustomerId = OtherCustomerId });
 
         await Assert.ThrowsAsync<ForbiddenAccessException>(() => CreateGuard().EnsureWalletAsync(walletId));
     }
@@ -106,7 +105,7 @@ public class ResourceGuardTests
     {
         SignedInAsCustomer(CustomerId);
         var walletId = Guid.NewGuid();
-        _wallets.GetByIdAsync(walletId).Returns(new WalletEntity { Id = walletId, CustomerId = CustomerId });
+        _wallets.GetByIdAsync(walletId).Returns(new Wallet { Id = walletId, CustomerId = CustomerId });
 
         var exception = await Record.ExceptionAsync(() => CreateGuard().EnsureWalletAsync(walletId));
 
@@ -117,7 +116,7 @@ public class ResourceGuardTests
     public async Task EnsureWalletAsync_reports_a_missing_wallet_as_not_found()
     {
         SignedInAsCustomer(CustomerId);
-        _wallets.GetByIdAsync(Arg.Any<Guid>()).Returns((WalletEntity?)null);
+        _wallets.GetByIdAsync(Arg.Any<Guid>()).Returns((Wallet?)null);
 
         await Assert.ThrowsAsync<KeyNotFoundException>(() => CreateGuard().EnsureWalletAsync(Guid.NewGuid()));
     }

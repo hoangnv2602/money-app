@@ -17,12 +17,12 @@ namespace DDD.EntityFrameworkCore.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "10.0.7")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("DDD.Domain.Entities.Admin", b =>
+            modelBuilder.Entity("DDD.AdminUsers.Admin", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -76,7 +76,86 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.ToTable("Admins", (string)null);
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Budget", b =>
+            modelBuilder.Entity("DDD.Auth.PasswordResetToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime?>("UsedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UserType")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("Email", "UserType");
+
+                    b.ToTable("PasswordResetTokens", (string)null);
+                });
+
+            modelBuilder.Entity("DDD.Auth.RefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DeviceInfo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.ToTable("RefreshTokens", (string)null);
+                });
+
+            modelBuilder.Entity("DDD.Budgets.Budget", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -144,7 +223,7 @@ namespace DDD.EntityFrameworkCore.Migrations
                         });
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Category", b =>
+            modelBuilder.Entity("DDD.Categories.Category", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -198,7 +277,7 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.ToTable("Categories", (string)null);
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.CategoryGroup", b =>
+            modelBuilder.Entity("DDD.Categories.CategoryGroup", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -238,7 +317,7 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.ToTable("CategoryGroups", (string)null);
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Customer", b =>
+            modelBuilder.Entity("DDD.Customers.Customer", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -297,7 +376,7 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.ToTable("Customers", (string)null);
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Goal", b =>
+            modelBuilder.Entity("DDD.Goals.Goal", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -345,45 +424,7 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.ToTable("Goals", (string)null);
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.PasswordResetToken", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
-
-                    b.Property<DateTime>("ExpiresAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("TokenHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<DateTime?>("UsedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("UserType")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("TokenHash")
-                        .IsUnique();
-
-                    b.HasIndex("Email", "UserType");
-
-                    b.ToTable("PasswordResetTokens", (string)null);
-                });
-
-            modelBuilder.Entity("DDD.Domain.Entities.Permission", b =>
+            modelBuilder.Entity("DDD.Permissions.Permission", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -418,7 +459,7 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.ToTable("Permissions", (string)null);
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.RecurringRule", b =>
+            modelBuilder.Entity("DDD.RecurringRules.RecurringRule", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -486,48 +527,7 @@ namespace DDD.EntityFrameworkCore.Migrations
                         });
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.RefreshToken", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("CustomerId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("DeviceInfo")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<DateTime>("ExpiresAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("IpAddress")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<DateTime?>("RevokedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("TokenHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CustomerId");
-
-                    b.HasIndex("TokenHash")
-                        .IsUnique();
-
-                    b.ToTable("RefreshTokens", (string)null);
-                });
-
-            modelBuilder.Entity("DDD.Domain.Entities.Reminder", b =>
+            modelBuilder.Entity("DDD.Reminders.Reminder", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -572,7 +572,7 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.ToTable("Reminders", (string)null);
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Role", b =>
+            modelBuilder.Entity("DDD.Roles.Role", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -611,7 +611,7 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.ToTable("Roles", (string)null);
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Subscription", b =>
+            modelBuilder.Entity("DDD.Subscriptions.Subscription", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -666,7 +666,7 @@ namespace DDD.EntityFrameworkCore.Migrations
                         });
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.SubscriptionPlan", b =>
+            modelBuilder.Entity("DDD.Subscriptions.SubscriptionPlan", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -712,7 +712,7 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.ToTable("SubscriptionPlans", (string)null);
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Transaction", b =>
+            modelBuilder.Entity("DDD.Transactions.Transaction", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -780,7 +780,7 @@ namespace DDD.EntityFrameworkCore.Migrations
                         });
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Wallet", b =>
+            modelBuilder.Entity("DDD.Wallets.Wallet", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -851,12 +851,12 @@ namespace DDD.EntityFrameworkCore.Migrations
 
                     b.HasIndex("RolesId");
 
-                    b.ToTable("PermissionRole");
+                    b.ToTable("PermissionRole", (string)null);
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Admin", b =>
+            modelBuilder.Entity("DDD.AdminUsers.Admin", b =>
                 {
-                    b.HasOne("DDD.Domain.Entities.Role", "Role")
+                    b.HasOne("DDD.Roles.Role", "Role")
                         .WithMany("Admins")
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -864,20 +864,31 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.Navigation("Role");
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Budget", b =>
+            modelBuilder.Entity("DDD.Auth.RefreshToken", b =>
                 {
-                    b.HasOne("DDD.Domain.Entities.Category", "Category")
+                    b.HasOne("DDD.Customers.Customer", "Customer")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("DDD.Budgets.Budget", b =>
+                {
+                    b.HasOne("DDD.Categories.Category", "Category")
                         .WithMany()
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("DDD.Domain.Entities.Customer", "Customer")
+                    b.HasOne("DDD.Customers.Customer", "Customer")
                         .WithMany()
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("DDD.Domain.Entities.Wallet", "Wallet")
+                    b.HasOne("DDD.Wallets.Wallet", "Wallet")
                         .WithMany()
                         .HasForeignKey("WalletId")
                         .OnDelete(DeleteBehavior.Cascade);
@@ -889,15 +900,15 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.Navigation("Wallet");
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Category", b =>
+            modelBuilder.Entity("DDD.Categories.Category", b =>
                 {
-                    b.HasOne("DDD.Domain.Entities.CategoryGroup", "CategoryGroup")
+                    b.HasOne("DDD.Categories.CategoryGroup", "CategoryGroup")
                         .WithMany("Categories")
                         .HasForeignKey("CategoryGroupId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("DDD.Domain.Entities.Customer", "Customer")
+                    b.HasOne("DDD.Customers.Customer", "Customer")
                         .WithMany()
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Cascade);
@@ -907,9 +918,9 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.Navigation("Customer");
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.CategoryGroup", b =>
+            modelBuilder.Entity("DDD.Categories.CategoryGroup", b =>
                 {
-                    b.HasOne("DDD.Domain.Entities.CategoryGroup", "Parent")
+                    b.HasOne("DDD.Categories.CategoryGroup", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -917,15 +928,15 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.Navigation("Parent");
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Goal", b =>
+            modelBuilder.Entity("DDD.Goals.Goal", b =>
                 {
-                    b.HasOne("DDD.Domain.Entities.Customer", "Customer")
+                    b.HasOne("DDD.Customers.Customer", "Customer")
                         .WithMany()
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("DDD.Domain.Entities.Wallet", "Wallet")
+                    b.HasOne("DDD.Wallets.Wallet", "Wallet")
                         .WithMany("Goals")
                         .HasForeignKey("WalletId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -935,21 +946,21 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.Navigation("Wallet");
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.RecurringRule", b =>
+            modelBuilder.Entity("DDD.RecurringRules.RecurringRule", b =>
                 {
-                    b.HasOne("DDD.Domain.Entities.Category", "Category")
+                    b.HasOne("DDD.Categories.Category", "Category")
                         .WithMany()
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("DDD.Domain.Entities.Customer", "Customer")
+                    b.HasOne("DDD.Customers.Customer", "Customer")
                         .WithMany()
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("DDD.Domain.Entities.Wallet", "Wallet")
+                    b.HasOne("DDD.Wallets.Wallet", "Wallet")
                         .WithMany("RecurringRules")
                         .HasForeignKey("WalletId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -962,20 +973,9 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.Navigation("Wallet");
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.RefreshToken", b =>
+            modelBuilder.Entity("DDD.Reminders.Reminder", b =>
                 {
-                    b.HasOne("DDD.Domain.Entities.Customer", "Customer")
-                        .WithMany("RefreshTokens")
-                        .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Customer");
-                });
-
-            modelBuilder.Entity("DDD.Domain.Entities.Reminder", b =>
-                {
-                    b.HasOne("DDD.Domain.Entities.Customer", "Customer")
+                    b.HasOne("DDD.Customers.Customer", "Customer")
                         .WithMany()
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -984,15 +984,15 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.Navigation("Customer");
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Subscription", b =>
+            modelBuilder.Entity("DDD.Subscriptions.Subscription", b =>
                 {
-                    b.HasOne("DDD.Domain.Entities.Customer", "Customer")
+                    b.HasOne("DDD.Customers.Customer", "Customer")
                         .WithMany("Subscriptions")
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("DDD.Domain.Entities.SubscriptionPlan", "SubscriptionPlan")
+                    b.HasOne("DDD.Subscriptions.SubscriptionPlan", "SubscriptionPlan")
                         .WithMany("Subscriptions")
                         .HasForeignKey("SubscriptionPlanId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1003,24 +1003,24 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.Navigation("SubscriptionPlan");
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Transaction", b =>
+            modelBuilder.Entity("DDD.Transactions.Transaction", b =>
                 {
-                    b.HasOne("DDD.Domain.Entities.Category", "Category")
+                    b.HasOne("DDD.Categories.Category", "Category")
                         .WithMany("Transactions")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("DDD.Domain.Entities.Wallet", "CounterWallet")
+                    b.HasOne("DDD.Wallets.Wallet", "CounterWallet")
                         .WithMany()
                         .HasForeignKey("CounterWalletId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("DDD.Domain.Entities.RecurringRule", "RecurringRule")
+                    b.HasOne("DDD.RecurringRules.RecurringRule", "RecurringRule")
                         .WithMany("GeneratedTransactions")
                         .HasForeignKey("RecurringRuleId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("DDD.Domain.Entities.Wallet", "Wallet")
+                    b.HasOne("DDD.Wallets.Wallet", "Wallet")
                         .WithMany("Transactions")
                         .HasForeignKey("WalletId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1035,9 +1035,9 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.Navigation("Wallet");
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Wallet", b =>
+            modelBuilder.Entity("DDD.Wallets.Wallet", b =>
                 {
-                    b.HasOne("DDD.Domain.Entities.Customer", "Customer")
+                    b.HasOne("DDD.Customers.Customer", "Customer")
                         .WithMany("Wallets")
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1048,32 +1048,32 @@ namespace DDD.EntityFrameworkCore.Migrations
 
             modelBuilder.Entity("PermissionRole", b =>
                 {
-                    b.HasOne("DDD.Domain.Entities.Permission", null)
+                    b.HasOne("DDD.Permissions.Permission", null)
                         .WithMany()
                         .HasForeignKey("PermissionsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("DDD.Domain.Entities.Role", null)
+                    b.HasOne("DDD.Roles.Role", null)
                         .WithMany()
                         .HasForeignKey("RolesId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Category", b =>
+            modelBuilder.Entity("DDD.Categories.Category", b =>
                 {
                     b.Navigation("Transactions");
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.CategoryGroup", b =>
+            modelBuilder.Entity("DDD.Categories.CategoryGroup", b =>
                 {
                     b.Navigation("Categories");
 
                     b.Navigation("Children");
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Customer", b =>
+            modelBuilder.Entity("DDD.Customers.Customer", b =>
                 {
                     b.Navigation("RefreshTokens");
 
@@ -1082,22 +1082,22 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.Navigation("Wallets");
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.RecurringRule", b =>
+            modelBuilder.Entity("DDD.RecurringRules.RecurringRule", b =>
                 {
                     b.Navigation("GeneratedTransactions");
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Role", b =>
+            modelBuilder.Entity("DDD.Roles.Role", b =>
                 {
                     b.Navigation("Admins");
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.SubscriptionPlan", b =>
+            modelBuilder.Entity("DDD.Subscriptions.SubscriptionPlan", b =>
                 {
                     b.Navigation("Subscriptions");
                 });
 
-            modelBuilder.Entity("DDD.Domain.Entities.Wallet", b =>
+            modelBuilder.Entity("DDD.Wallets.Wallet", b =>
                 {
                     b.Navigation("Goals");
 

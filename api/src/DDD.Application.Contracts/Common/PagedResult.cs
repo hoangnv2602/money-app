@@ -1,4 +1,4 @@
-namespace DDD.Application.Contracts.Common;
+namespace DDD.Common;
 
 /// <summary>
 /// Paged list returned by application services. The response wrapper lifts <see cref="Items"/>

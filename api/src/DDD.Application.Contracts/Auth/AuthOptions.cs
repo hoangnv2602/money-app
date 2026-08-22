@@ -1,4 +1,4 @@
-namespace DDD.Application.Contracts.Auth;
+namespace DDD.Auth;
 
 /// <summary>
 /// Token lifetimes, bound from the "JWT" configuration section.

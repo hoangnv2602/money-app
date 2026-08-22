@@ -1,5 +1,7 @@
 using System.Security.Claims;
-using DDD.Application.Contracts.Abstractions;
+using DDD.Abstractions;
+using DDD.AdminUsers;
+using DDD.Roles;
 
 namespace DDD.HttpApi.Host.Auth;
 

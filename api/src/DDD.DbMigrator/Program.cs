@@ -1,8 +1,9 @@
-using DDD.EntityFrameworkCore;
 using DDD.EntityFrameworkCore.Seeders;
+using DDD.EntityFrameworkCore;
 using DDD.Infrastructure.Auth;
-using Microsoft.EntityFrameworkCore;
+using DDD.Roles;
 using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
 /// <summary>

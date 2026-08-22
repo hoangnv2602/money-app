@@ -1,8 +1,8 @@
-using DDD.Application.Common;
-using DDD.Application.Contracts.Abstractions;
-using DDD.Application.Contracts.Exceptions;
-using DDD.Application.Dashboard;
-using DDD.Domain.Interfaces.Repositories;
+using DDD.Abstractions;
+using DDD.Common;
+using DDD.Dashboard;
+using DDD.Exceptions;
+using DDD.Wallets;
 using NSubstitute;
 
 namespace DDD.Application.Tests.Dashboard;

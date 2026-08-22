@@ -1,13 +1,13 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.IdentityModel.Tokens;
 using System.Text;
-using DDD.Application.Contracts.Abstractions;
-using DDD.Application.Contracts.Abstractions.Infrastructure;
-using DDD.Application.Contracts.Auth;
+using DDD.Abstractions.Infrastructure;
+using DDD.Abstractions;
+using DDD.Auth;
 using DDD.HttpApi.Host.Auth;
 using DDD.Infrastructure.Auth;
 using DDD.Infrastructure.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.IdentityModel.Tokens;
 
 namespace DDD.HttpApi.Host.Extensions;
 

@@ -1,6 +1,10 @@
-using DDD.Application.Contracts.Abstractions;
-using DDD.Application.Contracts.Authorization;
-using DDD.Application.Contracts.Exceptions;
+using DDD.Abstractions;
+using DDD.Authorization;
+using DDD.Common;
+using DDD.Customers;
+using DDD.Exceptions;
+using DDD.Permissions;
+using DDD.Roles;
 using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace DDD.HttpApi.Host.Filters;
@@ -12,7 +16,7 @@ namespace DDD.HttpApi.Host.Filters;
 /// by requiring the caller to be an admin via <see cref="ICurrentUser.IsAdmin"/>.
 ///
 /// Role loại <c>All</c> thì <see cref="IPermissionChecker"/> luôn trả về true, nên filter
-/// không cần biết về <see cref="DDD.Domain.Entities.Role"/>.
+/// không cần biết về <see cref="Role"/>.
 /// </summary>
 public class PermissionAuthorizationFilter : IAsyncAuthorizationFilter
 {

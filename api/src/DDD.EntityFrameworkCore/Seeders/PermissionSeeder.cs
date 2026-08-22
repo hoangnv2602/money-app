@@ -1,5 +1,5 @@
-using DDD.Domain.Authorization;
-using DDD.Domain.Entities;
+using DDD.EntityFrameworkCore;
+using DDD.Permissions;
 using Microsoft.EntityFrameworkCore;
 
 namespace DDD.EntityFrameworkCore.Seeders;

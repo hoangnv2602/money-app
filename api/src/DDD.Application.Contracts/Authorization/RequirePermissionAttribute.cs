@@ -1,4 +1,7 @@
-namespace DDD.Application.Contracts.Authorization;
+using DDD.Permissions;
+using DDD.Roles;
+
+namespace DDD.Authorization;
 
 /// <summary>
 /// Đánh dấu controller/action cần quyền cụ thể. Key phải trùng một mục trong

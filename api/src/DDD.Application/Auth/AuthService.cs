@@ -1,14 +1,13 @@
 using System.Security.Cryptography;
-using DDD.Application.Contracts.Abstractions;
-using DDD.Application.Contracts.Exceptions;
-using DDD.Domain.Entities;
-using DDD.Domain.Interfaces.Repositories;
-using DDD.Application.Contracts.Abstractions.Infrastructure;
-using DDD.Application.Contracts.Notification;
-using DDD.Application.Contracts.Auth;
-using LoginResponse = DDD.Application.Contracts.Auth.LoginResponse;
+using DDD.Abstractions.Infrastructure;
+using DDD.Abstractions;
+using DDD.AdminUsers;
+using DDD.Customers;
+using DDD.Exceptions;
+using DDD.Notifications;
+using DDD.Roles;
 
-namespace DDD.Application.Auth;
+namespace DDD.Auth;
 
 public class AuthService : IAuthService
 {
@@ -75,7 +74,7 @@ public class AuthService : IAuthService
                 AccessToken = token,
                 RefreshToken = "",
                 ExpiresAt = DateTime.UtcNow.AddMinutes(_authOptions.AccessTokenLifetimeMinutes),
-                Admin = new DDD.Application.Contracts.Auth.AdminDto
+                Admin = new DDD.Auth.AdminDto
                 {
                     Id = admin.Id,
                     Email = admin.Email,
@@ -113,7 +112,7 @@ public class AuthService : IAuthService
             AccessToken = customerToken,
             RefreshToken = refreshToken,
             ExpiresAt = DateTime.UtcNow.AddMinutes(_authOptions.AccessTokenLifetimeMinutes),
-            Customer = new DDD.Application.Contracts.Auth.CustomerDto
+            Customer = new AuthenticatedCustomerDto
             {
                 Id = customer.Id,
                 Email = customer.Email,
@@ -136,7 +135,7 @@ public class AuthService : IAuthService
         if (existing != null)
             throw new InvalidOperationException("Email already registered");
 
-        var customer = new Domain.Entities.Customer
+        var customer = new Customer
         {
             Email = email,
             PasswordHash = _passwordHasher.Hash(password),
@@ -180,7 +179,7 @@ public class AuthService : IAuthService
             AccessToken = accessToken,
             RefreshToken = refreshToken,
             ExpiresAt = DateTime.UtcNow.AddMinutes(_authOptions.AccessTokenLifetimeMinutes),
-            Customer = new DDD.Application.Contracts.Auth.CustomerDto
+            Customer = new AuthenticatedCustomerDto
             {
                 Id = customer.Id,
                 Email = customer.Email,
@@ -223,7 +222,7 @@ public class AuthService : IAuthService
             }
         }
 
-        var admin = new Domain.Entities.Admin
+        var admin = new Admin
         {
             Email = email,
             PasswordHash = _passwordHasher.Hash(password),
@@ -241,7 +240,7 @@ public class AuthService : IAuthService
             AccessToken = "",
             RefreshToken = "",
             ExpiresAt = DateTime.UtcNow.AddHours(1),
-            Admin = new DDD.Application.Contracts.Auth.AdminDto
+            Admin = new DDD.Auth.AdminDto
             {
                 Id = admin.Id,
                 Email = admin.Email,
@@ -323,7 +322,7 @@ public class AuthService : IAuthService
 
         return new CurrentUserDto
         {
-            Customer = new CustomerDto
+            Customer = new AuthenticatedCustomerDto
             {
                 Id = customer.Id,
                 Email = customer.Email,
@@ -429,7 +428,7 @@ public class AuthService : IAuthService
 
         var rawToken = GenerateUrlSafeToken();
 
-        await _passwordResetTokenRepository.AddAsync(new Domain.Entities.PasswordResetToken
+        await _passwordResetTokenRepository.AddAsync(new PasswordResetToken
         {
             Email = normalizedEmail,
             UserType = userType,
@@ -498,7 +497,7 @@ public class AuthService : IAuthService
     {
         var rawToken = GenerateUrlSafeToken();
 
-        await _refreshTokenRepository.AddAsync(new Domain.Entities.RefreshToken
+        await _refreshTokenRepository.AddAsync(new RefreshToken
         {
             CustomerId = customerId,
             TokenHash = HashToken(rawToken),

@@ -1,9 +1,9 @@
-using Microsoft.AspNetCore.Cors;
-using Microsoft.AspNetCore.SignalR;
 using DDD.HttpApi.Host.Filters;
 using DDD.HttpApi.Host.Hubs;
 using DDD.HttpApi.Host.Services;
-using DDD.Application.Contracts.Notification;
+using DDD.Notifications;
+using Microsoft.AspNetCore.Cors;
+using Microsoft.AspNetCore.SignalR;
 using StackExchange.Redis;
 
 namespace DDD.HttpApi.Host.Extensions;

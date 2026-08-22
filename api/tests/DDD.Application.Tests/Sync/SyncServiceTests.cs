@@ -1,10 +1,11 @@
-using DDD.Application.Common;
-using DDD.Application.Contracts.Abstractions;
-using DDD.Application.Sync;
-using DDD.Domain.Interfaces.Repositories;
+using DDD.Abstractions;
+using DDD.Budgets;
+using DDD.Categories;
+using DDD.Common;
+using DDD.Sync;
+using DDD.Transactions;
+using DDD.Wallets;
 using NSubstitute;
-using TransactionEntity = DDD.Domain.Entities.Transaction;
-using WalletEntity = DDD.Domain.Entities.Wallet;
 
 namespace DDD.Application.Tests.Sync;
 
@@ -24,19 +25,19 @@ public class SyncServiceTests
         _currentUser.CustomerId.Returns(CustomerId);
 
         _sync.GetChangedWalletsAsync(default, default, default)
-            .ReturnsForAnyArgs(Array.Empty<WalletEntity>());
+            .ReturnsForAnyArgs(Array.Empty<Wallet>());
         _sync.GetChangedTransactionsAsync(default, default, default)
-            .ReturnsForAnyArgs(Array.Empty<TransactionEntity>());
+            .ReturnsForAnyArgs(Array.Empty<Transaction>());
         _sync.GetChangedCategoriesAsync(default, default, default)
-            .ReturnsForAnyArgs(Array.Empty<Domain.Entities.Category>());
+            .ReturnsForAnyArgs(Array.Empty<Category>());
         _sync.GetChangedBudgetsAsync(default, default, default)
-            .ReturnsForAnyArgs(Array.Empty<Domain.Entities.Budget>());
+            .ReturnsForAnyArgs(Array.Empty<Budget>());
     }
 
     private SyncService CreateService() =>
         new(_sync, new ResourceGuard(_currentUser, _wallets));
 
-    private static TransactionEntity Txn(int index) => new()
+    private static Transaction Txn(int index) => new()
     {
         Id = Guid.NewGuid(),
         WalletId = Guid.NewGuid(),

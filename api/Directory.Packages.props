@@ -1,0 +1,61 @@
+<Project>
+
+  <!--
+    Central Package Management: version của package chỉ khai ở đây, .csproj chỉ ghi tên.
+    Lý do: trước đây Microsoft.EntityFrameworkCore.Design là 10.0.0 ở Host nhưng 10.0.7 ở
+    DbMigrator — hai công cụ chạy trên hai phiên bản EF khác nhau trên cùng một schema.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup Label="Entity Framework Core">
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.7" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.7" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.7" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="ASP.NET Core">
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.7" />
+    <PackageVersion Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="10.0.0" />
+    <PackageVersion Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.1.7" />
+  </ItemGroup>
+
+  <ItemGroup Label="Microsoft.Extensions">
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.7" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.7" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.7" />
+  </ItemGroup>
+
+  <!--
+    Ghim phiên bản của package chỉ đến gián tiếp (CentralPackageTransitivePinningEnabled).
+    MessagePack: SignalR kéo vào bản 2.5.187 có lỗ hổng đã công bố — bỏ dòng này ra là
+    NU1903 quay lại ngay.
+    Microsoft.OpenApi: 2.5.0 là bản 2.x mới nhất, vẫn còn cảnh báo NU1903. Bản 3.x đã sửa
+    nhưng source generator của Microsoft.AspNetCore.OpenApi 10.0.7 không biên dịch được với
+    nó (IOpenApiMediaType.Example thành read-only), nên đây là mức cao nhất đi được hiện giờ.
+  -->
+  <ItemGroup Label="Ghim gián tiếp vì lý do bảo mật">
+    <PackageVersion Include="MessagePack" Version="3.1.8" />
+    <PackageVersion Include="Microsoft.OpenApi" Version="2.5.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Bên thứ ba">
+    <PackageVersion Include="BCrypt.Net-Next" Version="4.1.0" />
+    <PackageVersion Include="MailKit" Version="4.16.0" />
+    <PackageVersion Include="MimeKit" Version="4.16.0" />
+    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.0.1" />
+  </ItemGroup>
+
+  <ItemGroup Label="Test">
+    <PackageVersion Include="coverlet.collector" Version="6.0.4" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="NSubstitute" Version="6.2.0" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+</Project>

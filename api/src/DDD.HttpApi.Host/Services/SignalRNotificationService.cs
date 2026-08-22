@@ -1,7 +1,9 @@
+using DDD.Auth;
+using DDD.HttpApi.Host.Extensions;
+using DDD.HttpApi.Host.Hubs;
+using DDD.Notifications;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
-using DDD.Application.Contracts.Notification;
-using DDD.HttpApi.Host.Hubs;
 
 namespace DDD.HttpApi.Host.Services;
 

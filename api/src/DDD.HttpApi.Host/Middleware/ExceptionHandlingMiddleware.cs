@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Net;
-using System.Text.Json;
 using System.Text.Json.Serialization;
-using DDD.Application.Contracts.Common;
-using DDD.Application.Contracts.Exceptions;
+using System.Text.Json;
+using DDD.Common;
+using DDD.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 

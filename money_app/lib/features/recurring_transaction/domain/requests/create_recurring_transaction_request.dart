@@ -1,5 +1,11 @@
 /// Trùng với `CreateRecurringRuleRequest` bên
 /// api/src/DDD.Application.Contracts/RecurringRules/.
+/// Mọi mốc thời gian gửi lên API đều phải là UTC.
+///
+/// Chuẩn hoá ngay trong `toJson` chứ không tin chỗ gọi: Postgres dùng
+/// `timestamp with time zone`, và Npgsql từ chối `DateTime` có `Kind=Unspecified` —
+/// gửi giờ địa phương là API nổ `DbUpdateException` ngay khi lưu. Đã xảy ra thật ở màn
+/// chuyển tiền, nơi ngày lấy thẳng từ `DateTime.now()`.
 class CreateRecurringTransactionRequest {
   final String categoryId;
 
@@ -41,7 +47,7 @@ class CreateRecurringTransactionRequest {
         'transactionType': transactionType,
         'frequency': frequency,
         if (dayOfMonth != null) 'dayOfMonth': dayOfMonth,
-        'startDate': startDate.toIso8601String(),
-        if (endDate != null) 'endDate': endDate!.toIso8601String(),
+        'startDate': startDate.toUtc().toIso8601String(),
+        if (endDate != null) 'endDate': endDate!.toUtc().toIso8601String(),
       };
 }

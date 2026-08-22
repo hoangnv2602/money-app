@@ -192,6 +192,21 @@ public class ExceptionHandlingMiddleware
                 "EXCLUSION_VIOLATION"
             ),
 
+            // 22001 - string_data_right_truncation: người dùng nhập dài quá cột chịu được.
+            // Đây là lỗi dữ liệu gửi lên, không phải sự cố máy chủ, nên phải là 400.
+            "22001" => (
+                HttpStatusCode.BadRequest,
+                "Nội dung nhập vào quá dài. Vui lòng rút ngắn lại.",
+                "VALUE_TOO_LONG"
+            ),
+
+            // 23514 - check_violation
+            "23514" => (
+                HttpStatusCode.BadRequest,
+                "Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.",
+                "CHECK_VIOLATION"
+            ),
+
             // 22003 - numeric_value_out_of_range
             "22003" => (
                 HttpStatusCode.BadRequest,

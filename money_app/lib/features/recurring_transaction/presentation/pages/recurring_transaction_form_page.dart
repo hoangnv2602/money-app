@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../category/domain/entities/category.dart';
@@ -555,13 +556,8 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      AppLog.error('Không lưu được: ${_friendlyError(e)}');
+      AppLog.error('Không lưu được: ${AppException.from(e).message}');
     }
   }
 
-  String _friendlyError(Object error) {
-    final match =
-        RegExp(r'"message"\s*:\s*"([^"]+)"').firstMatch(error.toString());
-    return match?.group(1) ?? 'lỗi kết nối, thử lại sau.';
-  }
 }

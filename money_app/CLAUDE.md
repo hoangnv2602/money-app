@@ -109,6 +109,19 @@ trong `AppLog`.
 đừng gọi `showDatePicker` của Material: nó bắt đầu tuần từ Chủ Nhật và giao diện lạc lõng
 với phần còn lại của app.
 
+## Mốc thời gian gửi lên API phải là UTC
+
+`toJson()` của mọi request model tự gọi `.toUtc()`, **không tin chỗ gọi**. Postgres lưu
+`timestamp with time zone` và Npgsql từ chối `DateTime` có `Kind=Unspecified`: gửi giờ địa phương
+là API nổ `DbUpdateException` với thông điệp "An error occurred while saving the entity changes",
+không nói được gì thêm.
+
+Đã xảy ra thật: màn chuyển tiền lấy ngày thẳng từ `DateTime.now()` (giờ địa phương) nên **mọi** lần
+chuyển tiền đều hỏng. Chuẩn hoá ở chỗ gọi thì sớm muộn cũng có màn hình quên.
+
+Tạo giao dịch còn tệ hơn: nó đi qua hàng đợi ngoại tuyến nên lỗi rơi vào lượt đồng bộ và người dùng
+không thấy gì — giao dịch nằm trong máy mãi mà server không có.
+
 ## Sổ giao dịch: phần tổng phải giải thích được danh sách
 
 **Chuyển ví không phải thu nhập cũng không phải chi tiêu**, nên không cộng vào tiền vào/ra. Nhưng

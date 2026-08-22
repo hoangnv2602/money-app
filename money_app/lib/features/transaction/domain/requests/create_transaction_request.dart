@@ -1,5 +1,11 @@
 /// Trùng với `CreateTransactionRequest` bên
 /// api/src/DDD.Application.Contracts/Transactions/.
+/// Mọi mốc thời gian gửi lên API đều phải là UTC.
+///
+/// Chuẩn hoá ngay trong `toJson` chứ không tin chỗ gọi: Postgres dùng
+/// `timestamp with time zone`, và Npgsql từ chối `DateTime` có `Kind=Unspecified` —
+/// gửi giờ địa phương là API nổ `DbUpdateException` ngay khi lưu. Đã xảy ra thật ở màn
+/// chuyển tiền, nơi ngày lấy thẳng từ `DateTime.now()`.
 class CreateTransactionRequest {
   /// Id do client sinh để ghi được giao dịch lúc không có mạng. Gửi lại cùng id thì
   /// server trả về chính giao dịch đó thay vì tạo thêm bản ghi thứ hai.
@@ -35,7 +41,7 @@ class CreateTransactionRequest {
         'description': description,
         'amount': amount,
         'transactionType': transactionType,
-        'transactionDate': transactionDate.toIso8601String(),
+        'transactionDate': transactionDate.toUtc().toIso8601String(),
         if (note != null) 'note': note,
       };
 }

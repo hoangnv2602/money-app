@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../wallet/domain/entities/wallet.dart';
@@ -490,13 +491,8 @@ class _TransferPageState extends State<TransferPage> {
 
       // Giữ nguyên form để sửa rồi thử lại.
       setState(() => _saving = false);
-      AppLog.error('Không chuyển được: ${_friendlyError(e)}');
+      AppLog.error('Không chuyển được: ${AppException.from(e).message}');
     }
   }
 
-  String _friendlyError(Object error) {
-    final match =
-        RegExp(r'"message"\s*:\s*"([^"]+)"').firstMatch(error.toString());
-    return match?.group(1) ?? 'lỗi kết nối, thử lại sau.';
-  }
 }

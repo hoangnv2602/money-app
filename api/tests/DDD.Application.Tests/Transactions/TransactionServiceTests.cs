@@ -202,7 +202,13 @@ public class TransactionServiceTests
         var to = ArrangeWallet(CustomerId, currency: "USD");
 
         await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateTransferAsync(
-            new CreateTransferRequest { FromWalletId = from, ToWalletId = to, Amount = 1_000_000 }));
+            new CreateTransferRequest
+            {
+                FromWalletId = from,
+                ToWalletId = to,
+                Amount = 1_000_000,
+                TransactionDate = DateTime.UtcNow
+            }));
     }
 
     [Fact]
@@ -216,7 +222,8 @@ public class TransactionServiceTests
             FromWalletId = from,
             ToWalletId = to,
             Amount = 1_000_000,
-            ReceivedAmount = 40
+            ReceivedAmount = 40,
+            TransactionDate = DateTime.UtcNow
         });
 
         Assert.Equal(1_000_000m, transfer.Outgoing.Amount);

@@ -971,16 +971,11 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
       // Giữ nguyên form để người dùng sửa rồi lưu lại, không đóng sheet.
       setState(() => _saving = false);
-      AppLog.error('Không lưu được: ${_friendlyError(e)}');
+      AppLog.error('Không lưu được: ${AppException.from(e).message}');
     }
   }
 
   /// Lỗi từ Dio kèm cả stack và URL; chỉ lấy phần thông điệp server trả về.
-  String _friendlyError(Object error) {
-    final text = error.toString();
-    final match = RegExp(r'"message"\s*:\s*"([^"]+)"').firstMatch(text);
-    return match?.group(1) ?? 'lỗi kết nối, thử lại sau.';
-  }
 
   Color _parseColor(String hex) {
     try {

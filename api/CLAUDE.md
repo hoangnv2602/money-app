@@ -135,6 +135,20 @@ cũng nhả chỗ trong hạn mức, nếu không thì tự đăng xuất rồi 
 
 `FcmToken` xoay vòng ngoài luồng đăng nhập, nên có endpoint riêng `PUT /api/devices/fcm-token`.
 
+## Ngày giờ nhận từ client phải kèm múi giờ
+
+Cột là `timestamp with time zone`; Npgsql từ chối `DateTime` có `Kind=Unspecified`. Để nó xuống tới
+DB thì lỗi trả về là `DbUpdateException: An error occurred while saving the entity changes` — client
+không biết đường nào mà sửa. Vì vậy service chặn ngay: `EnsureHasTimeZone` trả 400 nói rõ phải gửi
+dạng `2026-08-22T10:00:00Z`. Server không đoán hộ được — "17:00" không kèm múi giờ là 17:00 ở đâu?
+
+Tương tự, độ dài chuỗi kiểm ở service (`EnsureTextFits`) chứ không để Postgres chặn: lỗi 22001 chỉ
+nói "value too long", không nói trường nào.
+
+**Test dùng repository giả không phát hiện được nhóm lỗi này** — không có DB thật thì `Kind` của
+`DateTime` và độ dài cột chẳng ai kiểm. Test nào dựng request phải dùng `DateTime.UtcNow`, đúng
+hình dạng client thật gửi.
+
 ## Tổng thu/chi trả về cả hai vế chuyển ví
 
 `TransactionTotalsDto` có `totalTransferIn`/`totalTransferOut` **nằm ngoài** `totalIncome`/

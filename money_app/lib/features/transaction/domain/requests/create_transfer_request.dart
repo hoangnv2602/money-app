@@ -2,6 +2,12 @@
 /// api/src/DDD.Application.Contracts/Transactions/.
 ///
 /// Chuyển tiền giữa hai ví của cùng một người dùng.
+/// Mọi mốc thời gian gửi lên API đều phải là UTC.
+///
+/// Chuẩn hoá ngay trong `toJson` chứ không tin chỗ gọi: Postgres dùng
+/// `timestamp with time zone`, và Npgsql từ chối `DateTime` có `Kind=Unspecified` —
+/// gửi giờ địa phương là API nổ `DbUpdateException` ngay khi lưu. Đã xảy ra thật ở màn
+/// chuyển tiền, nơi ngày lấy thẳng từ `DateTime.now()`.
 class CreateTransferRequest {
   final String fromWalletId;
   final String toWalletId;
@@ -32,7 +38,7 @@ class CreateTransferRequest {
         'toWalletId': toWalletId,
         'amount': amount,
         if (receivedAmount != null) 'receivedAmount': receivedAmount,
-        'transactionDate': transactionDate.toIso8601String(),
+        'transactionDate': transactionDate.toUtc().toIso8601String(),
         if (description != null) 'description': description,
         if (note != null) 'note': note,
       };

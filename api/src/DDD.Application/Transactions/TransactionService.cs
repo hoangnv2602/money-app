@@ -195,6 +195,8 @@ public class TransactionService : ITransactionService
 
         var type = ParseUserType(request.TransactionType);
         EnsureAmountPositive(request.Amount);
+        EnsureTextFits(request.Description, request.Note);
+        EnsureHasTimeZone(request.TransactionDate, "Ngày giao dịch");
         await EnsureCategoryMatchesAsync(request.CategoryId, type, request.WalletId);
 
         var transaction = new Transaction
@@ -222,6 +224,8 @@ public class TransactionService : ITransactionService
         await _guard.EnsureWalletAsync(request.ToWalletId);
 
         EnsureAmountPositive(request.Amount);
+        EnsureTextFits(request.Description, request.Note);
+        EnsureHasTimeZone(request.TransactionDate, "Ngày giao dịch");
 
         var receivedAmount = request.ReceivedAmount ?? request.Amount;
         EnsureAmountPositive(receivedAmount);
@@ -308,6 +312,10 @@ public class TransactionService : ITransactionService
             await EnsureCategoryMatchesAsync(
                 transaction.CategoryId.Value, transaction.TransactionType, transaction.WalletId);
 
+        EnsureTextFits(request.Description, request.Note);
+        if (request.TransactionDate.HasValue)
+            EnsureHasTimeZone(request.TransactionDate.Value, "Ngày giao dịch");
+
         if (request.Description != null) transaction.Description = request.Description;
         if (request.Amount.HasValue)
         {
@@ -353,6 +361,40 @@ public class TransactionService : ITransactionService
     {
         if (amount <= 0)
             throw new ArgumentException("Số tiền phải lớn hơn 0.");
+    }
+
+    /// <summary>
+    /// Mốc thời gian phải kèm múi giờ.
+    ///
+    /// Cột là <c>timestamp with time zone</c> và Npgsql từ chối <c>DateTime</c> có
+    /// <c>Kind=Unspecified</c> — để nó xuống tới DB thì lỗi trả về là
+    /// "An error occurred while saving the entity changes", không nói được gì cho client.
+    /// Server cũng không đoán hộ được: "17:00" không kèm múi giờ là 17:00 ở đâu?
+    /// </summary>
+    private static void EnsureHasTimeZone(DateTime value, string field)
+    {
+        if (value.Kind == DateTimeKind.Unspecified)
+            throw new ArgumentException(
+                $"{field} phải kèm múi giờ, ví dụ 2026-08-22T10:00:00Z.");
+    }
+
+    /// <summary>Giới hạn của cột trong DB, xem TransactionConfiguration.</summary>
+    private const int MaxDescriptionLength = 255;
+    private const int MaxNoteLength = 500;
+
+    /// <summary>
+    /// Kiểm độ dài trước khi xuống DB. Để Postgres tự chặn thì lỗi về là 22001, và người
+    /// dùng nhận một thông điệp chung chung không nói được trường nào quá dài.
+    /// </summary>
+    private static void EnsureTextFits(string? description, string? note)
+    {
+        if (description is { Length: > MaxDescriptionLength })
+            throw new ArgumentException(
+                $"Tên giao dịch không được dài quá {MaxDescriptionLength} ký tự.");
+
+        if (note is { Length: > MaxNoteLength })
+            throw new ArgumentException(
+                $"Ghi chú không được dài quá {MaxNoteLength} ký tự.");
     }
 
     /// <summary>

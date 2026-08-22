@@ -54,6 +54,7 @@ export function CustomerDialog({ isOpen, onClose, editingCustomer, onSubmit, isP
               id="fullName"
               placeholder="Nguyen Van A"
               disabled={isPending}
+              aria-invalid={!!form.formState.errors.fullName}
               {...form.register("fullName")}
             />
             {form.formState.errors.fullName && (
@@ -68,6 +69,7 @@ export function CustomerDialog({ isOpen, onClose, editingCustomer, onSubmit, isP
               type="email"
               placeholder="customer@example.com"
               disabled={isPending || isEdit}
+              aria-invalid={!!form.formState.errors.email}
               {...form.register("email")}
             />
             {form.formState.errors.email && (
@@ -82,6 +84,7 @@ export function CustomerDialog({ isOpen, onClose, editingCustomer, onSubmit, isP
               type="tel"
               placeholder="0912345678"
               disabled={isPending}
+              aria-invalid={!!form.formState.errors.phoneNumber}
               {...form.register("phoneNumber")}
             />
           </div>

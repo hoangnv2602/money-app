@@ -128,12 +128,3 @@
   }
 }
 
-@layer utilities {
-  .input-error {
-    border-color: var(--destructive) !important;
-  }
-  .input-error:focus {
-    border-color: var(--destructive);
-    --tw-ring-color: var(--destructive);
-  }
-}

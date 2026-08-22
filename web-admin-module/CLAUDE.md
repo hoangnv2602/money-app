@@ -51,6 +51,24 @@ cùng một module thì trỏ sâu là bình thường.
 **Module `permissions` chỉ đọc.** API không có `POST`/`PUT`/`DELETE` cho quyền (quyền do
 `PermissionDefinitions` bên `api/` khai và seeder ghi vào DB). Đừng thêm lại đường ghi.
 
+## Form
+
+**Ô nhập sai thì `aria-invalid` lo phần hiển thị.** `Input`, `SelectTrigger` và
+`NativeSelect` đều có sẵn class `aria-invalid:` cho viền đỏ + vầng đỏ, nên field chỉ cần
+truyền `aria-invalid={!!form.formState.errors.<field>}`. Đừng tự thêm class đỏ tại chỗ:
+class `focus-visible` sẽ ghi đè và bấm vào ô là viền đỏ biến mất.
+
+**`<select>` thô dùng `NativeSelect` ở `shared/ui/native-select.tsx`**, đừng tự viết class.
+Ba form từng mỗi form một chuỗi class riêng — cái `h-9`, cái `h-10`, ring lúc 1px lúc 2px.
+
+**Form nào có nhiều field thì dùng react-hook-form + Zod**, một schema cho cả tạo và sửa.
+Hai schema với hai hình dạng khác nhau buộc component nhận union của hai kiểu, và trên
+union thì `errors.<field>` của field chỉ có ở một nhánh sẽ không tồn tại — đó là lỗi type
+đã xảy ra ở cả `RoleForm` và `AdminUserDialog`.
+
+`ForgotPasswordForm`, `ResetPasswordForm` và `ProfilePage` vẫn dùng `useState` với một
+biến `error` chung, chưa chuyển sang react-hook-form.
+
 ## Cần biết
 
 **Response của API bọc trong `{ success, data, error, meta }`** — xem `CLAUDE.md` ở thư mục gốc.

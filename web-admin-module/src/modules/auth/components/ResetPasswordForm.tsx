@@ -86,6 +86,7 @@ export function ResetPasswordForm() {
           <Input
             id="password"
             type={showPassword ? "text" : "password"}
+            aria-invalid={!!error}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             disabled={isLoading}
@@ -108,6 +109,7 @@ export function ResetPasswordForm() {
         <Input
           id="confirmPassword"
           type={showPassword ? "text" : "password"}
+          aria-invalid={!!error}
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           disabled={isLoading}

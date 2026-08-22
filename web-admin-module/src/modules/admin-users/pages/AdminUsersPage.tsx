@@ -6,7 +6,7 @@ import { useAdminUsers, useCreateAdminUser, useUpdateAdminUser, useDeleteAdminUs
 import { useRoles } from "@/modules/roles";
 import { AdminUserTable, AdminUserDialog } from "@/modules/admin-users/components";
 import type { AdminUserDto } from "@/modules/admin-users/types";
-import type { CreateAdminUserFormData, UpdateAdminUserFormData } from "@/modules/admin-users/schemas";
+import type { AdminUserFormData } from "@/modules/admin-users/schemas";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -52,16 +52,18 @@ export function AdminUsersPage() {
     setDeleteDialogOpen(true);
   };
 
-  const handleSubmit = (formData: CreateAdminUserFormData | UpdateAdminUserFormData) => {
+  const handleSubmit = (formData: AdminUserFormData) => {
     if (selectedUser) {
+      // password rỗng nghĩa là giữ mật khẩu cũ — service bên api/ xử lý đúng như vậy.
       updateUser.mutate(
-        { id: selectedUser.id, data: formData as UpdateAdminUserFormData },
+        { id: selectedUser.id, data: formData },
         { onSuccess: () => setDialogOpen(false) }
       );
     } else {
-      createUser.mutate(formData as CreateAdminUserFormData, {
-        onSuccess: () => setDialogOpen(false),
-      });
+      createUser.mutate(
+        { ...formData, roleId: formData.roleId ?? "" },
+        { onSuccess: () => setDialogOpen(false) }
+      );
     }
   };
 

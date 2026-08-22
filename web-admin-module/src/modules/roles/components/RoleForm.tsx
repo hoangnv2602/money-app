@@ -7,6 +7,7 @@ import { Check } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+import { NativeSelect } from "@/shared/ui/native-select";
 import {
   Card,
   CardContent,
@@ -120,6 +121,7 @@ export function RoleForm({
               id="name"
               placeholder="e.g., Support, Manager"
               disabled={isPending}
+              aria-invalid={!!form.formState.errors.name}
               {...form.register("name")}
             />
             {form.formState.errors.name && (
@@ -135,18 +137,18 @@ export function RoleForm({
               id="description"
               placeholder="Optional description"
               disabled={isPending}
+              aria-invalid={!!form.formState.errors.description}
               {...form.register("description")}
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="type">Access type</Label>
-            <select
+            <NativeSelect
               id="type"
               disabled={isPending}
               value={selectedType}
               onChange={(e) => handleTypeChange(e.target.value as RoleType)}
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             >
               <option value="Custom">
                 Custom — grants only the permissions you pick below
@@ -154,7 +156,7 @@ export function RoleForm({
               <option value="All">
                 All access — bypasses all permission checks
               </option>
-            </select>
+            </NativeSelect>
           </div>
         </CardContent>
       </Card>

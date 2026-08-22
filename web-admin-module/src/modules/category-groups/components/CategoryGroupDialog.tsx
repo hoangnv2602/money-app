@@ -53,6 +53,7 @@ export function CategoryGroupDialog({ isOpen, onClose, editingGroup, onSubmit, i
               id="name"
               placeholder="Category group name"
               disabled={isPending}
+              aria-invalid={!!form.formState.errors.name}
               {...form.register("name")}
             />
             {form.formState.errors.name && (
@@ -66,6 +67,7 @@ export function CategoryGroupDialog({ isOpen, onClose, editingGroup, onSubmit, i
               id="description"
               placeholder="Optional description"
               disabled={isPending}
+              aria-invalid={!!form.formState.errors.description}
               {...form.register("description")}
             />
           </div>

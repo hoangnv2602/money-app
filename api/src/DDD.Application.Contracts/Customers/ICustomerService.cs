@@ -1,4 +1,3 @@
-using DDD.Abstractions.Infrastructure;
 
 namespace DDD.Customers;
 

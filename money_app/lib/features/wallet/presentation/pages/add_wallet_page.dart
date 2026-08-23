@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../subscription/domain/repositories/subscription_repository.dart';
+import '../../../subscription/presentation/pages/subscription_page.dart';
 import '../../domain/entities/wallet.dart';
 import '../cubit/wallet_cubit.dart';
 
@@ -27,6 +29,9 @@ class _AddWalletPageContent extends StatefulWidget {
 
 class _AddWalletPageContentState extends State<_AddWalletPageContent> {
   WalletType? _selectedType;
+
+  /// Đang chờ kết quả kiểm tra thanh toán — chặn bấm thêm lần trong lúc chờ mạng.
+  bool _checkingPayment = false;
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +104,63 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
     );
   }
 
+  /// Ví ngân hàng là ví liên kết, tính phí hàng tháng — không cho tạo miễn phí.
+  ///
+  /// Kiểm tra thẳng qua repository thay vì đọc trạng thái đã tải sẵn của một
+  /// [SubscriptionCubit]: người dùng có thể vừa thanh toán ở màn khác rồi quay lại
+  /// đây, đọc cache cũ sẽ chặn nhầm người đã trả tiền.
+  Future<void> _onSelectType(WalletType type) async {
+    if (type != WalletType.bank) {
+      setState(() => _selectedType = type);
+      context.push('/wallet-form', extra: type);
+      return;
+    }
+
+    if (_checkingPayment) return;
+    setState(() => _checkingPayment = true);
+
+    final subscription = await sl<SubscriptionRepository>().getSubscription();
+
+    if (!mounted) return;
+    setState(() => _checkingPayment = false);
+
+    if (subscription?.isActive ?? false) {
+      setState(() => _selectedType = type);
+      context.push('/wallet-form', extra: type);
+    } else {
+      _showPaymentRequiredDialog();
+    }
+  }
+
+  void _showPaymentRequiredDialog() {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Cần nâng cấp gói'),
+        content: const Text(
+          'Ví liên kết ngân hàng tính phí hàng tháng. Bạn chưa có gói nào đang chạy — '
+          'nâng cấp gói để dùng loại ví này.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Để sau'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const SubscriptionPage()),
+              );
+            },
+            child: const Text('Nâng cấp gói'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildWalletTypeCard({
     required WalletType type,
     required String title,
@@ -107,13 +169,10 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
     required Color color,
   }) {
     final isSelected = _selectedType == type;
+    final isChecking = _checkingPayment && type == WalletType.bank;
 
     return GestureDetector(
-      onTap: () {
-        setState(() => _selectedType = type);
-        // Navigate to wallet form with selected type
-        context.push('/wallet-form', extra: type);
-      },
+      onTap: isChecking ? null : () => _onSelectType(type),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -139,7 +198,16 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
                   ),
                   child: Icon(icon, color: color, size: 22),
                 ),
-                Icon(Icons.help_outline, color: AppTheme.textSecondary.withValues(alpha: 0.5), size: 18),
+                // Ví ngân hàng: đổi thành vòng xoay trong lúc chờ kiểm tra thanh toán,
+                // không thì bấm vào không thấy phản hồi gì suốt lúc chờ mạng.
+                isChecking
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Icon(Icons.help_outline,
+                        color: AppTheme.textSecondary.withValues(alpha: 0.5), size: 18),
               ],
             ),
             const Spacer(),

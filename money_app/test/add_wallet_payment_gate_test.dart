@@ -1,0 +1,160 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:money_app/core/di/injection.dart';
+import 'package:money_app/features/subscription/domain/entities/subscription.dart';
+import 'package:money_app/features/subscription/domain/entities/subscription_plan.dart';
+import 'package:money_app/features/subscription/domain/repositories/subscription_repository.dart';
+import 'package:money_app/features/wallet/domain/entities/wallet.dart';
+import 'package:money_app/features/wallet/domain/repositories/wallet_repository.dart';
+import 'package:money_app/features/wallet/domain/requests/create_wallet_request.dart';
+import 'package:money_app/features/wallet/domain/requests/update_wallet_request.dart';
+import 'package:money_app/features/wallet/presentation/pages/add_wallet_page.dart';
+
+/// Ví ngân hàng là ví liên kết, tính phí hàng tháng — chưa có gói nào đang chạy thì
+/// bấm vào phải hỏi nâng cấp trước, không cho thẳng vào form tạo ví.
+void main() {
+  late _FakeSubscriptionRepository subscriptions;
+
+  setUp(() {
+    subscriptions = _FakeSubscriptionRepository();
+    sl.registerLazySingleton<SubscriptionRepository>(() => subscriptions);
+    sl.registerLazySingleton<WalletRepository>(() => _FakeWalletRepository());
+  });
+
+  tearDown(() => sl.reset());
+
+  /// Dựng lại đúng cặp route mà [AddWalletPage] dùng: `/wallet-form` nhận
+  /// [WalletType] qua `extra`, ở đây chỉ cần hiện lại loại ví để kiểm tra có vào
+  /// form hay không.
+  Future<void> pumpPage(WidgetTester tester) async {
+    final router = GoRouter(routes: [
+      GoRoute(path: '/', builder: (_, _) => const AddWalletPage()),
+      GoRoute(
+        path: '/wallet-form',
+        builder: (_, state) => Scaffold(
+          body: Text('wallet-form:${(state.extra as WalletType).name}'),
+        ),
+      ),
+    ]);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('chưa có gói nào đang chạy thì bấm ví ngân hàng phải hỏi nâng cấp trước',
+      (tester) async {
+    subscriptions.current = null;
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Ngân hàng'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cần nâng cấp gói'), findsOneWidget);
+    expect(find.textContaining('wallet-form:'), findsNothing);
+  });
+
+  testWidgets('bấm "Để sau" thì đóng hộp thoại, không vào form', (tester) async {
+    subscriptions.current = null;
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Ngân hàng'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Để sau'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cần nâng cấp gói'), findsNothing);
+    expect(find.textContaining('wallet-form:'), findsNothing);
+  });
+
+  testWidgets('đã có gói đang chạy thì vào thẳng form tạo ví, không hỏi gì',
+      (tester) async {
+    subscriptions.current = _activeSubscription();
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Ngân hàng'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cần nâng cấp gói'), findsNothing);
+    expect(find.text('wallet-form:bank'), findsOneWidget);
+  });
+
+  /// Gói đã hết hạn (status Active nhưng endDate ở quá khứ) không tính là đã trả tiền
+  /// — [Subscription.isActive] tự kiểm cả hai điều kiện, đây là chỗ dễ quên nhất khi
+  /// chỉ nhìn status mà bỏ qua ngày hết hạn.
+  testWidgets('gói đã hết hạn thì vẫn coi như chưa thanh toán', (tester) async {
+    subscriptions.current = Subscription(
+      id: 'sub-cu',
+      planId: 'plan-1',
+      planName: 'Pro',
+      startDate: DateTime(2020, 1, 1),
+      endDate: DateTime(2020, 2, 1),
+      amount: 99000,
+      status: 'Active',
+    );
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Ngân hàng'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cần nâng cấp gói'), findsOneWidget);
+  });
+
+  testWidgets('loại ví khác không cần kiểm tra thanh toán', (tester) async {
+    subscriptions.current = null;
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Tiền mặt'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cần nâng cấp gói'), findsNothing);
+    expect(find.text('wallet-form:cash'), findsOneWidget);
+    expect(subscriptions.callCount, 0,
+        reason: 'ví không phải ngân hàng thì không cần gọi API kiểm tra thanh toán');
+  });
+}
+
+Subscription _activeSubscription() => Subscription(
+      id: 'sub-1',
+      planId: 'plan-1',
+      planName: 'Pro',
+      startDate: DateTime(2026, 1, 1),
+      endDate: DateTime(2027, 1, 1),
+      amount: 99000,
+      status: 'Active',
+    );
+
+class _FakeSubscriptionRepository implements SubscriptionRepository {
+  Subscription? current;
+  int callCount = 0;
+
+  @override
+  Future<Subscription?> getSubscription() async {
+    callCount++;
+    return current;
+  }
+
+  @override
+  Future<List<SubscriptionPlanOption>> getPlans() async => const [];
+
+  @override
+  Future<Subscription> subscribe(String planId) async => throw UnimplementedError();
+
+  @override
+  Future<void> cancelSubscription() async {}
+}
+
+class _FakeWalletRepository implements WalletRepository {
+  @override
+  Future<List<Wallet>> getWallets({String? customerId, bool forceRefresh = false}) async =>
+      const [];
+
+  @override
+  Future<Wallet> createWallet(CreateWalletRequest request) async => throw UnimplementedError();
+
+  @override
+  Future<Wallet> updateWallet(String id, UpdateWalletRequest request) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> deleteWallet(String id) async {}
+}

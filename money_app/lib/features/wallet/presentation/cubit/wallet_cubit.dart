@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/cubit/safe_cubit.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/requests/create_wallet_request.dart';
@@ -9,7 +9,7 @@ import '../../domain/repositories/wallet_repository.dart';
 
 part 'wallet_state.dart';
 
-class WalletCubit extends Cubit<WalletState> {
+class WalletCubit extends SafeCubit<WalletState> {
   final WalletRepository _repository;
 
   StreamSubscription<void>? _localChangesSub;

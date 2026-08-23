@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/cubit/safe_cubit.dart';
 
 import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/device_list.dart';
@@ -7,7 +7,7 @@ import '../../domain/repositories/device_repository.dart';
 
 part 'device_state.dart';
 
-class DeviceCubit extends Cubit<DeviceState> {
+class DeviceCubit extends SafeCubit<DeviceState> {
   final DeviceRepository _repository;
 
   DeviceCubit(this._repository) : super(DeviceInitial());

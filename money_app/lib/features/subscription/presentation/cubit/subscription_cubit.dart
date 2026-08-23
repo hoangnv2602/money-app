@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/cubit/safe_cubit.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/subscription.dart';
 import '../../domain/entities/subscription_categories.dart';
@@ -8,7 +8,7 @@ import '../../domain/repositories/subscription_repository.dart';
 
 part 'subscription_state.dart';
 
-class SubscriptionCubit extends Cubit<SubscriptionState> {
+class SubscriptionCubit extends SafeCubit<SubscriptionState> {
   final SubscriptionRepository _repository;
   String _category = SubscriptionCategories.app;
 

@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/cubit/safe_cubit.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/budget.dart';
 import '../../domain/repositories/budget_repository.dart';
@@ -8,7 +8,7 @@ import '../../domain/requests/update_budget_request.dart';
 
 part 'budget_state.dart';
 
-class BudgetCubit extends Cubit<BudgetState> {
+class BudgetCubit extends SafeCubit<BudgetState> {
   final BudgetRepository _repository;
 
   int _month = DateTime.now().month;

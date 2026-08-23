@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/cubit/safe_cubit.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../device/domain/entities/customer_device.dart';
 import '../../domain/entities/user.dart';
@@ -7,7 +7,7 @@ import '../../domain/repositories/auth_repository.dart';
 
 part 'auth_state.dart';
 
-class AuthCubit extends Cubit<AuthState> {
+class AuthCubit extends SafeCubit<AuthState> {
   final AuthRepository _repository;
 
   AuthCubit(this._repository) : super(AuthInitial());

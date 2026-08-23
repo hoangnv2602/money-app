@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/cubit/safe_cubit.dart';
 
 import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/transaction.dart';
@@ -12,7 +12,7 @@ import '../../domain/requests/update_transaction_request.dart';
 
 part 'transaction_state.dart';
 
-class TransactionCubit extends Cubit<TransactionState> {
+class TransactionCubit extends SafeCubit<TransactionState> {
   /// Số giao dịch tải mỗi lần. Danh sách gom nhóm theo ngày nên trang quá nhỏ sẽ
   /// liên tục cắt ngang một ngày; 50 là mức cân bằng giữa tốc độ mở màn và số lần tải.
   static const int _pageSize = 50;

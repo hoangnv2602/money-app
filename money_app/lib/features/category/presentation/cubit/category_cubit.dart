@@ -1,12 +1,12 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/cubit/safe_cubit.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/repositories/category_repository.dart';
 
 part 'category_state.dart';
 
-class CategoryCubit extends Cubit<CategoryState> {
+class CategoryCubit extends SafeCubit<CategoryState> {
   final CategoryRepository _repository;
 
   CategoryCubit(this._repository) : super(CategoryInitial());

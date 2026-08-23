@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/cubit/safe_cubit.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/recurring_transaction.dart';
 import '../../domain/repositories/recurring_transaction_repository.dart';
@@ -8,7 +8,7 @@ import '../../domain/requests/update_recurring_transaction_request.dart';
 
 part 'recurring_transaction_state.dart';
 
-class RecurringTransactionCubit extends Cubit<RecurringTransactionState> {
+class RecurringTransactionCubit extends SafeCubit<RecurringTransactionState> {
   final RecurringTransactionRepository _repository;
 
   RecurringTransactionCubit(this._repository) : super(RecurringTransactionInitial());

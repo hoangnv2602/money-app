@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/cubit/safe_cubit.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/reminder.dart';
 import '../../domain/repositories/reminder_repository.dart';
@@ -8,7 +8,7 @@ import '../../domain/requests/update_reminder_request.dart';
 
 part 'reminder_state.dart';
 
-class ReminderCubit extends Cubit<ReminderState> {
+class ReminderCubit extends SafeCubit<ReminderState> {
   final ReminderRepository _repository;
 
   ReminderCubit(this._repository) : super(ReminderInitial());

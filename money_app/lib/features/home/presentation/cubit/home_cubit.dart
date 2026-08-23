@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/cubit/safe_cubit.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/home_overview.dart';
 import '../../domain/repositories/home_repository.dart';
@@ -11,7 +11,7 @@ part 'home_state.dart';
 /// Nguồn dữ liệu duy nhất của màn hình tổng quan. Các widget con đọc chung một state
 /// thay vì mỗi widget tự gọi API — trước đây BalanceCard và RecentTransactions mỗi cái
 /// tự tạo cubit riêng nên mở màn hình là bắn trùng request.
-class HomeCubit extends Cubit<HomeState> {
+class HomeCubit extends SafeCubit<HomeState> {
   final HomeRepository _repository;
 
   int _month = DateTime.now().month;

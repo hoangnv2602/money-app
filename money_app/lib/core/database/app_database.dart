@@ -92,14 +92,29 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(categoriesTable, categoriesTable.groupName);
         }
 
-        if (from >= 4 && from < 6) {
+        if (from >= 4 && from < 6 && !await _hasColumn('wallets_table', 'note')) {
           // Ai nâng cấp từ trước v4 đã có cột này rồi: bước "from < 4" ở trên dựng lại
           // walletsTable bằng đúng định nghĩa Table mới nhất tại thời điểm chạy (kể cả
           // cột note thêm sau này), nên thêm lại ở đây sẽ báo "duplicate column".
+          //
+          // Kiểm tồn tại trước khi thêm chứ không chỉ dựa vào khoảng "from": một máy
+          // từng chạy bản migration lỗi trước đây (thêm cột thành công nhưng lượt nâng
+          // cấp bị ngắt giữa chừng, "from" ghi lại chưa kịp cập nhật) sẽ vẫn rơi vào
+          // đúng khoảng này và báo lỗi y hệt nếu chỉ xét "from".
           await m.addColumn(walletsTable, walletsTable.note);
         }
       },
     );
+  }
+
+  /// Dùng khi một bước migration không thể chỉ dựa vào "from" để biết cột đã có hay
+  /// chưa — xem chú thích ở bước thêm `wallets_table.note`.
+  Future<bool> _hasColumn(String table, String column) async {
+    final rows = await customSelect(
+      'SELECT 1 FROM pragma_table_info(?) WHERE name = ?',
+      variables: [Variable.withString(table), Variable.withString(column)],
+    ).get();
+    return rows.isNotEmpty;
   }
 }
 

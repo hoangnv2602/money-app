@@ -358,4 +358,58 @@ void main() {
 
     await db.close();
   });
+
+  /// Máy đã lỡ chạy qua bước thêm cột "note" một lần trước đó (ví dụ bản migration cũ
+  /// còn lỗi thêm cột không điều kiện) nhưng "user_version" chưa kịp ghi lại là 6 —
+  /// lần mở kế tiếp vẫn thấy "from < 6" và cố thêm cột lần nữa. Đây đúng là lỗi thật đã
+  /// xảy ra: "duplicate column name: note".
+  void createV5DatabaseWithNoteAlreadyAdded() {
+    final db = sqlite3.open(file.path);
+
+    db.execute('''
+      CREATE TABLE wallets_table (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        wallet_id TEXT NOT NULL UNIQUE,
+        customer_id TEXT NULL,
+        name TEXT NOT NULL,
+        initial_balance INTEGER NOT NULL DEFAULT 0,
+        currency TEXT NOT NULL DEFAULT 'VND',
+        icon TEXT NULL,
+        color TEXT NULL,
+        wallet_type INTEGER NOT NULL DEFAULT 1,
+        bank_name TEXT NULL,
+        note TEXT NULL,
+        is_default INTEGER NOT NULL DEFAULT 0,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        exclude_from_total INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NULL,
+        remote_updated_at INTEGER NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        is_synced INTEGER NOT NULL DEFAULT 1
+      );
+    ''');
+
+    db.execute(
+      "INSERT INTO wallets_table (wallet_id, name, initial_balance, note, created_at) "
+      "VALUES ('w-1', 'Ví đã có cột note nhưng version chưa cập nhật', 500000, 'Đã có sẵn', 0)",
+    );
+
+    // Vẫn ghi 5, đúng như trạng thái kẹt giữa chừng mô tả ở trên.
+    db.execute('PRAGMA user_version = 5');
+    // ignore: deprecated_member_use — bản sqlite3 đang dùng chưa có close().
+    db.dispose();
+  }
+
+  test('cột ghi chú đã tồn tại sẵn thì nâng cấp không báo lỗi duplicate column', () async {
+    createV5DatabaseWithNoteAlreadyAdded();
+
+    final db = AppDatabase.forTesting(NativeDatabase(file));
+    final wallets = await db.select(db.walletsTable).get();
+
+    expect(wallets, hasLength(1));
+    expect(wallets.single.note, 'Đã có sẵn');
+
+    await db.close();
+  });
 }

@@ -11,7 +11,6 @@ import '../../../transaction/presentation/pages/add_transaction_page.dart';
 import '../../../transaction/presentation/pages/transfer_page.dart';
 import '../../../recurring_transaction/presentation/pages/recurring_transaction_list_page.dart';
 import '../../../wallet/presentation/pages/wallet_list_page.dart';
-import '../../../wallet/presentation/pages/add_wallet_page.dart';
 import '../../../budget/presentation/pages/budget_list_page.dart';
 import '../cubit/home_cubit.dart';
 import '../widgets/balance_card.dart';
@@ -280,13 +279,6 @@ class _MainPageState extends State<MainPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _buildAddOption(Icons.account_balance_wallet, 'Ví', () {
-                  Navigator.pop(ctx);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const AddWalletPage()),
-                  ).then((_) => _reload());
-                }),
                 _buildAddOption(Icons.receipt_long, 'Giao dịch', () {
                   Navigator.pop(ctx);
                   showModalBottomSheet(

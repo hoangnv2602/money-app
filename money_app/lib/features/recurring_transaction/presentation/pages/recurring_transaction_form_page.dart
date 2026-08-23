@@ -9,6 +9,8 @@ import '../../../category/domain/entities/category.dart';
 import '../../../category/domain/repositories/category_repository.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
+import '../../../category/presentation/pages/category_picker_page.dart';
+import '../../../../core/utils/category_icons.dart';
 import '../../domain/entities/recurring_transaction.dart';
 import '../cubit/recurring_transaction_cubit.dart';
 import '../../../transaction/presentation/widgets/amount_field.dart';
@@ -386,7 +388,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
           shrinkWrap: true,
           children: wallets
               .map((w) => ListTile(
-                    leading: _iconChip(_walletIcon(w.walletType), _parseColor(w.color)),
+                    leading: _iconChip(_walletIcon(w.walletType), parseCategoryColor(w.color)),
                     title: Text(w.name),
                     subtitle: Text(
                       '${format.format(w.balance)} '
@@ -406,39 +408,31 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
     );
   }
 
+  /// Dùng chung đúng một màn chọn danh mục với form thêm giao dịch — trước đây mỗi form
+  /// tự vẽ một bảng chọn khác nhau (có nơi phẳng, có nơi phân nhóm), tên gọi cũng lệch
+  /// nhau ("Chọn nhóm" so với "Chọn danh mục") dù cùng là chọn một danh mục.
+  ///
+  /// Loại giao dịch đã chọn sẵn bằng chip riêng ở trên nên ẩn thanh tab của màn chọn,
+  /// tránh để người dùng chọn nhầm danh mục khác loại.
   Future<void> _pickCategory() async {
-    final categories = _currentCategories;
+    // CategoryPickerPage tự lọc lại theo tab ngay cả khi đã ẩn thanh tab, nên phải trỏ
+    // đúng tab khớp với loại đã chọn — lệch tab là danh sách hiện ra trống trơn dù
+    // [_currentCategories] không hề rỗng.
+    const tabByType = {2: 0, 1: 1, 3: 2};
 
-    await showModalBottomSheet(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: categories.isEmpty
-            ? const Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'Chưa có danh mục nào cho loại giao dịch này',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppTheme.textSecondary),
-                ),
-              )
-            : ListView(
-                shrinkWrap: true,
-                children: categories
-                    .map((c) => ListTile(
-                          leading: _iconChip(_categoryIcon(c.icon), _parseColor(c.color)),
-                          title: Text(c.name),
-                          trailing: c.id == _category?.id
-                              ? const Icon(Icons.check, color: AppTheme.primaryColor)
-                              : null,
-                          onTap: () {
-                            Navigator.pop(ctx);
-                            setState(() => _category = c);
-                          },
-                        ))
-                    .toList(),
-              ),
+    final picked = await Navigator.push<Category>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CategoryPickerPage(
+          categories: _currentCategories,
+          selected: _category,
+          initialTab: tabByType[_transactionType] ?? 0,
+          showTypeTabs: false,
+        ),
       ),
     );
+
+    if (picked != null) setState(() => _category = picked);
   }
 
   Widget _iconChip(IconData icon, Color color) {
@@ -453,44 +447,12 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
     );
   }
 
-  Color _parseColor(String hex) {
-    try {
-      return Color(int.parse(hex.replaceFirst('#', '0xFF')));
-    } catch (_) {
-      return AppTheme.primaryColor;
-    }
-  }
-
   IconData _walletIcon(int walletType) => switch (walletType) {
         2 => Icons.account_balance,
         3 => Icons.account_balance_wallet,
         4 => Icons.savings_outlined,
         _ => Icons.payments_outlined,
       };
-
-  IconData _categoryIcon(String icon) {
-    return switch (icon) {
-      'school' => Icons.school_outlined,
-      'shopping_bag' => Icons.shopping_bag_outlined,
-      'receipt_long' => Icons.receipt_long_outlined,
-      'restaurant' => Icons.restaurant_outlined,
-      'directions_car' => Icons.directions_car_outlined,
-      'sports_esports' => Icons.sports_esports_outlined,
-      'medical_services' => Icons.medical_services_outlined,
-      'home' => Icons.home_outlined,
-      'work' => Icons.work_outlined,
-      'card_giftcard' => Icons.card_giftcard_outlined,
-      'trending_up' => Icons.trending_up,
-      'house' => Icons.house_outlined,
-      'borrow' => Icons.arrow_forward,
-      'lend' => Icons.arrow_back,
-      'coffee' => Icons.coffee_outlined,
-      'handshake' => Icons.handshake_outlined,
-      'star' => Icons.star_outline,
-      'category' => Icons.category_outlined,
-      _ => Icons.category_outlined,
-    };
-  }
 
   Future<void> _pickFrequency() async {
     await showModalBottomSheet(

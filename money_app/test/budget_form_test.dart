@@ -125,7 +125,7 @@ void main() {
       find.ancestor(of: find.byTooltip('Tháng sau'), matching: find.byType(IconButton)),
     );
     expect(nextMonth.onPressed, isNull);
-    expect(find.textContaining('Không đổi được nhóm và tháng'), findsOneWidget);
+    expect(find.textContaining('Không đổi được danh mục và tháng'), findsOneWidget);
   });
 
   testWidgets('sửa: lưu thì gửi số tiền mới cho đúng ngân sách đó', (tester) async {

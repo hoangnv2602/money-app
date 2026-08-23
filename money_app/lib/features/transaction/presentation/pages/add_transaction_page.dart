@@ -17,6 +17,7 @@ import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../category/presentation/pages/category_picker_page.dart';
 import '../../../../core/widgets/note_editor_page.dart';
+import '../../../../core/utils/category_icons.dart';
 import '../../domain/requests/create_transaction_request.dart';
 import '../../domain/requests/update_transaction_request.dart';
 
@@ -459,16 +460,16 @@ class _AddTransactionPageState extends State<AddTransactionPage>
               height: 40,
               decoration: BoxDecoration(
                 color: (_selectedCategory != null
-                    ? _parseColor(_selectedCategory!.color)
+                    ? parseCategoryColor(_selectedCategory!.color)
                     : AppTheme.primaryColor).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 _selectedCategory != null
-                    ? _getCategoryIcon(_selectedCategory!.icon)
+                    ? categoryIcon(_selectedCategory!.icon)
                     : Icons.category_outlined,
                 color: _selectedCategory != null
-                    ? _parseColor(_selectedCategory!.color)
+                    ? parseCategoryColor(_selectedCategory!.color)
                     : AppTheme.primaryColor,
                 size: 20,
               ),
@@ -476,7 +477,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                _selectedCategory?.name ?? 'Chọn nhóm',
+                _selectedCategory?.name ?? 'Chọn danh mục',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -775,7 +776,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                 context: ctx,
                 tiles: walletList.map((wallet) {
                   final isSelected = _selectedWallet?.id == wallet.id;
-                  final color = _parseColor(wallet.color);
+                  final color = parseCategoryColor(wallet.color);
 
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -917,39 +918,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   }
 
   /// Lỗi từ Dio kèm cả stack và URL; chỉ lấy phần thông điệp server trả về.
-
-  Color _parseColor(String hex) {
-    try {
-      return Color(int.parse(hex.replaceFirst('#', '0xFF')));
-    } catch (_) {
-      return AppTheme.primaryColor;
-    }
-  }
-
-  IconData _getCategoryIcon(String icon) {
-    return switch (icon) {
-      'school' => Icons.school_outlined,
-      'shopping_bag' => Icons.shopping_bag_outlined,
-      'receipt_long' => Icons.receipt_long_outlined,
-      'restaurant' => Icons.restaurant_outlined,
-      'directions_car' => Icons.directions_car_outlined,
-      'sports_esports' => Icons.sports_esports_outlined,
-      'medical_services' => Icons.medical_services_outlined,
-      'home' => Icons.home_outlined,
-      'work' => Icons.work_outlined,
-      'card_giftcard' => Icons.card_giftcard_outlined,
-      'trending_up' => Icons.trending_up,
-      'house' => Icons.house_outlined,
-      'borrow' => Icons.arrow_forward,
-      'lend' => Icons.arrow_back,
-      // Các icon danh mục hệ thống đang dùng thật.
-      'coffee' => Icons.coffee_outlined,
-      'handshake' => Icons.handshake_outlined,
-      'star' => Icons.star_outline,
-      'category' => Icons.category_outlined,
-      _ => Icons.category_outlined,
-    };
-  }
 
   IconData _getWalletIconForType(int walletType) {
     return switch (walletType) {

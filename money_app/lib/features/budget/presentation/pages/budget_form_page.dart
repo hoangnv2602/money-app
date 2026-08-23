@@ -8,6 +8,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../category/domain/entities/category.dart';
 import '../../../category/domain/repositories/category_repository.dart';
+import '../../../category/presentation/pages/category_picker_page.dart';
+import '../../../../core/utils/category_icons.dart';
 import '../../domain/entities/budget.dart';
 import '../../domain/repositories/budget_repository.dart';
 import '../../domain/requests/create_budget_request.dart';
@@ -177,52 +179,35 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
 
   Widget _buildCategoryField() {
     final color = _selectedCategory != null
-        ? _parseColor(_selectedCategory!.color)
+        ? parseCategoryColor(_selectedCategory!.color)
         : AppTheme.primaryColor;
 
     return Opacity(
       // Sửa thì không đổi được danh mục: UpdateBudgetRequest bên api/ chỉ nhận
       // name/amount/isActive.
       opacity: isEditing ? 0.6 : 1,
-      child: GestureDetector(
+      child: FormFieldRow(
+        icon: _selectedCategory != null ? categoryIcon(_selectedCategory!.icon) : Icons.category_outlined,
+        iconColor: color,
+        label: 'Danh mục',
+        value: _categoryLabel,
+        valueColor: (isEditing || _selectedCategory != null) ? null : AppTheme.textSecondary,
         onTap: isEditing ? null : _showCategoryPicker,
-        behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: [
-              LeadingIconChip(
-                icon: _selectedCategory != null
-                    ? _categoryIcon(_selectedCategory!.icon)
-                    : Icons.category_outlined,
-                color: color,
+        trailing: isEditing || _selectedCategory == null
+            ? null
+            // "Tổng cộng" (bỏ chọn danh mục) không nằm trong màn chọn — xoá thẳng ở đây,
+            // giống cách các trường tuỳ chọn khác trong app cho xoá bằng dấu X cạnh mũi tên.
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GestureDetector(
+                    onTap: () => setState(() => _selectedCategory = null),
+                    child: const Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+                ],
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Nhóm chi tiêu',
-                        style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                    const SizedBox(height: 2),
-                    Text(
-                      _categoryLabel,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: (isEditing || _selectedCategory != null)
-                            ? AppTheme.textPrimary
-                            : AppTheme.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (!isEditing)
-                const Icon(Icons.arrow_forward_ios, size: 14, color: AppTheme.textSecondary),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -329,130 +314,30 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     );
   }
 
-  void _showCategoryPicker() {
-    showModalBottomSheet(
-      context: context,
-      // Danh sách danh mục dài hơn nửa màn hình, nên sheet phải cuộn được và cao được
-      // quá 50% — để nguyên Column thường thì nó tràn và mấy nhóm cuối không bấm tới.
-      isScrollControlled: true,
-      constraints:
-          BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.8),
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text('Chọn nhóm',
-                  style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary)),
-              const SizedBox(height: 16),
-              if (_loadingCategories)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                )
-              else if (_categories.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Text(
-                    'Chưa tải được danh mục. Kiểm tra kết nối rồi thử lại.',
-                    style: TextStyle(color: AppTheme.textSecondary),
-                  ),
-                )
-              else
-                Flexible(
-                  child: ListView(
-                    shrinkWrap: true,
-                    children: [
-                      // "Tổng cộng" là ngân sách không bó theo danh mục — phải chọn
-                      // lại được sau khi đã trót chọn một nhóm.
-                      _categoryTile(
-                        ctx: ctx,
-                        icon: Icons.account_balance_wallet_outlined,
-                        color: AppTheme.primaryColor,
-                        name: 'Tổng cộng',
-                        subtitle: 'Hạn mức cho toàn bộ chi tiêu trong tháng',
-                        selected: _selectedCategory == null,
-                        onTap: () => setState(() => _selectedCategory = null),
-                      ),
-                      ...ListTile.divideTiles(
-                        context: ctx,
-                        tiles: _categories.map(
-                          (category) => _categoryTile(
-                            ctx: ctx,
-                            icon: _categoryIcon(category.icon),
-                            color: _parseColor(category.color),
-                            name: category.name,
-                            selected: _selectedCategory?.id == category.id,
-                            onTap: () => setState(() => _selectedCategory = category),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              const SizedBox(height: 8),
-            ],
-          ),
+  /// Dùng chung đúng một màn chọn danh mục với form thêm giao dịch/giao dịch định kỳ.
+  ///
+  /// Ngân sách chỉ có nghĩa với danh mục chi tiêu ([_loadCategories] đã lọc sẵn type
+  /// 2), nên ẩn thanh tab — hiện đủ ba tab Thu nhập/Vay nợ chỉ khiến chọn nhầm loại
+  /// không hợp lệ cho ngân sách. "Tổng cộng" (bỏ chọn danh mục) không nằm trong màn
+  /// chọn này, xem nút xoá cạnh mũi tên ở [_buildCategoryField].
+  Future<void> _showCategoryPicker() async {
+    if (_loadingCategories) return;
+
+    final picked = await Navigator.push<Category>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CategoryPickerPage(
+          categories: _categories,
+          selected: _selectedCategory,
+          showTypeTabs: false,
         ),
       ),
     );
+
+    if (picked != null) setState(() => _selectedCategory = picked);
   }
 
-  Widget _categoryTile({
-    required BuildContext ctx,
-    required IconData icon,
-    required Color color,
-    required String name,
-    String? subtitle,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(icon, color: color, size: 22),
-      ),
-      title: Text(name,
-          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
-      subtitle: subtitle == null
-          ? null
-          : Text(subtitle,
-              style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-      trailing: selected
-          ? const Icon(Icons.check_circle, color: AppTheme.primaryColor, size: 22)
-          : null,
-      onTap: () {
-        onTap();
-        Navigator.pop(ctx);
-      },
-    );
-  }
-
-  /// Mỗi nhóm chỉ được một ngân sách trong một tháng — API từ chối trùng bằng 400.
+  /// Mỗi danh mục chỉ được một ngân sách trong một tháng — API từ chối trùng bằng 400.
   ///
   /// Phải kiểm ở đây vì tạo ngân sách đi qua hàng đợi ngoại tuyến: repository ghi vào
   /// SQLite rồi trả về ngay, nên lỗi 400 của server rơi vào lượt đồng bộ sau và người
@@ -466,7 +351,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
 
     return _selectedCategory == null
         ? 'Tháng $_month/$_year đã có ngân sách tổng. Hãy sửa ngân sách đó thay vì tạo mới.'
-        : 'Tháng $_month/$_year đã có ngân sách cho nhóm ${_selectedCategory!.name}.';
+        : 'Tháng $_month/$_year đã có ngân sách cho danh mục ${_selectedCategory!.name}.';
   }
 
   Future<void> _onSave() async {
@@ -524,25 +409,6 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     }
   }
 
-  Color _parseColor(String hex) {
-    try {
-      return Color(int.parse(hex.replaceFirst('#', '0xFF')));
-    } catch (_) {
-      return AppTheme.primaryColor;
-    }
-  }
-
-  IconData _categoryIcon(String icon) => switch (icon) {
-        'total' => Icons.account_balance_wallet_outlined,
-        'restaurant' => Icons.restaurant_outlined,
-        'coffee' => Icons.coffee_outlined,
-        'car' => Icons.directions_car_outlined,
-        'shopping' => Icons.shopping_bag_outlined,
-        'entertainment' => Icons.sports_esports_outlined,
-        'receipt' => Icons.receipt_long_outlined,
-        'health' => Icons.medical_services_outlined,
-        _ => Icons.category_outlined,
-      };
 }
 
 class _LockedFieldsNote extends StatelessWidget {
@@ -553,7 +419,7 @@ class _LockedFieldsNote extends StatelessWidget {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 4),
       child: Text(
-        'Không đổi được nhóm và tháng sau khi tạo. Muốn đổi thì xoá ngân sách này rồi '
+        'Không đổi được danh mục và tháng sau khi tạo. Muốn đổi thì xoá ngân sách này rồi '
         'tạo lại.',
         style: TextStyle(fontSize: 12, color: AppTheme.textSecondary, height: 1.4),
       ),
@@ -583,7 +449,7 @@ class _ExplainerCard extends StatelessWidget {
           SizedBox(height: 6),
           Text(
             'Số đã tiêu chỉ tính giao dịch chi trong tháng và ở ví cùng loại tiền. Giao '
-            'dịch ghi trước cho tháng sau chưa được tính vào. Mỗi nhóm chỉ có một ngân '
+            'dịch ghi trước cho tháng sau chưa được tính vào. Mỗi danh mục chỉ có một ngân '
             'sách trong một tháng.',
             style: TextStyle(color: AppTheme.textSecondary, height: 1.4, fontSize: 13),
           ),

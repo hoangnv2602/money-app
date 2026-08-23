@@ -17,11 +17,17 @@ class CategoryPickerPage extends StatefulWidget {
   /// Tab mở sẵn: 0 = khoản chi, 1 = khoản thu, 2 = vay/nợ.
   final int initialTab;
 
+  /// Ẩn thanh tab khi chỗ gọi đã tự chọn sẵn đúng một loại giao dịch từ trước (ví dụ
+  /// ngân sách chỉ có nghĩa với chi tiêu, giao dịch định kỳ đã chọn loại bằng chip
+  /// riêng) — hiện đủ ba tab lúc đó chỉ khiến người dùng chọn nhầm loại không hợp lệ.
+  final bool showTypeTabs;
+
   const CategoryPickerPage({
     super.key,
     required this.categories,
     this.selected,
     this.initialTab = 0,
+    this.showTypeTabs = true,
   });
 
   @override
@@ -82,7 +88,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
-          'Chọn nhóm',
+          'Chọn danh mục',
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w600,
@@ -93,7 +99,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
       ),
       body: Column(
         children: [
-          _buildTabs(),
+          if (widget.showTypeTabs) _buildTabs(),
           Expanded(
             child: groups.isEmpty
                 ? _buildEmpty()

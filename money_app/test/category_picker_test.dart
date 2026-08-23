@@ -83,7 +83,7 @@ void main() {
   testWidgets('có tiêu đề, ba tab và ô tìm kiếm', (tester) async {
     await pump(tester);
 
-    expect(find.text('Chọn nhóm'), findsOneWidget);
+    expect(find.text('Chọn danh mục'), findsOneWidget);
     for (final tab in ['Khoản chi', 'Khoản thu', 'Vay/Nợ']) {
       expect(find.text(tab), findsOneWidget);
     }

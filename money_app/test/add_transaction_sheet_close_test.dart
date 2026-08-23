@@ -170,7 +170,7 @@ void main() {
     }
 
     expect(find.text('Số tiền'), findsOneWidget);
-    expect(find.text('Chọn nhóm'), findsOneWidget);
+    expect(find.text('Chọn danh mục'), findsOneWidget);
     expect(find.text('Thêm chi tiết'), findsOneWidget);
     expect(find.text('Lưu'), findsOneWidget);
   });

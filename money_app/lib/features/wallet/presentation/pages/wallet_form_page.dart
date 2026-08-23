@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_log.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/requests/create_wallet_request.dart';
 import '../../domain/requests/update_wallet_request.dart';
@@ -17,19 +18,26 @@ class WalletFormPage extends StatelessWidget {
   final WalletType walletType;
   final Wallet? wallet;
 
-  const WalletFormPage({super.key, required this.walletType}) : wallet = null;
+  /// True khi màn này được mở thẳng bằng `Navigator.push` (sửa ví, hoặc tạo mục tiêu
+  /// tiết kiệm mới từ danh sách mục tiêu) — đóng lại chỉ cần một lần `pop`. False khi
+  /// mở qua luồng chọn loại ví cũ (`AddWalletPage` -> route `/wallet-form` của
+  /// go_router), lúc đó phải đóng hai màn (cả màn chọn loại lẫn form này).
+  final bool standalone;
+
+  const WalletFormPage({super.key, required this.walletType, this.standalone = false}) : wallet = null;
 
   /// Sửa ví có sẵn — loại ví và đơn vị tiền tệ giữ nguyên từ lúc tạo, không cho đổi ở
   /// đây: đổi loại/tiền tệ sau khi đã có giao dịch sẽ làm số dư và lịch sử sai lệch.
   WalletFormPage.edit(Wallet wallet, {super.key})
       : wallet = wallet,
-        walletType = WalletTypeExtension.fromValue(wallet.walletType);
+        walletType = WalletTypeExtension.fromValue(wallet.walletType),
+        standalone = true;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<WalletCubit>(),
-      child: _WalletFormPageContent(walletType: walletType, wallet: wallet),
+      child: _WalletFormPageContent(walletType: walletType, wallet: wallet, standalone: standalone),
     );
   }
 }
@@ -37,8 +45,9 @@ class WalletFormPage extends StatelessWidget {
 class _WalletFormPageContent extends StatefulWidget {
   final WalletType walletType;
   final Wallet? wallet;
+  final bool standalone;
 
-  const _WalletFormPageContent({required this.walletType, this.wallet});
+  const _WalletFormPageContent({required this.walletType, this.wallet, required this.standalone});
 
   @override
   State<_WalletFormPageContent> createState() => _WalletFormPageContentState();
@@ -59,7 +68,11 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
 
   String _selectedCurrency = 'VND';
   bool _excludeFromTotal = false;
-  DateTime _endDate = DateTime.now().add(const Duration(days: 365));
+
+  /// Null = không đặt hạn — khớp đúng cách mục tiêu tiết kiệm dùng trước đây.
+  DateTime? _endDate;
+
+  bool _saving = false;
   WalletType get _type => widget.walletType;
   bool get _isEditing => widget.wallet != null;
 
@@ -74,6 +87,10 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
       _selectedCurrency = wallet.currency;
       _excludeFromTotal = wallet.excludeFromTotal;
       _balanceExpression = wallet.initialBalance == 0 ? '' : wallet.initialBalance.toStringAsFixed(0);
+      _goalExpression = wallet.targetAmount == null || wallet.targetAmount == 0
+          ? ''
+          : wallet.targetAmount!.toStringAsFixed(0);
+      _endDate = wallet.targetDate;
     }
   }
 
@@ -98,7 +115,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
     super.dispose();
   }
 
-  bool get _canSave => _nameController.text.isNotEmpty;
+  bool get _canSave => !_saving && _nameController.text.isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -172,8 +189,22 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
                         FormFieldRow(
                           icon: Icons.event_outlined,
                           label: 'Ngày kết thúc',
-                          value: _formatDate(_endDate),
+                          value: _endDate == null ? 'Không đặt hạn' : _formatDate(_endDate!),
+                          valueColor: _endDate == null ? AppTheme.textSecondary : null,
                           onTap: _showDatePicker,
+                          trailing: _endDate == null
+                              ? null
+                              : Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    GestureDetector(
+                                      onTap: () => setState(() => _endDate = null),
+                                      child: const Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+                                  ],
+                                ),
                         ),
                       ],
                     ]),
@@ -376,7 +407,13 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
               elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            child: const Text('Lưu', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            child: _saving
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Colors.white)),
+                  )
+                : const Text('Lưu', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           ),
         ),
       ),
@@ -430,7 +467,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   void _showDatePicker() async {
     final picked = await showAppDatePicker(
       context: context,
-      initialDate: _endDate,
+      initialDate: _endDate ?? DateTime.now().add(const Duration(days: 180)),
       firstDate: DateTime.now(),
       lastDate: DateTime(2100),
     );
@@ -443,43 +480,67 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
     return '${date.day}/${date.month}/${date.year}';
   }
 
-  void _onSave() {
+  Future<void> _onSave() async {
     final balance = AmountKeypad.evaluate(_balanceExpression);
-    // Ô "mục tiêu" và ngày kết thúc của ví tiết kiệm chưa đi tới đâu: cả WalletDto
-    // lẫn CreateWalletRequest bên api/ đều không có hai trường này. Trước đây form vẫn
-    // gửi lên và repository lặng lẽ bỏ đi — Map<String, dynamic> che mất chuyện đó.
-    // Muốn dùng thì phải mở rộng hợp đồng ở api/ trước.
+    final target = _type == WalletType.savings ? AmountKeypad.evaluate(_goalExpression) : 0.0;
+
+    setState(() => _saving = true);
+    final cubit = context.read<WalletCubit>();
     final wallet = widget.wallet;
+
     if (wallet != null) {
-      context.read<WalletCubit>().updateWallet(
-            wallet.id,
-            UpdateWalletRequest(
-              name: _nameController.text,
-              bankName: _bankController.text.isNotEmpty ? _bankController.text : null,
-              // Luôn gửi note (kể cả rỗng): null nghĩa là "không đổi" theo quy ước
-              // chung, còn ở đây người dùng có thể vừa xoá sạch ghi chú.
-              note: _noteController.text,
-              initialBalance: balance,
-              excludeFromTotal: _excludeFromTotal,
-            ),
-          );
-      // Sửa ví mở bằng Navigator.push thường từ màn chi tiết (không qua go_router như
-      // luồng thêm ví), nên đóng bằng Navigator.pop cho chắc thay vì context.pop() của
-      // go_router — và chỉ đóng đúng một màn, không như luồng thêm ví phải đóng hai.
-      Navigator.of(context).pop();
+      await cubit.updateWallet(
+        wallet.id,
+        UpdateWalletRequest(
+          name: _nameController.text,
+          bankName: _bankController.text.isNotEmpty ? _bankController.text : null,
+          // Luôn gửi note (kể cả rỗng): null nghĩa là "không đổi" theo quy ước
+          // chung, còn ở đây người dùng có thể vừa xoá sạch ghi chú.
+          note: _noteController.text,
+          initialBalance: balance,
+          excludeFromTotal: _excludeFromTotal,
+          // 0 là sentinel "bỏ mục tiêu" (xem UpdateWalletRequest.targetAmount) — chỉ gửi
+          // cho ví tiết kiệm, các loại ví khác không có hai ô này trên form nên không đổi.
+          targetAmount: _type == WalletType.savings ? target : null,
+          targetDate: _type == WalletType.savings
+              ? (_endDate ?? UpdateWalletRequest.clearTargetDate)
+              : null,
+        ),
+      );
+    } else {
+      await cubit.createWallet(CreateWalletRequest(
+        name: _nameController.text,
+        currency: _selectedCurrency,
+        walletType: _type.apiValue,
+        bankName: _bankController.text.isNotEmpty ? _bankController.text : null,
+        note: _noteController.text.isNotEmpty ? _noteController.text : null,
+        initialBalance: balance,
+        color: _getWalletColor(_type),
+        excludeFromTotal: _excludeFromTotal,
+        targetAmount: target > 0 ? target : null,
+        targetDate: _endDate,
+      ));
+    }
+
+    if (!mounted) return;
+
+    final state = cubit.state;
+    if (state is WalletError) {
+      setState(() => _saving = false);
+      AppLog.error('Không lưu được: ${state.message}');
       return;
     }
 
-    context.read<WalletCubit>().createWallet(CreateWalletRequest(
-          name: _nameController.text,
-          currency: _selectedCurrency,
-          walletType: _type.apiValue,
-          bankName: _bankController.text.isNotEmpty ? _bankController.text : null,
-          note: _noteController.text.isNotEmpty ? _noteController.text : null,
-          initialBalance: balance,
-          color: _getWalletColor(_type),
-          excludeFromTotal: _excludeFromTotal,
-        ));
+    AppLog.info(_isEditing ? 'Đã cập nhật' : 'Đã tạo ${_type.displayName.toLowerCase()}');
+
+    if (widget.standalone) {
+      // Mở thẳng bằng Navigator.push (sửa ví, hoặc tạo mục tiêu mới từ danh sách mục
+      // tiêu) — không qua go_router, nên đóng bằng Navigator.pop và chỉ một lần.
+      Navigator.of(context).pop(true);
+      return;
+    }
+
+    // Mở qua AddWalletPage -> route go_router: phải đóng cả hai màn.
     context.pop();
     context.pop();
   }

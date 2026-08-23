@@ -10,7 +10,7 @@ import '../../../subscription/presentation/cubit/subscription_cubit.dart';
 import '../../domain/entities/wallet.dart';
 import '../cubit/wallet_cubit.dart';
 import '../../../device/presentation/pages/device_list_page.dart';
-import '../../../goal/presentation/pages/goal_list_page.dart';
+import 'savings_goal_list_page.dart';
 import '../../../reminder/presentation/pages/reminder_list_page.dart';
 import 'add_wallet_page.dart';
 import 'wallet_detail_page.dart';
@@ -111,7 +111,7 @@ class _WalletListPageContent extends StatelessWidget {
                         label: 'Mục tiêu tiết kiệm',
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const GoalListPage()),
+                          MaterialPageRoute(builder: (_) => const SavingsGoalListPage()),
                         ),
                       ),
                       _buildDivider(),

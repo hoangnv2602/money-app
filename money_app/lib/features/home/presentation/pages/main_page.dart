@@ -23,7 +23,7 @@ import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/sync/services/connectivity_service.dart';
 import '../../../subscription/presentation/pages/subscription_page.dart';
 import '../../../reminder/presentation/pages/reminder_list_page.dart';
-import '../../../goal/presentation/pages/goal_list_page.dart';
+import '../../../wallet/presentation/pages/savings_goal_list_page.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -380,7 +380,7 @@ class _MainPageState extends State<MainPage> {
                 const SizedBox(height: 24),
                 QuickActions(
                   onAddTransaction: () => _openAddTransaction(context),
-                  onGoals: () => _openPage(const GoalListPage()),
+                  onGoals: () => _openPage(const SavingsGoalListPage()),
                   onReminders: () => _openPage(const ReminderListPage()),
                   onSubscription: () => _openPage(const SubscriptionPage()),
                 ),

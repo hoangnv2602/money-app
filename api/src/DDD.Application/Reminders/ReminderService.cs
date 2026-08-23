@@ -1,7 +1,7 @@
 using DDD.Budgets;
 using DDD.Common;
-using DDD.Goals;
 using DDD.RecurringRules;
+using DDD.Wallets;
 
 namespace DDD.Reminders;
 
@@ -16,20 +16,20 @@ public class ReminderService : IReminderService
 {
     private readonly IReminderRepository _reminderRepository;
     private readonly IBudgetRepository _budgetRepository;
-    private readonly IGoalRepository _goalRepository;
+    private readonly IWalletRepository _walletRepository;
     private readonly IRecurringRuleRepository _recurringRuleRepository;
     private readonly ResourceGuard _guard;
 
     public ReminderService(
         IReminderRepository reminderRepository,
         IBudgetRepository budgetRepository,
-        IGoalRepository goalRepository,
+        IWalletRepository walletRepository,
         IRecurringRuleRepository recurringRuleRepository,
         ResourceGuard guard)
     {
         _reminderRepository = reminderRepository;
         _budgetRepository = budgetRepository;
-        _goalRepository = goalRepository;
+        _walletRepository = walletRepository;
         _recurringRuleRepository = recurringRuleRepository;
         _guard = guard;
     }
@@ -163,9 +163,9 @@ public class ReminderService : IReminderService
                 break;
 
             case ReminderType.Goal:
-                var goal = await _goalRepository.GetByIdAsync(relatedId.Value)
-                    ?? throw new KeyNotFoundException("Goal not found");
-                _guard.EnsureCustomer(goal.CustomerId);
+                var wallet = await _walletRepository.GetByIdAsync(relatedId.Value)
+                    ?? throw new KeyNotFoundException("Wallet not found");
+                _guard.EnsureCustomer(wallet.CustomerId);
                 break;
 
             case ReminderType.Recurring:
@@ -187,7 +187,7 @@ public class ReminderService : IReminderService
         return reminder.ReminderType switch
         {
             ReminderType.Budget => (await _budgetRepository.GetByIdAsync(reminder.RelatedId.Value))?.Name,
-            ReminderType.Goal => (await _goalRepository.GetByIdAsync(reminder.RelatedId.Value))?.Name,
+            ReminderType.Goal => (await _walletRepository.GetByIdAsync(reminder.RelatedId.Value))?.Name,
             ReminderType.Recurring => (await _recurringRuleRepository.GetByIdAsync(reminder.RelatedId.Value))?.Description,
             _ => null
         };

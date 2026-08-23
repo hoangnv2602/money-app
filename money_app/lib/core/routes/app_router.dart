@@ -8,7 +8,7 @@ import '../../features/transaction/presentation/pages/transaction_list_page.dart
 import '../../features/transaction/presentation/pages/add_transaction_page.dart';
 import '../../features/transaction/presentation/pages/transfer_page.dart';
 import '../../features/device/presentation/pages/device_list_page.dart';
-import '../../features/goal/presentation/pages/goal_list_page.dart';
+import '../../features/wallet/presentation/pages/savings_goal_list_page.dart';
 import '../../features/reminder/presentation/pages/reminder_list_page.dart';
 import '../../features/wallet/domain/entities/wallet.dart';
 import '../../features/wallet/presentation/pages/wallet_form_page.dart';
@@ -62,7 +62,7 @@ class AppRouter {
       GoRoute(
         path: '/goals',
         name: 'goals',
-        builder: (context, state) => const GoalListPage(),
+        builder: (context, state) => const SavingsGoalListPage(),
       ),
 
       // Nhắc nhở

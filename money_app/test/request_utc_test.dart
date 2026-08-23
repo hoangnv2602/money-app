@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:money_app/features/goal/domain/requests/create_goal_request.dart';
 import 'package:money_app/features/recurring_transaction/domain/requests/create_recurring_transaction_request.dart';
 import 'package:money_app/features/reminder/domain/requests/create_reminder_request.dart';
 import 'package:money_app/features/transaction/domain/requests/create_transaction_request.dart';
 import 'package:money_app/features/transaction/domain/requests/create_transfer_request.dart';
 import 'package:money_app/features/transaction/domain/requests/update_transaction_request.dart';
+import 'package:money_app/features/wallet/domain/requests/create_wallet_request.dart';
 
 /// Postgres lưu `timestamp with time zone` và Npgsql từ chối `DateTime` có
 /// `Kind=Unspecified`: gửi giờ địa phương là API nổ DbUpdateException ngay khi lưu, với
@@ -53,8 +53,10 @@ void main() {
   });
 
   test('mục tiêu, nhắc nhở và định kỳ cũng gửi UTC', () {
+    // Mục tiêu không có request riêng — một ví tiết kiệm đặt TargetAmount/TargetDate
+    // CHÍNH LÀ mục tiêu, xem CreateWalletRequest.
     expectUtc(
-      CreateGoalRequest(name: 'Mua xe', targetAmount: 1, targetDate: local)
+      CreateWalletRequest(name: 'Mua xe', walletType: 4, targetAmount: 1, targetDate: local)
           .toJson()['targetDate'],
       'targetDate',
     );

@@ -6,7 +6,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../budget/presentation/cubit/budget_cubit.dart';
-import '../../../goal/presentation/cubit/goal_cubit.dart';
+import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../domain/entities/reminder.dart';
 import '../cubit/reminder_cubit.dart';
 import '../../../../core/widgets/app_date_picker.dart';
@@ -362,13 +362,15 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
         return state.budgets.map((b) => _RelatedOption(b.id, b.name)).toList();
       }
 
-      final cubit = sl<GoalCubit>();
-      await cubit.loadGoals();
+      final cubit = sl<WalletCubit>();
+      await cubit.loadWallets();
       final state = cubit.state;
       await cubit.close();
 
-      if (state is! GoalLoaded) return [];
-      return state.goals.map((g) => _RelatedOption(g.id, g.name)).toList();
+      if (state is! WalletLoaded) return [];
+      // Không có entity Goal riêng — một mục tiêu CHÍNH LÀ một ví tiết kiệm có đặt số
+      // tiền cần đạt, xem Wallet.isGoal.
+      return state.wallets.where((w) => w.isGoal).map((w) => _RelatedOption(w.id, w.name)).toList();
     } catch (_) {
       return [];
     }

@@ -107,7 +107,7 @@ void main() {
       // Chạm vào database để Drift thực sự chạy migration.
       final transactions = await db.select(db.transactionsTable).get();
 
-      expect(db.schemaVersion, 7);
+      expect(db.schemaVersion, 8);
 
       // Bảng cache được dựng lại nên rỗng — đúng như migration mô tả.
       expect(transactions, isEmpty);
@@ -439,11 +439,34 @@ void main() {
     await db.close();
   });
 
-  /// Schema v6: danh mục chưa có cột cha.
+  /// Schema v6: ví đã có cột note (thêm ở bước v5->v6) nhưng chưa có mục tiêu; danh mục
+  /// chưa có cột cha. Phải khai đủ wallets_table ở đây — bước v7->v8 bên dưới đụng vào
+  /// bảng này bất kể fixture đang kiểm bước nào, thiếu bảng là migration ném lỗi ngay.
   void createV6Database() {
     final db = sqlite3.open(file.path);
 
     db.execute('''
+      CREATE TABLE wallets_table (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        wallet_id TEXT NOT NULL UNIQUE,
+        customer_id TEXT NULL,
+        name TEXT NOT NULL,
+        initial_balance INTEGER NOT NULL DEFAULT 0,
+        currency TEXT NOT NULL DEFAULT 'VND',
+        icon TEXT NULL,
+        color TEXT NULL,
+        wallet_type INTEGER NOT NULL DEFAULT 1,
+        bank_name TEXT NULL,
+        note TEXT NULL,
+        is_default INTEGER NOT NULL DEFAULT 0,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        exclude_from_total INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NULL,
+        remote_updated_at INTEGER NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        is_synced INTEGER NOT NULL DEFAULT 1
+      );
       CREATE TABLE categories_table (
         id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
         category_id TEXT NOT NULL UNIQUE,
@@ -459,6 +482,10 @@ void main() {
       );
     ''');
 
+    db.execute(
+      "INSERT INTO wallets_table (wallet_id, name, initial_balance, created_at) "
+      "VALUES ('w-1', 'Tiết kiệm', 30000000, 0)",
+    );
     db.execute(
       "INSERT INTO categories_table (category_id, name, type, group_name, created_at) "
       "VALUES ('c-1', 'Ăn uống', 2, 'Thiết yếu', 0)",
@@ -495,6 +522,86 @@ void main() {
         .getSingle();
     expect(child.parentCategoryId, 'c-1');
     expect(child.parentCategoryName, 'Ăn uống');
+
+    await db.close();
+  });
+
+  /// Schema v7: danh mục đã có cột cha; ví chưa có số tiền/hạn mục tiêu.
+  void createV7Database() {
+    final db = sqlite3.open(file.path);
+
+    db.execute('''
+      CREATE TABLE wallets_table (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        wallet_id TEXT NOT NULL UNIQUE,
+        customer_id TEXT NULL,
+        name TEXT NOT NULL,
+        initial_balance INTEGER NOT NULL DEFAULT 0,
+        currency TEXT NOT NULL DEFAULT 'VND',
+        icon TEXT NULL,
+        color TEXT NULL,
+        wallet_type INTEGER NOT NULL DEFAULT 1,
+        bank_name TEXT NULL,
+        note TEXT NULL,
+        is_default INTEGER NOT NULL DEFAULT 0,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        exclude_from_total INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NULL,
+        remote_updated_at INTEGER NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        is_synced INTEGER NOT NULL DEFAULT 1
+      );
+      CREATE TABLE categories_table (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        category_id TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        icon TEXT NULL,
+        color TEXT NULL,
+        type INTEGER NOT NULL,
+        group_name TEXT NULL,
+        parent_category_id TEXT NULL,
+        parent_category_name TEXT NULL,
+        created_at INTEGER NOT NULL,
+        remote_updated_at INTEGER NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        is_synced INTEGER NOT NULL DEFAULT 1
+      );
+    ''');
+
+    db.execute(
+      "INSERT INTO wallets_table (wallet_id, name, initial_balance, created_at) "
+      "VALUES ('w-1', 'Tiết kiệm', 30000000, 0)",
+    );
+
+    db.execute('PRAGMA user_version = 7');
+    // ignore: deprecated_member_use — bản sqlite3 đang dùng chưa có close().
+    db.dispose();
+  }
+
+  test('nâng v7 lên v8 thì ví có thêm cột mục tiêu, dữ liệu cũ giữ nguyên', () async {
+    createV7Database();
+
+    final db = AppDatabase.forTesting(NativeDatabase(file));
+    final wallets = await db.select(db.walletsTable).get();
+
+    expect(wallets, hasLength(1));
+    expect(wallets.single.name, 'Tiết kiệm');
+    expect(wallets.single.targetAmount, isNull);
+    expect(wallets.single.targetDate, isNull);
+
+    await (db.update(db.walletsTable)..where((tbl) => tbl.walletId.equals('w-1'))).write(
+      WalletsTableCompanion(
+        targetAmount: Value(6000000000),
+        targetDate: Value(DateTime(2027, 1, 1)),
+      ),
+    );
+
+    final updated = await (db.select(db.walletsTable)
+          ..where((tbl) => tbl.walletId.equals('w-1')))
+        .getSingle();
+    expect(updated.targetAmount, 6000000000);
+    expect(updated.targetDate, DateTime(2027, 1, 1));
 
     await db.close();
   });

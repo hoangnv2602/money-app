@@ -44,7 +44,10 @@ def get(path, **params):
 wallets = get('/wallets')
 txns = get('/transactions', page=1, pageSize=500)
 budgets = get('/budgets')
-goals = get('/goals')
+
+# Không có endpoint /goals riêng: một ví tiết kiệm có targetAmount CHÍNH LÀ một mục
+# tiêu, xem WalletService.MapWalletToDto bên api/.
+goals = [w for w in wallets if w.get('targetAmount') is not None]
 
 # Tổng theo nhiều kỳ, cả gộp lẫn từng ví.
 periods = {
@@ -68,7 +71,6 @@ fixture = {
     'wallets': wallets,
     'transactions': txns,
     'budgets': budgets,
-    'goals': goals,
     'totals': totals,
 }
 

@@ -84,6 +84,12 @@ public class WalletService : IWalletService
 
         EnsureNoteFits(request.Note);
 
+        if (request.TargetAmount is { } newTarget && newTarget < 0)
+            throw new ArgumentException("Số tiền mục tiêu phải lớn hơn 0.");
+
+        if (request.TargetDate.HasValue)
+            EnsureHasTimeZone(request.TargetDate.Value, "Ngày kết thúc mục tiêu");
+
         // Gửi lại thao tác đã thành công thì trả lại bản ghi cũ, không tạo ví thứ hai.
         if (request.Id.HasValue)
         {
@@ -110,6 +116,8 @@ public class WalletService : IWalletService
             InitialBalance = request.InitialBalance,
             IsDefault = request.IsDefault,
             ExcludeFromTotal = request.ExcludeFromTotal,
+            TargetAmount = request.TargetAmount is > 0 ? request.TargetAmount : null,
+            TargetDate = request.TargetDate,
             IsActive = true
         };
 
@@ -137,6 +145,34 @@ public class WalletService : IWalletService
         if (request.IsActive.HasValue) wallet.IsActive = request.IsActive.Value;
         if (request.ExcludeFromTotal.HasValue) wallet.ExcludeFromTotal = request.ExcludeFromTotal.Value;
 
+        if (request.TargetAmount.HasValue)
+        {
+            if (request.TargetAmount.Value == 0)
+            {
+                wallet.TargetAmount = null;
+            }
+            else
+            {
+                if (request.TargetAmount.Value < 0)
+                    throw new ArgumentException("Số tiền mục tiêu phải lớn hơn 0.");
+
+                wallet.TargetAmount = request.TargetAmount.Value;
+            }
+        }
+
+        if (request.TargetDate.HasValue)
+        {
+            if (request.TargetDate.Value == DateTime.MinValue)
+            {
+                wallet.TargetDate = null;
+            }
+            else
+            {
+                EnsureHasTimeZone(request.TargetDate.Value, "Ngày kết thúc mục tiêu");
+                wallet.TargetDate = request.TargetDate.Value;
+            }
+        }
+
         wallet.UpdatedAt = DateTime.UtcNow;
         await _walletRepository.UpdateAsync(wallet);
 
@@ -162,15 +198,27 @@ public class WalletService : IWalletService
             throw new ArgumentException($"Ghi chú không được dài quá {MaxNoteLength} ký tự.");
     }
 
+    /// <summary>
+    /// Cột <c>TargetDate</c> là <c>timestamp with time zone</c>; Npgsql từ chối
+    /// <c>DateTime</c> có <c>Kind=Unspecified</c>. Server không đoán hộ được múi giờ.
+    /// </summary>
+    private static void EnsureHasTimeZone(DateTime value, string field)
+    {
+        if (value.Kind == DateTimeKind.Unspecified)
+            throw new ArgumentException($"{field} phải kèm múi giờ, ví dụ 2026-08-22T10:00:00Z.");
+    }
+
     private static WalletDto MapWalletToDto(Wallet wallet, decimal netAmount)
     {
-        return new WalletDto
+        var balance = wallet.InitialBalance + netAmount;
+
+        var dto = new WalletDto
         {
             Id = wallet.Id,
             CustomerId = wallet.CustomerId,
             Name = wallet.Name,
             InitialBalance = wallet.InitialBalance,
-            Balance = wallet.InitialBalance + netAmount,
+            Balance = balance,
             Currency = wallet.Currency,
             Color = wallet.Color,
             WalletType = (int)wallet.WalletType,
@@ -179,7 +227,52 @@ public class WalletService : IWalletService
             IsDefault = wallet.IsDefault,
             IsActive = wallet.IsActive,
             ExcludeFromTotal = wallet.ExcludeFromTotal,
-            CreatedAt = wallet.CreatedAt
+            CreatedAt = wallet.CreatedAt,
+            TargetAmount = wallet.TargetAmount,
+            TargetDate = wallet.TargetDate
         };
+
+        if (wallet.TargetAmount is { } target && target > 0)
+        {
+            var remaining = Math.Max(0, target - balance);
+            int? daysLeft = wallet.TargetDate.HasValue
+                ? (int)Math.Ceiling((wallet.TargetDate.Value.Date - DateTime.UtcNow.Date).TotalDays)
+                : null;
+
+            var status = EffectiveGoalStatus(remaining, daysLeft);
+
+            dto.RemainingAmount = remaining;
+            dto.ProgressPercent = Math.Min(100, Math.Round(balance / target * 100, 2));
+            dto.DaysLeft = daysLeft;
+            dto.MonthlyContributionNeeded = MonthlyNeeded(remaining, daysLeft);
+            dto.GoalStatus = (int)status;
+            dto.GoalStatusName = GoalStatusName(status);
+        }
+
+        return dto;
+    }
+
+    /// <summary>Đủ tiền là hoàn thành dù đã quá hạn; quá hạn mà chưa đủ mới tính là trễ.</summary>
+    private static GoalStatus EffectiveGoalStatus(decimal remaining, int? daysLeft)
+    {
+        if (remaining <= 0) return GoalStatus.Completed;
+        if (daysLeft.HasValue && daysLeft.Value < 0) return GoalStatus.Expired;
+        return GoalStatus.InProgress;
+    }
+
+    private static string GoalStatusName(GoalStatus status) => status switch
+    {
+        GoalStatus.Completed => "Hoàn thành",
+        GoalStatus.Expired => "Quá hạn",
+        _ => "Đang thực hiện"
+    };
+
+    /// <summary>Chia đều phần còn thiếu cho số tháng còn lại, tối thiểu một tháng.</summary>
+    private static decimal? MonthlyNeeded(decimal remaining, int? daysLeft)
+    {
+        if (remaining <= 0 || daysLeft is null || daysLeft <= 0) return null;
+
+        var months = Math.Max(1, Math.Ceiling(daysLeft.Value / 30.0));
+        return Math.Round(remaining / (decimal)months, 0);
     }
 }

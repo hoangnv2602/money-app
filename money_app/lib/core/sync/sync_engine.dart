@@ -246,6 +246,14 @@ class SyncEngine {
       isActive: Value(data['isActive'] as bool? ?? true),
       excludeFromTotal: Value(data['excludeFromTotal'] as bool? ?? false),
       createdAt: Value(DateTime.parse(data['createdAt'] as String)),
+      targetAmount: Value(
+        (data['targetAmount'] as num?) == null
+            ? null
+            : Money.toStorage((data['targetAmount'] as num).toDouble()),
+      ),
+      targetDate: Value(
+        data['targetDate'] == null ? null : DateTime.parse(data['targetDate'] as String),
+      ),
       remoteUpdatedAt: Value(item.updatedAt),
     );
 

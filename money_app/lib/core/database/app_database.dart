@@ -26,8 +26,10 @@ class AppDatabase extends _$AppDatabase {
   /// v5: danh mục nhớ tên nhóm để màn chọn danh mục gom thành thẻ.
   /// v6: ví có thêm ghi chú tự do.
   /// v7: danh mục có thêm danh mục cha (tối đa 2 cấp).
+  /// v8: ví có thêm số tiền/hạn mục tiêu — không còn bảng mục tiêu riêng, một ví tiết
+  /// kiệm CHÍNH LÀ một mục tiêu.
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   // For testing
   AppDatabase.forTesting(super.e);
@@ -83,8 +85,19 @@ class AppDatabase extends _$AppDatabase {
           // TableMigration là API drift còn đánh dấu experimental, nhưng đây là cách
           // duy nhất drift cho phép bỏ cột mà giữ dữ liệu. Bỏ qua cảnh báo có chủ đích
           // để `dart analyze` sạch — nếu drift đổi API thì chỗ này sẽ báo lỗi biên dịch.
+          //
+          // newColumns PHẢI liệt kê đủ mọi cột thêm sau này (note, targetAmount,
+          // targetDate): thiếu một cột ở đây thì drift tưởng nó có sẵn từ đời v3, viết
+          // thẳng tên cột (vd. "target_amount") vào câu SELECT copy dữ liệu — bảng cũ
+          // không có cột đó, và SQLite lặng lẽ coi định danh trong ngoặc kép không khớp
+          // cột nào là một CHUỖI VĂN BẢN thay vì báo lỗi, nên mọi dòng ví cũ bị gán giá
+          // trị đúng bằng tên cột. Với cột số (targetAmount) thì đọc lại ném lỗi ngay;
+          // với cột chữ (note) thì lỗi này âm thầm nên rất dễ lọt qua test.
           // ignore: experimental_member_use
-          await m.alterTable(TableMigration(walletsTable));
+          await m.alterTable(TableMigration(
+            walletsTable,
+            newColumns: [walletsTable.note, walletsTable.targetAmount, walletsTable.targetDate],
+          ));
         }
 
         if (from < 5) {
@@ -110,6 +123,18 @@ class AppDatabase extends _$AppDatabase {
           // nên không dính bẫy "duplicate column" như wallets_table.note ở trên.
           await m.addColumn(categoriesTable, categoriesTable.parentCategoryId);
           await m.addColumn(categoriesTable, categoriesTable.parentCategoryName);
+        }
+
+        if (from >= 4 && from < 8 && !await _hasColumn('wallets_table', 'target_amount')) {
+          // Cùng bẫy như wallets_table.note ở trên: máy nâng cấp từ trước v4 đã có
+          // cột này rồi vì bước "from < 4" dựng lại wallets_table bằng đúng định nghĩa
+          // Table mới nhất tại thời điểm chạy (kể cả hai cột mục tiêu thêm sau này).
+          //
+          // Chặn thêm bằng "from >= 4": gọi _hasColumn ngay sau khi TableMigration vừa
+          // chạy trong cùng một lượt nâng cấp (đường từ v2/v3) làm hỏng transaction của
+          // drift, ném lỗi đọc sai kiểu cột ở bước sau — tránh hẳn bằng cách không gọi.
+          await m.addColumn(walletsTable, walletsTable.targetAmount);
+          await m.addColumn(walletsTable, walletsTable.targetDate);
         }
       },
     );
@@ -192,6 +217,13 @@ class WalletsTable extends Table with _SyncColumns {
       boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().nullable()();
+
+  /// Số tiền mục tiêu nếu ví này đang được dùng làm mục tiêu tiết kiệm; null = ví
+  /// thường. Không có bảng mục tiêu riêng — một ví tiết kiệm CHÍNH LÀ một mục tiêu.
+  IntColumn get targetAmount => integer().nullable()();
+
+  /// Hạn hoàn thành; null = không đặt hạn.
+  DateTimeColumn get targetDate => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

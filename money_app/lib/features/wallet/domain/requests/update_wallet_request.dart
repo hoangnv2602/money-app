@@ -14,6 +14,21 @@ class UpdateWalletRequest {
   final bool? isActive;
   final bool? excludeFromTotal;
 
+  /// Null là không đổi. Muốn bỏ mục tiêu (ví quay lại là ví thường) thì truyền `0` —
+  /// một mục tiêu thật luôn phải lớn hơn 0 nên không phải giá trị hợp lệ nào khác, dùng
+  /// được làm giá trị "xoá" giống cách `''` xoá ghi chú.
+  final double? targetAmount;
+
+  /// Null là không đổi. Muốn bỏ hạn (không đặt hạn nữa) thì truyền
+  /// `DateTime.utc(1, 1, 1)` — khớp đúng `DateTime.MinValue` bên api/ dùng làm giá trị
+  /// "xoá". Phải dựng thẳng bằng `DateTime.utc(...)`, không phải `DateTime(1).toUtc()`:
+  /// đi qua giờ địa phương rồi mới quy đổi có thể lùi ngày xuống dưới năm 1, giá trị mà
+  /// .NET không biểu diễn được và ném lỗi phân tích cú pháp.
+  final DateTime? targetDate;
+
+  /// Giá trị "xoá hạn" cho [targetDate] — xem doc của trường đó.
+  static final DateTime clearTargetDate = DateTime.utc(1, 1, 1);
+
   const UpdateWalletRequest({
     this.name,
     this.color,
@@ -23,6 +38,8 @@ class UpdateWalletRequest {
     this.isDefault,
     this.isActive,
     this.excludeFromTotal,
+    this.targetAmount,
+    this.targetDate,
   });
 
   Map<String, dynamic> toJson() => {
@@ -34,5 +51,7 @@ class UpdateWalletRequest {
         if (isDefault != null) 'isDefault': isDefault,
         if (isActive != null) 'isActive': isActive,
         if (excludeFromTotal != null) 'excludeFromTotal': excludeFromTotal,
+        if (targetAmount != null) 'targetAmount': targetAmount,
+        if (targetDate != null) 'targetDate': targetDate!.toUtc().toIso8601String(),
       };
 }

@@ -217,8 +217,14 @@ Nút tải lại phải truyền `forceRefresh: true` xuống repository, không
 lại đúng dữ liệu vừa xem.
 
 Số dư ví, tổng thu/chi và số đã tiêu của ngân sách **tính tại máy** qua `FinanceService`,
-không hỏi API. Ví, giao dịch, ngân sách và danh mục đều đọc từ máy trước; mục tiêu, nhắc
-nhở, định kỳ và gói đăng ký thì vẫn online-only.
+không hỏi API. Ví, giao dịch, ngân sách và danh mục đều đọc từ máy trước; nhắc nhở, định
+kỳ và gói đăng ký thì vẫn online-only.
+
+**Không có entity Goal riêng.** Một ví tiết kiệm (`WalletType.savings`) đặt số tiền mục
+tiêu (`targetAmount`) CHÍNH LÀ một mục tiêu — lưu riêng thành bảng khác thì nó lệch với
+số dư thật của chính ví đó ngay lần đầu người dùng gửi tiền vào. Nhờ vậy mục tiêu cũng đọc
+từ máy trước như mọi ví khác; tiến độ (`FinanceCalculator.goalProgressPercent` và các hàm
+`goal*` khác) tính tại máy từ số dư đã đọc, không hỏi API — xem `SavingsGoalListPage`.
 
 **Đọc là đọc thuần — không gọi mạng.** Repository chỉ đọc SQLite; kéo dữ liệu về là việc
 của `SyncEngine`. Trước đây mỗi lượt đọc bắn kèm một lượt làm mới nền, và đó chính là thứ

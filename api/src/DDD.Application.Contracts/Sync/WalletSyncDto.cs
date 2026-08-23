@@ -22,4 +22,13 @@ public class WalletSyncDto
     public bool IsActive { get; set; }
     public bool ExcludeFromTotal { get; set; }
     public DateTime CreatedAt { get; set; }
+
+    /// <summary>
+    /// Số tiền/hạn mục tiêu nếu ví đang được dùng làm mục tiêu tiết kiệm; null = ví
+    /// thường. Gửi thô, không kèm phần trăm/còn thiếu đã tính sẵn — những số đó phụ
+    /// thuộc "bây giờ" nên phải tính lại tại máy, gửi kèm là số cũ ngay khi mở app offline.
+    /// </summary>
+    public decimal? TargetAmount { get; set; }
+
+    public DateTime? TargetDate { get; set; }
 }

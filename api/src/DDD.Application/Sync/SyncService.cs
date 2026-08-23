@@ -119,6 +119,8 @@ public class SyncService : ISyncService
         IsActive = w.IsActive,
         ExcludeFromTotal = w.ExcludeFromTotal,
         CreatedAt = w.CreatedAt,
+        TargetAmount = w.TargetAmount,
+        TargetDate = w.TargetDate,
     };
 
     private static TransactionSyncDto MapTransaction(Transaction t) => new()

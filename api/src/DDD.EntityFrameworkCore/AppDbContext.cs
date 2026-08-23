@@ -5,7 +5,6 @@ using DDD.Categories;
 using DDD.Common;
 using DDD.Customers;
 using DDD.Devices;
-using DDD.Goals;
 using DDD.Permissions;
 using DDD.RecurringRules;
 using DDD.Reminders;
@@ -29,7 +28,6 @@ public class AppDbContext : DbContext
     public DbSet<Wallet> Wallets { get; set; } = null!;
     public DbSet<Budget> Budgets { get; set; } = null!;
     public DbSet<RecurringRule> RecurringRules { get; set; } = null!;
-    public DbSet<Goal> Goals { get; set; } = null!;
     public DbSet<Reminder> Reminders { get; set; } = null!;
     public DbSet<SubscriptionPlan> SubscriptionPlans { get; set; } = null!;
     public DbSet<Subscription> Subscriptions { get; set; } = null!;

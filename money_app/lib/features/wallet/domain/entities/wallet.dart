@@ -49,6 +49,13 @@ class Wallet extends Equatable {
   final bool excludeFromTotal;
   final DateTime? createdAt;
 
+  /// Số tiền mục tiêu nếu ví này đang được dùng làm mục tiêu tiết kiệm; null = ví
+  /// thường. Không có entity Goal riêng — một ví tiết kiệm CHÍNH LÀ một mục tiêu.
+  final double? targetAmount;
+
+  /// Hạn hoàn thành; null = không đặt hạn.
+  final DateTime? targetDate;
+
   const Wallet({
     required this.id,
     required this.customerId,
@@ -64,7 +71,11 @@ class Wallet extends Equatable {
     this.isActive = true,
     this.excludeFromTotal = false,
     this.createdAt,
+    this.targetAmount,
+    this.targetDate,
   });
+
+  bool get isGoal => targetAmount != null && targetAmount! > 0;
 
   /// Chỉ dùng để thay số dư bằng số tính tại máy — các trường khác giữ nguyên.
   Wallet copyWith({double? balance}) => Wallet(
@@ -82,6 +93,8 @@ class Wallet extends Equatable {
         isActive: isActive,
         excludeFromTotal: excludeFromTotal,
         createdAt: createdAt,
+        targetAmount: targetAmount,
+        targetDate: targetDate,
       );
 
   factory Wallet.fromJson(Map<String, dynamic> json) {
@@ -103,6 +116,10 @@ class Wallet extends Equatable {
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'] as String)
           : null,
+      targetAmount: (json['targetAmount'] as num?)?.toDouble(),
+      targetDate: json['targetDate'] != null
+          ? DateTime.parse(json['targetDate'] as String)
+          : null,
     );
   }
 
@@ -117,6 +134,8 @@ class Wallet extends Equatable {
       'initialBalance': initialBalance,
       'isDefault': isDefault,
       'excludeFromTotal': excludeFromTotal,
+      if (targetAmount != null) 'targetAmount': targetAmount,
+      if (targetDate != null) 'targetDate': targetDate!.toUtc().toIso8601String(),
     };
   }
 
@@ -136,5 +155,7 @@ class Wallet extends Equatable {
         isActive,
         excludeFromTotal,
         createdAt,
+        targetAmount,
+        targetDate,
       ];
 }

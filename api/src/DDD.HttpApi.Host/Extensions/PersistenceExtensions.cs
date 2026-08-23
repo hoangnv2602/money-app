@@ -6,7 +6,6 @@ using DDD.Categories;
 using DDD.Customers;
 using DDD.Dashboard;
 using DDD.EntityFrameworkCore;
-using DDD.Goals;
 using DDD.Permissions;
 using DDD.RecurringRules;
 using DDD.Reminders;
@@ -56,7 +55,6 @@ public static class PersistenceExtensions
         services.AddScoped<ITransactionRepository, TransactionRepository>();
         services.AddScoped<IBudgetRepository, BudgetRepository>();
         services.AddScoped<IRecurringRuleRepository, RecurringRuleRepository>();
-        services.AddScoped<IGoalRepository, GoalRepository>();
         services.AddScoped<IReminderRepository, ReminderRepository>();
         services.AddScoped<ISyncRepository, SyncRepository>();
         services.AddScoped<ISubscriptionPlanRepository, SubscriptionPlanRepository>();

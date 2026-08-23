@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 using DDD.Common;
 using DDD.Customers;
-using DDD.Goals;
 using DDD.RecurringRules;
 using DDD.Transactions;
 
@@ -47,6 +46,18 @@ public class Wallet : ISyncable
     [MaxLength(500)]
     public string? Note { get; set; }
 
+    /// <summary>
+    /// Số tiền mục tiêu nếu ví này đang được dùng làm mục tiêu tiết kiệm; null nghĩa là
+    /// ví thường, không theo dõi tiến độ. Không có entity Goal riêng: một ví tiết kiệm
+    /// CHÍNH LÀ một mục tiêu, gắn thêm số tiền và hạn chót lại lệch khỏi số dư thật của
+    /// chính nó lúc người dùng gửi tiền vào.
+    /// </summary>
+    [Column(TypeName = "decimal(18,2)")]
+    public decimal? TargetAmount { get; set; }
+
+    /// <summary>Hạn hoàn thành mục tiêu; null nghĩa là không đặt hạn.</summary>
+    public DateTime? TargetDate { get; set; }
+
     public bool IsDefault { get; set; } = false;
     public bool IsActive { get; set; } = true;
     public bool ExcludeFromTotal { get; set; } = false;
@@ -58,6 +69,5 @@ public class Wallet : ISyncable
     public DateTime? DeletedAt { get; set; }
 
     public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
-    public ICollection<Goal> Goals { get; set; } = new List<Goal>();
     public ICollection<RecurringRule> RecurringRules { get; set; } = new List<RecurringRule>();
 }

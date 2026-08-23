@@ -93,6 +93,8 @@ class WalletRepositoryImpl implements WalletRepository {
             initialBalance: request.initialBalance,
             isDefault: request.isDefault,
             excludeFromTotal: request.excludeFromTotal,
+            targetAmount: request.targetAmount,
+            targetDate: request.targetDate,
           );
     final id = withId.id!;
 
@@ -110,6 +112,8 @@ class WalletRepositoryImpl implements WalletRepository {
       isDefault: withId.isDefault,
       excludeFromTotal: withId.excludeFromTotal,
       createdAt: DateTime.now(),
+      targetAmount: withId.targetAmount,
+      targetDate: withId.targetDate,
     );
 
     await localDataSource.saveWallet(wallet, isSynced: false);

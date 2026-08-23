@@ -188,4 +188,209 @@ public class WalletServiceTests
         Assert.Empty(wallets);
         await _wallets.Received(1).GetByCustomerIdAsync(OtherCustomerId);
     }
+
+    /// <summary>
+    /// Không có entity Goal riêng — một ví tiết kiệm CHÍNH LÀ một mục tiêu khi có
+    /// TargetAmount. Các test dưới đây thay cho GoalServiceTests đã xoá.
+    /// </summary>
+    [Fact]
+    public async Task A_wallet_with_no_target_amount_has_no_goal_fields()
+    {
+        var walletId = Guid.NewGuid();
+        _wallets.GetByIdAsync(walletId).Returns(new Wallet { Id = walletId, CustomerId = CustomerId });
+        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+
+        var wallet = await CreateService().GetByIdAsync(walletId);
+
+        Assert.Null(wallet!.ProgressPercent);
+        Assert.Null(wallet.RemainingAmount);
+        Assert.Null(wallet.GoalStatus);
+        Assert.Null(wallet.MonthlyContributionNeeded);
+    }
+
+    [Fact]
+    public async Task Create_saves_the_target_amount_and_date()
+    {
+        var targetDate = DateTime.UtcNow.AddMonths(6);
+        var request = new CreateWalletRequest
+        {
+            Name = "Mua xe máy", WalletType = 4, TargetAmount = 60_000_000m, TargetDate = targetDate
+        };
+
+        var wallet = await CreateService().CreateAsync(CustomerId, request);
+
+        Assert.Equal(60_000_000m, wallet.TargetAmount);
+        Assert.Equal(targetDate, wallet.TargetDate);
+        await _wallets.Received(1).AddAsync(
+            Arg.Is<Wallet>(w => w.TargetAmount == 60_000_000m && w.TargetDate == targetDate));
+    }
+
+    [Fact]
+    public async Task Create_treats_a_zero_or_missing_target_amount_as_no_goal()
+    {
+        var request = new CreateWalletRequest { Name = "Tiền mặt", WalletType = 1, TargetAmount = 0 };
+
+        var wallet = await CreateService().CreateAsync(CustomerId, request);
+
+        Assert.Null(wallet.TargetAmount);
+    }
+
+    [Fact]
+    public async Task Create_rejects_a_negative_target_amount()
+    {
+        var request = new CreateWalletRequest { Name = "Ví lạ", WalletType = 4, TargetAmount = -1 };
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateAsync(CustomerId, request));
+
+        await _wallets.DidNotReceive().AddAsync(Arg.Any<Wallet>());
+    }
+
+    [Fact]
+    public async Task Progress_percent_is_the_balance_over_the_target_capped_at_100()
+    {
+        var walletId = Guid.NewGuid();
+        _wallets.GetByIdAsync(walletId).Returns(new Wallet
+        {
+            Id = walletId,
+            CustomerId = CustomerId,
+            InitialBalance = 30_000_000m,
+            TargetAmount = 60_000_000m
+        });
+        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(5_000_000m);
+
+        var wallet = await CreateService().GetByIdAsync(walletId);
+
+        Assert.Equal(35_000_000m, wallet!.Balance);
+        Assert.Equal(58.33m, wallet.ProgressPercent);
+        Assert.Equal(25_000_000m, wallet.RemainingAmount);
+        Assert.Equal((int)GoalStatus.InProgress, wallet.GoalStatus);
+    }
+
+    [Fact]
+    public async Task Reaching_the_target_marks_the_goal_completed_even_past_the_deadline()
+    {
+        var walletId = Guid.NewGuid();
+        _wallets.GetByIdAsync(walletId).Returns(new Wallet
+        {
+            Id = walletId,
+            CustomerId = CustomerId,
+            InitialBalance = 20_000_000m,
+            TargetAmount = 20_000_000m,
+            TargetDate = DateTime.UtcNow.AddDays(-12)
+        });
+        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+
+        var wallet = await CreateService().GetByIdAsync(walletId);
+
+        Assert.Equal(100m, wallet!.ProgressPercent);
+        Assert.Equal(0m, wallet.RemainingAmount);
+        Assert.Equal((int)GoalStatus.Completed, wallet.GoalStatus);
+    }
+
+    [Fact]
+    public async Task Missing_the_deadline_without_reaching_the_target_is_expired()
+    {
+        var walletId = Guid.NewGuid();
+        _wallets.GetByIdAsync(walletId).Returns(new Wallet
+        {
+            Id = walletId,
+            CustomerId = CustomerId,
+            InitialBalance = 5_556_000m,
+            TargetAmount = 20_000_000m,
+            TargetDate = DateTime.UtcNow.AddDays(-12)
+        });
+        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+
+        var wallet = await CreateService().GetByIdAsync(walletId);
+
+        Assert.Equal((int)GoalStatus.Expired, wallet!.GoalStatus);
+        Assert.Null(wallet.MonthlyContributionNeeded);
+    }
+
+    [Fact]
+    public async Task Monthly_contribution_needed_splits_the_remaining_amount_over_the_months_left()
+    {
+        var walletId = Guid.NewGuid();
+        _wallets.GetByIdAsync(walletId).Returns(new Wallet
+        {
+            Id = walletId,
+            CustomerId = CustomerId,
+            InitialBalance = 0m,
+            TargetAmount = 6_000_000m,
+            TargetDate = DateTime.UtcNow.AddDays(60)
+        });
+        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+
+        var wallet = await CreateService().GetByIdAsync(walletId);
+
+        // 60 ngày còn lại -> 2 tháng -> 6tr / 2 = 3tr/tháng.
+        Assert.Equal(3_000_000m, wallet!.MonthlyContributionNeeded);
+    }
+
+    [Fact]
+    public async Task Update_with_zero_clears_the_target_amount()
+    {
+        var walletId = Guid.NewGuid();
+        _wallets.GetByIdAsync(walletId).Returns(new Wallet
+        {
+            Id = walletId,
+            CustomerId = CustomerId,
+            TargetAmount = 60_000_000m
+        });
+        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+
+        // 0 nghĩa là "xoá mục tiêu" (quy ước riêng cho trường TargetAmount) — null nghĩa
+        // là không đổi, đúng quy ước chung của mọi trường Update*.
+        var wallet = await CreateService().UpdateAsync(walletId, new UpdateWalletRequest { TargetAmount = 0 });
+
+        Assert.Null(wallet.TargetAmount);
+        Assert.Null(wallet.ProgressPercent);
+    }
+
+    [Fact]
+    public async Task Update_with_null_target_amount_leaves_the_existing_goal_untouched()
+    {
+        var walletId = Guid.NewGuid();
+        _wallets.GetByIdAsync(walletId).Returns(new Wallet
+        {
+            Id = walletId,
+            CustomerId = CustomerId,
+            TargetAmount = 60_000_000m
+        });
+        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+
+        var wallet = await CreateService().UpdateAsync(walletId, new UpdateWalletRequest { Name = "Đổi tên" });
+
+        Assert.Equal(60_000_000m, wallet.TargetAmount);
+    }
+
+    [Fact]
+    public async Task Update_with_min_value_date_clears_the_deadline()
+    {
+        var walletId = Guid.NewGuid();
+        _wallets.GetByIdAsync(walletId).Returns(new Wallet
+        {
+            Id = walletId,
+            CustomerId = CustomerId,
+            TargetAmount = 60_000_000m,
+            TargetDate = DateTime.UtcNow.AddMonths(6)
+        });
+        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+
+        var wallet = await CreateService().UpdateAsync(
+            walletId, new UpdateWalletRequest { TargetDate = DateTime.MinValue });
+
+        Assert.Null(wallet.TargetDate);
+        Assert.Null(wallet.DaysLeft);
+    }
+
+    [Fact]
+    public async Task Update_rejects_a_negative_target_amount()
+    {
+        var walletId = Guid.NewGuid();
+        _wallets.GetByIdAsync(walletId).Returns(new Wallet { Id = walletId, CustomerId = CustomerId });
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            CreateService().UpdateAsync(walletId, new UpdateWalletRequest { TargetAmount = -5 }));
+    }
 }

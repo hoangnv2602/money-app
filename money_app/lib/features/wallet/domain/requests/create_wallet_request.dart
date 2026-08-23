@@ -1,4 +1,7 @@
 /// Trùng với `CreateWalletRequest` bên api/src/DDD.Application.Contracts/Wallets/.
+///
+/// Mọi mốc thời gian gửi lên API đều phải là UTC — chuẩn hoá ngay trong `toJson` chứ
+/// không tin chỗ gọi, xem `create_transfer_request.dart` cho lý do đầy đủ.
 class CreateWalletRequest {
   /// Id do client sinh để tạo được ví lúc không có mạng. Gửi lại cùng id thì server
   /// trả về chính ví đó thay vì tạo thêm bản ghi thứ hai.
@@ -14,6 +17,10 @@ class CreateWalletRequest {
   final bool isDefault;
   final bool excludeFromTotal;
 
+  /// Bỏ trống hoặc <= 0 nghĩa là ví thường, không theo dõi tiến độ mục tiêu.
+  final double? targetAmount;
+  final DateTime? targetDate;
+
   const CreateWalletRequest({
     this.id,
     required this.name,
@@ -25,6 +32,8 @@ class CreateWalletRequest {
     this.initialBalance = 0,
     this.isDefault = false,
     this.excludeFromTotal = false,
+    this.targetAmount,
+    this.targetDate,
   });
 
   Map<String, dynamic> toJson() => {
@@ -38,5 +47,7 @@ class CreateWalletRequest {
         'initialBalance': initialBalance,
         'isDefault': isDefault,
         'excludeFromTotal': excludeFromTotal,
+        if (targetAmount != null) 'targetAmount': targetAmount,
+        if (targetDate != null) 'targetDate': targetDate!.toUtc().toIso8601String(),
       };
 }

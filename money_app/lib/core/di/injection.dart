@@ -15,10 +15,6 @@ import '../../features/device/data/datasources/device_remote_datasource.dart';
 import '../../features/device/data/repositories/device_repository_impl.dart';
 import '../../features/device/domain/repositories/device_repository.dart';
 import '../../features/device/presentation/cubit/device_cubit.dart';
-import '../../features/goal/data/datasources/goal_remote_datasource.dart';
-import '../../features/goal/data/repositories/goal_repository_impl.dart';
-import '../../features/goal/domain/repositories/goal_repository.dart';
-import '../../features/goal/presentation/cubit/goal_cubit.dart';
 import '../../features/reminder/data/datasources/reminder_remote_datasource.dart';
 import '../../features/reminder/data/repositories/reminder_repository_impl.dart';
 import '../../features/reminder/domain/repositories/reminder_repository.dart';
@@ -158,11 +154,6 @@ Future<void> initializeDependencies() async {
     () => HomeRemoteDataSourceImpl(sl<ApiService>()),
   );
 
-  // Mục tiêu tiết kiệm
-  sl.registerLazySingleton<GoalRemoteDataSource>(
-    () => GoalRemoteDataSourceImpl(sl<ApiService>()),
-  );
-
   sl.registerLazySingleton<ReminderRemoteDataSource>(
     () => ReminderRemoteDataSourceImpl(sl<ApiService>()),
   );
@@ -280,11 +271,6 @@ Future<void> initializeDependencies() async {
   );
 
   sl.registerFactory<HomeCubit>(() => HomeCubit(sl<HomeRepository>()));
-
-  sl.registerLazySingleton<GoalRepository>(
-    () => GoalRepositoryImpl(sl<GoalRemoteDataSource>()),
-  );
-  sl.registerFactory<GoalCubit>(() => GoalCubit(sl<GoalRepository>()));
 
   sl.registerLazySingleton<DeviceRepository>(
     () => DeviceRepositoryImpl(sl<DeviceRemoteDataSource>()),

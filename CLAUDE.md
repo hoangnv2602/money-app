@@ -19,7 +19,8 @@ cd money_app && flutter run -d chrome                    # trỏ sẵn vào :517
 ```
 
 Tài khoản demo: **demo@supperapp.com / Demo@12345**. Dữ liệu mẫu tạo lại bằng
-`dotnet run --project src/DDD.DbMigrator -- demo` (5 ví, 19 giao dịch, ngân sách, mục tiêu, nhắc nhở).
+`dotnet run --project src/DDD.DbMigrator -- demo` (7 ví — 3 trong đó có đặt mục tiêu tiết
+kiệm, xem mục "Ba quy tắc về tiền" — giao dịch, ngân sách, nhắc nhở).
 
 ## Giao kèo giữa API và client
 

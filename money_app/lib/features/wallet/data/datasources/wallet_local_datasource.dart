@@ -92,6 +92,8 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
       isActive: row.isActive,
       excludeFromTotal: row.excludeFromTotal,
       createdAt: row.createdAt,
+      targetAmount: row.targetAmount == null ? null : Money.fromStorage(row.targetAmount!),
+      targetDate: row.targetDate,
     );
   }
 
@@ -113,6 +115,10 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
       createdAt: wallet.createdAt == null
           ? const Value.absent()
           : Value(wallet.createdAt!),
+      targetAmount: Value(
+        wallet.targetAmount == null ? null : Money.toStorage(wallet.targetAmount!),
+      ),
+      targetDate: Value(wallet.targetDate),
       isSynced: Value(isSynced),
     );
   }

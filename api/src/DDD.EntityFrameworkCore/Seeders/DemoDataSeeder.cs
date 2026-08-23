@@ -2,7 +2,6 @@ using DDD.Budgets;
 using DDD.Categories;
 using DDD.Customers;
 using DDD.EntityFrameworkCore;
-using DDD.Goals;
 using DDD.RecurringRules;
 using DDD.Reminders;
 using DDD.Subscriptions;
@@ -33,6 +32,10 @@ public class DemoDataSeeder
     private static readonly Guid EWalletId = new("d0000000-0000-0000-0000-0000000000a3");
     private static readonly Guid SavingsWalletId = new("d0000000-0000-0000-0000-0000000000a4");
     private static readonly Guid UsdWalletId = new("d0000000-0000-0000-0000-0000000000a5");
+
+    // Ví tiết kiệm dùng làm mục tiêu — không có entity Goal riêng, xem Wallet.TargetAmount.
+    private static readonly Guid EmergencyFundWalletId = new("d0000000-0000-0000-0000-0000000000a6");
+    private static readonly Guid PhoneGoalWalletId = new("d0000000-0000-0000-0000-0000000000a7");
 
     // Nhóm danh mục
     private static readonly Guid EssentialGroupId = new("d0000000-0000-0000-0000-0000000000b1");
@@ -98,7 +101,6 @@ public class DemoDataSeeder
         _context.Budgets.AddRange(budgets);
 
         _context.RecurringRules.Add(BuildRecurringRule(thisMonth, now));
-        _context.Goals.AddRange(BuildGoals(now));
         _context.Reminders.AddRange(BuildReminders(now));
 
         await UpsertPlansAsync(now, cancellationToken);
@@ -135,7 +137,6 @@ public class DemoDataSeeder
         await _context.Budgets.Where(b => b.CustomerId == CustomerId).ExecuteDeleteAsync(cancellationToken);
         await _context.RecurringRules.IgnoreQueryFilters()
             .Where(r => r.CustomerId == CustomerId).ExecuteDeleteAsync(cancellationToken);
-        await _context.Goals.Where(g => g.CustomerId == CustomerId).ExecuteDeleteAsync(cancellationToken);
         await _context.Reminders.Where(r => r.CustomerId == CustomerId).ExecuteDeleteAsync(cancellationToken);
         await _context.Subscriptions.Where(s => s.CustomerId == CustomerId).ExecuteDeleteAsync(cancellationToken);
         await _context.Wallets.IgnoreQueryFilters()
@@ -269,8 +270,11 @@ public class DemoDataSeeder
         },
         new()
         {
-            Id = SavingsWalletId, CustomerId = CustomerId, Name = "Tiết kiệm", WalletType = WalletType.Savings,
+            // Ví tiết kiệm CHÍNH LÀ mục tiêu — không có bản ghi Goal riêng nào khác đi
+            // kèm. TargetAmount/TargetDate đặt thẳng lên ví.
+            Id = SavingsWalletId, CustomerId = CustomerId, Name = "Mua xe máy", WalletType = WalletType.Savings,
             InitialBalance = 30_000_000m, Currency = "VND", Color = "#F59E0B",
+            TargetAmount = 60_000_000m, TargetDate = now.AddMonths(6),
             // Ví tiết kiệm không tính vào tổng chi tiêu hàng ngày.
             ExcludeFromTotal = true, CreatedAt = now.AddMonths(-6)
         },
@@ -278,6 +282,22 @@ public class DemoDataSeeder
         {
             Id = UsdWalletId, CustomerId = CustomerId, Name = "Ví USD", WalletType = WalletType.Bank,
             InitialBalance = 500m, Currency = "USD", Color = "#0EA5E9", CreatedAt = now.AddMonths(-3)
+        },
+        new()
+        {
+            // Còn nhiều thời gian, tiến độ khá — minh hoạ thẻ "đang thực hiện".
+            Id = EmergencyFundWalletId, CustomerId = CustomerId, Name = "Quỹ dự phòng", WalletType = WalletType.Savings,
+            InitialBalance = 18_000_000m, Currency = "VND", Color = "#0D9488",
+            TargetAmount = 100_000_000m, TargetDate = now.AddMonths(14),
+            ExcludeFromTotal = true, CreatedAt = now.AddMonths(-4)
+        },
+        new()
+        {
+            // Hạn đã qua mà chưa đủ tiền — minh hoạ thẻ "quá hạn".
+            Id = PhoneGoalWalletId, CustomerId = CustomerId, Name = "Đổi điện thoại", WalletType = WalletType.Savings,
+            InitialBalance = 5_556_000m, Currency = "VND", Color = "#DC2626",
+            TargetAmount = 20_000_000m, TargetDate = now.AddDays(-12),
+            ExcludeFromTotal = true, CreatedAt = now.AddMonths(-8)
         }
     ];
 
@@ -505,53 +525,6 @@ public class DemoDataSeeder
         IsActive = true,
         CreatedAt = now.AddMonths(-6)
     };
-
-    /// <summary>
-    /// Mục tiêu ở đủ ba trạng thái để màn hình có cả ba kiểu thẻ: đang chạy, sắp xong,
-    /// và một cái quá hạn.
-    /// </summary>
-    private static List<Goal> BuildGoals(DateTime now) =>
-    [
-        new()
-        {
-        Id = new Guid("d0000000-0000-0000-0000-0000000000b9"),
-        CustomerId = CustomerId,
-        WalletId = SavingsWalletId,
-        Name = "Mua xe máy",
-        Description = "Tiết kiệm mua xe trong 12 tháng",
-        TargetAmount = 60_000_000m,
-        TargetDate = now.AddMonths(6),
-            Status = GoalStatus.InProgress,
-            IsActive = true,
-            CreatedAt = now.AddMonths(-6)
-        },
-        new()
-        {
-            Id = new Guid("d0000000-0000-0000-0000-0000000000bb"),
-            CustomerId = CustomerId,
-            WalletId = BankWalletId,
-            Name = "Quỹ dự phòng",
-            Description = "Sáu tháng chi phí sinh hoạt",
-            TargetAmount = 100_000_000m,
-            TargetDate = now.AddMonths(14),
-            Status = GoalStatus.InProgress,
-            IsActive = true,
-            CreatedAt = now.AddMonths(-4)
-        },
-        new()
-        {
-            Id = new Guid("d0000000-0000-0000-0000-0000000000bc"),
-            CustomerId = CustomerId,
-            WalletId = EWalletId,
-            Name = "Đổi điện thoại",
-            Description = "Hạn đã qua mà chưa đủ tiền",
-            TargetAmount = 20_000_000m,
-            TargetDate = now.AddDays(-12),
-            Status = GoalStatus.InProgress,
-            IsActive = true,
-            CreatedAt = now.AddMonths(-8)
-        }
-    ];
 
     /// <summary>Nhắc nhở đủ ba kiểu: sắp tới, quá hạn, và một cái đã xử lý xong.</summary>
     private static List<Reminder> BuildReminders(DateTime now) =>

@@ -213,4 +213,52 @@ class FinanceCalculator {
     final percent = currentAmount / targetAmount * 100;
     return percent > 100 ? 100 : percent;
   }
+
+  /// Còn thiếu bao nhiêu để đạt mục tiêu; 0 khi đã đạt hoặc vượt.
+  static int goalRemainingAmount({
+    required int currentAmount,
+    required int targetAmount,
+  }) {
+    final remaining = targetAmount - currentAmount;
+    return remaining > 0 ? remaining : 0;
+  }
+
+  /// Số ngày còn lại tới hạn; âm nghĩa là đã quá hạn. Null khi không đặt hạn.
+  ///
+  /// So theo ngày, bỏ giờ phút: một mục tiêu hết hạn lúc nửa đêm không nên hiện "còn 0
+  /// ngày" suốt cả hôm đó rồi đột ngột nhảy sang "quá hạn" giữa đêm.
+  static int? goalDaysLeft({required DateTime? targetDate, required DateTime now}) {
+    if (targetDate == null) return null;
+
+    final target = DateTime.utc(targetDate.year, targetDate.month, targetDate.day);
+    final today = DateTime.utc(now.year, now.month, now.day);
+    return target.difference(today).inDays;
+  }
+
+  /// Cần để dành mỗi tháng để kịp hạn. Null khi không đặt hạn, đã đạt, hoặc hạn đã qua.
+  ///
+  /// Chia đều phần còn thiếu cho số tháng còn lại, tối thiểu một tháng.
+  static int? goalMonthlyContributionNeeded({
+    required int remainingAmount,
+    required int? daysLeft,
+  }) {
+    if (remainingAmount <= 0 || daysLeft == null || daysLeft <= 0) return null;
+
+    final months = (daysLeft / 30.0).ceil();
+    final perMonth = remainingAmount / (months < 1 ? 1 : months);
+
+    // Server làm tròn ở mức đơn vị tiền tệ nguyên (decimal, trước khi nhân 100 để
+    // lưu trữ), không phải ở mức lưu trữ — làm tròn thẳng ở mức lưu trữ ra kết quả lẻ
+    // hơn (vd. .57 thay vì tròn lên nguyên đồng) và lệch với API.
+    return (perMonth / 100).round() * 100;
+  }
+
+  /// 1=Đang thực hiện, 2=Hoàn thành, 3=Quá hạn.
+  ///
+  /// Đủ tiền là hoàn thành dù đã quá hạn; quá hạn mà chưa đủ mới tính là trễ.
+  static int goalStatus({required int remainingAmount, required int? daysLeft}) {
+    if (remainingAmount <= 0) return 2;
+    if (daysLeft != null && daysLeft < 0) return 3;
+    return 1;
+  }
 }

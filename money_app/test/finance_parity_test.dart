@@ -111,7 +111,9 @@ void main() {
       checked++;
     }
 
-    expect(checked, 24, reason: 'phải đối chiếu đủ 4 kỳ x (gộp + 5 ví)');
+    final walletCount = (snapshot['wallets'] as List).length;
+    expect(checked, ranges.length * (walletCount + 1),
+        reason: 'phải đối chiếu đủ ${ranges.length} kỳ x (gộp + $walletCount ví)');
   });
 
   test('số đã tiêu của từng ngân sách khớp với API', () {
@@ -139,11 +141,14 @@ void main() {
   });
 
   test('tiến độ mục tiêu khớp với API', () {
-    for (final goal in snapshot['goals'] as List) {
-      final g = goal as Map<String, dynamic>;
-      final walletId = g['walletId'] as String?;
-      if (walletId == null) continue;
+    // Không có endpoint /goals riêng — một ví tiết kiệm có targetAmount CHÍNH LÀ một
+    // mục tiêu, xem WalletService.MapWalletToDto bên api/.
+    final goals = (snapshot['wallets'] as List)
+        .cast<Map<String, dynamic>>()
+        .where((w) => w['targetAmount'] != null);
 
+    for (final g in goals) {
+      final walletId = g['id'] as String;
       final wallet = walletsById[walletId]!;
       final current = FinanceCalculator.walletBalance(
         walletId: walletId,
@@ -151,15 +156,38 @@ void main() {
         rows: rows,
       );
 
+      final targetAmount = Money.toStorage((g['targetAmount'] as num).toDouble());
+      final remaining = FinanceCalculator.goalRemainingAmount(
+        currentAmount: current,
+        targetAmount: targetAmount,
+      );
       final percent = FinanceCalculator.goalProgressPercent(
         currentAmount: current,
-        targetAmount: Money.toStorage((g['targetAmount'] as num).toDouble()),
+        targetAmount: targetAmount,
+      );
+      final daysLeft = FinanceCalculator.goalDaysLeft(
+        targetDate: g['targetDate'] != null ? DateTime.parse(g['targetDate'] as String) : null,
+        now: capturedAt,
+      );
+      final status = FinanceCalculator.goalStatus(remainingAmount: remaining, daysLeft: daysLeft);
+      final monthlyNeeded = FinanceCalculator.goalMonthlyContributionNeeded(
+        remainingAmount: remaining,
+        daysLeft: daysLeft,
       );
 
-      expect(Money.fromStorage(current), (g['currentAmount'] as num).toDouble(),
-          reason: 'số tích luỹ của mục tiêu "${g['name']}" lệch');
+      expect(Money.fromStorage(current), (g['balance'] as num).toDouble(),
+          reason: 'số tích luỹ của ví mục tiêu "${g['name']}" lệch');
       expect(percent, closeTo((g['progressPercent'] as num).toDouble(), 0.01),
           reason: 'phần trăm tiến độ của "${g['name']}" lệch');
+      expect(Money.fromStorage(remaining), (g['remainingAmount'] as num).toDouble(),
+          reason: 'số còn thiếu của "${g['name']}" lệch');
+      expect(daysLeft, g['daysLeft'] as int?, reason: 'số ngày còn lại của "${g['name']}" lệch');
+      expect(status, g['goalStatus'] as int, reason: 'trạng thái của "${g['name']}" lệch');
+      expect(
+        monthlyNeeded == null ? null : Money.fromStorage(monthlyNeeded),
+        (g['monthlyContributionNeeded'] as num?)?.toDouble(),
+        reason: 'số cần để dành mỗi tháng của "${g['name']}" lệch',
+      );
     }
   });
 

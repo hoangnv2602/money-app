@@ -24,4 +24,11 @@ public class CreateWalletRequest
 
     public bool IsDefault { get; set; }
     public bool ExcludeFromTotal { get; set; }
+
+    /// <summary>
+    /// Bỏ trống hoặc &lt;= 0 nghĩa là ví thường, không theo dõi tiến độ mục tiêu.
+    /// </summary>
+    public decimal? TargetAmount { get; set; }
+
+    public DateTime? TargetDate { get; set; }
 }

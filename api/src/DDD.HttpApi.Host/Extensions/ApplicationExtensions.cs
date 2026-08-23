@@ -7,7 +7,6 @@ using DDD.Common;
 using DDD.Customers;
 using DDD.Dashboard;
 using DDD.Devices;
-using DDD.Goals;
 using DDD.Notifications;
 using DDD.Payments;
 using DDD.Permissions;
@@ -39,7 +38,6 @@ public static class ApplicationExtensions
         services.AddScoped<ISubscriptionService, SubscriptionService>();
         services.AddScoped<IWalletService, WalletService>();
         services.AddScoped<IRecurringRuleService, RecurringRuleService>();
-        services.AddScoped<IGoalService, GoalService>();
         services.AddScoped<IReminderService, ReminderService>();
         services.AddScoped<ISyncService, SyncService>();
         services.AddScoped<IPaymentService, PaymentService>();

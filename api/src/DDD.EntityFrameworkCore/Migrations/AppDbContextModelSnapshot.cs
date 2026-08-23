@@ -431,54 +431,6 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.ToTable("CustomerDevices", (string)null);
                 });
 
-            modelBuilder.Entity("DDD.Goals.Goal", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("CustomerId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Description")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<decimal>("TargetAmount")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<DateTime?>("TargetDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("WalletId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CustomerId");
-
-                    b.HasIndex("WalletId");
-
-                    b.ToTable("Goals", (string)null);
-                });
-
             modelBuilder.Entity("DDD.Permissions.Permission", b =>
                 {
                     b.Property<Guid>("Id")
@@ -893,6 +845,12 @@ namespace DDD.EntityFrameworkCore.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<decimal?>("TargetAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("TargetDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1017,24 +975,6 @@ namespace DDD.EntityFrameworkCore.Migrations
                         .IsRequired();
 
                     b.Navigation("Customer");
-                });
-
-            modelBuilder.Entity("DDD.Goals.Goal", b =>
-                {
-                    b.HasOne("DDD.Customers.Customer", "Customer")
-                        .WithMany()
-                        .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("DDD.Wallets.Wallet", "Wallet")
-                        .WithMany("Goals")
-                        .HasForeignKey("WalletId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.Navigation("Customer");
-
-                    b.Navigation("Wallet");
                 });
 
             modelBuilder.Entity("DDD.RecurringRules.RecurringRule", b =>
@@ -1192,8 +1132,6 @@ namespace DDD.EntityFrameworkCore.Migrations
 
             modelBuilder.Entity("DDD.Wallets.Wallet", b =>
                 {
-                    b.Navigation("Goals");
-
                     b.Navigation("RecurringRules");
 
                     b.Navigation("Transactions");

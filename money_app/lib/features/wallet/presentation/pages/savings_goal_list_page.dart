@@ -3,29 +3,32 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/finance/finance_calculator.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../domain/entities/goal.dart';
-import '../cubit/goal_cubit.dart';
-import 'goal_form_page.dart';
+import '../../../../core/utils/money.dart';
+import '../../domain/entities/wallet.dart';
+import '../cubit/wallet_cubit.dart';
+import 'wallet_form_page.dart';
 
 /// Danh sách mục tiêu tiết kiệm.
 ///
-/// Tiến độ của mỗi mục tiêu là số dư ví gắn kèm, do server tính — bỏ tiền vào ví là
-/// mục tiêu tự nhích lên, không cần thao tác riêng.
-class GoalListPage extends StatefulWidget {
-  const GoalListPage({super.key});
+/// Không có entity Goal riêng: một ví tiết kiệm ([WalletType.savings]) đặt số tiền mục
+/// tiêu (`targetAmount`) CHÍNH LÀ một mục tiêu — tiến độ lấy thẳng từ số dư của chính nó,
+/// tính tại máy giống mọi số dư ví khác nên vẫn đúng khi không có mạng.
+class SavingsGoalListPage extends StatefulWidget {
+  const SavingsGoalListPage({super.key});
 
   @override
-  State<GoalListPage> createState() => _GoalListPageState();
+  State<SavingsGoalListPage> createState() => _SavingsGoalListPageState();
 }
 
-class _GoalListPageState extends State<GoalListPage> {
-  late final GoalCubit _cubit;
+class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
+  late final WalletCubit _cubit;
 
   @override
   void initState() {
     super.initState();
-    _cubit = sl<GoalCubit>()..loadGoals();
+    _cubit = sl<WalletCubit>()..loadWallets();
   }
 
   @override
@@ -34,19 +37,23 @@ class _GoalListPageState extends State<GoalListPage> {
     super.dispose();
   }
 
-  Future<void> _reload() => _cubit.loadGoals();
+  Future<void> _reload() => _cubit.loadWallets(forceRefresh: true);
 
-  Future<void> _openForm([Goal? goal]) async {
+  Future<void> _openForm([Wallet? wallet]) async {
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => GoalFormPage(goal: goal)),
+      MaterialPageRoute(
+        builder: (_) => wallet == null
+            ? const WalletFormPage(walletType: WalletType.savings, standalone: true)
+            : WalletFormPage.edit(wallet),
+      ),
     );
     if (mounted) await _reload();
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<GoalCubit>.value(
+    return BlocProvider<WalletCubit>.value(
       value: _cubit,
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
@@ -63,13 +70,13 @@ class _GoalListPageState extends State<GoalListPage> {
           ),
           centerTitle: true,
         ),
-        body: BlocBuilder<GoalCubit, GoalState>(
+        body: BlocBuilder<WalletCubit, WalletState>(
           builder: (context, state) {
-            if (state is GoalLoading) {
+            if (state is WalletLoading || state is WalletInitial) {
               return const Center(child: CircularProgressIndicator());
             }
 
-            if (state is GoalError) {
+            if (state is WalletError) {
               return Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -87,7 +94,9 @@ class _GoalListPageState extends State<GoalListPage> {
               );
             }
 
-            final goals = state is GoalLoaded ? state.goals : const <Goal>[];
+            final goals = state is WalletLoaded
+                ? state.wallets.where((w) => w.isGoal).toList()
+                : const <Wallet>[];
             if (goals.isEmpty) return _buildEmptyState();
 
             return RefreshIndicator(
@@ -130,8 +139,8 @@ class _GoalListPageState extends State<GoalListPage> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Đặt mục tiêu như "mua xe", "quỹ dự phòng" và gắn với một ví — '
-              'tiến độ tự cập nhật theo số dư ví đó.',
+              'Một mục tiêu là một ví tiết kiệm có đặt số tiền cần đạt — bỏ tiền vào ví '
+              'đó là mục tiêu tự nhích lên, không cần thao tác riêng.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppTheme.textSecondary),
             ),
@@ -147,14 +156,32 @@ class _GoalListPageState extends State<GoalListPage> {
     );
   }
 
-  Widget _buildGoalCard(Goal goal) {
+  Widget _buildGoalCard(Wallet wallet) {
     final format = NumberFormat.currency(symbol: '', decimalDigits: 0);
-    final unit = goal.currency == 'VND' ? 'đ' : goal.currency;
-    final color = _statusColor(goal);
+    final unit = wallet.currency == 'VND' ? 'đ' : wallet.currency;
+
+    final currentAmount = Money.toStorage(wallet.balance);
+    final targetAmount = Money.toStorage(wallet.targetAmount!);
+    final remaining = FinanceCalculator.goalRemainingAmount(
+      currentAmount: currentAmount,
+      targetAmount: targetAmount,
+    );
+    final daysLeft = FinanceCalculator.goalDaysLeft(targetDate: wallet.targetDate, now: DateTime.now());
+    final monthlyNeeded = FinanceCalculator.goalMonthlyContributionNeeded(
+      remainingAmount: remaining,
+      daysLeft: daysLeft,
+    );
+    final status = FinanceCalculator.goalStatus(remainingAmount: remaining, daysLeft: daysLeft);
+    final percent = FinanceCalculator.goalProgressPercent(
+      currentAmount: currentAmount,
+      targetAmount: targetAmount,
+    );
+
+    final color = _statusColor(status);
 
     return InkWell(
-      onTap: () => _openForm(goal),
-      onLongPress: () => _confirmDelete(goal),
+      onTap: () => _openForm(wallet),
+      onLongPress: () => _confirmDelete(wallet),
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -174,26 +201,17 @@ class _GoalListPageState extends State<GoalListPage> {
                     color: color.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(_statusIcon(goal), color: color, size: 20),
+                  child: Icon(_statusIcon(status), color: color, size: 20),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        goal.name,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.textPrimary,
-                        ),
-                      ),
-                      Text(
-                        goal.walletName ?? 'Chưa gắn ví',
-                        style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-                      ),
-                    ],
+                  child: Text(
+                    wallet.name,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textPrimary,
+                    ),
                   ),
                 ),
                 Container(
@@ -203,7 +221,7 @@ class _GoalListPageState extends State<GoalListPage> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    goal.statusName,
+                    _statusName(status),
                     style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color),
                   ),
                 ),
@@ -213,7 +231,7 @@ class _GoalListPageState extends State<GoalListPage> {
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(
-                value: (goal.progressPercent / 100).clamp(0.0, 1.0),
+                value: (percent / 100).clamp(0.0, 1.0),
                 minHeight: 8,
                 backgroundColor: Colors.grey.shade200,
                 valueColor: AlwaysStoppedAnimation(color),
@@ -224,21 +242,18 @@ class _GoalListPageState extends State<GoalListPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '${format.format(goal.currentAmount)} / ${format.format(goal.targetAmount)} $unit',
+                  '${format.format(wallet.balance)} / ${format.format(wallet.targetAmount)} $unit',
                   style: const TextStyle(fontSize: 13, color: AppTheme.textPrimary),
                 ),
                 Text(
-                  '${goal.progressPercent.toStringAsFixed(0)}%',
+                  '${percent.toStringAsFixed(0)}%',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color),
                 ),
               ],
             ),
-            if (_buildHint(goal, format, unit) case final hint?) ...[
+            if (_buildHint(status, remaining, daysLeft, monthlyNeeded, format, unit) case final hint?) ...[
               const SizedBox(height: 6),
-              Text(
-                hint,
-                style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-              ),
+              Text(hint, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
             ],
           ],
         ),
@@ -247,45 +262,55 @@ class _GoalListPageState extends State<GoalListPage> {
   }
 
   /// Dòng gợi ý: còn thiếu bao nhiêu, cần để dành mỗi tháng bao nhiêu, còn mấy ngày.
-  String? _buildHint(Goal goal, NumberFormat format, String unit) {
-    if (goal.isCompleted) return 'Đã đạt mục tiêu 🎉';
-    if (goal.isCancelled) return null;
+  String? _buildHint(
+    int status,
+    int remaining,
+    int? daysLeft,
+    int? monthlyNeeded,
+    NumberFormat format,
+    String unit,
+  ) {
+    if (status == 2) return 'Đã đạt mục tiêu 🎉';
 
-    final parts = <String>['còn thiếu ${format.format(goal.remainingAmount)} $unit'];
+    final parts = <String>['còn thiếu ${format.format(Money.fromStorage(remaining))} $unit'];
 
-    if (goal.daysLeft != null) {
-      parts.add(goal.daysLeft! < 0
-          ? 'quá hạn ${goal.daysLeft!.abs()} ngày'
-          : 'còn ${goal.daysLeft} ngày');
+    if (daysLeft != null) {
+      parts.add(daysLeft < 0 ? 'quá hạn ${daysLeft.abs()} ngày' : 'còn $daysLeft ngày');
     }
 
-    if (goal.monthlyContributionNeeded != null) {
-      parts.add('cần ${format.format(goal.monthlyContributionNeeded)} $unit/tháng');
+    if (monthlyNeeded != null) {
+      parts.add('cần ${format.format(Money.fromStorage(monthlyNeeded))} $unit/tháng');
     }
 
     return parts.join(' • ');
   }
 
-  Color _statusColor(Goal goal) {
-    if (goal.isCompleted) return Colors.green;
-    if (goal.isExpired) return Colors.red;
-    if (goal.isCancelled) return AppTheme.textSecondary;
-    return AppTheme.primaryColor;
-  }
+  Color _statusColor(int status) => switch (status) {
+        2 => Colors.green,
+        3 => Colors.red,
+        _ => AppTheme.primaryColor,
+      };
 
-  IconData _statusIcon(Goal goal) {
-    if (goal.isCompleted) return Icons.check_circle_outline;
-    if (goal.isExpired) return Icons.warning_amber_rounded;
-    if (goal.isCancelled) return Icons.block;
-    return Icons.flag_outlined;
-  }
+  IconData _statusIcon(int status) => switch (status) {
+        2 => Icons.check_circle_outline,
+        3 => Icons.warning_amber_rounded,
+        _ => Icons.flag_outlined,
+      };
 
-  Future<void> _confirmDelete(Goal goal) async {
+  String _statusName(int status) => switch (status) {
+        2 => 'Hoàn thành',
+        3 => 'Quá hạn',
+        _ => 'Đang thực hiện',
+      };
+
+  Future<void> _confirmDelete(Wallet wallet) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Xoá mục tiêu'),
-        content: Text('Xoá "${goal.name}"? Số tiền trong ví không bị ảnh hưởng.'),
+        title: Text('Xoá "${wallet.name}"?'),
+        content: const Text(
+          'Ví này sẽ bị xoá khỏi danh sách. Giao dịch đã ghi trong ví vẫn được giữ lại.',
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Huỷ')),
           TextButton(
@@ -296,6 +321,6 @@ class _GoalListPageState extends State<GoalListPage> {
       ),
     );
 
-    if (confirmed == true) await _cubit.deleteGoal(goal.id);
+    if (confirmed == true) await _cubit.deleteWallet(wallet.id);
   }
 }

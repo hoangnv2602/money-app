@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
@@ -9,6 +8,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../cubit/transaction_cubit.dart';
+import '../widgets/amount_field.dart';
+import '../widgets/amount_keypad.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../domain/requests/create_transfer_request.dart';
@@ -28,9 +29,15 @@ class _TransferPageState extends State<TransferPage> {
   late final TransactionCubit _transactionCubit;
   late final WalletCubit _walletCubit;
 
-  final _amountController = TextEditingController();
-  final _receivedController = TextEditingController();
   final _noteController = TextEditingController();
+
+  /// Biểu thức đang gõ cho từng ô tiền — xem [AmountKeypad.expression].
+  String _amountExpression = '';
+  String _receivedExpression = '';
+
+  /// Ô tiền nào đang mở bàn phím: 'amount', 'received', hoặc null nếu chưa mở ô nào.
+  /// Chỉ một bàn phím hiện tại một thời điểm, giống một bàn phím hệ thống chuyển ô.
+  String? _openAmountField;
 
   Wallet? _fromWallet;
   Wallet? _toWallet;
@@ -46,22 +53,16 @@ class _TransferPageState extends State<TransferPage> {
 
   @override
   void dispose() {
-    _amountController.dispose();
-    _receivedController.dispose();
     _noteController.dispose();
     _transactionCubit.close();
     _walletCubit.close();
     super.dispose();
   }
 
-  double get _amount =>
-      double.tryParse(_amountController.text.replaceAll(',', '')) ?? 0;
+  double get _amount => AmountKeypad.evaluate(_amountExpression);
 
-  double? get _receivedAmount {
-    final text = _receivedController.text.replaceAll(',', '');
-    if (text.isEmpty) return null;
-    return double.tryParse(text);
-  }
+  double? get _receivedAmount =>
+      _receivedExpression.isEmpty ? null : AmountKeypad.evaluate(_receivedExpression);
 
   /// Hai ví khác loại tiền thì app không thể tự quy đổi (không có tỷ giá),
   /// nên bắt buộc người dùng nhập số tiền thực nhận.
@@ -174,17 +175,29 @@ class _TransferPageState extends State<TransferPage> {
                 ]),
                 const SizedBox(height: 16),
                 _buildCard([
-                  _buildAmountField(
-                    controller: _amountController,
+                  AmountField(
                     label: 'Số tiền chuyển',
-                    suffix: _fromWallet?.currency ?? '',
+                    expression: _amountExpression,
+                    currency: _fromWallet?.currency ?? 'VND',
+                    isOpen: _openAmountField == 'amount',
+                    onTap: () => setState(() => _openAmountField = 'amount'),
+                    onClear: () => setState(() {
+                      _amountExpression = '';
+                      _openAmountField = 'amount';
+                    }),
                   ),
                   if (_needsReceivedAmount) ...[
                     const Divider(height: 1, indent: 16),
-                    _buildAmountField(
-                      controller: _receivedController,
+                    AmountField(
                       label: 'Số tiền nhận',
-                      suffix: _toWallet?.currency ?? '',
+                      expression: _receivedExpression,
+                      currency: _toWallet?.currency ?? 'VND',
+                      isOpen: _openAmountField == 'received',
+                      onTap: () => setState(() => _openAmountField = 'received'),
+                      onClear: () => setState(() {
+                        _receivedExpression = '';
+                        _openAmountField = 'received';
+                      }),
                     ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -234,7 +247,37 @@ class _TransferPageState extends State<TransferPage> {
           ),
         ),
         _buildSaveBar(context),
+        // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
+        if (_openAmountField != null) _buildAmountKeypad(),
       ],
+    );
+  }
+
+  Widget _buildAmountKeypad() {
+    final isAmount = _openAmountField == 'amount';
+    final expression = isAmount ? _amountExpression : _receivedExpression;
+
+    return AmountKeypad(
+      expression: expression,
+      onChanged: (value) => setState(() {
+        if (isAmount) {
+          _amountExpression = value;
+        } else {
+          _receivedExpression = value;
+        }
+      }),
+      onDone: () => setState(() {
+        // Rút gọn phép tính thành kết quả cuối, giữ nguyên biểu thức thì người dùng
+        // không biết cuối cùng mình ghi bao nhiêu.
+        final value = AmountKeypad.evaluate(expression);
+        final resolved = value == 0 ? '' : value.toStringAsFixed(0);
+        if (isAmount) {
+          _amountExpression = resolved;
+        } else {
+          _receivedExpression = resolved;
+        }
+        _openAmountField = null;
+      }),
     );
   }
 
@@ -337,28 +380,6 @@ class _TransferPageState extends State<TransferPage> {
               '${format.format(wallet.balance)} $unit',
               style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
             ),
-    );
-  }
-
-  Widget _buildAmountField({
-    required TextEditingController controller,
-    required String label,
-    required String suffix,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: TextField(
-        controller: controller,
-        keyboardType: TextInputType.number,
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        onChanged: (_) => setState(() {}),
-        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        decoration: InputDecoration(
-          labelText: label,
-          suffixText: suffix == 'VND' ? 'đ' : suffix,
-          border: InputBorder.none,
-        ),
-      ),
     );
   }
 

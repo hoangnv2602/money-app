@@ -9,6 +9,8 @@ import 'package:money_app/features/budget/presentation/cubit/budget_cubit.dart';
 import 'package:money_app/features/budget/presentation/pages/budget_form_page.dart';
 import 'package:money_app/features/category/domain/entities/category.dart';
 import 'package:money_app/features/category/domain/repositories/category_repository.dart';
+import 'package:money_app/features/transaction/presentation/widgets/amount_field.dart';
+import 'package:money_app/features/transaction/presentation/widgets/amount_keypad.dart';
 
 /// Form ngân sách trước đây không mở được từ đâu cả (route `/home/budget-form` chưa
 /// từng được đăng ký) và không có đường sửa. Những test này giữ cho cả hai chiều sống.
@@ -27,6 +29,34 @@ void main() {
   Future<void> pumpForm(WidgetTester tester, BudgetFormArgs args) async {
     await tester.pumpWidget(MaterialApp(home: BudgetFormPage(args: args)));
     await tester.pumpAndSettle();
+  }
+
+  /// Gõ số tiền qua bàn phím tính tiền riêng — đúng cách người dùng thật nhập số kể từ
+  /// khi ô tiền chuyển sang dùng chung [AmountField]/[AmountKeypad] với màn Thêm giao
+  /// dịch, thay cho bàn phím hệ thống của [TextField] trước đây.
+  Future<void> enterAmount(WidgetTester tester, String digits) async {
+    // Chưa mở thì mới cần chạm mở — tạo mới đã tự mở sẵn bàn phím (autofocus), chạm lại
+    // trúng đúng ô đang bị bàn phím che nên vô ích.
+    if (find.byType(AmountKeypad).evaluate().isEmpty) {
+      await tester.tap(find.byType(AmountField));
+      await tester.pump();
+    }
+
+    // Xoá sạch trước: đang sửa thì ô đã có sẵn số cũ, gõ thẳng số mới vào sẽ nối đuôi
+    // thay vì thay thế, đúng như bàn phím tính tiền hoạt động thật.
+    await tester.tap(find.descendant(of: find.byType(AmountKeypad), matching: find.text('C')));
+    await tester.pump();
+
+    for (final digit in digits.split('')) {
+      await tester.tap(find.descendant(
+        of: find.byType(AmountKeypad),
+        matching: find.text(digit),
+      ));
+      await tester.pump();
+    }
+
+    await tester.tap(find.text('XONG'));
+    await tester.pump();
   }
 
   testWidgets('tạo mới: dùng tháng đang xem ở danh sách, không phải tháng hiện tại',
@@ -49,8 +79,7 @@ void main() {
   testWidgets('nhập số tiền rồi lưu thì gửi đúng tháng đang chọn', (tester) async {
     await pumpForm(tester, const BudgetFormArgs(month: 8, year: 2026));
 
-    await tester.enterText(find.byType(TextField), '500000');
-    await tester.pump();
+    await enterAmount(tester, '500000');
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
 
@@ -67,6 +96,11 @@ void main() {
       (tester) async {
     await pumpForm(tester, const BudgetFormArgs(month: 12, year: 2026));
 
+    // Tạo mới thì bàn phím số mở sẵn (autofocus), che mất phần dưới màn hình nhỏ —
+    // phải đóng lại mới chạm được tới nút đổi tháng, đúng như người dùng thật.
+    await tester.tap(find.text('XONG'));
+    await tester.pump();
+
     await tester.tap(find.byTooltip('Tháng sau'));
     await tester.pump();
 
@@ -77,7 +111,7 @@ void main() {
     await pumpForm(tester, BudgetFormArgs(budget: _existingBudget()));
 
     expect(find.text('Sửa ngân sách'), findsOneWidget);
-    expect(find.text('750000'), findsOneWidget);
+    expect(find.text('750,000'), findsOneWidget);
     expect(find.text('Ăn uống'), findsOneWidget);
     expect(find.text('Tháng 7/2026'), findsOneWidget);
   });
@@ -97,8 +131,7 @@ void main() {
   testWidgets('sửa: lưu thì gửi số tiền mới cho đúng ngân sách đó', (tester) async {
     await pumpForm(tester, BudgetFormArgs(budget: _existingBudget()));
 
-    await tester.enterText(find.byType(TextField), '900000');
-    await tester.pump();
+    await enterAmount(tester, '900000');
     await tester.tap(find.text('Lưu thay đổi'));
     await tester.pumpAndSettle();
 
@@ -124,8 +157,7 @@ void main() {
     ];
     await pumpForm(tester, const BudgetFormArgs(month: 8, year: 2026));
 
-    await tester.enterText(find.byType(TextField), '500000');
-    await tester.pump();
+    await enterAmount(tester, '500000');
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
 
@@ -154,8 +186,7 @@ void main() {
     await tester.tap(find.text('Ăn uống').last);
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField), '500000');
-    await tester.pump();
+    await enterAmount(tester, '500000');
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
 
@@ -169,8 +200,7 @@ void main() {
     budgets.failOnCreate = true;
     await pumpForm(tester, const BudgetFormArgs(month: 8, year: 2026));
 
-    await tester.enterText(find.byType(TextField), '500000');
-    await tester.pump();
+    await enterAmount(tester, '500000');
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
 

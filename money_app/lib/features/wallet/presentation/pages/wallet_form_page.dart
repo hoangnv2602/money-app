@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
@@ -7,6 +6,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/requests/create_wallet_request.dart';
 import '../cubit/wallet_cubit.dart';
+import '../../../transaction/presentation/widgets/amount_field.dart';
+import '../../../transaction/presentation/widgets/amount_keypad.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 
 class WalletFormPage extends StatelessWidget {
@@ -34,9 +35,15 @@ class _WalletFormPageContent extends StatefulWidget {
 
 class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   final _nameController = TextEditingController();
-  final _balanceController = TextEditingController();
-  final _goalController = TextEditingController();
   final _bankController = TextEditingController();
+
+  /// Biểu thức đang gõ cho từng ô tiền — xem [AmountKeypad.expression].
+  String _balanceExpression = '';
+  String _goalExpression = '';
+
+  /// Ô tiền nào đang mở bàn phím: 'balance', 'goal', hoặc null nếu chưa mở ô nào.
+  /// Chỉ một bàn phím hiện tại một thời điểm, giống một bàn phím hệ thống chuyển ô.
+  String? _openAmountField;
 
   String _selectedCurrency = 'VND';
   bool _excludeFromTotal = false;
@@ -59,8 +66,6 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   @override
   void dispose() {
     _nameController.dispose();
-    _balanceController.dispose();
-    _goalController.dispose();
     _bankController.dispose();
     super.dispose();
   }
@@ -109,14 +114,10 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
                   ],
 
                   if (_type == WalletType.cash || _type == WalletType.bank || _type == WalletType.savings) ...[
-                    _buildSectionLabel('Số dư ban đầu'),
-                    const SizedBox(height: 8),
-                    _buildTextField(
-                      controller: _balanceController,
-                      hint: '0',
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d,]+'))],
-                    ),
+                    // AmountField tự vẽ nhãn bên trong ô, không cần nhãn riêng phía
+                    // trên như các trường khác — giống cách trình bày ở màn Thêm
+                    // giao dịch.
+                    _buildAmountBox(label: 'Số dư ban đầu', field: 'balance'),
                     const SizedBox(height: 20),
                   ],
 
@@ -134,14 +135,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
                   ],
 
                   if (_type == WalletType.savings) ...[
-                    _buildSectionLabel('Mục tiêu'),
-                    const SizedBox(height: 8),
-                    _buildTextField(
-                      controller: _goalController,
-                      hint: '0',
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d,]+'))],
-                    ),
+                    _buildAmountBox(label: 'Mục tiêu', field: 'goal'),
                     const SizedBox(height: 20),
 
                     _buildSectionLabel('Ngày kết thúc'),
@@ -157,14 +151,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
                   ],
 
                   if (_type == WalletType.eWallet) ...[
-                    _buildSectionLabel('Số tiền hiện có'),
-                    const SizedBox(height: 8),
-                    _buildTextField(
-                      controller: _balanceController,
-                      hint: '0',
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d,]+'))],
-                    ),
+                    _buildAmountBox(label: 'Số tiền hiện có', field: 'balance'),
                     const SizedBox(height: 20),
                   ],
 
@@ -181,6 +168,8 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
             ),
           ),
           _buildSaveButton(),
+          // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
+          if (_openAmountField != null) _buildAmountKeypad(),
         ],
       ),
     );
@@ -188,6 +177,63 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
 
   Widget _buildSectionLabel(String label) {
     return Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.textPrimary));
+  }
+
+  Widget _buildAmountBox({required String label, required String field}) {
+    final isBalance = field == 'balance';
+    final expression = isBalance ? _balanceExpression : _goalExpression;
+    final isOpen = _openAmountField == field;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: isOpen ? AppTheme.primaryColor : const Color(0xFFE2E8F0)),
+      ),
+      child: AmountField(
+        label: label,
+        expression: expression,
+        currency: _selectedCurrency,
+        isOpen: isOpen,
+        onTap: () => setState(() => _openAmountField = field),
+        onClear: () => setState(() {
+          if (isBalance) {
+            _balanceExpression = '';
+          } else {
+            _goalExpression = '';
+          }
+          _openAmountField = field;
+        }),
+      ),
+    );
+  }
+
+  Widget _buildAmountKeypad() {
+    final isBalance = _openAmountField == 'balance';
+    final expression = isBalance ? _balanceExpression : _goalExpression;
+
+    return AmountKeypad(
+      expression: expression,
+      onChanged: (value) => setState(() {
+        if (isBalance) {
+          _balanceExpression = value;
+        } else {
+          _goalExpression = value;
+        }
+      }),
+      onDone: () => setState(() {
+        // Rút gọn phép tính thành kết quả cuối, giữ nguyên biểu thức thì người dùng
+        // không biết cuối cùng mình ghi bao nhiêu.
+        final value = AmountKeypad.evaluate(expression);
+        final resolved = value == 0 ? '' : value.toStringAsFixed(0);
+        if (isBalance) {
+          _balanceExpression = resolved;
+        } else {
+          _goalExpression = resolved;
+        }
+        _openAmountField = null;
+      }),
+    );
   }
 
   Widget _buildCurrencySelector() {
@@ -233,8 +279,6 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
     Widget? suffix,
     VoidCallback? onTap,
     ValueChanged<String>? onChanged,
-    List<TextInputFormatter>? inputFormatters,
-    TextInputType? keyboardType,
   }) {
     return Container(
       decoration: BoxDecoration(
@@ -248,8 +292,6 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
         obscureText: obscureText,
         onTap: onTap,
         onChanged: onChanged,
-        inputFormatters: inputFormatters,
-        keyboardType: keyboardType,
         style: const TextStyle(fontSize: 15, color: AppTheme.textPrimary),
         decoration: InputDecoration(
           hintText: hint,
@@ -374,7 +416,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   }
 
   void _onSave() {
-    final balance = double.tryParse(_balanceController.text.replaceAll(',', '')) ?? 0;
+    final balance = AmountKeypad.evaluate(_balanceExpression);
     // Ô "mục tiêu" và ngày kết thúc của ví tiết kiệm chưa đi tới đâu: cả WalletDto
     // lẫn CreateWalletRequest bên api/ đều không có hai trường này. Trước đây form vẫn
     // gửi lên và repository lặng lẽ bỏ đi — Map<String, dynamic> che mất chuyện đó.

@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/app_theme.dart';
+import 'amount_keypad.dart';
+
+/// Ô hiện số tiền, dùng chung cho mọi màn hình có nhập tiền — thêm/sửa giao dịch,
+/// chuyển tiền, ví, ngân sách, mục tiêu, giao dịch định kỳ.
+///
+/// Trước đây mỗi màn tự có một [TextField] số với bàn phím hệ thống, dấu phẩy nghìn
+/// và cách trình bày hơi khác nhau. Nay tất cả dùng chung một cách nhập: chạm vào ô là
+/// mở [AmountKeypad] — bàn phím tính tiền riêng có phép cộng trừ nhân chia, thay cho
+/// bàn phím hệ thống vốn không hợp để nhập những con số tiền Việt toàn số lớn.
+///
+/// Widget này chỉ vẽ phần nội dung (mã tiền tệ + nhãn + số), không tự vẽ khung/viền:
+/// chỗ gọi đặt nó vào đúng kiểu khung đang dùng cho các trường khác của màn đó — trong
+/// một "card" có dải phân cách, hoặc trong một khung viền riêng.
+class AmountField extends StatelessWidget {
+  /// Nhãn nhỏ phía trên số tiền, ví dụ "Số tiền", "Số tiền cần đạt".
+  final String label;
+
+  /// Biểu thức đang gõ — xem [AmountKeypad.expression].
+  final String expression;
+
+  final String currency;
+
+  /// Bàn phím tính tiền của đúng ô này đang mở hay không, dùng để tô viền/màu khi
+  /// đang gõ — giống một [TextField] đang có focus.
+  final bool isOpen;
+
+  final VoidCallback onTap;
+
+  /// Null thì không có nút xoá nhanh.
+  final VoidCallback? onClear;
+
+  final EdgeInsetsGeometry padding;
+
+  const AmountField({
+    super.key,
+    required this.label,
+    required this.expression,
+    required this.currency,
+    required this.isOpen,
+    required this.onTap,
+    this.onClear,
+    this.padding = const EdgeInsets.fromLTRB(16, 8, 16, 12),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final hasAmount = expression.isNotEmpty;
+
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: padding,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            // Mã tiền tệ đóng khung để tách hẳn khỏi con số — nhìn là biết đang nhập
+            // bằng loại tiền nào.
+            Container(
+              width: 52,
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: isOpen ? AppTheme.primaryColor : const Color(0xFFE2E8F0),
+                ),
+              ),
+              child: Text(
+                currency,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: isOpen ? AppTheme.primaryColor : AppTheme.textSecondary,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                  Text(
+                    AmountKeypad.format(expression),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                      color: hasAmount ? AppTheme.textPrimary : AppTheme.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Nút xoá nhanh: gõ nhầm một số dài thì bấm lùi từng ký tự rất mệt.
+            if (hasAmount && onClear != null)
+              GestureDetector(
+                onTap: onClear,
+                child: const Padding(
+                  padding: EdgeInsets.only(left: 8),
+                  child: Icon(Icons.cancel, size: 22, color: AppTheme.textSecondary),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

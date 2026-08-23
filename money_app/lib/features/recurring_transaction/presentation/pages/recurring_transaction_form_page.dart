@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
@@ -12,6 +11,8 @@ import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../domain/entities/recurring_transaction.dart';
 import '../cubit/recurring_transaction_cubit.dart';
+import '../../../transaction/presentation/widgets/amount_field.dart';
+import '../../../transaction/presentation/widgets/amount_keypad.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../domain/requests/create_recurring_transaction_request.dart';
@@ -35,7 +36,10 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
   late final WalletCubit _walletCubit;
 
   final _descriptionController = TextEditingController();
-  final _amountController = TextEditingController();
+
+  /// Biểu thức đang gõ cho ô "Số tiền" — xem [AmountKeypad.expression].
+  String _amountExpression = '';
+  bool _amountKeypadOpen = false;
 
   /// 1 = thu nhập, 2 = chi tiêu, 3 = vay/nợ — khớp TransactionType của API.
   int _transactionType = 2;
@@ -63,7 +67,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
     final existing = widget.recurringTransaction;
     if (existing != null) {
       _descriptionController.text = existing.description;
-      _amountController.text = existing.amount.toStringAsFixed(0);
+      _amountExpression = existing.amount.toStringAsFixed(0);
       _transactionType = existing.transactionType;
       _frequency = existing.frequency;
       _dayOfMonth = existing.dayOfMonth;
@@ -74,7 +78,6 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
   @override
   void dispose() {
     _descriptionController.dispose();
-    _amountController.dispose();
     _recurringCubit.close();
     _walletCubit.close();
     super.dispose();
@@ -104,8 +107,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
   List<Category> get _currentCategories =>
       _categories.where((c) => c.type == _transactionType).toList();
 
-  double get _amount =>
-      double.tryParse(_amountController.text.replaceAll(',', '')) ?? 0;
+  double get _amount => AmountKeypad.evaluate(_amountExpression);
 
   bool get _canSave =>
       !_saving &&
@@ -140,6 +142,17 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
           children: [
             Expanded(child: _buildForm()),
             _buildSaveBar(context),
+            // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
+            if (_amountKeypadOpen)
+              AmountKeypad(
+                expression: _amountExpression,
+                onChanged: (value) => setState(() => _amountExpression = value),
+                onDone: () => setState(() {
+                  final value = AmountKeypad.evaluate(_amountExpression);
+                  _amountExpression = value == 0 ? '' : value.toStringAsFixed(0);
+                  _amountKeypadOpen = false;
+                }),
+              ),
           ],
         ),
       ),
@@ -155,20 +168,13 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
           _buildTypeSelector(),
           const SizedBox(height: 16),
           _buildCard([
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TextField(
-                controller: _amountController,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                onChanged: (_) => setState(() {}),
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                decoration: const InputDecoration(
-                  labelText: 'Số tiền',
-                  suffixText: 'đ',
-                  border: InputBorder.none,
-                ),
-              ),
+            AmountField(
+              label: 'Số tiền',
+              expression: _amountExpression,
+              currency: _wallet?.currency ?? 'VND',
+              isOpen: _amountKeypadOpen,
+              onTap: () => setState(() => _amountKeypadOpen = true),
+              onClear: () => setState(() => _amountExpression = ''),
             ),
             const Divider(height: 1, indent: 16),
             Padding(

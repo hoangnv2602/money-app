@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,6 +13,8 @@ import '../../domain/repositories/budget_repository.dart';
 import '../../domain/requests/create_budget_request.dart';
 import '../../domain/requests/update_budget_request.dart';
 import '../cubit/budget_cubit.dart';
+import '../../../transaction/presentation/widgets/amount_field.dart';
+import '../../../transaction/presentation/widgets/amount_keypad.dart';
 
 /// Tham số của màn form, truyền qua `extra` của go_router.
 class BudgetFormArgs {
@@ -39,8 +40,14 @@ class BudgetFormPage extends StatefulWidget {
 
 class _BudgetFormPageState extends State<BudgetFormPage> {
   late final BudgetCubit _budgetCubit;
-  final _amountController = TextEditingController();
-  final _amountFocusNode = FocusNode();
+
+  /// Biểu thức đang gõ cho ô "Số tiền" — xem [AmountKeypad.expression].
+  String _amountExpression = '';
+
+  /// Mở sẵn khi tạo mới vì nhập hạn mức luôn là việc đầu tiên người dùng làm — giống
+  /// hành vi autofocus cũ của bàn phím hệ thống. Gán trong [initState] vì phụ thuộc
+  /// [isEditing], mà [isEditing] lại đọc `widget` — chưa sẵn sàng lúc khởi tạo field.
+  late bool _amountKeypadOpen;
 
   Category? _selectedCategory;
   late int _month;
@@ -59,6 +66,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
   void initState() {
     super.initState();
     _budgetCubit = sl<BudgetCubit>();
+    _amountKeypadOpen = !isEditing;
 
     final now = DateTime.now();
     _month = _editing?.month ?? widget.args.month ?? now.month;
@@ -67,7 +75,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     if (_editing != null) {
       // Bỏ phần thập phân .0 cho số tròn: người dùng nhập "500000", không phải "500000.0".
       final amount = _editing!.amount;
-      _amountController.text =
+      _amountExpression =
           amount == amount.roundToDouble() ? amount.toInt().toString() : amount.toString();
     }
 
@@ -89,15 +97,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     }
   }
 
-  @override
-  void dispose() {
-    _amountController.dispose();
-    _amountFocusNode.dispose();
-    super.dispose();
-  }
-
-  double get _amount =>
-      double.tryParse(_amountController.text.replaceAll(',', '')) ?? 0;
+  double get _amount => AmountKeypad.evaluate(_amountExpression);
 
   bool get _canSave => _amount > 0 && !_saving;
 
@@ -142,8 +142,8 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
                     _buildCategoryField(),
                     const SizedBox(height: 20),
 
-                    _buildSectionLabel('Số tiền'),
-                    const SizedBox(height: 8),
+                    // AmountField tự vẽ nhãn bên trong ô, không cần nhãn riêng phía trên
+                    // như các trường khác — giống cách trình bày ở màn Thêm giao dịch.
                     _buildAmountField(),
                     const SizedBox(height: 20),
 
@@ -164,6 +164,17 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
               ),
             ),
             _buildSaveButton(),
+            // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
+            if (_amountKeypadOpen)
+              AmountKeypad(
+                expression: _amountExpression,
+                onChanged: (value) => setState(() => _amountExpression = value),
+                onDone: () => setState(() {
+                  final value = AmountKeypad.evaluate(_amountExpression);
+                  _amountExpression = value == 0 ? '' : value.toStringAsFixed(0);
+                  _amountKeypadOpen = false;
+                }),
+              ),
           ],
         ),
       ),
@@ -238,42 +249,20 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
 
   Widget _buildAmountField() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: _amountKeypadOpen ? AppTheme.primaryColor : const Color(0xFFE2E8F0),
+        ),
       ),
-      child: Row(
-        children: [
-          Text(
-            _editing?.currency ?? 'VND',
-            style: const TextStyle(fontSize: 18, color: AppTheme.textSecondary),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: TextField(
-              controller: _amountController,
-              focusNode: _amountFocusNode,
-              autofocus: !isEditing,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d,]+'))],
-              style: const TextStyle(
-                  fontSize: 28, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
-              decoration: const InputDecoration(
-                hintText: '0',
-                hintStyle: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.textSecondary),
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
-                isDense: true,
-              ),
-              onChanged: (_) => setState(() {}),
-            ),
-          ),
-        ],
+      child: AmountField(
+        label: 'Số tiền',
+        expression: _amountExpression,
+        currency: _editing?.currency ?? 'VND',
+        isOpen: _amountKeypadOpen,
+        onTap: () => setState(() => _amountKeypadOpen = true),
+        onClear: () => setState(() => _amountExpression = ''),
       ),
     );
   }

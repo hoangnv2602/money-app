@@ -10,6 +10,7 @@ import '../../../category/domain/repositories/category_repository.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../cubit/transaction_cubit.dart';
+import '../widgets/amount_field.dart';
 import '../widgets/amount_keypad.dart';
 import '../../domain/entities/transaction.dart';
 import '../../../../core/widgets/app_date_picker.dart';
@@ -411,76 +412,16 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   }
 
   Widget _buildAmountInput() {
-    final hasAmount = _amountExpression.isNotEmpty;
-
-    return GestureDetector(
+    return AmountField(
+      label: 'Số tiền',
+      expression: _amountExpression,
+      currency: _selectedWallet?.currency ?? 'VND',
+      isOpen: _keypadOpen,
       onTap: () => setState(() => _keypadOpen = true),
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            // Mã tiền tệ đóng khung để tách hẳn khỏi con số — nhìn là biết đang nhập
-            // bằng loại tiền nào của ví đang chọn.
-            Container(
-              width: 52,
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: _keypadOpen
-                      ? AppTheme.primaryColor
-                      : const Color(0xFFE2E8F0),
-                ),
-              ),
-              child: Text(
-                _selectedWallet?.currency ?? 'VND',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: _keypadOpen ? AppTheme.primaryColor : AppTheme.textSecondary,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Số tiền',
-                    style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-                  ),
-                  Text(
-                    AmountKeypad.format(_amountExpression),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                      color: hasAmount ? AppTheme.textPrimary : AppTheme.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            // Nút xoá nhanh: gõ nhầm một số dài thì bấm lùi từng ký tự rất mệt.
-            if (hasAmount)
-              GestureDetector(
-                onTap: () => setState(() {
-                  _amountExpression = '';
-                  _amountController.text = '';
-                }),
-                child: const Padding(
-                  padding: EdgeInsets.only(left: 8),
-                  child: Icon(Icons.cancel, size: 22, color: AppTheme.textSecondary),
-                ),
-              ),
-          ],
-        ),
-      ),
+      onClear: () => setState(() {
+        _amountExpression = '';
+        _amountController.text = '';
+      }),
     );
   }
 

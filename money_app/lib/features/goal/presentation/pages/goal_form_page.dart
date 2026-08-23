@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
@@ -10,6 +9,8 @@ import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../domain/entities/goal.dart';
 import '../cubit/goal_cubit.dart';
+import '../../../transaction/presentation/widgets/amount_field.dart';
+import '../../../transaction/presentation/widgets/amount_keypad.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../domain/requests/create_goal_request.dart';
@@ -30,8 +31,11 @@ class _GoalFormPageState extends State<GoalFormPage> {
   late final WalletCubit _walletCubit;
 
   final _nameController = TextEditingController();
-  final _amountController = TextEditingController();
   final _descriptionController = TextEditingController();
+
+  /// Biểu thức đang gõ cho ô "Số tiền cần đạt" — xem [AmountKeypad.expression].
+  String _amountExpression = '';
+  bool _amountKeypadOpen = false;
 
   Wallet? _wallet;
   DateTime? _targetDate;
@@ -48,7 +52,7 @@ class _GoalFormPageState extends State<GoalFormPage> {
     final goal = widget.goal;
     if (goal != null) {
       _nameController.text = goal.name;
-      _amountController.text = goal.targetAmount.toStringAsFixed(0);
+      _amountExpression = goal.targetAmount.toStringAsFixed(0);
       _descriptionController.text = goal.description ?? '';
       _targetDate = goal.targetDate;
     }
@@ -57,15 +61,13 @@ class _GoalFormPageState extends State<GoalFormPage> {
   @override
   void dispose() {
     _nameController.dispose();
-    _amountController.dispose();
     _descriptionController.dispose();
     _goalCubit.close();
     _walletCubit.close();
     super.dispose();
   }
 
-  double get _amount =>
-      double.tryParse(_amountController.text.replaceAll(',', '')) ?? 0;
+  double get _amount => AmountKeypad.evaluate(_amountExpression);
 
   bool get _canSave =>
       !_saving && _amount > 0 && _nameController.text.trim().isNotEmpty;
@@ -96,6 +98,17 @@ class _GoalFormPageState extends State<GoalFormPage> {
           children: [
             Expanded(child: _buildForm()),
             _buildSaveBar(context),
+            // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
+            if (_amountKeypadOpen)
+              AmountKeypad(
+                expression: _amountExpression,
+                onChanged: (value) => setState(() => _amountExpression = value),
+                onDone: () => setState(() {
+                  final value = AmountKeypad.evaluate(_amountExpression);
+                  _amountExpression = value == 0 ? '' : value.toStringAsFixed(0);
+                  _amountKeypadOpen = false;
+                }),
+              ),
           ],
         ),
       ),
@@ -122,20 +135,13 @@ class _GoalFormPageState extends State<GoalFormPage> {
               ),
             ),
             const Divider(height: 1, indent: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TextField(
-                controller: _amountController,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                onChanged: (_) => setState(() {}),
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                decoration: const InputDecoration(
-                  labelText: 'Số tiền cần đạt',
-                  suffixText: 'đ',
-                  border: InputBorder.none,
-                ),
-              ),
+            AmountField(
+              label: 'Số tiền cần đạt',
+              expression: _amountExpression,
+              currency: _wallet?.currency ?? 'VND',
+              isOpen: _amountKeypadOpen,
+              onTap: () => setState(() => _amountKeypadOpen = true),
+              onClear: () => setState(() => _amountExpression = ''),
             ),
           ]),
           const SizedBox(height: 16),

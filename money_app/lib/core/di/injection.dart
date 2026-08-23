@@ -270,7 +270,12 @@ Future<void> initializeDependencies() async {
     () => HomeRepositoryImpl(sl<HomeRemoteDataSource>()),
   );
 
-  sl.registerFactory<HomeCubit>(() => HomeCubit(sl<HomeRepository>()));
+  sl.registerFactory<HomeCubit>(
+    () => HomeCubit(
+      sl<HomeRepository>(),
+      localChanges: sl<FinanceService>().watchChanges(),
+    ),
+  );
 
   sl.registerLazySingleton<DeviceRepository>(
     () => DeviceRepositoryImpl(sl<DeviceRemoteDataSource>()),

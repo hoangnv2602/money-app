@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -15,7 +17,33 @@ class HomeCubit extends Cubit<HomeState> {
   int _month = DateTime.now().month;
   int _year = DateTime.now().year;
 
-  HomeCubit(this._repository) : super(HomeInitial());
+  StreamSubscription<void>? _localChangesSub;
+  Timer? _localChangesDebounce;
+
+  /// Cùng cửa sổ gom tín hiệu với TransactionCubit — một lượt đồng bộ ghi nhiều dòng
+  /// bắn nhiều tín hiệu liên tiếp, dồn lại tránh gọi `getOverview` (một request mạng)
+  /// nhiều lần liền cho cùng một đợt thay đổi.
+  static const Duration _localChangesWindow = Duration(milliseconds: 400);
+
+  /// [localChanges] bắn mỗi khi ví hoặc giao dịch trong máy đổi. Thiếu chỗ nghe này thì
+  /// bật/tắt "Không tính vào tổng" của một ví ở màn khác xong quay lại đây, tổng số dư
+  /// vẫn đứng yên cho tới lần `load()` kế tiếp — bản thân đổi ví không tự báo cho
+  /// HomeCubit biết.
+  HomeCubit(this._repository, {Stream<void>? localChanges}) : super(HomeInitial()) {
+    _localChangesSub = localChanges?.listen((_) {
+      _localChangesDebounce?.cancel();
+      _localChangesDebounce = Timer(_localChangesWindow, () {
+        if (state is HomeLoaded) refresh();
+      });
+    });
+  }
+
+  @override
+  Future<void> close() {
+    _localChangesDebounce?.cancel();
+    _localChangesSub?.cancel();
+    return super.close();
+  }
 
   int get month => _month;
   int get year => _year;

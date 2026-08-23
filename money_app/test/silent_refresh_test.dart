@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money_app/features/home/domain/entities/home_overview.dart';
 import 'package:money_app/features/home/domain/repositories/home_repository.dart';
@@ -110,6 +112,41 @@ void main() {
       await cubit.load();
 
       expect(cubit.state, isA<HomeError>());
+    });
+
+    /// Bật/tắt "Không tính vào tổng" của một ví ghi thẳng xuống wallets_table mà không
+    /// đi qua bất kỳ luồng nào gọi HomeCubit.refresh() — thiếu chỗ nghe này thì tổng số
+    /// dư ở trang chủ đứng yên cho tới lần load() kế tiếp.
+    test('nghe tín hiệu đổi dữ liệu (đổi ví) thì tự nạp lại tổng quan', () async {
+      final signal = StreamController<void>.broadcast();
+      addTearDown(signal.close);
+
+      final reactiveCubit = HomeCubit(repo, localChanges: signal.stream);
+      addTearDown(reactiveCubit.close);
+
+      await reactiveCubit.load();
+      final callsAfterLoad = repo.calls;
+
+      signal.add(null);
+      // Cubit gom tín hiệu trong 400ms rồi mới nạp — cùng cửa sổ với TransactionCubit.
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+
+      expect(repo.calls, greaterThan(callsAfterLoad),
+          reason: 'có tín hiệu đổi ví thì phải nạp lại tổng số dư');
+    });
+
+    test('chưa có gì để hiện thì bỏ qua tín hiệu đổi dữ liệu', () async {
+      final signal = StreamController<void>.broadcast();
+      addTearDown(signal.close);
+
+      final reactiveCubit = HomeCubit(repo, localChanges: signal.stream);
+      addTearDown(reactiveCubit.close);
+
+      // Chưa gọi load() lần nào — state vẫn là HomeInitial.
+      signal.add(null);
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+
+      expect(reactiveCubit.state, isA<HomeInitial>());
     });
   });
 

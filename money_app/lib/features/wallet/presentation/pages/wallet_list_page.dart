@@ -6,14 +6,13 @@ import 'package:intl/intl.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../home/presentation/cubit/home_cubit.dart';
 import '../../../subscription/presentation/cubit/subscription_cubit.dart';
-import '../../domain/entities/wallet.dart';
 import '../cubit/wallet_cubit.dart';
 import '../../../device/presentation/pages/device_list_page.dart';
 import 'savings_goal_list_page.dart';
 import '../../../reminder/presentation/pages/reminder_list_page.dart';
-import 'add_wallet_page.dart';
-import 'wallet_detail_page.dart';
+import 'wallet_overview_page.dart';
 import '../../../../core/utils/app_log.dart';
 
 class WalletListPage extends StatelessWidget {
@@ -24,6 +23,10 @@ class WalletListPage extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => sl<WalletCubit>()..loadWallets()),
+        // Tổng số dư (đã tính theo loại tiền, trừ ví bị loại khỏi tổng) để đưa sang màn
+        // "Ví Của Tôi" khi bấm vào — dùng chung một chỗ tính với BalanceCard ở trang
+        // chủ, không tự cộng lại ở đây.
+        BlocProvider(create: (_) => sl<HomeCubit>()..load()),
         // Hạng tài khoản lấy từ gói thuê bao đang hoạt động, không gắn cứng "Premium".
         BlocProvider(create: (_) => sl<SubscriptionCubit>()..loadSubscription()),
         // AuthCubit chưa được cung cấp ở trên MainPage: thiếu nó thì nút đăng xuất và
@@ -87,7 +90,7 @@ class _WalletListPageContent extends StatelessWidget {
               children: [
                 _buildProfileCard(context),
                 const SizedBox(height: 16),
-                _buildWalletsCard(context, state),
+                _buildWalletsMenuItem(context, state),
                 const SizedBox(height: 16),
 
                 // Menu items
@@ -357,143 +360,45 @@ class _WalletListPageContent extends StatelessWidget {
     );
   }
 
-  /// Danh sách ví — màn này tên là "Tài khoản" nhưng trước đây không hề hiện ví nào.
-  Widget _buildWalletsCard(BuildContext context, WalletState state) {
-    final format = NumberFormat.currency(symbol: '', decimalDigits: 0);
-    final wallets = state is WalletLoaded ? state.wallets : <Wallet>[];
+  /// Chỉ là một lối vào — bấm vào mới mở màn "Ví Của Tôi" đầy đủ, giống hệt lối
+  /// "Xem tất cả" ở trang chủ. Trước đây hiện thẳng danh sách ví ở đây, lặp lại đúng
+  /// nội dung của màn kia ngay trên tab "Tài khoản".
+  Widget _buildWalletsMenuItem(BuildContext context, WalletState state) {
+    final count = state is WalletLoaded ? state.wallets.length : 0;
 
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
       ),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: Row(
-              children: [
-                const Text(
-                  'Ví của tôi',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  '${wallets.length} ví',
-                  style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-                ),
-              ],
-            ),
-          ),
-          if (state is WalletLoading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          else if (wallets.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Text('Chưa có ví nào', style: TextStyle(color: AppTheme.textSecondary)),
-            )
-          else
-            ...wallets.map((w) => _buildWalletRow(context, w, format)),
-          const Divider(height: 1, indent: 64, color: Color(0xFFF1F5F9)),
-          _buildMenuItem(
-            icon: Icons.add,
-            iconColor: AppTheme.successColor,
-            label: 'Thêm ví mới',
-            onTap: () async {
-              await Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AddWalletPage()),
-              );
-              if (context.mounted) context.read<WalletCubit>().loadWallets();
-            },
-          ),
-        ],
+      child: _buildMenuItem(
+        icon: Icons.account_balance_wallet_outlined,
+        iconColor: AppTheme.primaryColor,
+        label: 'Ví của tôi',
+        trailing: Text(
+          '$count ví',
+          style: const TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+        ),
+        onTap: () => _openWalletOverview(context),
       ),
     );
   }
 
-  Widget _buildWalletRow(BuildContext context, Wallet wallet, NumberFormat format) {
-    final unit = wallet.currency == 'VND' ? 'đ' : wallet.currency;
+  Future<void> _openWalletOverview(BuildContext context) async {
+    final homeState = context.read<HomeCubit>().state;
+    final overview = homeState is HomeLoaded ? homeState.overview : null;
 
-    return InkWell(
-      onTap: () async {
-        await Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => WalletDetailPage(walletId: wallet.id)),
-        );
-        if (context.mounted) context.read<WalletCubit>().loadWallets();
-      },
-      child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(_walletIcon(wallet.walletType),
-                color: AppTheme.primaryColor, size: 18),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      wallet.name,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        color: AppTheme.textPrimary,
-                      ),
-                    ),
-                    if (wallet.isDefault) ...[
-                      const SizedBox(width: 6),
-                      const Icon(Icons.star, size: 12, color: Color(0xFFF59E0B)),
-                    ],
-                  ],
-                ),
-                if (wallet.excludeFromTotal)
-                  const Text(
-                    'Không tính vào tổng',
-                    style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
-                  ),
-              ],
-            ),
-          ),
-          Text(
-            '${format.format(wallet.balance)} $unit',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: wallet.balance < 0 ? Colors.red : AppTheme.textPrimary,
-            ),
-          ),
-        ],
-      ),
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => WalletOverviewPage(
+          totalBalance: overview?.primaryBalance ?? 0,
+          otherBalances: overview?.otherBalances ?? const [],
+        ),
       ),
     );
+    if (context.mounted) context.read<WalletCubit>().loadWallets();
   }
-
-  IconData _walletIcon(int walletType) => switch (walletType) {
-        2 => Icons.account_balance,
-        3 => Icons.account_balance_wallet,
-        4 => Icons.savings_outlined,
-        _ => Icons.payments_outlined,
-      };
 
   /// Chữ cái đầu của tên, dùng làm ảnh đại diện khi chưa có avatar.
   String _initials(String name) {

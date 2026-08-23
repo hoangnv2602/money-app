@@ -220,6 +220,17 @@ void main() {
     // Biểu thức hiện nguyên văn để người dùng kiểm lại được phép tính.
     expect(find.text('45,000+5,000'), findsOneWidget);
 
+    // Còn phép tính chưa ra kết quả thì nút hiện "=" thay vì "XONG".
+    expect(find.text('='), findsOneWidget);
+    expect(find.text('XONG'), findsNothing);
+
+    await tester.tap(find.text('='));
+    await tester.pump();
+
+    // Bấm "=" chỉ rút gọn biểu thức, chưa đóng bàn phím — nút đổi lại thành "XONG".
+    expect(find.text('50,000'), findsOneWidget, reason: 'rút gọn phép tính');
+    expect(find.text('XONG'), findsOneWidget);
+
     await tester.tap(find.text('XONG'));
     await tester.pumpAndSettle();
 

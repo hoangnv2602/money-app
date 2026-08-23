@@ -255,26 +255,38 @@ class AmountKeypad extends StatelessWidget {
     );
   }
 
-  Widget _buildDone() => Padding(
-        padding: const EdgeInsets.all(4),
-        child: Material(
-          color: AppTheme.primaryColor,
+  /// Còn phép tính chưa ra kết quả thì nút hiện "=" và chỉ rút gọn biểu thức tại chỗ,
+  /// không đóng bàn phím — bấm "=" xong vẫn có thể gõ tiếp. Hết phép tính (đã bấm "="
+  /// hoặc người dùng tự xoá) thì nút trở lại "XONG" như cũ, bấm là chốt số và đóng.
+  Widget _buildDone() {
+    final hasOperator = _hasOperator(expression);
+
+    return Padding(
+      padding: const EdgeInsets.all(4),
+      child: Material(
+        color: AppTheme.primaryColor,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: hasOperator ? _evaluateInPlace : onDone,
           borderRadius: BorderRadius.circular(12),
-          child: InkWell(
-            onTap: onDone,
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              alignment: Alignment.center,
-              child: const Text(
-                'XONG',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
+          child: Container(
+            alignment: Alignment.center,
+            child: Text(
+              hasOperator ? '=' : 'XONG',
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
               ),
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
+
+  void _evaluateInPlace() {
+    final value = evaluate(expression);
+    onChanged(value == 0 ? '' : value.toStringAsFixed(0));
+  }
 }

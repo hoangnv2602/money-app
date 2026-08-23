@@ -13,6 +13,7 @@ import '../../../transaction/presentation/widgets/amount_field.dart';
 import '../../../transaction/presentation/widgets/amount_keypad.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/form_card.dart';
+import '../../../../core/widgets/note_editor_page.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../domain/requests/create_goal_request.dart';
 import '../../domain/requests/update_goal_request.dart';
@@ -161,11 +162,27 @@ class _GoalFormPageState extends State<GoalFormPage> {
           ]),
           const SizedBox(height: 16),
           FormCard(children: [
-            FormTextField(
+            FormFieldRow(
               icon: Icons.notes_outlined,
-              controller: _descriptionController,
-              hintText: 'Ghi chú, VD: Tiết kiệm mua xe trong 12 tháng',
-              maxLines: 2,
+              label: 'Ghi chú',
+              value: _descriptionController.text.isEmpty
+                  ? 'Chưa có ghi chú'
+                  : _descriptionController.text,
+              valueColor: _descriptionController.text.isEmpty ? AppTheme.textSecondary : null,
+              onTap: _showNoteEditor,
+              trailing: _descriptionController.text.isEmpty
+                  ? null
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        GestureDetector(
+                          onTap: () => setState(() => _descriptionController.clear()),
+                          child: const Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+                      ],
+                    ),
             ),
           ]),
           const SizedBox(height: 16),
@@ -302,6 +319,11 @@ class _GoalFormPageState extends State<GoalFormPage> {
     );
 
     if (picked != null) setState(() => _targetDate = picked);
+  }
+
+  Future<void> _showNoteEditor() async {
+    final result = await showNoteEditor(context, initialText: _descriptionController.text);
+    if (result != null) setState(() => _descriptionController.text = result);
   }
 
   Future<void> _onSave(BuildContext context) async {

@@ -9,6 +9,7 @@ import '../../domain/entities/wallet.dart';
 import '../../domain/requests/update_wallet_request.dart';
 import '../cubit/wallet_cubit.dart';
 import 'add_wallet_page.dart';
+import 'wallet_detail_page.dart';
 
 /// Màn hình đầy đủ "Ví Của Tôi", thay cho bottomsheet trước đây khi bấm "Xem tất cả"
 /// ở trang chủ. Dùng theme sáng mặc định của app — bản màu tối sẽ làm riêng khi app có
@@ -254,6 +255,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
     final unit = wallet.currency == 'VND' ? '₫' : wallet.currency;
 
     return GestureDetector(
+      onTap: _editMode ? null : () => _openWalletDetail(context, wallet),
       onLongPress: () => _confirmDelete(wallet),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -374,6 +376,10 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
         ],
       ),
     );
+  }
+
+  void _openWalletDetail(BuildContext context, Wallet wallet) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => WalletDetailPage(walletId: wallet.id)));
   }
 
   Future<void> _confirmDelete(Wallet wallet) async {

@@ -20,7 +20,10 @@ import '../../domain/requests/create_transfer_request.dart';
 /// Server ghi hai vế đối ứng (chuyển đi / nhận về) cùng một mã nhóm và loại chúng khỏi
 /// thống kê thu-chi — tiền chỉ dịch chuyển trong nội bộ, không phải khoản thu hay chi.
 class TransferPage extends StatefulWidget {
-  const TransferPage({super.key});
+  /// Ví nguồn chọn sẵn khi mở từ chi tiết một ví cụ thể — null thì người dùng tự chọn.
+  final String? fromWalletId;
+
+  const TransferPage({super.key, this.fromWalletId});
 
   @override
   State<TransferPage> createState() => _TransferPageState();
@@ -112,6 +115,18 @@ class _TransferPageState extends State<TransferPage> {
             }
 
             final wallets = state is WalletLoaded ? state.wallets : <Wallet>[];
+
+            // Chọn sẵn ví nguồn khi mở từ chi tiết một ví — chỉ set một lần nên đợi
+            // wallets nạp xong rồi gán sau khi frame này vẽ xong, tránh setState giữa
+            // lúc build.
+            if (_fromWallet == null && widget.fromWalletId != null) {
+              final match = wallets.where((w) => w.id == widget.fromWalletId).toList();
+              if (match.isNotEmpty) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted && _fromWallet == null) setState(() => _fromWallet = match.first);
+                });
+              }
+            }
 
             // Chuyển tiền cần ít nhất hai ví; nói thẳng thay vì hiện form bấm không được.
             if (wallets.length < 2) {

@@ -5,6 +5,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/requests/create_wallet_request.dart';
+import '../../domain/requests/update_wallet_request.dart';
 import '../cubit/wallet_cubit.dart';
 import '../../../transaction/presentation/widgets/amount_field.dart';
 import '../../../transaction/presentation/widgets/amount_keypad.dart';
@@ -13,22 +14,30 @@ import '../../../../core/widgets/form_card.dart';
 
 class WalletFormPage extends StatelessWidget {
   final WalletType walletType;
+  final Wallet? wallet;
 
-  const WalletFormPage({super.key, required this.walletType});
+  const WalletFormPage({super.key, required this.walletType}) : wallet = null;
+
+  /// Sửa ví có sẵn — loại ví và đơn vị tiền tệ giữ nguyên từ lúc tạo, không cho đổi ở
+  /// đây: đổi loại/tiền tệ sau khi đã có giao dịch sẽ làm số dư và lịch sử sai lệch.
+  WalletFormPage.edit(Wallet wallet, {super.key})
+      : wallet = wallet,
+        walletType = WalletTypeExtension.fromValue(wallet.walletType);
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<WalletCubit>(),
-      child: _WalletFormPageContent(walletType: walletType),
+      child: _WalletFormPageContent(walletType: walletType, wallet: wallet),
     );
   }
 }
 
 class _WalletFormPageContent extends StatefulWidget {
   final WalletType walletType;
+  final Wallet? wallet;
 
-  const _WalletFormPageContent({required this.walletType});
+  const _WalletFormPageContent({required this.walletType, this.wallet});
 
   @override
   State<_WalletFormPageContent> createState() => _WalletFormPageContentState();
@@ -50,6 +59,20 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   bool _excludeFromTotal = false;
   DateTime _endDate = DateTime.now().add(const Duration(days: 365));
   WalletType get _type => widget.walletType;
+  bool get _isEditing => widget.wallet != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final wallet = widget.wallet;
+    if (wallet != null) {
+      _nameController.text = wallet.name;
+      _bankController.text = wallet.bankName ?? '';
+      _selectedCurrency = wallet.currency;
+      _excludeFromTotal = wallet.excludeFromTotal;
+      _balanceExpression = wallet.initialBalance == 0 ? '' : wallet.initialBalance.toStringAsFixed(0);
+    }
+  }
 
   final List<Map<String, dynamic>> _banks = [
     {'name': 'Vietcombank', 'icon': '🏦'},
@@ -82,10 +105,13 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: AppTheme.textPrimary),
-          onPressed: () => context.pop(),
+          // Navigator.pop thay vì context.pop() của go_router: màn này khi sửa ví được
+          // mở bằng Navigator.push thường (không qua route go_router), context.pop() sẽ
+          // pop nhầm ngữ cảnh.
+          onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'Thêm ${_type.displayName}',
+          _isEditing ? 'Sửa ví' : 'Thêm ${_type.displayName}',
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
         ),
         centerTitle: true,
@@ -108,7 +134,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
                     ),
                     if (_hasCurrency) ...[
                       const FormDivider(),
-                      _buildCurrencyRow(),
+                      _isEditing ? _buildReadOnlyCurrencyRow() : _buildCurrencyRow(),
                     ],
                   ]),
                   const SizedBox(height: 16),
@@ -241,6 +267,16 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
         }
         _openAmountField = null;
       }),
+    );
+  }
+
+  /// Đổi đơn vị tiền tệ sau khi ví đã có giao dịch sẽ làm số dư sai lệch — sửa ví thì
+  /// chỉ hiện để biết, không cho bấm đổi.
+  Widget _buildReadOnlyCurrencyRow() {
+    return FormFieldRow(
+      icon: Icons.currency_exchange,
+      label: 'Đơn vị tiền tệ',
+      value: _selectedCurrency,
     );
   }
 
@@ -377,6 +413,24 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
     // lẫn CreateWalletRequest bên api/ đều không có hai trường này. Trước đây form vẫn
     // gửi lên và repository lặng lẽ bỏ đi — Map<String, dynamic> che mất chuyện đó.
     // Muốn dùng thì phải mở rộng hợp đồng ở api/ trước.
+    final wallet = widget.wallet;
+    if (wallet != null) {
+      context.read<WalletCubit>().updateWallet(
+            wallet.id,
+            UpdateWalletRequest(
+              name: _nameController.text,
+              bankName: _bankController.text.isNotEmpty ? _bankController.text : null,
+              initialBalance: balance,
+              excludeFromTotal: _excludeFromTotal,
+            ),
+          );
+      // Sửa ví mở bằng Navigator.push thường từ màn chi tiết (không qua go_router như
+      // luồng thêm ví), nên đóng bằng Navigator.pop cho chắc thay vì context.pop() của
+      // go_router — và chỉ đóng đúng một màn, không như luồng thêm ví phải đóng hai.
+      Navigator.of(context).pop();
+      return;
+    }
+
     context.read<WalletCubit>().createWallet(CreateWalletRequest(
           name: _nameController.text,
           currency: _selectedCurrency,

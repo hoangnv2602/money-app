@@ -13,6 +13,7 @@ import '../../../device/presentation/pages/device_list_page.dart';
 import '../../../goal/presentation/pages/goal_list_page.dart';
 import '../../../reminder/presentation/pages/reminder_list_page.dart';
 import 'add_wallet_page.dart';
+import 'wallet_detail_page.dart';
 import '../../../../core/utils/app_log.dart';
 
 class WalletListPage extends StatelessWidget {
@@ -400,7 +401,7 @@ class _WalletListPageContent extends StatelessWidget {
               child: Text('Chưa có ví nào', style: TextStyle(color: AppTheme.textSecondary)),
             )
           else
-            ...wallets.map((w) => _buildWalletRow(w, format)),
+            ...wallets.map((w) => _buildWalletRow(context, w, format)),
           const Divider(height: 1, indent: 64, color: Color(0xFFF1F5F9)),
           _buildMenuItem(
             icon: Icons.add,
@@ -419,10 +420,18 @@ class _WalletListPageContent extends StatelessWidget {
     );
   }
 
-  Widget _buildWalletRow(Wallet wallet, NumberFormat format) {
+  Widget _buildWalletRow(BuildContext context, Wallet wallet, NumberFormat format) {
     final unit = wallet.currency == 'VND' ? 'đ' : wallet.currency;
 
-    return Padding(
+    return InkWell(
+      onTap: () async {
+        await Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => WalletDetailPage(walletId: wallet.id)),
+        );
+        if (context.mounted) context.read<WalletCubit>().loadWallets();
+      },
+      child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
         children: [
@@ -474,6 +483,7 @@ class _WalletListPageContent extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

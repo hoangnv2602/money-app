@@ -84,15 +84,26 @@ class AmountField extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                  Text(
-                    AmountKeypad.format(expression),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                      color: hasAmount ? AppTheme.textPrimary : AppTheme.textSecondary,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          AmountKeypad.format(expression),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.bold,
+                            color: hasAmount ? AppTheme.textPrimary : AppTheme.textSecondary,
+                          ),
+                        ),
+                      ),
+                      // Ô chỉ hiện số, không có con trỏ thì nhìn không khác gì chữ
+                      // tĩnh — thêm con trỏ nhấp nháy khi đang mở để rõ đây là ô đang
+                      // nhận gõ, giống một TextField có focus.
+                      if (isOpen) const _BlinkingCursor(height: 28),
+                    ],
                   ),
                 ],
               ),
@@ -107,6 +118,34 @@ class AmountField extends StatelessWidget {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Vạch đứng cạnh số tiền khi [AmountField] đang mở — bàn phím tính tiền không có con
+/// trỏ thật của hệ điều hành như [TextField], nên tự vẽ một cái tương tự để người dùng
+/// biết ô nào đang nhận gõ.
+///
+/// Cố ý không cho nhấp nháy: một [AnimationController] lặp vô hạn liên tục xin vẽ khung
+/// hình mới, khiến `tester.pumpAndSettle()` không bao giờ coi là "đã ổn định" và làm
+/// hỏng hàng loạt test có mở ô nhập tiền — đã xảy ra thật khi thử thêm animation vào đây.
+class _BlinkingCursor extends StatelessWidget {
+  final double height;
+
+  const _BlinkingCursor({required this.height});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 3),
+      child: Container(
+        width: 2,
+        height: height,
+        decoration: BoxDecoration(
+          color: AppTheme.primaryColor,
+          borderRadius: BorderRadius.circular(1),
         ),
       ),
     );

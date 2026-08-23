@@ -255,23 +255,33 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
   Widget _buildTypeSelector() {
     const types = [(2, 'Chi tiêu'), (1, 'Thu nhập'), (3, 'Vay/Nợ')];
 
-    return Row(
-      children: [
-        for (final (value, label) in types)
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: ChoiceChip(
-              label: Text(label),
-              selected: _transactionType == value,
-              onSelected: (_) => setState(() {
-                _transactionType = value;
-                // Danh mục cũ thuộc loại khác thì không còn hợp lệ.
-                _category = null;
-              }),
-            ),
-          ),
-      ],
-    );
+    return FormCard(children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        child: Text(
+          'Loại giao dịch',
+          style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        child: Wrap(
+          spacing: 8,
+          children: [
+            for (final (value, label) in types)
+              ChoiceChip(
+                label: Text(label),
+                selected: _transactionType == value,
+                onSelected: (_) => setState(() {
+                  _transactionType = value;
+                  // Danh mục cũ thuộc loại khác thì không còn hợp lệ.
+                  _category = null;
+                }),
+              ),
+          ],
+        ),
+      ),
+    ]);
   }
 
   Widget _buildWalletTile() {
@@ -376,11 +386,15 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
           shrinkWrap: true,
           children: wallets
               .map((w) => ListTile(
+                    leading: _iconChip(_walletIcon(w.walletType), _parseColor(w.color)),
                     title: Text(w.name),
                     subtitle: Text(
                       '${format.format(w.balance)} '
                       '${w.currency == 'VND' ? 'đ' : w.currency}',
                     ),
+                    trailing: w.id == _wallet?.id
+                        ? const Icon(Icons.check, color: AppTheme.primaryColor)
+                        : null,
                     onTap: () {
                       Navigator.pop(ctx);
                       setState(() => _wallet = w);
@@ -411,7 +425,11 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
                 shrinkWrap: true,
                 children: categories
                     .map((c) => ListTile(
+                          leading: _iconChip(_categoryIcon(c.icon), _parseColor(c.color)),
                           title: Text(c.name),
+                          trailing: c.id == _category?.id
+                              ? const Icon(Icons.check, color: AppTheme.primaryColor)
+                              : null,
                           onTap: () {
                             Navigator.pop(ctx);
                             setState(() => _category = c);
@@ -421,6 +439,57 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
               ),
       ),
     );
+  }
+
+  Widget _iconChip(IconData icon, Color color) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Icon(icon, color: color, size: 20),
+    );
+  }
+
+  Color _parseColor(String hex) {
+    try {
+      return Color(int.parse(hex.replaceFirst('#', '0xFF')));
+    } catch (_) {
+      return AppTheme.primaryColor;
+    }
+  }
+
+  IconData _walletIcon(int walletType) => switch (walletType) {
+        2 => Icons.account_balance,
+        3 => Icons.account_balance_wallet,
+        4 => Icons.savings_outlined,
+        _ => Icons.payments_outlined,
+      };
+
+  IconData _categoryIcon(String icon) {
+    return switch (icon) {
+      'school' => Icons.school_outlined,
+      'shopping_bag' => Icons.shopping_bag_outlined,
+      'receipt_long' => Icons.receipt_long_outlined,
+      'restaurant' => Icons.restaurant_outlined,
+      'directions_car' => Icons.directions_car_outlined,
+      'sports_esports' => Icons.sports_esports_outlined,
+      'medical_services' => Icons.medical_services_outlined,
+      'home' => Icons.home_outlined,
+      'work' => Icons.work_outlined,
+      'card_giftcard' => Icons.card_giftcard_outlined,
+      'trending_up' => Icons.trending_up,
+      'house' => Icons.house_outlined,
+      'borrow' => Icons.arrow_forward,
+      'lend' => Icons.arrow_back,
+      'coffee' => Icons.coffee_outlined,
+      'handshake' => Icons.handshake_outlined,
+      'star' => Icons.star_outline,
+      'category' => Icons.category_outlined,
+      _ => Icons.category_outlined,
+    };
   }
 
   Future<void> _pickFrequency() async {

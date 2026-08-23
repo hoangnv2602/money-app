@@ -60,6 +60,7 @@ public class DemoDataSeeder
 
     private static readonly Guid MonthlyPlanId = new("d0000000-0000-0000-0000-0000000000e1");
     private static readonly Guid YearlyPlanId = new("d0000000-0000-0000-0000-0000000000e2");
+    private static readonly Guid BankLinkingPlanId = new("d0000000-0000-0000-0000-0000000000e3");
 
     private readonly AppDbContext _context;
     private readonly Func<string, string> _hashPassword;
@@ -597,6 +598,16 @@ public class DemoDataSeeder
                 Id = YearlyPlanId, Name = "Premium năm", Description = "Tiết kiệm 2 tháng so với gói tháng",
                 PlanType = "Yearly", Price = 490_000m, DiscountedPrice = 390_000m, DurationDays = 365,
                 SortOrder = 2, IsActive = true, MaxDevices = 3, CreatedAt = now
+            },
+            // Gói riêng cho việc liên kết ví ngân hàng — độc lập với gói Premium ở trên.
+            // Không tính vào MaxDevices vì không liên quan tới hạn mức thiết bị.
+            new SubscriptionPlan
+            {
+                Id = BankLinkingPlanId, Name = "Liên kết ngân hàng",
+                Description = "Mở khoá liên kết tài khoản ngân hàng vào ví",
+                Category = SubscriptionPlanCategories.BankLinking,
+                PlanType = "Monthly", Price = 19_000m, DurationDays = 30, SortOrder = 3, IsActive = true,
+                CreatedAt = now
             }
         };
 

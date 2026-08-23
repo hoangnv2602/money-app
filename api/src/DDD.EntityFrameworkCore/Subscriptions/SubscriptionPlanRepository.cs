@@ -19,19 +19,22 @@ public class SubscriptionPlanRepository : ISubscriptionPlanRepository
             .FirstOrDefaultAsync(sp => sp.Id == id);
     }
 
-    public async Task<IEnumerable<SubscriptionPlan>> GetAllAsync()
+    public async Task<IEnumerable<SubscriptionPlan>> GetAllAsync(string? category = null)
     {
-        return await _context.SubscriptionPlans
-            .OrderBy(sp => sp.SortOrder)
-            .ToListAsync();
+        var query = _context.SubscriptionPlans.AsQueryable();
+
+        if (category != null) query = query.Where(sp => sp.Category == category);
+
+        return await query.OrderBy(sp => sp.SortOrder).ToListAsync();
     }
 
-    public async Task<IEnumerable<SubscriptionPlan>> GetActiveAsync()
+    public async Task<IEnumerable<SubscriptionPlan>> GetActiveAsync(string? category = null)
     {
-        return await _context.SubscriptionPlans
-            .Where(sp => sp.IsActive)
-            .OrderBy(sp => sp.SortOrder)
-            .ToListAsync();
+        var query = _context.SubscriptionPlans.Where(sp => sp.IsActive);
+
+        if (category != null) query = query.Where(sp => sp.Category == category);
+
+        return await query.OrderBy(sp => sp.SortOrder).ToListAsync();
     }
 
     public async Task<SubscriptionPlan> AddAsync(SubscriptionPlan plan)

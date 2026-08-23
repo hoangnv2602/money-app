@@ -18,6 +18,15 @@ public class SubscriptionPlan
     [MaxLength(50)]
     public string PlanType { get; set; } = "Monthly"; // Monthly, Yearly
 
+    /// <summary>
+    /// Gói mở khoá tính năng gì: "App" là gói dùng app nói chung (ví/ngân sách không
+    /// giới hạn, thêm thiết bị...), "BankLinking" là gói riêng cho việc liên kết ví
+    /// ngân hàng. Hai loại độc lập nhau — một khách hàng có thể có cả hai, một, hoặc
+    /// không gói nào đang chạy cùng lúc.
+    /// </summary>
+    [MaxLength(50)]
+    public string Category { get; set; } = "App";
+
     [Column(TypeName = "decimal(18,2)")]
     public decimal Price { get; set; }
 

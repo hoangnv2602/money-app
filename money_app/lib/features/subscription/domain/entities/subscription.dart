@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'subscription_categories.dart';
+
 /// Gói thuê bao đang dùng, ánh xạ từ SubscriptionDto của API.
 /// Không còn enum plan cứng (free/pro/premium): gói do admin tạo trong bảng
 /// SubscriptionPlans nên tên gói là dữ liệu, không phải hằng số trong code.
@@ -7,6 +9,9 @@ class Subscription extends Equatable {
   final String id;
   final String planId;
   final String planName;
+
+  /// 'App' | 'BankLinking' — sao chép từ gói, xem [SubscriptionCategories].
+  final String planCategory;
   final DateTime startDate;
   final DateTime endDate;
   final double amount;
@@ -19,6 +24,7 @@ class Subscription extends Equatable {
     required this.id,
     required this.planId,
     required this.planName,
+    this.planCategory = SubscriptionCategories.app,
     required this.startDate,
     required this.endDate,
     required this.amount,
@@ -31,6 +37,7 @@ class Subscription extends Equatable {
       id: json['id'] as String,
       planId: json['subscriptionPlanId'] as String,
       planName: json['planName'] as String? ?? '',
+      planCategory: json['planCategory'] as String? ?? SubscriptionCategories.app,
       startDate: DateTime.parse(json['startDate'] as String),
       endDate: DateTime.parse(json['endDate'] as String),
       amount: (json['amount'] as num?)?.toDouble() ?? 0,
@@ -47,5 +54,6 @@ class Subscription extends Equatable {
   DateTime? get expiresAt => endDate;
 
   @override
-  List<Object?> get props => [id, planId, planName, startDate, endDate, amount, status];
+  List<Object?> get props =>
+      [id, planId, planName, planCategory, startDate, endDate, amount, status];
 }

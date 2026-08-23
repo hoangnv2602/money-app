@@ -168,7 +168,8 @@ public class CustomerDeviceService : ICustomerDeviceService
 
     private async Task<int> ResolveMaxDevicesAsync(Guid customerId)
     {
-        var subscription = await _subscriptionRepository.GetActiveByCustomerIdAsync(customerId);
+        var subscription = await _subscriptionRepository.GetActiveByCustomerIdAsync(
+            customerId, SubscriptionPlanCategories.App);
 
         // Kiểm cả EndDate: repository chỉ lọc theo Status, và gói hết hạn chưa kịp đổi
         // Status sẽ âm thầm cho thêm thiết bị.

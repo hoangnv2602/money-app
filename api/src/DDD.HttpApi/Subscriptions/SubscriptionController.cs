@@ -21,20 +21,24 @@ public class SubscriptionController : BaseApiController
 
     [RequirePermission(PermissionDefinitions.SubscriptionPlans.View)]
     [AllowCustomer]
-    public async Task<ActionResult<List<SubscriptionPlanDto>>> GetAllPlans()
+    public async Task<ActionResult<List<SubscriptionPlanDto>>> GetAllPlans([FromQuery] string? category = null)
     {
-        var plans = await _subscriptionService.GetAllPlansAsync();
+        var plans = await _subscriptionService.GetAllPlansAsync(category);
         return Ok(plans);
     }
 
+    /// <summary>
+    /// Gói đang mở bán. Không truyền <c>category</c> thì lấy mọi loại; app hỏi riêng
+    /// <c>category=App</c> hoặc <c>category=BankLinking</c> tuỳ màn nâng cấp nào.
+    /// </summary>
     [HttpGet("plans/active")]
 
 
     [RequirePermission(PermissionDefinitions.SubscriptionPlans.View)]
     [AllowCustomer]
-    public async Task<ActionResult<List<SubscriptionPlanDto>>> GetActivePlans()
+    public async Task<ActionResult<List<SubscriptionPlanDto>>> GetActivePlans([FromQuery] string? category = null)
     {
-        var plans = await _subscriptionService.GetActivePlansAsync();
+        var plans = await _subscriptionService.GetActivePlansAsync(category);
         return Ok(plans);
     }
 
@@ -88,38 +92,42 @@ public class SubscriptionController : BaseApiController
     }
 
     /// <summary>
-    /// Gói đang dùng của chính người đang đăng nhập. Trả 204 khi chưa đăng ký gói nào —
-    /// "chưa mua gói" là trạng thái bình thường, không phải lỗi 404.
+    /// Gói đang dùng của chính người đang đăng nhập, trong một loại gói (mặc định
+    /// "App" — xem <see cref="SubscriptionPlanCategories"/>). Trả 204 khi chưa đăng ký
+    /// gói nào — "chưa mua gói" là trạng thái bình thường, không phải lỗi 404.
     /// </summary>
     [HttpGet("me")]
-    public async Task<ActionResult<SubscriptionDto>> GetMine()
+    public async Task<ActionResult<SubscriptionDto>> GetMine(
+        [FromQuery] string category = SubscriptionPlanCategories.App)
     {
-        var subscription = await _subscriptionService.GetActiveSubscriptionAsync(CurrentCustomerId);
+        var subscription = await _subscriptionService.GetActiveSubscriptionAsync(CurrentCustomerId, category);
         if (subscription == null) return NoContent();
         return Ok(subscription);
     }
 
-    /// <summary>Đăng ký gói cho chính mình.</summary>
+    /// <summary>Đăng ký gói cho chính mình. Loại gói lấy từ chính gói được chọn.</summary>
     [HttpPost("me")]
     public async Task<ActionResult<SubscriptionDto>> Subscribe([FromBody] SubscribeRequest request)
     {
         return Ok(await _subscriptionService.SubscribeAsync(CurrentCustomerId, request));
     }
 
-    /// <summary>Huỷ gói đang dùng của chính mình.</summary>
+    /// <summary>Huỷ gói đang dùng của chính mình trong một loại gói (mặc định "App").</summary>
     [HttpDelete("me")]
-    public async Task<ActionResult<SubscriptionDto>> CancelMine()
+    public async Task<ActionResult<SubscriptionDto>> CancelMine(
+        [FromQuery] string category = SubscriptionPlanCategories.App)
     {
-        var active = await _subscriptionService.GetActiveSubscriptionAsync(CurrentCustomerId)
+        var active = await _subscriptionService.GetActiveSubscriptionAsync(CurrentCustomerId, category)
             ?? throw new KeyNotFoundException("Không có gói nào đang hoạt động.");
 
         return Ok(await _subscriptionService.CancelSubscriptionAsync(active.Id));
     }
 
     [HttpGet("customer/{customerId:guid}/active")]
-    public async Task<ActionResult<SubscriptionDto>> GetActiveSubscription(Guid customerId)
+    public async Task<ActionResult<SubscriptionDto>> GetActiveSubscription(
+        Guid customerId, [FromQuery] string category = SubscriptionPlanCategories.App)
     {
-        var subscription = await _subscriptionService.GetActiveSubscriptionAsync(customerId);
+        var subscription = await _subscriptionService.GetActiveSubscriptionAsync(customerId, category);
         if (subscription == null) return NotFound();
         return Ok(subscription);
     }

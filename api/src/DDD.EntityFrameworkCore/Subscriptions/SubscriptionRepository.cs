@@ -28,11 +28,14 @@ public class SubscriptionRepository : ISubscriptionRepository
             .FirstOrDefaultAsync(s => s.CustomerId == customerId);
     }
 
-    public async Task<Subscription?> GetActiveByCustomerIdAsync(Guid customerId)
+    public async Task<Subscription?> GetActiveByCustomerIdAsync(Guid customerId, string category)
     {
         return await _context.Subscriptions
             .Include(s => s.SubscriptionPlan)
-            .FirstOrDefaultAsync(s => s.CustomerId == customerId && s.Status == "Active");
+            .FirstOrDefaultAsync(s =>
+                s.CustomerId == customerId &&
+                s.Status == "Active" &&
+                s.SubscriptionPlan!.Category == category);
     }
 
     public async Task<IEnumerable<Subscription>> GetAllAsync()

@@ -4,12 +4,16 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../domain/entities/subscription_categories.dart';
 import '../../domain/entities/subscription_plan.dart';
 import '../cubit/subscription_cubit.dart';
-import '../../../../core/utils/app_log.dart';
 
 class SubscriptionPage extends StatefulWidget {
-  const SubscriptionPage({super.key});
+  /// 'App' | 'BankLinking' — xem [SubscriptionCategories]. Quyết định gói nào được
+  /// hỏi/hiển thị, vì hai loại độc lập nhau.
+  final String category;
+
+  const SubscriptionPage({super.key, this.category = SubscriptionCategories.app});
 
   @override
   State<SubscriptionPage> createState() => _SubscriptionPageState();
@@ -21,8 +25,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
   @override
   void initState() {
     super.initState();
-    _subscriptionCubit = sl<SubscriptionCubit>()..loadSubscription();
-    Future.microtask(() => _subscriptionCubit.loadSubscription());
+    _subscriptionCubit = sl<SubscriptionCubit>()..loadSubscription(category: widget.category);
   }
 
   @override
@@ -30,7 +33,13 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     return BlocProvider<SubscriptionCubit>.value(
       value: _subscriptionCubit,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Subscription')),
+        appBar: AppBar(
+          title: Text(
+            widget.category == SubscriptionCategories.bankLinking
+                ? 'Gói liên kết ngân hàng'
+                : 'Gói nâng cấp',
+          ),
+        ),
         body: BlocBuilder<SubscriptionCubit, SubscriptionState>(
           builder: (context, state) {
             if (state is SubscriptionLoading) {
@@ -44,59 +53,68 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                   children: [
                     CircularProgressIndicator(),
                     SizedBox(height: 16),
-                    Text('Upgrading your account...'),
+                    Text('Đang xử lý đăng ký...'),
                   ],
                 ),
               );
             }
 
+            final subscription = state is SubscriptionLoaded ? state.subscription : null;
+            final plans = state is SubscriptionLoaded ? state.plans : const <SubscriptionPlanOption>[];
+            final isBankLinking = widget.category == SubscriptionCategories.bankLinking;
+            final currency = NumberFormat.currency(locale: 'vi_VN', symbol: '₫', decimalDigits: 0);
+
             return SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  const Icon(Icons.workspace_premium,
-                      size: 80, color: Color(0xFFFFD700)),
+                  Icon(
+                    isBankLinking ? Icons.account_balance : Icons.workspace_premium,
+                    size: 80,
+                    color: const Color(0xFFFFD700),
+                  ),
                   const SizedBox(height: 24),
                   Text(
-                    'Upgrade to Pro',
+                    isBankLinking ? 'Liên kết ngân hàng' : 'Nâng cấp tài khoản',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Unlock all premium features',
+                    isBankLinking
+                        ? 'Tính phí hàng tháng, độc lập với gói nâng cấp thường'
+                        : 'Mở khoá toàn bộ tính năng cao cấp',
                     style: TextStyle(color: AppTheme.textSecondary, fontSize: 16),
+                    textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 40),
-                  _buildPlanCard(
-                    title: 'Free',
-                    price: '₫0',
-                    features: [
-                      '1 Wallet',
-                      'Basic Transactions',
-                      '5 Categories',
-                    ],
-                    isSelected: true,
-                    onTap: null,
-                  ),
-                  const SizedBox(height: 16),
-                  _buildPlanCard(
-                    title: 'Pro',
-                    price: '₫99,000/mo',
-                    features: [
-                      'Unlimited Wallets',
-                      'Advanced Analytics',
-                      'Unlimited Categories',
-                      'Export Data',
-                      'Priority Support',
-                    ],
-                    isSelected: false,
-                    onTap: () => _upgrade(
-                      context,
-                      state is SubscriptionLoaded ? state.plans : const [],
-                    ),
-                  ),
+                  if (subscription != null)
+                    _buildPlanCard(
+                      title: subscription.planName,
+                      price: 'Đang dùng',
+                      features: [
+                        'Hết hạn ${DateFormat('dd/MM/yyyy').format(subscription.endDate.toLocal())}',
+                      ],
+                      isSelected: true,
+                      onTap: null,
+                    )
+                  else if (plans.isEmpty)
+                    const Text('Hiện chưa có gói nào để đăng ký.')
+                  else
+                    ...plans.map((plan) => Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: _buildPlanCard(
+                            title: plan.name,
+                            price:
+                                '${currency.format(plan.effectivePrice)}/${plan.planType == 'Yearly' ? 'năm' : 'tháng'}',
+                            features: [
+                              if (plan.description != null) plan.description!,
+                            ],
+                            isSelected: false,
+                            onTap: () => _subscriptionCubit.subscribe(plan.id),
+                          ),
+                        )),
                 ],
               ),
             );
@@ -155,44 +173,6 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  /// Gói do admin cấu hình nên phải cho người dùng chọn, không thể gọi "nâng lên Pro"
-  /// chung chung — API cần đúng id của gói.
-  void _upgrade(BuildContext context, List<SubscriptionPlanOption> plans) {
-    if (plans.isEmpty) {
-      AppLog.info('Hiện chưa có gói nào để đăng ký.');
-      return;
-    }
-
-    final currency = NumberFormat.currency(locale: 'vi_VN', symbol: '₫', decimalDigits: 0);
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Chọn gói'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: plans
-              .map((plan) => ListTile(
-                    title: Text(plan.name),
-                    subtitle: Text(plan.description ?? '${plan.durationDays} ngày'),
-                    trailing: Text(currency.format(plan.effectivePrice)),
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      _subscriptionCubit.subscribe(plan.id);
-                    },
-                  ))
-              .toList(),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Huỷ'),
-          ),
-        ],
       ),
     );
   }

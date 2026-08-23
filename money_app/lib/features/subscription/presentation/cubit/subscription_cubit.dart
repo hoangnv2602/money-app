@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/subscription.dart';
+import '../../domain/entities/subscription_categories.dart';
 import '../../domain/entities/subscription_plan.dart';
 import '../../domain/repositories/subscription_repository.dart';
 
@@ -9,18 +10,20 @@ part 'subscription_state.dart';
 
 class SubscriptionCubit extends Cubit<SubscriptionState> {
   final SubscriptionRepository _repository;
+  String _category = SubscriptionCategories.app;
 
   SubscriptionCubit(this._repository) : super(SubscriptionInitial());
 
-  Future<void> loadSubscription() async {
+  Future<void> loadSubscription({String category = SubscriptionCategories.app}) async {
+    _category = category;
     emit(SubscriptionLoading());
     try {
-      final subscription = await _repository.getSubscription();
+      final subscription = await _repository.getSubscription(category: category);
 
       // Danh sách gói hỏng thì vẫn hiện được gói hiện tại, chỉ là không nâng cấp được.
       List<SubscriptionPlanOption> plans;
       try {
-        plans = await _repository.getPlans();
+        plans = await _repository.getPlans(category: category);
       } catch (_) {
         plans = const [];
       }
@@ -36,7 +39,7 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
     emit(SubscriptionUpgrading());
     try {
       await _repository.subscribe(planId);
-      await loadSubscription();
+      await loadSubscription(category: _category);
     } catch (e) {
       emit(SubscriptionError(AppException.from(e).message));
     }
@@ -45,7 +48,7 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
   Future<void> cancelSubscription() async {
     try {
       await _repository.cancelSubscription();
-      await loadSubscription();
+      await loadSubscription(category: _category);
     } catch (e) {
       emit(SubscriptionError(AppException.from(e).message));
     }

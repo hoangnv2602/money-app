@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../subscription/domain/entities/subscription_categories.dart';
 import '../../../subscription/domain/repositories/subscription_repository.dart';
 import '../../../subscription/presentation/pages/subscription_page.dart';
 import '../../domain/entities/wallet.dart';
@@ -119,7 +120,8 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
     if (_checkingPayment) return;
     setState(() => _checkingPayment = true);
 
-    final subscription = await sl<SubscriptionRepository>().getSubscription();
+    final subscription = await sl<SubscriptionRepository>()
+        .getSubscription(category: SubscriptionCategories.bankLinking);
 
     if (!mounted) return;
     setState(() => _checkingPayment = false);
@@ -151,7 +153,11 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
               Navigator.pop(dialogContext);
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const SubscriptionPage()),
+                MaterialPageRoute(
+                  builder: (_) => const SubscriptionPage(
+                    category: SubscriptionCategories.bankLinking,
+                  ),
+                ),
               );
             },
             child: const Text('Nâng cấp gói'),

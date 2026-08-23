@@ -18,15 +18,15 @@ public class SubscriptionService : ISubscriptionService
         _guard = guard;
     }
 
-    public async Task<List<SubscriptionPlanDto>> GetAllPlansAsync()
+    public async Task<List<SubscriptionPlanDto>> GetAllPlansAsync(string? category = null)
     {
-        var plans = await _planRepository.GetAllAsync();
+        var plans = await _planRepository.GetAllAsync(category);
         return plans.Select(MapPlanToDto).ToList();
     }
 
-    public async Task<List<SubscriptionPlanDto>> GetActivePlansAsync()
+    public async Task<List<SubscriptionPlanDto>> GetActivePlansAsync(string? category = null)
     {
-        var plans = await _planRepository.GetActiveAsync();
+        var plans = await _planRepository.GetActiveAsync(category);
         return plans.Select(MapPlanToDto).ToList();
     }
 
@@ -36,12 +36,19 @@ public class SubscriptionService : ISubscriptionService
         return plan == null ? null : MapPlanToDto(plan);
     }
 
-    public async Task<SubscriptionDto?> GetActiveSubscriptionAsync(Guid customerId)
+    public async Task<SubscriptionDto?> GetActiveSubscriptionAsync(
+        Guid customerId, string category = SubscriptionPlanCategories.App)
     {
         _guard.EnsureCustomer(customerId);
 
-        var subscription = await _subscriptionRepository.GetActiveByCustomerIdAsync(customerId);
-        return subscription == null ? null : MapSubscriptionToDto(subscription);
+        var subscription = await _subscriptionRepository.GetActiveByCustomerIdAsync(customerId, category);
+
+        // Repository chỉ lọc theo Status; trạng thái không tự chuyển "Expired" theo thời
+        // gian nên phải tự kiểm EndDate ở đây — cùng bẫy mà
+        // CustomerDeviceService.ResolveMaxDevicesAsync đã gặp và tự xử lý riêng.
+        if (subscription is null || subscription.EndDate < DateTime.UtcNow) return null;
+
+        return MapSubscriptionToDto(subscription);
     }
 
     public async Task<SubscriptionPlanDto> CreatePlanAsync(CreateSubscriptionPlanRequest request)
@@ -53,6 +60,7 @@ public class SubscriptionService : ISubscriptionService
             Name = request.Name,
             Description = request.Description,
             PlanType = request.PlanType,
+            Category = request.Category,
             Price = request.Price,
             DiscountedPrice = request.DiscountedPrice,
             DurationDays = request.DurationDays,
@@ -75,6 +83,7 @@ public class SubscriptionService : ISubscriptionService
         if (request.Name != null) plan.Name = request.Name;
         if (request.Description != null) plan.Description = request.Description;
         if (request.PlanType != null) plan.PlanType = request.PlanType;
+        if (request.Category != null) plan.Category = request.Category;
         if (request.Price.HasValue) plan.Price = request.Price.Value;
         if (request.DiscountedPrice.HasValue) plan.DiscountedPrice = request.DiscountedPrice.Value;
         if (request.DurationDays.HasValue) plan.DurationDays = request.DurationDays.Value;
@@ -147,6 +156,7 @@ public class SubscriptionService : ISubscriptionService
             Name = plan.Name,
             Description = plan.Description,
             PlanType = plan.PlanType,
+            Category = plan.Category,
             Price = plan.Price,
             DiscountedPrice = plan.DiscountedPrice,
             DurationDays = plan.DurationDays,
@@ -164,6 +174,7 @@ public class SubscriptionService : ISubscriptionService
             CustomerId = subscription.CustomerId,
             SubscriptionPlanId = subscription.SubscriptionPlanId,
             PlanName = subscription.SubscriptionPlan?.Name ?? "",
+            PlanCategory = subscription.SubscriptionPlan?.Category ?? "",
             StartDate = subscription.StartDate,
             EndDate = subscription.EndDate,
             Amount = subscription.Amount,

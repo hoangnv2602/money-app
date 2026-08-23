@@ -6,6 +6,7 @@ public class SubscriptionPlanDto
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
     public string PlanType { get; set; } = string.Empty;
+    public string Category { get; set; } = string.Empty;
     public decimal Price { get; set; }
     public decimal? DiscountedPrice { get; set; }
     public int DurationDays { get; set; }

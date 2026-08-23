@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/features/subscription/domain/entities/subscription.dart';
+import 'package:money_app/features/subscription/domain/entities/subscription_categories.dart';
 import 'package:money_app/features/subscription/domain/entities/subscription_plan.dart';
 import 'package:money_app/features/subscription/domain/repositories/subscription_repository.dart';
 import 'package:money_app/features/wallet/domain/entities/wallet.dart';
@@ -11,8 +12,9 @@ import 'package:money_app/features/wallet/domain/requests/create_wallet_request.
 import 'package:money_app/features/wallet/domain/requests/update_wallet_request.dart';
 import 'package:money_app/features/wallet/presentation/pages/add_wallet_page.dart';
 
-/// Ví ngân hàng là ví liên kết, tính phí hàng tháng — chưa có gói nào đang chạy thì
-/// bấm vào phải hỏi nâng cấp trước, không cho thẳng vào form tạo ví.
+/// Ví ngân hàng là ví liên kết, tính phí hàng tháng — chưa có gói "BankLinking" nào
+/// đang chạy thì bấm vào phải hỏi nâng cấp trước, không cho thẳng vào form tạo ví.
+/// Gói "App" (nâng cấp thường) không thay thế được, vì hai loại độc lập nhau.
 void main() {
   late _FakeSubscriptionRepository subscriptions;
 
@@ -41,9 +43,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('chưa có gói nào đang chạy thì bấm ví ngân hàng phải hỏi nâng cấp trước',
+  testWidgets('chưa có gói BankLinking nào đang chạy thì bấm ví ngân hàng phải hỏi nâng cấp trước',
       (tester) async {
-    subscriptions.current = null;
     await pumpPage(tester);
 
     await tester.tap(find.text('Ngân hàng'));
@@ -54,7 +55,6 @@ void main() {
   });
 
   testWidgets('bấm "Để sau" thì đóng hộp thoại, không vào form', (tester) async {
-    subscriptions.current = null;
     await pumpPage(tester);
 
     await tester.tap(find.text('Ngân hàng'));
@@ -66,9 +66,9 @@ void main() {
     expect(find.textContaining('wallet-form:'), findsNothing);
   });
 
-  testWidgets('đã có gói đang chạy thì vào thẳng form tạo ví, không hỏi gì',
+  testWidgets('đã có gói BankLinking đang chạy thì vào thẳng form tạo ví, không hỏi gì',
       (tester) async {
-    subscriptions.current = _activeSubscription();
+    subscriptions.setActive(SubscriptionCategories.bankLinking, _activeSubscription());
     await pumpPage(tester);
 
     await tester.tap(find.text('Ngân hàng'));
@@ -78,18 +78,34 @@ void main() {
     expect(find.text('wallet-form:bank'), findsOneWidget);
   });
 
+  testWidgets('có gói App nhưng không có gói BankLinking thì vẫn phải hỏi nâng cấp',
+      (tester) async {
+    subscriptions.setActive(SubscriptionCategories.app, _activeSubscription());
+    await pumpPage(tester);
+
+    await tester.tap(find.text('Ngân hàng'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cần nâng cấp gói'), findsOneWidget,
+        reason: 'gói App và gói BankLinking là hai loại độc lập nhau');
+  });
+
   /// Gói đã hết hạn (status Active nhưng endDate ở quá khứ) không tính là đã trả tiền
   /// — [Subscription.isActive] tự kiểm cả hai điều kiện, đây là chỗ dễ quên nhất khi
   /// chỉ nhìn status mà bỏ qua ngày hết hạn.
-  testWidgets('gói đã hết hạn thì vẫn coi như chưa thanh toán', (tester) async {
-    subscriptions.current = Subscription(
-      id: 'sub-cu',
-      planId: 'plan-1',
-      planName: 'Pro',
-      startDate: DateTime(2020, 1, 1),
-      endDate: DateTime(2020, 2, 1),
-      amount: 99000,
-      status: 'Active',
+  testWidgets('gói BankLinking đã hết hạn thì vẫn coi như chưa thanh toán', (tester) async {
+    subscriptions.setActive(
+      SubscriptionCategories.bankLinking,
+      Subscription(
+        id: 'sub-cu',
+        planId: 'plan-1',
+        planName: 'Liên kết ngân hàng',
+        planCategory: SubscriptionCategories.bankLinking,
+        startDate: DateTime(2020, 1, 1),
+        endDate: DateTime(2020, 2, 1),
+        amount: 19000,
+        status: 'Active',
+      ),
     );
     await pumpPage(tester);
 
@@ -100,7 +116,6 @@ void main() {
   });
 
   testWidgets('loại ví khác không cần kiểm tra thanh toán', (tester) async {
-    subscriptions.current = null;
     await pumpPage(tester);
 
     await tester.tap(find.text('Tiền mặt'));
@@ -116,25 +131,30 @@ void main() {
 Subscription _activeSubscription() => Subscription(
       id: 'sub-1',
       planId: 'plan-1',
-      planName: 'Pro',
+      planName: 'Liên kết ngân hàng',
+      planCategory: SubscriptionCategories.bankLinking,
       startDate: DateTime(2026, 1, 1),
       endDate: DateTime(2027, 1, 1),
-      amount: 99000,
+      amount: 19000,
       status: 'Active',
     );
 
 class _FakeSubscriptionRepository implements SubscriptionRepository {
-  Subscription? current;
+  final Map<String, Subscription?> _byCategory = {};
   int callCount = 0;
 
+  void setActive(String category, Subscription subscription) =>
+      _byCategory[category] = subscription;
+
   @override
-  Future<Subscription?> getSubscription() async {
+  Future<Subscription?> getSubscription({String category = SubscriptionCategories.app}) async {
     callCount++;
-    return current;
+    return _byCategory[category];
   }
 
   @override
-  Future<List<SubscriptionPlanOption>> getPlans() async => const [];
+  Future<List<SubscriptionPlanOption>> getPlans({String category = SubscriptionCategories.app}) async =>
+      const [];
 
   @override
   Future<Subscription> subscribe(String planId) async => throw UnimplementedError();

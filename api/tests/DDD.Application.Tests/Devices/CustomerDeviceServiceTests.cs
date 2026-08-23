@@ -46,7 +46,7 @@ public class CustomerDeviceServiceTests
         => _devices.GetActiveByCustomerIdAsync(_customerId).Returns(devices.ToList());
 
     private void ArrangePlan(int maxDevices, int endsInDays = 30)
-        => _subscriptions.GetActiveByCustomerIdAsync(_customerId).Returns(new Subscription
+        => _subscriptions.GetActiveByCustomerIdAsync(_customerId, Arg.Any<string>()).Returns(new Subscription
         {
             CustomerId = _customerId,
             EndDate = DateTime.UtcNow.AddDays(endsInDays),

@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'subscription_categories.dart';
+
 /// Gói thuê bao do admin cấu hình. App chỉ hiển thị và cho chọn, không hardcode tên gói.
 class SubscriptionPlanOption extends Equatable {
   final String id;
@@ -8,6 +10,9 @@ class SubscriptionPlanOption extends Equatable {
 
   /// 'Monthly' | 'Yearly'
   final String planType;
+
+  /// 'App' | 'BankLinking' — xem [SubscriptionCategories].
+  final String category;
 
   final double price;
   final double? discountedPrice;
@@ -18,6 +23,7 @@ class SubscriptionPlanOption extends Equatable {
     required this.name,
     this.description,
     required this.planType,
+    this.category = SubscriptionCategories.app,
     required this.price,
     this.discountedPrice,
     required this.durationDays,
@@ -29,6 +35,7 @@ class SubscriptionPlanOption extends Equatable {
       name: json['name'] as String,
       description: json['description'] as String?,
       planType: json['planType'] as String? ?? 'Monthly',
+      category: json['category'] as String? ?? SubscriptionCategories.app,
       price: (json['price'] as num).toDouble(),
       discountedPrice: (json['discountedPrice'] as num?)?.toDouble(),
       durationDays: json['durationDays'] as int? ?? 30,
@@ -39,5 +46,6 @@ class SubscriptionPlanOption extends Equatable {
   double get effectivePrice => discountedPrice ?? price;
 
   @override
-  List<Object?> get props => [id, name, planType, price, discountedPrice, durationDays];
+  List<Object?> get props =>
+      [id, name, planType, category, price, discountedPrice, durationDays];
 }

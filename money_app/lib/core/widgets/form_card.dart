@@ -185,13 +185,40 @@ class FormTextField extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: hintText,
                 hintStyle: const TextStyle(color: AppTheme.textSecondary),
+                filled: false,
+                // Theme chung của app đặt sẵn enabledBorder/focusedBorder (viền hộp bo
+                // góc) cho mọi TextField — chỉ đặt `border` thôi không đè được hai
+                // trường đó, nên chạm vào ô là tự nhiên nổi thêm một viền riêng chồng
+                // lên khung của FormCard. Phải tắt từng trạng thái một.
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Chỉ có viền dưới, không đóng khung — dùng cho ô nhập tên đứng riêng một mình phía
+/// trên form (tên ví, tên mục tiêu...), phân biệt với các hàng chọn nằm trong
+/// [FormCard] bên dưới nó.
+class FormUnderlineField extends StatelessWidget {
+  final Widget child;
+
+  const FormUnderlineField({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+      ),
+      child: child,
     );
   }
 }

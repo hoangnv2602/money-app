@@ -195,3 +195,22 @@ class FormTextField extends StatelessWidget {
     );
   }
 }
+
+/// Chỉ có viền dưới, không đóng khung — dùng cho ô nhập tên đứng riêng một mình phía
+/// trên form (tên ví, tên mục tiêu...), phân biệt với các hàng chọn nằm trong
+/// [FormCard] bên dưới nó.
+class FormUnderlineField extends StatelessWidget {
+  final Widget child;
+
+  const FormUnderlineField({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+      ),
+      child: child,
+    );
+  }
+}

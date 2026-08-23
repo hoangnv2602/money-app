@@ -123,14 +123,16 @@ class _GoalFormPageState extends State<GoalFormPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          FormCard(children: [
-            FormTextField(
+          FormUnderlineField(
+            child: FormTextField(
               icon: Icons.flag_outlined,
               controller: _nameController,
               hintText: 'Tên mục tiêu, VD: Mua xe máy',
               onChanged: (_) => setState(() {}),
             ),
-            const FormDivider(),
+          ),
+          const SizedBox(height: 16),
+          FormCard(children: [
             AmountField(
               label: 'Số tiền cần đạt',
               expression: _amountExpression,

@@ -13,6 +13,7 @@ import '../../domain/repositories/budget_repository.dart';
 import '../../domain/requests/create_budget_request.dart';
 import '../../domain/requests/update_budget_request.dart';
 import '../cubit/budget_cubit.dart';
+import '../../../../core/widgets/form_card.dart';
 import '../../../transaction/presentation/widgets/amount_field.dart';
 import '../../../transaction/presentation/widgets/amount_keypad.dart';
 
@@ -137,20 +138,13 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildSectionLabel('Nhóm chi tiêu'),
-                    const SizedBox(height: 8),
-                    _buildCategoryField(),
-                    const SizedBox(height: 20),
-
-                    // AmountField tự vẽ nhãn bên trong ô, không cần nhãn riêng phía trên
-                    // như các trường khác — giống cách trình bày ở màn Thêm giao dịch.
-                    _buildAmountField(),
-                    const SizedBox(height: 20),
-
-                    _buildSectionLabel('Tháng áp dụng'),
-                    const SizedBox(height: 8),
-                    _buildMonthField(),
-
+                    FormCard(children: [
+                      _buildCategoryField(),
+                      const FormDivider(),
+                      _buildAmountField(),
+                      const FormDivider(),
+                      _buildMonthField(),
+                    ]),
                     if (isEditing) ...[
                       const SizedBox(height: 8),
                       const _LockedFieldsNote(),
@@ -181,14 +175,6 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     );
   }
 
-  Widget _buildSectionLabel(String label) {
-    return Text(
-      label,
-      style: const TextStyle(
-          fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
-    );
-  }
-
   Widget _buildCategoryField() {
     final color = _selectedCategory != null
         ? _parseColor(_selectedCategory!.color)
@@ -200,46 +186,40 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
       opacity: isEditing ? 0.6 : 1,
       child: GestureDetector(
         onTap: isEditing ? null : _showCategoryPicker,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
+        behavior: HitTestBehavior.opaque,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  _selectedCategory != null
-                      ? _categoryIcon(_selectedCategory!.icon)
-                      : Icons.category_outlined,
-                  color: color,
-                  size: 18,
-                ),
+              LeadingIconChip(
+                icon: _selectedCategory != null
+                    ? _categoryIcon(_selectedCategory!.icon)
+                    : Icons.category_outlined,
+                color: color,
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  _categoryLabel,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                    color: (isEditing || _selectedCategory != null)
-                        ? AppTheme.textPrimary
-                        : AppTheme.textSecondary,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Nhóm chi tiêu',
+                        style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                    const SizedBox(height: 2),
+                    Text(
+                      _categoryLabel,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: (isEditing || _selectedCategory != null)
+                            ? AppTheme.textPrimary
+                            : AppTheme.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               if (!isEditing)
-                const Icon(Icons.arrow_drop_down,
-                    color: AppTheme.textSecondary, size: 20),
+                const Icon(Icons.arrow_forward_ios, size: 14, color: AppTheme.textSecondary),
             ],
           ),
         ),
@@ -248,60 +228,51 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
   }
 
   Widget _buildAmountField() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: _amountKeypadOpen ? AppTheme.primaryColor : const Color(0xFFE2E8F0),
-        ),
-      ),
-      child: AmountField(
-        label: 'Số tiền',
-        expression: _amountExpression,
-        currency: _editing?.currency ?? 'VND',
-        isOpen: _amountKeypadOpen,
-        onTap: () => setState(() => _amountKeypadOpen = true),
-        onClear: () => setState(() => _amountExpression = ''),
-      ),
+    return AmountField(
+      label: 'Số tiền',
+      expression: _amountExpression,
+      currency: _editing?.currency ?? 'VND',
+      isOpen: _amountKeypadOpen,
+      onTap: () => setState(() => _amountKeypadOpen = true),
+      onClear: () => setState(() => _amountExpression = ''),
     );
   }
 
   Widget _buildMonthField() {
     return Opacity(
       opacity: isEditing ? 0.6 : 1,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
-        ),
-        child: Row(
-          children: [
-            IconButton(
-              icon: const Icon(Icons.chevron_left, color: AppTheme.textSecondary),
-              tooltip: 'Tháng trước',
-              onPressed: isEditing ? null : () => _shiftMonth(-1),
-            ),
-            Expanded(
-              child: Text(
-                'Tháng $_month/$_year',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
+      child: Row(
+        children: [
+          const SizedBox(width: 4),
+          IconButton(
+            icon: const Icon(Icons.chevron_left, color: AppTheme.textSecondary),
+            tooltip: 'Tháng trước',
+            onPressed: isEditing ? null : () => _shiftMonth(-1),
+          ),
+          Expanded(
+            child: Column(
+              children: [
+                const Text('Tháng áp dụng',
+                    style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                const SizedBox(height: 2),
+                Text(
+                  'Tháng $_month/$_year',
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textPrimary,
+                  ),
                 ),
-              ),
+              ],
             ),
-            IconButton(
-              icon: const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
-              tooltip: 'Tháng sau',
-              onPressed: isEditing ? null : () => _shiftMonth(1),
-            ),
-          ],
-        ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+            tooltip: 'Tháng sau',
+            onPressed: isEditing ? null : () => _shiftMonth(1),
+          ),
+          const SizedBox(width: 4),
+        ],
       ),
     );
   }

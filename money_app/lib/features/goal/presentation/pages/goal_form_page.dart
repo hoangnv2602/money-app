@@ -12,6 +12,7 @@ import '../cubit/goal_cubit.dart';
 import '../../../transaction/presentation/widgets/amount_field.dart';
 import '../../../transaction/presentation/widgets/amount_keypad.dart';
 import '../../../../core/widgets/app_date_picker.dart';
+import '../../../../core/widgets/form_card.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../domain/requests/create_goal_request.dart';
 import '../../domain/requests/update_goal_request.dart';
@@ -121,20 +122,14 @@ class _GoalFormPageState extends State<GoalFormPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildCard([
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TextField(
-                controller: _nameController,
-                onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  labelText: 'Tên mục tiêu',
-                  hintText: 'Mua xe máy',
-                  border: InputBorder.none,
-                ),
-              ),
+          FormCard(children: [
+            FormTextField(
+              icon: Icons.flag_outlined,
+              controller: _nameController,
+              hintText: 'Tên mục tiêu, VD: Mua xe máy',
+              onChanged: (_) => setState(() {}),
             ),
-            const Divider(height: 1, indent: 16),
+            const FormDivider(),
             AmountField(
               label: 'Số tiền cần đạt',
               expression: _amountExpression,
@@ -145,37 +140,32 @@ class _GoalFormPageState extends State<GoalFormPage> {
             ),
           ]),
           const SizedBox(height: 16),
-          _buildCard([
+          FormCard(children: [
             _buildWalletTile(),
-            const Divider(height: 1, indent: 16),
-            ListTile(
-              leading: const Icon(Icons.event_outlined, color: AppTheme.textSecondary),
-              title: const Text('Hạn hoàn thành'),
-              subtitle: Text(_targetDate == null
+            const FormDivider(),
+            FormFieldRow(
+              icon: Icons.event_outlined,
+              label: 'Hạn hoàn thành',
+              value: _targetDate == null
                   ? 'Không đặt hạn'
-                  : DateFormat('dd/MM/yyyy').format(_targetDate!)),
+                  : DateFormat('dd/MM/yyyy').format(_targetDate!),
+              valueColor: _targetDate == null ? AppTheme.textSecondary : null,
+              onTap: _pickDate,
               trailing: _targetDate == null
-                  ? const Icon(Icons.chevron_right, color: AppTheme.textSecondary)
+                  ? null
                   : IconButton(
                       icon: const Icon(Icons.close, size: 18),
                       onPressed: () => setState(() => _targetDate = null),
                     ),
-              onTap: _pickDate,
             ),
           ]),
           const SizedBox(height: 16),
-          _buildCard([
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TextField(
-                controller: _descriptionController,
-                maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'Ghi chú',
-                  hintText: 'Tiết kiệm mua xe trong 12 tháng',
-                  border: InputBorder.none,
-                ),
-              ),
+          FormCard(children: [
+            FormTextField(
+              icon: Icons.notes_outlined,
+              controller: _descriptionController,
+              hintText: 'Ghi chú, VD: Tiết kiệm mua xe trong 12 tháng',
+              maxLines: 2,
             ),
           ]),
           const SizedBox(height: 16),
@@ -203,16 +193,6 @@ class _GoalFormPageState extends State<GoalFormPage> {
     );
   }
 
-  Widget _buildCard(List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(children: children),
-    );
-  }
-
   Widget _buildWalletTile() {
     return BlocBuilder<WalletCubit, WalletState>(
       builder: (context, state) {
@@ -229,11 +209,11 @@ class _GoalFormPageState extends State<GoalFormPage> {
           }
         }
 
-        return ListTile(
-          leading: const Icon(Icons.savings_outlined, color: AppTheme.textSecondary),
-          title: const Text('Ví tích luỹ'),
-          subtitle: Text(_wallet?.name ?? 'Chưa gắn ví'),
-          trailing: const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+        return FormFieldRow(
+          icon: Icons.savings_outlined,
+          label: 'Ví tích luỹ',
+          value: _wallet?.name ?? 'Chưa gắn ví',
+          valueColor: _wallet == null ? AppTheme.textSecondary : null,
           onTap: () => _pickWallet(wallets),
         );
       },

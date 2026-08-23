@@ -14,6 +14,7 @@ import '../cubit/recurring_transaction_cubit.dart';
 import '../../../transaction/presentation/widgets/amount_field.dart';
 import '../../../transaction/presentation/widgets/amount_keypad.dart';
 import '../../../../core/widgets/app_date_picker.dart';
+import '../../../../core/widgets/form_card.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../domain/requests/create_recurring_transaction_request.dart';
 import '../../domain/requests/update_recurring_transaction_request.dart';
@@ -167,7 +168,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
         children: [
           _buildTypeSelector(),
           const SizedBox(height: 16),
-          _buildCard([
+          FormCard(children: [
             AmountField(
               label: 'Số tiền',
               expression: _amountExpression,
@@ -176,53 +177,49 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
               onTap: () => setState(() => _amountKeypadOpen = true),
               onClear: () => setState(() => _amountExpression = ''),
             ),
-            const Divider(height: 1, indent: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TextField(
-                controller: _descriptionController,
-                onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  labelText: 'Nội dung',
-                  hintText: 'Tiền nhà hàng tháng',
-                  border: InputBorder.none,
-                ),
-              ),
+            const FormDivider(),
+            FormTextField(
+              icon: Icons.short_text,
+              controller: _descriptionController,
+              hintText: 'Nội dung, VD: Tiền nhà hàng tháng',
+              onChanged: (_) => setState(() {}),
             ),
           ]),
           const SizedBox(height: 16),
-          _buildCard([
+          FormCard(children: [
             _buildWalletTile(),
-            const Divider(height: 1, indent: 16),
+            const FormDivider(),
             _buildCategoryTile(),
           ]),
           const SizedBox(height: 16),
-          _buildCard([
+          FormCard(children: [
             _buildFrequencyTile(),
             if (_frequency.isMonthBased) ...[
-              const Divider(height: 1, indent: 16),
+              const FormDivider(),
               _buildDayOfMonthTile(),
             ],
-            const Divider(height: 1, indent: 16),
-            ListTile(
-              title: const Text('Bắt đầu từ'),
-              subtitle: Text(DateFormat('dd/MM/yyyy').format(_startDate)),
-              trailing: const Icon(Icons.calendar_today_outlined, size: 18),
+            const FormDivider(),
+            FormFieldRow(
+              icon: Icons.calendar_today_outlined,
+              label: 'Bắt đầu từ',
+              value: DateFormat('dd/MM/yyyy').format(_startDate),
               onTap: () => _pickDate(isStart: true),
             ),
-            const Divider(height: 1, indent: 16),
-            ListTile(
-              title: const Text('Kết thúc'),
-              subtitle: Text(_endDate == null
+            const FormDivider(),
+            FormFieldRow(
+              icon: Icons.event_busy_outlined,
+              label: 'Kết thúc',
+              value: _endDate == null
                   ? 'Không giới hạn'
-                  : DateFormat('dd/MM/yyyy').format(_endDate!)),
+                  : DateFormat('dd/MM/yyyy').format(_endDate!),
+              valueColor: _endDate == null ? AppTheme.textSecondary : null,
+              onTap: () => _pickDate(isStart: false),
               trailing: _endDate == null
-                  ? const Icon(Icons.calendar_today_outlined, size: 18)
+                  ? null
                   : IconButton(
                       icon: const Icon(Icons.close, size: 18),
                       onPressed: () => setState(() => _endDate = null),
                     ),
-              onTap: () => _pickDate(isStart: false),
             ),
           ]),
           const SizedBox(height: 16),
@@ -277,16 +274,6 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
     );
   }
 
-  Widget _buildCard(List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(children: children),
-    );
-  }
-
   Widget _buildWalletTile() {
     return BlocBuilder<WalletCubit, WalletState>(
       builder: (context, state) {
@@ -303,12 +290,11 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
           });
         }
 
-        return ListTile(
-          leading: const Icon(Icons.account_balance_wallet_outlined,
-              color: AppTheme.textSecondary),
-          title: const Text('Ví'),
-          subtitle: Text(_wallet?.name ?? 'Chọn ví'),
-          trailing: const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+        return FormFieldRow(
+          icon: Icons.account_balance_wallet_outlined,
+          label: 'Ví',
+          value: _wallet?.name ?? 'Chọn ví',
+          valueColor: _wallet == null ? AppTheme.textSecondary : null,
           onTap: () => _pickWallet(wallets),
         );
       },
@@ -316,35 +302,31 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
   }
 
   Widget _buildCategoryTile() {
-    return ListTile(
-      leading: const Icon(Icons.category_outlined, color: AppTheme.textSecondary),
-      title: const Text('Danh mục'),
-      subtitle: Text(
-        _category?.name ?? (_loadingCategories ? 'Đang tải...' : 'Chọn danh mục'),
-      ),
-      trailing: const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+    return FormFieldRow(
+      icon: Icons.category_outlined,
+      label: 'Danh mục',
+      value: _category?.name ?? (_loadingCategories ? 'Đang tải...' : 'Chọn danh mục'),
+      valueColor: _category == null ? AppTheme.textSecondary : null,
       onTap: _loadingCategories ? null : _pickCategory,
     );
   }
 
   Widget _buildFrequencyTile() {
-    return ListTile(
-      leading: const Icon(Icons.repeat, color: AppTheme.textSecondary),
-      title: const Text('Lặp lại'),
-      subtitle: Text(_frequency.label),
-      trailing: const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+    return FormFieldRow(
+      icon: Icons.repeat,
+      label: 'Lặp lại',
+      value: _frequency.label,
       onTap: _pickFrequency,
     );
   }
 
   Widget _buildDayOfMonthTile() {
-    return ListTile(
-      leading: const Icon(Icons.event_repeat, color: AppTheme.textSecondary),
-      title: const Text('Ngày trong tháng'),
-      subtitle: Text(_dayOfMonth == null
+    return FormFieldRow(
+      icon: Icons.event_repeat,
+      label: 'Ngày trong tháng',
+      value: _dayOfMonth == null
           ? 'Theo ngày bắt đầu (${_startDate.day})'
-          : 'Ngày $_dayOfMonth'),
-      trailing: const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+          : 'Ngày $_dayOfMonth',
       onTap: _pickDayOfMonth,
     );
   }

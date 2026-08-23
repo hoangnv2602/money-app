@@ -11,6 +11,7 @@ import '../cubit/transaction_cubit.dart';
 import '../widgets/amount_field.dart';
 import '../widgets/amount_keypad.dart';
 import '../../../../core/widgets/app_date_picker.dart';
+import '../../../../core/widgets/form_card.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../domain/requests/create_transfer_request.dart';
 
@@ -144,7 +145,7 @@ class _TransferPageState extends State<TransferPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildCard([
+                FormCard(children: [
                   _buildWalletRow(
                     label: 'Từ ví',
                     wallet: _fromWallet,
@@ -160,7 +161,7 @@ class _TransferPageState extends State<TransferPage> {
                       }),
                     ),
                   ),
-                  const Divider(height: 1, indent: 64),
+                  const FormDivider(indent: 68),
                   _buildWalletRow(
                     label: 'Đến ví',
                     wallet: _toWallet,
@@ -174,7 +175,7 @@ class _TransferPageState extends State<TransferPage> {
                   ),
                 ]),
                 const SizedBox(height: 16),
-                _buildCard([
+                FormCard(children: [
                   AmountField(
                     label: 'Số tiền chuyển',
                     expression: _amountExpression,
@@ -187,7 +188,7 @@ class _TransferPageState extends State<TransferPage> {
                     }),
                   ),
                   if (_needsReceivedAmount) ...[
-                    const Divider(height: 1, indent: 16),
+                    const FormDivider(),
                     AmountField(
                       label: 'Số tiền nhận',
                       expression: _receivedExpression,
@@ -213,30 +214,18 @@ class _TransferPageState extends State<TransferPage> {
                   ],
                 ]),
                 const SizedBox(height: 16),
-                _buildCard([
-                  ListTile(
-                    leading: const Icon(Icons.calendar_today_outlined,
-                        color: AppTheme.textSecondary, size: 20),
-                    title: const Text('Ngày chuyển'),
-                    trailing: Text(
-                      DateFormat('dd/MM/yyyy').format(_date),
-                      style: const TextStyle(
-                        color: AppTheme.textPrimary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+                FormCard(children: [
+                  FormFieldRow(
+                    icon: Icons.calendar_today_outlined,
+                    label: 'Ngày chuyển',
+                    value: DateFormat('dd/MM/yyyy').format(_date),
                     onTap: _pickDate,
                   ),
-                  const Divider(height: 1, indent: 16),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: TextField(
-                      controller: _noteController,
-                      decoration: const InputDecoration(
-                        hintText: 'Ghi chú (tuỳ chọn)',
-                        border: InputBorder.none,
-                      ),
-                    ),
+                  const FormDivider(),
+                  FormTextField(
+                    icon: Icons.notes_outlined,
+                    controller: _noteController,
+                    hintText: 'Ghi chú (tuỳ chọn)',
                   ),
                 ]),
                 const SizedBox(height: 16),
@@ -330,16 +319,6 @@ class _TransferPageState extends State<TransferPage> {
     );
   }
 
-  Widget _buildCard(List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(children: children),
-    );
-  }
-
   Widget _buildWalletRow({
     required String label,
     required Wallet? wallet,
@@ -350,32 +329,14 @@ class _TransferPageState extends State<TransferPage> {
         ? ''
         : (wallet.currency == 'VND' ? 'đ' : wallet.currency);
 
-    return ListTile(
+    return FormFieldRow(
+      icon: label == 'Từ ví' ? Icons.arrow_upward : Icons.arrow_downward,
+      label: label,
+      value: wallet?.name ?? 'Chọn ví',
+      valueColor: wallet == null ? AppTheme.textSecondary : null,
       onTap: onTap,
-      leading: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: AppTheme.primaryColor.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(
-          label == 'Từ ví' ? Icons.arrow_upward : Icons.arrow_downward,
-          color: AppTheme.primaryColor,
-          size: 20,
-        ),
-      ),
-      title: Text(label, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-      subtitle: Text(
-        wallet?.name ?? 'Chọn ví',
-        style: TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-          color: wallet == null ? AppTheme.textSecondary : AppTheme.textPrimary,
-        ),
-      ),
       trailing: wallet == null
-          ? const Icon(Icons.chevron_right, color: AppTheme.textSecondary)
+          ? null
           : Text(
               '${format.format(wallet.balance)} $unit',
               style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),

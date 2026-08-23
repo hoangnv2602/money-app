@@ -21,6 +21,15 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
             .HasForeignKey(e => e.CategoryGroupId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        // Tự tham chiếu cho cấp cha/con. Restrict để tránh nhiều đường cascade cùng
+        // trỏ vào bảng này (EF không cho phép cascade path trùng nhau).
+        builder.HasOne(e => e.ParentCategory)
+            .WithMany(e => e.ChildCategories)
+            .HasForeignKey(e => e.ParentCategoryId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(e => e.ParentCategoryId);
+
         // Danh mục riêng của người dùng. Xoá tài khoản thì xoá luôn danh mục riêng;
         // danh mục hệ thống (CustomerId null) không bị ảnh hưởng.
         builder.HasOne(e => e.Customer)

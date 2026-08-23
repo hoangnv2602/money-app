@@ -140,6 +140,8 @@ public class SyncService : ISyncService
     {
         Name = c.Name,
         CategoryGroupName = c.CategoryGroup?.Name,
+        ParentCategoryId = c.ParentCategoryId,
+        ParentCategoryName = c.ParentCategory?.Name,
         Icon = c.Icon,
         Color = c.Color,
         TransactionType = (int)c.TransactionType,

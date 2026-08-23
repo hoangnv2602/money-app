@@ -268,6 +268,11 @@ class SyncEngine {
       icon: Value(data['icon'] as String?),
       color: Value(data['color'] as String?),
       type: data['transactionType'] as int,
+      // Trước đây quên gửi hai trường này xuống nên đồng bộ xong danh mục lại mất
+      // nhóm/cha — chỉ đúng khi tải lại toàn bộ qua CategoryRepositoryImpl._refresh.
+      groupName: Value(data['categoryGroupName'] as String?),
+      parentCategoryId: Value(data['parentCategoryId'] as String?),
+      parentCategoryName: Value(data['parentCategoryName'] as String?),
       createdAt: Value(DateTime.parse(data['createdAt'] as String)),
       remoteUpdatedAt: Value(item.updatedAt),
     );

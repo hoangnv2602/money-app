@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money_app/core/utils/category_icons.dart';
 import 'package:money_app/features/category/domain/entities/category.dart';
 import 'package:money_app/features/category/presentation/pages/category_picker_page.dart';
 
@@ -192,5 +193,82 @@ void main() {
     await pump(tester, selected: categories[1]);
 
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
+  });
+
+  group('cha/con', () {
+    const withHierarchy = [
+      Category(
+        id: 'p-1',
+        name: 'Ăn uống',
+        icon: 'restaurant',
+        color: '#F97316',
+        type: 2,
+        groupName: 'Thiết yếu',
+      ),
+      Category(
+        id: 'p-2',
+        name: 'Ăn sáng',
+        icon: 'free_breakfast',
+        color: '#FB923C',
+        type: 2,
+        groupName: 'Thiết yếu',
+        parentCategoryId: 'p-1',
+        parentCategoryName: 'Ăn uống',
+      ),
+      Category(
+        id: 'p-3',
+        name: 'Nhà cửa',
+        icon: 'home',
+        color: '#EF4444',
+        type: 2,
+        groupName: 'Thiết yếu',
+      ),
+    ];
+
+    Future<void> pumpHierarchy(WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(420, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(const MaterialApp(
+        home: CategoryPickerPage(categories: withHierarchy),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('danh mục con xếp ngay sau cha, trước danh mục khác', (tester) async {
+      await pumpHierarchy(tester);
+
+      // "Ăn sáng" (con) phải nằm giữa "Ăn uống" (cha) và "Nhà cửa" (một cha khác) —
+      // không bị trộn lẫn thứ tự.
+      final names = tester
+          .widgetList<Text>(find.descendant(
+            of: find.byType(CategoryPickerPage),
+            matching: find.byType(Text),
+          ))
+          .map((t) => t.data)
+          .where((name) => ['Ăn uống', 'Ăn sáng', 'Nhà cửa'].contains(name))
+          .toList();
+
+      expect(names, ['Ăn uống', 'Ăn sáng', 'Nhà cửa']);
+    });
+
+    testWidgets('danh mục con thụt lề và icon nhỏ hơn cha', (tester) async {
+      await pumpHierarchy(tester);
+
+      final parentIconBox = tester.getSize(find.ancestor(
+        of: find.byIcon(categoryIcon('restaurant')),
+        matching: find.byType(Container),
+      ).first);
+      final childIconBox = tester.getSize(find.ancestor(
+        of: find.byIcon(categoryIcon('free_breakfast')),
+        matching: find.byType(Container),
+      ).first);
+
+      expect(childIconBox.width, lessThan(parentIconBox.width));
+
+      final parentLeft = tester.getTopLeft(find.text('Ăn uống')).dx;
+      final childLeft = tester.getTopLeft(find.text('Ăn sáng')).dx;
+      expect(childLeft, greaterThan(parentLeft));
+    });
   });
 }

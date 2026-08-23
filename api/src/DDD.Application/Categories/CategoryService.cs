@@ -132,6 +132,8 @@ public class CategoryService : ICategoryService
         if (!type.IsUserSelectable())
             throw new ArgumentException("Danh mục chỉ dùng cho thu nhập, chi tiêu hoặc vay/nợ.");
 
+        await ValidateParentAsync(request.ParentCategoryId, request.CategoryGroupId, type);
+
         // Admin tạo danh mục hệ thống (CustomerId null); customer tạo danh mục riêng.
         var ownerId = _guard.IsAdmin ? (Guid?)null : _guard.RequireCustomerId();
 
@@ -142,6 +144,7 @@ public class CategoryService : ICategoryService
             Color = request.Color,
             Icon = request.Icon,
             CategoryGroupId = request.CategoryGroupId,
+            ParentCategoryId = request.ParentCategoryId,
             TransactionType = type,
             SortOrder = request.SortOrder,
             IsActive = true
@@ -157,6 +160,27 @@ public class CategoryService : ICategoryService
             ?? throw new KeyNotFoundException("Category not found");
 
         EnsureCanModify(category);
+
+        if (request.ParentCategoryId.HasValue)
+        {
+            if (request.ParentCategoryId.Value == Guid.Empty)
+            {
+                category.ParentCategoryId = null;
+            }
+            else
+            {
+                // Đang có con mà lại gán cho nó một cha thì con của nó thành cấp 3 —
+                // vượt quá 2 cấp cho phép.
+                if (await _categoryRepository.HasChildrenAsync(category.Id))
+                    throw new ArgumentException(
+                        "Danh mục này đang có danh mục con nên không thể trở thành danh mục con của nơi khác.");
+
+                await ValidateParentAsync(
+                    request.ParentCategoryId, category.CategoryGroupId, category.TransactionType,
+                    excludeCategoryId: category.Id);
+                category.ParentCategoryId = request.ParentCategoryId;
+            }
+        }
 
         if (request.Name != null) category.Name = request.Name;
         if (request.Color != null) category.Color = request.Color;
@@ -182,7 +206,40 @@ public class CategoryService : ICategoryService
             throw new InvalidOperationException(
                 "Danh mục đang được dùng ở giao dịch nên không xoá được. Hãy tắt (IsActive = false) thay vì xoá.");
 
+        // Xoá danh mục cha mà còn con thì các con thành mồ côi, hiện lẫn vào cấp cao nhất
+        // ngoài ý muốn — bắt xử lý con trước.
+        if (await _categoryRepository.HasChildrenAsync(id))
+            throw new InvalidOperationException(
+                "Danh mục đang có danh mục con nên không xoá được. Hãy xoá hoặc chuyển các danh mục con trước.");
+
         await _categoryRepository.DeleteAsync(id);
+    }
+
+    /// <summary>
+    /// Kiểm danh mục cha hợp lệ: tồn tại, người gọi thấy được, cùng nhóm, cùng loại
+    /// thu/chi, và bản thân nó chưa có cha (tối đa 2 cấp).
+    /// </summary>
+    private async Task ValidateParentAsync(
+        Guid? parentCategoryId, Guid categoryGroupId, TransactionType type, Guid? excludeCategoryId = null)
+    {
+        if (parentCategoryId is not { } parentId || parentId == Guid.Empty) return;
+
+        if (parentId == excludeCategoryId)
+            throw new ArgumentException("Danh mục không thể là cha của chính nó.");
+
+        var parent = await _categoryRepository.GetByIdAsync(parentId);
+        if (parent == null || !CanRead(parent))
+            throw new ArgumentException("Không tìm thấy danh mục cha.");
+
+        if (parent.ParentCategoryId != null)
+            throw new ArgumentException(
+                "Danh mục cha đã là danh mục con của một danh mục khác, chỉ lồng được tối đa 2 cấp.");
+
+        if (parent.CategoryGroupId != categoryGroupId)
+            throw new ArgumentException("Danh mục con phải cùng nhóm với danh mục cha.");
+
+        if (parent.TransactionType != type)
+            throw new ArgumentException("Danh mục con phải cùng loại thu/chi với danh mục cha.");
     }
 
     private bool CanRead(Category category)
@@ -228,6 +285,8 @@ public class CategoryService : ICategoryService
             Color = category.Color,
             Icon = category.Icon,
             CategoryGroupId = category.CategoryGroupId,
+            ParentCategoryId = category.ParentCategoryId,
+            ParentCategoryName = category.ParentCategory?.Name,
             TransactionType = (int)category.TransactionType,
             IsActive = category.IsActive,
             SortOrder = category.SortOrder

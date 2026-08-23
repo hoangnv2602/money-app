@@ -20,4 +20,7 @@ public interface ICategoryRepository
 
     /// <summary>Danh mục đã được dùng ở giao dịch nào chưa — xoá sẽ làm hỏng lịch sử.</summary>
     Task<bool> IsInUseAsync(Guid categoryId);
+
+    /// <summary>Có danh mục con nào chưa — chặn xoá hoặc biến thành con của nơi khác.</summary>
+    Task<bool> HasChildrenAsync(Guid categoryId);
 }

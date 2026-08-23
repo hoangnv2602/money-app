@@ -18,6 +18,7 @@ public class CategoryRepository : ICategoryRepository
     {
         return await _context.Categories
             .Include(c => c.CategoryGroup)
+            .Include(c => c.ParentCategory)
             .FirstOrDefaultAsync(c => c.Id == id);
     }
 
@@ -25,6 +26,7 @@ public class CategoryRepository : ICategoryRepository
     {
         return await Visible(customerId)
             .Include(c => c.CategoryGroup)
+            .Include(c => c.ParentCategory)
             .OrderBy(c => c.SortOrder)
             .ThenBy(c => c.Name)
             .ToListAsync();
@@ -35,6 +37,7 @@ public class CategoryRepository : ICategoryRepository
         return await Visible(customerId)
             .Where(c => c.CategoryGroupId == groupId)
             .Include(c => c.CategoryGroup)
+            .Include(c => c.ParentCategory)
             .ToListAsync();
     }
 
@@ -44,6 +47,7 @@ public class CategoryRepository : ICategoryRepository
         return await Visible(customerId)
             .Where(c => c.TransactionType == transactionType)
             .Include(c => c.CategoryGroup)
+            .Include(c => c.ParentCategory)
             .ToListAsync();
     }
 
@@ -86,5 +90,10 @@ public class CategoryRepository : ICategoryRepository
     public Task<bool> IsInUseAsync(Guid categoryId)
     {
         return _context.Transactions.AnyAsync(t => t.CategoryId == categoryId);
+    }
+
+    public Task<bool> HasChildrenAsync(Guid categoryId)
+    {
+        return _context.Categories.AnyAsync(c => c.ParentCategoryId == categoryId);
     }
 }

@@ -14,6 +14,13 @@ public class CreateCategoryRequest
     /// endpoint nữa chỉ để tra tên.
     /// </summary>
     public string? CategoryGroupName { get; set; }
+
+    /// <summary>
+    /// Danh mục cha nếu muốn tạo danh mục con. Danh mục cha phải cùng nhóm, cùng loại
+    /// thu/chi, và bản thân nó chưa có cha — tối đa 2 cấp.
+    /// </summary>
+    public Guid? ParentCategoryId { get; set; }
+
     public int TransactionType { get; set; }
     public int? SortOrder { get; set; }
 }

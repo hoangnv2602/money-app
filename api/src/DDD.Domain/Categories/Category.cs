@@ -31,6 +31,15 @@ public class Category : ISyncable
     public Guid CategoryGroupId { get; set; }
     public CategoryGroup? CategoryGroup { get; set; }
 
+    /// <summary>
+    /// Danh mục cha nếu đây là danh mục con — null nghĩa là cấp cao nhất. Tối đa 2 cấp:
+    /// một danh mục đã có cha thì không được làm cha của danh mục khác nữa, kiểm ở
+    /// service chứ DB không tự chặn được kiểu ràng buộc này.
+    /// </summary>
+    public Guid? ParentCategoryId { get; set; }
+    public Category? ParentCategory { get; set; }
+    public ICollection<Category> ChildCategories { get; set; } = new List<Category>();
+
     public TransactionType TransactionType { get; set; }
 
     public bool IsActive { get; set; } = true;

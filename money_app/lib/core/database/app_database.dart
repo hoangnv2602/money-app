@@ -25,8 +25,9 @@ class AppDatabase extends _$AppDatabase {
   /// v4: ngân sách lưu được ở máy; bỏ cột số dư ví vì số dư nay tính ra.
   /// v5: danh mục nhớ tên nhóm để màn chọn danh mục gom thành thẻ.
   /// v6: ví có thêm ghi chú tự do.
+  /// v7: danh mục có thêm danh mục cha (tối đa 2 cấp).
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   // For testing
   AppDatabase.forTesting(super.e);
@@ -102,6 +103,13 @@ class AppDatabase extends _$AppDatabase {
           // cấp bị ngắt giữa chừng, "from" ghi lại chưa kịp cập nhật) sẽ vẫn rơi vào
           // đúng khoảng này và báo lỗi y hệt nếu chỉ xét "from".
           await m.addColumn(walletsTable, walletsTable.note);
+        }
+
+        if (from < 7) {
+          // categoriesTable chưa từng bị dựng lại bằng TableMigration ở bước nào khác,
+          // nên không dính bẫy "duplicate column" như wallets_table.note ở trên.
+          await m.addColumn(categoriesTable, categoriesTable.parentCategoryId);
+          await m.addColumn(categoriesTable, categoriesTable.parentCategoryName);
         }
       },
     );
@@ -203,6 +211,12 @@ class CategoriesTable extends Table with _SyncColumns {
 
   /// Tên nhóm, để màn chọn danh mục gom thành từng thẻ mà không phải hỏi API.
   TextColumn get groupName => text().nullable()();
+
+  /// Id danh mục cha nếu đây là danh mục con — null là cấp cao nhất. Tối đa 2 cấp.
+  TextColumn get parentCategoryId => text().nullable()();
+
+  /// Tên danh mục cha, kèm sẵn để hiển thị mà không phải tra thêm.
+  TextColumn get parentCategoryName => text().nullable()();
 
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 

@@ -200,4 +200,156 @@ public class CategoryServiceTests
 
         await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateCategoryAsync(request));
     }
+
+    [Fact]
+    public async Task Creating_a_child_category_under_a_valid_parent_succeeds()
+    {
+        SignedInAsCustomer();
+        var groupId = Guid.NewGuid();
+        var parentId = Guid.NewGuid();
+        _categories.GetByIdAsync(parentId).Returns(new Category
+        {
+            Id = parentId,
+            CustomerId = null,
+            Name = "Ăn uống",
+            CategoryGroupId = groupId,
+            TransactionType = TransactionType.Expense
+        });
+
+        var request = new CreateCategoryRequest
+        {
+            Name = "Ăn sáng",
+            CategoryGroupId = groupId,
+            TransactionType = (int)TransactionType.Expense,
+            ParentCategoryId = parentId
+        };
+
+        var created = await CreateService().CreateCategoryAsync(request);
+
+        Assert.Equal(parentId, created.ParentCategoryId);
+    }
+
+    [Fact]
+    public async Task Nesting_a_category_under_a_category_that_already_has_a_parent_is_rejected()
+    {
+        SignedInAsCustomer();
+        var groupId = Guid.NewGuid();
+        var grandparentId = Guid.NewGuid();
+        var parentId = Guid.NewGuid();
+        _categories.GetByIdAsync(parentId).Returns(new Category
+        {
+            Id = parentId,
+            CustomerId = null,
+            Name = "Ăn sáng",
+            CategoryGroupId = groupId,
+            ParentCategoryId = grandparentId,
+            TransactionType = TransactionType.Expense
+        });
+
+        var request = new CreateCategoryRequest
+        {
+            Name = "Bánh mì",
+            CategoryGroupId = groupId,
+            TransactionType = (int)TransactionType.Expense,
+            ParentCategoryId = parentId
+        };
+
+        // Tối đa 2 cấp: cha đã là con của một danh mục khác thì không lồng thêm được nữa.
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateCategoryAsync(request));
+        await _categories.DidNotReceive().AddAsync(Arg.Any<Category>());
+    }
+
+    [Fact]
+    public async Task A_child_category_must_share_its_parents_group()
+    {
+        SignedInAsCustomer();
+        var parentId = Guid.NewGuid();
+        _categories.GetByIdAsync(parentId).Returns(new Category
+        {
+            Id = parentId,
+            CustomerId = null,
+            Name = "Ăn uống",
+            CategoryGroupId = Guid.NewGuid(),
+            TransactionType = TransactionType.Expense
+        });
+
+        var request = new CreateCategoryRequest
+        {
+            Name = "Ăn sáng",
+            CategoryGroupId = Guid.NewGuid(), // Nhóm khác với cha.
+            TransactionType = (int)TransactionType.Expense,
+            ParentCategoryId = parentId
+        };
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateCategoryAsync(request));
+    }
+
+    [Fact]
+    public async Task A_child_category_must_share_its_parents_transaction_type()
+    {
+        SignedInAsCustomer();
+        var groupId = Guid.NewGuid();
+        var parentId = Guid.NewGuid();
+        _categories.GetByIdAsync(parentId).Returns(new Category
+        {
+            Id = parentId,
+            CustomerId = null,
+            Name = "Lương",
+            CategoryGroupId = groupId,
+            TransactionType = TransactionType.Income
+        });
+
+        var request = new CreateCategoryRequest
+        {
+            Name = "Ăn sáng",
+            CategoryGroupId = groupId,
+            TransactionType = (int)TransactionType.Expense, // Khác loại với cha.
+            ParentCategoryId = parentId
+        };
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateCategoryAsync(request));
+    }
+
+    [Fact]
+    public async Task Updating_with_an_empty_guid_clears_the_parent()
+    {
+        SignedInAsCustomer();
+        var id = Guid.NewGuid();
+        var category = PrivateCategory(id, CustomerId);
+        category.ParentCategoryId = Guid.NewGuid();
+        _categories.GetByIdAsync(id).Returns(category);
+
+        var updated = await CreateService().UpdateCategoryAsync(
+            id, new UpdateCategoryRequest { ParentCategoryId = Guid.Empty });
+
+        Assert.Null(updated.ParentCategoryId);
+    }
+
+    [Fact]
+    public async Task A_category_with_children_may_not_be_nested_under_another_parent()
+    {
+        SignedInAsCustomer();
+        var id = Guid.NewGuid();
+        _categories.GetByIdAsync(id).Returns(PrivateCategory(id, CustomerId));
+        _categories.HasChildrenAsync(id).Returns(true);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().UpdateCategoryAsync(
+            id, new UpdateCategoryRequest { ParentCategoryId = Guid.NewGuid() }));
+
+        await _categories.DidNotReceive().UpdateAsync(Arg.Any<Category>());
+    }
+
+    [Fact]
+    public async Task A_category_with_children_may_not_be_deleted()
+    {
+        SignedInAsCustomer();
+        var id = Guid.NewGuid();
+        _categories.GetByIdAsync(id).Returns(PrivateCategory(id, CustomerId));
+        _categories.IsInUseAsync(id).Returns(false);
+        _categories.HasChildrenAsync(id).Returns(true);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => CreateService().DeleteCategoryAsync(id));
+
+        await _categories.DidNotReceive().DeleteAsync(Arg.Any<Guid>());
+    }
 }

@@ -107,7 +107,7 @@ void main() {
       // Chạm vào database để Drift thực sự chạy migration.
       final transactions = await db.select(db.transactionsTable).get();
 
-      expect(db.schemaVersion, 6);
+      expect(db.schemaVersion, 7);
 
       // Bảng cache được dựng lại nên rỗng — đúng như migration mô tả.
       expect(transactions, isEmpty);
@@ -327,6 +327,19 @@ void main() {
         is_deleted INTEGER NOT NULL DEFAULT 0,
         is_synced INTEGER NOT NULL DEFAULT 1
       );
+      CREATE TABLE categories_table (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        category_id TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        icon TEXT NULL,
+        color TEXT NULL,
+        type INTEGER NOT NULL,
+        group_name TEXT NULL,
+        created_at INTEGER NOT NULL,
+        remote_updated_at INTEGER NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        is_synced INTEGER NOT NULL DEFAULT 1
+      );
     ''');
 
     db.execute(
@@ -388,6 +401,19 @@ void main() {
         is_deleted INTEGER NOT NULL DEFAULT 0,
         is_synced INTEGER NOT NULL DEFAULT 1
       );
+      CREATE TABLE categories_table (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        category_id TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        icon TEXT NULL,
+        color TEXT NULL,
+        type INTEGER NOT NULL,
+        group_name TEXT NULL,
+        created_at INTEGER NOT NULL,
+        remote_updated_at INTEGER NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        is_synced INTEGER NOT NULL DEFAULT 1
+      );
     ''');
 
     db.execute(
@@ -409,6 +435,66 @@ void main() {
 
     expect(wallets, hasLength(1));
     expect(wallets.single.note, 'Đã có sẵn');
+
+    await db.close();
+  });
+
+  /// Schema v6: danh mục chưa có cột cha.
+  void createV6Database() {
+    final db = sqlite3.open(file.path);
+
+    db.execute('''
+      CREATE TABLE categories_table (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        category_id TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        icon TEXT NULL,
+        color TEXT NULL,
+        type INTEGER NOT NULL,
+        group_name TEXT NULL,
+        created_at INTEGER NOT NULL,
+        remote_updated_at INTEGER NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        is_synced INTEGER NOT NULL DEFAULT 1
+      );
+    ''');
+
+    db.execute(
+      "INSERT INTO categories_table (category_id, name, type, group_name, created_at) "
+      "VALUES ('c-1', 'Ăn uống', 2, 'Thiết yếu', 0)",
+    );
+
+    db.execute('PRAGMA user_version = 6');
+    // ignore: deprecated_member_use — bản sqlite3 đang dùng chưa có close().
+    db.dispose();
+  }
+
+  test('nâng v6 lên v7 thì danh mục có thêm cột cha, dữ liệu cũ giữ nguyên', () async {
+    createV6Database();
+
+    final db = AppDatabase.forTesting(NativeDatabase(file));
+    final categories = await db.select(db.categoriesTable).get();
+
+    expect(categories, hasLength(1));
+    expect(categories.single.name, 'Ăn uống');
+    expect(categories.single.parentCategoryId, isNull);
+
+    await db.into(db.categoriesTable).insert(
+          CategoriesTableCompanion.insert(
+            categoryId: 'c-2',
+            name: 'Ăn sáng',
+            type: 2,
+            parentCategoryId: const Value('c-1'),
+            parentCategoryName: const Value('Ăn uống'),
+            createdAt: Value(DateTime(2026, 1, 1)),
+          ),
+        );
+
+    final child = await (db.select(db.categoriesTable)
+          ..where((tbl) => tbl.categoryId.equals('c-2')))
+        .getSingle();
+    expect(child.parentCategoryId, 'c-1');
+    expect(child.parentCategoryName, 'Ăn uống');
 
     await db.close();
   });

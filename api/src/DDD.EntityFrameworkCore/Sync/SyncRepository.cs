@@ -38,6 +38,7 @@ public class SyncRepository : ISyncRepository
         await Changed(
             _context.Categories
                 .Include(c => c.CategoryGroup)
+                .Include(c => c.ParentCategory)
                 .Where(c => c.CustomerId == customerId || c.CustomerId == null),
             since, limit);
 

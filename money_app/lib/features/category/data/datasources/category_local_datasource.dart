@@ -29,6 +29,11 @@ class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
             icon: row.icon ?? 'category',
             color: row.color ?? '#94A3B8',
             type: row.type,
+            // Trước đây quên đọc lại hai trường này, nên danh mục cache lúc nào cũng
+            // rơi vào thẻ "Khác" và không bao giờ thấy được cây cha/con.
+            groupName: row.groupName,
+            parentCategoryId: row.parentCategoryId,
+            parentCategoryName: row.parentCategoryName,
           ),
         )
         .toList();
@@ -45,6 +50,8 @@ class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
           color: Value(category.color),
           type: category.type,
           groupName: Value(category.groupName),
+          parentCategoryId: Value(category.parentCategoryId),
+          parentCategoryName: Value(category.parentCategoryName),
         );
 
         batch.insert(

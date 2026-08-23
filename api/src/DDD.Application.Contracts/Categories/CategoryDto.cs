@@ -22,6 +22,13 @@ public class CategoryDto
     /// endpoint nữa chỉ để tra tên.
     /// </summary>
     public string? CategoryGroupName { get; set; }
+
+    /// <summary>Null = danh mục cấp cao nhất. Tối đa 2 cấp.</summary>
+    public Guid? ParentCategoryId { get; set; }
+
+    /// <summary>Tên danh mục cha, kèm sẵn để client khỏi tra thêm.</summary>
+    public string? ParentCategoryName { get; set; }
+
     public int TransactionType { get; set; }
     public bool IsActive { get; set; }
     public int? SortOrder { get; set; }

@@ -264,6 +264,9 @@ namespace DDD.EntityFrameworkCore.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<Guid?>("ParentCategoryId")
+                        .HasColumnType("uuid");
+
                     b.Property<int?>("SortOrder")
                         .HasColumnType("integer");
 
@@ -278,6 +281,8 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.HasIndex("CategoryGroupId");
 
                     b.HasIndex("CustomerId");
+
+                    b.HasIndex("ParentCategoryId");
 
                     b.ToTable("Categories", (string)null);
                 });
@@ -981,9 +986,16 @@ namespace DDD.EntityFrameworkCore.Migrations
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Cascade);
 
+                    b.HasOne("DDD.Categories.Category", "ParentCategory")
+                        .WithMany("ChildCategories")
+                        .HasForeignKey("ParentCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("CategoryGroup");
 
                     b.Navigation("Customer");
+
+                    b.Navigation("ParentCategory");
                 });
 
             modelBuilder.Entity("DDD.Categories.CategoryGroup", b =>
@@ -1142,6 +1154,8 @@ namespace DDD.EntityFrameworkCore.Migrations
 
             modelBuilder.Entity("DDD.Categories.Category", b =>
                 {
+                    b.Navigation("ChildCategories");
+
                     b.Navigation("Transactions");
                 });
 

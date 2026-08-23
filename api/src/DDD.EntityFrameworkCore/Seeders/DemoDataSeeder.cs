@@ -58,6 +58,12 @@ public class DemoDataSeeder
     private static readonly Guid InvestCategoryId = new("d0000000-0000-0000-0000-0000000000ce");
     private static readonly Guid SideIncomeCategoryId = new("d0000000-0000-0000-0000-0000000000cf");
 
+    // Danh mục con của "Ăn uống" — minh hoạ danh mục cha/con (tối đa 2 cấp) cho màn chọn
+    // danh mục lúc thêm giao dịch. Không gán vào giao dịch mẫu nào để không phải chụp
+    // lại các fixture tổng thu/chi đã có.
+    private static readonly Guid BreakfastCategoryId = new("d0000000-0000-0000-0000-0000000000da");
+    private static readonly Guid GroceryCategoryId = new("d0000000-0000-0000-0000-0000000000db");
+
     private static readonly Guid MonthlyPlanId = new("d0000000-0000-0000-0000-0000000000e1");
     private static readonly Guid YearlyPlanId = new("d0000000-0000-0000-0000-0000000000e2");
     private static readonly Guid BankLinkingPlanId = new("d0000000-0000-0000-0000-0000000000e3");
@@ -205,7 +211,11 @@ public class DemoDataSeeder
             NewCategory(KidsCategoryId, "Con cái", "child_care", "#F472B6", EssentialGroupId, TransactionType.Expense, 11, now),
             NewCategory(EducationCategoryId, "Giáo dục", "school", "#6366F1", LifestyleGroupId, TransactionType.Expense, 12, now),
             NewCategory(InvestCategoryId, "Đầu tư", "trending_up", "#0891B2", LifestyleGroupId, TransactionType.Expense, 13, now),
-            NewCategory(SideIncomeCategoryId, "Thu nhập khác", "payments", "#84CC16", IncomeGroupId, TransactionType.Income, 14, now)
+            NewCategory(SideIncomeCategoryId, "Thu nhập khác", "payments", "#84CC16", IncomeGroupId, TransactionType.Income, 14, now),
+            NewCategory(BreakfastCategoryId, "Ăn sáng", "free_breakfast", "#FB923C", EssentialGroupId, TransactionType.Expense, 15,
+                now, parentCategoryId: FoodCategoryId),
+            NewCategory(GroceryCategoryId, "Đi chợ", "shopping_cart", "#FDBA74", EssentialGroupId, TransactionType.Expense, 16,
+                now, parentCategoryId: FoodCategoryId)
         };
 
         foreach (var category in categories)
@@ -224,13 +234,14 @@ public class DemoDataSeeder
 
     private static Category NewCategory(
         Guid id, string name, string icon, string color, Guid groupId,
-        TransactionType type, int sortOrder, DateTime now) => new()
+        TransactionType type, int sortOrder, DateTime now, Guid? parentCategoryId = null) => new()
         {
             Id = id,
             Name = name,
             Icon = icon,
             Color = color,
             CategoryGroupId = groupId,
+            ParentCategoryId = parentCategoryId,
             TransactionType = type,
             SortOrder = sortOrder,
             IsActive = true,

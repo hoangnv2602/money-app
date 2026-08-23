@@ -150,6 +150,8 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
   }
 
   Widget _buildGroupCard(String groupName, List<Category> items) {
+    final ordered = _orderedByHierarchy(items);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -173,21 +175,48 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
               ],
             ),
           ),
-          for (var i = 0; i < items.length; i++)
-            _buildRow(items[i], isLast: i == items.length - 1),
+          for (var i = 0; i < ordered.length; i++)
+            _buildRow(
+              ordered[i].category,
+              isChild: ordered[i].isChild,
+              isLast: i == ordered.length - 1,
+            ),
         ],
       ),
     );
   }
 
-  Widget _buildRow(Category category, {required bool isLast}) {
+  /// Xếp cha ngay trước các con của nó, để vẽ được cây 2 cấp bằng một danh sách phẳng
+  /// thay vì phải lồng widget theo cây thật.
+  ///
+  /// Con mồ côi (cha bị lọc mất vì tìm kiếm không khớp) thì coi như cấp cao nhất —
+  /// không thì gõ tìm đúng tên một danh mục con sẽ làm nó biến mất luôn.
+  List<({Category category, bool isChild})> _orderedByHierarchy(List<Category> items) {
+    final byId = {for (final c in items) c.id: c};
+    bool isVisibleParent(Category c) => c.parentCategoryId == null || !byId.containsKey(c.parentCategoryId);
+
+    final parents = items.where(isVisibleParent).toList();
+    final result = <({Category category, bool isChild})>[];
+
+    for (final parent in parents) {
+      result.add((category: parent, isChild: false));
+      for (final child in items.where((c) => c.parentCategoryId == parent.id)) {
+        result.add((category: child, isChild: true));
+      }
+    }
+
+    return result;
+  }
+
+  Widget _buildRow(Category category, {required bool isLast, bool isChild = false}) {
     final color = parseCategoryColor(category.color);
     final isSelected = category.id == widget.selected?.id;
+    final size = isChild ? 32.0 : 40.0;
 
     return InkWell(
       onTap: () => Navigator.pop(context, category),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: EdgeInsets.fromLTRB(isChild ? 40 : 16, 12, 16, 12),
         decoration: BoxDecoration(
           border: isLast
               ? null
@@ -195,17 +224,22 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
         ),
         child: Row(
           children: [
+            // Con thụt lề + icon nhỏ hơn cha — đủ để phân biệt cấp mà không cần vẽ
+            // đường nối, vì tối đa chỉ có 2 cấp.
             Container(
-              width: 40,
-              height: 40,
+              width: size,
+              height: size,
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              child: Icon(categoryIcon(category.icon), color: Colors.white, size: 20),
+              child: Icon(categoryIcon(category.icon), color: Colors.white, size: isChild ? 16 : 20),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
                 category.name,
-                style: const TextStyle(fontSize: 16, color: AppTheme.textPrimary),
+                style: TextStyle(
+                  fontSize: isChild ? 15 : 16,
+                  color: isChild ? AppTheme.textSecondary : AppTheme.textPrimary,
+                ),
               ),
             ),
             if (isSelected)

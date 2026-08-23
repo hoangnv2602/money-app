@@ -10,6 +10,12 @@ class Category extends Equatable {
   /// Tên nhóm để màn chọn danh mục gom thành từng thẻ; null với dữ liệu cache cũ.
   final String? groupName;
 
+  /// Id danh mục cha nếu đây là danh mục con; null nghĩa là cấp cao nhất. Tối đa 2 cấp.
+  final String? parentCategoryId;
+
+  /// Tên danh mục cha, kèm sẵn để hiển thị mà không phải tra thêm.
+  final String? parentCategoryName;
+
   const Category({
     required this.id,
     required this.name,
@@ -17,7 +23,13 @@ class Category extends Equatable {
     required this.color,
     this.type = 2, // default to expense
     this.groupName,
+    this.parentCategoryId,
+    this.parentCategoryName,
   });
+
+  /// Danh mục cấp cao nhất, có thể có danh mục con — khác với "không có cha" đơn
+  /// thuần vì còn cần phân biệt với danh mục con khi vẽ cây 2 cấp.
+  bool get isParent => parentCategoryId == null;
 
   factory Category.fromJson(Map<String, dynamic> json) {
     return Category(
@@ -28,6 +40,8 @@ class Category extends Equatable {
       // API trả 'transactionType'; giữ 'type' làm dự phòng cho dữ liệu cache cũ.
       type: (json['transactionType'] ?? json['type']) as int? ?? 2,
       groupName: json['categoryGroupName'] as String?,
+      parentCategoryId: json['parentCategoryId'] as String?,
+      parentCategoryName: json['parentCategoryName'] as String?,
     );
   }
 
@@ -42,5 +56,6 @@ class Category extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, name, icon, color, type, groupName];
+  List<Object?> get props =>
+      [id, name, icon, color, type, groupName, parentCategoryId, parentCategoryName];
 }

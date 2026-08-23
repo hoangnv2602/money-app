@@ -241,6 +241,7 @@ class SyncEngine {
       color: Value(data['color'] as String?),
       walletType: Value(data['walletType'] as int? ?? 1),
       bankName: Value(data['bankName'] as String?),
+      note: Value(data['note'] as String?),
       isDefault: Value(data['isDefault'] as bool? ?? false),
       isActive: Value(data['isActive'] as bool? ?? true),
       excludeFromTotal: Value(data['excludeFromTotal'] as bool? ?? false),

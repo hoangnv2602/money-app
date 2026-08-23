@@ -16,6 +16,7 @@ public class WalletSyncDto
     public string Currency { get; set; } = "VND";
     public int WalletType { get; set; }
     public string? BankName { get; set; }
+    public string? Note { get; set; }
     public string? Color { get; set; }
     public bool IsDefault { get; set; }
     public bool IsActive { get; set; }

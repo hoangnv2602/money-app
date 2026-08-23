@@ -43,6 +43,10 @@ public class Wallet : ISyncable
     [MaxLength(100)]
     public string? BankName { get; set; }
 
+    /// <summary>Ghi chú tự do của người dùng cho ví này, ví dụ mục đích dùng ví.</summary>
+    [MaxLength(500)]
+    public string? Note { get; set; }
+
     public bool IsDefault { get; set; } = false;
     public bool IsActive { get; set; } = true;
     public bool ExcludeFromTotal { get; set; } = false;

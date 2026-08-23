@@ -41,6 +41,9 @@ class Wallet extends Equatable {
   final String color;
   final int walletType;
   final String? bankName;
+
+  /// Ghi chú tự do của người dùng, ví dụ mục đích dùng ví. Rỗng thì coi như chưa có.
+  final String? note;
   final bool isDefault;
   final bool isActive;
   final bool excludeFromTotal;
@@ -56,6 +59,7 @@ class Wallet extends Equatable {
     this.color = '#2563EB',
     this.walletType = 1,
     this.bankName,
+    this.note,
     this.isDefault = false,
     this.isActive = true,
     this.excludeFromTotal = false,
@@ -73,6 +77,7 @@ class Wallet extends Equatable {
         color: color,
         walletType: walletType,
         bankName: bankName,
+        note: note,
         isDefault: isDefault,
         isActive: isActive,
         excludeFromTotal: excludeFromTotal,
@@ -90,6 +95,7 @@ class Wallet extends Equatable {
       color: json['color'] as String? ?? '#2563EB',
       walletType: json['walletType'] as int? ?? 1,
       bankName: json['bankName'] as String?,
+      note: json['note'] as String?,
       isDefault: json['isDefault'] as bool? ?? false,
       isActive: json['isActive'] as bool? ?? true,
       excludeFromTotal: json['excludeFromTotal'] as bool? ?? false,
@@ -107,6 +113,7 @@ class Wallet extends Equatable {
       'color': color,
       'walletType': walletType,
       'bankName': bankName,
+      'note': note,
       'initialBalance': initialBalance,
       'isDefault': isDefault,
       'excludeFromTotal': excludeFromTotal,
@@ -124,6 +131,7 @@ class Wallet extends Equatable {
         initialBalance,
         walletType,
         bankName,
+        note,
         isDefault,
         isActive,
         excludeFromTotal,

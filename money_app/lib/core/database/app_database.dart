@@ -24,8 +24,9 @@ class AppDatabase extends _$AppDatabase {
   /// v3: nền cho offline-first — tiền lưu bằng số nguyên, thêm cột đồng bộ.
   /// v4: ngân sách lưu được ở máy; bỏ cột số dư ví vì số dư nay tính ra.
   /// v5: danh mục nhớ tên nhóm để màn chọn danh mục gom thành thẻ.
+  /// v6: ví có thêm ghi chú tự do.
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   // For testing
   AppDatabase.forTesting(super.e);
@@ -89,6 +90,13 @@ class AppDatabase extends _$AppDatabase {
           // Thêm cột thì giữ nguyên dữ liệu; danh mục cũ để trống tên nhóm cho tới
           // lượt đồng bộ kế tiếp.
           await m.addColumn(categoriesTable, categoriesTable.groupName);
+        }
+
+        if (from >= 4 && from < 6) {
+          // Ai nâng cấp từ trước v4 đã có cột này rồi: bước "from < 4" ở trên dựng lại
+          // walletsTable bằng đúng định nghĩa Table mới nhất tại thời điểm chạy (kể cả
+          // cột note thêm sau này), nên thêm lại ở đây sẽ báo "duplicate column".
+          await m.addColumn(walletsTable, walletsTable.note);
         }
       },
     );
@@ -154,6 +162,7 @@ class WalletsTable extends Table with _SyncColumns {
   TextColumn get color => text().nullable()();
   IntColumn get walletType => integer().withDefault(const Constant(1))();
   TextColumn get bankName => text().nullable()();
+  TextColumn get note => text().nullable()();
   BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   BoolColumn get excludeFromTotal =>

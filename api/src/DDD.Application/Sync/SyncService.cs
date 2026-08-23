@@ -113,6 +113,7 @@ public class SyncService : ISyncService
         Currency = w.Currency,
         WalletType = (int)w.WalletType,
         BankName = w.BankName,
+        Note = w.Note,
         Color = w.Color,
         IsDefault = w.IsDefault,
         IsActive = w.IsActive,

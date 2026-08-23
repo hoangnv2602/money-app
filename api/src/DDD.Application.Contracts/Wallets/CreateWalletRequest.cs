@@ -17,6 +17,7 @@ public class CreateWalletRequest
     public string Color { get; set; } = "#2563EB";
     public int WalletType { get; set; } = 1;
     public string? BankName { get; set; }
+    public string? Note { get; set; }
 
     /// <summary>Số tiền đang có trong ví tại thời điểm tạo.</summary>
     public decimal InitialBalance { get; set; } = 0;

@@ -107,7 +107,7 @@ void main() {
       // Chạm vào database để Drift thực sự chạy migration.
       final transactions = await db.select(db.transactionsTable).get();
 
-      expect(db.schemaVersion, 5);
+      expect(db.schemaVersion, 6);
 
       // Bảng cache được dựng lại nên rỗng — đúng như migration mô tả.
       expect(transactions, isEmpty);
@@ -298,6 +298,63 @@ void main() {
 
     final row = await db.select(db.categoriesTable).getSingle();
     expect(row.groupName, 'Ăn uống');
+
+    await db.close();
+  });
+
+  /// Schema v5: ví chưa có cột ghi chú.
+  void createV5Database() {
+    final db = sqlite3.open(file.path);
+
+    db.execute('''
+      CREATE TABLE wallets_table (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        wallet_id TEXT NOT NULL UNIQUE,
+        customer_id TEXT NULL,
+        name TEXT NOT NULL,
+        initial_balance INTEGER NOT NULL DEFAULT 0,
+        currency TEXT NOT NULL DEFAULT 'VND',
+        icon TEXT NULL,
+        color TEXT NULL,
+        wallet_type INTEGER NOT NULL DEFAULT 1,
+        bank_name TEXT NULL,
+        is_default INTEGER NOT NULL DEFAULT 0,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        exclude_from_total INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NULL,
+        remote_updated_at INTEGER NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        is_synced INTEGER NOT NULL DEFAULT 1
+      );
+    ''');
+
+    db.execute(
+      "INSERT INTO wallets_table (wallet_id, name, initial_balance, created_at) "
+      "VALUES ('w-1', 'Ví trước khi có ghi chú', 500000, 0)",
+    );
+
+    db.execute('PRAGMA user_version = 5');
+    // ignore: deprecated_member_use — bản sqlite3 đang dùng chưa có close().
+    db.dispose();
+  }
+
+  test('nâng v5 lên v6 thì ví có thêm cột ghi chú, dữ liệu cũ giữ nguyên', () async {
+    createV5Database();
+
+    final db = AppDatabase.forTesting(NativeDatabase(file));
+    final wallets = await db.select(db.walletsTable).get();
+
+    expect(wallets, hasLength(1));
+    expect(wallets.single.name, 'Ví trước khi có ghi chú');
+    expect(wallets.single.note, isNull);
+
+    await db
+        .update(db.walletsTable)
+        .write(const WalletsTableCompanion(note: Value('Ghi chú mới')));
+
+    final row = await db.select(db.walletsTable).getSingle();
+    expect(row.note, 'Ghi chú mới');
 
     await db.close();
   });

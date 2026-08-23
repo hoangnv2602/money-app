@@ -9,6 +9,7 @@ class CreateWalletRequest {
   final String color;
   final int walletType;
   final String? bankName;
+  final String? note;
   final double initialBalance;
   final bool isDefault;
   final bool excludeFromTotal;
@@ -20,6 +21,7 @@ class CreateWalletRequest {
     this.currency = 'VND',
     this.color = '#2563EB',
     this.bankName,
+    this.note,
     this.initialBalance = 0,
     this.isDefault = false,
     this.excludeFromTotal = false,
@@ -32,6 +34,7 @@ class CreateWalletRequest {
         'color': color,
         'walletType': walletType,
         if (bankName != null) 'bankName': bankName,
+        if (note != null) 'note': note,
         'initialBalance': initialBalance,
         'isDefault': isDefault,
         'excludeFromTotal': excludeFromTotal,

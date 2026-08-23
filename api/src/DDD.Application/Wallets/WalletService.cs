@@ -82,6 +82,8 @@ public class WalletService : IWalletService
         if (!Enum.IsDefined(typeof(WalletType), request.WalletType))
             throw new ArgumentException($"Loại ví không hợp lệ: {request.WalletType}.");
 
+        EnsureNoteFits(request.Note);
+
         // Gửi lại thao tác đã thành công thì trả lại bản ghi cũ, không tạo ví thứ hai.
         if (request.Id.HasValue)
         {
@@ -104,6 +106,7 @@ public class WalletService : IWalletService
             Color = request.Color ?? "#2563EB",
             WalletType = (WalletType)request.WalletType,
             BankName = request.BankName,
+            Note = request.Note,
             InitialBalance = request.InitialBalance,
             IsDefault = request.IsDefault,
             ExcludeFromTotal = request.ExcludeFromTotal,
@@ -123,9 +126,12 @@ public class WalletService : IWalletService
 
         _guard.EnsureCustomer(wallet.CustomerId);
 
+        EnsureNoteFits(request.Note);
+
         if (request.Name != null) wallet.Name = request.Name;
         if (request.Color != null) wallet.Color = request.Color;
         if (request.BankName != null) wallet.BankName = request.BankName;
+        if (request.Note != null) wallet.Note = request.Note;
         if (request.InitialBalance.HasValue) wallet.InitialBalance = request.InitialBalance.Value;
         if (request.IsDefault.HasValue) wallet.IsDefault = request.IsDefault.Value;
         if (request.IsActive.HasValue) wallet.IsActive = request.IsActive.Value;
@@ -144,6 +150,18 @@ public class WalletService : IWalletService
         await _walletRepository.DeleteAsync(id);
     }
 
+    private const int MaxNoteLength = 500;
+
+    /// <summary>
+    /// Kiểm ở đây thay vì để Postgres chặn: lỗi cột quá dài (22001) không nói được
+    /// trường nào, còn thông điệp ở đây thì rõ ràng và bằng tiếng Việt.
+    /// </summary>
+    private static void EnsureNoteFits(string? note)
+    {
+        if (note is { Length: > MaxNoteLength })
+            throw new ArgumentException($"Ghi chú không được dài quá {MaxNoteLength} ký tự.");
+    }
+
     private static WalletDto MapWalletToDto(Wallet wallet, decimal netAmount)
     {
         return new WalletDto
@@ -157,6 +175,7 @@ public class WalletService : IWalletService
             Color = wallet.Color,
             WalletType = (int)wallet.WalletType,
             BankName = wallet.BankName,
+            Note = wallet.Note,
             IsDefault = wallet.IsDefault,
             IsActive = wallet.IsActive,
             ExcludeFromTotal = wallet.ExcludeFromTotal,

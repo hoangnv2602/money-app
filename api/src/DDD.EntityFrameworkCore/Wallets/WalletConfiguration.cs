@@ -15,6 +15,7 @@ public class WalletConfiguration : IEntityTypeConfiguration<Wallet>
         builder.Property(e => e.Color).HasMaxLength(7);
         builder.Property(e => e.InitialBalance).HasColumnType("decimal(18,2)");
         builder.Property(e => e.WalletType).HasConversion<int>();
+        builder.Property(e => e.Note).HasMaxLength(500);
 
         builder.HasOne(e => e.Customer)
             .WithMany(e => e.Wallets)

@@ -131,6 +131,52 @@ public class WalletServiceTests
     }
 
     [Fact]
+    public async Task Create_rejects_a_note_longer_than_500_characters()
+    {
+        var request = new CreateWalletRequest { Name = "Ví lạ", WalletType = 1, Note = new string('a', 501) };
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateAsync(CustomerId, request));
+
+        await _wallets.DidNotReceive().AddAsync(Arg.Any<Wallet>());
+    }
+
+    [Fact]
+    public async Task Update_with_an_empty_string_clears_the_note()
+    {
+        var walletId = Guid.NewGuid();
+        _wallets.GetByIdAsync(walletId).Returns(new Wallet
+        {
+            Id = walletId,
+            CustomerId = CustomerId,
+            Note = "Ví để dành đi du lịch"
+        });
+        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+
+        // Null nghĩa là không đổi (quy ước chung của các trường Update*), nên phải gửi
+        // chuỗi rỗng mới xoá được ghi chú — đây là chỗ dễ nhầm nhất khi thêm trường mới.
+        var wallet = await CreateService().UpdateAsync(walletId, new UpdateWalletRequest { Note = "" });
+
+        Assert.Equal("", wallet.Note);
+    }
+
+    [Fact]
+    public async Task Update_with_null_note_leaves_the_existing_note_untouched()
+    {
+        var walletId = Guid.NewGuid();
+        _wallets.GetByIdAsync(walletId).Returns(new Wallet
+        {
+            Id = walletId,
+            CustomerId = CustomerId,
+            Note = "Ví để dành đi du lịch"
+        });
+        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+
+        var wallet = await CreateService().UpdateAsync(walletId, new UpdateWalletRequest { Name = "Đổi tên" });
+
+        Assert.Equal("Ví để dành đi du lịch", wallet.Note);
+    }
+
+    [Fact]
     public async Task Admins_may_read_any_customers_wallets()
     {
         _currentUser.IsAdmin.Returns(true);

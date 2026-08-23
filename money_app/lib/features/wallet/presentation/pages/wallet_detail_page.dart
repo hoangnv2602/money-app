@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/form_card.dart';
+import '../../../../core/widgets/note_editor_page.dart';
 import '../../../transaction/presentation/pages/transfer_page.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/requests/update_wallet_request.dart';
@@ -65,7 +66,7 @@ class _WalletDetailContent extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                     children: [
-                      _buildInfoCard(wallet),
+                      _buildInfoCard(context, wallet),
                       const SizedBox(height: 16),
                       _buildToggleCard(context, wallet),
                       const SizedBox(height: 16),
@@ -119,7 +120,9 @@ class _WalletDetailContent extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoCard(Wallet wallet) {
+  Widget _buildInfoCard(BuildContext context, Wallet wallet) {
+    final hasNote = wallet.note?.isNotEmpty ?? false;
+
     return FormCard(children: [
       Padding(
         padding: const EdgeInsets.all(16),
@@ -159,7 +162,38 @@ class _WalletDetailContent extends StatelessWidget {
           value: (wallet.bankName?.isNotEmpty ?? false) ? wallet.bankName! : 'Chưa liên kết',
         ),
       ],
+      const FormDivider(),
+      FormFieldRow(
+        icon: Icons.notes_outlined,
+        label: 'Ghi chú',
+        value: hasNote ? wallet.note! : 'Chưa có ghi chú',
+        valueColor: hasNote ? null : AppTheme.textSecondary,
+        onTap: () => _editNote(context, wallet),
+        trailing: hasNote
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GestureDetector(
+                    onTap: () => _clearNote(context, wallet),
+                    child: const Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+                ],
+              )
+            : null,
+      ),
     ]);
+  }
+
+  Future<void> _editNote(BuildContext context, Wallet wallet) async {
+    final cubit = context.read<WalletCubit>();
+    final result = await showNoteEditor(context, initialText: wallet.note ?? '');
+    if (result != null) await cubit.updateWallet(wallet.id, UpdateWalletRequest(note: result));
+  }
+
+  Future<void> _clearNote(BuildContext context, Wallet wallet) {
+    return context.read<WalletCubit>().updateWallet(wallet.id, const UpdateWalletRequest(note: ''));
   }
 
   Widget _buildToggleCard(BuildContext context, Wallet wallet) {

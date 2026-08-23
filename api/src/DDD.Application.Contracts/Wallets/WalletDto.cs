@@ -19,6 +19,7 @@ public class WalletDto
     public int WalletType { get; set; }
 
     public string? BankName { get; set; }
+    public string? Note { get; set; }
     public bool IsDefault { get; set; }
     public bool IsActive { get; set; }
     public bool ExcludeFromTotal { get; set; }

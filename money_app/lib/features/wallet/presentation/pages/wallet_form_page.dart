@@ -11,6 +11,7 @@ import '../../../transaction/presentation/widgets/amount_field.dart';
 import '../../../transaction/presentation/widgets/amount_keypad.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/form_card.dart';
+import '../../../../core/widgets/note_editor_page.dart';
 
 class WalletFormPage extends StatelessWidget {
   final WalletType walletType;
@@ -46,6 +47,7 @@ class _WalletFormPageContent extends StatefulWidget {
 class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   final _nameController = TextEditingController();
   final _bankController = TextEditingController();
+  final _noteController = TextEditingController();
 
   /// Biểu thức đang gõ cho từng ô tiền — xem [AmountKeypad.expression].
   String _balanceExpression = '';
@@ -68,6 +70,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
     if (wallet != null) {
       _nameController.text = wallet.name;
       _bankController.text = wallet.bankName ?? '';
+      _noteController.text = wallet.note ?? '';
       _selectedCurrency = wallet.currency;
       _excludeFromTotal = wallet.excludeFromTotal;
       _balanceExpression = wallet.initialBalance == 0 ? '' : wallet.initialBalance.toStringAsFixed(0);
@@ -91,6 +94,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   void dispose() {
     _nameController.dispose();
     _bankController.dispose();
+    _noteController.dispose();
     super.dispose();
   }
 
@@ -172,6 +176,30 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
                     ]),
                     const SizedBox(height: 16),
                   ],
+
+                  FormCard(children: [
+                    FormFieldRow(
+                      icon: Icons.notes_outlined,
+                      label: 'Ghi chú',
+                      value: _noteController.text.isEmpty ? 'Chưa có ghi chú' : _noteController.text,
+                      valueColor: _noteController.text.isEmpty ? AppTheme.textSecondary : null,
+                      onTap: _showNoteEditor,
+                      trailing: _noteController.text.isEmpty
+                          ? null
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                GestureDetector(
+                                  onTap: () => setState(() => _noteController.clear()),
+                                  child: const Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
+                                ),
+                                const SizedBox(width: 8),
+                                const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+                              ],
+                            ),
+                    ),
+                  ]),
+                  const SizedBox(height: 16),
 
                   FormCard(children: [
                     _buildToggleRow(
@@ -391,6 +419,11 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
     );
   }
 
+  Future<void> _showNoteEditor() async {
+    final result = await showNoteEditor(context, initialText: _noteController.text);
+    if (result != null) setState(() => _noteController.text = result);
+  }
+
   void _showDatePicker() async {
     final picked = await showAppDatePicker(
       context: context,
@@ -420,6 +453,9 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
             UpdateWalletRequest(
               name: _nameController.text,
               bankName: _bankController.text.isNotEmpty ? _bankController.text : null,
+              // Luôn gửi note (kể cả rỗng): null nghĩa là "không đổi" theo quy ước
+              // chung, còn ở đây người dùng có thể vừa xoá sạch ghi chú.
+              note: _noteController.text,
               initialBalance: balance,
               excludeFromTotal: _excludeFromTotal,
             ),
@@ -436,6 +472,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
           currency: _selectedCurrency,
           walletType: _type.apiValue,
           bankName: _bankController.text.isNotEmpty ? _bankController.text : null,
+          note: _noteController.text.isNotEmpty ? _noteController.text : null,
           initialBalance: balance,
           color: _getWalletColor(_type),
           excludeFromTotal: _excludeFromTotal,

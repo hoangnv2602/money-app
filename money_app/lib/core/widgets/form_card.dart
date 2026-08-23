@@ -204,21 +204,69 @@ class FormTextField extends StatelessWidget {
   }
 }
 
-/// Chỉ có viền dưới, không đóng khung — dùng cho ô nhập tên đứng riêng một mình phía
-/// trên form (tên ví, tên mục tiêu...), phân biệt với các hàng chọn nằm trong
-/// [FormCard] bên dưới nó.
-class FormUnderlineField extends StatelessWidget {
-  final Widget child;
+/// Ô gõ chữ có nhãn nhỏ phía trên, đặt trong [FormCard] của riêng nó — cùng cách trình
+/// bày với [AmountField] (nhãn xám nhỏ phía trên, nội dung đậm phía dưới), để ô tên
+/// đứng một mình đầu form không bị nhẹ hều so với ô số tiền ngay bên dưới.
+class FormLabeledTextField extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String label;
+  final TextEditingController controller;
+  final String? hintText;
+  final ValueChanged<String>? onChanged;
 
-  const FormUnderlineField({super.key, required this.child});
+  const FormLabeledTextField({
+    super.key,
+    required this.icon,
+    this.iconColor = AppTheme.primaryColor,
+    required this.label,
+    required this.controller,
+    this.hintText,
+    this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      child: Row(
+        children: [
+          LeadingIconChip(icon: icon, color: iconColor),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                TextField(
+                  controller: controller,
+                  onChanged: onChanged,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textPrimary,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: hintText,
+                    hintStyle: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.normal,
+                      color: AppTheme.textSecondary,
+                    ),
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
-      child: child,
     );
   }
 }

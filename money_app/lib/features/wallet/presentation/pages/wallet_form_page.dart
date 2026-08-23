@@ -128,15 +128,16 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  FormUnderlineField(
-                    child: FormTextField(
+                  FormCard(children: [
+                    FormLabeledTextField(
                       icon: _typeIcon(_type),
                       iconColor: _typeColor(_type),
+                      label: 'Tên ví',
                       controller: _nameController,
-                      hintText: 'Tên ví, VD: Tiền mặt',
+                      hintText: 'VD: Tiền mặt',
                       onChanged: (_) => setState(() {}),
                     ),
-                  ),
+                  ]),
                   const SizedBox(height: 16),
                   if (_hasCurrency) ...[
                     FormCard(children: [

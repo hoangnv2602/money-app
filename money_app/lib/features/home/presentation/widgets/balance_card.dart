@@ -4,7 +4,9 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
+import '../../../wallet/presentation/pages/wallet_overview_page.dart';
 import '../../../wallet/domain/entities/wallet.dart';
+import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
 
 class BalanceCard extends StatefulWidget {
@@ -135,19 +137,18 @@ class _BalanceCardState extends State<BalanceCard> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  // Chỉ hiện khi còn ví chưa lên thẻ — dưới ngưỡng thì thẻ đã hiện đủ,
-                  // bấm vào chỉ thấy đúng danh sách vừa xem.
-                  if (wallets.length > _previewCount)
-                    GestureDetector(
-                      onTap: () => _showAllWallets(context, wallets),
-                      child: Text(
-                        'Xem tất cả (${wallets.length})',
-                        style: const TextStyle(
-                          color: AppTheme.primaryColor,
-                          fontSize: 13,
-                        ),
+                  // Luôn hiện, kể cả khi thẻ đã đủ chỗ cho mọi ví — đây là lối vào duy
+                  // nhất của màn "Ví Của Tôi" đầy đủ (thêm/sửa/ẩn ví) từ trang chủ.
+                  GestureDetector(
+                    onTap: () => _openWalletOverview(context, totalBalance, otherBalances),
+                    child: Text(
+                      'Xem tất cả (${wallets.length})',
+                      style: const TextStyle(
+                        color: AppTheme.primaryColor,
+                        fontSize: 13,
                       ),
                     ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -237,57 +238,19 @@ class _BalanceCardState extends State<BalanceCard> {
     return wallet.currency == 'VND' ? '$amount ₫' : '$amount ${wallet.currency}';
   }
 
-  /// Danh sách đầy đủ, đặt trong bảng trượt để thẻ ở trang chủ không dài mãi theo
-  /// số ví người dùng tạo.
-  void _showAllWallets(BuildContext context, List<Wallet> wallets) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(ctx).size.height * 0.75,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: Row(
-                  children: [
-                    Text(
-                      'Ví của tôi (${wallets.length})',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  children: wallets.map(_buildWalletItem).toList(),
-                ),
-              ),
-            ],
-          ),
+  /// Màn hình đầy đủ thay cho bottomsheet trước đây — dùng lại đúng tổng đã tính ở
+  /// trang chủ (theo loại tiền, đã trừ ví bị loại khỏi tổng) thay vì cộng lại ở đó.
+  void _openWalletOverview(
+    BuildContext context,
+    double totalBalance,
+    List<CurrencyTotal> otherBalances,
+  ) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => WalletOverviewPage(
+          totalBalance: totalBalance,
+          otherBalances: otherBalances,
         ),
       ),
     );

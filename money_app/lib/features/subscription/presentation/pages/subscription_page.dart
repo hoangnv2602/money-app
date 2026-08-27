@@ -115,6 +115,46 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                             onTap: () => _subscriptionCubit.subscribe(plan.id),
                           ),
                         )),
+                  if (state is SubscriptionLoaded &&
+                      (state.bankLinkingSubscription != null ||
+                          state.bankLinkingPlans.isNotEmpty)) ...[
+                    const SizedBox(height: 24),
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Gói riêng — độc lập với gói ở trên',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textSecondary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    if (state.bankLinkingSubscription != null)
+                      _buildPlanCard(
+                        title: state.bankLinkingSubscription!.planName,
+                        price: 'Đang dùng',
+                        features: [
+                          'Hết hạn ${DateFormat('dd/MM/yyyy').format(state.bankLinkingSubscription!.endDate.toLocal())}',
+                        ],
+                        isSelected: true,
+                        onTap: null,
+                      )
+                    else
+                      ...state.bankLinkingPlans.map((plan) => Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: _buildPlanCard(
+                              title: plan.name,
+                              price:
+                                  '${currency.format(plan.effectivePrice)}/${plan.planType == 'Yearly' ? 'năm' : 'tháng'}',
+                              features: [
+                                if (plan.description != null) plan.description!,
+                              ],
+                              isSelected: false,
+                              onTap: () => _subscriptionCubit.subscribe(plan.id),
+                            ),
+                          )),
+                  ],
                 ],
               ),
             );

@@ -9,6 +9,12 @@
 # packages, and plugins designed to encourage good coding practices.
 include: package:flutter_lints/flutter.yaml
 
+analyzer:
+  exclude:
+    # CocoaPods copie nguyên bộ test/example của mỗi plugin iOS vào đây lúc build — không
+    # phải code của repo, nhưng phân tích ra hàng loạt lỗi "mockito không tồn tại" giả.
+    - build/**
+
 linter:
   # The lint rules applied to this project can be customized in the
   # section below to disable rules from the `package:flutter_lints/flutter.yaml`

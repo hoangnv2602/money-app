@@ -14,6 +14,11 @@ import 'savings_goal_list_page.dart';
 import '../../../reminder/presentation/pages/reminder_list_page.dart';
 import 'wallet_overview_page.dart';
 import '../../../../core/utils/app_log.dart';
+import '../../../../core/utils/file_export.dart';
+import '../../domain/repositories/wallet_repository.dart';
+import '../../../transaction/domain/repositories/transaction_repository.dart';
+import '../../../transaction/domain/services/transaction_csv_exporter.dart';
+import '../../../category/domain/repositories/category_repository.dart';
 
 class WalletListPage extends StatelessWidget {
   const WalletListPage({super.key});
@@ -122,7 +127,7 @@ class _WalletListPageContent extends StatelessWidget {
                         icon: Icons.file_download_outlined,
                         iconColor: Colors.green,
                         label: 'Xuất file CSV',
-                        onTap: () => _showNotImplemented(context, 'Xuất file CSV'),
+                        onTap: () => _exportCsv(context),
                       ),
                       _buildDivider(),
                       _buildMenuItem(
@@ -323,7 +328,7 @@ class _WalletListPageContent extends StatelessWidget {
 
         if (!isPro) {
           return TextButton.icon(
-            onPressed: () => _showNotImplemented(context, 'Nâng cấp gói'),
+            onPressed: () => context.push('/subscriptions'),
             icon: const Icon(Icons.star_border, size: 16),
             label: const Text('Tài khoản miễn phí — nâng cấp'),
             style: TextButton.styleFrom(foregroundColor: AppTheme.textSecondary),
@@ -504,6 +509,48 @@ class _WalletListPageContent extends StatelessWidget {
 
   void _showNotImplemented(BuildContext context, String feature) {
     AppLog.info('$feature: chưa hỗ trợ trong bản này.');
+  }
+
+  /// Xuất toàn bộ giao dịch (mọi ví, mọi thời điểm) ra một file CSV rồi đưa qua hộp
+  /// thoại chia sẻ của hệ điều hành — app không tự quản việc lưu vào đâu.
+  Future<void> _exportCsv(BuildContext context) async {
+    try {
+      final wallets = await sl<WalletRepository>().getWallets();
+      final currencyByWalletId = {for (final w in wallets) w.id: w.currency};
+      final walletNameById = {for (final w in wallets) w.id: w.name};
+
+      // Cache SQLite ở máy không lưu tên ví/danh mục trên chính bản ghi giao dịch (chỉ
+      // giữ id), nên phải tự tra tên từ hai danh sách đầy đủ này thay vì đọc thẳng
+      // field trên Transaction — đọc thẳng sẽ ra toàn cột rỗng.
+      final categories = await sl<CategoryRepository>().getCategories();
+      final categoryNameById = {for (final c in categories) c.id: c.name};
+
+      // pageSize lớn vì đây là xuất toàn bộ lịch sử, không phải xem theo trang; API
+      // không giới hạn pageSize nên một số lớn là đủ cho khối lượng giao dịch cá nhân.
+      final transactions = await sl<TransactionRepository>().getTransactions(
+        pageSize: 100000,
+        forceRefresh: true,
+      );
+
+      if (transactions.isEmpty) {
+        AppLog.info('Chưa có giao dịch nào để xuất.');
+        return;
+      }
+
+      final csv = TransactionCsvExporter.build(
+        transactions,
+        currencyByWalletId,
+        walletNameById: walletNameById,
+        categoryNameById: categoryNameById,
+      );
+      final fileName =
+          'giao-dich-${DateFormat('yyyyMMdd-HHmmss').format(DateTime.now())}.csv';
+
+      await shareTextFile(fileName: fileName, content: csv, mimeType: 'text/csv');
+      AppLog.info('Đã xuất ${transactions.length} giao dịch ra $fileName.');
+    } catch (e) {
+      AppLog.error('Không xuất được file CSV', e);
+    }
   }
 
   Widget _buildMenuItem({

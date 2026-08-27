@@ -37,6 +37,36 @@ class AuthCubit extends SafeCubit<AuthState> {
     }
   }
 
+  /// [revokeDeviceId] giống [login] — dùng khi thử lại sau khi đã chọn thiết bị nhường chỗ.
+  Future<void> loginWithGoogle({String? revokeDeviceId}) async {
+    emit(AuthLoading());
+    try {
+      final token = await _repository.loginWithGoogle(revokeDeviceId: revokeDeviceId);
+      if (token == null) {
+        // Người dùng tự đóng hộp chọn tài khoản Google — quay lại màn đăng nhập bình
+        // thường, không phải lỗi nên không emit AuthError.
+        emit(AuthUnauthenticated());
+        return;
+      }
+
+      final user = await _repository.getCurrentUser();
+      emit(AuthAuthenticated(user: user));
+    } catch (e) {
+      final failure = AppException.from(e);
+
+      if (failure is DeviceLimitException) {
+        emit(AuthDeviceLimitReached(
+          message: failure.message,
+          maxDevices: failure.maxDevices,
+          devices: failure.devices,
+        ));
+        return;
+      }
+
+      emit(AuthError(failure.message));
+    }
+  }
+
   Future<void> register(String email, String password, String name) async {
     emit(AuthLoading());
     try {

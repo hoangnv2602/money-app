@@ -1,6 +1,10 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
+import '../../../../core/auth/google_sign_in_config.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
@@ -10,10 +14,22 @@ class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource remoteDataSource;
   final FlutterSecureStorage secureStorage;
 
+  /// Không dựng `GoogleSignIn` trong constructor: plugin web tự kiểm `clientId` ngay lúc
+  /// khởi tạo (không đợi tới lúc gọi `signIn()`), nên dựng sớm là app đứng ngay lúc vào
+  /// màn đăng nhập khi web chưa có Client ID thật — dựng muộn, chỉ khi thật sự cần.
+  GoogleSignIn? _googleSignIn;
+
   AuthRepositoryImpl({
     required this.remoteDataSource,
     required this.secureStorage,
   });
+
+  GoogleSignIn get _googleSignInInstance => _googleSignIn ??= GoogleSignIn(
+        clientId: kIsWeb && GoogleSignInWebClientId.isConfigured
+            ? GoogleSignInWebClientId.value
+            : null,
+        scopes: const ['email'],
+      );
 
   @override
   Future<String> login(String email, String password, {String? revokeDeviceId}) async {
@@ -26,6 +42,36 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<String> register(String email, String password, String name) async {
     // Đăng ký cũng trả về cặp token dùng được ngay, không cần gọi login thêm lần nữa.
     return _storeTokens(await remoteDataSource.register(email, password, name));
+  }
+
+  @override
+  Future<String?> loginWithGoogle({String? revokeDeviceId}) async {
+    // `GoogleSignIn` ném lỗi native khó hiểu khi thiếu clientId trên web — chặn sớm
+    // bằng thông điệp tiếng Việt rõ ràng thay vì để lỗi đó lọt ra ngoài.
+    if (kIsWeb && !GoogleSignInWebClientId.isConfigured) {
+      throw const AppException(
+        'Đăng nhập Google chưa được cấu hình trên nền tảng web.',
+      );
+    }
+
+    final googleSignIn = _googleSignInInstance;
+
+    // Đăng xuất tài khoản Google đã cache trước: người vừa chọn "đăng xuất" trong app
+    // rồi bấm "đăng nhập Google" lại phải thấy hộp chọn tài khoản, không tự động vào
+    // lại đúng tài khoản Google trước đó.
+    await googleSignIn.signOut();
+
+    final account = await googleSignIn.signIn();
+    if (account == null) return null;
+
+    final idToken = (await account.authentication).idToken;
+    if (idToken == null) {
+      throw StateError('Google không trả về idToken — không xác thực được với server.');
+    }
+
+    return _storeTokens(
+      await remoteDataSource.loginWithGoogle(idToken, revokeDeviceId: revokeDeviceId),
+    );
   }
 
   /// Lưu cả access token lẫn refresh token. Thiếu refresh token thì sau khi access

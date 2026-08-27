@@ -25,6 +25,7 @@ public class AuthServiceTests
     private readonly IPasswordResetTokenRepository _resetTokens = Substitute.For<IPasswordResetTokenRepository>();
     private readonly IEmailService _emailService = Substitute.For<IEmailService>();
     private readonly ICustomerDeviceService _devices = Substitute.For<ICustomerDeviceService>();
+    private readonly IGoogleAuthVerifier _googleAuthVerifier = Substitute.For<IGoogleAuthVerifier>();
     private readonly AuthOptions _options = new()
     {
         AccessTokenLifetimeMinutes = 60,
@@ -35,7 +36,7 @@ public class AuthServiceTests
 
     private AuthService CreateService() => new(
         _customers, _admins, _roles, _refreshTokens, _passwordHasher, _jwtService, _notifications, _options,
-        _currentUser, _resetTokens, _emailService, _devices);
+        _currentUser, _resetTokens, _emailService, _devices, _googleAuthVerifier);
 
     private static DeviceRegistrationDto TestDevice => new()
     {
@@ -239,5 +240,67 @@ public class AuthServiceTests
         await CreateService().AdminRegisterAsync("third@test.local", "pw", "Third Admin", null, null);
 
         await _admins.Received(1).AddAsync(Arg.Any<Admin>());
+    }
+
+    private static GoogleLoginRequest GoogleLoginOf(string idToken = "id-token") => new()
+    {
+        IdToken = idToken,
+        Device = TestDevice
+    };
+
+    [Fact]
+    public async Task GoogleLogin_creates_a_new_customer_when_the_email_has_never_signed_in()
+    {
+        _googleAuthVerifier.VerifyAsync("id-token", Arg.Any<CancellationToken>())
+            .Returns(new GoogleAuthPayload("google-sub-1", "new@test.local", true, "New Person"));
+        _customers.GetByEmailAsync("new@test.local").Returns((Customer?)null);
+
+        Customer? saved = null;
+        await _customers.AddAsync(Arg.Do<Customer>(c => saved = c));
+
+        var response = await CreateService().GoogleLoginAsync(GoogleLoginOf());
+
+        Assert.NotNull(saved);
+        Assert.Equal("new@test.local", saved!.Email);
+        Assert.Equal("New Person", saved.FullName);
+        Assert.True(saved.EmailVerified);
+        Assert.NotNull(response.Customer);
+    }
+
+    [Fact]
+    public async Task GoogleLogin_signs_into_the_existing_customer_with_the_same_email()
+    {
+        var customer = ArrangeCustomer("existing@test.local");
+        _googleAuthVerifier.VerifyAsync("id-token", Arg.Any<CancellationToken>())
+            .Returns(new GoogleAuthPayload("google-sub-2", customer.Email, true, "Existing"));
+
+        await CreateService().GoogleLoginAsync(GoogleLoginOf());
+
+        await _customers.DidNotReceive().AddAsync(Arg.Any<Customer>());
+        _jwtService.Received(1).GenerateToken(customer.Id, customer.Email, "Customer", customer.Id);
+    }
+
+    [Fact]
+    public async Task GoogleLogin_rejects_an_email_google_has_not_verified()
+    {
+        _googleAuthVerifier.VerifyAsync("id-token", Arg.Any<CancellationToken>())
+            .Returns(new GoogleAuthPayload("google-sub-3", "unverified@test.local", false, "Nobody"));
+
+        await Assert.ThrowsAsync<InvalidCredentialsException>(
+            () => CreateService().GoogleLoginAsync(GoogleLoginOf()));
+
+        await _customers.DidNotReceive().AddAsync(Arg.Any<Customer>());
+    }
+
+    [Fact]
+    public async Task GoogleLogin_rejects_a_deactivated_existing_account()
+    {
+        var customer = ArrangeCustomer("locked@test.local");
+        customer.IsActive = false;
+        _googleAuthVerifier.VerifyAsync("id-token", Arg.Any<CancellationToken>())
+            .Returns(new GoogleAuthPayload("google-sub-4", customer.Email, true, "Locked"));
+
+        await Assert.ThrowsAsync<ForbiddenAccessException>(
+            () => CreateService().GoogleLoginAsync(GoogleLoginOf()));
     }
 }

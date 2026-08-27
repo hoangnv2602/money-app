@@ -24,6 +24,7 @@ public class AuthService : IAuthService
     private readonly IPasswordResetTokenRepository _passwordResetTokenRepository;
     private readonly IEmailService _emailService;
     private readonly ICustomerDeviceService _deviceService;
+    private readonly IGoogleAuthVerifier _googleAuthVerifier;
 
     public AuthService(
         ICustomerRepository customerRepository,
@@ -37,7 +38,8 @@ public class AuthService : IAuthService
         ICurrentUser currentUser,
         IPasswordResetTokenRepository passwordResetTokenRepository,
         IEmailService emailService,
-        ICustomerDeviceService deviceService)
+        ICustomerDeviceService deviceService,
+        IGoogleAuthVerifier googleAuthVerifier)
     {
         _customerRepository = customerRepository;
         _adminRepository = adminRepository;
@@ -51,6 +53,7 @@ public class AuthService : IAuthService
         _passwordResetTokenRepository = passwordResetTokenRepository;
         _emailService = emailService;
         _deviceService = deviceService;
+        _googleAuthVerifier = googleAuthVerifier;
     }
 
     public async Task<LoginResponse> LoginAsync(LoginRequest request)
@@ -124,6 +127,93 @@ public class AuthService : IAuthService
         return new LoginResponse
         {
             AccessToken = customerToken,
+            RefreshToken = refreshToken,
+            ExpiresAt = DateTime.UtcNow.AddMinutes(_authOptions.AccessTokenLifetimeMinutes),
+            Customer = new AuthenticatedCustomerDto
+            {
+                Id = customer.Id,
+                Email = customer.Email,
+                FullName = customer.FullName,
+                PhoneNumber = customer.PhoneNumber,
+                AvatarUrl = customer.AvatarUrl,
+                EmailVerified = customer.EmailVerified
+            }
+        };
+    }
+
+    /// <summary>
+    /// Google đã xác thực email hộ nên không cần mật khẩu: email chưa từng thấy thì tự
+    /// tạo tài khoản mới ngay tại đây, đã có thì đăng nhập vào đúng tài khoản đó (kể cả
+    /// khi tài khoản ban đầu tạo bằng email/mật khẩu — cùng email nghĩa là cùng người).
+    /// </summary>
+    public async Task<LoginResponse> GoogleLoginAsync(GoogleLoginRequest request)
+    {
+        var payload = await _googleAuthVerifier.VerifyAsync(request.IdToken);
+
+        if (!payload.EmailVerified)
+            throw new InvalidCredentialsException("Email Google chưa được xác thực.");
+
+        var customer = await _customerRepository.GetByEmailAsync(payload.Email);
+
+        if (customer == null)
+        {
+            customer = new Customer
+            {
+                Email = payload.Email,
+                // Không ai đăng nhập được bằng mật khẩu này — giá trị ngẫu nhiên không ai
+                // biết. Tài khoản tạo qua Google chỉ vào lại được bằng Google, trừ khi
+                // người dùng tự đặt mật khẩu qua "Quên mật khẩu" sau này.
+                PasswordHash = _passwordHasher.Hash(Guid.NewGuid().ToString()),
+                FullName = string.IsNullOrWhiteSpace(payload.FullName) ? payload.Email : payload.FullName,
+                IsActive = true,
+                EmailVerified = true,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await _customerRepository.AddAsync(customer);
+
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await _notificationService.NotifyNewUserRegisteredAsync(new NewUserRegisteredEvent(
+                        UserId: customer.Id,
+                        FullName: customer.FullName,
+                        Email: customer.Email,
+                        CreatedAt: customer.CreatedAt
+                    ));
+                }
+                catch (Exception)
+                {
+                    // Logged by NotificationService internally
+                }
+            });
+        }
+        else if (!customer.IsActive)
+        {
+            throw new ForbiddenAccessException("Tài khoản đã bị khoá.");
+        }
+
+        var deviceId = await _deviceService.RegisterForLoginAsync(
+            customer.Id,
+            RequireDevice(request.Device),
+            request.RevokeDeviceId);
+
+        customer.LastLoginAt = DateTime.UtcNow;
+        await _customerRepository.UpdateAsync(customer);
+
+        var accessToken = _jwtService.GenerateToken(
+            userId: customer.Id,
+            email: customer.Email,
+            role: "Customer",
+            customerId: customer.Id
+        );
+
+        var refreshToken = await IssueRefreshTokenAsync(customer.Id, deviceId);
+
+        return new LoginResponse
+        {
+            AccessToken = accessToken,
             RefreshToken = refreshToken,
             ExpiresAt = DateTime.UtcNow.AddMinutes(_authOptions.AccessTokenLifetimeMinutes),
             Customer = new AuthenticatedCustomerDto

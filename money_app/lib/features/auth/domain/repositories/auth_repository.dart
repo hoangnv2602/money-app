@@ -7,6 +7,12 @@ abstract class AuthRepository {
   /// Ném [DeviceLimitException] kèm danh sách thiết bị khi đã đầy hạn mức.
   Future<String> login(String email, String password, {String? revokeDeviceId});
   Future<String> register(String email, String password, String name);
+
+  /// Mở hộp thoại chọn tài khoản Google. Trả `null` khi người dùng tự đóng hộp thoại —
+  /// đó không phải lỗi, chỗ gọi không nên hiện thông báo lỗi cho trường hợp này.
+  ///
+  /// Ném [DeviceLimitException] kèm danh sách thiết bị khi đã đầy hạn mức, giống [login].
+  Future<String?> loginWithGoogle({String? revokeDeviceId});
   Future<void> logout();
   Future<bool> isLoggedIn();
   Future<User?> getCurrentUser();

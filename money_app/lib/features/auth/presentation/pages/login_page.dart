@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/google_logo.dart';
 import '../../../device/presentation/widgets/device_limit_sheet.dart';
 import '../cubit/auth_cubit.dart';
 import '../../../../core/utils/app_log.dart';
@@ -30,6 +31,10 @@ class _LoginPageState extends State<LoginPage> {
   bool _isLogin = true;
   final _nameController = TextEditingController();
 
+  /// Hết hạn mức thiết bị có thể xảy ra sau lượt đăng nhập bằng mật khẩu lẫn Google —
+  /// cần nhớ lượt nào vừa chạy để `_askWhichDeviceToRevoke` gọi lại đúng cách.
+  bool _lastAttemptWasGoogle = false;
+
   late final AuthCubit _authCubit;
 
   @override
@@ -50,6 +55,7 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
+    _lastAttemptWasGoogle = false;
     try {
       if (_isLogin) {
         await _authCubit.login(_emailController.text, _passwordController.text);
@@ -60,6 +66,17 @@ class _LoginPageState extends State<LoginPage> {
           _nameController.text,
         );
       }
+    } catch (e) {
+      if (mounted) {
+        AppLog.error('Lỗi: ${AppException.from(e).message}');
+      }
+    }
+  }
+
+  Future<void> _submitGoogle() async {
+    _lastAttemptWasGoogle = true;
+    try {
+      await _authCubit.loginWithGoogle();
     } catch (e) {
       if (mounted) {
         AppLog.error('Lỗi: ${AppException.from(e).message}');
@@ -79,11 +96,15 @@ class _LoginPageState extends State<LoginPage> {
 
     if (!mounted || revokeDeviceId == null) return;
 
-    await _authCubit.login(
-      _emailController.text,
-      _passwordController.text,
-      revokeDeviceId: revokeDeviceId,
-    );
+    if (_lastAttemptWasGoogle) {
+      await _authCubit.loginWithGoogle(revokeDeviceId: revokeDeviceId);
+    } else {
+      await _authCubit.login(
+        _emailController.text,
+        _passwordController.text,
+        revokeDeviceId: revokeDeviceId,
+      );
+    }
   }
 
   @override
@@ -217,6 +238,53 @@ class _LoginPageState extends State<LoginPage> {
                                   ),
                                 )
                               : Text(_isLogin ? 'Đăng nhập' : 'Tạo tài khoản'),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        const Expanded(child: Divider()),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(
+                            'Hoặc',
+                            style: TextStyle(color: AppTheme.textSecondary),
+                          ),
+                        ),
+                        const Expanded(child: Divider()),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    BlocBuilder<AuthCubit, AuthState>(
+                      builder: (context, state) {
+                        final isLoading = state is AuthLoading;
+
+                        return OutlinedButton(
+                          onPressed: isLoading ? null : _submitGoogle,
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: AppTheme.textPrimary,
+                            side: const BorderSide(color: Color(0xFFE2E8F0)),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const GoogleLogo(size: 20),
+                              const SizedBox(width: 12),
+                              Text(
+                                'Tiếp tục với Google',
+                                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                      color: AppTheme.textPrimary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                            ],
+                          ),
                         );
                       },
                     ),

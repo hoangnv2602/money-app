@@ -8,6 +8,15 @@ public interface IAuthService
     /// </exception>
     Task<LoginResponse> LoginAsync(LoginRequest request);
 
+    /// <summary>
+    /// Đăng nhập/đăng ký bằng Google: email đã xác thực chưa từng thấy thì tự tạo tài
+    /// khoản khách hàng mới (không cần bước đăng ký riêng), đã có thì đăng nhập luôn.
+    /// </summary>
+    /// <exception cref="DDD.Exceptions.DeviceLimitReachedException">
+    /// Tài khoản khách hàng đã dùng hết số thiết bị của gói.
+    /// </exception>
+    Task<LoginResponse> GoogleLoginAsync(GoogleLoginRequest request);
+
     Task<LoginResponse> RegisterAsync(RegisterRequest request);
     Task<LoginResponse> AdminRegisterAsync(string email, string password, string fullName, string? phoneNumber, Guid? roleId);
     Task<LoginResponse> RefreshTokenAsync(string refreshToken);

@@ -13,6 +13,13 @@ abstract class AuthRemoteDataSource {
   });
 
   Future<Map<String, dynamic>> register(String email, String password, String name);
+
+  /// [idToken] lấy từ Google SDK phía client sau khi người dùng chọn tài khoản.
+  Future<Map<String, dynamic>> loginWithGoogle(
+    String idToken, {
+    String? revokeDeviceId,
+  });
+
   Future<void> logout({String? refreshToken});
 
   /// Đổi mật khẩu khi đang đăng nhập.
@@ -65,6 +72,22 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         // Đăng ký cũng trả refresh token dùng được ngay, nên thiết bị phải được ghi
         // nhận từ đây chứ không chờ lần đăng nhập sau.
         'device': (await _deviceIdentity.current()).toJson(),
+      },
+    );
+    return response.data as Map<String, dynamic>;
+  }
+
+  @override
+  Future<Map<String, dynamic>> loginWithGoogle(
+    String idToken, {
+    String? revokeDeviceId,
+  }) async {
+    final response = await _apiService.post(
+      '/auth/google',
+      data: {
+        'idToken': idToken,
+        'device': (await _deviceIdentity.current()).toJson(),
+        'revokeDeviceId': ?revokeDeviceId,
       },
     );
     return response.data as Map<String, dynamic>;

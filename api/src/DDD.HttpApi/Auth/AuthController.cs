@@ -24,6 +24,15 @@ public class AuthController : ControllerBase
         return Ok(response);
     }
 
+    /// <summary>Đăng nhập/đăng ký bằng Google — email chưa từng thấy thì tự tạo tài khoản mới.</summary>
+    [HttpPost("google")]
+    [AllowAnonymous]
+    public async Task<ActionResult<LoginResponse>> GoogleLogin([FromBody] GoogleLoginRequest request)
+    {
+        var response = await _authService.GoogleLoginAsync(request);
+        return Ok(response);
+    }
+
     /// <summary>
     /// Register a new customer account (for mobile app)
     /// </summary>

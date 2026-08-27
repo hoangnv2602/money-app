@@ -105,6 +105,11 @@ public static class InfrastructureExtensions
         services.AddSingleton(firebaseOptions);
         services.AddSingleton<IPushNotificationService, FirebasePushNotificationService>();
 
+        var googleAuthOptions = new GoogleAuthOptions();
+        configuration.GetSection(GoogleAuthOptions.SectionName).Bind(googleAuthOptions);
+        services.AddSingleton(googleAuthOptions);
+        services.AddSingleton<IGoogleAuthVerifier, GoogleAuthVerifier>();
+
         return services;
     }
 }

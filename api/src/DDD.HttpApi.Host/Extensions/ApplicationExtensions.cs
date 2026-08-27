@@ -47,6 +47,7 @@ public static class ApplicationExtensions
         services.AddScoped<IAdminUserService, AdminUserService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<ICustomerDeviceService, CustomerDeviceService>();
+        services.AddScoped<IPushDispatchService, PushDispatchService>();
 
         return services;
     }

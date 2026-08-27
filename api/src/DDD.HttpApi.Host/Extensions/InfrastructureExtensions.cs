@@ -100,6 +100,11 @@ public static class InfrastructureExtensions
         services.AddSingleton(emailOptions);
         services.AddSingleton<IEmailService, EmailService>();
 
+        var firebaseOptions = new FirebaseOptions();
+        configuration.GetSection(FirebaseOptions.SectionName).Bind(firebaseOptions);
+        services.AddSingleton(firebaseOptions);
+        services.AddSingleton<IPushNotificationService, FirebasePushNotificationService>();
+
         return services;
     }
 }

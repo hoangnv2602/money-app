@@ -501,6 +501,9 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTime?>("LastNotifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("LastRunDate")
                         .HasColumnType("timestamp with time zone");
 

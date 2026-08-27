@@ -1,3 +1,4 @@
+using DDD.HttpApi.Host.BackgroundJobs;
 using DDD.HttpApi.Host.Filters;
 using DDD.HttpApi.Host.Hubs;
 using DDD.HttpApi.Host.Services;
@@ -58,6 +59,9 @@ public static class PresentationExtensions
 
         // SignalR notification service (concrete SignalR implementation)
         services.AddScoped<INotificationService, SignalRNotificationService>();
+
+        // Job nền gửi push cho Reminder đến hạn và RecurringRule sắp chạy
+        services.AddHostedService<PushNotificationSchedulerService>();
 
         // SignalR Configuration
         var redisConnectionString = configuration.GetValue<string>("Redis:ConnectionString");

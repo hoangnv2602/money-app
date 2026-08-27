@@ -53,6 +53,12 @@ public class RecurringRule
 
     public DateTime? EndDate { get; set; }
 
+    /// <summary>
+    /// Mốc NextRunDate đã gửi push "sắp đến hạn" gần nhất. Chống gửi trùng nhiều lần cho
+    /// cùng một occurrence khi job nền chạy lại trước khi occurrence đó được xử lý xong.
+    /// </summary>
+    public DateTime? LastNotifiedAt { get; set; }
+
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

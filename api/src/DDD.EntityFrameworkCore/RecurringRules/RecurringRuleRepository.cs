@@ -42,6 +42,15 @@ public class RecurringRuleRepository : IRecurringRuleRepository
             .ToListAsync();
     }
 
+    public async Task<IEnumerable<RecurringRule>> GetUpcomingUnnotifiedAsync(DateTime horizon)
+    {
+        return await _context.RecurringRules
+            .Where(r => r.IsActive && r.NextRunDate <= horizon &&
+                (r.LastNotifiedAt == null || r.LastNotifiedAt < r.NextRunDate))
+            .Include(r => r.Customer)
+            .ToListAsync();
+    }
+
     public async Task<RecurringRule> AddAsync(RecurringRule rule)
     {
         _context.RecurringRules.Add(rule);

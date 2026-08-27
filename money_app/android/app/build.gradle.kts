@@ -3,6 +3,9 @@ plugins {
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // Cần android/app/google-services.json (chưa có trong repo) — build Android sẽ lỗi
+    // tới khi file đó được thêm vào.
+    id("com.google.gms.google-services")
 }
 
 android {

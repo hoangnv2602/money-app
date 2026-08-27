@@ -45,6 +45,7 @@
 
   <ItemGroup Label="Bên thứ ba">
     <PackageVersion Include="BCrypt.Net-Next" Version="4.1.0" />
+    <PackageVersion Include="FirebaseAdmin" Version="3.6.0" />
     <PackageVersion Include="MailKit" Version="4.16.0" />
     <PackageVersion Include="MimeKit" Version="4.16.0" />
     <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.0.1" />

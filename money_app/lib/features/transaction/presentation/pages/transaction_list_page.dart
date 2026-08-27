@@ -1427,6 +1427,7 @@ class _TransactionListPageState extends State<TransactionListPage>
       switch (tx.type) {
         case TransactionType.expense:
         case TransactionType.transferOut:
+        case TransactionType.debtOut:
           return sum - tx.amount;
         case TransactionType.income:
         case TransactionType.debt:
@@ -1443,6 +1444,7 @@ class _TransactionListPageState extends State<TransactionListPage>
       case TransactionType.expense:
         return Colors.red;
       case TransactionType.debt:
+      case TransactionType.debtOut:
         return Colors.orange;
       case TransactionType.transferOut:
       case TransactionType.transferIn:

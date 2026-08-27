@@ -23,19 +23,22 @@ class TxnType {
   static const int transferOut = 4;
   static const int transferIn = 5;
 
+  /// Vay/nợ chiều ngược lại với [debt]: trả nợ, cho vay — tiền ra khỏi ví.
+  static const int debtOut = 6;
+
   /// Dấu khi cộng vào số dư ví — khớp với `TransactionTypeExtensions.BalanceSign`.
   static int balanceSign(int type) => switch (type) {
     income || debt || transferIn => 1,
-    expense || transferOut => -1,
+    expense || transferOut || debtOut => -1,
     _ => 0,
   };
 
   /// Dòng tiền thật ra/vào ví. Hai vế chuyển tiền chỉ dời tiền giữa hai ví của cùng một
   /// người, cộng vào tổng là bịa ra khoản thu chi không có thật.
   ///
-  /// Khoản vay có tính: nó làm số dư tăng thật (xem [balanceSign]).
+  /// Khoản vay/trả nợ có tính: nó làm số dư đổi thật (xem [balanceSign]).
   static bool isRealCashFlow(int type) =>
-      type == income || type == expense || type == debt;
+      type == income || type == expense || type == debt || type == debtOut;
 }
 
 /// Một dòng giao dịch đã ghép sẵn loại tiền của ví.
@@ -151,11 +154,14 @@ class FinanceCalculator {
       count++;
 
       // Khoản vay tính là tiền vào: nó làm số dư ví tăng thật, bỏ ra ngoài thì phần
-      // tóm tắt mâu thuẫn với chính số dư hiện ngay bên trên.
+      // tóm tắt mâu thuẫn với chính số dư hiện ngay bên trên. Trả nợ/cho vay (debtOut)
+      // đối xứng ở chiều ngược lại nên gộp vào chi, cùng lý do.
       if (row.type == TxnType.income || row.type == TxnType.debt) {
         income += row.amount;
       }
-      if (row.type == TxnType.expense) expense += row.amount;
+      if (row.type == TxnType.expense || row.type == TxnType.debtOut) {
+        expense += row.amount;
+      }
       if (row.type == TxnType.transferIn) transferIn += row.amount;
       if (row.type == TxnType.transferOut) transferOut += row.amount;
     }

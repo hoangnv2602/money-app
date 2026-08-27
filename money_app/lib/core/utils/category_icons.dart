@@ -22,6 +22,8 @@ IconData categoryIcon(String? icon) {
     'house' => Icons.house_outlined,
     'borrow' => Icons.arrow_forward,
     'lend' => Icons.arrow_back,
+    'repay' => Icons.call_made,
+    'collect' => Icons.call_received,
     'coffee' => Icons.coffee_outlined,
     'handshake' => Icons.handshake_outlined,
     'star' => Icons.star_outline,

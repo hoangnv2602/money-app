@@ -5,7 +5,7 @@ class Category extends Equatable {
   final String name;
   final String icon;
   final String color;
-  final int type; // 1 = income, 2 = expense, 3 = debt/loan
+  final int type; // 1 = income, 2 = expense, 3 = debt/loan in, 6 = debt/loan out
 
   /// Tên nhóm để màn chọn danh mục gom thành từng thẻ; null với dữ liệu cache cũ.
   final String? groupName;

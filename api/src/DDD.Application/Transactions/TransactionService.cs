@@ -415,8 +415,8 @@ public class TransactionService : ITransactionService
 
         if (category.TransactionType != type)
             throw new ArgumentException(
-                $"Danh mục '{category.Name}' dùng cho {category.TransactionType.DisplayName()}, " +
-                $"không dùng được cho {type.DisplayName()}.");
+                $"Danh mục '{category.Name}' dùng cho {DetailedTypeName(category.TransactionType)}, " +
+                $"không dùng được cho {DetailedTypeName(type)}.");
 
         if (category.CustomerId.HasValue)
         {
@@ -427,6 +427,19 @@ public class TransactionService : ITransactionService
                 throw new KeyNotFoundException("Category not found");
         }
     }
+
+    /// <summary>
+    /// <see cref="Debt"/> và <see cref="DebtOut"/> cùng hiển thị "Vay/Nợ" ở mọi nơi khác (tab,
+    /// tên danh mục) — đúng ý muốn gộp chung. Nhưng thông báo lỗi lệch category cần phân biệt
+    /// được hai chiều, không thì người dùng đọc "dùng cho Vay/Nợ, không dùng được cho Vay/Nợ"
+    /// mà không hiểu vì sao.
+    /// </summary>
+    private static string DetailedTypeName(TransactionType type) => type switch
+    {
+        TransactionType.Debt => "Vay/Nợ (tiền vào)",
+        TransactionType.DebtOut => "Vay/Nợ (tiền ra)",
+        _ => type.DisplayName()
+    };
 
     private static TransactionDto MapToDto(Transaction t)
     {

@@ -17,6 +17,8 @@ import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../category/presentation/pages/category_picker_page.dart';
 import '../../../../core/widgets/note_editor_page.dart';
+import '../../../../core/widgets/wallet_picker.dart';
+import '../../../../core/widgets/form_card.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../domain/requests/create_transaction_request.dart';
 import '../../domain/requests/update_transaction_request.dart';
@@ -88,7 +90,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   void _prefill(Transaction source) {
     _selectedTabIndex = switch (source.type) {
       TransactionType.income => 1,
-      TransactionType.debt => 2,
+      TransactionType.debt || TransactionType.debtOut => 2,
       _ => 0,
     };
 
@@ -129,11 +131,14 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     }
   }
 
+  /// Chỉ đồng bộ chỉ số tab. Xoá danh mục cũ khi người dùng **tự tay** đổi loại giao
+  /// dịch là việc của chỗ bấm tab (_buildTabBar) — chỗ đó biết chắc là người dùng đổi
+  /// loại. Nếu xoá luôn ở đây thì lượt đồng bộ tab sau khi chọn danh mục ở màn hình
+  /// chọn danh mục (đổi tab để khớp loại của danh mục vừa chọn) sẽ xoá luôn danh mục
+  /// vừa chọn ngay sau khi gán.
   void _onTabChanged() {
     setState(() {
       _selectedTabIndex = _tabController.index;
-      // Danh mục thuộc về loại giao dịch, đổi loại thì lựa chọn cũ không còn hợp lệ.
-      _selectedCategory = null;
     });
   }
 
@@ -249,31 +254,22 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                                ),
-                                child: Column(
-                                  children: [
-                                    _buildTabBar(),
-                                    _buildWalletSelector(),
-                                    _buildDivider(),
-                                    _buildAmountInput(),
-                                    _buildDivider(),
-                                    _buildCategorySection(),
-                                    _buildDivider(),
-                                    _buildNotesInput(),
-                                    _buildDivider(),
-                                    _buildDatePicker(dateFormat),
-                                    if (_showMoreDetails) ...[
-                                      _buildDivider(),
-                                      _buildMoreDetails(),
-                                    ],
-                                  ],
-                                ),
-                              ),
+                              FormCard(children: [
+                                _buildTabBar(),
+                                _buildWalletSelector(),
+                                const FormDivider(),
+                                _buildAmountInput(),
+                                const FormDivider(),
+                                _buildCategorySection(),
+                                const FormDivider(),
+                                _buildNotesInput(),
+                                const FormDivider(),
+                                _buildDatePicker(dateFormat),
+                                if (_showMoreDetails) ...[
+                                  const FormDivider(),
+                                  _buildMoreDetails(),
+                                ],
+                              ]),
                               const SizedBox(height: 12),
                               _buildMoreDetailsToggle(),
                               const SizedBox(height: 24),
@@ -297,10 +293,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         },
       ),
     );
-  }
-
-  Widget _buildDivider() {
-    return const Divider(height: 1);
   }
 
   Widget _buildTabBar() {
@@ -373,40 +365,12 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           });
         }
 
-        return GestureDetector(
-          onTap: () => _showWalletPicker(context, walletList),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(
-                    Icons.account_balance_wallet,
-                    color: AppTheme.primaryColor,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    _selectedWallet?.name ?? 'Chọn tài khoản',
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                ),
-                const Icon(Icons.arrow_drop_down, color: AppTheme.textSecondary, size: 20),
-              ],
-            ),
-          ),
+        return FormFieldRow(
+          icon: Icons.account_balance_wallet,
+          label: 'Tài khoản',
+          value: _selectedWallet?.name ?? 'Chọn tài khoản',
+          valueColor: _selectedWallet == null ? AppTheme.textSecondary : null,
+          onTap: () => _pickWallet(walletList),
         );
       },
     );
@@ -449,90 +413,29 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   }
 
   Widget _buildCategorySection() {
-    return GestureDetector(
-      onTap: () => _showCategoryPicker(),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: (_selectedCategory != null
-                    ? parseCategoryColor(_selectedCategory!.color)
-                    : AppTheme.primaryColor).withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                _selectedCategory != null
-                    ? categoryIcon(_selectedCategory!.icon)
-                    : Icons.category_outlined,
-                color: _selectedCategory != null
-                    ? parseCategoryColor(_selectedCategory!.color)
-                    : AppTheme.primaryColor,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                _selectedCategory?.name ?? 'Chọn danh mục',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: _selectedCategory != null
-                      ? AppTheme.textPrimary
-                      : AppTheme.textSecondary,
-                ),
-              ),
-            ),
-            const Icon(Icons.arrow_forward_ios, size: 14, color: AppTheme.textSecondary),
-          ],
-        ),
-      ),
+    return FormFieldRow(
+      icon: _selectedCategory != null
+          ? categoryIcon(_selectedCategory!.icon)
+          : Icons.category_outlined,
+      iconColor: _selectedCategory != null
+          ? parseCategoryColor(_selectedCategory!.color)
+          : AppTheme.primaryColor,
+      label: 'Danh mục',
+      value: _selectedCategory?.name ?? 'Chọn danh mục',
+      valueColor: _selectedCategory == null ? AppTheme.textSecondary : null,
+      onTap: _showCategoryPicker,
     );
   }
 
   Widget _buildNotesInput() {
     final note = _notesController.text.trim();
 
-    return GestureDetector(
+    return FormFieldRow(
+      icon: Icons.edit_note_outlined,
+      label: 'Ghi chú',
+      value: note.isEmpty ? 'Chưa có ghi chú' : note,
+      valueColor: note.isEmpty ? AppTheme.textSecondary : null,
       onTap: _showNoteEditor,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(
-                Icons.edit_note_outlined,
-                color: AppTheme.primaryColor,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                note.isEmpty ? 'Ghi chú' : note,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 15,
-                  color: note.isEmpty ? AppTheme.textSecondary : AppTheme.textPrimary,
-                ),
-              ),
-            ),
-            const Icon(Icons.arrow_forward_ios, size: 14, color: AppTheme.textSecondary),
-          ],
-        ),
-      ),
     );
   }
 
@@ -731,93 +634,14 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     );
   }
 
-  void _showWalletPicker(BuildContext context, List<Wallet> walletList) {
-    showModalBottomSheet(
+  Future<void> _pickWallet(List<Wallet> walletList) async {
+    final picked = await showWalletPicker(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) => Container(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Chọn ví',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (walletList.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Text(
-                  'Chưa có ví nào. Hãy tạo ví trước!',
-                  style: TextStyle(color: AppTheme.textSecondary),
-                ),
-              )
-            else
-              ...ListTile.divideTiles(
-                context: ctx,
-                tiles: walletList.map((wallet) {
-                  final isSelected = _selectedWallet?.id == wallet.id;
-                  final color = parseCategoryColor(wallet.color);
-
-                  return ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        _getWalletIconForType(wallet.walletType),
-                        color: color,
-                        size: 22,
-                      ),
-                    ),
-                    title: Text(
-                      wallet.name,
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
-                    ),
-                    trailing: isSelected
-                        ? const Icon(Icons.check_circle, color: AppTheme.primaryColor, size: 22)
-                        : Text(
-                            '${NumberFormat.currency(symbol: '', decimalDigits: 0).format(wallet.balance)} đ',
-                            style: TextStyle(
-                              color: wallet.balance < 0 ? Colors.red : AppTheme.textSecondary,
-                              fontSize: 13,
-                            ),
-                          ),
-                    onTap: () {
-                      setState(() => _selectedWallet = wallet);
-                      Navigator.pop(ctx);
-                    },
-                  );
-                }),
-              ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
+      wallets: walletList,
+      selected: _selectedWallet,
     );
+
+    if (picked != null) setState(() => _selectedWallet = picked);
   }
 
   /// Mở màn chọn danh mục.
@@ -844,7 +668,23 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       ),
     );
 
-    if (picked != null) setState(() => _selectedCategory = picked);
+    if (picked == null) return;
+
+    // Người dùng có thể đổi tab (chi/thu/vay-nợ) ngay bên trong màn chọn danh mục rồi
+    // chọn một danh mục khác loại — tab ở ngoài (segmented control + TabController)
+    // phải đổi theo, không thì tab ngoài và danh mục đang hiện trên form lệch loại
+    // với nhau.
+    final tabIndex = switch (picked.type) {
+      1 => 1, // thu nhập
+      3 || 6 => 2, // vay/nợ — đi vay/thu nợ (3) và trả nợ/cho vay (6) chung một tab
+      _ => 0, // chi tiêu
+    };
+
+    setState(() {
+      _selectedCategory = picked;
+      _selectedTabIndex = tabIndex;
+    });
+    _tabController.animateTo(tabIndex);
   }
 
   void _showDatePicker() async {
@@ -864,11 +704,11 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     final amount =
         double.tryParse(_amountController.text.replaceAll(',', '')) ?? 0;
 
-    final transactionType = switch (_selectedTabIndex) {
-      0 => 2,
-      1 => 1,
-      _ => 3,
-    };
+    // Lấy thẳng từ danh mục đã chọn, không suy từ chỉ số tab: tab "Vay/Nợ" giờ gộp cả
+    // hai chiều (đi vay/thu nợ = 3, trả nợ/cho vay = 6), suy từ tab sẽ không phân biệt
+    // được chiều nào — sai dấu cộng/trừ số dư ví. `_selectedCategory` chắc chắn khác
+    // null ở đây vì đã là điều kiện của `_canSave`.
+    final transactionType = _selectedCategory!.type;
 
     // Tên giao dịch là tên danh mục, KHÔNG phải ghi chú. Trước đây nhét ghi chú vào
     // đây nên danh sách hiện cùng một câu ở cả dòng chính lẫn dòng phụ.
@@ -917,16 +757,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     }
   }
 
-  /// Lỗi từ Dio kèm cả stack và URL; chỉ lấy phần thông điệp server trả về.
-
-  IconData _getWalletIconForType(int walletType) {
-    return switch (walletType) {
-      2 => Icons.account_balance,
-      3 => Icons.account_balance_wallet,
-      4 => Icons.savings_outlined,
-      _ => Icons.payments_outlined,
-    };
-  }
 }
 
 class AddTransactionSheet extends StatelessWidget {

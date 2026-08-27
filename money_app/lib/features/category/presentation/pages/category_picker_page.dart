@@ -37,8 +37,14 @@ class CategoryPickerPage extends StatefulWidget {
 class _CategoryPickerPageState extends State<CategoryPickerPage> {
   static const _tabLabels = ['Khoản chi', 'Khoản thu', 'Vay/Nợ'];
 
-  /// Thứ tự tab -> mã loại giao dịch của API.
-  static const _tabTypes = [2, 1, 3];
+  /// Thứ tự tab -> các mã loại giao dịch của API hiện trong tab đó. Tab "Vay/Nợ" gộp cả
+  /// hai chiều: 3 = đi vay/thu nợ (tiền vào), 6 = trả nợ/cho vay (tiền ra) — khác nhau ở
+  /// dấu cộng/trừ số dư ví, nhưng người dùng chọn đúng chiều qua chính tên danh mục.
+  static const _tabTypeGroups = [
+    [2],
+    [1],
+    [3, 6],
+  ];
 
   late int _tab;
   String _keyword = '';
@@ -53,7 +59,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
     final keyword = _keyword.trim().toLowerCase();
 
     return widget.categories.where((c) {
-      if (c.type != _tabTypes[_tab]) return false;
+      if (!_tabTypeGroups[_tab].contains(c.type)) return false;
       if (keyword.isEmpty) return true;
 
       // Tìm cả theo tên nhóm: gõ "ăn" phải ra được mọi danh mục trong nhóm Ăn uống.

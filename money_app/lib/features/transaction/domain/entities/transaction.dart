@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 /// Khớp với TransactionType phía API. transferOut/transferIn là hai vế của một lần
 /// chuyển tiền giữa hai ví — bị loại khỏi mọi thống kê thu/chi.
-enum TransactionType { income, expense, debt, transferOut, transferIn }
+enum TransactionType { income, expense, debt, transferOut, transferIn, debtOut }
 
 extension TransactionTypeExtension on TransactionType {
   int get value {
@@ -17,6 +17,8 @@ extension TransactionTypeExtension on TransactionType {
         return 4;
       case TransactionType.transferIn:
         return 5;
+      case TransactionType.debtOut:
+        return 6;
     }
   }
 
@@ -32,6 +34,8 @@ extension TransactionTypeExtension on TransactionType {
         return TransactionType.transferOut;
       case 5:
         return TransactionType.transferIn;
+      case 6:
+        return TransactionType.debtOut;
       default:
         return TransactionType.expense;
     }
@@ -49,6 +53,8 @@ extension TransactionTypeExtension on TransactionType {
         return 'Chuyển đi';
       case TransactionType.transferIn:
         return 'Nhận về';
+      case TransactionType.debtOut:
+        return 'Vay/Nợ';
     }
   }
 

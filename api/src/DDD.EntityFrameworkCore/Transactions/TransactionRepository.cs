@@ -105,6 +105,7 @@ public class TransactionRepository : ITransactionRepository
             .Where(t => t.WalletId == walletId)
             .SumAsync(t => (decimal?)(
                 t.TransactionType == TransactionType.Expense || t.TransactionType == TransactionType.TransferOut
+                    || t.TransactionType == TransactionType.DebtOut
                     ? -t.Amount
                     : t.Amount)) ?? 0m;
     }
@@ -122,6 +123,7 @@ public class TransactionRepository : ITransactionRepository
                 WalletId = g.Key,
                 Net = g.Sum(t =>
                     t.TransactionType == TransactionType.Expense || t.TransactionType == TransactionType.TransferOut
+                        || t.TransactionType == TransactionType.DebtOut
                         ? -t.Amount
                         : t.Amount)
             })
@@ -198,8 +200,14 @@ public class TransactionRepository : ITransactionRepository
         rows.Where(r => r.Type is TransactionType.Income or TransactionType.Debt)
             .Sum(r => r.Total);
 
+    /// <summary>
+    /// Đối xứng với <see cref="SumIncoming"/>: trả nợ/cho vay
+    /// (<see cref="TransactionType.DebtOut"/>) cũng làm số dư giảm như chi tiêu thật, nên
+    /// phải gộp vào đây chứ không chỉ mỗi <see cref="TransactionType.Expense"/>.
+    /// </summary>
     private static decimal SumOutgoing(IEnumerable<(TransactionType Type, decimal Total)> rows) =>
-        rows.Where(r => r.Type == TransactionType.Expense).Sum(r => r.Total);
+        rows.Where(r => r.Type is TransactionType.Expense or TransactionType.DebtOut)
+            .Sum(r => r.Total);
 
     public async Task<(decimal income, decimal expense)> GetMonthlyTotalsAsync(
         Guid customerId, int month, int year, string currency, Guid? walletId = null)

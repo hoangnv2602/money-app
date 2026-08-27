@@ -12,14 +12,17 @@ public enum TransactionType
     /// <summary>Tiền ra khỏi ví.</summary>
     Expense = 2,
 
-    /// <summary>Vay/nợ. Tiền vào ví nhưng không phải thu nhập.</summary>
+    /// <summary>Vay/nợ. Tiền vào ví nhưng không phải thu nhập — đi vay, thu nợ.</summary>
     Debt = 3,
 
     /// <summary>Vế trừ tiền của một lần chuyển khoản giữa hai ví.</summary>
     TransferOut = 4,
 
     /// <summary>Vế cộng tiền của một lần chuyển khoản giữa hai ví.</summary>
-    TransferIn = 5
+    TransferIn = 5,
+
+    /// <summary>Vay/nợ, chiều ngược lại với <see cref="Debt"/>: tiền ra khỏi ví — trả nợ, cho vay.</summary>
+    DebtOut = 6
 }
 
 public static class TransactionTypeExtensions
@@ -39,6 +42,7 @@ public static class TransactionTypeExtensions
         TransactionType.TransferIn => 1,
         TransactionType.Expense => -1,
         TransactionType.TransferOut => -1,
+        TransactionType.DebtOut => -1,
         _ => 0
     };
 
@@ -49,10 +53,12 @@ public static class TransactionTypeExtensions
         TransactionType.Debt => "Vay/Nợ",
         TransactionType.TransferOut => "Chuyển đi",
         TransactionType.TransferIn => "Nhận về",
+        TransactionType.DebtOut => "Vay/Nợ",
         _ => "Khác"
     };
 
     /// <summary>Giá trị hợp lệ khi người dùng tự nhập một giao dịch thường.</summary>
     public static bool IsUserSelectable(this TransactionType type)
-        => type is TransactionType.Income or TransactionType.Expense or TransactionType.Debt;
+        => type is TransactionType.Income or TransactionType.Expense or TransactionType.Debt
+            or TransactionType.DebtOut;
 }

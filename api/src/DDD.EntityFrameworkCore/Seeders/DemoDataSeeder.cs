@@ -41,6 +41,7 @@ public class DemoDataSeeder
     private static readonly Guid EssentialGroupId = new("d0000000-0000-0000-0000-0000000000b1");
     private static readonly Guid LifestyleGroupId = new("d0000000-0000-0000-0000-0000000000b2");
     private static readonly Guid IncomeGroupId = new("d0000000-0000-0000-0000-0000000000b3");
+    private static readonly Guid DebtGroupId = new("d0000000-0000-0000-0000-0000000000b4");
 
     // Danh mục hệ thống
     private static readonly Guid FoodCategoryId = new("d0000000-0000-0000-0000-0000000000c1");
@@ -60,6 +61,13 @@ public class DemoDataSeeder
     private static readonly Guid EducationCategoryId = new("d0000000-0000-0000-0000-0000000000cd");
     private static readonly Guid InvestCategoryId = new("d0000000-0000-0000-0000-0000000000ce");
     private static readonly Guid SideIncomeCategoryId = new("d0000000-0000-0000-0000-0000000000cf");
+
+    // Vay/Nợ — Đi vay/Thu nợ là tiền vào (TransactionType.Debt), Trả nợ/Cho vay là tiền ra
+    // (TransactionType.DebtOut). "Vay mượn" (BorrowCategoryId) giữ nguyên, không đụng tới.
+    private static readonly Guid BorrowMoneyCategoryId = new("d0000000-0000-0000-0000-0000000000dc");
+    private static readonly Guid RepayDebtCategoryId = new("d0000000-0000-0000-0000-0000000000dd");
+    private static readonly Guid LendMoneyCategoryId = new("d0000000-0000-0000-0000-0000000000de");
+    private static readonly Guid CollectDebtCategoryId = new("d0000000-0000-0000-0000-0000000000df");
 
     // Danh mục con của "Ăn uống" — minh hoạ danh mục cha/con (tối đa 2 cấp) cho màn chọn
     // danh mục lúc thêm giao dịch. Không gán vào giao dịch mẫu nào để không phải chụp
@@ -188,7 +196,8 @@ public class DemoDataSeeder
         {
             new CategoryGroup { Id = EssentialGroupId, Name = "Chi tiêu thiết yếu", Icon = "home", Color = "#EF4444", SortOrder = 1, CreatedAt = now },
             new CategoryGroup { Id = LifestyleGroupId, Name = "Chi tiêu cá nhân", Icon = "shopping_bag", Color = "#8B5CF6", SortOrder = 2, CreatedAt = now },
-            new CategoryGroup { Id = IncomeGroupId, Name = "Thu nhập", Icon = "work", Color = "#22C55E", SortOrder = 3, CreatedAt = now }
+            new CategoryGroup { Id = IncomeGroupId, Name = "Thu nhập", Icon = "work", Color = "#22C55E", SortOrder = 3, CreatedAt = now },
+            new CategoryGroup { Id = DebtGroupId, Name = "Vay/Nợ", Icon = "handshake", Color = "#F59E0B", SortOrder = 4, CreatedAt = now }
         };
 
         foreach (var group in groups)
@@ -216,7 +225,11 @@ public class DemoDataSeeder
             NewCategory(BreakfastCategoryId, "Ăn sáng", "free_breakfast", "#FB923C", EssentialGroupId, TransactionType.Expense, 15,
                 now, parentCategoryId: FoodCategoryId),
             NewCategory(GroceryCategoryId, "Đi chợ", "shopping_cart", "#FDBA74", EssentialGroupId, TransactionType.Expense, 16,
-                now, parentCategoryId: FoodCategoryId)
+                now, parentCategoryId: FoodCategoryId),
+            NewCategory(BorrowMoneyCategoryId, "Đi vay", "borrow", "#F59E0B", DebtGroupId, TransactionType.Debt, 17, now),
+            NewCategory(CollectDebtCategoryId, "Thu nợ", "collect", "#FBBF24", DebtGroupId, TransactionType.Debt, 18, now),
+            NewCategory(RepayDebtCategoryId, "Trả nợ", "repay", "#EF4444", DebtGroupId, TransactionType.DebtOut, 19, now),
+            NewCategory(LendMoneyCategoryId, "Cho vay", "lend", "#F97316", DebtGroupId, TransactionType.DebtOut, 20, now)
         };
 
         foreach (var category in categories)
@@ -359,6 +372,8 @@ public class DemoDataSeeder
         list.Add(Tx(thisMonth.AddDays(12), CashWalletId, FoodCategoryId, 680_000m, TransactionType.Expense, now, "Ăn tối gia đình"));
         list.Add(Tx(thisMonth.AddDays(13), EWalletId, HealthCategoryId, 350_000m, TransactionType.Expense, now, "Mua thuốc"));
         list.Add(Tx(thisMonth.AddDays(14), CashWalletId, BorrowCategoryId, 2_000_000m, TransactionType.Debt, now, "Mượn bạn tiền mặt"));
+        list.Add(Tx(thisMonth.AddDays(16), BankWalletId, RepayDebtCategoryId, 1_000_000m, TransactionType.DebtOut, now, "Trả góp bạn"));
+        list.Add(Tx(thisMonth.AddDays(17), BankWalletId, CollectDebtCategoryId, 500_000m, TransactionType.Debt, now, "Bạn trả lại tiền"));
         list.Add(Tx(thisMonth.AddDays(15), CashWalletId, KidsCategoryId, 290_000m, TransactionType.Expense, now, "Đồ chơi cho con"));
         list.Add(Tx(thisMonth.AddDays(9), EWalletId, EntertainCategoryId, 240_000m, TransactionType.Expense, now, "Vé xem phim"));
 
@@ -444,6 +459,10 @@ public class DemoDataSeeder
         [EducationCategoryId] = "Giáo dục",
         [InvestCategoryId] = "Đầu tư",
         [SideIncomeCategoryId] = "Thu nhập khác",
+        [BorrowMoneyCategoryId] = "Đi vay",
+        [CollectDebtCategoryId] = "Thu nợ",
+        [RepayDebtCategoryId] = "Trả nợ",
+        [LendMoneyCategoryId] = "Cho vay",
     };
 
     private static List<Budget> BuildBudgets(DateTime thisMonth, DateTime now) =>

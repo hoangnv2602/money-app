@@ -12,6 +12,7 @@ import '../widgets/amount_field.dart';
 import '../widgets/amount_keypad.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/form_card.dart';
+import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../domain/requests/create_transfer_request.dart';
 
@@ -166,7 +167,6 @@ class _TransferPageState extends State<TransferPage> {
                     wallet: _fromWallet,
                     format: format,
                     onTap: () => _pickWallet(
-                      context,
                       wallets,
                       title: 'Chuyển từ ví',
                       onSelected: (w) => setState(() {
@@ -182,7 +182,6 @@ class _TransferPageState extends State<TransferPage> {
                     wallet: _toWallet,
                     format: format,
                     onTap: () => _pickWallet(
-                      context,
                       wallets.where((w) => w.id != _fromWallet?.id).toList(),
                       title: 'Chuyển đến ví',
                       onSelected: (w) => setState(() => _toWallet = w),
@@ -404,54 +403,12 @@ class _TransferPageState extends State<TransferPage> {
   }
 
   Future<void> _pickWallet(
-    BuildContext context,
     List<Wallet> wallets, {
     required String title,
     required void Function(Wallet) onSelected,
   }) async {
-    final format = NumberFormat.currency(symbol: '', decimalDigits: 0);
-
-    await showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title,
-                  style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary)),
-              const SizedBox(height: 8),
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  children: wallets
-                      .map((w) => ListTile(
-                            title: Text(w.name),
-                            subtitle: Text(
-                              '${format.format(w.balance)} '
-                              '${w.currency == 'VND' ? 'đ' : w.currency}',
-                            ),
-                            onTap: () {
-                              Navigator.pop(ctx);
-                              onSelected(w);
-                            },
-                          ))
-                      .toList(),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+    final picked = await showWalletPicker(context: context, wallets: wallets, title: title);
+    if (picked != null) onSelected(picked);
   }
 
   Future<void> _pickDate() async {

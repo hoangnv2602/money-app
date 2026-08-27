@@ -10,13 +10,13 @@ import '../../../category/domain/repositories/category_repository.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../../category/presentation/pages/category_picker_page.dart';
-import '../../../../core/utils/category_icons.dart';
 import '../../domain/entities/recurring_transaction.dart';
 import '../cubit/recurring_transaction_cubit.dart';
 import '../../../transaction/presentation/widgets/amount_field.dart';
 import '../../../transaction/presentation/widgets/amount_keypad.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/form_card.dart';
+import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../domain/requests/create_recurring_transaction_request.dart';
 import '../../domain/requests/update_recurring_transaction_request.dart';
@@ -379,33 +379,8 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
   }
 
   Future<void> _pickWallet(List<Wallet> wallets) async {
-    final format = NumberFormat.currency(symbol: '', decimalDigits: 0);
-
-    await showModalBottomSheet(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: wallets
-              .map((w) => ListTile(
-                    leading: _iconChip(_walletIcon(w.walletType), parseCategoryColor(w.color)),
-                    title: Text(w.name),
-                    subtitle: Text(
-                      '${format.format(w.balance)} '
-                      '${w.currency == 'VND' ? 'đ' : w.currency}',
-                    ),
-                    trailing: w.id == _wallet?.id
-                        ? const Icon(Icons.check, color: AppTheme.primaryColor)
-                        : null,
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      setState(() => _wallet = w);
-                    },
-                  ))
-              .toList(),
-        ),
-      ),
-    );
+    final picked = await showWalletPicker(context: context, wallets: wallets, selected: _wallet);
+    if (picked != null) setState(() => _wallet = picked);
   }
 
   /// Dùng chung đúng một màn chọn danh mục với form thêm giao dịch — trước đây mỗi form
@@ -434,25 +409,6 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
 
     if (picked != null) setState(() => _category = picked);
   }
-
-  Widget _iconChip(IconData icon, Color color) {
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Icon(icon, color: color, size: 20),
-    );
-  }
-
-  IconData _walletIcon(int walletType) => switch (walletType) {
-        2 => Icons.account_balance,
-        3 => Icons.account_balance_wallet,
-        4 => Icons.savings_outlined,
-        _ => Icons.payments_outlined,
-      };
 
   Future<void> _pickFrequency() async {
     await showModalBottomSheet(

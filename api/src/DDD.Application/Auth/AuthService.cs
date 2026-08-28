@@ -25,6 +25,7 @@ public class AuthService : IAuthService
     private readonly IEmailService _emailService;
     private readonly ICustomerDeviceService _deviceService;
     private readonly IGoogleAuthVerifier _googleAuthVerifier;
+    private readonly ICustomerService _customerService;
 
     public AuthService(
         ICustomerRepository customerRepository,
@@ -39,7 +40,8 @@ public class AuthService : IAuthService
         IPasswordResetTokenRepository passwordResetTokenRepository,
         IEmailService emailService,
         ICustomerDeviceService deviceService,
-        IGoogleAuthVerifier googleAuthVerifier)
+        IGoogleAuthVerifier googleAuthVerifier,
+        ICustomerService customerService)
     {
         _customerRepository = customerRepository;
         _adminRepository = adminRepository;
@@ -54,6 +56,7 @@ public class AuthService : IAuthService
         _emailService = emailService;
         _deviceService = deviceService;
         _googleAuthVerifier = googleAuthVerifier;
+        _customerService = customerService;
     }
 
     public async Task<LoginResponse> LoginAsync(LoginRequest request)
@@ -136,6 +139,8 @@ public class AuthService : IAuthService
                 FullName = customer.FullName,
                 PhoneNumber = customer.PhoneNumber,
                 AvatarUrl = customer.AvatarUrl,
+                Address = customer.Address,
+                DateOfBirth = customer.DateOfBirth,
                 EmailVerified = customer.EmailVerified
             }
         };
@@ -223,6 +228,8 @@ public class AuthService : IAuthService
                 FullName = customer.FullName,
                 PhoneNumber = customer.PhoneNumber,
                 AvatarUrl = customer.AvatarUrl,
+                Address = customer.Address,
+                DateOfBirth = customer.DateOfBirth,
                 EmailVerified = customer.EmailVerified
             }
         };
@@ -299,6 +306,8 @@ public class AuthService : IAuthService
                 Email = customer.Email,
                 FullName = customer.FullName,
                 PhoneNumber = customer.PhoneNumber,
+                Address = customer.Address,
+                DateOfBirth = customer.DateOfBirth,
                 EmailVerified = customer.EmailVerified
             }
         };
@@ -456,7 +465,36 @@ public class AuthService : IAuthService
                 FullName = customer.FullName,
                 PhoneNumber = customer.PhoneNumber,
                 AvatarUrl = customer.AvatarUrl,
+                Address = customer.Address,
+                DateOfBirth = customer.DateOfBirth,
                 EmailVerified = customer.EmailVerified
+            }
+        };
+    }
+
+    /// <summary>
+    /// Sửa hồ sơ của chính người đang đăng nhập. Chỉ áp dụng cho khách hàng — token
+    /// admin không có id khách hàng nên bị từ chối ngay, không lẫn với hồ sơ admin.
+    /// </summary>
+    public async Task<CurrentUserDto> UpdateProfileAsync(UpdateCustomerRequest request)
+    {
+        var customerId = _currentUser.CustomerId
+            ?? throw new ForbiddenAccessException("Chỉ tài khoản khách hàng mới sửa được hồ sơ này.");
+
+        var updated = await _customerService.UpdateAsync(customerId, request);
+
+        return new CurrentUserDto
+        {
+            Customer = new AuthenticatedCustomerDto
+            {
+                Id = updated.Id,
+                Email = updated.Email,
+                FullName = updated.FullName,
+                PhoneNumber = updated.PhoneNumber,
+                AvatarUrl = updated.AvatarUrl,
+                Address = updated.Address,
+                DateOfBirth = updated.DateOfBirth,
+                EmailVerified = updated.EmailVerified
             }
         };
     }

@@ -61,14 +61,55 @@ public class CustomerService : ICustomerService
         var customer = await _customerRepository.GetByIdAsync(id);
         if (customer == null) throw new InvalidOperationException("Customer not found");
 
-        if (request.FullName != null) customer.FullName = request.FullName;
-        if (request.PhoneNumber != null) customer.PhoneNumber = request.PhoneNumber;
-        if (request.AvatarUrl != null) customer.AvatarUrl = request.AvatarUrl;
-        if (request.Address != null) customer.Address = request.Address;
-        if (request.DateOfBirth.HasValue) customer.DateOfBirth = request.DateOfBirth;
+        if (request.FullName != null)
+        {
+            EnsureTextFits(request.FullName, 100, "Họ và tên");
+            customer.FullName = request.FullName;
+        }
 
+        if (request.PhoneNumber != null)
+        {
+            EnsureTextFits(request.PhoneNumber, 20, "Số điện thoại");
+            customer.PhoneNumber = request.PhoneNumber;
+        }
+
+        if (request.AvatarUrl != null)
+        {
+            EnsureTextFits(request.AvatarUrl, 255, "Ảnh đại diện");
+            customer.AvatarUrl = request.AvatarUrl;
+        }
+
+        if (request.Address != null)
+        {
+            EnsureTextFits(request.Address, 500, "Địa chỉ");
+            customer.Address = request.Address;
+        }
+
+        if (request.DateOfBirth.HasValue)
+        {
+            EnsureHasTimeZone(request.DateOfBirth.Value, "Ngày sinh");
+            customer.DateOfBirth = request.DateOfBirth;
+        }
+
+        customer.UpdatedAt = DateTime.UtcNow;
         await _customerRepository.UpdateAsync(customer);
         return MapToDto(customer);
+    }
+
+    private static void EnsureTextFits(string value, int maxLength, string field)
+    {
+        if (value.Length > maxLength)
+            throw new ArgumentException($"{field} không được dài quá {maxLength} ký tự.");
+    }
+
+    /// <summary>
+    /// Cột <c>DateOfBirth</c> là <c>timestamp with time zone</c>; Npgsql từ chối
+    /// <c>DateTime</c> có <c>Kind=Unspecified</c>. Server không đoán hộ được múi giờ.
+    /// </summary>
+    private static void EnsureHasTimeZone(DateTime value, string field)
+    {
+        if (value.Kind == DateTimeKind.Unspecified)
+            throw new ArgumentException($"{field} phải kèm múi giờ, ví dụ 2026-08-22T10:00:00Z.");
     }
 
     public async Task DeleteAsync(Guid id)

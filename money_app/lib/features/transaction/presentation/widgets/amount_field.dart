@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'amount_keypad.dart';
 
 /// Ô hiện số tiền, dùng chung cho mọi màn hình có nhập tiền — thêm/sửa giao dịch,
@@ -32,6 +33,11 @@ class AmountField extends StatelessWidget {
   /// Null thì không có nút xoá nhanh.
   final VoidCallback? onClear;
 
+  /// Null thì không có nút quy đổi tỉ giá — chỉ những màn thật sự cần trợ giúp nhập
+  /// liệu (VD: thêm giao dịch) mới truyền vào, các chỗ dùng [AmountField] khác không
+  /// bị ảnh hưởng.
+  final VoidCallback? onConvertTap;
+
   final EdgeInsetsGeometry padding;
 
   const AmountField({
@@ -42,6 +48,7 @@ class AmountField extends StatelessWidget {
     required this.isOpen,
     required this.onTap,
     this.onClear,
+    this.onConvertTap,
     this.padding = const EdgeInsets.fromLTRB(16, 8, 16, 12),
   });
 
@@ -108,6 +115,20 @@ class AmountField extends StatelessWidget {
                 ],
               ),
             ),
+            // Trợ giúp quy đổi tỉ giá: nhập bằng loại tiền khác rồi điền số đã quy đổi
+            // vào đây — chỉ hiện khi chỗ gọi thật sự cần (xem [onConvertTap]).
+            if (onConvertTap != null)
+              GestureDetector(
+                onTap: onConvertTap,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: Tooltip(
+                    message: AppLocalizations.of(context)!.convertCurrencyTooltip,
+                    child: const Icon(Icons.currency_exchange,
+                        size: 20, color: AppTheme.textSecondary),
+                  ),
+                ),
+              ),
             // Nút xoá nhanh: gõ nhầm một số dài thì bấm lùi từng ký tự rất mệt.
             if (hasAmount && onClear != null)
               GestureDetector(

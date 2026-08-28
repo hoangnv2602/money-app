@@ -13,6 +13,7 @@
     <PackageReference Include="FirebaseAdmin" />
     <PackageReference Include="Google.Apis.Auth" />
     <PackageReference Include="MailKit" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="MimeKit" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" />

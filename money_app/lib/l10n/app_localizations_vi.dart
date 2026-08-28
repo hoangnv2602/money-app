@@ -1183,4 +1183,49 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get chooseDeviceToLogoutHint =>
       'Chọn một thiết bị để đăng xuất, rồi thiết bị này sẽ được đăng nhập.';
+
+  @override
+  String get phoneNumberLabel => 'Số điện thoại';
+
+  @override
+  String get phoneNumberHint => 'VD: 0912345678';
+
+  @override
+  String get dateOfBirthLabel => 'Ngày sinh';
+
+  @override
+  String get notSetYet => 'Chưa đặt';
+
+  @override
+  String get addressLabel => 'Địa chỉ';
+
+  @override
+  String get addressHint => 'VD: Số 1, đường ABC, Quận 1, TP.HCM';
+
+  @override
+  String get convertCurrencyTooltip => 'Quy đổi từ tiền khác';
+
+  @override
+  String get convertCurrencyTitle => 'Quy đổi tỉ giá';
+
+  @override
+  String get convertFromLabel => 'Từ';
+
+  @override
+  String get convertAmountHint => 'Nhập số tiền';
+
+  @override
+  String get applyAction => 'Áp dụng';
+
+  @override
+  String get checkRateAction => 'Xem tỉ giá';
+
+  @override
+  String convertResultLabel(String amount, String currency) {
+    return '≈ $amount $currency';
+  }
+
+  @override
+  String get convertHelperNote =>
+      'Chỉ để gợi ý số tiền lúc nhập, không tự quy đổi vào số dư hay tổng.';
 }

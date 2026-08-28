@@ -5,12 +5,20 @@ class User extends Equatable {
   final String email;
   final String name;
   final bool isPremium;
+  final String? phoneNumber;
+  final String? avatarUrl;
+  final String? address;
+  final DateTime? dateOfBirth;
 
   const User({
     required this.id,
     required this.email,
     required this.name,
     this.isPremium = false,
+    this.phoneNumber,
+    this.avatarUrl,
+    this.address,
+    this.dateOfBirth,
   });
 
   /// API trả về 'fullName'; giữ 'name' làm phương án dự phòng cho dữ liệu cache cũ.
@@ -20,9 +28,24 @@ class User extends Equatable {
       email: json['email'] as String,
       name: (json['fullName'] ?? json['name'] ?? '') as String,
       isPremium: json['isPremium'] as bool? ?? false,
+      phoneNumber: json['phoneNumber'] as String?,
+      avatarUrl: json['avatarUrl'] as String?,
+      address: json['address'] as String?,
+      dateOfBirth: json['dateOfBirth'] != null
+          ? DateTime.parse(json['dateOfBirth'] as String)
+          : null,
     );
   }
 
   @override
-  List<Object?> get props => [id, email, name, isPremium];
+  List<Object?> get props => [
+    id,
+    email,
+    name,
+    isPremium,
+    phoneNumber,
+    avatarUrl,
+    address,
+    dateOfBirth,
+  ];
 }

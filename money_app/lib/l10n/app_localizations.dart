@@ -2161,6 +2161,90 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chọn một thiết bị để đăng xuất, rồi thiết bị này sẽ được đăng nhập.'**
   String get chooseDeviceToLogoutHint;
+
+  /// No description provided for @phoneNumberLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số điện thoại'**
+  String get phoneNumberLabel;
+
+  /// No description provided for @phoneNumberHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'VD: 0912345678'**
+  String get phoneNumberHint;
+
+  /// No description provided for @dateOfBirthLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày sinh'**
+  String get dateOfBirthLabel;
+
+  /// No description provided for @notSetYet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đặt'**
+  String get notSetYet;
+
+  /// No description provided for @addressLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ'**
+  String get addressLabel;
+
+  /// No description provided for @addressHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'VD: Số 1, đường ABC, Quận 1, TP.HCM'**
+  String get addressHint;
+
+  /// No description provided for @convertCurrencyTooltip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy đổi từ tiền khác'**
+  String get convertCurrencyTooltip;
+
+  /// No description provided for @convertCurrencyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy đổi tỉ giá'**
+  String get convertCurrencyTitle;
+
+  /// No description provided for @convertFromLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ'**
+  String get convertFromLabel;
+
+  /// No description provided for @convertAmountHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số tiền'**
+  String get convertAmountHint;
+
+  /// No description provided for @applyAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp dụng'**
+  String get applyAction;
+
+  /// No description provided for @checkRateAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem tỉ giá'**
+  String get checkRateAction;
+
+  /// No description provided for @convertResultLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'≈ {amount} {currency}'**
+  String convertResultLabel(String amount, String currency);
+
+  /// No description provided for @convertHelperNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ để gợi ý số tiền lúc nhập, không tự quy đổi vào số dư hay tổng.'**
+  String get convertHelperNote;
 }
 
 class _AppLocalizationsDelegate

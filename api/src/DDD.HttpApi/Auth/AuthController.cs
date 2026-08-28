@@ -1,3 +1,4 @@
+using DDD.Customers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -104,6 +105,17 @@ public class AuthController : ControllerBase
     public async Task<ActionResult<CurrentUserDto>> Me()
     {
         return Ok(await _authService.GetCurrentUserAsync());
+    }
+
+    /// <summary>
+    /// Sửa hồ sơ của chính người đang đăng nhập (họ tên, số điện thoại, ngày sinh, địa
+    /// chỉ, ảnh đại diện). Chỉ dành cho tài khoản khách hàng.
+    /// </summary>
+    [HttpPut("profile")]
+    [Authorize]
+    public async Task<ActionResult<CurrentUserDto>> UpdateProfile([FromBody] UpdateCustomerRequest request)
+    {
+        return Ok(await _authService.UpdateProfileAsync(request));
     }
 
     /// <summary>

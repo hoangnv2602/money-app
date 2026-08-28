@@ -1,3 +1,4 @@
+using DDD.Customers;
 
 namespace DDD.Auth;
 
@@ -23,6 +24,13 @@ public interface IAuthService
 
     /// <summary>Hồ sơ của chính người đang gọi, suy từ token chứ không nhận id từ client.</summary>
     Task<CurrentUserDto> GetCurrentUserAsync();
+
+    /// <summary>
+    /// Sửa hồ sơ của chính người đang đăng nhập (họ tên, số điện thoại, ngày sinh, địa
+    /// chỉ, ảnh đại diện). Chỉ dành cho tài khoản khách hàng — token admin bị từ chối.
+    /// Trường nào null trong request nghĩa là không đổi.
+    /// </summary>
+    Task<CurrentUserDto> UpdateProfileAsync(UpdateCustomerRequest request);
 
     /// <summary>Thu hồi refresh token của phiên hiện tại; bỏ trống thì thu hồi mọi phiên.</summary>
     Task LogoutAsync(string? refreshToken);

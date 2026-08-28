@@ -1185,4 +1185,49 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chooseDeviceToLogoutHint =>
       'Choose a device to log out, then this device will be signed in.';
+
+  @override
+  String get phoneNumberLabel => 'Phone number';
+
+  @override
+  String get phoneNumberHint => 'E.g. 0912345678';
+
+  @override
+  String get dateOfBirthLabel => 'Date of birth';
+
+  @override
+  String get notSetYet => 'Not set';
+
+  @override
+  String get addressLabel => 'Address';
+
+  @override
+  String get addressHint => 'E.g. 1 ABC Street, District 1, HCMC';
+
+  @override
+  String get convertCurrencyTooltip => 'Convert from another currency';
+
+  @override
+  String get convertCurrencyTitle => 'Convert exchange rate';
+
+  @override
+  String get convertFromLabel => 'From';
+
+  @override
+  String get convertAmountHint => 'Enter an amount';
+
+  @override
+  String get applyAction => 'Apply';
+
+  @override
+  String get checkRateAction => 'Check rate';
+
+  @override
+  String convertResultLabel(String amount, String currency) {
+    return '≈ $amount $currency';
+  }
+
+  @override
+  String get convertHelperNote =>
+      'Only a suggestion while entering the amount — it isn\'t applied automatically to balances or totals.';
 }

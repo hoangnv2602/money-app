@@ -545,5 +545,24 @@
   "@deviceLimitReachedTitle": {
     "placeholders": {"maxDevices": {"type": "int"}}
   },
-  "chooseDeviceToLogoutHint": "Chọn một thiết bị để đăng xuất, rồi thiết bị này sẽ được đăng nhập."
+  "chooseDeviceToLogoutHint": "Chọn một thiết bị để đăng xuất, rồi thiết bị này sẽ được đăng nhập.",
+
+  "phoneNumberLabel": "Số điện thoại",
+  "phoneNumberHint": "VD: 0912345678",
+  "dateOfBirthLabel": "Ngày sinh",
+  "notSetYet": "Chưa đặt",
+  "addressLabel": "Địa chỉ",
+  "addressHint": "VD: Số 1, đường ABC, Quận 1, TP.HCM",
+
+  "convertCurrencyTooltip": "Quy đổi từ tiền khác",
+  "convertCurrencyTitle": "Quy đổi tỉ giá",
+  "convertFromLabel": "Từ",
+  "convertAmountHint": "Nhập số tiền",
+  "applyAction": "Áp dụng",
+  "checkRateAction": "Xem tỉ giá",
+  "convertResultLabel": "≈ {amount} {currency}",
+  "@convertResultLabel": {
+    "placeholders": {"amount": {"type": "String"}, "currency": {"type": "String"}}
+  },
+  "convertHelperNote": "Chỉ để gợi ý số tiền lúc nhập, không tự quy đổi vào số dư hay tổng."
 }

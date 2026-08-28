@@ -4,6 +4,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../device/domain/entities/customer_device.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../../domain/requests/update_customer_request.dart';
 
 part 'auth_state.dart';
 
@@ -13,7 +14,11 @@ class AuthCubit extends SafeCubit<AuthState> {
   AuthCubit(this._repository) : super(AuthInitial());
 
   /// [revokeDeviceId] là thiết bị người dùng vừa chọn đăng xuất để nhường chỗ.
-  Future<void> login(String email, String password, {String? revokeDeviceId}) async {
+  Future<void> login(
+    String email,
+    String password, {
+    String? revokeDeviceId,
+  }) async {
     emit(AuthLoading());
     try {
       await _repository.login(email, password, revokeDeviceId: revokeDeviceId);
@@ -25,11 +30,13 @@ class AuthCubit extends SafeCubit<AuthState> {
       // Hết hạn mức thiết bị không phải lỗi để đọc rồi bỏ qua: màn hình cần danh sách
       // thiết bị để hỏi người dùng muốn đăng xuất cái nào.
       if (failure is DeviceLimitException) {
-        emit(AuthDeviceLimitReached(
-          message: failure.message,
-          maxDevices: failure.maxDevices,
-          devices: failure.devices,
-        ));
+        emit(
+          AuthDeviceLimitReached(
+            message: failure.message,
+            maxDevices: failure.maxDevices,
+            devices: failure.devices,
+          ),
+        );
         return;
       }
 
@@ -41,7 +48,9 @@ class AuthCubit extends SafeCubit<AuthState> {
   Future<void> loginWithGoogle({String? revokeDeviceId}) async {
     emit(AuthLoading());
     try {
-      final token = await _repository.loginWithGoogle(revokeDeviceId: revokeDeviceId);
+      final token = await _repository.loginWithGoogle(
+        revokeDeviceId: revokeDeviceId,
+      );
       if (token == null) {
         // Người dùng tự đóng hộp chọn tài khoản Google — quay lại màn đăng nhập bình
         // thường, không phải lỗi nên không emit AuthError.
@@ -55,11 +64,13 @@ class AuthCubit extends SafeCubit<AuthState> {
       final failure = AppException.from(e);
 
       if (failure is DeviceLimitException) {
-        emit(AuthDeviceLimitReached(
-          message: failure.message,
-          maxDevices: failure.maxDevices,
-          devices: failure.devices,
-        ));
+        emit(
+          AuthDeviceLimitReached(
+            message: failure.message,
+            maxDevices: failure.maxDevices,
+            devices: failure.devices,
+          ),
+        );
         return;
       }
 
@@ -86,9 +97,19 @@ class AuthCubit extends SafeCubit<AuthState> {
   }
 
   /// Đổi mật khẩu rồi đưa app về trạng thái chưa đăng nhập — phiên cũ đã bị thu hồi.
-  Future<void> changePassword(String currentPassword, String newPassword) async {
+  Future<void> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
     await _repository.changePassword(currentPassword, newPassword);
     emit(AuthUnauthenticated());
+  }
+
+  /// Sửa hồ sơ; không tự bắt lỗi — màn hình gọi tự `try/catch` và báo lỗi theo quy ước
+  /// chung của app (AppLog, không SnackBar), giống [changePassword].
+  Future<void> updateProfile(UpdateCustomerRequest request) async {
+    final user = await _repository.updateProfile(request);
+    emit(AuthAuthenticated(user: user));
   }
 
   Future<void> checkAuthStatus() async {

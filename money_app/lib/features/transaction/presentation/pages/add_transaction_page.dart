@@ -18,6 +18,7 @@ import '../../../../core/utils/app_log.dart';
 import '../../../category/presentation/pages/category_picker_page.dart';
 import '../../../../core/widgets/note_editor_page.dart';
 import '../../../../core/widgets/wallet_picker.dart';
+import '../../../../core/widgets/currency_converter_sheet.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../domain/requests/create_transaction_request.dart';
@@ -390,7 +391,25 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         _amountExpression = '';
         _amountController.text = '';
       }),
+      onConvertTap: () => _convertCurrency(),
     );
+  }
+
+  /// Trợ giúp nhập liệu: nhập số bằng loại tiền khác rồi điền số đã quy đổi vào ô Số
+  /// tiền — người dùng vẫn sửa lại được sau đó. Không tự tính lại số dư/tổng, xem
+  /// [showCurrencyConverterSheet].
+  Future<void> _convertCurrency() async {
+    final converted = await showCurrencyConverterSheet(
+      context: context,
+      targetCurrency: _selectedWallet?.currency ?? 'VND',
+    );
+
+    if (converted != null) {
+      setState(() {
+        _amountExpression = converted.toStringAsFixed(0);
+        _amountController.text = _amountExpression;
+      });
+    }
   }
 
   /// Bấm XONG: rút gọn phép tính thành kết quả rồi đóng bàn phím.

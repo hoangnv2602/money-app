@@ -1,6 +1,7 @@
 import '../../../../core/device/device_identity.dart';
 import '../../../../core/network/api_service.dart';
 import '../../domain/entities/user.dart';
+import '../../domain/requests/update_customer_request.dart';
 
 /// Abstract interface for auth remote data source
 abstract class AuthRemoteDataSource {
@@ -12,7 +13,11 @@ abstract class AuthRemoteDataSource {
     String? revokeDeviceId,
   });
 
-  Future<Map<String, dynamic>> register(String email, String password, String name);
+  Future<Map<String, dynamic>> register(
+    String email,
+    String password,
+    String name,
+  );
 
   /// [idToken] lấy từ Google SDK phía client sau khi người dùng chọn tài khoản.
   Future<Map<String, dynamic>> loginWithGoogle(
@@ -25,6 +30,10 @@ abstract class AuthRemoteDataSource {
   /// Đổi mật khẩu khi đang đăng nhập.
   Future<void> changePassword(String currentPassword, String newPassword);
   Future<User> getCurrentUser();
+
+  /// Sửa hồ sơ (họ tên, số điện thoại, ngày sinh, địa chỉ). Trường nào null trong
+  /// request nghĩa là không đổi.
+  Future<User> updateProfile(UpdateCustomerRequest request);
 }
 
 /// Implementation using ApiService
@@ -102,26 +111,38 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<void> changePassword(String currentPassword, String newPassword) async {
+  Future<void> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
     await _apiService.post(
       '/auth/change-password',
-      data: {
-        'currentPassword': currentPassword,
-        'newPassword': newPassword,
-      },
+      data: {'currentPassword': currentPassword, 'newPassword': newPassword},
     );
   }
 
   @override
   Future<User> getCurrentUser() async {
     final response = await _apiService.get('/auth/me');
-    final data = response.data as Map<String, dynamic>;
+    return _userFromCurrentUserDto(response.data as Map<String, dynamic>);
+  }
 
-    // /auth/me trả { customer, admin, isAdmin }: token của app luôn là customer,
-    // nhưng vẫn đọc cả hai nhánh để dùng chung được với tài khoản admin.
-    final profile = (data['customer'] ?? data['admin']) as Map<String, dynamic>?;
+  @override
+  Future<User> updateProfile(UpdateCustomerRequest request) async {
+    final response = await _apiService.put(
+      '/auth/profile',
+      data: request.toJson(),
+    );
+    return _userFromCurrentUserDto(response.data as Map<String, dynamic>);
+  }
+
+  /// `/auth/me` và `/auth/profile` đều trả { customer, admin, isAdmin }: token của app
+  /// luôn là customer, nhưng vẫn đọc cả hai nhánh để dùng chung được với tài khoản admin.
+  User _userFromCurrentUserDto(Map<String, dynamic> data) {
+    final profile =
+        (data['customer'] ?? data['admin']) as Map<String, dynamic>?;
     if (profile == null) {
-      throw StateError('/auth/me không trả về hồ sơ người dùng');
+      throw StateError('Không nhận được hồ sơ người dùng từ server');
     }
 
     return User.fromJson(profile);

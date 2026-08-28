@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../auth/presentation/pages/profile_form_page.dart';
 import '../../../home/presentation/cubit/home_cubit.dart';
 import '../../../subscription/presentation/cubit/subscription_cubit.dart';
 import '../cubit/wallet_cubit.dart';
@@ -35,7 +36,9 @@ class WalletListPage extends StatelessWidget {
         // chủ, không tự cộng lại ở đây.
         BlocProvider(create: (_) => sl<HomeCubit>()..load()),
         // Hạng tài khoản lấy từ gói thuê bao đang hoạt động, không gắn cứng "Premium".
-        BlocProvider(create: (_) => sl<SubscriptionCubit>()..loadSubscription()),
+        BlocProvider(
+          create: (_) => sl<SubscriptionCubit>()..loadSubscription(),
+        ),
         // AuthCubit chưa được cung cấp ở trên MainPage: thiếu nó thì nút đăng xuất và
         // hồ sơ người dùng sẽ ném ProviderNotFoundException ngay khi chạm vào.
         BlocProvider(create: (_) => sl<AuthCubit>()..checkAuthStatus()),
@@ -80,7 +83,11 @@ class _WalletListPageContent extends StatelessWidget {
         actions: [
           Builder(
             builder: (context) => IconButton(
-              icon: const Icon(Icons.refresh, color: AppTheme.textSecondary, size: 20),
+              icon: const Icon(
+                Icons.refresh,
+                color: AppTheme.textSecondary,
+                size: 20,
+              ),
               tooltip: l10n.reload,
               onPressed: () {
                 // Bấm tải lại là muốn số mới nhất từ server, không phải số trong máy.
@@ -123,7 +130,9 @@ class _WalletListPageContent extends StatelessWidget {
                         label: l10n.savingsGoals,
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const SavingsGoalListPage()),
+                          MaterialPageRoute(
+                            builder: (_) => const SavingsGoalListPage(),
+                          ),
                         ),
                       ),
                       _buildDivider(),
@@ -140,7 +149,9 @@ class _WalletListPageContent extends StatelessWidget {
                         label: l10n.reminders,
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const ReminderListPage()),
+                          MaterialPageRoute(
+                            builder: (_) => const ReminderListPage(),
+                          ),
                         ),
                       ),
                       _buildDivider(),
@@ -150,7 +161,9 @@ class _WalletListPageContent extends StatelessWidget {
                         label: l10n.loggedInDevices,
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const DeviceListPage()),
+                          MaterialPageRoute(
+                            builder: (_) => const DeviceListPage(),
+                          ),
                         ),
                       ),
                       _buildDivider(),
@@ -277,7 +290,9 @@ class _WalletListPageContent extends StatelessWidget {
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, authState) {
         final user = authState is AuthAuthenticated ? authState.user : null;
-        final name = (user?.name.isNotEmpty ?? false) ? user!.name : l10n.defaultUserName;
+        final name = (user?.name.isNotEmpty ?? false)
+            ? user!.name
+            : l10n.defaultUserName;
         final email = user?.email ?? '';
 
         return Container(
@@ -320,7 +335,10 @@ class _WalletListPageContent extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   email,
-                  style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.textSecondary,
+                  ),
                 ),
               ],
               const SizedBox(height: 8),
@@ -338,7 +356,9 @@ class _WalletListPageContent extends StatelessWidget {
 
     return BlocBuilder<SubscriptionCubit, SubscriptionState>(
       builder: (context, state) {
-        final subscription = state is SubscriptionLoaded ? state.subscription : null;
+        final subscription = state is SubscriptionLoaded
+            ? state.subscription
+            : null;
         final isPro = subscription?.isActive ?? false;
 
         if (!isPro) {
@@ -346,11 +366,15 @@ class _WalletListPageContent extends StatelessWidget {
             onPressed: () => context.push('/subscriptions'),
             icon: const Icon(Icons.star_border, size: 16),
             label: Text(l10n.freeAccountUpgrade),
-            style: TextButton.styleFrom(foregroundColor: AppTheme.textSecondary),
+            style: TextButton.styleFrom(
+              foregroundColor: AppTheme.textSecondary,
+            ),
           );
         }
 
-        final until = DateFormat('dd/MM/yyyy').format(subscription!.endDate.toLocal());
+        final until = DateFormat(
+          'dd/MM/yyyy',
+        ).format(subscription!.endDate.toLocal());
 
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -365,7 +389,10 @@ class _WalletListPageContent extends StatelessWidget {
               const Icon(Icons.star, color: Color(0xFFF59E0B), size: 14),
               const SizedBox(width: 4),
               Text(
-                l10n.planActiveUntil(subscription.planName.toUpperCase(), until),
+                l10n.planActiveUntil(
+                  subscription.planName.toUpperCase(),
+                  until,
+                ),
                 style: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -423,37 +450,27 @@ class _WalletListPageContent extends StatelessWidget {
 
   /// Chữ cái đầu của tên, dùng làm ảnh đại diện khi chưa có avatar.
   String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
     if (parts.isEmpty) return '?';
-    if (parts.length == 1) return parts.first.characters.take(1).toString().toUpperCase();
+    if (parts.length == 1) {
+      return parts.first.characters.take(1).toString().toUpperCase();
+    }
 
     return (parts[parts.length - 2].characters.take(1).toString() +
             parts.last.characters.take(1).toString())
         .toUpperCase();
   }
 
-  void _showProfile(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final state = context.read<AuthCubit>().state;
-    final user = state is AuthAuthenticated ? state.user : null;
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.accountInfo),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.fullNameValue(user?.name ?? '-')),
-            const SizedBox(height: 4),
-            Text(l10n.emailValue(user?.email ?? '-')),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.close)),
-        ],
-      ),
+  Future<void> _showProfile(BuildContext context) async {
+    // AuthCubit đăng ký ở scope của trang này (xem WalletListPage.build) nên trang sửa
+    // hồ sơ đọc/ghi được đúng cùng một instance, không cần dựng thêm cubit riêng.
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ProfileFormPage()),
     );
   }
 
@@ -483,13 +500,22 @@ class _WalletListPageContent extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               l10n.changePasswordLogsOutOtherDevices,
-              style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppTheme.textSecondary,
+              ),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.change)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.change),
+          ),
         ],
       ),
     );
@@ -497,7 +523,10 @@ class _WalletListPageContent extends StatelessWidget {
     if (submitted != true) return;
 
     try {
-      await authCubit.changePassword(currentController.text, newController.text);
+      await authCubit.changePassword(
+        currentController.text,
+        newController.text,
+      );
       AppLog.info('Đã đổi mật khẩu, hãy đăng nhập lại.');
     } catch (e) {
       AppLog.error('Không đổi được mật khẩu: $e');
@@ -514,7 +543,10 @@ class _WalletListPageContent extends StatelessWidget {
         title: Text(l10n.logout),
         content: Text(l10n.logoutConfirmMessage),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.logout, style: const TextStyle(color: Colors.red)),
@@ -530,7 +562,8 @@ class _WalletListPageContent extends StatelessWidget {
     AppLog.info('$feature: chưa hỗ trợ trong bản này.');
   }
 
-  String _languageLabel(AppLocalizations l10n, Locale? locale) => switch (locale?.languageCode) {
+  String _languageLabel(AppLocalizations l10n, Locale? locale) =>
+      switch (locale?.languageCode) {
         'vi' => l10n.languageVietnamese,
         'en' => l10n.languageEnglish,
         _ => l10n.languageSystemDefault,
@@ -553,10 +586,18 @@ class _WalletListPageContent extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
               child: Text(
                 l10n.chooseLanguage,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
-            _languageOption(ctx, label: l10n.languageSystemDefault, locale: null, current: current),
+            _languageOption(
+              ctx,
+              label: l10n.languageSystemDefault,
+              locale: null,
+              current: current,
+            ),
             _languageOption(
               ctx,
               label: l10n.languageVietnamese,
@@ -586,7 +627,9 @@ class _WalletListPageContent extends StatelessWidget {
 
     return ListTile(
       title: Text(label),
-      trailing: selected ? const Icon(Icons.check, color: AppTheme.primaryColor) : null,
+      trailing: selected
+          ? const Icon(Icons.check, color: AppTheme.primaryColor)
+          : null,
       onTap: () {
         sl<LocaleCubit>().setLocale(locale);
         Navigator.pop(context);
@@ -629,7 +672,11 @@ class _WalletListPageContent extends StatelessWidget {
       final fileName =
           'giao-dich-${DateFormat('yyyyMMdd-HHmmss').format(DateTime.now())}.csv';
 
-      await shareTextFile(fileName: fileName, content: csv, mimeType: 'text/csv');
+      await shareTextFile(
+        fileName: fileName,
+        content: csv,
+        mimeType: 'text/csv',
+      );
       AppLog.info('Đã xuất ${transactions.length} giao dịch ra $fileName.');
     } catch (e) {
       AppLog.error('Không xuất được file CSV', e);
@@ -688,7 +735,11 @@ class _WalletListPageContent extends StatelessWidget {
               ),
             ?trailing,
             if (trailing == null && badge == null)
-              const Icon(Icons.arrow_forward_ios, color: AppTheme.textSecondary, size: 14),
+              const Icon(
+                Icons.arrow_forward_ios,
+                color: AppTheme.textSecondary,
+                size: 14,
+              ),
           ],
         ),
       ),
@@ -696,10 +747,6 @@ class _WalletListPageContent extends StatelessWidget {
   }
 
   Widget _buildDivider() {
-    return const Divider(
-      height: 1,
-      indent: 64,
-      color: Color(0xFFF1F5F9),
-    );
+    return const Divider(height: 1, indent: 64, color: Color(0xFFF1F5F9));
   }
 }

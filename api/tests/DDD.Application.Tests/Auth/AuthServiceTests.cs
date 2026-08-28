@@ -26,6 +26,7 @@ public class AuthServiceTests
     private readonly IEmailService _emailService = Substitute.For<IEmailService>();
     private readonly ICustomerDeviceService _devices = Substitute.For<ICustomerDeviceService>();
     private readonly IGoogleAuthVerifier _googleAuthVerifier = Substitute.For<IGoogleAuthVerifier>();
+    private readonly ICustomerService _customerService = Substitute.For<ICustomerService>();
     private readonly AuthOptions _options = new()
     {
         AccessTokenLifetimeMinutes = 60,
@@ -36,7 +37,7 @@ public class AuthServiceTests
 
     private AuthService CreateService() => new(
         _customers, _admins, _roles, _refreshTokens, _passwordHasher, _jwtService, _notifications, _options,
-        _currentUser, _resetTokens, _emailService, _devices, _googleAuthVerifier);
+        _currentUser, _resetTokens, _emailService, _devices, _googleAuthVerifier, _customerService);
 
     private static DeviceRegistrationDto TestDevice => new()
     {
@@ -302,5 +303,36 @@ public class AuthServiceTests
 
         await Assert.ThrowsAsync<ForbiddenAccessException>(
             () => CreateService().GoogleLoginAsync(GoogleLoginOf()));
+    }
+
+    [Fact]
+    public async Task UpdateProfile_delegates_to_the_customer_service_for_the_caller_id()
+    {
+        var customer = ArrangeCustomer();
+        _currentUser.CustomerId.Returns(customer.Id);
+
+        var request = new UpdateCustomerRequest { FullName = "New Name" };
+        _customerService.UpdateAsync(customer.Id, request).Returns(new CustomerDto
+        {
+            Id = customer.Id,
+            Email = customer.Email,
+            FullName = "New Name"
+        });
+
+        var result = await CreateService().UpdateProfileAsync(request);
+
+        Assert.Equal("New Name", result.Customer?.FullName);
+        await _customerService.Received(1).UpdateAsync(customer.Id, request);
+    }
+
+    [Fact]
+    public async Task UpdateProfile_rejects_an_admin_token()
+    {
+        _currentUser.CustomerId.Returns((Guid?)null);
+
+        await Assert.ThrowsAsync<ForbiddenAccessException>(
+            () => CreateService().UpdateProfileAsync(new UpdateCustomerRequest { FullName = "X" }));
+
+        await _customerService.DidNotReceive().UpdateAsync(Arg.Any<Guid>(), Arg.Any<UpdateCustomerRequest>());
     }
 }

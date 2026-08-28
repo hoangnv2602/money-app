@@ -373,5 +373,21 @@
   "currentDeviceBadge": "This device",
   "lastActive": "Active: {label}",
   "deviceLimitReachedTitle": "{maxDevices} devices reached",
-  "chooseDeviceToLogoutHint": "Choose a device to log out, then this device will be signed in."
+  "chooseDeviceToLogoutHint": "Choose a device to log out, then this device will be signed in.",
+
+  "phoneNumberLabel": "Phone number",
+  "phoneNumberHint": "E.g. 0912345678",
+  "dateOfBirthLabel": "Date of birth",
+  "notSetYet": "Not set",
+  "addressLabel": "Address",
+  "addressHint": "E.g. 1 ABC Street, District 1, HCMC",
+
+  "convertCurrencyTooltip": "Convert from another currency",
+  "convertCurrencyTitle": "Convert exchange rate",
+  "convertFromLabel": "From",
+  "convertAmountHint": "Enter an amount",
+  "applyAction": "Apply",
+  "checkRateAction": "Check rate",
+  "convertResultLabel": "≈ {amount} {currency}",
+  "convertHelperNote": "Only a suggestion while entering the amount — it isn't applied automatically to balances or totals."
 }

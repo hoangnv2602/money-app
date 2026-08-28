@@ -110,6 +110,15 @@ public static class InfrastructureExtensions
         services.AddSingleton(googleAuthOptions);
         services.AddSingleton<IGoogleAuthVerifier, GoogleAuthVerifier>();
 
+        // Tỉ giá quy đổi: open.er-api.com miễn phí, không cần key. Cache nằm trong
+        // ExchangeRateProvider vì nguồn chỉ cập nhật khoảng 1 lần/ngày.
+        services.AddMemoryCache();
+        services.AddHttpClient<ICurrencyRateProvider, ExchangeRateProvider>(client =>
+        {
+            client.BaseAddress = new Uri("https://open.er-api.com/");
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
+
         return services;
     }
 }

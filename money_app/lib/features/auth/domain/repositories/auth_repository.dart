@@ -1,4 +1,5 @@
 import '../entities/user.dart';
+import '../requests/update_customer_request.dart';
 
 abstract class AuthRepository {
   /// [revokeDeviceId] chỉ dùng khi lần đăng nhập trước bị chặn vì hết hạn mức thiết bị:
@@ -19,4 +20,9 @@ abstract class AuthRepository {
 
   /// Đổi mật khẩu; đổi xong server thu hồi mọi phiên nên phải đăng nhập lại.
   Future<void> changePassword(String currentPassword, String newPassword);
+
+  /// Sửa hồ sơ (họ tên, số điện thoại, ngày sinh, địa chỉ). Trả về hồ sơ mới nhất từ
+  /// server, không phải bản ghi đã gửi lên — trường nào request không gửi vẫn giữ giá
+  /// trị cũ trên server.
+  Future<User> updateProfile(UpdateCustomerRequest request);
 }

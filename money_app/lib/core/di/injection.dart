@@ -51,6 +51,7 @@ import '../../features/wallet/domain/repositories/wallet_repository.dart';
 import '../../features/wallet/presentation/cubit/wallet_cubit.dart';
 import '../database/app_database.dart';
 import '../network/api_service.dart';
+import '../exchange_rate/exchange_rate_service.dart';
 import '../sync/dao/sync_dao.dart';
 import '../sync/services/connectivity_service.dart';
 import '../sync/services/sync_logger.dart';
@@ -98,6 +99,7 @@ Future<void> initializeDependencies() async {
   sl.registerSingleton<ApiService>(
     ApiService(dio: sl<Dio>(), secureStorage: sl<FlutterSecureStorage>()),
   );
+  sl.registerLazySingleton<ExchangeRateService>(() => ExchangeRateService(sl<ApiService>()));
 
   // ========== Database ==========
   sl.registerSingleton<AppDatabase>(AppDatabase());

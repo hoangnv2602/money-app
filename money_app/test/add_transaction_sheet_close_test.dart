@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
@@ -131,6 +132,9 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Scaffold(
         body: const AddTransactionSheet(),
       ),
@@ -153,6 +157,9 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Scaffold(body: AddTransactionSheet()),
     ));
     await tester.pumpAndSettle();
@@ -180,6 +187,11 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(MaterialApp(
+      // Dòng ngày hiện thứ bằng tiếng Việt ("Thứ Hai, ..."); không khai rõ locale thì
+      // môi trường test mặc định 'en' và lệch với chuỗi kỳ vọng tính bằng DateFormat 'vi'.
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Scaffold(body: AddTransactionSheet()),
     ));
     await tester.pumpAndSettle();
@@ -208,6 +220,9 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Scaffold(body: AddTransactionSheet()),
     ));
     await tester.pumpAndSettle();
@@ -252,6 +267,9 @@ void main() {
         viewPadding: EdgeInsets.only(top: statusBar),
       ),
       child: MaterialApp(
+        locale: Locale('vi'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Scaffold(body: AddTransactionSheet()),
       ),
     ));
@@ -269,8 +287,11 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(const MaterialApp(
-      home: Scaffold(body: AddTransactionSheet()),
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: const Scaffold(body: AddTransactionSheet()),
     ));
     await tester.pumpAndSettle();
 
@@ -299,8 +320,11 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(const MaterialApp(
-      home: Scaffold(body: AddTransactionSheet()),
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: const Scaffold(body: AddTransactionSheet()),
     ));
     await tester.pumpAndSettle();
 

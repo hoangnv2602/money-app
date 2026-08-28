@@ -10,6 +10,7 @@ import '../../domain/requests/update_wallet_request.dart';
 import '../cubit/wallet_cubit.dart';
 import 'add_wallet_page.dart';
 import 'wallet_detail_page.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Màn hình đầy đủ "Ví Của Tôi", thay cho bottomsheet trước đây khi bấm "Xem tất cả"
 /// ở trang chủ. Dùng theme sáng mặc định của app — bản màu tối sẽ làm riêng khi app có
@@ -68,6 +69,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final currency = NumberFormat.decimalPattern();
 
     return Scaffold(
@@ -75,7 +77,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
       body: SafeArea(
         child: Column(
           children: [
-            _buildHeader(),
+            _buildHeader(l10n),
             Expanded(
               child: BlocBuilder<WalletCubit, WalletState>(
                 builder: (context, state) {
@@ -86,19 +88,19 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                     children: [
-                      _buildTotalCard(currency),
+                      _buildTotalCard(l10n, currency),
                       const SizedBox(height: 24),
-                      _buildSectionLabel('TÍNH VÀO TỔNG'),
+                      _buildSectionLabel(l10n.countedTowardTotal),
                       const SizedBox(height: 8),
-                      _buildWalletsCard(counted, currency),
+                      _buildWalletsCard(l10n, counted, currency),
                       if (excluded.isNotEmpty) ...[
                         const SizedBox(height: 24),
-                        _buildSectionLabel('KHÔNG TÍNH VÀO TỔNG'),
+                        _buildSectionLabel(l10n.notCountedTowardTotal),
                         const SizedBox(height: 8),
-                        _buildWalletsCard(excluded, currency),
+                        _buildWalletsCard(l10n, excluded, currency),
                       ],
                       const SizedBox(height: 24),
-                      _buildActionsCard(context),
+                      _buildActionsCard(context, l10n),
                     ],
                   );
                 },
@@ -110,23 +112,23 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       child: Row(
         children: [
           _buildPill(
-            label: 'Đóng',
+            label: l10n.close,
             onTap: () => Navigator.pop(context),
           ),
           const Spacer(),
-          const Text(
-            'Ví Của Tôi',
-            style: TextStyle(color: _textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
+          Text(
+            l10n.myWallets,
+            style: const TextStyle(color: _textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
           ),
           const Spacer(),
           GestureDetector(
-            onTap: _showAboutTotal,
+            onTap: () => _showAboutTotal(l10n),
             child: Container(
               width: 36,
               height: 36,
@@ -136,7 +138,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
             ),
           ),
           _buildPill(
-            label: _editMode ? 'Xong' : 'Sửa',
+            label: _editMode ? l10n.done : l10n.edit,
             onTap: () => setState(() => _editMode = !_editMode),
           ),
         ],
@@ -155,7 +157,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
     );
   }
 
-  Widget _buildTotalCard(NumberFormat currency) {
+  Widget _buildTotalCard(AppLocalizations l10n, NumberFormat currency) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -176,9 +178,9 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Tổng cộng',
-                  style: TextStyle(color: _textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
+                Text(
+                  l10n.grandTotal,
+                  style: const TextStyle(color: _textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -221,7 +223,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
     );
   }
 
-  Widget _buildWalletsCard(List<Wallet> wallets, NumberFormat currency) {
+  Widget _buildWalletsCard(AppLocalizations l10n, List<Wallet> wallets, NumberFormat currency) {
     if (wallets.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(16),
@@ -230,7 +232,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: _cardBorder),
         ),
-        child: const Text('Chưa có ví nào', style: TextStyle(color: _textSecondary)),
+        child: Text(l10n.noWalletsYet, style: const TextStyle(color: _textSecondary)),
       );
     }
 
@@ -293,7 +295,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
     );
   }
 
-  Widget _buildActionsCard(BuildContext context) {
+  Widget _buildActionsCard(BuildContext context, AppLocalizations l10n) {
     return Container(
       decoration: BoxDecoration(
         color: _cardBackground,
@@ -304,7 +306,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
         children: [
           _buildActionRow(
             icon: Icons.add,
-            label: 'Thêm ví',
+            label: l10n.addWallet,
             onTap: () async {
               await Navigator.push(context, MaterialPageRoute(builder: (_) => const AddWalletPage()));
               if (context.mounted) context.read<WalletCubit>().loadWallets();
@@ -313,7 +315,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
           const Divider(height: 1, indent: 68, color: _dividerColor),
           _buildActionRow(
             icon: Icons.link,
-            label: 'Liên kết dịch vụ',
+            label: l10n.linkService,
             // Liên kết ví ngân hàng nằm sẵn trong luồng thêm ví (loại "Ngân hàng"),
             // kèm màn hỏi thanh toán nếu chưa có gói — không lặp lại logic đó ở đây.
             onTap: () async {
@@ -362,17 +364,14 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
         _ => Icons.payments_outlined,
       };
 
-  void _showAboutTotal() {
+  void _showAboutTotal(AppLocalizations l10n) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Tổng cộng'),
-        content: const Text(
-          'Tổng số dư của các ví được tính vào tổng, không gồm ví bạn đã chọn loại khỏi '
-          'tổng. Ví ngoại tệ hiện riêng vì app không quy đổi tỷ giá.',
-        ),
+        title: Text(l10n.grandTotal),
+        content: Text(l10n.grandTotalHelpText),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Đóng')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.close)),
         ],
       ),
     );
@@ -383,18 +382,18 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
   }
 
   Future<void> _confirmDelete(Wallet wallet) async {
+    final l10n = AppLocalizations.of(context)!;
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Xoá "${wallet.name}"?'),
-        content: const Text(
-          'Giao dịch đã ghi trong ví này vẫn được giữ lại, chỉ riêng ví bị xoá khỏi danh sách.',
-        ),
+        title: Text(l10n.deleteWalletTitle(wallet.name)),
+        content: Text(l10n.deleteWalletMessage),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Huỷ')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Xoá', style: TextStyle(color: Colors.red)),
+            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),

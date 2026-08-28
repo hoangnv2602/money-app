@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:money_app/core/di/injection.dart';
@@ -141,7 +142,12 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(const MaterialApp(home: TransactionListPage()));
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: const TransactionListPage(),
+    ));
     await tester.pumpAndSettle();
 
     // Mở màn là ở "Tháng này" (tháng 8 trong dữ liệu giả).
@@ -176,7 +182,12 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(const MaterialApp(home: TransactionListPage()));
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: const TransactionListPage(),
+    ));
     await tester.pumpAndSettle();
 
     // Đang ở "Tháng này": thanh kỳ là [Tháng trước | Tháng này | Tương lai].
@@ -247,7 +258,12 @@ void main() {
       transactionDate: DateTime.now(),
     ));
 
-    await tester.pumpWidget(const MaterialApp(home: TransactionListPage()));
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: const TransactionListPage(),
+    ));
     await tester.pumpAndSettle();
 
     expect(find.text('Vừa mới lưu'), findsOneWidget,
@@ -298,7 +314,12 @@ void main() {
     );
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
 
-    await tester.pumpWidget(const MaterialApp(home: TransactionListPage()));
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: const TransactionListPage(),
+    ));
     await tester.pumpAndSettle();
 
     expect(find.text('Hoá đơn & Tiện ích'), findsOneWidget);
@@ -328,7 +349,12 @@ void main() {
     );
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
 
-    await tester.pumpWidget(const MaterialApp(home: TransactionListPage()));
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: const TransactionListPage(),
+    ));
     await tester.pumpAndSettle();
 
     expect(find.text('Ví chính'), findsOneWidget);
@@ -358,7 +384,12 @@ void main() {
     );
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
 
-    await tester.pumpWidget(const MaterialApp(home: TransactionListPage()));
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: const TransactionListPage(),
+    ));
     await tester.pumpAndSettle();
 
     expect(find.text('Tất cả ví'), findsOneWidget);
@@ -411,7 +442,12 @@ void main() {
     );
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
 
-    await tester.pumpWidget(const MaterialApp(home: TransactionListPage()));
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: const TransactionListPage(),
+    ));
     await tester.pumpAndSettle();
   }
 
@@ -485,7 +521,12 @@ void main() {
     );
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
 
-    await tester.pumpWidget(const MaterialApp(home: TransactionListPage()));
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: const TransactionListPage(),
+    ));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('TƯƠNG LAI'));
@@ -503,7 +544,12 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(const MaterialApp(home: TransactionListPage()));
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: const TransactionListPage(),
+    ));
     await tester.pumpAndSettle();
 
     expect(find.text('Tất cả ví'), findsOneWidget);
@@ -523,7 +569,12 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(const MaterialApp(home: TransactionListPage()));
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: const TransactionListPage(),
+    ));
     await tester.pumpAndSettle();
 
     expect(find.text('Tiền vào'), findsOneWidget);

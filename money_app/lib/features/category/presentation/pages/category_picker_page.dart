@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../domain/entities/category.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Màn chọn danh mục.
 ///
@@ -35,8 +36,6 @@ class CategoryPickerPage extends StatefulWidget {
 }
 
 class _CategoryPickerPageState extends State<CategoryPickerPage> {
-  static const _tabLabels = ['Khoản chi', 'Khoản thu', 'Vay/Nợ'];
-
   /// Thứ tự tab -> các mã loại giao dịch của API hiện trong tab đó. Tab "Vay/Nợ" gộp cả
   /// hai chiều: 3 = đi vay/thu nợ (tiền vào), 6 = trả nợ/cho vay (tiền ra) — khác nhau ở
   /// dấu cộng/trừ số dư ví, nhưng người dùng chọn đúng chiều qua chính tên danh mục.
@@ -74,7 +73,9 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
 
     for (final category in _visible) {
       // Dữ liệu cache cũ chưa có tên nhóm; dồn vào một thẻ chung thay vì bỏ đi.
-      groups.putIfAbsent(category.groupName ?? 'Khác', () => []).add(category);
+      groups
+          .putIfAbsent(category.groupName ?? AppLocalizations.of(context)!.otherGroup, () => [])
+          .add(category);
     }
 
     return groups;
@@ -82,6 +83,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final groups = _grouped;
 
     return Scaffold(
@@ -93,9 +95,9 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
           icon: const Icon(Icons.arrow_back, color: AppTheme.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Chọn danh mục',
-          style: TextStyle(
+        title: Text(
+          l10n.chooseCategory,
+          style: const TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w600,
             color: AppTheme.textPrimary,
@@ -105,10 +107,10 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
       ),
       body: Column(
         children: [
-          if (widget.showTypeTabs) _buildTabs(),
+          if (widget.showTypeTabs) _buildTabs(l10n),
           Expanded(
             child: groups.isEmpty
-                ? _buildEmpty()
+                ? _buildEmpty(l10n)
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                     children: [
@@ -117,13 +119,15 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
                     ],
                   ),
           ),
-          _buildSearch(),
+          _buildSearch(l10n),
         ],
       ),
     );
   }
 
-  Widget _buildTabs() {
+  Widget _buildTabs(AppLocalizations l10n) {
+    final tabLabels = [l10n.tabExpense, l10n.tabIncome, l10n.tabDebt];
+
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       padding: const EdgeInsets.all(4),
@@ -133,7 +137,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
       ),
       child: Row(
         children: [
-          for (var i = 0; i < _tabLabels.length; i++)
+          for (var i = 0; i < tabLabels.length; i++)
             Expanded(
               child: GestureDetector(
                 onTap: () => setState(() => _tab = i),
@@ -145,7 +149,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    _tabLabels[i],
+                    tabLabels[i],
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14,
@@ -262,14 +266,14 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
     );
   }
 
-  Widget _buildEmpty() {
+  Widget _buildEmpty(AppLocalizations l10n) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Text(
           _keyword.isEmpty
-              ? 'Chưa có danh mục nào cho loại này'
-              : 'Không tìm thấy danh mục nào khớp "$_keyword"',
+              ? l10n.noCategoriesForThisType
+              : l10n.noCategoriesMatching(_keyword),
           textAlign: TextAlign.center,
           style: const TextStyle(color: AppTheme.textSecondary),
         ),
@@ -279,7 +283,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
 
   /// Ô tìm kiếm đặt dưới cùng, trong tầm ngón cái — danh sách dài thì đây là cách nhanh
   /// nhất để tới đúng danh mục.
-  Widget _buildSearch() {
+  Widget _buildSearch(AppLocalizations l10n) {
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -288,7 +292,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
         child: TextField(
           onChanged: (value) => setState(() => _keyword = value),
           decoration: InputDecoration(
-            hintText: 'Tìm kiếm',
+            hintText: l10n.search,
             prefixIcon: const Icon(Icons.search, color: AppTheme.textSecondary),
             filled: true,
             fillColor: const Color(0xFFF1F5F9),

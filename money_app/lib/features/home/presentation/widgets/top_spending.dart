@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Danh mục chi nhiều nhất trong tháng. Server đã gom nhóm và sắp xếp sẵn
 /// (`/transactions/overview`), client chỉ hiển thị.
@@ -13,6 +14,8 @@ class TopSpending extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocBuilder<HomeCubit, HomeState>(
       builder: (context, state) {
         final overview = state is HomeLoaded ? state.overview : null;
@@ -30,9 +33,9 @@ class TopSpending extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Chi tiêu nhiều nhất',
-                  style: TextStyle(
+                Text(
+                  l10n.topSpending,
+                  style: const TextStyle(
                     color: AppTheme.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -40,9 +43,9 @@ class TopSpending extends StatelessWidget {
                 ),
                 GestureDetector(
                   onTap: () {},
-                  child: const Text(
-                    'Xem chi tiết',
-                    style: TextStyle(color: AppTheme.primaryColor, fontSize: 13),
+                  child: Text(
+                    l10n.viewDetails,
+                    style: const TextStyle(color: AppTheme.primaryColor, fontSize: 13),
                   ),
                 ),
               ],
@@ -62,7 +65,7 @@ class TopSpending extends StatelessWidget {
                   ),
                 ],
               ),
-              child: _buildContent(state, items, currency),
+              child: _buildContent(l10n, state, items, currency),
             ),
           ],
         );
@@ -71,6 +74,7 @@ class TopSpending extends StatelessWidget {
   }
 
   Widget _buildContent(
+    AppLocalizations l10n,
     HomeState state,
     List<CategorySpending> items,
     NumberFormat currency,
@@ -85,12 +89,12 @@ class TopSpending extends StatelessWidget {
     }
 
     if (items.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 16),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
         child: Center(
           child: Text(
-            'Tháng này chưa có khoản chi nào',
-            style: TextStyle(color: AppTheme.textSecondary),
+            l10n.noExpensesThisMonth,
+            style: const TextStyle(color: AppTheme.textSecondary),
           ),
         ),
       );

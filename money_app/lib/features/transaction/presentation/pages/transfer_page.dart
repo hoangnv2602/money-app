@@ -15,6 +15,7 @@ import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../domain/requests/create_transfer_request.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Chuyển tiền giữa hai ví của chính người dùng.
 ///
@@ -89,6 +90,8 @@ class _TransferPageState extends State<TransferPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return MultiBlocProvider(
       providers: [
         BlocProvider<TransactionCubit>.value(value: _transactionCubit),
@@ -99,9 +102,9 @@ class _TransferPageState extends State<TransferPage> {
         appBar: AppBar(
           backgroundColor: Colors.white,
           elevation: 0,
-          title: const Text(
-            'Chuyển tiền',
-            style: TextStyle(
+          title: Text(
+            l10n.transfer,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppTheme.textPrimary,
@@ -131,26 +134,26 @@ class _TransferPageState extends State<TransferPage> {
 
             // Chuyển tiền cần ít nhất hai ví; nói thẳng thay vì hiện form bấm không được.
             if (wallets.length < 2) {
-              return const Center(
+              return Center(
                 child: Padding(
-                  padding: EdgeInsets.all(32),
+                  padding: const EdgeInsets.all(32),
                   child: Text(
-                    'Cần ít nhất 2 ví để chuyển tiền.\nHãy tạo thêm ví trước.',
+                    l10n.needAtLeastTwoWallets,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: AppTheme.textSecondary),
+                    style: const TextStyle(color: AppTheme.textSecondary),
                   ),
                 ),
               );
             }
 
-            return _buildForm(context, wallets);
+            return _buildForm(context, l10n, wallets);
           },
         ),
       ),
     );
   }
 
-  Widget _buildForm(BuildContext context, List<Wallet> wallets) {
+  Widget _buildForm(BuildContext context, AppLocalizations l10n, List<Wallet> wallets) {
     final format = NumberFormat.currency(symbol: '', decimalDigits: 0);
 
     return Column(
@@ -163,12 +166,14 @@ class _TransferPageState extends State<TransferPage> {
               children: [
                 FormCard(children: [
                   _buildWalletRow(
-                    label: 'Từ ví',
+                    label: l10n.fromWallet,
+                    isFrom: true,
                     wallet: _fromWallet,
                     format: format,
+                    chooseWalletLabel: l10n.chooseWallet,
                     onTap: () => _pickWallet(
                       wallets,
-                      title: 'Chuyển từ ví',
+                      title: l10n.transferFromWalletTitle,
                       onSelected: (w) => setState(() {
                         _fromWallet = w;
                         // Không cho trùng ví: chọn lại vế còn lại nếu bị đụng.
@@ -178,12 +183,14 @@ class _TransferPageState extends State<TransferPage> {
                   ),
                   const FormDivider(indent: 68),
                   _buildWalletRow(
-                    label: 'Đến ví',
+                    label: l10n.toWallet,
+                    isFrom: false,
                     wallet: _toWallet,
                     format: format,
+                    chooseWalletLabel: l10n.chooseWallet,
                     onTap: () => _pickWallet(
                       wallets.where((w) => w.id != _fromWallet?.id).toList(),
-                      title: 'Chuyển đến ví',
+                      title: l10n.transferToWalletTitle,
                       onSelected: (w) => setState(() => _toWallet = w),
                     ),
                   ),
@@ -191,7 +198,7 @@ class _TransferPageState extends State<TransferPage> {
                 const SizedBox(height: 16),
                 FormCard(children: [
                   AmountField(
-                    label: 'Số tiền chuyển',
+                    label: l10n.transferAmount,
                     expression: _amountExpression,
                     currency: _fromWallet?.currency ?? 'VND',
                     isOpen: _openAmountField == 'amount',
@@ -204,7 +211,7 @@ class _TransferPageState extends State<TransferPage> {
                   if (_needsReceivedAmount) ...[
                     const FormDivider(),
                     AmountField(
-                      label: 'Số tiền nhận',
+                      label: l10n.receivedAmount,
                       expression: _receivedExpression,
                       currency: _toWallet?.currency ?? 'VND',
                       isOpen: _openAmountField == 'received',
@@ -217,8 +224,8 @@ class _TransferPageState extends State<TransferPage> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                       child: Text(
-                        'Hai ví khác loại tiền (${_fromWallet!.currency} → '
-                        '${_toWallet!.currency}) nên phải tự nhập số tiền thực nhận.',
+                        l10n.differentCurrencyWarning(
+                            _fromWallet!.currency, _toWallet!.currency),
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppTheme.textSecondary,
@@ -231,7 +238,7 @@ class _TransferPageState extends State<TransferPage> {
                 FormCard(children: [
                   FormFieldRow(
                     icon: Icons.calendar_today_outlined,
-                    label: 'Ngày chuyển',
+                    label: l10n.transferDate,
                     value: DateFormat('dd/MM/yyyy').format(_date),
                     onTap: _pickDate,
                   ),
@@ -239,17 +246,17 @@ class _TransferPageState extends State<TransferPage> {
                   FormTextField(
                     icon: Icons.notes_outlined,
                     controller: _noteController,
-                    hintText: 'Ghi chú (tuỳ chọn)',
+                    hintText: l10n.noteOptionalHint,
                   ),
                 ]),
                 const SizedBox(height: 16),
                 if (_fromWallet != null && _toWallet != null && _amount > 0)
-                  _buildPreview(format),
+                  _buildPreview(l10n, format),
               ],
             ),
           ),
         ),
-        _buildSaveBar(context),
+        _buildSaveBar(context, l10n),
         // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
         if (_openAmountField != null) _buildAmountKeypad(),
       ],
@@ -285,7 +292,7 @@ class _TransferPageState extends State<TransferPage> {
   }
 
   /// Xem trước số dư hai ví sau khi chuyển — để người dùng phát hiện nhầm ví trước khi lưu.
-  Widget _buildPreview(NumberFormat format) {
+  Widget _buildPreview(AppLocalizations l10n, NumberFormat format) {
     final received = _receivedAmount ?? _amount;
     final fromAfter = _fromWallet!.balance - _amount;
     final toAfter = _toWallet!.balance + received;
@@ -300,9 +307,9 @@ class _TransferPageState extends State<TransferPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Sau khi chuyển',
-            style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+          Text(
+            l10n.afterTransfer,
+            style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 8),
           _buildPreviewRow(_fromWallet!, fromAfter, format),
@@ -335,8 +342,10 @@ class _TransferPageState extends State<TransferPage> {
 
   Widget _buildWalletRow({
     required String label,
+    required bool isFrom,
     required Wallet? wallet,
     required NumberFormat format,
+    required String chooseWalletLabel,
     required VoidCallback onTap,
   }) {
     final unit = wallet == null
@@ -344,9 +353,9 @@ class _TransferPageState extends State<TransferPage> {
         : (wallet.currency == 'VND' ? 'đ' : wallet.currency);
 
     return FormFieldRow(
-      icon: label == 'Từ ví' ? Icons.arrow_upward : Icons.arrow_downward,
+      icon: isFrom ? Icons.arrow_upward : Icons.arrow_downward,
       label: label,
-      value: wallet?.name ?? 'Chọn ví',
+      value: wallet?.name ?? chooseWalletLabel,
       valueColor: wallet == null ? AppTheme.textSecondary : null,
       onTap: onTap,
       trailing: wallet == null
@@ -358,7 +367,7 @@ class _TransferPageState extends State<TransferPage> {
     );
   }
 
-  Widget _buildSaveBar(BuildContext context) {
+  Widget _buildSaveBar(BuildContext context, AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -392,9 +401,9 @@ class _TransferPageState extends State<TransferPage> {
                       valueColor: AlwaysStoppedAnimation(Colors.white),
                     ),
                   )
-                : const Text(
-                    'Chuyển tiền',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                : Text(
+                    l10n.transfer,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
           ),
         ),

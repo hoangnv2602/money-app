@@ -10,6 +10,7 @@ import '../../domain/entities/wallet.dart';
 import '../../domain/requests/update_wallet_request.dart';
 import '../cubit/wallet_cubit.dart';
 import 'wallet_form_page.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Chi tiết một ví, mở khi bấm vào ví trong danh sách. Đọc lại ví từ [WalletCubit]
 /// theo id thay vì giữ nguyên bản đã truyền vào — bản mới thêm sau khi sửa (đi qua
@@ -85,17 +86,19 @@ class _WalletDetailContent extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context, Wallet wallet) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _buildPill(
-            label: 'Đóng',
+            label: l10n.close,
             onTap: () => Navigator.pop(context),
           ),
           _buildPill(
-            label: 'Sửa',
+            label: l10n.edit,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => WalletFormPage.edit(wallet)),
@@ -121,6 +124,7 @@ class _WalletDetailContent extends StatelessWidget {
   }
 
   Widget _buildInfoCard(BuildContext context, Wallet wallet) {
+    final l10n = AppLocalizations.of(context)!;
     final hasNote = wallet.note?.isNotEmpty ?? false;
 
     return FormCard(children: [
@@ -151,22 +155,22 @@ class _WalletDetailContent extends StatelessWidget {
       const FormDivider(),
       FormFieldRow(
         icon: Icons.attach_money,
-        label: 'Đơn vị tiền tệ',
-        value: _currencyDisplayName(wallet.currency),
+        label: l10n.currencyLabel,
+        value: _currencyDisplayName(l10n, wallet.currency),
       ),
       if (wallet.walletType == WalletType.bank.apiValue) ...[
         const FormDivider(),
         FormFieldRow(
           icon: Icons.account_balance_outlined,
-          label: 'Ngân hàng liên kết',
-          value: (wallet.bankName?.isNotEmpty ?? false) ? wallet.bankName! : 'Chưa liên kết',
+          label: l10n.linkedBank,
+          value: (wallet.bankName?.isNotEmpty ?? false) ? wallet.bankName! : l10n.notLinked,
         ),
       ],
       const FormDivider(),
       FormFieldRow(
         icon: Icons.notes_outlined,
-        label: 'Ghi chú',
-        value: hasNote ? wallet.note! : 'Chưa có ghi chú',
+        label: l10n.note,
+        value: hasNote ? wallet.note! : l10n.noNoteYet,
         valueColor: hasNote ? null : AppTheme.textSecondary,
         onTap: () => _editNote(context, wallet),
         trailing: hasNote
@@ -197,20 +201,22 @@ class _WalletDetailContent extends StatelessWidget {
   }
 
   Widget _buildToggleCard(BuildContext context, Wallet wallet) {
+    final l10n = AppLocalizations.of(context)!;
+
     return FormCard(children: [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Không tính vào tổng', style: TextStyle(fontSize: 15, color: AppTheme.textPrimary)),
-                  SizedBox(height: 2),
+                  Text(l10n.excludeFromTotal, style: const TextStyle(fontSize: 15, color: AppTheme.textPrimary)),
+                  const SizedBox(height: 2),
                   Text(
-                    'Loại trừ ví này khỏi tổng số dư ở trang chủ',
-                    style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                    l10n.excludeFromTotalHelpText,
+                    style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                   ),
                 ],
               ),
@@ -229,12 +235,14 @@ class _WalletDetailContent extends StatelessWidget {
   }
 
   Widget _buildTransferAction(BuildContext context, Wallet wallet) {
+    final l10n = AppLocalizations.of(context)!;
+
     return FormCard(children: [
       FormFieldRow(
         icon: Icons.swap_horiz,
         iconColor: AppTheme.successColor,
-        label: 'Thao tác',
-        value: 'Chuyển tiền đến ví khác',
+        label: l10n.action,
+        value: l10n.transferToAnotherWallet,
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => TransferPage(fromWalletId: wallet.id)),
@@ -244,30 +252,31 @@ class _WalletDetailContent extends StatelessWidget {
   }
 
   Widget _buildDeleteButton(BuildContext context, Wallet wallet) {
+    final l10n = AppLocalizations.of(context)!;
+
     return SizedBox(
       width: double.infinity,
       child: TextButton(
         onPressed: () => _confirmDelete(context, wallet),
-        child: const Text('Xoá ví', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
+        child: Text(l10n.deleteWallet, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
       ),
     );
   }
 
   Future<void> _confirmDelete(BuildContext context, Wallet wallet) async {
+    final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<WalletCubit>();
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Xoá "${wallet.name}"?'),
-        content: const Text(
-          'Giao dịch đã ghi trong ví này vẫn được giữ lại, chỉ riêng ví bị xoá khỏi danh sách.',
-        ),
+        title: Text(l10n.deleteWalletTitle(wallet.name)),
+        content: Text(l10n.deleteWalletMessage),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Huỷ')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Xoá', style: TextStyle(color: Colors.red)),
+            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -294,10 +303,10 @@ class _WalletDetailContent extends StatelessWidget {
         _ => Icons.payments_outlined,
       };
 
-  String _currencyDisplayName(String currency) => switch (currency) {
-        'VND' => 'Việt Nam Đồng',
-        'USD' => 'US Dollar',
-        'EUR' => 'Euro',
+  String _currencyDisplayName(AppLocalizations l10n, String currency) => switch (currency) {
+        'VND' => l10n.currencyVnd,
+        'USD' => l10n.currencyUsd,
+        'EUR' => l10n.currencyEur,
         _ => currency,
       };
 }

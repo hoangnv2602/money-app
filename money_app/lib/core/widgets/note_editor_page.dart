@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Mở màn nhập ghi chú; trả về nội dung đã nhập.
 ///
@@ -9,8 +10,8 @@ import '../theme/app_theme.dart';
 Future<String?> showNoteEditor(
   BuildContext context, {
   required String initialText,
-  String title = 'Ghi chú',
-  String hint = 'Nhập ghi chú',
+  String? title,
+  String? hint,
 }) {
   return Navigator.push<String>(
     context,
@@ -30,14 +31,14 @@ Future<String?> showNoteEditor(
 /// phím chiếm gần nửa màn hình nên hộp trượt chỉ còn lại một khe hẹp để gõ.
 class NoteEditorPage extends StatefulWidget {
   final String initialText;
-  final String title;
-  final String hint;
+  final String? title;
+  final String? hint;
 
   const NoteEditorPage({
     super.key,
     required this.initialText,
-    this.title = 'Ghi chú',
-    this.hint = 'Nhập ghi chú',
+    this.title,
+    this.hint,
   });
 
   @override
@@ -61,6 +62,8 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return PopScope(
       // Chặn pop mặc định để tự trả nội dung về. Vuốt cạnh màn hình để quay lại cũng
       // phải lưu, không thì người dùng gõ xong vuốt về là mất trắng.
@@ -78,7 +81,7 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
             onPressed: () => Navigator.pop(context, _controller.text),
           ),
           title: Text(
-            widget.title,
+            widget.title ?? l10n.note,
             style: const TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w600,
@@ -100,7 +103,7 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
             textCapitalization: TextCapitalization.sentences,
             style: const TextStyle(fontSize: 17, color: AppTheme.textPrimary),
             decoration: InputDecoration(
-              hintText: widget.hint,
+              hintText: widget.hint ?? l10n.enterNote,
               hintStyle: const TextStyle(fontSize: 17, color: AppTheme.textSecondary),
               border: InputBorder.none,
               enabledBorder: InputBorder.none,

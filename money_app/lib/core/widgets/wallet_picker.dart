@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../features/wallet/domain/entities/wallet.dart';
 import '../theme/app_theme.dart';
 import '../utils/category_icons.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Icon đại diện cho từng loại ví. Dùng chung cho mọi nơi liệt kê ví trong một bảng
 /// chọn — trước đây `add_transaction_page`, `transfer_page` và
@@ -27,7 +28,7 @@ Future<Wallet?> showWalletPicker({
   required BuildContext context,
   required List<Wallet> wallets,
   Wallet? selected,
-  String title = 'Chọn ví',
+  String? title,
 }) {
   return showModalBottomSheet<Wallet>(
     context: context,
@@ -45,7 +46,7 @@ Future<Wallet?> showWalletPicker({
 class _WalletPickerSheet extends StatelessWidget {
   final List<Wallet> wallets;
   final Wallet? selected;
-  final String title;
+  final String? title;
 
   const _WalletPickerSheet({
     required this.wallets,
@@ -55,6 +56,7 @@ class _WalletPickerSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final format = NumberFormat.currency(symbol: '', decimalDigits: 0);
 
     // DraggableScrollableSheet thay vì tự tính chiều cao bằng Column/ConstrainedBox:
@@ -84,7 +86,7 @@ class _WalletPickerSheet extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  title,
+                  title ?? l10n.chooseWallet,
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -93,11 +95,11 @@ class _WalletPickerSheet extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 if (wallets.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(16),
+                  Padding(
+                    padding: const EdgeInsets.all(16),
                     child: Text(
-                      'Chưa có ví nào. Hãy tạo ví trước!',
-                      style: TextStyle(color: AppTheme.textSecondary),
+                      l10n.noWalletsYetCreateOne,
+                      style: const TextStyle(color: AppTheme.textSecondary),
                     ),
                   )
                 else

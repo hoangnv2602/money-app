@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:money_app/core/widgets/app_date_picker.dart';
@@ -16,6 +17,14 @@ void main() {
     DateTime? result;
 
     await tester.pumpWidget(MaterialApp(
+      // Chuỗi kỳ vọng trong các test này là tên tháng viết tắt tiếng Việt ("thg 8
+      // 2026") — không khai rõ locale thì môi trường test mặc định 'en', đổi hẳn sang
+      // tên tháng tiếng Anh và làm sai lệch mọi so khớp text bên dưới. `supportedLocales`
+      // phải liệt kê 'vi', không thì MaterialApp coi locale yêu cầu không hợp lệ và tự
+      // rơi về mặc định 'en' bất kể `locale:` đặt là gì.
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Builder(
         builder: (context) => Scaffold(
           body: Center(

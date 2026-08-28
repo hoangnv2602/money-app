@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money_app/features/transaction/presentation/widgets/amount_keypad.dart';
 
@@ -75,6 +76,9 @@ void main() {
       var expression = '';
 
       await tester.pumpWidget(MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => AmountKeypad(
@@ -99,6 +103,9 @@ void main() {
       var expression = '123';
 
       await tester.pumpWidget(MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => AmountKeypad(
@@ -123,6 +130,9 @@ void main() {
       var expression = '';
 
       await tester.pumpWidget(MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => AmountKeypad(
@@ -146,6 +156,9 @@ void main() {
       var expression = '60';
 
       await tester.pumpWidget(MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => AmountKeypad(

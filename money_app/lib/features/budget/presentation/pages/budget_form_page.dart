@@ -18,6 +18,7 @@ import '../cubit/budget_cubit.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../transaction/presentation/widgets/amount_field.dart';
 import '../../../transaction/presentation/widgets/amount_keypad.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Tham số của màn form, truyền qua `extra` của go_router.
 class BudgetFormArgs {
@@ -106,13 +107,15 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
 
   /// Tên danh mục đang chọn. Khi sửa thì lấy thẳng từ ngân sách: danh mục có thể đã bị
   /// đổi loại hoặc xoá, và dù vậy vẫn phải hiện đúng cái tên người dùng đang thấy.
-  String get _categoryLabel {
+  String _categoryLabel(AppLocalizations l10n) {
     if (isEditing) return _editing!.categoryName ?? _editing!.name;
-    return _selectedCategory?.name ?? 'Tổng cộng';
+    return _selectedCategory?.name ?? l10n.overallTotal;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocProvider<BudgetCubit>.value(
       value: _budgetCubit,
       child: Scaffold(
@@ -121,12 +124,12 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
           backgroundColor: Colors.white,
           elevation: 0,
           leading: IconButton(
-            icon: const Text('Huỷ',
-                style: TextStyle(color: AppTheme.textSecondary, fontSize: 15)),
+            icon: Text(l10n.cancel,
+                style: const TextStyle(color: AppTheme.textSecondary, fontSize: 15)),
             onPressed: () => _leave(Navigator.of(context)),
           ),
           title: Text(
-            isEditing ? 'Sửa ngân sách' : 'Thêm ngân sách',
+            isEditing ? l10n.editBudget : l10n.addBudget,
             style: const TextStyle(
                 fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
           ),
@@ -141,25 +144,25 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     FormCard(children: [
-                      _buildCategoryField(),
+                      _buildCategoryField(l10n),
                       const FormDivider(),
-                      _buildAmountField(),
+                      _buildAmountField(l10n),
                       const FormDivider(),
-                      _buildMonthField(),
+                      _buildMonthField(l10n),
                     ]),
                     if (isEditing) ...[
                       const SizedBox(height: 8),
-                      const _LockedFieldsNote(),
+                      _LockedFieldsNote(l10n: l10n),
                     ],
 
                     const SizedBox(height: 16),
-                    const _ExplainerCard(),
+                    _ExplainerCard(l10n: l10n),
                     const SizedBox(height: 80),
                   ],
                 ),
               ),
             ),
-            _buildSaveButton(),
+            _buildSaveButton(l10n),
             // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
             if (_amountKeypadOpen)
               AmountKeypad(
@@ -177,7 +180,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     );
   }
 
-  Widget _buildCategoryField() {
+  Widget _buildCategoryField(AppLocalizations l10n) {
     final color = _selectedCategory != null
         ? parseCategoryColor(_selectedCategory!.color)
         : AppTheme.primaryColor;
@@ -189,8 +192,8 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
       child: FormFieldRow(
         icon: _selectedCategory != null ? categoryIcon(_selectedCategory!.icon) : Icons.category_outlined,
         iconColor: color,
-        label: 'Danh mục',
-        value: _categoryLabel,
+        label: l10n.category,
+        value: _categoryLabel(l10n),
         valueColor: (isEditing || _selectedCategory != null) ? null : AppTheme.textSecondary,
         onTap: isEditing ? null : _showCategoryPicker,
         trailing: isEditing || _selectedCategory == null
@@ -212,9 +215,9 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     );
   }
 
-  Widget _buildAmountField() {
+  Widget _buildAmountField(AppLocalizations l10n) {
     return AmountField(
-      label: 'Số tiền',
+      label: l10n.amount,
       expression: _amountExpression,
       currency: _editing?.currency ?? 'VND',
       isOpen: _amountKeypadOpen,
@@ -223,7 +226,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     );
   }
 
-  Widget _buildMonthField() {
+  Widget _buildMonthField(AppLocalizations l10n) {
     return Opacity(
       opacity: isEditing ? 0.6 : 1,
       child: Row(
@@ -231,17 +234,17 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
           const SizedBox(width: 4),
           IconButton(
             icon: const Icon(Icons.chevron_left, color: AppTheme.textSecondary),
-            tooltip: 'Tháng trước',
+            tooltip: l10n.previousMonth,
             onPressed: isEditing ? null : () => _shiftMonth(-1),
           ),
           Expanded(
             child: Column(
               children: [
-                const Text('Tháng áp dụng',
-                    style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                Text(l10n.monthApplied,
+                    style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
                 const SizedBox(height: 2),
                 Text(
-                  'Tháng $_month/$_year',
+                  l10n.monthSlashYear(_month, _year),
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -253,7 +256,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
           ),
           IconButton(
             icon: const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
-            tooltip: 'Tháng sau',
+            tooltip: l10n.nextMonth,
             onPressed: isEditing ? null : () => _shiftMonth(1),
           ),
           const SizedBox(width: 4),
@@ -271,7 +274,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     });
   }
 
-  Widget _buildSaveButton() {
+  Widget _buildSaveButton(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -305,7 +308,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                   )
                 : Text(
-                    isEditing ? 'Lưu thay đổi' : 'Lưu',
+                    isEditing ? l10n.saveChanges : l10n.save,
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
           ),
@@ -344,18 +347,20 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
   /// dùng không bao giờ thấy. Không kiểm thì bản ghi cục bộ tồn tại mãi mà server không
   /// có, và người dùng tưởng đã tạo xong.
   Future<String?> _duplicateMessage() async {
+    final l10n = AppLocalizations.of(context)!;
     final existing = await sl<BudgetRepository>().getBudgets(month: _month, year: _year);
 
     final clash = existing.where((b) => b.categoryId == _selectedCategory?.id).firstOrNull;
     if (clash == null) return null;
 
     return _selectedCategory == null
-        ? 'Tháng $_month/$_year đã có ngân sách tổng. Hãy sửa ngân sách đó thay vì tạo mới.'
-        : 'Tháng $_month/$_year đã có ngân sách cho danh mục ${_selectedCategory!.name}.';
+        ? l10n.duplicateBudgetTotalMessage(_month, _year)
+        : l10n.duplicateBudgetCategoryMessage(_month, _year, _selectedCategory!.name);
   }
 
   Future<void> _onSave() async {
     final navigator = Navigator.of(context);
+    final overallTotalLabel = AppLocalizations.of(context)!.overallTotal;
     setState(() => _saving = true);
 
     try {
@@ -378,7 +383,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
         // categoryId là Guid dạng chuỗi; bỏ trống nghĩa là ngân sách tổng cho cả tháng.
         // Không gửi walletId: ngân sách áp dụng cho mọi ví của người dùng.
         await _budgetCubit.createBudget(CreateBudgetRequest(
-          name: _selectedCategory?.name ?? 'Tổng cộng',
+          name: _selectedCategory?.name ?? overallTotalLabel,
           amount: _amount,
           month: _month,
           year: _year,
@@ -412,16 +417,17 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
 }
 
 class _LockedFieldsNote extends StatelessWidget {
-  const _LockedFieldsNote();
+  final AppLocalizations l10n;
+
+  const _LockedFieldsNote({required this.l10n});
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 4),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Text(
-        'Không đổi được danh mục và tháng sau khi tạo. Muốn đổi thì xoá ngân sách này rồi '
-        'tạo lại.',
-        style: TextStyle(fontSize: 12, color: AppTheme.textSecondary, height: 1.4),
+        l10n.lockedFieldsNote,
+        style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary, height: 1.4),
       ),
     );
   }
@@ -429,7 +435,9 @@ class _LockedFieldsNote extends StatelessWidget {
 
 /// Ngân sách có vài luật dễ hiểu nhầm, nói rõ ngay trong form thay vì để người dùng đoán.
 class _ExplainerCard extends StatelessWidget {
-  const _ExplainerCard();
+  final AppLocalizations l10n;
+
+  const _ExplainerCard({required this.l10n});
 
   @override
   Widget build(BuildContext context) {
@@ -439,19 +447,17 @@ class _ExplainerCard extends StatelessWidget {
         color: AppTheme.primaryColor.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Cách tính ngân sách',
-            style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+            l10n.budgetCalculationTitle,
+            style: const TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
           ),
-          SizedBox(height: 6),
+          const SizedBox(height: 6),
           Text(
-            'Số đã tiêu chỉ tính giao dịch chi trong tháng và ở ví cùng loại tiền. Giao '
-            'dịch ghi trước cho tháng sau chưa được tính vào. Mỗi danh mục chỉ có một ngân '
-            'sách trong một tháng.',
-            style: TextStyle(color: AppTheme.textSecondary, height: 1.4, fontSize: 13),
+            l10n.budgetCalculationExplanation,
+            style: const TextStyle(color: AppTheme.textSecondary, height: 1.4, fontSize: 13),
           ),
         ],
       ),

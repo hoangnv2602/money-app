@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:money_app/core/database/app_database.dart';
@@ -132,6 +133,11 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(MaterialApp(
+      // Dòng ngày hiện "... tháng 7 2026" bằng tiếng Việt; không khai rõ locale thì môi
+      // trường test mặc định 'en' và bài kiểm bên dưới không khớp được.
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: TransactionDetailPage(transaction: transaction),
     ));
     await tester.pumpAndSettle();
@@ -213,6 +219,9 @@ void main() {
     );
 
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: TransactionDetailPage(transaction: transfer),
     ));
     await tester.pumpAndSettle();
@@ -236,6 +245,9 @@ void main() {
     final order = <String>[];
 
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Navigator(
         onGenerateRoute: (_) => MaterialPageRoute(
           builder: (_) => TransactionDetailPage(
@@ -269,6 +281,9 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: TransactionDetailPage(
         transaction: transaction,
         onChanged: () async => throw Exception('mạng hỏng'),
@@ -295,6 +310,9 @@ void main() {
     var reloaded = false;
 
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: TransactionDetailPage(
         transaction: transaction,
         onChanged: () async => reloaded = true,

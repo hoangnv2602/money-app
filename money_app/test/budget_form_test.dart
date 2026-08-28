@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money_app/l10n/app_localizations.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/features/budget/domain/entities/budget.dart';
 import 'package:money_app/features/budget/domain/repositories/budget_repository.dart';
@@ -27,7 +28,12 @@ void main() {
   tearDown(() => sl.reset());
 
   Future<void> pumpForm(WidgetTester tester, BudgetFormArgs args) async {
-    await tester.pumpWidget(MaterialApp(home: BudgetFormPage(args: args)));
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: BudgetFormPage(args: args),
+    ));
     await tester.pumpAndSettle();
   }
 

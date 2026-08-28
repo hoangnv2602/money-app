@@ -5,21 +5,18 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../transaction/domain/entities/transaction.dart';
 import '../cubit/home_cubit.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class RecentTransactions extends StatelessWidget {
   const RecentTransactions({super.key});
 
-  String _formatVietnameseDate(DateTime date) {
-    // Map weekday to Vietnamese
-    const weekdays = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ Nhật'];
-    final weekday = weekdays[date.weekday - 1];
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    return '$weekday, $day tháng $month ${date.year}';
-  }
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    // Định dạng ngày dài theo đúng ngôn ngữ đang chọn thay vì tự ghép chuỗi tiếng Việt —
+    // đổi sang tiếng Anh thì tên thứ/tháng phải đổi theo, không chỉ mỗi label xung quanh.
+    final dateFormat = DateFormat.yMMMMEEEEd(Localizations.localeOf(context).languageCode);
+
     // Giao dịch gần đây của MỌI ví, lấy chung từ HomeCubit — trước đây widget này
     // tự tạo TransactionCubit nên chỉ thấy giao dịch của một ví.
     return BlocBuilder<HomeCubit, HomeState>(
@@ -35,9 +32,9 @@ class RecentTransactions extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Giao dịch gần đây',
-                    style: TextStyle(
+                  Text(
+                    l10n.recentTransactions,
+                    style: const TextStyle(
                       color: AppTheme.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -45,8 +42,8 @@ class RecentTransactions extends StatelessWidget {
                   ),
                   GestureDetector(
                     onTap: () {},
-                    child: const Text(
-                      'Xem tất cả',
+                    child: Text(
+                      l10n.viewAll,
                       style: TextStyle(
                         color: AppTheme.primaryColor,
                         fontSize: 13,
@@ -82,10 +79,10 @@ class RecentTransactions extends StatelessWidget {
                         ? Column(
                             children: transactions
                                 .take(5)
-                                .map((tx) => _buildTransactionItem(tx, currencyFormat))
+                                .map((tx) => _buildTransactionItem(tx, currencyFormat, dateFormat))
                                 .toList(),
                           )
-                        : _buildEmptyState(),
+                        : _buildEmptyState(l10n),
               ),
             ],
           );
@@ -93,19 +90,23 @@ class RecentTransactions extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyState() {
-    return const Center(
+  Widget _buildEmptyState(AppLocalizations l10n) {
+    return Center(
       child: Column(
         children: [
-          Icon(Icons.receipt_long_outlined, size: 48, color: AppTheme.textSecondary),
-          SizedBox(height: 8),
-          Text('Chưa có giao dịch', style: TextStyle(color: AppTheme.textSecondary)),
+          const Icon(Icons.receipt_long_outlined, size: 48, color: AppTheme.textSecondary),
+          const SizedBox(height: 8),
+          Text(l10n.noTransactionsYet, style: const TextStyle(color: AppTheme.textSecondary)),
         ],
       ),
     );
   }
 
-  Widget _buildTransactionItem(Transaction tx, NumberFormat currencyFormat) {
+  Widget _buildTransactionItem(
+    Transaction tx,
+    NumberFormat currencyFormat,
+    DateFormat dateFormat,
+  ) {
     final isExpense = tx.type == TransactionType.expense;
 
     // Icon và màu lấy từ danh mục do API trả về, không đoán theo id nữa.
@@ -143,7 +144,7 @@ class RecentTransactions extends StatelessWidget {
                   // Ngày của giao dịch, không phải ngày bản ghi được tạo.
                   [
                     if (tx.subtitle != null) tx.subtitle!,
-                    _formatVietnameseDate(tx.transactionDate),
+                    dateFormat.format(tx.transactionDate),
                     if (tx.walletName != null) tx.walletName!,
                   ].join(' • '),
                   style: const TextStyle(

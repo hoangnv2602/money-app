@@ -7,6 +7,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/recurring_transaction.dart';
 import '../cubit/recurring_transaction_cubit.dart';
 import 'recurring_transaction_form_page.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Danh sách quy tắc sinh giao dịch định kỳ của người dùng.
 ///
@@ -46,6 +47,8 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocProvider<RecurringTransactionCubit>.value(
       value: _cubit,
       child: Scaffold(
@@ -53,9 +56,9 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
         appBar: AppBar(
           backgroundColor: Colors.white,
           elevation: 0,
-          title: const Text(
-            'Giao dịch định kỳ',
-            style: TextStyle(
+          title: Text(
+            l10n.recurringTransactionTitle,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppTheme.textPrimary,
@@ -76,12 +79,12 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
                   children: [
                     const Icon(Icons.cloud_off, size: 48, color: AppTheme.textSecondary),
                     const SizedBox(height: 12),
-                    const Text(
-                      'Không tải được danh sách',
-                      style: TextStyle(color: AppTheme.textSecondary),
+                    Text(
+                      l10n.couldNotLoadList,
+                      style: const TextStyle(color: AppTheme.textSecondary),
                     ),
                     const SizedBox(height: 12),
-                    OutlinedButton(onPressed: _reload, child: const Text('Thử lại')),
+                    OutlinedButton(onPressed: _reload, child: Text(l10n.retry)),
                   ],
                 ),
               );
@@ -90,7 +93,7 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
             final items =
                 state is RecurringTransactionLoaded ? state.recurringTransactions : const [];
 
-            if (items.isEmpty) return _buildEmptyState();
+            if (items.isEmpty) return _buildEmptyState(l10n);
 
             return RefreshIndicator(
               onRefresh: _reload,
@@ -99,7 +102,7 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
                 padding: const EdgeInsets.all(16),
                 itemCount: items.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, index) => _buildItem(items[index]),
+                itemBuilder: (context, index) => _buildItem(l10n, items[index]),
               ),
             );
           },
@@ -107,13 +110,13 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => _openForm(),
           icon: const Icon(Icons.add),
-          label: const Text('Thêm quy tắc'),
+          label: Text(l10n.addRule),
         ),
       ),
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -122,26 +125,25 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
           children: [
             const Icon(Icons.repeat, size: 64, color: AppTheme.textSecondary),
             const SizedBox(height: 16),
-            const Text(
-              'Chưa có giao dịch định kỳ',
-              style: TextStyle(
+            Text(
+              l10n.noRecurringTransactionsYet,
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Tạo quy tắc cho những khoản lặp lại như tiền nhà, lương, '
-              'phí thuê bao — app sẽ tự ghi giao dịch khi đến hạn.',
+            Text(
+              l10n.recurringTransactionExplanation,
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppTheme.textSecondary),
+              style: const TextStyle(color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: () => _openForm(),
               icon: const Icon(Icons.add, size: 20),
-              label: const Text('Tạo quy tắc'),
+              label: Text(l10n.createRuleAction),
             ),
           ],
         ),
@@ -149,7 +151,7 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
     );
   }
 
-  Widget _buildItem(RecurringTransaction item) {
+  Widget _buildItem(AppLocalizations l10n, RecurringTransaction item) {
     final format = NumberFormat.currency(symbol: '', decimalDigits: 0);
     final dateFormat = DateFormat('dd/MM/yyyy');
     final isIncome = item.transactionType == 1;
@@ -196,8 +198,8 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
               ),
               Text(
                 item.isActive
-                    ? 'Lần tới: ${dateFormat.format(item.nextOccurrence)}'
-                    : 'Đã tạm dừng',
+                    ? l10n.nextOccurrence(dateFormat.format(item.nextOccurrence))
+                    : l10n.paused,
                 style: TextStyle(
                   fontSize: 12,
                   color: item.isActive ? AppTheme.primaryColor : AppTheme.textSecondary,
@@ -218,9 +220,9 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
-                'Giữ để xoá',
-                style: TextStyle(fontSize: 10, color: AppTheme.textSecondary),
+              Text(
+                l10n.holdToDelete,
+                style: const TextStyle(fontSize: 10, color: AppTheme.textSecondary),
               ),
             ],
           ),
@@ -232,18 +234,18 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
   }
 
   Future<void> _confirmDelete(RecurringTransaction item) async {
+    final l10n = AppLocalizations.of(context)!;
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Xoá quy tắc'),
-        content: Text(
-          'Xoá "${item.description}"? Các giao dịch đã sinh trước đó vẫn được giữ lại.',
-        ),
+        title: Text(l10n.deleteRuleTitle),
+        content: Text(l10n.deleteRuleConfirmMessage(item.description)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Huỷ')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Xoá', style: TextStyle(color: Colors.red)),
+            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),

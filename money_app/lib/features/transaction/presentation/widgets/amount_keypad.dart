@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Bàn phím nhập số tiền, thay cho bàn phím hệ thống.
 ///
@@ -172,7 +173,7 @@ class AmountKeypad extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Expanded(child: _buildDone()),
+                  Expanded(child: _buildDone(context)),
                 ],
               ),
             ),
@@ -258,7 +259,8 @@ class AmountKeypad extends StatelessWidget {
   /// Còn phép tính chưa ra kết quả thì nút hiện "=" và chỉ rút gọn biểu thức tại chỗ,
   /// không đóng bàn phím — bấm "=" xong vẫn có thể gõ tiếp. Hết phép tính (đã bấm "="
   /// hoặc người dùng tự xoá) thì nút trở lại "XONG" như cũ, bấm là chốt số và đóng.
-  Widget _buildDone() {
+  Widget _buildDone(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final hasOperator = _hasOperator(expression);
 
     return Padding(
@@ -272,7 +274,7 @@ class AmountKeypad extends StatelessWidget {
           child: Container(
             alignment: Alignment.center,
             child: Text(
-              hasOperator ? '=' : 'XONG',
+              hasOperator ? '=' : l10n.keypadDone,
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,

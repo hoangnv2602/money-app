@@ -9,6 +9,7 @@ import '../../../../core/widgets/google_logo.dart';
 import '../../../device/presentation/widgets/device_limit_sheet.dart';
 import '../cubit/auth_cubit.dart';
 import '../../../../core/utils/app_log.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -109,6 +110,8 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocProvider<AuthCubit>.value(
       value: _authCubit,
       child: Scaffold(
@@ -138,7 +141,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      _isLogin ? 'Chào mừng trở lại' : 'Tạo tài khoản mới',
+                      _isLogin ? l10n.loginWelcomeBack : l10n.loginCreateAccount,
                       style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: AppTheme.textPrimary,
@@ -147,9 +150,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      _isLogin
-                          ? 'Đăng nhập để quản lý tài chính'
-                          : 'Đăng ký để bắt đầu sử dụng',
+                      _isLogin ? l10n.loginSubtitleLogin : l10n.loginSubtitleRegister,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             color: AppTheme.textSecondary,
                           ),
@@ -159,14 +160,14 @@ class _LoginPageState extends State<LoginPage> {
                     if (!_isLogin) ...[
                       TextFormField(
                         controller: _nameController,
-                        decoration: const InputDecoration(
-                          labelText: 'Họ và tên',
-                          prefixIcon: Icon(Icons.person_outline),
+                        decoration: InputDecoration(
+                          labelText: l10n.fullName,
+                          prefixIcon: const Icon(Icons.person_outline),
                         ),
                         textInputAction: TextInputAction.next,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Vui lòng nhập họ tên';
+                            return l10n.pleaseEnterFullName;
                           }
                           return null;
                         },
@@ -175,18 +176,18 @@ class _LoginPageState extends State<LoginPage> {
                     ],
                     TextFormField(
                       controller: _emailController,
-                      decoration: const InputDecoration(
-                        labelText: 'Email',
-                        prefixIcon: Icon(Icons.email_outlined),
+                      decoration: InputDecoration(
+                        labelText: l10n.email,
+                        prefixIcon: const Icon(Icons.email_outlined),
                       ),
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Vui lòng nhập email';
+                          return l10n.pleaseEnterEmail;
                         }
                         if (!value.contains('@')) {
-                          return 'Vui lòng nhập email hợp lệ';
+                          return l10n.pleaseEnterValidEmail;
                         }
                         return null;
                       },
@@ -195,7 +196,7 @@ class _LoginPageState extends State<LoginPage> {
                     TextFormField(
                       controller: _passwordController,
                       decoration: InputDecoration(
-                        labelText: 'Mật khẩu',
+                        labelText: l10n.password,
                         prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
                           icon: Icon(
@@ -213,10 +214,10 @@ class _LoginPageState extends State<LoginPage> {
                       onFieldSubmitted: (_) => _submit(),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Vui lòng nhập mật khẩu';
+                          return l10n.pleaseEnterPassword;
                         }
                         if (value.length < 6) {
-                          return 'Mật khẩu phải có ít nhất 6 ký tự';
+                          return l10n.passwordTooShort;
                         }
                         return null;
                       },
@@ -237,7 +238,7 @@ class _LoginPageState extends State<LoginPage> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : Text(_isLogin ? 'Đăng nhập' : 'Tạo tài khoản'),
+                              : Text(_isLogin ? l10n.login : l10n.createAccount),
                         );
                       },
                     ),
@@ -248,8 +249,8 @@ class _LoginPageState extends State<LoginPage> {
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: Text(
-                            'Hoặc',
-                            style: TextStyle(color: AppTheme.textSecondary),
+                            l10n.or,
+                            style: const TextStyle(color: AppTheme.textSecondary),
                           ),
                         ),
                         const Expanded(child: Divider()),
@@ -277,7 +278,7 @@ class _LoginPageState extends State<LoginPage> {
                               const GoogleLogo(size: 20),
                               const SizedBox(width: 12),
                               Text(
-                                'Tiếp tục với Google',
+                                l10n.continueWithGoogle,
                                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
                                       color: AppTheme.textPrimary,
                                       fontWeight: FontWeight.w600,
@@ -292,9 +293,7 @@ class _LoginPageState extends State<LoginPage> {
                     TextButton(
                       onPressed: () => setState(() => _isLogin = !_isLogin),
                       child: Text(
-                        _isLogin
-                            ? 'Chưa có tài khoản? Đăng ký'
-                            : 'Đã có tài khoản? Đăng nhập',
+                        _isLogin ? l10n.noAccountYetRegister : l10n.alreadyHaveAccountLogin,
                       ),
                     ),
                   ],

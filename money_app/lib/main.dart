@@ -14,8 +14,10 @@ Future<void> main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  // Initialize date formatting for Vietnamese locale
+  // Nạp dữ liệu tên thứ/tháng cho cả hai ngôn ngữ app hỗ trợ — chỉ nạp 'vi' thì đổi
+  // sang tiếng Anh vẫn hiện thứ/tháng bằng tiếng Việt ở những chỗ dùng DateFormat.
   await initializeDateFormatting('vi');
+  await initializeDateFormatting('en');
 
   // Initialize dependency injection
   await initializeDependencies();

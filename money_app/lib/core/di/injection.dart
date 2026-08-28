@@ -6,6 +6,7 @@ import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/app_constants.dart';
+import '../locale/locale_cubit.dart';
 import '../../features/auth/data/datasources/auth_remote_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
@@ -69,6 +70,9 @@ Future<void> initializeDependencies() async {
   final sharedPreferences = await SharedPreferences.getInstance();
   sl.registerSingleton<SharedPreferences>(sharedPreferences);
   sl.registerLazySingleton<LastWalletStore>(() => LastWalletStore(sl<SharedPreferences>()));
+  // Singleton (không phải factory) — đổi ngôn ngữ phải áp dụng ngay cho mọi màn đang
+  // mở, không riêng gì màn Tài khoản nơi đặt nút bấm.
+  sl.registerSingleton<LocaleCubit>(LocaleCubit(sl<SharedPreferences>()));
   // Danh tính thiết bị: luồng đăng nhập cần trước cả khi có token.
   sl.registerLazySingleton<DeviceIdentity>(() => DeviceIdentity(sl<SharedPreferences>()));
   sl.registerSingleton<FlutterSecureStorage>(const FlutterSecureStorage());

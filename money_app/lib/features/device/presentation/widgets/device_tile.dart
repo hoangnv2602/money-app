@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/customer_device.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Dùng chung cho hộp thoại lúc đăng nhập và màn quản lý thiết bị, để hai chỗ không mô
 /// tả cùng một thiết bị theo hai cách khác nhau.
@@ -22,6 +23,8 @@ class DeviceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -51,16 +54,16 @@ class DeviceTile extends StatelessWidget {
                 color: AppTheme.successColor.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(999),
               ),
-              child: const Text(
-                'Thiết bị này',
-                style: TextStyle(fontSize: 11, color: AppTheme.successColor),
+              child: Text(
+                l10n.currentDeviceBadge,
+                style: const TextStyle(fontSize: 11, color: AppTheme.successColor),
               ),
             ),
           ],
         ],
       ),
       subtitle: Text(
-        'Hoạt động: ${device.lastSeenLabel}',
+        l10n.lastActive(device.lastSeenLabel),
         style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
       ),
       trailing: trailing,

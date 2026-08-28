@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Lối tắt tới những màn hình không nằm sẵn ở thanh dưới hay nút cộng.
 ///
@@ -21,12 +22,14 @@ class QuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Thao tác nhanh',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        Text(
+          l10n.quickActions,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 16),
         Row(
@@ -34,7 +37,7 @@ class QuickActions extends StatelessWidget {
             Expanded(
               child: _buildActionButton(
                 icon: Icons.add_circle_outline,
-                label: 'Ghi chép',
+                label: l10n.jotDown,
                 color: AppTheme.primaryColor,
                 onTap: onAddTransaction,
               ),
@@ -43,7 +46,7 @@ class QuickActions extends StatelessWidget {
             Expanded(
               child: _buildActionButton(
                 icon: Icons.flag_outlined,
-                label: 'Mục tiêu',
+                label: l10n.goals,
                 color: AppTheme.secondaryColor,
                 onTap: onGoals,
               ),
@@ -52,7 +55,7 @@ class QuickActions extends StatelessWidget {
             Expanded(
               child: _buildActionButton(
                 icon: Icons.notifications_none,
-                label: 'Nhắc nhở',
+                label: l10n.reminders,
                 color: AppTheme.warningColor,
                 onTap: onReminders,
               ),
@@ -61,7 +64,7 @@ class QuickActions extends StatelessWidget {
             Expanded(
               child: _buildActionButton(
                 icon: Icons.workspace_premium,
-                label: 'Gói Pro',
+                label: l10n.proPlan,
                 color: const Color(0xFFB8860B),
                 onTap: onSubscription,
               ),

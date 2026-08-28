@@ -7,6 +7,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/subscription_categories.dart';
 import '../../domain/entities/subscription_plan.dart';
 import '../cubit/subscription_cubit.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class SubscriptionPage extends StatefulWidget {
   /// 'App' | 'BankLinking' — xem [SubscriptionCategories]. Quyết định gói nào được
@@ -30,14 +31,16 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocProvider<SubscriptionCubit>.value(
       value: _subscriptionCubit,
       child: Scaffold(
         appBar: AppBar(
           title: Text(
             widget.category == SubscriptionCategories.bankLinking
-                ? 'Gói liên kết ngân hàng'
-                : 'Gói nâng cấp',
+                ? l10n.bankLinkingPlanTitle
+                : l10n.upgradePlanPageTitle,
           ),
         ),
         body: BlocBuilder<SubscriptionCubit, SubscriptionState>(
@@ -47,13 +50,13 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
             }
 
             if (state is SubscriptionUpgrading) {
-              return const Center(
+              return Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    CircularProgressIndicator(),
-                    SizedBox(height: 16),
-                    Text('Đang xử lý đăng ký...'),
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: 16),
+                    Text(l10n.processingSubscription),
                   ],
                 ),
               );
@@ -75,16 +78,14 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    isBankLinking ? 'Liên kết ngân hàng' : 'Nâng cấp tài khoản',
+                    isBankLinking ? l10n.bankLinkingHeading : l10n.upgradeAccountHeading,
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    isBankLinking
-                        ? 'Tính phí hàng tháng, độc lập với gói nâng cấp thường'
-                        : 'Mở khoá toàn bộ tính năng cao cấp',
+                    isBankLinking ? l10n.bankLinkingSubtitle : l10n.upgradeSubtitle,
                     style: TextStyle(color: AppTheme.textSecondary, fontSize: 16),
                     textAlign: TextAlign.center,
                   ),
@@ -92,22 +93,23 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                   if (subscription != null)
                     _buildPlanCard(
                       title: subscription.planName,
-                      price: 'Đang dùng',
+                      price: l10n.inUse,
                       features: [
-                        'Hết hạn ${DateFormat('dd/MM/yyyy').format(subscription.endDate.toLocal())}',
+                        l10n.expiresOn(
+                            DateFormat('dd/MM/yyyy').format(subscription.endDate.toLocal())),
                       ],
                       isSelected: true,
                       onTap: null,
                     )
                   else if (plans.isEmpty)
-                    const Text('Hiện chưa có gói nào để đăng ký.')
+                    Text(l10n.noPlansAvailable)
                   else
                     ...plans.map((plan) => Padding(
                           padding: const EdgeInsets.only(bottom: 16),
                           child: _buildPlanCard(
                             title: plan.name,
                             price:
-                                '${currency.format(plan.effectivePrice)}/${plan.planType == 'Yearly' ? 'năm' : 'tháng'}',
+                                '${currency.format(plan.effectivePrice)}/${plan.planType == 'Yearly' ? l10n.perYear : l10n.perMonth}',
                             features: [
                               if (plan.description != null) plan.description!,
                             ],
@@ -119,11 +121,11 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                       (state.bankLinkingSubscription != null ||
                           state.bankLinkingPlans.isNotEmpty)) ...[
                     const SizedBox(height: 24),
-                    const Align(
+                    Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        'Gói riêng — độc lập với gói ở trên',
-                        style: TextStyle(
+                        l10n.separatePlanNote,
+                        style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           color: AppTheme.textSecondary,
                         ),
@@ -133,9 +135,10 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                     if (state.bankLinkingSubscription != null)
                       _buildPlanCard(
                         title: state.bankLinkingSubscription!.planName,
-                        price: 'Đang dùng',
+                        price: l10n.inUse,
                         features: [
-                          'Hết hạn ${DateFormat('dd/MM/yyyy').format(state.bankLinkingSubscription!.endDate.toLocal())}',
+                          l10n.expiresOn(DateFormat('dd/MM/yyyy')
+                              .format(state.bankLinkingSubscription!.endDate.toLocal())),
                         ],
                         isSelected: true,
                         onTap: null,
@@ -146,7 +149,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                             child: _buildPlanCard(
                               title: plan.name,
                               price:
-                                  '${currency.format(plan.effectivePrice)}/${plan.planType == 'Yearly' ? 'năm' : 'tháng'}',
+                                  '${currency.format(plan.effectivePrice)}/${plan.planType == 'Yearly' ? l10n.perYear : l10n.perMonth}',
                               features: [
                                 if (plan.description != null) plan.description!,
                               ],

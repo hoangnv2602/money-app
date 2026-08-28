@@ -9,6 +9,7 @@ import '../../../../core/utils/money.dart';
 import '../../domain/entities/wallet.dart';
 import '../cubit/wallet_cubit.dart';
 import 'wallet_form_page.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Danh sách mục tiêu tiết kiệm.
 ///
@@ -53,6 +54,8 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocProvider<WalletCubit>.value(
       value: _cubit,
       child: Scaffold(
@@ -60,9 +63,9 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
         appBar: AppBar(
           backgroundColor: Colors.white,
           elevation: 0,
-          title: const Text(
-            'Mục tiêu tiết kiệm',
-            style: TextStyle(
+          title: Text(
+            l10n.savingsGoals,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppTheme.textPrimary,
@@ -83,12 +86,12 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
                   children: [
                     const Icon(Icons.cloud_off, size: 48, color: AppTheme.textSecondary),
                     const SizedBox(height: 12),
-                    const Text(
-                      'Không tải được mục tiêu',
-                      style: TextStyle(color: AppTheme.textSecondary),
+                    Text(
+                      l10n.couldNotLoadGoals,
+                      style: const TextStyle(color: AppTheme.textSecondary),
                     ),
                     const SizedBox(height: 12),
-                    OutlinedButton(onPressed: _reload, child: const Text('Thử lại')),
+                    OutlinedButton(onPressed: _reload, child: Text(l10n.retry)),
                   ],
                 ),
               );
@@ -97,7 +100,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
             final goals = state is WalletLoaded
                 ? state.wallets.where((w) => w.isGoal).toList()
                 : const <Wallet>[];
-            if (goals.isEmpty) return _buildEmptyState();
+            if (goals.isEmpty) return _buildEmptyState(l10n);
 
             return RefreshIndicator(
               onRefresh: _reload,
@@ -106,7 +109,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
                 padding: const EdgeInsets.all(16),
                 itemCount: goals.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, index) => _buildGoalCard(goals[index]),
+                itemBuilder: (context, index) => _buildGoalCard(l10n, goals[index]),
               ),
             );
           },
@@ -114,13 +117,13 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => _openForm(),
           icon: const Icon(Icons.add),
-          label: const Text('Thêm mục tiêu'),
+          label: Text(l10n.addGoal),
         ),
       ),
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -129,26 +132,25 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
           children: [
             const Icon(Icons.flag_outlined, size: 64, color: AppTheme.textSecondary),
             const SizedBox(height: 16),
-            const Text(
-              'Chưa có mục tiêu nào',
-              style: TextStyle(
+            Text(
+              l10n.noGoalsYet,
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Một mục tiêu là một ví tiết kiệm có đặt số tiền cần đạt — bỏ tiền vào ví '
-              'đó là mục tiêu tự nhích lên, không cần thao tác riêng.',
+            Text(
+              l10n.goalExplanation,
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppTheme.textSecondary),
+              style: const TextStyle(color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: () => _openForm(),
               icon: const Icon(Icons.add, size: 20),
-              label: const Text('Tạo mục tiêu'),
+              label: Text(l10n.createGoal),
             ),
           ],
         ),
@@ -156,7 +158,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
     );
   }
 
-  Widget _buildGoalCard(Wallet wallet) {
+  Widget _buildGoalCard(AppLocalizations l10n, Wallet wallet) {
     final format = NumberFormat.currency(symbol: '', decimalDigits: 0);
     final unit = wallet.currency == 'VND' ? 'đ' : wallet.currency;
 
@@ -221,7 +223,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    _statusName(status),
+                    _statusName(l10n, status),
                     style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color),
                   ),
                 ),
@@ -251,7 +253,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
                 ),
               ],
             ),
-            if (_buildHint(status, remaining, daysLeft, monthlyNeeded, format, unit) case final hint?) ...[
+            if (_buildHint(l10n, status, remaining, daysLeft, monthlyNeeded, format, unit) case final hint?) ...[
               const SizedBox(height: 6),
               Text(hint, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
             ],
@@ -263,6 +265,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
 
   /// Dòng gợi ý: còn thiếu bao nhiêu, cần để dành mỗi tháng bao nhiêu, còn mấy ngày.
   String? _buildHint(
+    AppLocalizations l10n,
     int status,
     int remaining,
     int? daysLeft,
@@ -270,16 +273,16 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
     NumberFormat format,
     String unit,
   ) {
-    if (status == 2) return 'Đã đạt mục tiêu 🎉';
+    if (status == 2) return l10n.goalReached;
 
-    final parts = <String>['còn thiếu ${format.format(Money.fromStorage(remaining))} $unit'];
+    final parts = <String>[l10n.goalStillNeeds('${format.format(Money.fromStorage(remaining))} $unit')];
 
     if (daysLeft != null) {
-      parts.add(daysLeft < 0 ? 'quá hạn ${daysLeft.abs()} ngày' : 'còn $daysLeft ngày');
+      parts.add(daysLeft < 0 ? l10n.goalOverdueBy(daysLeft.abs()) : l10n.goalDaysLeft(daysLeft));
     }
 
     if (monthlyNeeded != null) {
-      parts.add('cần ${format.format(Money.fromStorage(monthlyNeeded))} $unit/tháng');
+      parts.add(l10n.goalMonthlyNeeded('${format.format(Money.fromStorage(monthlyNeeded))} $unit'));
     }
 
     return parts.join(' • ');
@@ -297,25 +300,25 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
         _ => Icons.flag_outlined,
       };
 
-  String _statusName(int status) => switch (status) {
-        2 => 'Hoàn thành',
-        3 => 'Quá hạn',
-        _ => 'Đang thực hiện',
+  String _statusName(AppLocalizations l10n, int status) => switch (status) {
+        2 => l10n.goalStatusCompleted,
+        3 => l10n.goalStatusOverdue,
+        _ => l10n.goalStatusInProgress,
       };
 
   Future<void> _confirmDelete(Wallet wallet) async {
+    final l10n = AppLocalizations.of(context)!;
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Xoá "${wallet.name}"?'),
-        content: const Text(
-          'Ví này sẽ bị xoá khỏi danh sách. Giao dịch đã ghi trong ví vẫn được giữ lại.',
-        ),
+        title: Text(l10n.deleteWalletTitle(wallet.name)),
+        content: Text(l10n.deleteGoalMessage),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Huỷ')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Xoá', style: TextStyle(color: Colors.red)),
+            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),

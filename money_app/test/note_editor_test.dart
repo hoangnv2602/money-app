@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money_app/core/widgets/note_editor_page.dart';
+import 'package:money_app/l10n/app_localizations.dart';
 
 void main() {
   Future<String?> open(WidgetTester tester, String initial) async {
     String? result;
 
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Builder(
         builder: (context) => Scaffold(
           body: Center(
@@ -45,6 +49,9 @@ void main() {
     String? saved;
 
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Builder(
         builder: (context) => Scaffold(
           body: Center(
@@ -75,6 +82,9 @@ void main() {
     String? saved;
 
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Builder(
         builder: (context) => Scaffold(
           body: Center(

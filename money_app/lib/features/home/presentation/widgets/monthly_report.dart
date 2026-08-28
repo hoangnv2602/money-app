@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Tổng thu/chi của tháng, lấy từ `/transactions/overview` (gộp mọi ví).
 /// Hai vế chuyển tiền đã bị server loại khỏi các con số này.
@@ -13,6 +14,8 @@ class MonthlyReport extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocBuilder<HomeCubit, HomeState>(
       builder: (context, state) {
         final overview = state is HomeLoaded ? state.overview : null;
@@ -30,8 +33,8 @@ class MonthlyReport extends StatelessWidget {
               children: [
                 Text(
                   overview == null
-                      ? 'Báo cáo tháng này'
-                      : 'Báo cáo tháng ${overview.month}/${overview.year}',
+                      ? l10n.reportThisMonth
+                      : l10n.reportForMonth(overview.month, overview.year),
                   style: const TextStyle(
                     color: AppTheme.textPrimary,
                     fontSize: 16,
@@ -40,9 +43,9 @@ class MonthlyReport extends StatelessWidget {
                 ),
                 GestureDetector(
                   onTap: () {},
-                  child: const Text(
-                    'Xem báo cáo',
-                    style: TextStyle(color: AppTheme.primaryColor, fontSize: 13),
+                  child: Text(
+                    l10n.viewReport,
+                    style: const TextStyle(color: AppTheme.primaryColor, fontSize: 13),
                   ),
                 ),
               ],
@@ -76,7 +79,7 @@ class MonthlyReport extends StatelessWidget {
                           children: [
                             Expanded(
                               child: _buildSummaryItem(
-                                label: 'Tổng đã chi',
+                                label: l10n.totalSpentLabel,
                                 value: currency.format(overview?.totalExpense ?? 0),
                                 color: Colors.red,
                               ),
@@ -84,7 +87,7 @@ class MonthlyReport extends StatelessWidget {
                             Container(width: 1, height: 40, color: Colors.grey.shade300),
                             Expanded(
                               child: _buildSummaryItem(
-                                label: 'Tổng thu',
+                                label: l10n.totalIncome,
                                 value: currency.format(overview?.totalIncome ?? 0),
                                 color: Colors.green,
                               ),
@@ -92,7 +95,7 @@ class MonthlyReport extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 16),
-                        _buildNetRow(overview, currency),
+                        _buildNetRow(l10n, overview, currency),
                       ],
                     ),
             ),
@@ -103,7 +106,7 @@ class MonthlyReport extends StatelessWidget {
   }
 
   /// Chênh lệch thu - chi, kèm thanh thể hiện tỷ lệ chi trên thu.
-  Widget _buildNetRow(HomeOverview? overview, NumberFormat currency) {
+  Widget _buildNetRow(AppLocalizations l10n, HomeOverview? overview, NumberFormat currency) {
     final income = overview?.totalIncome ?? 0;
     final expense = overview?.totalExpense ?? 0;
     final net = overview?.netAmount ?? 0;
@@ -119,7 +122,7 @@ class MonthlyReport extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              isOverspent ? 'Tiêu quá thu' : 'Còn lại trong tháng',
+              isOverspent ? l10n.overspent : l10n.remainingThisMonth,
               style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
             ),
             Text(
@@ -147,8 +150,8 @@ class MonthlyReport extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           income <= 0
-              ? 'Chưa ghi nhận khoản thu nào trong tháng'
-              : 'Đã tiêu ${(ratio * 100).toStringAsFixed(0)}% số tiền thu được',
+              ? l10n.noIncomeRecordedThisMonth
+              : l10n.percentOfIncomeSpent((ratio * 100).toStringAsFixed(0)),
           style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
         ),
       ],

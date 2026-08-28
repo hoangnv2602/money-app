@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money_app/core/utils/category_icons.dart';
 import 'package:money_app/features/category/domain/entities/category.dart';
@@ -51,6 +52,9 @@ void main() {
     Category? result;
 
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Builder(
         builder: (context) => Scaffold(
           body: Center(
@@ -161,6 +165,9 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Builder(
         builder: (context) => Scaffold(
           body: Center(
@@ -229,8 +236,11 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(420, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      await tester.pumpWidget(const MaterialApp(
-        home: CategoryPickerPage(categories: withHierarchy),
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: const CategoryPickerPage(categories: withHierarchy),
       ));
       await tester.pumpAndSettle();
     }

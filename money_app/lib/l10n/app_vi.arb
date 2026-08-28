@@ -1,0 +1,549 @@
+{
+  "@@locale": "vi",
+  "appTitle": "Money App",
+  "@appTitle": {"description": "Tên app, hiện trên tab trình duyệt/task switcher"},
+
+  "loginWelcomeBack": "Chào mừng trở lại",
+  "loginCreateAccount": "Tạo tài khoản mới",
+  "loginSubtitleLogin": "Đăng nhập để quản lý tài chính",
+  "loginSubtitleRegister": "Đăng ký để bắt đầu sử dụng",
+  "fullName": "Họ và tên",
+  "pleaseEnterFullName": "Vui lòng nhập họ tên",
+  "email": "Email",
+  "pleaseEnterEmail": "Vui lòng nhập email",
+  "pleaseEnterValidEmail": "Vui lòng nhập email hợp lệ",
+  "password": "Mật khẩu",
+  "pleaseEnterPassword": "Vui lòng nhập mật khẩu",
+  "passwordTooShort": "Mật khẩu phải có ít nhất 6 ký tự",
+  "login": "Đăng nhập",
+  "createAccount": "Tạo tài khoản",
+  "or": "Hoặc",
+  "continueWithGoogle": "Tiếp tục với Google",
+  "noAccountYetRegister": "Chưa có tài khoản? Đăng ký",
+  "alreadyHaveAccountLogin": "Đã có tài khoản? Đăng nhập",
+
+  "language": "Ngôn ngữ",
+  "chooseLanguage": "Chọn ngôn ngữ",
+  "languageSystemDefault": "Theo hệ điều hành",
+  "languageVietnamese": "Tiếng Việt",
+  "languageEnglish": "English",
+
+  "chooseWallet": "Chọn ví",
+  "noWalletsYetCreateOne": "Chưa có ví nào. Hãy tạo ví trước!",
+
+  "note": "Ghi chú",
+  "enterNote": "Nhập ghi chú",
+
+  "chooseCategory": "Chọn danh mục",
+  "tabExpense": "Khoản chi",
+  "tabIncome": "Khoản thu",
+  "tabDebt": "Vay/Nợ",
+  "otherGroup": "Khác",
+  "noCategoriesForThisType": "Chưa có danh mục nào cho loại này",
+  "noCategoriesMatching": "Không tìm thấy danh mục nào khớp \"{keyword}\"",
+  "@noCategoriesMatching": {
+    "placeholders": {"keyword": {"type": "String"}}
+  },
+  "search": "Tìm kiếm",
+
+  "account": "Tài khoản",
+  "reload": "Tải lại",
+  "manageAccount": "Quản lý tài khoản",
+  "savingsGoals": "Mục tiêu tiết kiệm",
+  "exportCsv": "Xuất file CSV",
+  "reminders": "Nhắc nhở",
+  "loggedInDevices": "Thiết bị đã đăng nhập",
+  "changePassword": "Đổi mật khẩu",
+  "theme": "Giao diện",
+  "themeLight": "Sáng",
+  "support": "Hỗ trợ",
+  "aboutUs": "Về chúng tôi",
+  "logout": "Đăng xuất",
+  "appVersion": "Version {version}",
+  "@appVersion": {
+    "placeholders": {"version": {"type": "String"}}
+  },
+  "defaultUserName": "Người dùng",
+  "freeAccountUpgrade": "Tài khoản miễn phí — nâng cấp",
+  "planActiveUntil": "{planName} · đến {until}",
+  "@planActiveUntil": {
+    "placeholders": {"planName": {"type": "String"}, "until": {"type": "String"}}
+  },
+  "myWallets": "Ví của tôi",
+  "walletCount": "{count, plural, other{{count} ví}}",
+  "@walletCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "accountInfo": "Thông tin tài khoản",
+  "fullNameValue": "Họ tên: {name}",
+  "@fullNameValue": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "emailValue": "Email: {email}",
+  "@emailValue": {
+    "placeholders": {"email": {"type": "String"}}
+  },
+  "close": "Đóng",
+  "currentPassword": "Mật khẩu hiện tại",
+  "newPasswordMinLength": "Mật khẩu mới (tối thiểu 6 ký tự)",
+  "changePasswordLogsOutOtherDevices": "Đổi xong, mọi thiết bị sẽ phải đăng nhập lại.",
+  "cancel": "Huỷ",
+  "change": "Đổi",
+  "logoutConfirmMessage": "Thoát khỏi tài khoản trên thiết bị này?",
+
+  "registerTitle": "Đăng ký",
+  "confirmPassword": "Xác nhận mật khẩu",
+  "pleaseConfirmPassword": "Vui lòng xác nhận mật khẩu",
+  "passwordsDoNotMatch": "Mật khẩu không khớp",
+
+  "navOverview": "Tổng quan",
+  "navTransactions": "Sổ giao dịch",
+  "navBudget": "Ngân sách",
+  "navTransactionSingular": "Giao dịch",
+  "transfer": "Chuyển tiền",
+  "recurringShort": "Định kỳ",
+  "addNew": "Thêm mới",
+  "couldNotLoadOverview": "Không tải được dữ liệu tổng quan",
+  "retry": "Thử lại",
+
+  "totalBalance": "Tổng số dư",
+  "totalBalanceExcluding": "Tổng số dư (chưa gồm {count} ví ẩn)",
+  "@totalBalanceExcluding": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "totalBalanceHelpText": "Đây là tổng số dư của tất cả các ví của bạn.",
+  "viewAllCount": "Xem tất cả ({count})",
+  "@viewAllCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "noWalletsYet": "Chưa có ví nào",
+
+  "notEnoughDataThisMonth": "Chưa đủ dữ liệu để phân tích tháng này",
+  "totalExpense": "Tổng chi tiêu",
+  "totalSpentValue": "Tổng đã chi: {amount}",
+  "@totalSpentValue": {
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "monthYear": "Tháng {month}/{year}",
+  "@monthYear": {
+    "placeholders": {"month": {"type": "int"}, "year": {"type": "int"}}
+  },
+  "average": "Trung bình",
+  "perDayValue": "{amount}/ngày",
+  "@perDayValue": {
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "viewDetails": "Xem chi tiết",
+  "noPreviousMonthToCompare": "chưa có tháng trước để so",
+  "percentVsLastMonth": "{percent}% so với tháng trước",
+  "@percentVsLastMonth": {
+    "placeholders": {"percent": {"type": "String"}}
+  },
+  "moneyInsiderHelpText": "Danh mục bạn chi nhiều nhất trong tháng, mức chi trung bình mỗi ngày và so sánh với tháng trước.",
+
+  "reportThisMonth": "Báo cáo tháng này",
+  "reportForMonth": "Báo cáo tháng {month}/{year}",
+  "@reportForMonth": {
+    "placeholders": {"month": {"type": "int"}, "year": {"type": "int"}}
+  },
+  "viewReport": "Xem báo cáo",
+  "totalSpentLabel": "Tổng đã chi",
+  "totalIncome": "Tổng thu",
+  "overspent": "Tiêu quá thu",
+  "remainingThisMonth": "Còn lại trong tháng",
+  "noIncomeRecordedThisMonth": "Chưa ghi nhận khoản thu nào trong tháng",
+  "percentOfIncomeSpent": "Đã tiêu {percent}% số tiền thu được",
+  "@percentOfIncomeSpent": {
+    "placeholders": {"percent": {"type": "String"}}
+  },
+
+  "quickActions": "Thao tác nhanh",
+  "jotDown": "Ghi chép",
+  "goals": "Mục tiêu",
+  "proPlan": "Gói Pro",
+
+  "recentTransactions": "Giao dịch gần đây",
+  "viewAll": "Xem tất cả",
+  "noTransactionsYet": "Chưa có giao dịch",
+
+  "topSpending": "Chi tiêu nhiều nhất",
+  "noExpensesThisMonth": "Tháng này chưa có khoản chi nào",
+
+  "countedTowardTotal": "TÍNH VÀO TỔNG",
+  "notCountedTowardTotal": "KHÔNG TÍNH VÀO TỔNG",
+  "done": "Xong",
+  "edit": "Sửa",
+  "grandTotal": "Tổng cộng",
+  "grandTotalHelpText": "Tổng số dư của các ví được tính vào tổng, không gồm ví bạn đã chọn loại khỏi tổng. Ví ngoại tệ hiện riêng vì app không quy đổi tỷ giá.",
+  "addWallet": "Thêm ví",
+  "linkService": "Liên kết dịch vụ",
+  "deleteWalletTitle": "Xoá \"{name}\"?",
+  "@deleteWalletTitle": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "deleteWalletMessage": "Giao dịch đã ghi trong ví này vẫn được giữ lại, chỉ riêng ví bị xoá khỏi danh sách.",
+  "delete": "Xoá",
+
+  "addWalletTitle": "Thêm Ví",
+  "chooseWalletType": "Chọn loại ví",
+  "walletTypeCash": "Tiền mặt",
+  "walletTypeCashSubtitle": "Tiền mặt cầm tay",
+  "walletTypeBank": "Ngân hàng",
+  "walletTypeBankSubtitle": "Tài khoản, thẻ ATM",
+  "walletTypeEWallet": "Ví điện tử",
+  "walletTypeEWalletSubtitle": "Momo, ZaloPay...",
+  "walletTypeSavings": "Ví tiết kiệm",
+  "walletTypeSavingsSubtitle": "Tiền tiết kiệm",
+  "upgradeRequiredTitle": "Cần nâng cấp gói",
+  "bankWalletUpgradeMessage": "Ví liên kết ngân hàng tính phí hàng tháng. Bạn chưa có gói nào đang chạy — nâng cấp gói để dùng loại ví này.",
+  "later": "Để sau",
+  "upgradePlan": "Nâng cấp gói",
+
+  "currencyLabel": "Đơn vị tiền tệ",
+  "linkedBank": "Ngân hàng liên kết",
+  "notLinked": "Chưa liên kết",
+  "noNoteYet": "Chưa có ghi chú",
+  "excludeFromTotal": "Không tính vào tổng",
+  "excludeFromTotalHelpText": "Loại trừ ví này khỏi tổng số dư ở trang chủ",
+  "action": "Thao tác",
+  "transferToAnotherWallet": "Chuyển tiền đến ví khác",
+  "deleteWallet": "Xoá ví",
+  "currencyVnd": "Việt Nam Đồng",
+  "currencyUsd": "US Dollar",
+  "currencyEur": "Euro",
+
+  "couldNotLoadGoals": "Không tải được mục tiêu",
+  "addGoal": "Thêm mục tiêu",
+  "noGoalsYet": "Chưa có mục tiêu nào",
+  "goalExplanation": "Một mục tiêu là một ví tiết kiệm có đặt số tiền cần đạt — bỏ tiền vào ví đó là mục tiêu tự nhích lên, không cần thao tác riêng.",
+  "createGoal": "Tạo mục tiêu",
+  "goalReached": "Đã đạt mục tiêu 🎉",
+  "goalStillNeeds": "còn thiếu {amount}",
+  "@goalStillNeeds": {
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "goalOverdueBy": "quá hạn {days} ngày",
+  "@goalOverdueBy": {
+    "placeholders": {"days": {"type": "int"}}
+  },
+  "goalDaysLeft": "còn {days} ngày",
+  "@goalDaysLeft": {
+    "placeholders": {"days": {"type": "int"}}
+  },
+  "goalMonthlyNeeded": "cần {amount}/tháng",
+  "@goalMonthlyNeeded": {
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "goalStatusCompleted": "Hoàn thành",
+  "goalStatusOverdue": "Quá hạn",
+  "goalStatusInProgress": "Đang thực hiện",
+  "deleteGoalMessage": "Ví này sẽ bị xoá khỏi danh sách. Giao dịch đã ghi trong ví vẫn được giữ lại.",
+
+  "editWallet": "Sửa ví",
+  "addWalletTypeTitle": "Thêm {type}",
+  "@addWalletTypeTitle": {
+    "placeholders": {"type": {"type": "String"}}
+  },
+  "walletName": "Tên ví",
+  "walletNameHint": "VD: Tiền mặt",
+  "currentAmount": "Số tiền hiện có",
+  "initialBalance": "Số dư ban đầu",
+  "chooseBank": "Chọn ngân hàng",
+  "goalTarget": "Mục tiêu",
+  "endDate": "Ngày kết thúc",
+  "noDeadlineSet": "Không đặt hạn",
+  "excludeFromTotalHelpTextShort": "Loại trừ ví này khỏi tổng số dư",
+  "save": "Lưu",
+  "keypadDone": "XONG",
+
+  "needAtLeastTwoWallets": "Cần ít nhất 2 ví để chuyển tiền.\nHãy tạo thêm ví trước.",
+  "fromWallet": "Từ ví",
+  "transferFromWalletTitle": "Chuyển từ ví",
+  "toWallet": "Đến ví",
+  "transferToWalletTitle": "Chuyển đến ví",
+  "transferAmount": "Số tiền chuyển",
+  "receivedAmount": "Số tiền nhận",
+  "differentCurrencyWarning": "Hai ví khác loại tiền ({from} → {to}) nên phải tự nhập số tiền thực nhận.",
+  "@differentCurrencyWarning": {
+    "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}
+  },
+  "transferDate": "Ngày chuyển",
+  "noteOptionalHint": "Ghi chú (tuỳ chọn)",
+  "afterTransfer": "Sau khi chuyển",
+
+  "duplicate": "Sao chép",
+  "deleteTransactionAction": "Xoá giao dịch",
+  "deleteTransferConfirmMessage": "Xoá lần chuyển tiền này? Cả hai vế ở hai ví đều bị xoá.",
+  "deleteTransactionConfirmMessage": "Xoá \"{title}\"? Số dư ví sẽ được tính lại.",
+  "@deleteTransactionConfirmMessage": {
+    "placeholders": {"title": {"type": "String"}}
+  },
+
+  "editTransaction": "Sửa giao dịch",
+  "addTransaction": "Thêm giao dịch",
+  "chooseAccount": "Chọn tài khoản",
+  "amount": "Số tiền",
+  "category": "Danh mục",
+  "collapse": "Thu gọn",
+  "addMoreDetails": "Thêm chi tiết",
+  "participants": "Người tham gia",
+  "location": "Địa điểm",
+  "tags": "Gắn thẻ",
+
+  "allWallets": "Tất cả ví",
+  "selectedWalletFallback": "Ví đã chọn",
+  "searchTransactionsTooltip": "Tìm giao dịch",
+  "searchByNameNoteCategoryHint": "Tìm theo tên, ghi chú, danh mục",
+  "closeSearchTooltip": "Đóng tìm kiếm",
+  "optionsTooltip": "Tuỳ chọn",
+  "fromDate": "Từ ngày",
+  "toDate": "Đến ngày",
+  "moneyIn": "Tiền vào",
+  "moneyOut": "Tiền ra",
+  "walletTransferRow": "Chuyển ví",
+  "transferMovedInsideTooltip": "Tiền chuyển qua lại giữa các ví của bạn.\nKhông phải thu nhập hay chi tiêu nên không tính vào hai dòng trên.",
+  "transferFromOtherWalletTooltip": "Tiền chuyển từ ví khác của bạn sang.\nKhông phải thu nhập hay chi tiêu nên không tính vào hai dòng trên.",
+  "noMatchingLoadedTransactions": "Không có giao dịch nào đã tải khớp \"{keyword}\"",
+  "@noMatchingLoadedTransactions": {
+    "placeholders": {"keyword": {"type": "String"}}
+  },
+  "matchingLoadedTransactionsCount": "{count} giao dịch đã tải khớp \"{keyword}\"",
+  "@matchingLoadedTransactionsCount": {
+    "placeholders": {"count": {"type": "int"}, "keyword": {"type": "String"}}
+  },
+  "onlyCountingCurrencyNote": "Chỉ tính giao dịch bằng {currency}. Ví {walletNames} không cộng vào đây.",
+  "@onlyCountingCurrencyNote": {
+    "placeholders": {"currency": {"type": "String"}, "walletNames": {"type": "String"}}
+  },
+  "balanceOfWallet": "Số dư {name}",
+  "@balanceOfWallet": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "balanceLabel": "Số dư",
+  "couldNotLoadTransactions": "Không thể tải giao dịch",
+  "noTransactionsInPeriod": "Không có giao dịch nào trong kỳ \"{period}\"",
+  "@noTransactionsInPeriod": {
+    "placeholders": {"period": {"type": "String"}}
+  },
+  "noTransactionsMatchingKeyword": "Không tìm thấy giao dịch nào khớp \"{keyword}\"",
+  "@noTransactionsMatchingKeyword": {
+    "placeholders": {"keyword": {"type": "String"}}
+  },
+  "transferToWalletName": "Đến {name}",
+  "@transferToWalletName": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "transferFromWalletName": "Từ {name}",
+  "@transferFromWalletName": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "allTransactionsShownCount": "Đã hiển thị toàn bộ {count} giao dịch",
+  "@allTransactionsShownCount": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "noWalletsShort": "Chưa có ví nào",
+  "allWalletsSubtitle": "Gộp giao dịch của mọi ví",
+
+  "budgetTitle": "Ngân sách",
+  "previousMonth": "Tháng trước",
+  "nextMonth": "Tháng sau",
+  "monthSlashYear": "Tháng {month}/{year}",
+  "@monthSlashYear": {
+    "placeholders": {"month": {"type": "int"}, "year": {"type": "int"}}
+  },
+  "couldNotLoadBudgets": "Không thể tải ngân sách",
+  "noBudgetsYet": "Chưa có ngân sách",
+  "createBudgetToTrackSpending": "Tạo ngân sách để theo dõi chi tiêu",
+  "createBudget": "Tạo Ngân sách",
+  "spentLabel": "Đã chi",
+  "totalLimit": "Tổng hạn mức",
+  "overLimit": "Vượt",
+  "remaining": "Còn lại",
+  "daysLeftInMonth": "Còn {days} ngày trong tháng",
+  "@daysLeftInMonth": {
+    "placeholders": {"days": {"type": "int"}}
+  },
+  "spendingByGroup": "Chi tiêu theo nhóm",
+  "deleteBudgetTitle": "Xoá ngân sách",
+  "deleteBudgetConfirmMessage": "Xoá hạn mức \"{name}\"?",
+  "@deleteBudgetConfirmMessage": {
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "overBudgetByAmount": "vượt {amount} {unit}",
+  "@overBudgetByAmount": {
+    "placeholders": {"amount": {"type": "String"}, "unit": {"type": "String"}}
+  },
+
+  "overallTotal": "Tổng cộng",
+  "editBudget": "Sửa ngân sách",
+  "addBudget": "Thêm ngân sách",
+  "monthApplied": "Tháng áp dụng",
+  "saveChanges": "Lưu thay đổi",
+  "lockedFieldsNote": "Không đổi được danh mục và tháng sau khi tạo. Muốn đổi thì xoá ngân sách này rồi tạo lại.",
+  "duplicateBudgetTotalMessage": "Tháng {month}/{year} đã có ngân sách tổng. Hãy sửa ngân sách đó thay vì tạo mới.",
+  "@duplicateBudgetTotalMessage": {
+    "placeholders": {"month": {"type": "int"}, "year": {"type": "int"}}
+  },
+  "duplicateBudgetCategoryMessage": "Tháng {month}/{year} đã có ngân sách cho danh mục {category}.",
+  "@duplicateBudgetCategoryMessage": {
+    "placeholders": {"month": {"type": "int"}, "year": {"type": "int"}, "category": {"type": "String"}}
+  },
+  "budgetCalculationTitle": "Cách tính ngân sách",
+  "budgetCalculationExplanation": "Số đã tiêu chỉ tính giao dịch chi trong tháng và ở ví cùng loại tiền. Giao dịch ghi trước cho tháng sau chưa được tính vào. Mỗi danh mục chỉ có một ngân sách trong một tháng.",
+
+  "editRecurringTransactionTitle": "Sửa giao dịch định kỳ",
+  "recurringTransactionTitle": "Giao dịch định kỳ",
+  "descriptionHint": "Nội dung, VD: Tiền nhà hàng tháng",
+  "walletLabel": "Ví",
+  "loadingEllipsis": "Đang tải...",
+  "repeatLabel": "Lặp lại",
+  "startFrom": "Bắt đầu từ",
+  "endLabel": "Kết thúc",
+  "noLimit": "Không giới hạn",
+  "dayOfMonthLabel": "Ngày trong tháng",
+  "followStartDate": "Theo ngày bắt đầu ({day})",
+  "@followStartDate": {
+    "placeholders": {"day": {"type": "int"}}
+  },
+  "dayNumber": "Ngày {day}",
+  "@dayNumber": {
+    "placeholders": {"day": {"type": "int"}}
+  },
+  "transactionTypeLabel": "Loại giao dịch",
+  "typeExpense": "Chi tiêu",
+  "typeIncome": "Thu nhập",
+  "typeDebt": "Vay/Nợ",
+  "recurringSummaryAnchor": " vào ngày {day}",
+  "@recurringSummaryAnchor": {
+    "placeholders": {"day": {"type": "int"}}
+  },
+  "recurringSummary": "{frequency}{anchor}, tự ghi {amount} đ ({category}) vào ví {wallet}.",
+  "@recurringSummary": {
+    "placeholders": {
+      "frequency": {"type": "String"},
+      "anchor": {"type": "String"},
+      "amount": {"type": "String"},
+      "category": {"type": "String"},
+      "wallet": {"type": "String"}
+    }
+  },
+  "updateAction": "Cập nhật",
+  "createRuleAction": "Tạo quy tắc",
+  "couldNotLoadList": "Không tải được danh sách",
+  "addRule": "Thêm quy tắc",
+  "noRecurringTransactionsYet": "Chưa có giao dịch định kỳ",
+  "recurringTransactionExplanation": "Tạo quy tắc cho những khoản lặp lại như tiền nhà, lương, phí thuê bao — app sẽ tự ghi giao dịch khi đến hạn.",
+  "nextOccurrence": "Lần tới: {date}",
+  "@nextOccurrence": {
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "paused": "Đã tạm dừng",
+  "holdToDelete": "Giữ để xoá",
+  "deleteRuleTitle": "Xoá quy tắc",
+  "deleteRuleConfirmMessage": "Xoá \"{description}\"? Các giao dịch đã sinh trước đó vẫn được giữ lại.",
+  "@deleteRuleConfirmMessage": {
+    "placeholders": {"description": {"type": "String"}}
+  },
+
+  "editReminder": "Sửa nhắc nhở",
+  "newReminder": "Nhắc nhở mới",
+  "whatToRemind": "Nhắc việc gì",
+  "whatToRemindHint": "VD: Đóng tiền nhà",
+  "reminderTypeLabel": "Loại nhắc nhở",
+  "typeBill": "Hoá đơn",
+  "typeCustom": "Tự đặt",
+  "reminderDateLabel": "Ngày nhắc",
+  "reminderTimeLabel": "Giờ nhắc",
+  "relatedBudgetLabel": "Ngân sách liên quan",
+  "relatedGoalLabel": "Mục tiêu liên quan",
+  "notAttached": "Không gắn",
+  "reminderHintText": "Lời nhắc hiện chỉ nằm trong danh sách \"Nhắc nhở\" — app chưa gửi thông báo ra ngoài, nên hãy mở app để xem việc đến hạn.",
+  "createReminderAction": "Tạo nhắc nhở",
+  "noBudgetsToAttach": "Chưa có ngân sách nào để gắn.",
+  "noGoalsToAttach": "Chưa có mục tiêu nào để gắn.",
+
+  "remindersTitle": "Nhắc nhở",
+  "couldNotLoadReminders": "Không tải được nhắc nhở",
+  "sectionCount": "{title} ({count})",
+  "@sectionCount": {
+    "placeholders": {"title": {"type": "String"}, "count": {"type": "int"}}
+  },
+  "toDoSection": "Cần làm",
+  "doneSection": "Đã xong",
+  "addReminder": "Thêm nhắc nhở",
+  "noRemindersYet": "Chưa có nhắc nhở nào",
+  "reminderListExplanation": "Ghi lại những việc đến hạn như đóng tiền nhà, trả nợ, xem lại ngân sách — mở app là thấy việc nào sắp tới.",
+  "unmark": "Bỏ đánh dấu",
+  "markDone": "Đánh dấu đã xong",
+  "holdToDeleteMultiline": "Giữ để\nxoá",
+  "dueNow": "Đã tới hạn — {time}",
+  "@dueNow": {
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "overdueDays": "Quá hạn {days} ngày — {time}",
+  "@overdueDays": {
+    "placeholders": {"days": {"type": "int"}, "time": {"type": "String"}}
+  },
+  "todayAt": "Hôm nay {time}",
+  "@todayAt": {
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "tomorrowAt": "Ngày mai {time}",
+  "@tomorrowAt": {
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "daysLeftDash": "Còn {days} ngày — {time}",
+  "@daysLeftDash": {
+    "placeholders": {"days": {"type": "int"}, "time": {"type": "String"}}
+  },
+  "deleteReminderTitle": "Xoá nhắc nhở",
+  "deleteReminderConfirmMessage": "Xoá \"{title}\"?",
+  "@deleteReminderConfirmMessage": {
+    "placeholders": {"title": {"type": "String"}}
+  },
+
+  "bankLinkingPlanTitle": "Gói liên kết ngân hàng",
+  "upgradePlanPageTitle": "Gói nâng cấp",
+  "processingSubscription": "Đang xử lý đăng ký...",
+  "bankLinkingHeading": "Liên kết ngân hàng",
+  "upgradeAccountHeading": "Nâng cấp tài khoản",
+  "bankLinkingSubtitle": "Tính phí hàng tháng, độc lập với gói nâng cấp thường",
+  "upgradeSubtitle": "Mở khoá toàn bộ tính năng cao cấp",
+  "inUse": "Đang dùng",
+  "expiresOn": "Hết hạn {date}",
+  "@expiresOn": {
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "noPlansAvailable": "Hiện chưa có gói nào để đăng ký.",
+  "perYear": "năm",
+  "perMonth": "tháng",
+  "separatePlanNote": "Gói riêng — độc lập với gói ở trên",
+
+  "logoutDeviceTooltip": "Đăng xuất thiết bị này",
+  "logoutDeviceTitle": "Đăng xuất thiết bị?",
+  "logoutDeviceConfirmMessage": "{deviceName} sẽ bị đăng xuất và phải đăng nhập lại.\n\nDữ liệu của bạn không bị ảnh hưởng: ví, giao dịch và ngân sách vẫn còn nguyên trên máy chủ.",
+  "@logoutDeviceConfirmMessage": {
+    "placeholders": {"deviceName": {"type": "String"}}
+  },
+  "deviceQuotaUsage": "Đang dùng {used}/{max} thiết bị",
+  "@deviceQuotaUsage": {
+    "placeholders": {"used": {"type": "int"}, "max": {"type": "int"}}
+  },
+  "deviceQuotaFullMessage": "Đã đủ hạn mức. Đăng nhập thêm máy mới thì phải đăng xuất một máy.",
+  "deviceQuotaDependsOnPlan": "Số thiết bị tối đa phụ thuộc gói đăng ký của bạn.",
+  "deviceCalculationTitle": "Cách tính thiết bị",
+  "deviceCalculationExplanation": "Mỗi máy được tính một lần, kể cả khi bạn đăng nhập lại nhiều lần trên chính máy đó. Đăng xuất sẽ nhả lại chỗ ngay. Cài lại app được tính là một máy mới.",
+  "noDevicesRecordedYet": "Chưa ghi nhận thiết bị nào",
+  "pullToReloadHint": "Kéo xuống để tải lại. Nếu vẫn trống, hãy đăng nhập lại một lần.",
+
+  "currentDeviceBadge": "Thiết bị này",
+  "lastActive": "Hoạt động: {label}",
+  "@lastActive": {
+    "placeholders": {"label": {"type": "String"}}
+  },
+  "deviceLimitReachedTitle": "Đã đủ {maxDevices} thiết bị",
+  "@deviceLimitReachedTitle": {
+    "placeholders": {"maxDevices": {"type": "int"}}
+  },
+  "chooseDeviceToLogoutHint": "Chọn một thiết bị để đăng xuất, rồi thiết bị này sẽ được đăng nhập."
+}

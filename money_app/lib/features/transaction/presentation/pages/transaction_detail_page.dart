@@ -7,6 +7,7 @@ import '../../domain/entities/transaction.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import 'add_transaction_page.dart';
 import '../../../../core/utils/app_log.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Chi tiết một giao dịch: xem, sửa, sao chép, xoá.
 class TransactionDetailPage extends StatefulWidget {
@@ -47,6 +48,8 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
@@ -62,9 +65,9 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
           if (!_transaction.isTransfer)
             TextButton(
               onPressed: _openEdit,
-              child: const Text(
-                'Sửa',
-                style: TextStyle(
+              child: Text(
+                l10n.edit,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.primaryColor,
@@ -78,7 +81,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
         children: [
           _buildSummaryCard(),
           const SizedBox(height: 24),
-          _buildActions(),
+          _buildActions(l10n),
         ],
       ),
     );
@@ -86,7 +89,8 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
 
   Widget _buildSummaryCard() {
     final amount = NumberFormat.decimalPattern().format(_transaction.amount);
-    final dateFormat = DateFormat('EEEE, d MMMM y', 'vi');
+    final dateFormat =
+        DateFormat('EEEE, d MMMM y', Localizations.localeOf(context).languageCode);
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -175,7 +179,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
     );
   }
 
-  Widget _buildActions() {
+  Widget _buildActions(AppLocalizations l10n) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -186,7 +190,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
           if (!_transaction.isTransfer) ...[
             _buildAction(
               Icons.copy_all_outlined,
-              'Sao chép',
+              l10n.duplicate,
               AppTheme.primaryColor,
               _openDuplicate,
             ),
@@ -194,7 +198,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
           ],
           _buildAction(
             Icons.delete_outline,
-            'Xoá giao dịch',
+            l10n.deleteTransactionAction,
             Colors.red,
             _confirmDelete,
             busy: _working,
@@ -279,24 +283,26 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
   }
 
   Future<void> _confirmDelete() async {
+    final l10n = AppLocalizations.of(context)!;
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Xoá giao dịch'),
+        title: Text(l10n.deleteTransactionAction),
         content: Text(
           _transaction.isTransfer
               // Xoá một vế mà giữ vế kia thì hai ví lệch nhau vĩnh viễn.
-              ? 'Xoá lần chuyển tiền này? Cả hai vế ở hai ví đều bị xoá.'
-              : 'Xoá "${_transaction.title}"? Số dư ví sẽ được tính lại.',
+              ? l10n.deleteTransferConfirmMessage
+              : l10n.deleteTransactionConfirmMessage(_transaction.title),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Huỷ'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Xoá', style: TextStyle(color: Colors.red)),
+            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),

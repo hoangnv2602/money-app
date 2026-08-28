@@ -8,6 +8,7 @@ import '../../../subscription/domain/repositories/subscription_repository.dart';
 import '../../../subscription/presentation/pages/subscription_page.dart';
 import '../../domain/entities/wallet.dart';
 import '../cubit/wallet_cubit.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class AddWalletPage extends StatelessWidget {
   const AddWalletPage({super.key});
@@ -36,18 +37,20 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Text('Đóng', style: TextStyle(color: AppTheme.textSecondary, fontSize: 15)),
+          icon: Text(l10n.close, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 15)),
           onPressed: () => context.pop(),
         ),
-        title: const Text(
-          'Thêm Ví',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+        title: Text(
+          l10n.addWalletTitle,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
         ),
         centerTitle: true,
       ),
@@ -56,9 +59,9 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Chọn loại ví',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+            Text(
+              l10n.chooseWalletType,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
             ),
             const SizedBox(height: 16),
             Expanded(
@@ -70,29 +73,29 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
                 children: [
                   _buildWalletTypeCard(
                     type: WalletType.cash,
-                    title: 'Tiền mặt',
-                    subtitle: 'Tiền mặt cầm tay',
+                    title: l10n.walletTypeCash,
+                    subtitle: l10n.walletTypeCashSubtitle,
                     icon: Icons.account_balance_wallet_outlined,
                     color: const Color(0xFF22C55E),
                   ),
                   _buildWalletTypeCard(
                     type: WalletType.bank,
-                    title: 'Ngân hàng',
-                    subtitle: 'Tài khoản, thẻ ATM',
+                    title: l10n.walletTypeBank,
+                    subtitle: l10n.walletTypeBankSubtitle,
                     icon: Icons.link,
                     color: const Color(0xFF14B8A6),
                   ),
                   _buildWalletTypeCard(
                     type: WalletType.eWallet,
-                    title: 'Ví điện tử',
-                    subtitle: 'Momo, ZaloPay...',
+                    title: l10n.walletTypeEWallet,
+                    subtitle: l10n.walletTypeEWalletSubtitle,
                     icon: Icons.account_balance_wallet,
                     color: const Color(0xFFEC4899),
                   ),
                   _buildWalletTypeCard(
                     type: WalletType.savings,
-                    title: 'Ví tiết kiệm',
-                    subtitle: 'Tiền tiết kiệm',
+                    title: l10n.walletTypeSavings,
+                    subtitle: l10n.walletTypeSavingsSubtitle,
                     icon: Icons.savings_outlined,
                     color: const Color(0xFFEF4444),
                   ),
@@ -135,18 +138,17 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
   }
 
   void _showPaymentRequiredDialog() {
+    final l10n = AppLocalizations.of(context)!;
+
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Cần nâng cấp gói'),
-        content: const Text(
-          'Ví liên kết ngân hàng tính phí hàng tháng. Bạn chưa có gói nào đang chạy — '
-          'nâng cấp gói để dùng loại ví này.',
-        ),
+        title: Text(l10n.upgradeRequiredTitle),
+        content: Text(l10n.bankWalletUpgradeMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Để sau'),
+            child: Text(l10n.later),
           ),
           FilledButton(
             onPressed: () {
@@ -160,7 +162,7 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
                 ),
               );
             },
-            child: const Text('Nâng cấp gói'),
+            child: Text(l10n.upgradePlan),
           ),
         ],
       ),

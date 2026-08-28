@@ -20,6 +20,7 @@ import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../domain/requests/create_recurring_transaction_request.dart';
 import '../../domain/requests/update_recurring_transaction_request.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Tạo/sửa quy tắc sinh giao dịch định kỳ (tiền nhà, lương, phí thuê bao...).
 ///
@@ -121,6 +122,8 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return MultiBlocProvider(
       providers: [
         BlocProvider<RecurringTransactionCubit>.value(value: _recurringCubit),
@@ -132,7 +135,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
           backgroundColor: Colors.white,
           elevation: 0,
           title: Text(
-            isEditing ? 'Sửa giao dịch định kỳ' : 'Giao dịch định kỳ',
+            isEditing ? l10n.editRecurringTransactionTitle : l10n.recurringTransactionTitle,
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -143,8 +146,8 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
         ),
         body: Column(
           children: [
-            Expanded(child: _buildForm()),
-            _buildSaveBar(context),
+            Expanded(child: _buildForm(l10n)),
+            _buildSaveBar(context, l10n),
             // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
             if (_amountKeypadOpen)
               AmountKeypad(
@@ -162,17 +165,17 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
     );
   }
 
-  Widget _buildForm() {
+  Widget _buildForm(AppLocalizations l10n) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildTypeSelector(),
+          _buildTypeSelector(l10n),
           const SizedBox(height: 16),
           FormCard(children: [
             AmountField(
-              label: 'Số tiền',
+              label: l10n.amount,
               expression: _amountExpression,
               currency: _wallet?.currency ?? 'VND',
               isOpen: _amountKeypadOpen,
@@ -183,36 +186,36 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
             FormTextField(
               icon: Icons.short_text,
               controller: _descriptionController,
-              hintText: 'Nội dung, VD: Tiền nhà hàng tháng',
+              hintText: l10n.descriptionHint,
               onChanged: (_) => setState(() {}),
             ),
           ]),
           const SizedBox(height: 16),
           FormCard(children: [
-            _buildWalletTile(),
+            _buildWalletTile(l10n),
             const FormDivider(),
-            _buildCategoryTile(),
+            _buildCategoryTile(l10n),
           ]),
           const SizedBox(height: 16),
           FormCard(children: [
-            _buildFrequencyTile(),
+            _buildFrequencyTile(l10n),
             if (_frequency.isMonthBased) ...[
               const FormDivider(),
-              _buildDayOfMonthTile(),
+              _buildDayOfMonthTile(l10n),
             ],
             const FormDivider(),
             FormFieldRow(
               icon: Icons.calendar_today_outlined,
-              label: 'Bắt đầu từ',
+              label: l10n.startFrom,
               value: DateFormat('dd/MM/yyyy').format(_startDate),
               onTap: () => _pickDate(isStart: true),
             ),
             const FormDivider(),
             FormFieldRow(
               icon: Icons.event_busy_outlined,
-              label: 'Kết thúc',
+              label: l10n.endLabel,
               value: _endDate == null
-                  ? 'Không giới hạn'
+                  ? l10n.noLimit
                   : DateFormat('dd/MM/yyyy').format(_endDate!),
               valueColor: _endDate == null ? AppTheme.textSecondary : null,
               onTap: () => _pickDate(isStart: false),
@@ -225,19 +228,20 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
             ),
           ]),
           const SizedBox(height: 16),
-          _buildSummary(),
+          _buildSummary(l10n),
         ],
       ),
     );
   }
 
   /// Câu tóm tắt bằng lời để người dùng kiểm lại quy tắc trước khi lưu.
-  Widget _buildSummary() {
+  Widget _buildSummary(AppLocalizations l10n) {
     if (!_canSave) return const SizedBox.shrink();
 
     final format = NumberFormat.currency(symbol: '', decimalDigits: 0);
-    final anchor =
-        _frequency.isMonthBased ? ' vào ngày ${_dayOfMonth ?? _startDate.day}' : '';
+    final anchor = _frequency.isMonthBased
+        ? l10n.recurringSummaryAnchor(_dayOfMonth ?? _startDate.day)
+        : '';
 
     return Container(
       width: double.infinity,
@@ -247,22 +251,26 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        '${_frequency.label}$anchor, tự ghi ${format.format(_amount)} đ '
-        '(${_category!.name}) vào ví ${_wallet!.name}.',
+        l10n.recurringSummary(
+            _frequency.label, anchor, format.format(_amount), _category!.name, _wallet!.name),
         style: const TextStyle(fontSize: 13, color: AppTheme.textPrimary),
       ),
     );
   }
 
-  Widget _buildTypeSelector() {
-    const types = [(2, 'Chi tiêu'), (1, 'Thu nhập'), (3, 'Vay/Nợ')];
+  Widget _buildTypeSelector(AppLocalizations l10n) {
+    final types = [
+      (2, l10n.typeExpense),
+      (1, l10n.typeIncome),
+      (3, l10n.typeDebt),
+    ];
 
     return FormCard(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
         child: Text(
-          'Loại giao dịch',
-          style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+          l10n.transactionTypeLabel,
+          style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
         ),
       ),
       Padding(
@@ -286,7 +294,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
     ]);
   }
 
-  Widget _buildWalletTile() {
+  Widget _buildWalletTile(AppLocalizations l10n) {
     return BlocBuilder<WalletCubit, WalletState>(
       builder: (context, state) {
         final wallets = state is WalletLoaded ? state.wallets : <Wallet>[];
@@ -304,8 +312,8 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
 
         return FormFieldRow(
           icon: Icons.account_balance_wallet_outlined,
-          label: 'Ví',
-          value: _wallet?.name ?? 'Chọn ví',
+          label: l10n.walletLabel,
+          value: _wallet?.name ?? l10n.chooseWallet,
           valueColor: _wallet == null ? AppTheme.textSecondary : null,
           onTap: () => _pickWallet(wallets),
         );
@@ -313,37 +321,37 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
     );
   }
 
-  Widget _buildCategoryTile() {
+  Widget _buildCategoryTile(AppLocalizations l10n) {
     return FormFieldRow(
       icon: Icons.category_outlined,
-      label: 'Danh mục',
-      value: _category?.name ?? (_loadingCategories ? 'Đang tải...' : 'Chọn danh mục'),
+      label: l10n.category,
+      value: _category?.name ?? (_loadingCategories ? l10n.loadingEllipsis : l10n.chooseCategory),
       valueColor: _category == null ? AppTheme.textSecondary : null,
       onTap: _loadingCategories ? null : _pickCategory,
     );
   }
 
-  Widget _buildFrequencyTile() {
+  Widget _buildFrequencyTile(AppLocalizations l10n) {
     return FormFieldRow(
       icon: Icons.repeat,
-      label: 'Lặp lại',
+      label: l10n.repeatLabel,
       value: _frequency.label,
       onTap: _pickFrequency,
     );
   }
 
-  Widget _buildDayOfMonthTile() {
+  Widget _buildDayOfMonthTile(AppLocalizations l10n) {
     return FormFieldRow(
       icon: Icons.event_repeat,
-      label: 'Ngày trong tháng',
+      label: l10n.dayOfMonthLabel,
       value: _dayOfMonth == null
-          ? 'Theo ngày bắt đầu (${_startDate.day})'
-          : 'Ngày $_dayOfMonth',
+          ? l10n.followStartDate(_startDate.day)
+          : l10n.dayNumber(_dayOfMonth!),
       onTap: _pickDayOfMonth,
     );
   }
 
-  Widget _buildSaveBar(BuildContext context) {
+  Widget _buildSaveBar(BuildContext context, AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       color: Colors.white,
@@ -369,7 +377,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
                     ),
                   )
                 : Text(
-                    isEditing ? 'Cập nhật' : 'Tạo quy tắc',
+                    isEditing ? l10n.updateAction : l10n.createRuleAction,
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
           ),

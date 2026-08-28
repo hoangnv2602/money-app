@@ -24,6 +24,7 @@ import '../../../../core/sync/services/connectivity_service.dart';
 import '../../../subscription/presentation/pages/subscription_page.dart';
 import '../../../reminder/presentation/pages/reminder_list_page.dart';
 import '../../../wallet/presentation/pages/savings_goal_list_page.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -136,6 +137,8 @@ class _MainPageState extends State<MainPage> {
   }
 
   Widget _buildBottomNav() {
+    final l10n = AppLocalizations.of(context)!;
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -153,11 +156,11 @@ class _MainPageState extends State<MainPage> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(child: _buildNavItem(0, Icons.dashboard_outlined, Icons.dashboard, 'Tổng quan')),
-              Expanded(child: _buildNavItem(1, Icons.receipt_long_outlined, Icons.receipt_long, 'Sổ giao dịch')),
+              Expanded(child: _buildNavItem(0, Icons.dashboard_outlined, Icons.dashboard, l10n.navOverview)),
+              Expanded(child: _buildNavItem(1, Icons.receipt_long_outlined, Icons.receipt_long, l10n.navTransactions)),
               const SizedBox(width: 56),
-              Expanded(child: _buildNavItem(2, Icons.pie_chart_outline, Icons.pie_chart, 'Ngân sách')),
-              Expanded(child: _buildNavItem(3, Icons.account_balance_wallet_outlined, Icons.account_balance_wallet, 'Tài khoản')),
+              Expanded(child: _buildNavItem(2, Icons.pie_chart_outline, Icons.pie_chart, l10n.navBudget)),
+              Expanded(child: _buildNavItem(3, Icons.account_balance_wallet_outlined, Icons.account_balance_wallet, l10n.account)),
             ],
           ),
         ),
@@ -248,6 +251,8 @@ class _MainPageState extends State<MainPage> {
   }
 
   void _showAddTransactionSheet(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -270,7 +275,7 @@ class _MainPageState extends State<MainPage> {
             ),
             const SizedBox(height: 24),
             Text(
-              'Thêm mới',
+              l10n.addNew,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -279,7 +284,7 @@ class _MainPageState extends State<MainPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _buildAddOption(Icons.receipt_long, 'Giao dịch', () {
+                _buildAddOption(Icons.receipt_long, l10n.navTransactionSingular, () {
                   Navigator.pop(ctx);
                   showModalBottomSheet(
                     context: context,
@@ -290,14 +295,14 @@ class _MainPageState extends State<MainPage> {
                     builder: (_) => const AddTransactionSheet(),
                   ).then((_) => _reload());
                 }),
-                _buildAddOption(Icons.swap_horiz, 'Chuyển tiền', () {
+                _buildAddOption(Icons.swap_horiz, l10n.transfer, () {
                   Navigator.pop(ctx);
                   Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const TransferPage()),
                   ).then((_) => _reload());
                 }),
-                _buildAddOption(Icons.repeat, 'Định kỳ', () {
+                _buildAddOption(Icons.repeat, l10n.recurringShort, () {
                   Navigator.pop(ctx);
                   Navigator.push(
                     context,
@@ -339,6 +344,8 @@ class _MainPageState extends State<MainPage> {
   }
 
   Widget _buildHomeTab() {
+    final l10n = AppLocalizations.of(context)!;
+
     return RefreshIndicator(
       onRefresh: _reload,
       child: BlocBuilder<HomeCubit, HomeState>(
@@ -352,17 +359,17 @@ class _MainPageState extends State<MainPage> {
                 const SizedBox(height: 80),
                 const Icon(Icons.cloud_off, size: 48, color: AppTheme.textSecondary),
                 const SizedBox(height: 12),
-                const Center(
+                Center(
                   child: Text(
-                    'Không tải được dữ liệu tổng quan',
-                    style: TextStyle(color: AppTheme.textSecondary),
+                    l10n.couldNotLoadOverview,
+                    style: const TextStyle(color: AppTheme.textSecondary),
                   ),
                 ),
                 const SizedBox(height: 12),
                 Center(
                   child: OutlinedButton(
                     onPressed: _reload,
-                    child: const Text('Thử lại'),
+                    child: Text(l10n.retry),
                   ),
                 ),
               ],

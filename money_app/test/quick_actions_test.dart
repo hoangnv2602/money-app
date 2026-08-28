@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money_app/features/home/presentation/widgets/quick_actions.dart';
 
@@ -10,6 +11,9 @@ void main() {
     List<String> tapped,
   ) async {
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Scaffold(
         body: QuickActions(
           onAddTransaction: () => tapped.add('ghi-chep'),

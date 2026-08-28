@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money_app/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/features/subscription/domain/entities/subscription.dart';
@@ -39,7 +40,12 @@ void main() {
         ),
       ),
     ]);
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(MaterialApp.router(
+      routerConfig: router,
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+    ));
     await tester.pumpAndSettle();
   }
 

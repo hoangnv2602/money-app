@@ -13,6 +13,7 @@ import '../../../transaction/presentation/widgets/amount_keypad.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/note_editor_page.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class WalletFormPage extends StatelessWidget {
   final WalletType walletType;
@@ -117,8 +118,17 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
 
   bool get _canSave => !_saving && _nameController.text.isNotEmpty;
 
+  String _typeDisplayName(AppLocalizations l10n, WalletType type) => switch (type) {
+        WalletType.cash => l10n.walletTypeCash,
+        WalletType.bank => l10n.walletTypeBank,
+        WalletType.eWallet => l10n.walletTypeEWallet,
+        WalletType.savings => l10n.walletTypeSavings,
+      };
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
@@ -132,7 +142,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          _isEditing ? 'Sửa ví' : 'Thêm ${_type.displayName}',
+          _isEditing ? l10n.editWallet : l10n.addWalletTypeTitle(_typeDisplayName(l10n, _type)),
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
         ),
         centerTitle: true,
@@ -149,16 +159,16 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
                     FormLabeledTextField(
                       icon: _typeIcon(_type),
                       iconColor: _typeColor(_type),
-                      label: 'Tên ví',
+                      label: l10n.walletName,
                       controller: _nameController,
-                      hintText: 'VD: Tiền mặt',
+                      hintText: l10n.walletNameHint,
                       onChanged: (_) => setState(() {}),
                     ),
                   ]),
                   const SizedBox(height: 16),
                   if (_hasCurrency) ...[
                     FormCard(children: [
-                      _isEditing ? _buildReadOnlyCurrencyRow() : _buildCurrencyRow(),
+                      _isEditing ? _buildReadOnlyCurrencyRow(l10n) : _buildCurrencyRow(l10n),
                     ]),
                     const SizedBox(height: 16),
                   ],
@@ -169,27 +179,27 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
                       // trên như các trường khác — giống cách trình bày ở màn Thêm
                       // giao dịch.
                       _buildAmountBox(
-                        label: _type == WalletType.eWallet ? 'Số tiền hiện có' : 'Số dư ban đầu',
+                        label: _type == WalletType.eWallet ? l10n.currentAmount : l10n.initialBalance,
                         field: 'balance',
                       ),
                       if (_type == WalletType.bank) ...[
                         const FormDivider(),
                         FormFieldRow(
                           icon: Icons.account_balance_outlined,
-                          label: 'Liên kết dịch vụ',
-                          value: _bankController.text.isEmpty ? 'Chọn ngân hàng' : _bankController.text,
+                          label: l10n.linkService,
+                          value: _bankController.text.isEmpty ? l10n.chooseBank : _bankController.text,
                           valueColor: _bankController.text.isEmpty ? AppTheme.textSecondary : null,
                           onTap: _showBankPicker,
                         ),
                       ],
                       if (_type == WalletType.savings) ...[
                         const FormDivider(),
-                        _buildAmountBox(label: 'Mục tiêu', field: 'goal'),
+                        _buildAmountBox(label: l10n.goalTarget, field: 'goal'),
                         const FormDivider(),
                         FormFieldRow(
                           icon: Icons.event_outlined,
-                          label: 'Ngày kết thúc',
-                          value: _endDate == null ? 'Không đặt hạn' : _formatDate(_endDate!),
+                          label: l10n.endDate,
+                          value: _endDate == null ? l10n.noDeadlineSet : _formatDate(_endDate!),
                           valueColor: _endDate == null ? AppTheme.textSecondary : null,
                           onTap: _showDatePicker,
                           trailing: _endDate == null
@@ -214,8 +224,8 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
                   FormCard(children: [
                     FormFieldRow(
                       icon: Icons.notes_outlined,
-                      label: 'Ghi chú',
-                      value: _noteController.text.isEmpty ? 'Chưa có ghi chú' : _noteController.text,
+                      label: l10n.note,
+                      value: _noteController.text.isEmpty ? l10n.noNoteYet : _noteController.text,
                       valueColor: _noteController.text.isEmpty ? AppTheme.textSecondary : null,
                       onTap: _showNoteEditor,
                       trailing: _noteController.text.isEmpty
@@ -237,8 +247,8 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
 
                   FormCard(children: [
                     _buildToggleRow(
-                      'Không tính vào tổng',
-                      'Loại trừ ví này khỏi tổng số dư',
+                      l10n.excludeFromTotal,
+                      l10n.excludeFromTotalHelpTextShort,
                       _excludeFromTotal,
                       (v) => setState(() => _excludeFromTotal = v),
                     ),
@@ -249,7 +259,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
               ),
             ),
           ),
-          _buildSaveButton(),
+          _buildSaveButton(l10n),
           // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
           if (_openAmountField != null) _buildAmountKeypad(),
         ],
@@ -334,25 +344,25 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
 
   /// Đổi đơn vị tiền tệ sau khi ví đã có giao dịch sẽ làm số dư sai lệch — sửa ví thì
   /// chỉ hiện để biết, không cho bấm đổi.
-  Widget _buildReadOnlyCurrencyRow() {
+  Widget _buildReadOnlyCurrencyRow(AppLocalizations l10n) {
     return FormFieldRow(
       icon: Icons.currency_exchange,
-      label: 'Đơn vị tiền tệ',
+      label: l10n.currencyLabel,
       value: _selectedCurrency,
     );
   }
 
-  Widget _buildCurrencyRow() {
+  Widget _buildCurrencyRow(AppLocalizations l10n) {
     return PopupMenuButton<String>(
       onSelected: (v) => setState(() => _selectedCurrency = v),
       itemBuilder: (_) => [
-        const PopupMenuItem(value: 'VND', child: Text('VND - Vietnamese Đồng')),
-        const PopupMenuItem(value: 'USD', child: Text('USD - US Dollar')),
-        const PopupMenuItem(value: 'EUR', child: Text('EUR - Euro')),
+        PopupMenuItem(value: 'VND', child: Text('VND - ${l10n.currencyVnd}')),
+        PopupMenuItem(value: 'USD', child: Text('USD - ${l10n.currencyUsd}')),
+        PopupMenuItem(value: 'EUR', child: Text('EUR - ${l10n.currencyEur}')),
       ],
       child: FormFieldRow(
         icon: Icons.currency_exchange,
-        label: 'Đơn vị tiền tệ',
+        label: l10n.currencyLabel,
         value: _selectedCurrency,
         trailing: const Icon(Icons.arrow_drop_down, color: AppTheme.textSecondary),
       ),
@@ -384,7 +394,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
     );
   }
 
-  Widget _buildSaveButton() {
+  Widget _buildSaveButton(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -413,7 +423,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Colors.white)),
                   )
-                : const Text('Lưu', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                : Text(l10n.save, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           ),
         ),
       ),
@@ -421,6 +431,8 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   }
 
   void _showBankPicker() {
+    final l10n = AppLocalizations.of(context)!;
+
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
@@ -434,7 +446,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
               child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(2))),
             ),
             const SizedBox(height: 16),
-            const Text('Liên kết dịch vụ', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
+            Text(l10n.linkService, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
             const SizedBox(height: 16),
             ...ListTile.divideTiles(
               context: ctx,

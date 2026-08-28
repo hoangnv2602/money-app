@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money_app/core/errors/app_exception.dart';
 import 'package:money_app/features/device/domain/entities/customer_device.dart';
@@ -106,6 +107,9 @@ void main() {
     String? picked;
 
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Builder(
         builder: (context) => Scaffold(
           body: ElevatedButton(
@@ -141,6 +145,9 @@ void main() {
     String? picked = 'chua-goi';
 
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Builder(
         builder: (context) => Scaffold(
           body: ElevatedButton(

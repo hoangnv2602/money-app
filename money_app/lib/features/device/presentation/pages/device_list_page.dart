@@ -8,6 +8,7 @@ import '../../../../core/utils/app_log.dart';
 import '../../domain/entities/customer_device.dart';
 import '../cubit/device_cubit.dart';
 import '../widgets/device_tile.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Thiết bị đang đăng nhập vào tài khoản, và số thiết bị gói cho phép.
 class DeviceListPage extends StatelessWidget {
@@ -27,10 +28,12 @@ class _DeviceListContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text('Thiết bị đã đăng nhập'),
+        title: Text(l10n.loggedInDevices),
         backgroundColor: AppTheme.cardColor,
       ),
       body: BlocBuilder<DeviceCubit, DeviceState>(
@@ -74,7 +77,7 @@ class _DeviceListContent extends StatelessWidget {
                                 : IconButton(
                                     icon: const Icon(Icons.logout,
                                         size: 20, color: AppTheme.errorColor),
-                                    tooltip: 'Đăng xuất thiết bị này',
+                                    tooltip: l10n.logoutDeviceTooltip,
                                     onPressed: () => _confirmRevoke(context, device),
                                   ),
                           ),
@@ -93,24 +96,21 @@ class _DeviceListContent extends StatelessWidget {
 
   Future<void> _confirmRevoke(BuildContext context, CustomerDevice device) async {
     final cubit = context.read<DeviceCubit>();
+    final l10n = AppLocalizations.of(context)!;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Đăng xuất thiết bị?'),
-        content: Text(
-          '${device.displayName} sẽ bị đăng xuất và phải đăng nhập lại.\n\n'
-          'Dữ liệu của bạn không bị ảnh hưởng: ví, giao dịch và ngân sách vẫn còn nguyên '
-          'trên máy chủ.',
-        ),
+        title: Text(l10n.logoutDeviceTitle),
+        content: Text(l10n.logoutDeviceConfirmMessage(device.displayName)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Huỷ'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Đăng xuất', style: TextStyle(color: AppTheme.errorColor)),
+            child: Text(l10n.logout, style: const TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),
@@ -135,6 +135,7 @@ class _QuotaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isFull = max > 0 && used >= max;
 
     return Container(
@@ -155,7 +156,7 @@ class _QuotaCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Đang dùng $used/$max thiết bị',
+                  l10n.deviceQuotaUsage(used, max),
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     color: AppTheme.textPrimary,
@@ -163,9 +164,7 @@ class _QuotaCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  isFull
-                      ? 'Đã đủ hạn mức. Đăng nhập thêm máy mới thì phải đăng xuất một máy.'
-                      : 'Số thiết bị tối đa phụ thuộc gói đăng ký của bạn.',
+                  isFull ? l10n.deviceQuotaFullMessage : l10n.deviceQuotaDependsOnPlan,
                   style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
                 ),
               ],
@@ -183,24 +182,25 @@ class _ExplainerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppTheme.primaryColor.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Cách tính thiết bị',
-            style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+            l10n.deviceCalculationTitle,
+            style: const TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
           ),
-          SizedBox(height: 6),
+          const SizedBox(height: 6),
           Text(
-            'Mỗi máy được tính một lần, kể cả khi bạn đăng nhập lại nhiều lần trên chính '
-            'máy đó. Đăng xuất sẽ nhả lại chỗ ngay. Cài lại app được tính là một máy mới.',
-            style: TextStyle(color: AppTheme.textSecondary, height: 1.4, fontSize: 13),
+            l10n.deviceCalculationExplanation,
+            style: const TextStyle(color: AppTheme.textSecondary, height: 1.4, fontSize: 13),
           ),
         ],
       ),
@@ -213,21 +213,23 @@ class _EmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 48),
+    final l10n = AppLocalizations.of(context)!;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 48),
       child: Column(
         children: [
-          Icon(Icons.devices_other, size: 56, color: AppTheme.textSecondary),
-          SizedBox(height: 12),
+          const Icon(Icons.devices_other, size: 56, color: AppTheme.textSecondary),
+          const SizedBox(height: 12),
           Text(
-            'Chưa ghi nhận thiết bị nào',
-            style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+            l10n.noDevicesRecordedYet,
+            style: const TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(
-            'Kéo xuống để tải lại. Nếu vẫn trống, hãy đăng nhập lại một lần.',
+            l10n.pullToReloadHint,
             textAlign: TextAlign.center,
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+            style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
           ),
         ],
       ),
@@ -260,7 +262,7 @@ class _ErrorView extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Thử lại'),
+              label: Text(AppLocalizations.of(context)!.retry),
             ),
           ],
         ),

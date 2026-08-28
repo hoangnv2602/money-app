@@ -155,7 +155,8 @@ class _AppDatePickerDialogState extends State<AppDatePickerDialog> {
   Widget _buildHeader() {
     final label = _pickingMonth
         ? '${_visibleMonth.year}'
-        : DateFormat('MMM y', 'vi').format(_visibleMonth);
+        : DateFormat('MMM y', Localizations.localeOf(context).languageCode)
+            .format(_visibleMonth);
 
     return Row(
       children: [

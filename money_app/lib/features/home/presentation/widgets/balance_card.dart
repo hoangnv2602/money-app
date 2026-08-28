@@ -8,6 +8,7 @@ import '../../../wallet/presentation/pages/wallet_overview_page.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class BalanceCard extends StatefulWidget {
   const BalanceCard({super.key});
@@ -24,6 +25,8 @@ class _BalanceCardState extends State<BalanceCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     // Dùng chung cubit do MainPage cung cấp: mỗi widget tự tạo cubit riêng sẽ bắn
     // trùng request mỗi lần mở màn hình.
     return BlocBuilder<HomeCubit, HomeState>(
@@ -98,8 +101,8 @@ class _BalanceCardState extends State<BalanceCard> {
                   Text(
                     // Nói rõ vì sao con số này nhỏ hơn tổng ở màn sổ giao dịch.
                     excludedCount > 0
-                        ? 'Tổng số dư (chưa gồm $excludedCount ví ẩn)'
-                        : 'Tổng số dư',
+                        ? l10n.totalBalanceExcluding(excludedCount)
+                        : l10n.totalBalance,
                     style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
                   ),
                   const SizedBox(width: 4),
@@ -129,9 +132,9 @@ class _BalanceCardState extends State<BalanceCard> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Ví của tôi',
-                    style: TextStyle(
+                  Text(
+                    l10n.myWallets,
+                    style: const TextStyle(
                       color: AppTheme.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -142,7 +145,7 @@ class _BalanceCardState extends State<BalanceCard> {
                   GestureDetector(
                     onTap: () => _openWalletOverview(context, totalBalance, otherBalances),
                     child: Text(
-                      'Xem tất cả (${wallets.length})',
+                      l10n.viewAllCount(wallets.length),
                       style: const TextStyle(
                         color: AppTheme.primaryColor,
                         fontSize: 13,
@@ -168,10 +171,10 @@ class _BalanceCardState extends State<BalanceCard> {
                   ],
                 ),
                 child: wallets.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Text(
-                          'Chưa có ví nào',
-                          style: TextStyle(color: AppTheme.textSecondary),
+                          l10n.noWalletsYet,
+                          style: const TextStyle(color: AppTheme.textSecondary),
                         ),
                       )
                     : Column(
@@ -257,15 +260,17 @@ class _BalanceCardState extends State<BalanceCard> {
   }
 
   void _showBalanceHelp(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Tổng số dư'),
-        content: const Text('Đây là tổng số dư của tất cả các ví của bạn.'),
+        title: Text(l10n.totalBalance),
+        content: Text(l10n.totalBalanceHelpText),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Đóng'),
+            child: Text(l10n.close),
           ),
         ],
       ),

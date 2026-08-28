@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Điểm nhấn chi tiêu trong tháng: danh mục tốn nhiều nhất, trung bình mỗi ngày và
 /// so sánh với tháng trước. Toàn bộ số liệu do API tính (`/transactions/overview`).
@@ -13,6 +14,8 @@ class MoneyInsider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocBuilder<HomeCubit, HomeState>(
       builder: (context, state) {
         final overview = state is HomeLoaded ? state.overview : null;
@@ -61,7 +64,7 @@ class MoneyInsider extends StatelessWidget {
                   ),
                 ],
               ),
-              child: _buildContent(state, overview, currency),
+              child: _buildContent(l10n, state, overview, currency),
             ),
           ],
         );
@@ -69,7 +72,12 @@ class MoneyInsider extends StatelessWidget {
     );
   }
 
-  Widget _buildContent(HomeState state, HomeOverview? overview, NumberFormat currency) {
+  Widget _buildContent(
+    AppLocalizations l10n,
+    HomeState state,
+    HomeOverview? overview,
+    NumberFormat currency,
+  ) {
     if (state is HomeLoading) {
       return const Center(
         child: Padding(
@@ -80,12 +88,12 @@ class MoneyInsider extends StatelessWidget {
     }
 
     if (overview == null || overview.totalExpense <= 0) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 16),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
         child: Center(
           child: Text(
-            'Chưa đủ dữ liệu để phân tích tháng này',
-            style: TextStyle(color: AppTheme.textSecondary),
+            l10n.notEnoughDataThisMonth,
+            style: const TextStyle(color: AppTheme.textSecondary),
           ),
         ),
       );
@@ -97,7 +105,7 @@ class MoneyInsider extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          top?.categoryName ?? 'Tổng chi tiêu',
+          top?.categoryName ?? l10n.totalExpense,
           style: const TextStyle(
             color: AppTheme.textPrimary,
             fontSize: 14,
@@ -106,7 +114,7 @@ class MoneyInsider extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Tổng đã chi: ${currency.format(top?.amount ?? overview.totalExpense)}',
+          l10n.totalSpentValue(currency.format(top?.amount ?? overview.totalExpense)),
           style: const TextStyle(
             color: AppTheme.textPrimary,
             fontSize: 18,
@@ -117,7 +125,7 @@ class MoneyInsider extends StatelessWidget {
         const Divider(),
         const SizedBox(height: 8),
         Text(
-          'Tháng ${overview.month}/${overview.year}',
+          l10n.monthYear(overview.month, overview.year),
           style: const TextStyle(
             color: AppTheme.textPrimary,
             fontSize: 16,
@@ -132,13 +140,13 @@ class MoneyInsider extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Trung bình',
-                    style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                  Text(
+                    l10n.average,
+                    style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${currency.format(overview.averageDailyExpense)}/ngày',
+                    l10n.perDayValue(currency.format(overview.averageDailyExpense)),
                     style: const TextStyle(
                       color: AppTheme.textPrimary,
                       fontSize: 14,
@@ -152,7 +160,7 @@ class MoneyInsider extends StatelessWidget {
               children: [
                 _buildCircularProgress(top?.percent ?? 0),
                 const SizedBox(height: 4),
-                _buildComparison(overview),
+                _buildComparison(l10n, overview),
               ],
             ),
           ],
@@ -163,7 +171,7 @@ class MoneyInsider extends StatelessWidget {
           child: TextButton(
             onPressed: () {},
             style: TextButton.styleFrom(foregroundColor: AppTheme.primaryColor),
-            child: const Text('Xem chi tiết'),
+            child: Text(l10n.viewDetails),
           ),
         ),
       ],
@@ -171,13 +179,13 @@ class MoneyInsider extends StatelessWidget {
   }
 
   /// So với tháng trước. Tháng trước chưa có khoản chi nào thì không có gì để so.
-  Widget _buildComparison(HomeOverview overview) {
+  Widget _buildComparison(AppLocalizations l10n, HomeOverview overview) {
     final change = overview.expenseChangePercent;
 
     if (change == null) {
-      return const Text(
-        'chưa có tháng trước để so',
-        style: TextStyle(color: AppTheme.textSecondary, fontSize: 10),
+      return Text(
+        l10n.noPreviousMonthToCompare,
+        style: const TextStyle(color: AppTheme.textSecondary, fontSize: 10),
       );
     }
 
@@ -193,7 +201,7 @@ class MoneyInsider extends StatelessWidget {
         ),
         const SizedBox(width: 2),
         Text(
-          '${change.abs().toStringAsFixed(0)}% so với tháng trước',
+          l10n.percentVsLastMonth(change.abs().toStringAsFixed(0)),
           style: TextStyle(
             color: increased ? Colors.red : Colors.green,
             fontSize: 10,
@@ -235,18 +243,17 @@ class MoneyInsider extends StatelessWidget {
   }
 
   void _showHelp(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Money Insider'),
-        content: const Text(
-          'Danh mục bạn chi nhiều nhất trong tháng, mức chi trung bình mỗi ngày '
-          'và so sánh với tháng trước.',
-        ),
+        content: Text(l10n.moneyInsiderHelpText),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Đóng'),
+            child: Text(l10n.close),
           ),
         ],
       ),

@@ -38,4 +38,7 @@ class StorageKeys {
   /// Vé làm mới phiên; API trả kèm ở cả /auth/login lẫn /auth/register.
   static const String refreshToken = 'refresh_token';
   static const String user = 'user';
+
+  /// Mã ngôn ngữ người dùng tự chọn ('vi'/'en'); vắng mặt = theo hệ điều hành.
+  static const String languageCode = 'language_code';
 }

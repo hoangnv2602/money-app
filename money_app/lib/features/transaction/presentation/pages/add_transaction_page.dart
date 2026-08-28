@@ -22,6 +22,7 @@ import '../../../../core/widgets/form_card.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../domain/requests/create_transaction_request.dart';
 import '../../domain/requests/update_transaction_request.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class AddTransactionPage extends StatefulWidget {
   /// Giao dịch đang sửa. Null = tạo mới.
@@ -163,7 +164,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
   @override
   Widget build(BuildContext context) {
-    final dateFormat = DateFormat('EEEE, dd/MM/yyyy', 'vi');
+    final l10n = AppLocalizations.of(context)!;
+    final dateFormat =
+        DateFormat('EEEE, dd/MM/yyyy', Localizations.localeOf(context).languageCode);
 
     return MultiBlocProvider(
       providers: [
@@ -213,14 +216,14 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                                       child: InkWell(
                                         onTap: () => Navigator.pop(context),
                                         borderRadius: BorderRadius.circular(20),
-                                        child: const Padding(
-                                          padding: EdgeInsets.symmetric(
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
                                             horizontal: 16,
                                             vertical: 8,
                                           ),
                                           child: Text(
-                                            'Huỷ',
-                                            style: TextStyle(
+                                            l10n.cancel,
+                                            style: const TextStyle(
                                               fontSize: 15,
                                               fontWeight: FontWeight.w500,
                                               color: AppTheme.textPrimary,
@@ -233,7 +236,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                                 ),
                                 Expanded(
                                   child: Text(
-                                    _isEditing ? 'Sửa giao dịch' : 'Thêm giao dịch',
+                                    _isEditing ? l10n.editTransaction : l10n.addTransaction,
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
                                       fontSize: 16,
@@ -255,23 +258,23 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               FormCard(children: [
-                                _buildTabBar(),
-                                _buildWalletSelector(),
+                                _buildTabBar(l10n),
+                                _buildWalletSelector(l10n),
                                 const FormDivider(),
-                                _buildAmountInput(),
+                                _buildAmountInput(l10n),
                                 const FormDivider(),
-                                _buildCategorySection(),
+                                _buildCategorySection(l10n),
                                 const FormDivider(),
-                                _buildNotesInput(),
+                                _buildNotesInput(l10n),
                                 const FormDivider(),
                                 _buildDatePicker(dateFormat),
                                 if (_showMoreDetails) ...[
                                   const FormDivider(),
-                                  _buildMoreDetails(),
+                                  _buildMoreDetails(l10n),
                                 ],
                               ]),
                               const SizedBox(height: 12),
-                              _buildMoreDetailsToggle(),
+                              _buildMoreDetailsToggle(l10n),
                               const SizedBox(height: 24),
                             ],
                           ),
@@ -295,8 +298,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     );
   }
 
-  Widget _buildTabBar() {
-    const labels = ['Khoản chi', 'Khoản thu', 'Vay/Nợ'];
+  Widget _buildTabBar(AppLocalizations l10n) {
+    final labels = [l10n.tabExpense, l10n.tabIncome, l10n.tabDebt];
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -344,7 +347,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     );
   }
 
-  Widget _buildWalletSelector() {
+  Widget _buildWalletSelector(AppLocalizations l10n) {
     return BlocBuilder<WalletCubit, WalletState>(
       builder: (context, state) {
         final walletList = state is WalletLoaded ? state.wallets : <Wallet>[];
@@ -367,8 +370,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
         return FormFieldRow(
           icon: Icons.account_balance_wallet,
-          label: 'Tài khoản',
-          value: _selectedWallet?.name ?? 'Chọn tài khoản',
+          label: l10n.account,
+          value: _selectedWallet?.name ?? l10n.chooseAccount,
           valueColor: _selectedWallet == null ? AppTheme.textSecondary : null,
           onTap: () => _pickWallet(walletList),
         );
@@ -376,9 +379,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     );
   }
 
-  Widget _buildAmountInput() {
+  Widget _buildAmountInput(AppLocalizations l10n) {
     return AmountField(
-      label: 'Số tiền',
+      label: l10n.amount,
       expression: _amountExpression,
       currency: _selectedWallet?.currency ?? 'VND',
       isOpen: _keypadOpen,
@@ -412,7 +415,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     });
   }
 
-  Widget _buildCategorySection() {
+  Widget _buildCategorySection(AppLocalizations l10n) {
     return FormFieldRow(
       icon: _selectedCategory != null
           ? categoryIcon(_selectedCategory!.icon)
@@ -420,20 +423,20 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       iconColor: _selectedCategory != null
           ? parseCategoryColor(_selectedCategory!.color)
           : AppTheme.primaryColor,
-      label: 'Danh mục',
-      value: _selectedCategory?.name ?? 'Chọn danh mục',
+      label: l10n.category,
+      value: _selectedCategory?.name ?? l10n.chooseCategory,
       valueColor: _selectedCategory == null ? AppTheme.textSecondary : null,
       onTap: _showCategoryPicker,
     );
   }
 
-  Widget _buildNotesInput() {
+  Widget _buildNotesInput(AppLocalizations l10n) {
     final note = _notesController.text.trim();
 
     return FormFieldRow(
       icon: Icons.edit_note_outlined,
-      label: 'Ghi chú',
-      value: note.isEmpty ? 'Chưa có ghi chú' : note,
+      label: l10n.note,
+      value: note.isEmpty ? l10n.noNoteYet : note,
       valueColor: note.isEmpty ? AppTheme.textSecondary : null,
       onTap: _showNoteEditor,
     );
@@ -521,7 +524,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     );
   }
 
-  Widget _buildMoreDetailsToggle() {
+  Widget _buildMoreDetailsToggle(AppLocalizations l10n) {
     return SizedBox(
       width: double.infinity,
       child: TextButton(
@@ -532,7 +535,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
         child: Text(
-          _showMoreDetails ? 'Thu gọn' : 'Thêm chi tiết',
+          _showMoreDetails ? l10n.collapse : l10n.addMoreDetails,
           style: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
@@ -543,12 +546,12 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     );
   }
 
-  Widget _buildMoreDetails() {
+  Widget _buildMoreDetails(AppLocalizations l10n) {
     return Column(
       children: [
-        _buildDetailRow('Người tham gia', Icons.person_add_alt_1_outlined),
-        _buildDetailRow('Địa điểm', Icons.location_on_outlined),
-        _buildDetailRow('Gắn thẻ', Icons.label_outline),
+        _buildDetailRow(l10n.participants, Icons.person_add_alt_1_outlined),
+        _buildDetailRow(l10n.location, Icons.location_on_outlined),
+        _buildDetailRow(l10n.tags, Icons.label_outline),
       ],
     );
   }
@@ -583,6 +586,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   Widget _buildSaveButton() {
     return Builder(
       builder: (context) {
+        final l10n = AppLocalizations.of(context)!;
+
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -622,9 +627,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                           valueColor: AlwaysStoppedAnimation(Colors.white),
                         ),
                       )
-                    : const Text(
-                        'Lưu',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    : Text(
+                        l10n.save,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                       ),
               ),
             ),
@@ -712,7 +717,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
     // Tên giao dịch là tên danh mục, KHÔNG phải ghi chú. Trước đây nhét ghi chú vào
     // đây nên danh sách hiện cùng một câu ở cả dòng chính lẫn dòng phụ.
-    final description = _selectedCategory?.name ?? 'Giao dịch';
+    final description = _selectedCategory?.name ?? AppLocalizations.of(context)!.navTransactionSingular;
     final note = _notesController.text.isEmpty ? null : _notesController.text;
 
     final navigator = Navigator.of(context);

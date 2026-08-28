@@ -13,6 +13,7 @@ import '../cubit/transaction_cubit.dart';
 import '../../../../core/preferences/last_wallet_store.dart';
 import 'transaction_detail_page.dart';
 import '../../../../core/finance/finance_service.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class TransactionListPage extends StatefulWidget {
   const TransactionListPage({super.key, this.cubit, this.reloadSignal});
@@ -345,6 +346,7 @@ class _TransactionListPageState extends State<TransactionListPage>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final currencyFormat = NumberFormat.currency(symbol: '', decimalDigits: 0);
 
     return MultiBlocProvider(
@@ -361,7 +363,7 @@ class _TransactionListPageState extends State<TransactionListPage>
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                 color: Colors.white,
-                child: _searching ? _buildSearchBar() : _buildHeaderBar(),
+                child: _searching ? _buildSearchBar(l10n) : _buildHeaderBar(l10n),
               ),
 
               // Balance & Period tabs
@@ -369,9 +371,9 @@ class _TransactionListPageState extends State<TransactionListPage>
                 color: Colors.white,
                 child: Column(
                   children: [
-                    _buildBalanceSection(currencyFormat),
-                    _buildPeriodTabs(),
-                    _buildSummary(currencyFormat),
+                    _buildBalanceSection(l10n, currencyFormat),
+                    _buildPeriodTabs(l10n),
+                    _buildSummary(l10n, currencyFormat),
                   ],
                 ),
               ),
@@ -384,7 +386,7 @@ class _TransactionListPageState extends State<TransactionListPage>
                   controller: _periodTabController,
                   children: [
                     for (var tab = 0; tab < _periodCount; tab++)
-                      _buildTabContent(currencyFormat, _periodOf(tab)),
+                      _buildTabContent(l10n, currencyFormat, _periodOf(tab)),
                   ],
                 ),
               ),
@@ -396,8 +398,8 @@ class _TransactionListPageState extends State<TransactionListPage>
   }
 
   /// Tên ví đang lọc; chưa chọn ví nào thì đang xem gộp.
-  String _selectedWalletName() {
-    if (_selectedWalletId == null) return 'Tất cả ví';
+  String _selectedWalletName(AppLocalizations l10n) {
+    if (_selectedWalletId == null) return l10n.allWallets;
 
     final state = _walletCubit.state;
     if (state is WalletLoaded) {
@@ -405,14 +407,14 @@ class _TransactionListPageState extends State<TransactionListPage>
         if (w.id == _selectedWalletId) return w.name;
       }
     }
-    return 'Ví đã chọn';
+    return l10n.selectedWalletFallback;
   }
 
   /// Thanh kỳ: cuộn ngang, chạm để chọn, và vuốt nội dung bên dưới cũng đổi kỳ
   /// (TabBar và TabBarView dùng chung một controller).
   /// Thanh kỳ: luôn chỉ ba ô, trượt theo kỳ đang xem. Vuốt nội dung bên dưới vẫn đi
   /// qua được mọi kỳ — thanh này chỉ là chỗ chạm nhanh và cho biết đang ở đâu.
-  Widget _buildPeriodTabs() {
+  Widget _buildPeriodTabs(AppLocalizations l10n) {
     // Khoảng tuỳ chọn chỉ có đúng một kỳ: không có kỳ nào bên cạnh để vuốt sang, nên
     // thay ba ô bằng chính khoảng đang xem, bấm vào để chọn lại.
     if (_periodMode == PeriodMode.custom) return _buildCustomRangeBar();
@@ -461,19 +463,19 @@ class _TransactionListPageState extends State<TransactionListPage>
   }
 
   /// Thanh đầu lúc bình thường: ví đang xem nằm giữa, tìm kiếm và menu nằm phải.
-  Widget _buildHeaderBar() {
+  Widget _buildHeaderBar(AppLocalizations l10n) {
     return Row(
       children: [
         // Chỗ trống cân đúng bằng cụm nút bên phải để viên thuốc nằm giữa màn hình.
         const SizedBox(width: 84),
-        Expanded(child: Center(child: _buildWalletPill())),
+        Expanded(child: Center(child: _buildWalletPill(l10n))),
         _buildCircleButton(
           Icons.search,
           () => setState(() => _searching = true),
-          tooltip: 'Tìm giao dịch',
+          tooltip: l10n.searchTransactionsTooltip,
         ),
         const SizedBox(width: 4),
-        _buildMenuButton(),
+        _buildMenuButton(l10n),
       ],
     );
   }
@@ -483,7 +485,7 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// Thay chỗ viên thuốc ví chứ không chen thêm một hàng nữa: tìm kiếm là việc làm
   /// trong chốc lát, đẩy cả màn hình tụt xuống một dòng thì mỗi lần bật tắt là mỗi lần
   /// danh sách nhảy.
-  Widget _buildSearchBar() {
+  Widget _buildSearchBar(AppLocalizations l10n) {
     return Row(
       children: [
         Expanded(
@@ -495,7 +497,7 @@ class _TransactionListPageState extends State<TransactionListPage>
               onChanged: (value) => setState(() => _keyword = value),
               style: const TextStyle(fontSize: 15, color: AppTheme.textPrimary),
               decoration: InputDecoration(
-                hintText: 'Tìm theo tên, ghi chú, danh mục',
+                hintText: l10n.searchByNameNoteCategoryHint,
                 hintStyle:
                     const TextStyle(fontSize: 15, color: AppTheme.textSecondary),
                 prefixIcon:
@@ -512,7 +514,7 @@ class _TransactionListPageState extends State<TransactionListPage>
           ),
         ),
         const SizedBox(width: 4),
-        _buildCircleButton(Icons.close, _closeSearch, tooltip: 'Đóng tìm kiếm'),
+        _buildCircleButton(Icons.close, _closeSearch, tooltip: l10n.closeSearchTooltip),
       ],
     );
   }
@@ -525,9 +527,9 @@ class _TransactionListPageState extends State<TransactionListPage>
     });
   }
 
-  Widget _buildMenuButton() {
+  Widget _buildMenuButton(AppLocalizations l10n) {
     return PopupMenuButton<Object>(
-      tooltip: 'Tuỳ chọn',
+      tooltip: l10n.optionsTooltip,
       position: PopupMenuPosition.under,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       onSelected: (value) {
@@ -539,13 +541,13 @@ class _TransactionListPageState extends State<TransactionListPage>
         }
       },
       itemBuilder: (context) => [
-        const PopupMenuItem<Object>(
+        PopupMenuItem<Object>(
           value: 'refresh',
           child: Row(
             children: [
-              Icon(Icons.refresh, size: 20, color: AppTheme.textSecondary),
-              SizedBox(width: 12),
-              Text('Tải lại'),
+              const Icon(Icons.refresh, size: 20, color: AppTheme.textSecondary),
+              const SizedBox(width: 12),
+              Text(l10n.reload),
             ],
           ),
         ),
@@ -607,12 +609,13 @@ class _TransactionListPageState extends State<TransactionListPage>
   }
 
   Future<DateTimeRange?> _askCustomRange() async {
+    final l10n = AppLocalizations.of(context)!;
     final now = DateTime.now();
 
     final start = await showAppDatePicker(
       context: context,
       initialDate: _customRange?.start ?? DateTime(now.year, now.month, 1),
-      title: 'Từ ngày',
+      title: l10n.fromDate,
     );
     if (start == null || !mounted) return null;
 
@@ -622,7 +625,7 @@ class _TransactionListPageState extends State<TransactionListPage>
       // Chặn ngay ở lịch thay vì báo lỗi sau: khoảng ngược đầu đuôi thì truy vấn nào
       // cũng trả về rỗng, mà người dùng không hiểu vì sao.
       firstDate: start,
-      title: 'Đến ngày',
+      title: l10n.toDate,
     );
     if (end == null) return null;
 
@@ -631,7 +634,7 @@ class _TransactionListPageState extends State<TransactionListPage>
 
   /// Ví đang xem, dạng viên thuốc bấm được — đây là bộ lọc chính của cả màn hình nên
   /// phải nổi lên chứ không lẫn vào thanh tiêu đề.
-  Widget _buildWalletPill() {
+  Widget _buildWalletPill(AppLocalizations l10n) {
     return GestureDetector(
       onTap: () => _showWalletSelector(context),
       child: Container(
@@ -655,7 +658,7 @@ class _TransactionListPageState extends State<TransactionListPage>
                 builder: (context, _) => ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 160),
                   child: Text(
-                    _selectedWalletName(),
+                    _selectedWalletName(l10n),
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: AppTheme.textPrimary,
@@ -695,7 +698,7 @@ class _TransactionListPageState extends State<TransactionListPage>
   ///
   /// Đặt ở phần đầu cố định chứ không nằm trong danh sách cuộn: đây là con số người
   /// dùng mở màn hình lên để xem, cuộn xuống một chút là mất thì phải cuộn ngược lại.
-  Widget _buildSummary(NumberFormat currencyFormat) {
+  Widget _buildSummary(AppLocalizations l10n, NumberFormat currencyFormat) {
     return BlocBuilder<TransactionCubit, TransactionState>(
       builder: (context, state) {
         final loaded = state is TransactionLoaded ? state : null;
@@ -705,7 +708,7 @@ class _TransactionListPageState extends State<TransactionListPage>
         // bằng số kết quả, thứ duy nhất đúng lúc này.
         if (_keyword.trim().isNotEmpty) {
           final matched = _filter(loaded?.transactions ?? const []).length;
-          return _buildFilterBanner(matched);
+          return _buildFilterBanner(l10n, matched);
         }
 
         final income = loaded?.totalIncome ?? 0;
@@ -722,16 +725,16 @@ class _TransactionListPageState extends State<TransactionListPage>
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: Column(
             children: [
-              _buildSummaryRow('Tiền vào',
+              _buildSummaryRow(l10n.moneyIn,
                   _signedMoney(income, unit, currencyFormat, positive: true),
                   Colors.green),
               const SizedBox(height: 6),
-              _buildSummaryRow('Tiền ra',
+              _buildSummaryRow(l10n.moneyOut,
                   _signedMoney(expense, unit, currencyFormat, positive: false),
                   Colors.red),
               if (loaded != null && loaded.hasTransfers) ...[
                 const SizedBox(height: 6),
-                _buildTransferRow(loaded, unit, currencyFormat),
+                _buildTransferRow(l10n, loaded, unit, currencyFormat),
               ],
               const Padding(
                 padding: EdgeInsets.only(left: 120, top: 8, bottom: 8),
@@ -748,7 +751,7 @@ class _TransactionListPageState extends State<TransactionListPage>
                   ),
                 ),
               ),
-              if (_otherCurrenciesNote(unit) case final note?) ...[
+              if (_otherCurrenciesNote(l10n, unit) case final note?) ...[
                 const SizedBox(height: 8),
                 Align(
                   alignment: Alignment.centerLeft,
@@ -785,6 +788,7 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// những khoản đó, nên không nói gì thì người dùng thấy "Tiền vào 0" ngay trên một
   /// dòng cộng 5 triệu và kết luận là phần tổng bị hỏng.
   Widget _buildTransferRow(
+    AppLocalizations l10n,
     TransactionLoaded loaded,
     String unit,
     NumberFormat currencyFormat,
@@ -805,15 +809,13 @@ class _TransactionListPageState extends State<TransactionListPage>
         Expanded(
           child: Row(
             children: [
-              const Text('Chuyển ví',
-                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 14)),
+              Text(l10n.walletTransferRow,
+                  style: const TextStyle(color: AppTheme.textSecondary, fontSize: 14)),
               const SizedBox(width: 6),
               Tooltip(
                 message: movedInside
-                    ? 'Tiền chuyển qua lại giữa các ví của bạn.\n'
-                        'Không phải thu nhập hay chi tiêu nên không tính vào hai dòng trên.'
-                    : 'Tiền chuyển từ ví khác của bạn sang.\n'
-                        'Không phải thu nhập hay chi tiêu nên không tính vào hai dòng trên.',
+                    ? l10n.transferMovedInsideTooltip
+                    : l10n.transferFromOtherWalletTooltip,
                 child: Icon(Icons.help_outline,
                     size: 14, color: AppTheme.textSecondary.withValues(alpha: 0.7)),
               ),
@@ -837,7 +839,7 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// Hai tổng chỉ cộng được trong cùng một loại tiền — app không có tỷ giá. Xem gộp mọi
   /// ví mà có cả ví USD lẫn ví VND thì danh sách hiện cả hai, còn phần tổng chỉ tính
   /// một loại. Không nói ra thì con số trông như bị thiếu.
-  String? _otherCurrenciesNote(String unit) {
+  String? _otherCurrenciesNote(AppLocalizations l10n, String unit) {
     if (_selectedWalletId != null) return null;
 
     final walletState = _walletCubit.state;
@@ -851,11 +853,10 @@ class _TransactionListPageState extends State<TransactionListPage>
     if (others.isEmpty) return null;
 
     final unitLabel = unit == 'VND' ? 'VND' : unit;
-    return 'Chỉ tính giao dịch bằng $unitLabel. '
-        'Ví ${others.join(', ')} không cộng vào đây.';
+    return l10n.onlyCountingCurrencyNote(unitLabel, others.join(', '));
   }
 
-  Widget _buildFilterBanner(int matched) {
+  Widget _buildFilterBanner(AppLocalizations l10n, int matched) {
     return Container(
       width: double.infinity,
       color: const Color(0xFFF8FAFC),
@@ -864,8 +865,8 @@ class _TransactionListPageState extends State<TransactionListPage>
         // Nói rõ "đã tải": lọc chạy trên máy, giao dịch của những trang chưa cuộn tới
         // thì chưa có ở đây. Ghi trống trơn "12 kết quả" là hứa nhiều hơn thực tế.
         matched == 0
-            ? 'Không có giao dịch nào đã tải khớp "$_keyword"'
-            : '$matched giao dịch đã tải khớp "$_keyword"',
+            ? l10n.noMatchingLoadedTransactions(_keyword)
+            : l10n.matchingLoadedTransactionsCount(matched, _keyword),
         style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
       ),
     );
@@ -941,7 +942,7 @@ class _TransactionListPageState extends State<TransactionListPage>
     );
   }
 
-  Widget _buildBalanceSection(NumberFormat currencyFormat) {
+  Widget _buildBalanceSection(AppLocalizations l10n, NumberFormat currencyFormat) {
     return BlocBuilder<WalletCubit, WalletState>(
       builder: (context, state) {
         final wallets = state is WalletLoaded ? state.wallets : <Wallet>[];
@@ -954,7 +955,7 @@ class _TransactionListPageState extends State<TransactionListPage>
         // Chọn một ví: số dư đúng ví đó.
         if (selected != null) {
           return _balanceBox(
-            label: 'Số dư ${selected.name}',
+            label: l10n.balanceOfWallet(selected.name),
             main: _formatMoney(selected.balance, selected.currency, currencyFormat),
             others: const [],
           );
@@ -968,7 +969,7 @@ class _TransactionListPageState extends State<TransactionListPage>
         }
 
         if (totals.isEmpty) {
-          return _balanceBox(label: 'Số dư', main: '0 đ', others: const []);
+          return _balanceBox(label: l10n.balanceLabel, main: '0 đ', others: const []);
         }
 
         // Loại tiền chính: theo ví mặc định, không có thì lấy loại có nhiều ví nhất.
@@ -985,7 +986,7 @@ class _TransactionListPageState extends State<TransactionListPage>
             .toList();
 
         return _balanceBox(
-          label: 'Số dư',
+          label: l10n.balanceLabel,
           main: _formatMoney(totals[primary] ?? 0, primary, currencyFormat),
           others: others,
         );
@@ -1035,7 +1036,7 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// Kỳ đang xem lấy từ state của cubit (có đủ trạng thái đang tải, lỗi, tải thêm).
   /// Các kỳ khác lấy từ cache: state luôn mô tả kỳ đang xem, nên nếu trang kề cũng đọc
   /// state thì giữa cú vuốt cả ba trang cùng hiện một bộ số liệu.
-  Widget _buildTabContent(NumberFormat currencyFormat, int period) {
+  Widget _buildTabContent(AppLocalizations l10n, NumberFormat currencyFormat, int period) {
     // Mọi trang dựng cùng một bộ khung, kể cả trang đang xem: giữa cú vuốt kỳ đang xem
     // đổi liên tục, nếu hai nhánh khác kiểu widget thì Flutter tháo cả cây con ra dựng
     // lại và người dùng thấy chớp một nhịp.
@@ -1046,6 +1047,7 @@ class _TransactionListPageState extends State<TransactionListPage>
         valueListenable: _transactionCubit.cacheRevision,
         builder: (context, _, _) {
           return _buildPeriodBody(
+            l10n,
             currencyFormat,
             period,
             period == _periodIndex ? state : _cachedStateOf(period),
@@ -1068,6 +1070,7 @@ class _TransactionListPageState extends State<TransactionListPage>
   }
 
   Widget _buildPeriodBody(
+    AppLocalizations l10n,
     NumberFormat currencyFormat,
     int period,
     TransactionState state,
@@ -1083,12 +1086,13 @@ class _TransactionListPageState extends State<TransactionListPage>
           children: [
             Icon(Icons.error_outline, size: 48, color: Colors.red[300]),
             const SizedBox(height: 12),
-            Text('Không thể tải giao dịch', style: TextStyle(color: AppTheme.textSecondary)),
+            Text(l10n.couldNotLoadTransactions,
+                style: const TextStyle(color: AppTheme.textSecondary)),
             const SizedBox(height: 12),
             ElevatedButton(
               onPressed: () =>
                   _loadTransactions(refreshWallets: true, forceRefresh: true),
-              child: const Text('Thử lại'),
+              child: Text(l10n.retry),
             ),
           ],
         ),
@@ -1107,8 +1111,8 @@ class _TransactionListPageState extends State<TransactionListPage>
               const SizedBox(height: 16),
               Text(
                 _keyword.trim().isEmpty
-                    ? 'Không có giao dịch nào trong kỳ "${_labelOf(period)}"'
-                    : 'Không tìm thấy giao dịch nào khớp "$_keyword"',
+                    ? l10n.noTransactionsInPeriod(_labelOf(period))
+                    : l10n.noTransactionsMatchingKeyword(_keyword),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppTheme.textSecondary),
               ),
@@ -1386,7 +1390,10 @@ class _TransactionListPageState extends State<TransactionListPage>
         .firstOrNull;
     if (name == null || name.trim().isEmpty) return null;
 
-    return tx.type == TransactionType.transferOut ? 'Đến $name' : 'Từ $name';
+    final l10n = AppLocalizations.of(context)!;
+    return tx.type == TransactionType.transferOut
+        ? l10n.transferToWalletName(name)
+        : l10n.transferFromWalletName(name);
   }
 
   Widget _buildListFooter(TransactionLoaded state) {
@@ -1399,11 +1406,12 @@ class _TransactionListPageState extends State<TransactionListPage>
 
     if (state.hasMore) return const SizedBox(height: 24);
 
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Center(
         child: Text(
-          'Đã hiển thị toàn bộ ${state.totalCount} giao dịch',
+          l10n.allTransactionsShownCount(state.totalCount),
           style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
         ),
       ),
@@ -1411,11 +1419,17 @@ class _TransactionListPageState extends State<TransactionListPage>
   }
 
   String _getVietnameseWeekday(DateTime date) {
+    if (Localizations.localeOf(context).languageCode != 'vi') {
+      return DateFormat.E(Localizations.localeOf(context).languageCode).format(date);
+    }
     const weekdays = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
     return 'Thứ ${weekdays[date.weekday % 7]}';
   }
 
   String _getMonthYear(DateTime date) {
+    final locale = Localizations.localeOf(context).languageCode;
+    if (locale != 'vi') return DateFormat.yMMMM(locale).format(date);
+
     const months = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
     return '${months[date.month - 1]} ${date.year}';
   }
@@ -1488,6 +1502,7 @@ class _TransactionListPageState extends State<TransactionListPage>
   }
 
   void _showWalletSelector(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final state = _walletCubit.state;
     final wallets = state is WalletLoaded ? state.wallets : <Wallet>[];
     final currencyFormat = NumberFormat.currency(symbol: '', decimalDigits: 0);
@@ -1503,8 +1518,8 @@ class _TransactionListPageState extends State<TransactionListPage>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Chọn ví',
-                  style: TextStyle(
+              Text(l10n.chooseWallet,
+                  style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.textPrimary)),
@@ -1519,9 +1534,9 @@ class _TransactionListPageState extends State<TransactionListPage>
                   child: const Icon(Icons.all_inbox,
                       color: AppTheme.primaryColor, size: 20),
                 ),
-                title: const Text('Tất cả ví',
-                    style: TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: const Text('Gộp giao dịch của mọi ví'),
+                title: Text(l10n.allWallets,
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text(l10n.allWalletsSubtitle),
                 trailing: _selectedWalletId == null
                     ? const Icon(Icons.check, color: AppTheme.primaryColor)
                     : null,
@@ -1532,10 +1547,10 @@ class _TransactionListPageState extends State<TransactionListPage>
               ),
               const Divider(),
               if (wallets.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Text('Chưa có ví nào',
-                      style: TextStyle(color: AppTheme.textSecondary)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Text(l10n.noWalletsShort,
+                      style: const TextStyle(color: AppTheme.textSecondary)),
                 )
               else
                 Flexible(

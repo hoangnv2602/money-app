@@ -1,3 +1,4 @@
+using System.Net.Mail;
 using System.Security.Cryptography;
 using DDD.Abstractions.Infrastructure;
 using DDD.Abstractions;
@@ -26,6 +27,7 @@ public class AuthService : IAuthService
     private readonly ICustomerDeviceService _deviceService;
     private readonly IGoogleAuthVerifier _googleAuthVerifier;
     private readonly ICustomerService _customerService;
+    private readonly IEmailCodeService _emailCodeService;
 
     public AuthService(
         ICustomerRepository customerRepository,
@@ -41,7 +43,8 @@ public class AuthService : IAuthService
         IEmailService emailService,
         ICustomerDeviceService deviceService,
         IGoogleAuthVerifier googleAuthVerifier,
-        ICustomerService customerService)
+        ICustomerService customerService,
+        IEmailCodeService emailCodeService)
     {
         _customerRepository = customerRepository;
         _adminRepository = adminRepository;
@@ -57,6 +60,7 @@ public class AuthService : IAuthService
         _deviceService = deviceService;
         _googleAuthVerifier = googleAuthVerifier;
         _customerService = customerService;
+        _emailCodeService = emailCodeService;
     }
 
     public async Task<LoginResponse> LoginAsync(LoginRequest request)
@@ -246,6 +250,33 @@ public class AuthService : IAuthService
         };
     }
 
+    public async Task<EmailVerificationSentDto> SendRegistrationCodeAsync(SendRegistrationCodeRequest request)
+    {
+        var email = ValidateEmail(request.Email);
+        await EnsureEmailIsFreeAsync(email);
+        return await _emailCodeService.SendAsync(email);
+    }
+
+    private async Task EnsureEmailIsFreeAsync(string email)
+    {
+        if (await _customerRepository.GetByEmailAsync(email) != null)
+            throw new InvalidOperationException(
+                "Email này đã có tài khoản. Nếu đây là email của bạn, hãy dùng Quên mật khẩu để vào.");
+    }
+
+    private static string ValidateEmail(string? value)
+    {
+        var email = (value ?? string.Empty).Trim();
+
+        // So lại Address vì MailAddress nhận cả dạng "Tên <a@b.com>".
+        return email.Length <= 255
+            && MailAddress.TryCreate(email, out var parsed)
+            && parsed.Address == email
+            && parsed.Host.Contains('.')
+                ? email
+                : throw new ArgumentException("Email không hợp lệ.");
+    }
+
     /// <summary>
     /// Đăng ký tài khoản khách hàng (app mobile). Trả về token dùng được ngay để app vào
     /// thẳng màn hình chính — bắt đăng nhập lại sau khi vừa đăng ký là thừa một bước.
@@ -253,17 +284,15 @@ public class AuthService : IAuthService
     /// </summary>
     public async Task<LoginResponse> RegisterAsync(RegisterRequest request)
     {
-        var email = request.Email;
+        var email = ValidateEmail(request.Email);
         var password = request.Password;
         var fullName = request.FullName;
         var phoneNumber = request.PhoneNumber;
 
         var device = RequireDevice(request.Device);
 
-        var existing = await _customerRepository.GetByEmailAsync(email);
-        if (existing != null)
-            throw new InvalidOperationException(
-                "Email này đã có tài khoản. Nếu đây là email của bạn, hãy dùng Quên mật khẩu để vào.");
+        await EnsureEmailIsFreeAsync(email);
+        await _emailCodeService.EnsureCorrectAsync(email, request.Code);
 
         var customer = new Customer
         {
@@ -272,10 +301,12 @@ public class AuthService : IAuthService
             FullName = fullName,
             PhoneNumber = phoneNumber,
             IsActive = true,
+            EmailVerified = true,
             CreatedAt = DateTime.UtcNow
         };
 
         await _customerRepository.AddAsync(customer);
+        await _emailCodeService.ForgetAsync(email);
 
         // Fire-and-forget: push notification to admin web clients
         _ = Task.Run(async () =>

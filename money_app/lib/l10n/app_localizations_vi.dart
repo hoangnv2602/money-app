@@ -1916,7 +1916,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get emailNotVerified => 'Chưa xác minh';
 
   @override
-  String get verifyLater => 'Để sau';
+  String get wrongEmailGoBack => 'Sai email? Quay lại sửa';
 
   @override
   String get verifyEmailReason =>

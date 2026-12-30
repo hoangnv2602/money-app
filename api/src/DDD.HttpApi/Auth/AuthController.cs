@@ -36,8 +36,17 @@ public class AuthController : ControllerBase
         return Ok(response);
     }
 
+    /// <summary>Bước một của đăng ký: gửi mã 6 số tới email, chưa tạo tài khoản.</summary>
+    [HttpPost("register/code")]
+    [AllowAnonymous]
+    public async Task<ActionResult<EmailVerificationSentDto>> SendRegistrationCode(
+        [FromBody] SendRegistrationCodeRequest request)
+    {
+        return Ok(await _authService.SendRegistrationCodeAsync(request));
+    }
+
     /// <summary>
-    /// Register a new customer account (for mobile app)
+    /// Register a new customer account (for mobile app). Cần mã từ <c>register/code</c>.
     /// </summary>
     [HttpPost("register")]
     [AllowAnonymous]

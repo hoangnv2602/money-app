@@ -3446,11 +3446,11 @@ abstract class AppLocalizations {
   /// **'Chưa xác minh'**
   String get emailNotVerified;
 
-  /// No description provided for @verifyLater.
+  /// No description provided for @wrongEmailGoBack.
   ///
   /// In vi, this message translates to:
-  /// **'Để sau'**
-  String get verifyLater;
+  /// **'Sai email? Quay lại sửa'**
+  String get wrongEmailGoBack;
 
   /// No description provided for @verifyEmailReason.
   ///

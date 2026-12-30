@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/widgets/form_save_bar.dart';
 import '../cubit/auth_cubit.dart';
 import 'verify_email_page.dart';
 import '../../../../core/utils/app_log.dart';
@@ -46,10 +47,12 @@ class _RegisterPageState extends State<RegisterPage> {
     if (!_formKey.currentState!.validate()) return;
 
     try {
-      await _authCubit.register(
-        _emailController.text,
-        _passwordController.text,
-        _nameController.text,
+      await VerifyEmailPage.register(
+        context,
+        _authCubit,
+        email: _emailController.text,
+        password: _passwordController.text,
+        name: _nameController.text,
       );
     } catch (e) {
       if (mounted) {
@@ -69,12 +72,8 @@ class _RegisterPageState extends State<RegisterPage> {
           title: Text(l10n.registerTitle),
         ),
         body: BlocListener<AuthCubit, AuthState>(
-          listener: (context, state) async {
+          listener: (context, state) {
             if (state is AuthAuthenticated) {
-              if (!(state.user?.emailVerified ?? false)) {
-                await VerifyEmailPage.open(context, canSkip: true);
-                if (!context.mounted) return;
-              }
               context.go('/main');
             } else if (state is AuthError) {
               AppLog.error(state.message);
@@ -180,6 +179,15 @@ class _RegisterPageState extends State<RegisterPage> {
                     },
                   ),
                   const SizedBox(height: 32),
+                  BlocBuilder<AuthCubit, AuthState>(
+                    builder: (context, state) => switch (state) {
+                      AuthError(:final message) => Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: FormErrorBox(message),
+                        ),
+                      _ => const SizedBox.shrink(),
+                    },
+                  ),
                   BlocBuilder<AuthCubit, AuthState>(
                     builder: (context, state) {
                       final isLoading = state is AuthLoading;

@@ -9,13 +9,8 @@ public class EmailVerificationCodeConfiguration : IEntityTypeConfiguration<Email
     {
         builder.ToTable("EmailVerificationCodes");
 
-        builder.HasKey(e => e.CustomerId);
-        builder.Property(e => e.CustomerId).ValueGeneratedNever();
+        builder.HasKey(e => e.Email);
+        builder.Property(e => e.Email).HasMaxLength(255);
         builder.Property(e => e.CodeHash).IsRequired().HasMaxLength(255);
-
-        builder.HasOne(e => e.Customer)
-            .WithOne()
-            .HasForeignKey<EmailVerificationCode>(e => e.CustomerId)
-            .OnDelete(DeleteBehavior.Cascade);
     }
 }

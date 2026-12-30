@@ -5,10 +5,12 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/form_save_bar.dart';
 import '../../../../core/widgets/google_logo.dart';
 import '../../../device/presentation/widgets/device_limit_sheet.dart';
 import '../cubit/auth_cubit.dart';
 import 'forgot_password_page.dart';
+import 'verify_email_page.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -62,10 +64,12 @@ class _LoginPageState extends State<LoginPage> {
       if (_isLogin) {
         await _authCubit.login(_emailController.text, _passwordController.text);
       } else {
-        await _authCubit.register(
-          _emailController.text,
-          _passwordController.text,
-          _nameController.text,
+        await VerifyEmailPage.register(
+          context,
+          _authCubit,
+          email: _emailController.text,
+          password: _passwordController.text,
+          name: _nameController.text,
         );
       }
     } catch (e) {
@@ -239,6 +243,15 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                     SizedBox(height: _isLogin ? 12 : 32),
+                    BlocBuilder<AuthCubit, AuthState>(
+                      builder: (context, state) => switch (state) {
+                        AuthError(:final message) => Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: FormErrorBox(message),
+                          ),
+                        _ => const SizedBox.shrink(),
+                      },
+                    ),
                     BlocBuilder<AuthCubit, AuthState>(
                       builder: (context, state) {
                         final isLoading = state is AuthLoading;

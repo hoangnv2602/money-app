@@ -34,7 +34,7 @@ public class PasswordResetTests
 
     private AuthService CreateService() => new(
         _customers, _admins, _roles, _refreshTokens, _passwordHasher, _jwtService, _notifications, _options,
-        _currentUser, _resetTokens, _emailService, _devices, _googleAuthVerifier, _customerService);
+        _currentUser, _resetTokens, _emailService, _devices, _googleAuthVerifier, _customerService, Substitute.For<IEmailCodeService>());
 
     private static Customer Customer(string email) =>
         new() { Id = Guid.NewGuid(), Email = email, PasswordHash = "old-hash", FullName = "User" };

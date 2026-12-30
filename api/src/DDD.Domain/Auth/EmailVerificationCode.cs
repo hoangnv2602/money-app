@@ -1,16 +1,17 @@
 using System.ComponentModel.DataAnnotations;
-using DDD.Customers;
 
 namespace DDD.Auth;
 
 /// <summary>
-/// Mã xác minh email đang chờ của một tài khoản. Mỗi tài khoản tối đa một dòng: xin mã mới
-/// là mã cũ hết giá trị.
+/// Mã xác minh đang chờ của một địa chỉ email. Gắn theo email chứ không theo tài khoản vì
+/// lúc đăng ký thì chưa có tài khoản nào. Mỗi email một dòng: xin mã mới là mã cũ hết giá trị.
 /// </summary>
 public class EmailVerificationCode
 {
+    /// <summary>Luôn ở dạng <see cref="KeyOf"/>.</summary>
     [Key]
-    public Guid CustomerId { get; set; }
+    [MaxLength(255)]
+    public string Email { get; set; } = string.Empty;
 
     [Required]
     [MaxLength(255)]
@@ -31,5 +32,6 @@ public class EmailVerificationCode
 
     public DateTime WindowStartedAt { get; set; }
 
-    public Customer? Customer { get; set; }
+    /// <summary>Đổi hoa thường không được tính là email khác, nếu không giới hạn số thư là vô nghĩa.</summary>
+    public static string KeyOf(string email) => email.Trim().ToLowerInvariant();
 }

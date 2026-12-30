@@ -35,6 +35,7 @@ public static class ApplicationExtensions
 
         // Application Services
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IEmailCodeService, EmailCodeService>();
         services.AddScoped<IEmailVerificationService, EmailVerificationService>();
         services.AddScoped<ICustomerService, CustomerService>();
         services.AddScoped<ICategoryService, CategoryService>();

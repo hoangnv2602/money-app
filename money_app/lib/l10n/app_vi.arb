@@ -818,7 +818,7 @@
   "@leaveWalletMessage": {"placeholders": {"wallet": {"type": "String"}, "owner": {"type": "String"}}},
   "verifyEmail": "Xác minh email",
   "emailNotVerified": "Chưa xác minh",
-  "verifyLater": "Để sau",
+  "wrongEmailGoBack": "Sai email? Quay lại sửa",
   "verifyEmailReason": "Lời mời dùng chung ví gửi theo email, nên app cần chắc email này là của bạn.",
   "verifyEmailToSeeInvitations": "Xác minh email để xem lời mời",
   "verificationCodeSent": "Đã gửi mã 6 số tới {email}. Mã có hiệu lực trong 15 phút. Nhớ xem cả mục thư rác.",

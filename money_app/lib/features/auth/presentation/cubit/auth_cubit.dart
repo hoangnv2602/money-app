@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import '../../../../core/cubit/safe_cubit.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../device/domain/entities/customer_device.dart';
+import '../../domain/entities/email_verification.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/requests/update_customer_request.dart';
@@ -78,16 +79,23 @@ class AuthCubit extends SafeCubit<AuthState> {
     }
   }
 
-  Future<void> register(String email, String password, String name) async {
+  /// Null khi không gửi được; lý do nằm ở [AuthError].
+  Future<EmailVerification?> sendRegistrationCode(String email) async {
     emit(AuthLoading());
     try {
-      await _repository.register(email, password, name);
-      final user = await _repository.getCurrentUser();
-      emit(AuthAuthenticated(user: user));
+      final sent = await _repository.sendRegistrationCode(email);
+      emit(AuthUnauthenticated());
+      return sent;
     } catch (e) {
       emit(AuthError(AppException.from(e).message));
+      return null;
     }
   }
+
+  /// Không tự bắt lỗi và không đổi trạng thái: màn nhập mã đang mở phía trên tự hiện lỗi,
+  /// đóng nó xong thì chỗ gọi mới [checkAuthStatus] để vào app.
+  Future<void> register(String email, String password, String name, String code) =>
+      _repository.register(email, password, name, code);
 
   Future<void> logout() async {
     try {

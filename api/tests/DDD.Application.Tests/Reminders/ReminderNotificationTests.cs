@@ -34,6 +34,9 @@ public class ReminderNotificationTests
         var devices = Substitute.For<ICustomerDeviceRepository>();
         devices.GetActiveByCustomerIdAsync(CustomerId).Returns([]);
         var service = new PushDispatchService(_reminders, _rules, devices,
+            Substitute.For<DDD.WalletShares.IWalletShareRepository>(),
+            Substitute.For<DDD.Customers.ICustomerRepository>(),
+            new WalletActivityQueue(),
             Substitute.For<IPushNotificationService>(),
             NullLogger<PushDispatchService>.Instance);
 

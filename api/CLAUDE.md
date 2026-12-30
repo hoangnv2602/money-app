@@ -189,3 +189,10 @@ Xoá là xoá mềm cho cả bốn bảng này. Unique index nào liên quan ph�
 
 Lấy từ config `Cors:AllowedOrigins`, không có giá trị mặc định — thiếu là app không khởi động được.
 Thêm origin mới (ví dụ cổng Flutter web) vào `appsettings.Development.json`.
+
+## Thông báo ví dùng chung
+
+Service nào ghi, sửa, xoá giao dịch thì **sau khi lưu xong** phải xếp vào `WalletActivityQueue`; thiếu là
+người dùng chung ví không được báo. Đừng gửi push thẳng trong request: người dùng phải chờ Firebase, và
+máy vừa có mạng lại đẩy lên 30 giao dịch thì người kia nhận 30 thông báo. Job nền gom theo (ví, người
+làm) mỗi phút. Người nhận lấy **lúc gửi**, nên ai vừa bị gỡ khỏi ví thì không nhận nữa.

@@ -78,6 +78,7 @@ class _MainPageState extends State<MainPage> {
     sl<WalletInvitationCubit>().start();
     _lifecycle = AppLifecycleListener(onResume: _onResume);
 
+    _sharedWalletTick.addListener(_onResume);
     _pendingRoute.addListener(_openPendingRoute);
     WidgetsBinding.instance.addPostFrameCallback((_) => _openPendingRoute());
 
@@ -130,6 +131,8 @@ class _MainPageState extends State<MainPage> {
 
   ValueNotifier<String?> get _pendingRoute => PushNotificationService.instance.pendingRoute;
 
+  ValueNotifier<int> get _sharedWalletTick => PushNotificationService.instance.sharedWalletTick;
+
   void _openPendingRoute() {
     final route = _pendingRoute.value;
     if (route == null || !mounted) return;
@@ -148,6 +151,7 @@ class _MainPageState extends State<MainPage> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _sharedWalletTick.removeListener(_onResume);
     _pendingRoute.removeListener(_openPendingRoute);
     _connectionSub?.cancel();
     _homeCubit.close();

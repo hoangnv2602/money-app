@@ -46,6 +46,10 @@ class PushNotificationService {
   /// phiên, chen vào lúc đó là màn được mở đứng một mình, bấm quay lại thì thoát app.
   final ValueNotifier<String?> pendingRoute = ValueNotifier(null);
 
+  /// Tăng mỗi khi có push về ví dùng chung lúc app đang mở: màn chính kéo dữ liệu về ngay,
+  /// không thì thông báo nói một đằng còn danh sách bên dưới vẫn như cũ.
+  final ValueNotifier<int> sharedWalletTick = ValueNotifier(0);
+
   Future<void> initialize() async {
     if (_initialized) return;
     _initialized = true;
@@ -147,6 +151,10 @@ class PushNotificationService {
   }
 
   Future<void> _showLocalNotification(RemoteMessage message) async {
+    if (const {'shared_wallet', 'wallet_invitation'}.contains(message.data['type'])) {
+      sharedWalletTick.value++;
+    }
+
     final notification = message.notification;
     if (notification == null) return;
 
@@ -171,7 +179,7 @@ class PushNotificationService {
 
   void _navigateFromPayload(String? payload) => _open(_routeFromPayload(payload));
 
-  void _navigateFromData(Map<String, dynamic> data) => _open(_routeOf(data));
+  void _navigateFromData(Map<String, dynamic> data) => _open(routeOf(data));
 
   void _open(String? route) {
     if (route != null) pendingRoute.value = route;
@@ -181,16 +189,22 @@ class PushNotificationService {
     if (payload == null || payload.isEmpty) return null;
 
     try {
-      return _routeOf(jsonDecode(payload) as Map<String, dynamic>);
+      return routeOf(jsonDecode(payload) as Map<String, dynamic>);
     } catch (e) {
       AppLog.error('Không đọc được payload thông báo', e);
       return null;
     }
   }
 
-  String? _routeOf(Map<String, dynamic> data) => switch (data['type']) {
+  @visibleForTesting
+  static String? routeOf(Map<String, dynamic> data) => switch (data['type']) {
         'reminder' => '/reminders',
         'recurring_rule' => '/recurring',
+        'wallet_invitation' => '/wallet-invitations',
+        'shared_wallet' => Uri(
+            path: '/transactions',
+            queryParameters: {'walletId': data['relatedId'].toString()},
+          ).toString(),
         _ => null,
       };
 

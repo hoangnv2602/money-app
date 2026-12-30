@@ -8,6 +8,7 @@ import '../../features/transaction/presentation/pages/transaction_list_page.dart
 import '../../features/transaction/presentation/pages/add_transaction_page.dart';
 import '../../features/transaction/presentation/pages/transfer_page.dart';
 import '../../features/device/presentation/pages/device_list_page.dart';
+import '../../features/wallet_share/presentation/pages/wallet_invitation_list_page.dart';
 import '../../features/wallet/presentation/pages/savings_goal_list_page.dart';
 import '../../features/reminder/presentation/pages/reminder_list_page.dart';
 import '../../features/wallet/presentation/pages/wallet_list_page.dart';
@@ -80,7 +81,9 @@ class AppRouter {
       GoRoute(
         path: '/transactions',
         name: 'transactions',
-        builder: (context, state) => const TransactionListPage(),
+        builder: (context, state) => TransactionListPage(
+          initialWalletId: state.uri.queryParameters['walletId'],
+        ),
       ),
       GoRoute(
         path: '/transactions/add',
@@ -109,6 +112,13 @@ class AppRouter {
         path: '/budgets',
         name: 'budgets',
         builder: (context, state) => const BudgetListPage(),
+      ),
+
+      // Lời mời dùng chung ví
+      GoRoute(
+        path: '/wallet-invitations',
+        name: 'wallet-invitations',
+        builder: (context, state) => const WalletInvitationListPage(),
       ),
 
       // Subscriptions

@@ -216,6 +216,22 @@ void main() {
   }
 
   group('tìm kiếm', () {
+    testWidgets('mở từ thông báo thì vào đúng ví đó và quay lại được', (tester) async {
+      await open(tester);
+      expect(find.byIcon(Icons.arrow_back), findsNothing);
+
+      Navigator.of(tester.element(find.byType(TransactionListPage))).push(MaterialPageRoute<void>(
+        builder: (_) => const TransactionListPage(initialWalletId: 'w2'),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Momo'), findsWidgets);
+      expect(sl<LastWalletStore>().read(), isNot('w2'));
+
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+      expect(find.byType(TransactionListPage), findsOneWidget);
+    });
+
     testWidgets('thanh đầu có nút tìm và nút ba chấm', (tester) async {
       await open(tester);
 

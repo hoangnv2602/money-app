@@ -41,6 +41,7 @@ class TransactionListPage extends StatefulWidget {
     this.cubit,
     this.reloadSignal,
     this.searchSignal,
+    this.initialWalletId,
   });
 
   /// Cubit do màn hình bao ngoài giữ, để nơi đó nạp lại được sau mỗi thao tác.
@@ -64,6 +65,9 @@ class TransactionListPage extends StatefulWidget {
 
   /// Mỗi lần đổi giá trị là mở ô tìm kiếm.
   final ValueListenable<int>? searchSignal;
+
+  /// Ví cần mở, khi tới đây từ thông báo của ví đó. Null thì mở ví xem gần nhất.
+  final String? initialWalletId;
 
   @override
   State<TransactionListPage> createState() => _TransactionListPageState();
@@ -165,7 +169,7 @@ class _TransactionListPageState extends State<TransactionListPage>
     widget.searchSignal?.addListener(_onSearchSignal);
 
     // Mở lại đúng ví lần trước đang xem thay vì luôn bắt đầu ở "Tất cả ví".
-    _selectedWalletId = _lastWallet.read();
+    _selectedWalletId = widget.initialWalletId ?? _lastWallet.read();
 
     _periodTabController = _newTabController();
 
@@ -539,6 +543,15 @@ class _TransactionListPageState extends State<TransactionListPage>
   Widget _buildHeaderBar(AppLocalizations l10n) {
     return Row(
       children: [
+        // Chỉ khi mở như một màn riêng (từ thông báo); nằm trong tab thì không có gì để quay lại.
+        if (widget.cubit == null && Navigator.canPop(context)) ...[
+          _buildCircleButton(
+            Icons.arrow_back,
+            () => Navigator.pop(context),
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          ),
+          const SizedBox(width: 8),
+        ],
         Expanded(
           child: Align(
             alignment: Alignment.centerLeft,

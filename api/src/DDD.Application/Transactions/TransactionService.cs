@@ -2,6 +2,7 @@ using DDD.Categories;
 using DDD.Common;
 using DDD.Customers;
 using DDD.Exceptions;
+using DDD.Notifications;
 using DDD.Wallets;
 using DDD.WalletShares;
 
@@ -18,6 +19,7 @@ public class TransactionService : ITransactionService
     private readonly ICategoryRepository _categoryRepository;
     private readonly IWalletShareRepository _shareRepository;
     private readonly ICustomerRepository _customerRepository;
+    private readonly WalletActivityQueue _walletActivity;
     private readonly ResourceGuard _guard;
 
     public TransactionService(
@@ -26,6 +28,7 @@ public class TransactionService : ITransactionService
         ICategoryRepository categoryRepository,
         IWalletShareRepository shareRepository,
         ICustomerRepository customerRepository,
+        WalletActivityQueue walletActivity,
         ResourceGuard guard)
     {
         _transactionRepository = transactionRepository;
@@ -33,6 +36,7 @@ public class TransactionService : ITransactionService
         _categoryRepository = categoryRepository;
         _shareRepository = shareRepository;
         _customerRepository = customerRepository;
+        _walletActivity = walletActivity;
         _guard = guard;
     }
 
@@ -243,6 +247,7 @@ public class TransactionService : ITransactionService
         };
 
         await _transactionRepository.AddAsync(transaction);
+        QueueNotice(transaction, WalletActivityKind.Created);
         return await MapAsync(transaction);
     }
 
@@ -308,6 +313,8 @@ public class TransactionService : ITransactionService
         };
 
         await _transactionRepository.AddTransferAsync(outgoing, incoming);
+        QueueNotice(outgoing, WalletActivityKind.Created);
+        QueueNotice(incoming, WalletActivityKind.Created);
 
         outgoing.Wallet = from;
         outgoing.CounterWallet = to;
@@ -333,6 +340,11 @@ public class TransactionService : ITransactionService
         if (transaction.TransferGroupId.HasValue)
             throw new InvalidOperationException(
                 "Không sửa được một vế của giao dịch chuyển tiền. Hãy xoá và tạo lại.");
+
+        // Chụp lại trước khi sửa: người ở ví cũ phải thấy khoản của họ mất đi, không phải khoản mới.
+        var before = _guard.ViewerId is { } editorId
+            ? WalletActivity.Of(transaction, editorId, WalletActivityKind.Deleted)
+            : null;
 
         if (request.WalletId.HasValue && request.WalletId.Value != wallet.Id)
             await MoveToWalletAsync(transaction, wallet, request.WalletId.Value);
@@ -365,6 +377,11 @@ public class TransactionService : ITransactionService
         transaction.UpdatedAt = DateTime.UtcNow;
 
         await _transactionRepository.UpdateAsync(transaction);
+
+        var moved = transaction.WalletId != wallet.Id;
+        if (moved && before != null) _walletActivity.Enqueue(before);
+        QueueNotice(transaction, moved ? WalletActivityKind.Created : WalletActivityKind.Updated);
+
         return await MapAsync(transaction);
     }
 
@@ -409,6 +426,25 @@ public class TransactionService : ITransactionService
         // nhưng cùng chủ, và quyền sở hữu đã được kiểm ở trên qua ví này: chỉ chủ ví tạo
         // được giao dịch chuyển tiền, nên người được chia sẻ không bao giờ xoá được vế nào.
         await _transactionRepository.DeleteAsync(id);
+        QueueNotice(transaction, WalletActivityKind.Deleted);
+
+        if (transaction is { TransferGroupId: not null, CounterWalletId: { } counterWalletId }
+            && _guard.ViewerId is { } viewerId)
+        {
+            _walletActivity.Enqueue(WalletActivity.Of(transaction, viewerId, WalletActivityKind.Deleted) with
+            {
+                WalletId = counterWalletId,
+                // Hai ví khác loại tiền thì số tiền vế kia khác, mà ở đây chỉ cầm vế này.
+                SignedAmount = null
+            });
+        }
+    }
+
+    /// <summary>Admin sửa hộ thì không báo: không có tên khách hàng nào để nói là ai làm.</summary>
+    private void QueueNotice(Transaction transaction, WalletActivityKind kind)
+    {
+        if (_guard.ViewerId is { } actorId)
+            _walletActivity.Enqueue(WalletActivity.Of(transaction, actorId, kind));
     }
 
     /// <summary>

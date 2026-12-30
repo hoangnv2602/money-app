@@ -247,6 +247,7 @@ mỗi lượt đồng bộ.
   `SyncEngine` tải lại từ đầu, vì giao dịch cũ của ví đó nằm trước mốc đồng bộ; ví nào không còn trong
   danh sách thì xoá khỏi máy.
 - Hiện nút sửa/xoá giao dịch theo `Transaction.canEdit`.
+- Push có `type` mới thì thêm màn cần mở vào `PushNotificationService.routeOf`, không thì bấm vào chỉ mở app.
 
 ## Ghi khi không có mạng
 

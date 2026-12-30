@@ -12,4 +12,10 @@ public interface IPushDispatchService
 
     /// <summary>Gửi push cho mọi RecurringRule sắp chạy trong 24h tới, mỗi occurrence một lần.</summary>
     Task NotifyUpcomingRecurringRulesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Báo thay đổi ở ví dùng chung cho những người còn lại trong ví, và lời mời cho người
+    /// được mời. Mỗi người thay đổi trong một ví chỉ thành một thông báo mỗi lượt.
+    /// </summary>
+    Task NotifyWalletActivityAsync(CancellationToken cancellationToken = default);
 }

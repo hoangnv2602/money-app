@@ -53,6 +53,7 @@ public static class ApplicationExtensions
         services.AddScoped<IAdminUserService, AdminUserService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<ICustomerDeviceService, CustomerDeviceService>();
+        services.AddSingleton<WalletActivityQueue>();
         services.AddScoped<IPushDispatchService, PushDispatchService>();
         services.AddScoped<IExchangeRateService, ExchangeRateService>();
         services.AddScoped<ICurrencyService, CurrencyService>();

@@ -3,6 +3,7 @@ using DDD.Abstractions.Infrastructure;
 using DDD.Common;
 using DDD.Customers;
 using DDD.Exceptions;
+using DDD.Notifications;
 using DDD.Wallets;
 using DDD.WalletShares;
 using NSubstitute;
@@ -19,6 +20,7 @@ public class WalletShareServiceTests
     private readonly IWalletShareRepository _shares = Substitute.For<IWalletShareRepository>();
     private readonly ICustomerRepository _customers = Substitute.For<ICustomerRepository>();
     private readonly IEmailService _email = Substitute.For<IEmailService>();
+    private readonly WalletActivityQueue _activity = new();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
 
     public WalletShareServiceTests()
@@ -34,7 +36,7 @@ public class WalletShareServiceTests
     private void SignIn(Customer customer) => _currentUser.CustomerId.Returns(customer.Id);
 
     private WalletShareService CreateService() =>
-        new(_shares, _customers, _email, new ResourceGuard(_currentUser, _wallets, _shares));
+        new(_shares, _customers, _email, _activity, new ResourceGuard(_currentUser, _wallets, _shares));
 
     private WalletShare ArrangeShare(string email = "lan@example.com", Customer? acceptedBy = null)
     {

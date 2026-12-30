@@ -1,5 +1,6 @@
 using DDD.Categories;
 using DDD.Common;
+using DDD.Notifications;
 using DDD.Transactions;
 using DDD.Wallets;
 
@@ -17,6 +18,7 @@ public class RecurringRuleService : IRecurringRuleService
     private readonly ITransactionRepository _transactionRepository;
     private readonly IWalletRepository _walletRepository;
     private readonly ICategoryRepository _categoryRepository;
+    private readonly WalletActivityQueue _walletActivity;
     private readonly ResourceGuard _guard;
 
     public RecurringRuleService(
@@ -24,12 +26,14 @@ public class RecurringRuleService : IRecurringRuleService
         ITransactionRepository transactionRepository,
         IWalletRepository walletRepository,
         ICategoryRepository categoryRepository,
+        WalletActivityQueue walletActivity,
         ResourceGuard guard)
     {
         _ruleRepository = ruleRepository;
         _transactionRepository = transactionRepository;
         _walletRepository = walletRepository;
         _categoryRepository = categoryRepository;
+        _walletActivity = walletActivity;
         _guard = guard;
     }
 
@@ -230,6 +234,8 @@ public class RecurringRuleService : IRecurringRuleService
                     };
 
                     await _transactionRepository.AddAsync(transaction);
+                    _walletActivity.Enqueue(
+                        WalletActivity.Of(transaction, rule.CustomerId, WalletActivityKind.Created));
                     generated.Add(MapGeneratedToDto(transaction, rule));
                 }
 

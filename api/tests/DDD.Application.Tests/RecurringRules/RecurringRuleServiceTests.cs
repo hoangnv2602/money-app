@@ -23,7 +23,7 @@ public class RecurringRuleServiceTests
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
 
     private RecurringRuleService CreateService() =>
-        new(_rules, _transactions, _wallets, _categories,
+        new(_rules, _transactions, _wallets, _categories, new DDD.Notifications.WalletActivityQueue(),
             new ResourceGuard(_currentUser, _wallets, Substitute.For<DDD.WalletShares.IWalletShareRepository>()));
 
     private void SignedInAsAdmin()

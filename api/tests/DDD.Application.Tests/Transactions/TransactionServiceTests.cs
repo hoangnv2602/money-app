@@ -2,6 +2,7 @@ using DDD.Abstractions;
 using DDD.Categories;
 using DDD.Common;
 using DDD.Exceptions;
+using DDD.Notifications;
 using DDD.Transactions;
 using DDD.Customers;
 using DDD.Wallets;
@@ -20,6 +21,7 @@ public class TransactionServiceTests
     private readonly ICategoryRepository _categories = Substitute.For<ICategoryRepository>();
     private readonly IWalletShareRepository _shares = Substitute.For<IWalletShareRepository>();
     private readonly ICustomerRepository _customers = Substitute.For<ICustomerRepository>();
+    private readonly WalletActivityQueue _activity = new();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
 
     public TransactionServiceTests()
@@ -30,7 +32,7 @@ public class TransactionServiceTests
     }
 
     private TransactionService CreateService() =>
-        new(_transactions, _wallets, _categories, _shares, _customers, new ResourceGuard(_currentUser, _wallets, _shares));
+        new(_transactions, _wallets, _categories, _shares, _customers, _activity, new ResourceGuard(_currentUser, _wallets, _shares));
 
     private Guid ArrangeWallet(Guid ownerId, string currency = "VND", string name = "Ví")
     {
@@ -484,5 +486,58 @@ public class TransactionServiceTests
 
         await _transactions.Received(1).GetTotalsAsync(OtherCustomerId, shared, null, null, "VND");
         await _transactions.Received(1).GetTotalsAsync(CustomerId, null, null, null, "VND");
+    }
+
+    [Fact]
+    public async Task Ghi_sửa_xoá_xong_thì_xếp_hàng_báo_cho_người_dùng_chung_ví()
+    {
+        var walletId = ArrangeWallet(CustomerId);
+        var category = ArrangeCategory(TransactionType.Expense);
+
+        await CreateService().CreateAsync(new CreateTransactionRequest
+        {
+            WalletId = walletId, CategoryId = category, Amount = 50000, Description = "Ăn trưa",
+            TransactionType = (int)TransactionType.Expense, TransactionDate = DateTime.UtcNow
+        });
+        var created = Assert.Single(_activity.TakeActivities());
+        Assert.Equal((walletId, CustomerId, WalletActivityKind.Created, -50000m),
+            (created.WalletId, created.ActorId, created.Kind, created.SignedAmount));
+
+        var transaction = ArrangeTransaction(walletId, null);
+        await CreateService().UpdateAsync(transaction.Id, new UpdateTransactionRequest { Note = "x" });
+        await CreateService().DeleteAsync(transaction.Id);
+        Assert.Equal([WalletActivityKind.Updated, WalletActivityKind.Deleted],
+            _activity.TakeActivities().Select(a => a.Kind));
+    }
+
+    [Fact]
+    public async Task Chuyển_giao_dịch_sang_ví_khác_thì_ví_cũ_báo_xoá_ví_mới_báo_ghi()
+    {
+        var from = ArrangeWallet(CustomerId);
+        var to = ArrangeWallet(CustomerId);
+        var transaction = ArrangeTransaction(from, null);
+        var oldAmount = transaction.Amount;
+
+        await CreateService().UpdateAsync(
+            transaction.Id, new UpdateTransactionRequest { WalletId = to, Amount = oldAmount + 1 });
+
+        var notices = _activity.TakeActivities();
+        Assert.Equal([(from, WalletActivityKind.Deleted), (to, WalletActivityKind.Created)],
+            notices.Select(a => (a.WalletId, a.Kind)));
+        Assert.Equal([oldAmount, oldAmount + 1], notices.Select(a => Math.Abs(a.SignedAmount!.Value)));
+    }
+
+    [Fact]
+    public async Task Xoá_giao_dịch_chuyển_tiền_thì_báo_ở_cả_hai_ví()
+    {
+        var from = ArrangeWallet(CustomerId);
+        var to = ArrangeWallet(CustomerId);
+        var leg = ArrangeTransaction(from, null);
+        leg.TransferGroupId = Guid.NewGuid();
+        leg.CounterWalletId = to;
+
+        await CreateService().DeleteAsync(leg.Id);
+
+        Assert.Equal([from, to], _activity.TakeActivities().Select(a => a.WalletId));
     }
 }

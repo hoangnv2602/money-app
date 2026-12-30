@@ -3,6 +3,7 @@ using DDD.Abstractions.Infrastructure;
 using DDD.Common;
 using DDD.Customers;
 using DDD.Exceptions;
+using DDD.Notifications;
 
 namespace DDD.WalletShares;
 
@@ -15,17 +16,20 @@ public class WalletShareService : IWalletShareService
     private readonly IWalletShareRepository _shareRepository;
     private readonly ICustomerRepository _customerRepository;
     private readonly IEmailService _emailService;
+    private readonly WalletActivityQueue _walletActivity;
     private readonly ResourceGuard _guard;
 
     public WalletShareService(
         IWalletShareRepository shareRepository,
         ICustomerRepository customerRepository,
         IEmailService emailService,
+        WalletActivityQueue walletActivity,
         ResourceGuard guard)
     {
         _shareRepository = shareRepository;
         _customerRepository = customerRepository;
         _emailService = emailService;
+        _walletActivity = walletActivity;
         _guard = guard;
     }
 
@@ -63,6 +67,7 @@ public class WalletShareService : IWalletShareService
         var share = new WalletShare { WalletId = walletId, InvitedEmail = email, Permission = permission };
 
         await _shareRepository.AddAsync(share);
+        _walletActivity.EnqueueShare(share.Id);
 
         await _emailService.SendWalletInvitationEmailAsync(
             email, owner.FullName, wallet.Name, permission == WalletSharePermission.Write);
@@ -121,6 +126,7 @@ public class WalletShareService : IWalletShareService
         share.CustomerId = _guard.RequireCustomerId();
         share.AcceptedAt = DateTime.UtcNow;
         await _shareRepository.UpdateAsync(share);
+        _walletActivity.EnqueueShare(share.Id);
     }
 
     public async Task LeaveAsync(Guid walletId)

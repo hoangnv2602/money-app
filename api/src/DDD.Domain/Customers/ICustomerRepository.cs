@@ -4,6 +4,13 @@ public interface ICustomerRepository
 {
     Task<Customer?> GetByIdAsync(Guid id);
     Task<Customer?> GetByEmailAsync(string email);
+
+    /// <summary>
+    /// Người đã chứng minh giữ hộp thư này, không phân biệt hoa thường: tài khoản lưu email
+    /// đúng như lúc gõ, còn lời mời lưu chữ thường.
+    /// </summary>
+    Task<Customer?> GetVerifiedByEmailAsync(string normalizedEmail);
+
     /// <summary>Tên hiển thị theo id; tài khoản đã xoá thì không có trong kết quả.</summary>
     Task<IReadOnlyDictionary<Guid, string>> GetNamesAsync(IReadOnlyCollection<Guid> ids);
 

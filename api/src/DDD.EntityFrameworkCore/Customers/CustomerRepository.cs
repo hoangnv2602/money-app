@@ -27,6 +27,10 @@ public class CustomerRepository : ICustomerRepository
             .FirstOrDefaultAsync(c => c.Email == email);
     }
 
+    public async Task<Customer?> GetVerifiedByEmailAsync(string normalizedEmail) =>
+        await _context.Customers
+            .FirstOrDefaultAsync(c => c.EmailVerified && c.Email.ToLower() == normalizedEmail);
+
     public async Task<IReadOnlyDictionary<Guid, string>> GetNamesAsync(IReadOnlyCollection<Guid> ids) =>
         await _context.Customers
             .Where(c => ids.Contains(c.Id))

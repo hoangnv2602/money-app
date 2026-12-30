@@ -29,7 +29,7 @@ public class ReminderRepository : IReminderRepository
     public async Task<IEnumerable<Reminder>> GetPendingAsync(DateTime asOfDate)
     {
         return await _context.Reminders
-            .Where(r => r.IsActive && !r.IsSent && r.RemindAt <= asOfDate)
+            .Where(r => r.IsActive && !r.IsSent && r.NotifiedAt == null && r.RemindAt <= asOfDate)
             .Include(r => r.Customer)
             .ToListAsync();
     }
@@ -57,12 +57,12 @@ public class ReminderRepository : IReminderRepository
         }
     }
 
-    public async Task MarkAsSentAsync(Guid id)
+    public async Task MarkAsNotifiedAsync(Guid id)
     {
         var reminder = await _context.Reminders.FindAsync(id);
         if (reminder != null)
         {
-            reminder.IsSent = true;
+            reminder.NotifiedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
         }
     }

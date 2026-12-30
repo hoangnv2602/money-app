@@ -1,13 +1,12 @@
 "use client"
 
-import { useState } from "react"
+import { useTheme } from "next-themes"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/shared/ui/card"
 import { Label } from "@/shared/ui/label"
 import { Switch } from "@/shared/ui/switch"
 
 export function SettingsPage() {
-  const [darkMode, setDarkMode] = useState(false)
-  const [emailNotifications, setEmailNotifications] = useState(true)
+  const { resolvedTheme, setTheme } = useTheme()
 
   return (
     <div className="space-y-6">
@@ -27,23 +26,7 @@ export function SettingsPage() {
               <Label>Dark Mode</Label>
               <p className="text-sm text-muted-foreground">Use dark theme</p>
             </div>
-            <Switch checked={darkMode} onCheckedChange={setDarkMode} />
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Notifications</CardTitle>
-          <CardDescription>Manage your notification preferences</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <Label>Email Notifications</Label>
-              <p className="text-sm text-muted-foreground">Receive email updates</p>
-            </div>
-            <Switch checked={emailNotifications} onCheckedChange={setEmailNotifications} />
+            <Switch checked={resolvedTheme === "dark"} onCheckedChange={(on) => setTheme(on ? "dark" : "light")} />
           </div>
         </CardContent>
       </Card>

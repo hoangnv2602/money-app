@@ -7,6 +7,8 @@
 /// gửi giờ địa phương là API nổ `DbUpdateException` ngay khi lưu. Đã xảy ra thật ở màn
 /// chuyển tiền, nơi ngày lấy thẳng từ `DateTime.now()`.
 class CreateRecurringTransactionRequest {
+  /// Id do máy sinh, để tạo được lúc không có mạng và gửi lại không ra hai bản.
+  final String? id;
   final String categoryId;
 
   /// Bỏ trống thì server dùng ví mặc định của người dùng.
@@ -28,6 +30,7 @@ class CreateRecurringTransactionRequest {
   final DateTime? endDate;
 
   const CreateRecurringTransactionRequest({
+    this.id,
     required this.categoryId,
     this.walletId,
     required this.description,
@@ -39,7 +42,21 @@ class CreateRecurringTransactionRequest {
     this.endDate,
   });
 
+  CreateRecurringTransactionRequest withId(String id) => CreateRecurringTransactionRequest(
+        id: id,
+        categoryId: categoryId,
+        walletId: walletId,
+        description: description,
+        amount: amount,
+        transactionType: transactionType,
+        frequency: frequency,
+        dayOfMonth: dayOfMonth,
+        startDate: startDate,
+        endDate: endDate,
+      );
+
   Map<String, dynamic> toJson() => {
+        if (id != null) 'id': id,
         'categoryId': categoryId,
         if (walletId != null) 'walletId': walletId,
         'description': description,

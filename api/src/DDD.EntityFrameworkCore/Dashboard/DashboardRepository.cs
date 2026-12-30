@@ -35,7 +35,8 @@ public class DashboardRepository : IDashboardRepository
                 s.Customer != null ? s.Customer.FullName : string.Empty,
                 s.SubscriptionPlan != null ? s.SubscriptionPlan.Name : string.Empty,
                 s.Status,
-                s.StartDate))
+                s.StartDate,
+                s.EndDate))
             .ToListAsync();
 
     public async Task<IReadOnlyList<TopCategoryRow>> GetTopCategoriesAsync(int take) =>

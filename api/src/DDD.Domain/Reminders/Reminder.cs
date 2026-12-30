@@ -29,7 +29,14 @@ public class Reminder
 
     public DateTime RemindAt { get; set; }
 
+    /// <summary>Người dùng đã đánh dấu làm xong.</summary>
     public bool IsSent { get; set; } = false;
+
+    /// <summary>
+    /// Lúc job nền xử lý lời nhắc này; null = chưa tới lượt. Tách khỏi <see cref="IsSent"/>:
+    /// trước đây dùng chung một cờ nên việc nào vừa tới hạn cũng tự nhảy sang "đã xong".
+    /// </summary>
+    public DateTime? NotifiedAt { get; set; }
 
     public bool IsActive { get; set; } = true;
 

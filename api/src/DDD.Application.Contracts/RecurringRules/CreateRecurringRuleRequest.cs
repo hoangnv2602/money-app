@@ -4,6 +4,12 @@ namespace DDD.RecurringRules;
 
 public class CreateRecurringRuleRequest
 {
+    /// <summary>
+    /// Id do client sinh, dùng khi tạo bản ghi lúc không có mạng. Id đã tồn tại thì trả lại
+    /// chính bản ghi đó: hàng đợi ngoại tuyến có thể gửi một thao tác hai lần.
+    /// </summary>
+    public Guid? Id { get; set; }
+
     public Guid CategoryId { get; set; }
 
     /// <summary>Bỏ trống thì dùng ví mặc định của người dùng.</summary>

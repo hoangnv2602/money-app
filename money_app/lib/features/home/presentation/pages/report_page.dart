@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/finance/finance_calculator.dart';
 import '../../../../core/finance/finance_service.dart';
@@ -318,7 +318,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
     PeriodMode.month => 'T${start.month}',
     PeriodMode.quarter => 'Q${(start.month - 1) ~/ 3 + 1}',
     PeriodMode.year => '${start.year}',
-    _ => DateFormat('dd/MM').format(start),
+    _ => AppDateFormat.dayMonth(start),
   };
 
   void _selectPeriod(int index) {
@@ -935,7 +935,8 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 4),
           Text(
-            '${totals.net >= 0 ? '+' : ''}${AppMoneyFormat.currency(Money.fromStorage(totals.net), _currency)}',
+            AppMoneyFormat.signed(Money.fromStorage(totals.net), _currency,
+                positive: totals.net >= 0),
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,

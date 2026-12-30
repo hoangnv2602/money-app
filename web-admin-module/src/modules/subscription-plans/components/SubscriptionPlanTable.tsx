@@ -81,7 +81,7 @@ export function SubscriptionPlanTable({
       ),
     },
     {
-      key: "duration",
+      key: "durationDays",
       header: "Duration",
       sortable: true,
       render: (plan: SubscriptionPlanDto) => (

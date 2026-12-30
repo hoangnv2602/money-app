@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money_app/core/database/app_database.dart';
+import 'package:money_app/core/sync/offline_writer.dart';
+import 'package:money_app/core/sync/record_cache.dart';
 import 'package:money_app/core/finance/finance_local_datasource.dart';
 import 'package:money_app/core/finance/finance_service.dart';
 import 'package:money_app/core/sync/dao/sync_dao.dart';
@@ -228,6 +230,8 @@ void main() {
     categories = CategoryRepositoryImpl(
       _OfflineCategoryRemote(),
       categoryLocal,
+      OfflineWriter(SyncDao(db), () async {}),
+      RecordCache(db, SyncDao(db)),
     );
   });
 

@@ -43,6 +43,7 @@ class RecurringTransaction extends Equatable {
   final String customerId;
   final String walletId;
   final String? walletName;
+  final String walletCurrency;
   final String categoryId;
   final String? categoryName;
   final double amount;
@@ -69,6 +70,7 @@ class RecurringTransaction extends Equatable {
     required this.customerId,
     required this.walletId,
     this.walletName,
+    this.walletCurrency = 'VND',
     required this.categoryId,
     this.categoryName,
     required this.amount,
@@ -88,6 +90,7 @@ class RecurringTransaction extends Equatable {
       customerId: json['customerId'] as String,
       walletId: json['walletId'] as String,
       walletName: json['walletName'] as String?,
+      walletCurrency: json['walletCurrency'] as String? ?? 'VND',
       categoryId: json['categoryId'] as String,
       categoryName: json['categoryName'] as String?,
       amount: (json['amount'] as num).toDouble(),
@@ -119,6 +122,26 @@ class RecurringTransaction extends Equatable {
     };
   }
 
+  /// Đúng hình dạng [RecurringTransaction.fromJson] đọc vào.
+  Map<String, dynamic> toCacheJson() => {
+        'id': id,
+        'customerId': customerId,
+        'walletId': walletId,
+        'walletName': walletName,
+        'walletCurrency': walletCurrency,
+        'categoryId': categoryId,
+        'categoryName': categoryName,
+        'amount': amount,
+        'description': description,
+        'transactionType': transactionType,
+        'frequency': frequency.value,
+        'dayOfMonth': dayOfMonth,
+        'nextRunDate': nextOccurrence.toUtc().toIso8601String(),
+        'lastRunDate': lastRunDate?.toUtc().toIso8601String(),
+        'isActive': isActive,
+        'createdAt': createdAt.toUtc().toIso8601String(),
+      };
+
   RecurringTransaction copyWith({
     String? id,
     String? customerId,
@@ -138,6 +161,7 @@ class RecurringTransaction extends Equatable {
       customerId: customerId ?? this.customerId,
       walletId: walletId ?? this.walletId,
       walletName: walletName,
+      walletCurrency: walletCurrency,
       categoryId: categoryId ?? this.categoryId,
       categoryName: categoryName,
       amount: amount ?? this.amount,

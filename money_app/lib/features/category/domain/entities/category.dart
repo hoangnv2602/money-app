@@ -40,6 +40,19 @@ class Category extends Equatable {
   /// thuần vì còn cần phân biệt với danh mục con khi vẽ cây 2 cấp.
   bool get isParent => parentCategoryId == null;
 
+  Category copyWith({String? name, String? icon, String? color, bool? isActive}) => Category(
+        id: id,
+        name: name ?? this.name,
+        icon: icon ?? this.icon,
+        color: color ?? this.color,
+        type: type,
+        groupName: groupName,
+        parentCategoryId: parentCategoryId,
+        parentCategoryName: parentCategoryName,
+        isSystem: isSystem,
+        isActive: isActive ?? this.isActive,
+      );
+
   factory Category.fromJson(Map<String, dynamic> json) {
     return Category(
       id: json['id'] as String,

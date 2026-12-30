@@ -2063,7 +2063,7 @@ abstract class AppLocalizations {
   /// No description provided for @recurringSummary.
   ///
   /// In vi, this message translates to:
-  /// **'{frequency}{anchor}, tự ghi {amount} đ ({category}) vào ví {wallet}.'**
+  /// **'{frequency}{anchor}, tự ghi {amount} ({category}) vào ví {wallet}.'**
   String recurringSummary(
     String frequency,
     String anchor,
@@ -2213,7 +2213,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderHintText.
   ///
   /// In vi, this message translates to:
-  /// **'Lời nhắc hiện chỉ nằm trong danh sách \"Nhắc nhở\" — app chưa gửi thông báo ra ngoài, nên hãy mở app để xem việc đến hạn.'**
+  /// **'Tới giờ nhắc, điện thoại sẽ hiện thông báo, kể cả khi đang mất mạng.'**
   String get reminderHintText;
 
   /// No description provided for @createReminderAction.
@@ -2233,6 +2233,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa có mục tiêu nào để gắn.'**
   String get noGoalsToAttach;
+
+  /// No description provided for @reminderHintWeb.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản web không gửi thông báo, hãy mở mục Nhắc nhở để xem việc đến hạn. Dùng app trên điện thoại để được báo đúng giờ.'**
+  String get reminderHintWeb;
 
   /// No description provided for @remindersTitle.
   ///
@@ -2279,7 +2285,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderListExplanation.
   ///
   /// In vi, this message translates to:
-  /// **'Ghi lại những việc đến hạn như đóng tiền nhà, trả nợ, xem lại ngân sách — mở app là thấy việc nào sắp tới.'**
+  /// **'Ghi lại những việc đến hạn như đóng tiền nhà, trả nợ, xem lại ngân sách để không bỏ lỡ.'**
   String get reminderListExplanation;
 
   /// No description provided for @unmark.

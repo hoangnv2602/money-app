@@ -611,6 +611,9 @@ namespace DDD.EntityFrameworkCore.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<DateTime?>("NotifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid?>("RelatedId")
                         .HasColumnType("uuid");
 

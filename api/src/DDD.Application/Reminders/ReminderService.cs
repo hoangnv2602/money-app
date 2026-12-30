@@ -70,6 +70,12 @@ public class ReminderService : IReminderService
     {
         var customerId = _guard.RequireCustomerId();
 
+        if (request.Id is { } id && await _reminderRepository.GetByIdAsync(id) is { } existing)
+        {
+            _guard.EnsureCustomer(existing.CustomerId);
+            return await MapAsync(existing);
+        }
+
         if (string.IsNullOrWhiteSpace(request.Title))
             throw new ArgumentException("Tiêu đề nhắc nhở không được để trống.");
 
@@ -81,6 +87,7 @@ public class ReminderService : IReminderService
 
         var reminder = new Reminder
         {
+            Id = request.Id ?? Guid.NewGuid(),
             CustomerId = customerId,
             Title = request.Title.Trim(),
             Message = request.Message,
@@ -120,6 +127,7 @@ public class ReminderService : IReminderService
             // trong nhóm "đã xong". Chỉ so mốc mới khác mốc cũ mới đổi, để sửa mỗi tiêu đề
             // không vô tình bật lại việc đã làm xong.
             reminder.IsSent = false;
+            reminder.NotifiedAt = null;
         }
 
         if (request.IsSent.HasValue) reminder.IsSent = request.IsSent.Value;

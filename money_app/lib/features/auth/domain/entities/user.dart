@@ -37,6 +37,18 @@ class User extends Equatable {
     );
   }
 
+  /// Đúng hình dạng [User.fromJson] đọc vào.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'email': email,
+    'fullName': name,
+    'isPremium': isPremium,
+    'phoneNumber': phoneNumber,
+    'avatarUrl': avatarUrl,
+    'address': address,
+    'dateOfBirth': dateOfBirth?.toIso8601String(),
+  };
+
   @override
   List<Object?> get props => [
     id,

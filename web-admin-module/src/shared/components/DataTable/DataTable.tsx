@@ -262,7 +262,7 @@ export function DataTable<T extends { id: string }>({
                     className={cn(
                       "h-11",
                       col.className,
-                      col.sortable && "cursor-pointer select-none hover:bg-muted/50",
+                      onSortChange && col.sortable && "cursor-pointer select-none hover:bg-muted/50",
                       col.fixed === "right" && "sticky right-0 bg-background z-10",
                       col.fixed === "left" && "sticky left-0 bg-background z-10"
                     )}
@@ -270,7 +270,7 @@ export function DataTable<T extends { id: string }>({
                   >
                     <div className="flex items-center gap-1">
                       {col.header}
-                      {col.sortable && getSortIcon(col.key)}
+                      {onSortChange && col.sortable && getSortIcon(col.key)}
                     </div>
                   </TableHead>
                 ))}

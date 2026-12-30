@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { customersApi } from "@/modules/customers/api";
 import type { UpdateCustomerFormData } from "@/modules/customers/schemas";
 
-export function useCustomers(params?: { page?: number; pageSize?: number; search?: string }) {
+export function useCustomers(params?: { page?: number; pageSize?: number; search?: string; status?: string }) {
   return useQuery({
     queryKey: ["customers", params],
     queryFn: () => customersApi.getAll(params),

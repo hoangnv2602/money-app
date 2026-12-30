@@ -47,9 +47,9 @@ public class PushDispatchService : IPushDispatchService
                 },
                 cancellationToken);
 
-            // Đánh dấu đã gửi kể cả khi không còn thiết bị nào đăng ký nhận — nếu không,
+            // Đánh dấu đã báo kể cả khi không còn thiết bị nào đăng ký nhận — nếu không,
             // reminder này bị job quét lại mỗi lần chạy mãi mãi.
-            await _reminderRepository.MarkAsSentAsync(reminder.Id);
+            await _reminderRepository.MarkAsNotifiedAsync(reminder.Id);
         }
     }
 

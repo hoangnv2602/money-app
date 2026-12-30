@@ -20,6 +20,15 @@ class CategoryGroup extends Equatable {
         },
       );
 
+  /// Đúng hình dạng [CategoryGroup.fromJson] đọc vào.
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'categories': [
+          for (final type in types) {'transactionType': type},
+        ],
+      };
+
   @override
   List<Object?> get props => [id, name, types];
 }

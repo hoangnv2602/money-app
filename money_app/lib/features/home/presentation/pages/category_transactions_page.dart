@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/finance/finance_service.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
@@ -44,6 +45,7 @@ class CategoryTransactionsPage extends StatefulWidget {
 
 class _CategoryTransactionsPageState extends State<CategoryTransactionsPage> {
   late Future<List<Transaction>> _future;
+  String _currency = FinanceService.defaultCurrency;
 
   @override
   void initState() {
@@ -52,6 +54,13 @@ class _CategoryTransactionsPageState extends State<CategoryTransactionsPage> {
   }
 
   Future<List<Transaction>> _load() async {
+    final service = sl<FinanceService>();
+    // Cùng cách suy loại tiền với màn báo cáo mở ra trang này, nên danh sách cộng lại
+    // khớp đúng con số vừa bấm vào.
+    final currency = await service.resolveCurrency(widget.walletId);
+    final currencies = await service.walletCurrencies();
+    _currency = currency;
+
     final transactions = await sl<TransactionRepository>().getTransactions(
       walletId: widget.walletId,
       startDate: widget.start,
@@ -62,6 +71,7 @@ class _CategoryTransactionsPageState extends State<CategoryTransactionsPage> {
     final categoryIds = widget.categoryIds;
     final filtered =
         transactions
+            .where((t) => (currencies[t.walletId] ?? currency) == currency)
             .where(
               (t) => categoryIds == null
                   ? !t.type.isTransfer
@@ -187,7 +197,11 @@ class _CategoryTransactionsPageState extends State<CategoryTransactionsPage> {
                   ),
                 ),
                 Text(
-                  '${_dayTotal(dayTransactions) >= 0 ? '+' : ''}${AppMoneyFormat.decimal(_dayTotal(dayTransactions))} đ',
+                  AppMoneyFormat.signed(
+                    _dayTotal(dayTransactions),
+                    _currency,
+                    positive: _dayTotal(dayTransactions) >= 0,
+                  ),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -279,7 +293,7 @@ class _CategoryTransactionsPageState extends State<CategoryTransactionsPage> {
               ),
             ),
             Text(
-              '${isOutgoing ? '-' : '+'}${AppMoneyFormat.decimal(tx.amount)} đ',
+              AppMoneyFormat.signed(tx.amount, _currency, positive: !isOutgoing),
               style: TextStyle(
                 color: tx.isTransfer
                     ? AppTheme.textSecondary

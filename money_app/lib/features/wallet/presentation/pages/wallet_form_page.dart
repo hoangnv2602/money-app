@@ -260,7 +260,8 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
               ),
             ),
           ),
-          _buildSaveButton(l10n),
+          if (_openAmountField == null || !AmountKeypad.coversSaveBar(context))
+            _buildSaveButton(l10n),
           // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
           if (_openAmountField != null) _buildAmountKeypad(),
         ],

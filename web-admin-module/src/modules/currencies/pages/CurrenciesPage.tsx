@@ -10,14 +10,11 @@ import { Badge } from "@/shared/ui/badge"
 import { DeleteDialog } from "@/shared/components"
 import type { Currency } from "@/modules/currencies/types"
 import type { CreateCurrencyFormData, UpdateCurrencyFormData } from "@/modules/currencies/schemas"
-import type { SortDirection } from "@/shared/components/DataTable"
 
 export function CurrenciesPage() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [search, setSearch] = useState("")
-  const [sortKey, setSortKey] = useState("")
-  const [sortDirection, setSortDirection] = useState<SortDirection>(null)
 
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
@@ -32,11 +29,6 @@ export function CurrenciesPage() {
   const handleSearch = useCallback((value: string) => {
     setSearch(value)
     setPage(1)
-  }, [])
-
-  const handleSortChange = useCallback((key: string, direction: SortDirection) => {
-    setSortKey(key)
-    setSortDirection(direction)
   }, [])
 
   const handleOpenCreateDialog = () => {
@@ -175,9 +167,6 @@ export function CurrenciesPage() {
         searchPlaceholder="Tìm theo mã hoặc tên..."
         onSearch={handleSearch}
         searchValue={search}
-        sortKey={sortKey}
-        sortDirection={sortDirection}
-        onSortChange={handleSortChange}
       />
 
       <CurrencyDialog

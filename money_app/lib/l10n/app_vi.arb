@@ -500,7 +500,7 @@
   "@recurringSummaryAnchor": {
     "placeholders": {"day": {"type": "int"}}
   },
-  "recurringSummary": "{frequency}{anchor}, tự ghi {amount} đ ({category}) vào ví {wallet}.",
+  "recurringSummary": "{frequency}{anchor}, tự ghi {amount} ({category}) vào ví {wallet}.",
   "@recurringSummary": {
     "placeholders": {
       "frequency": {"type": "String"},
@@ -540,11 +540,12 @@
   "relatedBudgetLabel": "Ngân sách liên quan",
   "relatedGoalLabel": "Mục tiêu liên quan",
   "notAttached": "Không gắn",
-  "reminderHintText": "Lời nhắc hiện chỉ nằm trong danh sách \"Nhắc nhở\" — app chưa gửi thông báo ra ngoài, nên hãy mở app để xem việc đến hạn.",
+  "reminderHintText": "Tới giờ nhắc, điện thoại sẽ hiện thông báo, kể cả khi đang mất mạng.",
   "createReminderAction": "Tạo nhắc nhở",
   "noBudgetsToAttach": "Chưa có ngân sách nào để gắn.",
   "noGoalsToAttach": "Chưa có mục tiêu nào để gắn.",
 
+  "reminderHintWeb": "Bản web không gửi thông báo, hãy mở mục Nhắc nhở để xem việc đến hạn. Dùng app trên điện thoại để được báo đúng giờ.",
   "remindersTitle": "Nhắc nhở",
   "couldNotLoadReminders": "Không tải được nhắc nhở",
   "sectionCount": "{title} ({count})",
@@ -555,7 +556,7 @@
   "doneSection": "Đã xong",
   "addReminder": "Thêm nhắc nhở",
   "noRemindersYet": "Chưa có nhắc nhở nào",
-  "reminderListExplanation": "Ghi lại những việc đến hạn như đóng tiền nhà, trả nợ, xem lại ngân sách — mở app là thấy việc nào sắp tới.",
+  "reminderListExplanation": "Ghi lại những việc đến hạn như đóng tiền nhà, trả nợ, xem lại ngân sách để không bỏ lỡ.",
   "unmark": "Bỏ đánh dấu",
   "markDone": "Đánh dấu đã xong",
   "holdToDeleteMultiline": "Giữ để\nxoá",

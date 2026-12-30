@@ -1,37 +1,135 @@
+import 'package:uuid/uuid.dart';
+
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/sync/dao/sync_dao.dart';
+import '../../../../core/sync/offline_writer.dart';
+import '../../../../core/sync/record_cache.dart';
+import '../../../category/data/datasources/category_local_datasource.dart';
+import '../../../wallet/data/datasources/wallet_local_datasource.dart';
 import '../../domain/entities/recurring_transaction.dart';
 import '../../domain/repositories/recurring_transaction_repository.dart';
 import '../datasources/recurring_transaction_remote_datasource.dart';
 import '../../domain/requests/create_recurring_transaction_request.dart';
 import '../../domain/requests/update_recurring_transaction_request.dart';
 
-/// Recurring transaction repository implementation
+/// Máy chỉ giữ quy tắc. Sinh giao dịch từ quy tắc luôn là việc của server: để máy cùng
+/// sinh thì mỗi kỳ có hai giao dịch.
 class RecurringTransactionRepositoryImpl implements RecurringTransactionRepository {
-  final RecurringTransactionRemoteDataSource _remoteDataSource;
+  static const _type = 'recurring';
 
-  RecurringTransactionRepositoryImpl(this._remoteDataSource);
+  final RecurringTransactionRemoteDataSource _remoteDataSource;
+  final WalletLocalDataSource _wallets;
+  final CategoryLocalDataSource _categories;
+  final OfflineWriter _writer;
+  final RecordCache _cache;
+
+  RecurringTransactionRepositoryImpl(
+    this._remoteDataSource,
+    this._wallets,
+    this._categories,
+    this._writer,
+    this._cache,
+  );
 
   @override
   Future<List<RecurringTransaction>> getRecurringTransactions() async {
-    return _remoteDataSource.getRecurringTransactions();
+    await _writer.flush();
+
+    try {
+      final fetched = await _remoteDataSource.getRecurringTransactions();
+      await _cache.replaceAll(_type, fetched.map((r) => r.toCacheJson()));
+    } on AppException catch (e) {
+      if (!e.isOffline) rethrow;
+      if (!await _cache.hasSnapshot(_type) && (await _cache.read(_type)).isEmpty) rethrow;
+    }
+
+    return (await _cache.read(_type)).map(RecurringTransaction.fromJson).toList()
+      ..sort((a, b) => a.nextOccurrence.compareTo(b.nextOccurrence));
   }
 
   @override
   Future<RecurringTransaction> getRecurringTransaction(String id) async {
-    return _remoteDataSource.getRecurringTransaction(id);
+    try {
+      return await _remoteDataSource.getRecurringTransaction(id);
+    } on AppException catch (e) {
+      final cached = await _cache.find(_type, id);
+      if (!e.isOffline || cached == null) rethrow;
+      return RecurringTransaction.fromJson(cached);
+    }
   }
 
   @override
-  Future<RecurringTransaction> createRecurringTransaction(CreateRecurringTransactionRequest request) async {
-    return _remoteDataSource.createRecurringTransaction(request);
+  Future<RecurringTransaction> createRecurringTransaction(
+      CreateRecurringTransactionRequest request) {
+    final id = const Uuid().v4();
+    final withId = request.withId(id);
+
+    return _writer.write(
+      entityType: _type,
+      entityId: id,
+      action: SyncActionType.create,
+      payload: withId.toJson(),
+      online: () => _remoteDataSource.createRecurringTransaction(withId),
+      offline: () async {
+        final wallet = (await _wallets.getWallets())
+            .where((w) => request.walletId == null ? w.isDefault : w.id == request.walletId)
+            .firstOrNull;
+        if (wallet == null) {
+          throw const AppException('Hãy chọn ví cho giao dịch định kỳ.');
+        }
+        final category = (await _categories.getCategories())
+            .where((c) => c.id == request.categoryId)
+            .firstOrNull;
+        final frequency = RecurringFrequencyExtension.fromValue(request.frequency);
+
+        return _saveLocally(RecurringTransaction(
+          id: id,
+          customerId: '',
+          walletId: wallet.id,
+          walletName: wallet.name,
+          walletCurrency: wallet.currency,
+          categoryId: request.categoryId,
+          categoryName: category?.name,
+          amount: request.amount,
+          description: request.description,
+          transactionType: request.transactionType,
+          frequency: frequency,
+          dayOfMonth:
+              frequency.isMonthBased ? request.dayOfMonth ?? request.startDate.day : null,
+          nextOccurrence: request.startDate,
+          createdAt: DateTime.now(),
+        ));
+      },
+    );
   }
 
   @override
-  Future<RecurringTransaction> updateRecurringTransaction(String id, UpdateRecurringTransactionRequest request) async {
-    return _remoteDataSource.updateRecurringTransaction(id, request);
+  Future<RecurringTransaction> updateRecurringTransaction(
+          String id, UpdateRecurringTransactionRequest request) =>
+      _writer.write(
+        entityType: _type,
+        entityId: id,
+        action: SyncActionType.update,
+        payload: request.toJson(),
+        online: () => _remoteDataSource.updateRecurringTransaction(id, request),
+        offline: () async {
+          final current = await _cache.find(_type, id);
+          if (current == null) throw const AppException('Không tìm thấy giao dịch định kỳ.');
+          return _saveLocally(RecurringTransaction.fromJson({...current, ...request.toJson()}));
+        },
+      );
+
+  Future<RecurringTransaction> _saveLocally(RecurringTransaction rule) async {
+    await _cache.putUnsynced(_type, rule.toCacheJson());
+    return rule;
   }
 
   @override
-  Future<void> deleteRecurringTransaction(String id) async {
-    await _remoteDataSource.deleteRecurringTransaction(id);
-  }
+  Future<void> deleteRecurringTransaction(String id) => _writer.write<void>(
+        entityType: _type,
+        entityId: id,
+        action: SyncActionType.delete,
+        online: () => _remoteDataSource.deleteRecurringTransaction(id),
+        offline: () => _cache.markDeleted(_type, id),
+      );
 }

@@ -107,7 +107,7 @@ void main() {
       // Chạm vào database để Drift thực sự chạy migration.
       final transactions = await db.select(db.transactionsTable).get();
 
-      expect(db.schemaVersion, 10);
+      expect(db.schemaVersion, 11);
 
       // Bảng cache được dựng lại nên rỗng — đúng như migration mô tả.
       expect(transactions, isEmpty);
@@ -711,6 +711,24 @@ void main() {
     expect(row.name, 'Ăn uống');
     expect(row.isSystem, isTrue);
     expect(row.isActive, isTrue);
+    await db.close();
+  });
+
+  test('nâng từ v10 thêm bảng bản sao, giữ nguyên hàng đợi chưa gửi', () async {
+    var db = AppDatabase.forTesting(NativeDatabase(file));
+    await db.into(db.syncQueue).insert(SyncQueueCompanion.insert(
+          entityType: 'transaction', entityId: 't-1', actionType: 'create', payload: '{}'));
+    await db.close();
+
+    final raw = sqlite3.open(file.path)
+      ..execute('DROP TABLE cached_records_table')
+      ..execute('PRAGMA user_version = 10');
+    // ignore: deprecated_member_use — bản sqlite3 đang dùng chưa có close().
+    raw.dispose();
+
+    db = AppDatabase.forTesting(NativeDatabase(file));
+    expect(await db.select(db.cachedRecordsTable).get(), isEmpty);
+    expect((await db.select(db.syncQueue).getSingle()).entityId, 't-1');
     await db.close();
   });
 }

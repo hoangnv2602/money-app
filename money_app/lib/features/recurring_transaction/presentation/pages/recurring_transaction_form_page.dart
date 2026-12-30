@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_date_format.dart';
+import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -144,7 +145,8 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
         body: Column(
           children: [
             Expanded(child: _buildForm(l10n)),
-            _buildSaveBar(context, l10n),
+            if (!_amountKeypadOpen || !AmountKeypad.coversSaveBar(context))
+              _buildSaveBar(context, l10n),
             // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
             if (_amountKeypadOpen)
               AmountKeypad(
@@ -213,7 +215,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
               label: l10n.endLabel,
               value: _endDate == null
                   ? l10n.noLimit
-                  : DateFormat('dd/MM/yyyy').format(_endDate!),
+                  : AppDateFormat.date(_endDate!),
               valueColor: _endDate == null ? AppTheme.textSecondary : null,
               onTap: () => _pickDate(isStart: false),
               trailing: _endDate == null
@@ -320,7 +322,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  DateFormat('dd/MM/yyyy').format(_startDate),
+                  AppDateFormat.date(_startDate),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,
@@ -358,7 +360,6 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
   Widget _buildSummary(AppLocalizations l10n) {
     if (!_canSave) return const SizedBox.shrink();
 
-    final format = NumberFormat.currency(symbol: '', decimalDigits: 0);
     final anchor = _frequency.isMonthBased
         ? l10n.recurringSummaryAnchor(_dayOfMonth ?? _startDate.day)
         : '';
@@ -372,7 +373,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
       ),
       child: Text(
         l10n.recurringSummary(
-            _frequency.label, anchor, format.format(_amount), _category!.name, _wallet!.name),
+            _frequency.label, anchor, AppMoneyFormat.currency(_amount, _wallet!.currency), _category!.name, _wallet!.name),
         style: TextStyle(fontSize: 13, color: AppTheme.textPrimary),
       ),
     );

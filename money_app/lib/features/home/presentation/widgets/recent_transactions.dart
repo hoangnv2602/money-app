@@ -178,7 +178,7 @@ class RecentTransactions extends StatelessWidget {
             ),
           ),
           Text(
-            '${tx.type.isOutgoing ? '-' : '+'}${AppMoneyFormat.currency(tx.amount, currency)}',
+            AppMoneyFormat.signed(tx.amount, currency, positive: !tx.type.isOutgoing),
             style: TextStyle(
               color: _amountColor(tx),
               fontSize: 14,

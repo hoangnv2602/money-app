@@ -2,8 +2,8 @@ import 'package:equatable/equatable.dart';
 
 /// Lời nhắc của người dùng.
 ///
-/// Việc "còn bao nhiêu ngày" và "đã quá hạn chưa" do server tính để mọi thiết bị
-/// hiểu giống nhau, client không tự so ngày.
+/// Việc "còn bao nhiêu ngày" và "đã quá hạn chưa" tính lại mỗi lần đọc ([asOf]): danh sách
+/// có thể lấy từ bản lưu trong máy, con số server tính hôm trước thì nay đã sai.
 class Reminder extends Equatable {
   final String id;
   final String title;
@@ -59,6 +59,45 @@ class Reminder extends Equatable {
       isActive: json['isActive'] as bool? ?? true,
     );
   }
+
+  static String typeNameOf(int type) => switch (type) {
+        1 => 'Ngân sách',
+        2 => 'Hoá đơn',
+        3 => 'Mục tiêu',
+        4 => 'Định kỳ',
+        _ => 'Tự đặt',
+      };
+
+  Reminder asOf(DateTime now) => Reminder(
+        id: id,
+        title: title,
+        message: message,
+        reminderType: reminderType,
+        reminderTypeName: reminderTypeName,
+        relatedId: relatedId,
+        relatedName: relatedName,
+        remindAt: remindAt,
+        daysUntil: DateTime.utc(remindAt.year, remindAt.month, remindAt.day)
+            .difference(DateTime.utc(now.year, now.month, now.day))
+            .inDays,
+        isOverdue: isPending && remindAt.isBefore(now),
+        isSent: isSent,
+        isActive: isActive,
+      );
+
+  /// Đúng hình dạng [Reminder.fromJson] đọc vào.
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'message': message,
+        'reminderType': reminderType,
+        'reminderTypeName': reminderTypeName,
+        'relatedId': relatedId,
+        'relatedName': relatedName,
+        'remindAt': remindAt.toUtc().toIso8601String(),
+        'isSent': isSent,
+        'isActive': isActive,
+      };
 
   /// Còn phải làm: chưa đánh dấu xong và chưa tắt.
   bool get isPending => isActive && !isSent;

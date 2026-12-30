@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/finance/finance_calculator.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -158,9 +158,6 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
   }
 
   Widget _buildGoalCard(AppLocalizations l10n, Wallet wallet) {
-    final format = NumberFormat.currency(symbol: '', decimalDigits: 0);
-    final unit = wallet.currency == 'VND' ? 'đ' : wallet.currency;
-
     final currentAmount = Money.toStorage(wallet.balance);
     final targetAmount = Money.toStorage(wallet.targetAmount!);
     final remaining = FinanceCalculator.goalRemainingAmount(
@@ -243,7 +240,8 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '${format.format(wallet.balance)} / ${format.format(wallet.targetAmount)} $unit',
+                  '${AppMoneyFormat.decimal(wallet.balance)} / '
+                  '${AppMoneyFormat.currency(wallet.targetAmount!, wallet.currency)}',
                   style: TextStyle(fontSize: 13, color: AppTheme.textPrimary),
                 ),
                 Text(
@@ -252,7 +250,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
                 ),
               ],
             ),
-            if (_buildHint(l10n, status, remaining, daysLeft, monthlyNeeded, format, unit) case final hint?) ...[
+            if (_buildHint(l10n, status, remaining, daysLeft, monthlyNeeded, wallet.currency) case final hint?) ...[
               const SizedBox(height: 6),
               Text(hint, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
             ],
@@ -269,19 +267,18 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
     int remaining,
     int? daysLeft,
     int? monthlyNeeded,
-    NumberFormat format,
-    String unit,
+    String currency,
   ) {
     if (status == 2) return l10n.goalReached;
 
-    final parts = <String>[l10n.goalStillNeeds('${format.format(Money.fromStorage(remaining))} $unit')];
+    final parts = <String>[l10n.goalStillNeeds(AppMoneyFormat.currency(Money.fromStorage(remaining), currency))];
 
     if (daysLeft != null) {
       parts.add(daysLeft < 0 ? l10n.goalOverdueBy(daysLeft.abs()) : l10n.goalDaysLeft(daysLeft));
     }
 
     if (monthlyNeeded != null) {
-      parts.add(l10n.goalMonthlyNeeded('${format.format(Money.fromStorage(monthlyNeeded))} $unit'));
+      parts.add(l10n.goalMonthlyNeeded(AppMoneyFormat.currency(Money.fromStorage(monthlyNeeded), currency)));
     }
 
     return parts.join(' • ');

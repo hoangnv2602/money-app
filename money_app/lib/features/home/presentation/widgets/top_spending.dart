@@ -39,7 +39,7 @@ class TopSpending extends StatelessWidget {
                   ),
                 ),
                 GestureDetector(
-                  onTap: () => _openDetail(context, l10n),
+                  onTap: () => openHomeExpenseDetail(context),
                   child: Text(
                     l10n.viewDetails,
                     style: TextStyle(
@@ -70,26 +70,6 @@ class TopSpending extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-
-  /// Home hiển thị theo (tháng, năm) chọn riêng chứ không theo chỉ số kỳ như sổ giao
-  /// dịch/báo cáo — quy đổi sang cùng chỉ số đó (0 = tương lai, 1 = tháng hiện tại) để
-  /// mở đúng kỳ đang xem trên trang chi tiết.
-  void _openDetail(BuildContext context, AppLocalizations l10n) {
-    final cubit = context.read<HomeCubit>();
-    final now = DateTime.now();
-    final back = (now.year - cubit.year) * 12 + (now.month - cubit.month);
-
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => CategoryBreakdownDetailPage(
-          isIncomeSide: false,
-          title: l10n.expenseDetailTitle,
-          initialPeriodIndex: TransactionPeriod.current + back,
-        ),
-      ),
     );
   }
 
@@ -231,4 +211,27 @@ class TopSpending extends StatelessWidget {
         return Icons.category_outlined;
     }
   }
+}
+
+/// Mở báo cáo chi tiết khoản chi của tháng đang xem ở Trang chủ. Dùng chung cho mọi thẻ
+/// có nút "Xem chi tiết".
+///
+/// Home hiển thị theo (tháng, năm) chọn riêng chứ không theo chỉ số kỳ như sổ giao
+/// dịch/báo cáo — quy đổi sang cùng chỉ số đó (0 = tương lai, 1 = tháng hiện tại) để
+/// mở đúng kỳ đang xem trên trang chi tiết.
+void openHomeExpenseDetail(BuildContext context) {
+  final cubit = context.read<HomeCubit>();
+  final now = DateTime.now();
+  final back = (now.year - cubit.year) * 12 + (now.month - cubit.month);
+
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => CategoryBreakdownDetailPage(
+        isIncomeSide: false,
+        title: AppLocalizations.of(context)!.expenseDetailTitle,
+        initialPeriodIndex: TransactionPeriod.current + back,
+      ),
+    ),
+  );
 }

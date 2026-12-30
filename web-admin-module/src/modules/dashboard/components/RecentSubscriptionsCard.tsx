@@ -36,7 +36,7 @@ export function RecentSubscriptionsCard({ subscriptions }: RecentSubscriptionsCa
                   <p className="text-sm font-medium">{sub.customerName}</p>
                   <p className="text-xs text-muted-foreground">{sub.planName}</p>
                 </div>
-                <Badge variant={sub.status === 'active' ? 'default' : 'secondary'}>
+                <Badge variant={sub.status === 'Active' ? 'default' : 'secondary'}>
                   {sub.status}
                 </Badge>
               </div>

@@ -172,8 +172,10 @@ void main() {
 
   testWidgets('bố cục đúng như thiết kế: Huỷ, tiêu đề, ba tab, các dòng nhập',
       (tester) async {
-    await tester.binding.setSurfaceSize(const Size(420, 900));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.view
+      ..physicalSize = const Size(420, 900)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
 
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('vi'),

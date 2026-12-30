@@ -6,6 +6,7 @@ import '../../../../core/utils/app_money_format.dart';
 import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
 import '../../../../l10n/app_localizations.dart';
+import 'top_spending.dart';
 
 /// Điểm nhấn chi tiêu trong tháng: danh mục tốn nhiều nhất, trung bình mỗi ngày và
 /// so sánh với tháng trước. Toàn bộ số liệu do API tính (`/transactions/overview`).
@@ -60,7 +61,7 @@ class MoneyInsider extends StatelessWidget {
                   ),
                 ],
               ),
-              child: _buildContent(l10n, state, overview, currencyCode),
+              child: _buildContent(context, l10n, state, overview, currencyCode),
             ),
           ],
         );
@@ -69,6 +70,7 @@ class MoneyInsider extends StatelessWidget {
   }
 
   Widget _buildContent(
+    BuildContext context,
     AppLocalizations l10n,
     HomeState state,
     HomeOverview? overview,
@@ -169,7 +171,7 @@ class MoneyInsider extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: TextButton(
-            onPressed: () {},
+            onPressed: () => openHomeExpenseDetail(context),
             style: TextButton.styleFrom(foregroundColor: AppTheme.primaryColor),
             child: Text(l10n.viewDetails),
           ),

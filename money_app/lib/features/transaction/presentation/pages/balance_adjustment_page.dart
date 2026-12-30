@@ -163,7 +163,8 @@ class _BalanceAdjustmentPageState extends State<BalanceAdjustmentPage> {
             ),
           ),
         ),
-        _buildSaveBar(l10n),
+        if (!_amountKeypadOpen || !AmountKeypad.coversSaveBar(context))
+          _buildSaveBar(l10n),
         // Bàn phím số nằm dưới nút Lưu, giống mọi ô nhập tiền khác trong app.
         if (_amountKeypadOpen) _buildAmountKeypad(),
       ],

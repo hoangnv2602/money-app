@@ -6,6 +6,8 @@
 /// gửi giờ địa phương là API nổ `DbUpdateException` ngay khi lưu. Đã xảy ra thật ở màn
 /// chuyển tiền, nơi ngày lấy thẳng từ `DateTime.now()`.
 class CreateReminderRequest {
+  /// Id do máy sinh, để tạo được lúc không có mạng và gửi lại không ra hai bản.
+  final String? id;
   final String title;
   final String? message;
 
@@ -19,6 +21,7 @@ class CreateReminderRequest {
   final DateTime remindAt;
 
   const CreateReminderRequest({
+    this.id,
     required this.title,
     this.message,
     this.reminderType,
@@ -26,7 +29,17 @@ class CreateReminderRequest {
     required this.remindAt,
   });
 
+  CreateReminderRequest withId(String id) => CreateReminderRequest(
+        id: id,
+        title: title,
+        message: message,
+        reminderType: reminderType,
+        relatedId: relatedId,
+        remindAt: remindAt,
+      );
+
   Map<String, dynamic> toJson() => {
+        if (id != null) 'id': id,
         'title': title,
         if (message != null) 'message': message,
         if (reminderType != null) 'reminderType': reminderType,

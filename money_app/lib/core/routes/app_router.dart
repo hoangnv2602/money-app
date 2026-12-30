@@ -85,7 +85,7 @@ class AppRouter {
       GoRoute(
         path: '/transactions/add',
         name: 'add-transaction',
-        builder: (context, state) => const AddTransactionPage(),
+        builder: (context, state) => const Scaffold(body: AddTransactionPage()),
       ),
 
       // Thiết bị đã đăng nhập

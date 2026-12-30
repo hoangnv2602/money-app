@@ -15,4 +15,12 @@ class AppDateFormat {
   static AppDatePattern get _pattern => sl<DateFormatCubit>().state;
 
   static String date(DateTime value) => DateFormat(_pattern.pattern).format(value);
+
+  /// Ngày và tháng, bỏ năm, giữ đúng thứ tự người dùng chọn: "28/08" hoặc "08/28".
+  static String dayMonth(DateTime value) =>
+      DateFormat(_pattern.pattern.replaceAll(RegExp(r'[-/]?yyyy[-/]?'), '')).format(value);
+
+  /// Kèm thứ bằng chữ: "Thứ Sáu, 28/08/2026".
+  static String weekdayDate(DateTime value, String languageCode) =>
+      '${DateFormat('EEEE', languageCode).format(value)}, ${date(value)}';
 }

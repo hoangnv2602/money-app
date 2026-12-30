@@ -8,6 +8,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { NativeSelect } from "@/shared/ui/native-select";
 import { Switch } from "@/shared/ui/switch";
+import { CATEGORY_TYPES } from "@/modules/categories/constants";
 import type { Category } from "@/modules/categories/types";
 import { createCategorySchema, updateCategorySchema, type CreateCategoryFormData, type UpdateCategoryFormData } from "@/modules/categories/schemas";
 
@@ -84,8 +85,9 @@ export function CategoryDialog({ isOpen, onClose, editingCategory, onSubmit, isP
               {...form.register("transactionType", { valueAsNumber: true })}
             >
               <option value="">Select type</option>
-              <option value="1">Income</option>
-              <option value="2">Expense</option>
+              {Object.entries(CATEGORY_TYPES).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
             </NativeSelect>
           </div>
 

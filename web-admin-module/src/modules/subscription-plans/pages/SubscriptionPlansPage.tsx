@@ -11,6 +11,7 @@ import {
 import { SubscriptionPlanTable, SubscriptionPlanDialog } from "@/modules/subscription-plans/components"
 import { DeleteDialog } from "@/shared/components"
 import { Button } from "@/shared/ui/button"
+import { applyLocalTable } from "@/shared/utils"
 import type { SortDirection } from "@/shared/components/DataTable"
 import type { SubscriptionPlanDto } from "@/modules/subscription-plans/types"
 import type { CreateSubscriptionPlanFormData, UpdateSubscriptionPlanFormData } from "@/modules/subscription-plans/schemas"
@@ -30,6 +31,15 @@ export function SubscriptionPlansPage() {
   })
 
   const { data: plans = [], isLoading } = useSubscriptionPlans()
+  const { rows, total } = applyLocalTable(plans, {
+    search,
+    searchText: (plan) => plan.name,
+    isActive: filterValues.isActive,
+    sortKey,
+    sortDirection,
+    page,
+    pageSize,
+  })
   const createPlan = useCreateSubscriptionPlan()
   const updatePlan = useUpdateSubscriptionPlan()
   const deletePlan = useDeleteSubscriptionPlan()
@@ -96,8 +106,8 @@ export function SubscriptionPlansPage() {
       </div>
 
       <SubscriptionPlanTable
-        plans={plans}
-        total={plans.length}
+        plans={rows}
+        total={total}
         page={page}
         pageSize={pageSize}
         isLoading={isLoading}
@@ -123,7 +133,10 @@ export function SubscriptionPlansPage() {
           },
         ]}
         filterValues={filterValues}
-        onFilterChange={(key, value) => setFilterValues((prev) => ({ ...prev, [key]: value }))}
+        onFilterChange={(key, value) => {
+          setFilterValues((prev) => ({ ...prev, [key]: value }))
+          setPage(1)
+        }}
       />
 
       <SubscriptionPlanDialog

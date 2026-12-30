@@ -14,6 +14,6 @@ public interface IDashboardRepository
     Task<IReadOnlyList<TopCategoryRow>> GetTopCategoriesAsync(int take);
 }
 
-public record RecentSubscriptionRow(Guid Id, string CustomerName, string PlanName, string Status, DateTime StartDate);
+public record RecentSubscriptionRow(Guid Id, string CustomerName, string PlanName, string Status, DateTime StartDate, DateTime EndDate);
 
 public record TopCategoryRow(Guid Id, string Name, int TransactionCount);

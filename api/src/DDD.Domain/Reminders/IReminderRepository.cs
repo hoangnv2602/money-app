@@ -8,5 +8,5 @@ public interface IReminderRepository
     Task<Reminder> AddAsync(Reminder reminder);
     Task UpdateAsync(Reminder reminder);
     Task DeleteAsync(Guid id);
-    Task MarkAsSentAsync(Guid id);
+    Task MarkAsNotifiedAsync(Guid id);
 }

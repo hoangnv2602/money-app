@@ -18,6 +18,10 @@ class AmountKeypad extends StatelessWidget {
   /// Bấm XONG: đóng bàn phím, số cuối cùng đã được chốt.
   final VoidCallback onDone;
 
+  /// Màn hình thấp thì nút Lưu nhường chỗ khi bàn phím mở, nếu không ô số tiền không còn
+  /// chỗ để hiện. Bấm XONG là nút Lưu trở lại.
+  static bool coversSaveBar(BuildContext context) => MediaQuery.sizeOf(context).height < 700;
+
   const AmountKeypad({
     super.key,
     required this.expression,

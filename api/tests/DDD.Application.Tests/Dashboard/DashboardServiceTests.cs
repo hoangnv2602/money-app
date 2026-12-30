@@ -62,7 +62,8 @@ public class DashboardServiceTests
 
         _dashboard.GetRecentSubscriptionsAsync(Arg.Any<int>()).Returns(new[]
         {
-            new RecentSubscriptionRow(subscriptionId, "Nguyễn Văn A", "Premium Monthly", "Active", startDate)
+            new RecentSubscriptionRow(subscriptionId, "Nguyễn Văn A", "Premium Monthly", "Active", startDate, DateTime.UtcNow.AddDays(5)),
+            new RecentSubscriptionRow(Guid.NewGuid(), "B", "Premium", "Active", startDate, DateTime.UtcNow.AddDays(-1))
         });
         _dashboard.GetTopCategoriesAsync(Arg.Any<int>()).Returns(new[]
         {
@@ -71,7 +72,8 @@ public class DashboardServiceTests
 
         var stats = await CreateService().GetStatsAsync();
 
-        var subscription = Assert.Single(stats.RecentSubscriptions);
+        Assert.Equal(["Active", "Expired"], stats.RecentSubscriptions.Select(s => s.Status));
+        var subscription = stats.RecentSubscriptions[0];
         Assert.Equal(subscriptionId, subscription.Id);
         Assert.Equal("Nguyễn Văn A", subscription.CustomerName);
         Assert.Equal("Premium Monthly", subscription.PlanName);

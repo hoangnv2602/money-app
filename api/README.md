@@ -1,6 +1,6 @@
 # SupperApp API
 
-.NET 10 Web API theo cấu trúc DDD. Solution: `SupperApp.slnx`.
+.NET 11 Web API theo cấu trúc DDD. Solution: `SupperApp.slnx`.
 
 ## Cấu hình
 

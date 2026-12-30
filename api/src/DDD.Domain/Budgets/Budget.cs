@@ -1,0 +1,109 @@
+using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations;
+using DDD.Categories;
+using DDD.Common;
+using DDD.Customers;
+using DDD.Transactions;
+using DDD.Wallets;
+
+namespace DDD.Budgets;
+
+/// <summary>
+/// Hạn mức chi tiêu của một người dùng trong một khoảng ngày (<see cref="StartDate"/> -
+/// <see cref="EndDate"/>), thuộc một trong các loại kỳ ở <see cref="BudgetPeriodType"/>.
+/// Ngân sách thuộc về người dùng chứ không thuộc ví: "Ăn uống 5 triệu/tháng" phải tính
+/// mọi khoản ăn uống bất kể trả bằng ví nào. <see cref="WalletId"/> chỉ dùng khi người
+/// dùng cố ý bó ngân sách vào một ví.
+/// Số đã tiêu không lưu ở đây mà tính từ <see cref="Transaction"/> khi cần.
+/// </summary>
+public class Budget : ISyncable
+{
+    [Key]
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public Guid CustomerId { get; set; }
+    public Customer? Customer { get; set; }
+
+    /// <summary>Null = áp dụng cho mọi ví của người dùng.</summary>
+    public Guid? WalletId { get; set; }
+    public Wallet? Wallet { get; set; }
+
+    [Required]
+    [MaxLength(100)]
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Loại tiền của hạn mức. Bắt buộc phải có: số đã tiêu được cộng từ giao dịch của
+    /// nhiều ví, mà mỗi ví một loại tiền — không có cột này thì 40 USD sẽ bị cộng thẳng
+    /// vào hạn mức tính bằng VND.
+    /// </summary>
+    [Required]
+    [MaxLength(3)]
+    public string Currency { get; set; } = "VND";
+
+    [Column(TypeName = "decimal(18,2)")]
+    public decimal Amount { get; set; }
+
+    public BudgetPeriodType PeriodType { get; set; } = BudgetPeriodType.Month;
+
+    /// <summary>Ngày đầu kỳ, 00:00 UTC.</summary>
+    public DateTime StartDate { get; set; }
+
+    /// <summary>Ngày cuối kỳ (bao gồm), 00:00 UTC — kỳ chứa ngày X khi StartDate &lt;= X &lt;= EndDate.</summary>
+    public DateTime EndDate { get; set; }
+
+    /// <summary>Hết kỳ này thì job nền tự tạo kỳ kế tiếp cùng độ dài, cùng hạn mức.</summary>
+    public bool IsRecurring { get; set; }
+
+    /// <summary>
+    /// Đã sinh kỳ kế tiếp chưa. Chặn job nền sinh trùng khi chạy lại (server tắt/deploy
+    /// giữa chừng) — xem <see cref="BudgetService.ProcessRecurringBudgetsInternalAsync"/>.
+    /// </summary>
+    public bool HasRecurredForward { get; set; }
+
+    /// <summary>Null = ngân sách tổng cho cả kỳ, không bó theo danh mục.</summary>
+    public Guid? CategoryId { get; set; }
+    public Category? Category { get; set; }
+
+    public bool IsActive { get; set; } = true;
+
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? UpdatedAt { get; set; }
+
+    /// <summary>Có giá trị nghĩa là bản ghi đã bị xoá; xem <see cref="ISoftDelete"/>.</summary>
+    public DateTime? DeletedAt { get; set; }
+
+    /// <summary>
+    /// Mốc bắt đầu/kết thúc của kỳ kế tiếp, cùng loại và cùng độ dài với kỳ này. Tuần/tuỳ
+    /// chỉnh thì cộng thẳng số ngày; tháng/quý/năm thì cộng theo tháng dương lịch để không
+    /// trôi ngày qua các tháng ngắn/dài khác nhau (yêu cầu <see cref="StartDate"/> đã là
+    /// ngày 1 của tháng/quý/năm — <see cref="BudgetService"/> đảm bảo điều này lúc tạo).
+    /// </summary>
+    public (DateTime NextStart, DateTime NextEnd) CalculateNextPeriod()
+    {
+        switch (PeriodType)
+        {
+            case BudgetPeriodType.Week:
+                return (StartDate.AddDays(7), EndDate.AddDays(7));
+
+            case BudgetPeriodType.Custom:
+                var span = EndDate - StartDate;
+                var nextStart = EndDate.AddDays(1);
+                return (nextStart, nextStart.Add(span));
+
+            case BudgetPeriodType.Month:
+            case BudgetPeriodType.Quarter:
+            case BudgetPeriodType.Year:
+            default:
+                var months = PeriodType switch
+                {
+                    BudgetPeriodType.Quarter => 3,
+                    BudgetPeriodType.Year => 12,
+                    _ => 1
+                };
+                var start = StartDate.AddMonths(months);
+                var end = start.AddMonths(months).AddDays(-1);
+                return (start, end);
+        }
+    }
+}

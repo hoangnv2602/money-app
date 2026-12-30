@@ -6,19 +6,28 @@ import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/app_constants.dart';
+import '../locale/locale_cubit.dart';
+import '../settings/theme_mode_cubit.dart';
+import '../settings/overview_display_mode_cubit.dart';
+import '../settings/week_start_cubit.dart';
+import '../settings/money_format_cubit.dart';
+import '../settings/date_format_cubit.dart';
 import '../../features/auth/data/datasources/auth_remote_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/cubit/auth_cubit.dart';
 import '../../features/budget/data/datasources/budget_remote_datasource.dart';
-import '../../features/goal/data/datasources/goal_remote_datasource.dart';
-import '../../features/goal/data/repositories/goal_repository_impl.dart';
-import '../../features/goal/domain/repositories/goal_repository.dart';
-import '../../features/goal/presentation/cubit/goal_cubit.dart';
+import '../../features/device/data/datasources/device_remote_datasource.dart';
+import '../../features/device/data/repositories/device_repository_impl.dart';
+import '../../features/device/domain/repositories/device_repository.dart';
+import '../../features/device/presentation/cubit/device_cubit.dart';
 import '../../features/reminder/data/datasources/reminder_remote_datasource.dart';
 import '../../features/reminder/data/repositories/reminder_repository_impl.dart';
 import '../../features/reminder/domain/repositories/reminder_repository.dart';
 import '../../features/reminder/presentation/cubit/reminder_cubit.dart';
+import '../../features/currency/data/datasources/currency_remote_datasource.dart';
+import '../../features/currency/data/repositories/currency_repository_impl.dart';
+import '../../features/currency/domain/repositories/currency_repository.dart';
 import '../../features/home/data/datasources/home_remote_datasource.dart';
 import '../../features/home/data/repositories/home_repository_impl.dart';
 import '../../features/home/domain/repositories/home_repository.dart';
@@ -30,10 +39,10 @@ import '../../features/category/data/datasources/category_remote_datasource.dart
 import '../../features/category/data/repositories/category_repository_impl.dart';
 import '../../features/category/domain/repositories/category_repository.dart';
 import '../../features/category/presentation/cubit/category_cubit.dart';
-import '../../features/recurring_transaction/data/datasources/recurring_remote_datasource.dart';
-import '../../features/recurring_transaction/data/repositories/recurring_repository_impl.dart';
-import '../../features/recurring_transaction/domain/repositories/recurring_repository.dart';
-import '../../features/recurring_transaction/presentation/cubit/recurring_cubit.dart';
+import '../../features/recurring_transaction/data/datasources/recurring_transaction_remote_datasource.dart';
+import '../../features/recurring_transaction/data/repositories/recurring_transaction_repository_impl.dart';
+import '../../features/recurring_transaction/domain/repositories/recurring_transaction_repository.dart';
+import '../../features/recurring_transaction/presentation/cubit/recurring_transaction_cubit.dart';
 import '../../features/subscription/data/datasources/subscription_remote_datasource.dart';
 import '../../features/subscription/data/repositories/subscription_repository_impl.dart';
 import '../../features/subscription/domain/repositories/subscription_repository.dart';
@@ -50,14 +59,19 @@ import '../../features/wallet/domain/repositories/wallet_repository.dart';
 import '../../features/wallet/presentation/cubit/wallet_cubit.dart';
 import '../database/app_database.dart';
 import '../network/api_service.dart';
+import '../exchange_rate/exchange_rate_service.dart';
 import '../sync/dao/sync_dao.dart';
 import '../sync/services/connectivity_service.dart';
-import '../sync/services/retry_handler.dart';
 import '../sync/services/sync_logger.dart';
-import '../sync/services/sync_scheduler.dart';
-import '../sync/sync_executor.dart';
-import '../sync/sync_manager.dart';
-import '../sync/sync_service.dart';
+import '../finance/finance_local_datasource.dart';
+import '../finance/finance_service.dart';
+import '../../features/budget/data/datasources/budget_local_datasource.dart';
+import '../../features/category/data/datasources/category_local_datasource.dart';
+import '../sync/sync_api.dart';
+import '../sync/sync_engine.dart';
+import '../device/device_identity.dart';
+import '../preferences/last_wallet_store.dart';
+import '../database/local_data_owner.dart';
 
 final sl = GetIt.instance;
 
@@ -65,28 +79,44 @@ Future<void> initializeDependencies() async {
   // ========== External Dependencies ==========
   final sharedPreferences = await SharedPreferences.getInstance();
   sl.registerSingleton<SharedPreferences>(sharedPreferences);
+  sl.registerLazySingleton<LastWalletStore>(() => LastWalletStore(sl<SharedPreferences>()));
+  // Singleton (không phải factory) — đổi ngôn ngữ phải áp dụng ngay cho mọi màn đang
+  // mở, không riêng gì màn Tài khoản nơi đặt nút bấm. Ba cài đặt hiển thị dưới đây
+  // cũng vậy: ngày đầu tuần, kiểu số tiền, định dạng ngày.
+  sl.registerSingleton<LocaleCubit>(LocaleCubit(sl<SharedPreferences>()));
+  sl.registerSingleton<ThemeModeCubit>(ThemeModeCubit(sl<SharedPreferences>()));
+  sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
+  sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
+  sl.registerSingleton<DateFormatCubit>(DateFormatCubit(sl<SharedPreferences>()));
+  sl.registerSingleton<OverviewDisplayModeCubit>(
+    OverviewDisplayModeCubit(sl<SharedPreferences>()),
+  );
+  // Danh tính thiết bị: luồng đăng nhập cần trước cả khi có token.
+  sl.registerLazySingleton<DeviceIdentity>(() => DeviceIdentity(sl<SharedPreferences>()));
   sl.registerSingleton<FlutterSecureStorage>(const FlutterSecureStorage());
   sl.registerSingleton<Connectivity>(Connectivity());
 
   // ========== Logger ==========
-  sl.registerSingleton<Logger>(Logger(
-    level: Level.debug,
-    printer: PrettyPrinter(
-      methodCount: 2,
-      errorMethodCount: 8,
-      lineLength: 120,
-      colors: true,
+  sl.registerSingleton<Logger>(
+    Logger(
+      level: Level.debug,
+      printer: PrettyPrinter(
+        methodCount: 2,
+        errorMethodCount: 8,
+        lineLength: 120,
+        colors: true,
+      ),
     ),
-  ));
+  );
 
   // ========== Dio ==========
   sl.registerSingleton<Dio>(_createDio());
 
   // ========== Core Services ==========
-  sl.registerSingleton<ApiService>(ApiService(
-    dio: sl<Dio>(),
-    secureStorage: sl<FlutterSecureStorage>(),
-  ));
+  sl.registerSingleton<ApiService>(
+    ApiService(dio: sl<Dio>(), secureStorage: sl<FlutterSecureStorage>()),
+  );
+  sl.registerLazySingleton<ExchangeRateService>(() => ExchangeRateService(sl<ApiService>()));
 
   // ========== Database ==========
   sl.registerSingleton<AppDatabase>(AppDatabase());
@@ -95,178 +125,265 @@ Future<void> initializeDependencies() async {
   // ========== SYNC SERVICES ==========
 
   // Sync Logger (must be registered first)
-  sl.registerSingleton<SyncLogger>(SyncLogger(logger: sl<Logger>(), prefix: 'Sync'));
+  sl.registerSingleton<SyncLogger>(
+    SyncLogger(logger: sl<Logger>(), prefix: 'Sync'),
+  );
 
   // Connectivity Service
-  sl.registerSingleton<ConnectivityService>(ConnectivityService(
-    connectivity: sl<Connectivity>(),
-    logger: sl<Logger>(),
-  ));
-
-  // Retry Handler
-  sl.registerSingleton<RetryHandler>(RetryHandler(
-    logger: sl<Logger>(),
-    config: RetryConfig.sync,
-  ));
-
-  // Sync Scheduler
-  sl.registerSingleton<SyncScheduler>(SyncScheduler(
-    logger: sl<Logger>(),
-    config: const SyncScheduleConfig(),
-  ));
-
-  // Sync Executor
-  sl.registerLazySingleton<SyncExecutor>(() => SyncExecutor(
-    dio: sl<Dio>(),
-    syncDao: sl<SyncDao>(),
-    logger: sl<SyncLogger>(),
-    config: const SyncExecutorConfig(),
-  ));
-
-  // Sync Service
-  sl.registerSingleton<SyncService>(SyncService(
-    syncDao: sl<SyncDao>(),
-    connectivityService: sl<ConnectivityService>(),
-    executor: sl<SyncExecutor>(),
-    scheduler: sl<SyncScheduler>(),
-    retryHandler: sl<RetryHandler>(),
-    logger: sl<SyncLogger>(),
-    config: const SyncConfig(),
-  ));
-
-  // Sync Manager (main entry point)
-  sl.registerSingleton<SyncManager>(SyncManager(
-    syncService: sl<SyncService>(),
-    logger: sl<SyncLogger>(),
-  ));
+  sl.registerSingleton<ConnectivityService>(
+    ConnectivityService(connectivity: sl<Connectivity>(), logger: sl<Logger>()),
+  );
 
   // ========== DATA SOURCES ==========
 
   // Auth
-  sl.registerLazySingleton<AuthRemoteDataSource>(() => AuthRemoteDataSourceImpl(sl<ApiService>()));
+  sl.registerLazySingleton<AuthRemoteDataSource>(
+    () => AuthRemoteDataSourceImpl(sl<ApiService>(), sl<DeviceIdentity>()),
+  );
+
+  // Device
+  sl.registerLazySingleton<DeviceRemoteDataSource>(
+    () => DeviceRemoteDataSourceImpl(sl<ApiService>(), sl<DeviceIdentity>()),
+  );
 
   // Transaction
-  sl.registerLazySingleton<TransactionLocalDataSource>(() => TransactionLocalDataSourceImpl(sl<AppDatabase>()));
-  sl.registerLazySingleton<TransactionRemoteDataSource>(() => TransactionRemoteDataSourceImpl(sl<ApiService>()));
+  sl.registerLazySingleton<TransactionLocalDataSource>(
+    () => TransactionLocalDataSourceImpl(sl<AppDatabase>()),
+  );
+  sl.registerLazySingleton<TransactionRemoteDataSource>(
+    () => TransactionRemoteDataSourceImpl(sl<ApiService>()),
+  );
 
   // Wallet
-  sl.registerLazySingleton<WalletLocalDataSource>(() => WalletLocalDataSourceImpl(sl<AppDatabase>()));
-  sl.registerLazySingleton<WalletRemoteDataSource>(() => WalletRemoteDataSourceImpl(sl<ApiService>()));
+  sl.registerLazySingleton<WalletLocalDataSource>(
+    () => WalletLocalDataSourceImpl(sl<AppDatabase>()),
+  );
+  sl.registerLazySingleton<WalletRemoteDataSource>(
+    () => WalletRemoteDataSourceImpl(sl<ApiService>()),
+  );
 
   // Category
-  sl.registerLazySingleton<CategoryRemoteDataSource>(() => CategoryRemoteDataSourceImpl(sl<ApiService>()));
+  sl.registerLazySingleton<CategoryRemoteDataSource>(
+    () => CategoryRemoteDataSourceImpl(sl<ApiService>()),
+  );
 
   // Budget
-  sl.registerLazySingleton<BudgetRemoteDataSource>(() => BudgetRemoteDataSourceImpl(sl<ApiService>()));
+  sl.registerLazySingleton<BudgetRemoteDataSource>(
+    () => BudgetRemoteDataSourceImpl(sl<ApiService>()),
+  );
 
   // Home (màn hình tổng quan)
-  sl.registerLazySingleton<HomeRemoteDataSource>(() => HomeRemoteDataSourceImpl(sl<ApiService>()));
+  sl.registerLazySingleton<HomeRemoteDataSource>(
+    () => HomeRemoteDataSourceImpl(sl<ApiService>()),
+  );
 
-  // Mục tiêu tiết kiệm
-  sl.registerLazySingleton<GoalRemoteDataSource>(() => GoalRemoteDataSourceImpl(sl<ApiService>()));
+  sl.registerLazySingleton<ReminderRemoteDataSource>(
+    () => ReminderRemoteDataSourceImpl(sl<ApiService>()),
+  );
 
-  sl.registerLazySingleton<ReminderRemoteDataSource>(() => ReminderRemoteDataSourceImpl(sl<ApiService>()));
-
+  // Currency (danh sách đơn vị tiền tệ cho phép chọn khi tạo ví)
+  sl.registerLazySingleton<CurrencyRemoteDataSource>(
+    () => CurrencyRemoteDataSourceImpl(sl<ApiService>()),
+  );
+  sl.registerLazySingleton<CurrencyRepository>(
+    () => CurrencyRepositoryImpl(sl<CurrencyRemoteDataSource>()),
+  );
 
   // Subscription
-  sl.registerLazySingleton<SubscriptionRemoteDataSource>(() => SubscriptionRemoteDataSourceImpl(sl<ApiService>()));
+  sl.registerLazySingleton<SubscriptionRemoteDataSource>(
+    () => SubscriptionRemoteDataSourceImpl(sl<ApiService>()),
+  );
 
   // Recurring
-  sl.registerLazySingleton<RecurringRemoteDataSource>(() => RecurringRemoteDataSourceImpl(sl<ApiService>()));
+  sl.registerLazySingleton<RecurringTransactionRemoteDataSource>(
+    () => RecurringTransactionRemoteDataSourceImpl(sl<ApiService>()),
+  );
 
   // ========== REPOSITORIES ==========
 
-  sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(
-    remoteDataSource: sl<AuthRemoteDataSource>(),
-    secureStorage: sl<FlutterSecureStorage>(),
-  ));
+  sl.registerLazySingleton<AuthRepository>(
+    () => AuthRepositoryImpl(
+      remoteDataSource: sl<AuthRemoteDataSource>(),
+      secureStorage: sl<FlutterSecureStorage>(),
+      localData: LocalDataOwner(
+        sl<AppDatabase>(),
+        sl<SharedPreferences>(),
+        sl<LastWalletStore>(),
+      ),
+    ),
+  );
 
-  sl.registerLazySingleton<TransactionRepository>(() => TransactionRepositoryImpl(
-    remoteDataSource: sl<TransactionRemoteDataSource>(),
-    localDataSource: sl<TransactionLocalDataSource>(),
-  ));
+  // Số liệu tổng hợp tính tại máy — xem core/finance/.
+  sl.registerLazySingleton<FinanceLocalDataSource>(
+    () => FinanceLocalDataSourceImpl(sl<AppDatabase>()),
+  );
+  sl.registerLazySingleton<FinanceService>(
+    () => FinanceService(sl<FinanceLocalDataSource>(), sl<AppDatabase>()),
+  );
 
-  sl.registerLazySingleton<WalletRepository>(() => WalletRepositoryImpl(
-    remoteDataSource: sl<WalletRemoteDataSource>(),
-    localDataSource: sl<WalletLocalDataSource>(),
-  ));
+  sl.registerLazySingleton<SyncApi>(() => SyncApiImpl(sl<ApiService>()));
+  sl.registerLazySingleton<SyncEngine>(
+    () => SyncEngine(sl<AppDatabase>(), sl<SyncDao>(), sl<SyncApi>()),
+  );
 
-  sl.registerLazySingleton<CategoryRepository>(() => CategoryRepositoryImpl(sl<CategoryRemoteDataSource>()));
+  sl.registerLazySingleton<TransactionRepository>(
+    () => TransactionRepositoryImpl(
+      remoteDataSource: sl<TransactionRemoteDataSource>(),
+      localDataSource: sl<TransactionLocalDataSource>(),
+      financeService: sl<FinanceService>(),
+      outbox: sl<SyncDao>(),
+      // Vừa xếp hàng xong thì thử gửi ngay; không có mạng thì im lặng bỏ qua.
+      onQueued: () => sl<SyncEngine>().pushPending(),
+    ),
+  );
 
-  sl.registerLazySingleton<BudgetRepository>(() => BudgetRepositoryImpl(sl<BudgetRemoteDataSource>()));
+  sl.registerLazySingleton<WalletRepository>(
+    () => WalletRepositoryImpl(
+      remoteDataSource: sl<WalletRemoteDataSource>(),
+      localDataSource: sl<WalletLocalDataSource>(),
+      financeService: sl<FinanceService>(),
+      outbox: sl<SyncDao>(),
+      onQueued: () => sl<SyncEngine>().pushPending(),
+    ),
+  );
 
+  sl.registerLazySingleton<CategoryLocalDataSource>(
+    () => CategoryLocalDataSourceImpl(sl<AppDatabase>()),
+  );
+  sl.registerLazySingleton<CategoryRepository>(
+    () => CategoryRepositoryImpl(
+      sl<CategoryRemoteDataSource>(),
+      sl<CategoryLocalDataSource>(),
+    ),
+  );
 
-  sl.registerLazySingleton<SubscriptionRepository>(() => SubscriptionRepositoryImpl(sl<SubscriptionRemoteDataSource>()));
+  sl.registerLazySingleton<BudgetLocalDataSource>(
+    () => BudgetLocalDataSourceImpl(sl<AppDatabase>()),
+  );
+  sl.registerLazySingleton<BudgetRepository>(
+    () => BudgetRepositoryImpl(
+      sl<BudgetRemoteDataSource>(),
+      sl<BudgetLocalDataSource>(),
+      sl<FinanceService>(),
+      sl<SyncDao>(),
+      onQueued: () => sl<SyncEngine>().pushPending(),
+    ),
+  );
 
-  sl.registerLazySingleton<RecurringRepository>(() => RecurringRepositoryImpl(sl<RecurringRemoteDataSource>()));
+  sl.registerLazySingleton<SubscriptionRepository>(
+    () => SubscriptionRepositoryImpl(sl<SubscriptionRemoteDataSource>()),
+  );
+
+  sl.registerLazySingleton<RecurringTransactionRepository>(
+    () => RecurringTransactionRepositoryImpl(sl<RecurringTransactionRemoteDataSource>()),
+  );
 
   // ========== CUBITS ==========
 
   sl.registerFactory<AuthCubit>(() => AuthCubit(sl<AuthRepository>()));
 
-  sl.registerFactory<TransactionCubit>(() => TransactionCubit(sl<TransactionRepository>()));
+  sl.registerFactory<TransactionCubit>(
+    () => TransactionCubit(
+      sl<TransactionRepository>(),
+      localChanges: sl<FinanceService>().watchChanges(),
+    ),
+  );
 
-  sl.registerFactory<WalletCubit>(() => WalletCubit(sl<WalletRepository>()));
+  sl.registerFactory<WalletCubit>(
+    () => WalletCubit(
+      sl<WalletRepository>(),
+      localChanges: sl<FinanceService>().watchChanges(),
+    ),
+  );
 
-  sl.registerFactory<CategoryCubit>(() => CategoryCubit(sl<CategoryRepository>()));
+  sl.registerFactory<CategoryCubit>(
+    () => CategoryCubit(sl<CategoryRepository>()),
+  );
 
-  sl.registerFactory<BudgetCubit>(() => BudgetCubit(sl<BudgetRepository>()));
+  sl.registerFactory<BudgetCubit>(
+    () => BudgetCubit(
+      sl<BudgetRepository>(),
+      localChanges: sl<FinanceService>().watchChanges(),
+    ),
+  );
 
+  sl.registerLazySingleton<HomeRepository>(
+    () => HomeRepositoryImpl(sl<HomeRemoteDataSource>()),
+  );
 
-  sl.registerLazySingleton<HomeRepository>(() => HomeRepositoryImpl(sl<HomeRemoteDataSource>()));
+  sl.registerFactory<HomeCubit>(
+    () => HomeCubit(
+      sl<HomeRepository>(),
+      localChanges: sl<FinanceService>().watchChanges(),
+    ),
+  );
 
-  sl.registerFactory<HomeCubit>(() => HomeCubit(sl<HomeRepository>()));
+  sl.registerLazySingleton<DeviceRepository>(
+    () => DeviceRepositoryImpl(sl<DeviceRemoteDataSource>()),
+  );
+  sl.registerFactory<DeviceCubit>(() => DeviceCubit(sl<DeviceRepository>()));
 
-  sl.registerLazySingleton<GoalRepository>(() => GoalRepositoryImpl(sl<GoalRemoteDataSource>()));
-  sl.registerFactory<GoalCubit>(() => GoalCubit(sl<GoalRepository>()));
+  sl.registerLazySingleton<ReminderRepository>(
+    () => ReminderRepositoryImpl(sl<ReminderRemoteDataSource>()),
+  );
+  sl.registerFactory<ReminderCubit>(
+    () => ReminderCubit(sl<ReminderRepository>()),
+  );
 
-  sl.registerLazySingleton<ReminderRepository>(() => ReminderRepositoryImpl(sl<ReminderRemoteDataSource>()));
-  sl.registerFactory<ReminderCubit>(() => ReminderCubit(sl<ReminderRepository>()));
+  sl.registerFactory<SubscriptionCubit>(
+    () => SubscriptionCubit(sl<SubscriptionRepository>()),
+  );
 
-  sl.registerFactory<SubscriptionCubit>(() => SubscriptionCubit(sl<SubscriptionRepository>()));
+  sl.registerFactory<RecurringTransactionCubit>(
+    () => RecurringTransactionCubit(sl<RecurringTransactionRepository>()),
+  );
 
-  sl.registerFactory<RecurringCubit>(() => RecurringCubit(sl<RecurringRepository>()));
-
-  // ========== INITIALIZE SYNC ==========
-  // Note: SyncManager and SyncService initialization happens when needed
 }
 
 // ========== HELPER FUNCTIONS ==========
 
 Dio _createDio() {
-  final dio = Dio(BaseOptions(
-    connectTimeout: const Duration(seconds: 30),
-    receiveTimeout: const Duration(seconds: 30),
-    sendTimeout: const Duration(seconds: 30),
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    },
-  ));
+  final dio = Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 30),
+      receiveTimeout: const Duration(seconds: 30),
+      sendTimeout: const Duration(seconds: 30),
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+    ),
+  );
 
   // Add interceptors for auth, logging, etc.
-  dio.interceptors.add(InterceptorsWrapper(
-    onRequest: (options, handler) async {
-      // Token nằm ở FlutterSecureStorage — đúng chỗ AuthRepositoryImpl ghi vào.
-      // Trước đây dòng này đọc SharedPreferences, nơi không ai ghi token, nên luôn
-      // null: mọi request đi thẳng qua Dio (SyncExecutor) không có header
-      // Authorization và bị API trả 401.
-      final token = await sl<FlutterSecureStorage>().read(key: StorageKeys.authToken);
-      if (token != null && token.isNotEmpty) {
-        options.headers['Authorization'] = 'Bearer $token';
-      }
-      sl<Logger>().d('API Request: ${options.method} ${options.uri}');
-      handler.next(options);
-    },
-    onResponse: (response, handler) {
-      sl<Logger>().d('API Response: ${response.statusCode} ${response.requestOptions.uri}');
-      handler.next(response);
-    },
-    onError: (error, handler) {
-      sl<Logger>().e('API Error: ${error.message}', error: error);
-      handler.next(error);
-    },
-  ));
+  dio.interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (options, handler) async {
+        // Token nằm ở FlutterSecureStorage — đúng chỗ AuthRepositoryImpl ghi vào.
+        // Trước đây dòng này đọc SharedPreferences, nơi không ai ghi token, nên luôn
+        // null: mọi request đi thẳng qua Dio (SyncExecutor) không có header
+        // Authorization và bị API trả 401.
+        final token = await sl<FlutterSecureStorage>().read(
+          key: StorageKeys.authToken,
+        );
+        if (token != null && token.isNotEmpty) {
+          options.headers['Authorization'] = 'Bearer $token';
+        }
+        sl<Logger>().d('API Request: ${options.method} ${options.uri}');
+        handler.next(options);
+      },
+      onResponse: (response, handler) {
+        sl<Logger>().d(
+          'API Response: ${response.statusCode} ${response.requestOptions.uri}',
+        );
+        handler.next(response);
+      },
+      onError: (error, handler) {
+        sl<Logger>().e('API Error: ${error.message}', error: error);
+        handler.next(error);
+      },
+    ),
+  );
 
   return dio;
 }

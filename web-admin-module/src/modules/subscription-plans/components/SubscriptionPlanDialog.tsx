@@ -80,6 +80,7 @@ export function SubscriptionPlanDialog({
               id="name"
               placeholder="Premium Monthly"
               disabled={isPending}
+              aria-invalid={!!form.formState.errors.name}
               {...form.register("name")}
             />
             {form.formState.errors.name && (
@@ -93,6 +94,7 @@ export function SubscriptionPlanDialog({
               id="description"
               placeholder="Full access to all features"
               disabled={isPending}
+              aria-invalid={!!form.formState.errors.description}
               {...form.register("description")}
             />
           </div>
@@ -106,6 +108,7 @@ export function SubscriptionPlanDialog({
                 min="0"
                 placeholder="99000"
                 disabled={isPending}
+                aria-invalid={!!form.formState.errors.price}
                 {...form.register("price", { valueAsNumber: true })}
               />
               {form.formState.errors.price && (
@@ -121,6 +124,7 @@ export function SubscriptionPlanDialog({
                 min="1"
                 placeholder="30"
                 disabled={isPending}
+                aria-invalid={!!form.formState.errors.durationDays}
                 {...form.register("durationDays", { valueAsNumber: true })}
               />
               {form.formState.errors.durationDays && (

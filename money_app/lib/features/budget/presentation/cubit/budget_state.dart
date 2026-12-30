@@ -1,5 +1,4 @@
-import 'package:equatable/equatable.dart';
-import '../../domain/entities/budget.dart';
+part of 'budget_cubit.dart';
 
 abstract class BudgetState extends Equatable {
   const BudgetState();
@@ -15,10 +14,27 @@ class BudgetLoading extends BudgetState {}
 class BudgetLoaded extends BudgetState {
   final List<Budget> budgets;
 
-  const BudgetLoaded({required this.budgets});
+  /// Tháng đang xem — ngân sách luôn gắn với một tháng cụ thể.
+  final int month;
+  final int year;
+
+  const BudgetLoaded({
+    required this.budgets,
+    required this.month,
+    required this.year,
+  });
+
+  /// Gom theo loại tiền: cộng hạn mức VND với USD là số vô nghĩa.
+  Map<String, List<Budget>> get byCurrency {
+    final map = <String, List<Budget>>{};
+    for (final b in budgets) {
+      map.putIfAbsent(b.currency, () => []).add(b);
+    }
+    return map;
+  }
 
   @override
-  List<Object?> get props => [budgets];
+  List<Object?> get props => [budgets, month, year];
 }
 
 class BudgetError extends BudgetState {

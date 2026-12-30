@@ -1,11 +1,25 @@
 using System.Reflection;
-using Microsoft.EntityFrameworkCore;
+using DDD.AdminUsers;
+using DDD.Auth;
+using DDD.Budgets;
+using DDD.Categories;
+using DDD.Currencies;
+using DDD.Customers;
+using DDD.Dashboard;
 using DDD.EntityFrameworkCore;
-using DDD.Domain.Interfaces.Repositories;
-using DDD.EntityFrameworkCore.Repositories;
+using DDD.Permissions;
+using DDD.RecurringRules;
+using DDD.Reminders;
+using DDD.Roles;
+using DDD.Subscriptions;
+using DDD.Sync;
+using DDD.Transactions;
+using DDD.Wallets;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.OpenApi;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using DDD.Devices;
 
 namespace DDD.HttpApi.Host.Extensions;
 
@@ -37,18 +51,20 @@ public static class PersistenceExtensions
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IPermissionRepository, PermissionRepository>();
         services.AddScoped<ICategoryGroupRepository, CategoryGroupRepository>();
+        services.AddScoped<ICurrencyRepository, CurrencyRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IWalletRepository, WalletRepository>();
         services.AddScoped<ITransactionRepository, TransactionRepository>();
         services.AddScoped<IBudgetRepository, BudgetRepository>();
         services.AddScoped<IRecurringRuleRepository, RecurringRuleRepository>();
-        services.AddScoped<IGoalRepository, GoalRepository>();
         services.AddScoped<IReminderRepository, ReminderRepository>();
+        services.AddScoped<ISyncRepository, SyncRepository>();
         services.AddScoped<ISubscriptionPlanRepository, SubscriptionPlanRepository>();
         services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
         services.AddScoped<IDashboardRepository, DashboardRepository>();
+        services.AddScoped<ICustomerDeviceRepository, CustomerDeviceRepository>();
 
         return services;
     }

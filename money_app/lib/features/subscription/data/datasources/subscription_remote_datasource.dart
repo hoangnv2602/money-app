@@ -1,14 +1,15 @@
 import '../../../../core/network/api_service.dart';
 import '../../domain/entities/subscription.dart';
+import '../../domain/entities/subscription_categories.dart';
 import '../../domain/entities/subscription_plan.dart';
 
 /// Abstract interface for subscription remote data source
 abstract class SubscriptionRemoteDataSource {
-  /// Các gói đang mở bán.
-  Future<List<SubscriptionPlanOption>> getPlans();
+  /// Các gói đang mở bán trong một loại gói.
+  Future<List<SubscriptionPlanOption>> getPlans({String category = SubscriptionCategories.app});
 
-  /// Gói đang dùng của người đang đăng nhập; null khi chưa mua gói nào.
-  Future<Subscription?> getSubscription();
+  /// Gói đang dùng của người đang đăng nhập trong một loại gói; null khi chưa mua gói nào.
+  Future<Subscription?> getSubscription({String category = SubscriptionCategories.app});
 
   /// Đăng ký một gói cụ thể (lấy id từ /subscriptions/plans/active).
   Future<Subscription> subscribe(String planId, {String paymentMethod, String? paymentId});
@@ -23,8 +24,13 @@ class SubscriptionRemoteDataSourceImpl implements SubscriptionRemoteDataSource {
   SubscriptionRemoteDataSourceImpl(this._apiService);
 
   @override
-  Future<List<SubscriptionPlanOption>> getPlans() async {
-    final response = await _apiService.get('/subscriptions/plans/active');
+  Future<List<SubscriptionPlanOption>> getPlans({
+    String category = SubscriptionCategories.app,
+  }) async {
+    final response = await _apiService.get(
+      '/subscriptions/plans/active',
+      queryParameters: {'category': category},
+    );
     final list = response.data as List<dynamic>;
     return list
         .map((json) => SubscriptionPlanOption.fromJson(json as Map<String, dynamic>))
@@ -32,8 +38,13 @@ class SubscriptionRemoteDataSourceImpl implements SubscriptionRemoteDataSource {
   }
 
   @override
-  Future<Subscription?> getSubscription() async {
-    final response = await _apiService.get('/subscriptions/me');
+  Future<Subscription?> getSubscription({
+    String category = SubscriptionCategories.app,
+  }) async {
+    final response = await _apiService.get(
+      '/subscriptions/me',
+      queryParameters: {'category': category},
+    );
 
     // 204: chưa đăng ký gói nào — là trạng thái bình thường, không phải lỗi.
     final data = response.data;

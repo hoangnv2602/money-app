@@ -1,0 +1,492 @@
+using DDD.Categories;
+using DDD.Common;
+using DDD.Wallets;
+
+namespace DDD.Transactions;
+
+public class TransactionService : ITransactionService
+{
+    private const int TopSpendingCount = 5;
+    private const int RecentTransactionCount = 10;
+    private const string DefaultCurrency = "VND";
+
+    private readonly ITransactionRepository _transactionRepository;
+    private readonly IWalletRepository _walletRepository;
+    private readonly ICategoryRepository _categoryRepository;
+    private readonly ResourceGuard _guard;
+
+    public TransactionService(
+        ITransactionRepository transactionRepository,
+        IWalletRepository walletRepository,
+        ICategoryRepository categoryRepository,
+        ResourceGuard guard)
+    {
+        _transactionRepository = transactionRepository;
+        _walletRepository = walletRepository;
+        _categoryRepository = categoryRepository;
+        _guard = guard;
+    }
+
+    public async Task<PagedResult<TransactionDto>> GetByWalletIdAsync(Guid walletId, int page = 1, int pageSize = 50)
+    {
+        await _guard.EnsureWalletAsync(walletId);
+
+        var (items, total) = await _transactionRepository.GetByWalletIdAsync(walletId, page, pageSize);
+        return new PagedResult<TransactionDto>(items.Select(MapToDto).ToList(), page, pageSize, total);
+    }
+
+    public async Task<PagedResult<TransactionDto>> GetByDateRangeAsync(
+        Guid walletId, DateTime startDate, DateTime endDate, int page = 1, int pageSize = 50)
+    {
+        await _guard.EnsureWalletAsync(walletId);
+
+        if (endDate < startDate)
+            throw new ArgumentException("endDate phải lớn hơn hoặc bằng startDate.");
+
+        var (items, total) = await _transactionRepository.GetByDateRangeAsync(
+            walletId, startDate, endDate, page, pageSize);
+
+        return new PagedResult<TransactionDto>(items.Select(MapToDto).ToList(), page, pageSize, total);
+    }
+
+    public async Task<PagedResult<TransactionDto>> GetMineAsync(
+        Guid? walletId, DateTime? startDate, DateTime? endDate, int page = 1, int pageSize = 50)
+    {
+        var customerId = _guard.RequireCustomerId();
+
+        // Lọc theo ví thì vẫn phải chắc ví đó là của mình.
+        if (walletId.HasValue)
+            await _guard.EnsureWalletAsync(walletId.Value);
+
+        if (startDate.HasValue && endDate.HasValue && endDate < startDate)
+            throw new ArgumentException("endDate phải lớn hơn hoặc bằng startDate.");
+
+        var (items, total) = await _transactionRepository.GetByCustomerAsync(
+            customerId, walletId, startDate, endDate, page, pageSize);
+
+        return new PagedResult<TransactionDto>(items.Select(MapToDto).ToList(), page, pageSize, total);
+    }
+
+    public async Task<TransactionTotalsDto> GetTotalsAsync(
+        Guid? walletId, DateTime? startDate, DateTime? endDate)
+    {
+        var customerId = _guard.RequireCustomerId();
+
+        if (walletId.HasValue)
+            await _guard.EnsureWalletAsync(walletId.Value);
+
+        var currency = await ResolveCurrencyAsync(customerId, walletId);
+
+        var totals = await _transactionRepository
+            .GetTotalsAsync(customerId, walletId, startDate, endDate, currency);
+
+        return new TransactionTotalsDto
+        {
+            Currency = currency,
+            TotalIncome = totals.Income,
+            TotalExpense = totals.Expense,
+            NetAmount = totals.Income - totals.Expense,
+            TotalTransferIn = totals.TransferIn,
+            TotalTransferOut = totals.TransferOut,
+            TotalAdjustmentIncrease = totals.AdjustmentIncrease,
+            TotalAdjustmentDecrease = totals.AdjustmentDecrease,
+            TransactionCount = totals.Count
+        };
+    }
+
+    /// <summary>
+    /// Loại tiền của phạm vi đang xem: lọc theo ví thì lấy tiền của ví đó, xem gộp thì
+    /// lấy theo ví mặc định.
+    /// </summary>
+    private async Task<string> ResolveCurrencyAsync(Guid customerId, Guid? walletId)
+    {
+        if (walletId.HasValue)
+            return (await _walletRepository.GetByIdAsync(walletId.Value))?.Currency ?? DefaultCurrency;
+
+        return (await _walletRepository.GetDefaultAsync(customerId))?.Currency ?? DefaultCurrency;
+    }
+
+    public async Task<TransactionOverviewDto> GetOverviewAsync(int month, int year, Guid? walletId = null)
+    {
+        var customerId = _guard.RequireCustomerId();
+
+        if (walletId.HasValue)
+            await _guard.EnsureWalletAsync(walletId.Value);
+
+        if (month is < 1 or > 12)
+            throw new ArgumentException("Tháng phải nằm trong khoảng 1-12.");
+
+        // Số liệu chỉ có nghĩa trong một loại tiền.
+        var currency = await ResolveCurrencyAsync(customerId, walletId);
+
+        var (income, expense) = await _transactionRepository
+            .GetMonthlyTotalsAsync(customerId, month, year, currency, walletId);
+
+        var topSpending = await _transactionRepository
+            .GetTopSpendingAsync(customerId, month, year, currency, TopSpendingCount, walletId);
+
+        var recent = await _transactionRepository
+            .GetRecentByCustomerAsync(customerId, RecentTransactionCount, walletId);
+
+        var previous = new DateTime(year, month, 1, 0, 0, 0, DateTimeKind.Utc).AddMonths(-1);
+        var (_, previousExpense) = await _transactionRepository
+            .GetMonthlyTotalsAsync(customerId, previous.Month, previous.Year, currency, walletId);
+
+        return new TransactionOverviewDto
+        {
+            Month = month,
+            Year = year,
+            Currency = currency,
+            TotalIncome = income,
+            TotalExpense = expense,
+            NetAmount = income - expense,
+            PreviousMonthExpense = previousExpense,
+            AverageDailyExpense = expense == 0 ? 0 : Math.Round(expense / ElapsedDays(month, year), 2),
+            TopSpending = topSpending
+                .Select(row => new CategorySpendingDto
+                {
+                    CategoryId = row.CategoryId,
+                    CategoryName = row.CategoryName,
+                    CategoryIcon = row.Icon,
+                    CategoryColor = row.Color,
+                    Amount = row.Amount,
+                    // Chia cho 0 khi tháng chưa có khoản chi nào.
+                    Percent = expense == 0 ? 0 : Math.Round(row.Amount / expense * 100, 2)
+                })
+                .ToList(),
+            RecentTransactions = recent.Select(MapToDto).ToList()
+        };
+    }
+
+    /// <summary>
+    /// Số ngày dùng để chia trung bình: tháng hiện tại thì đếm tới hôm nay, tháng khác
+    /// thì lấy trọn số ngày của tháng đó.
+    /// </summary>
+    private static int ElapsedDays(int month, int year)
+    {
+        var now = DateTime.UtcNow;
+        if (month == now.Month && year == now.Year) return now.Day;
+
+        return DateTime.DaysInMonth(year, month);
+    }
+
+    public async Task<TransactionDto?> GetByIdAsync(Guid id)
+    {
+        var transaction = await _transactionRepository.GetByIdAsync(id);
+        if (transaction == null) return null;
+
+        await _guard.EnsureWalletAsync(transaction.WalletId);
+        return MapToDto(transaction);
+    }
+
+    public async Task<TransactionDto> CreateAsync(CreateTransactionRequest request)
+    {
+        await _guard.EnsureWalletAsync(request.WalletId);
+
+        // Client gửi lại một thao tác đã gửi thành công (mạng chập chờn, app bị kill
+        // trước khi nhận response) thì trả lại đúng bản ghi cũ, không tạo bản thứ hai.
+        if (request.Id.HasValue)
+        {
+            var existing = await _transactionRepository.GetByIdAsync(request.Id.Value);
+            if (existing != null)
+            {
+                await _guard.EnsureWalletAsync(existing.WalletId);
+                return MapToDto(existing);
+            }
+        }
+
+        var type = ParseUserType(request.TransactionType);
+        EnsureAmountPositive(request.Amount);
+        EnsureTextFits(request.Description, request.Note);
+        EnsureHasTimeZone(request.TransactionDate, "Ngày giao dịch");
+
+        // Điều chỉnh số dư không thuộc danh mục nào, giống hai vế chuyển ví — ngược lại,
+        // giao dịch thường luôn phải có danh mục.
+        if (type.IsAdjustment())
+        {
+            if (request.CategoryId.HasValue)
+                throw new ArgumentException("Giao dịch điều chỉnh số dư không được gán danh mục.");
+        }
+        else if (!request.CategoryId.HasValue)
+        {
+            throw new ArgumentException("Phải chọn danh mục.");
+        }
+        else
+        {
+            await EnsureCategoryMatchesAsync(request.CategoryId.Value, type, request.WalletId);
+        }
+
+        var transaction = new Transaction
+        {
+            Id = request.Id ?? Guid.NewGuid(),
+            WalletId = request.WalletId,
+            CategoryId = request.CategoryId,
+            Description = request.Description,
+            Amount = request.Amount,
+            TransactionType = type,
+            TransactionDate = request.TransactionDate,
+            Note = request.Note
+        };
+
+        await _transactionRepository.AddAsync(transaction);
+        return MapToDto(transaction);
+    }
+
+    public async Task<TransferDto> CreateTransferAsync(CreateTransferRequest request)
+    {
+        if (request.FromWalletId == request.ToWalletId)
+            throw new ArgumentException("Ví nguồn và ví đích phải khác nhau.");
+
+        await _guard.EnsureWalletAsync(request.FromWalletId);
+        await _guard.EnsureWalletAsync(request.ToWalletId);
+
+        EnsureAmountPositive(request.Amount);
+        EnsureTextFits(request.Description, request.Note);
+        EnsureHasTimeZone(request.TransactionDate, "Ngày giao dịch");
+
+        var receivedAmount = request.ReceivedAmount ?? request.Amount;
+        EnsureAmountPositive(receivedAmount);
+
+        var from = await _walletRepository.GetByIdAsync(request.FromWalletId)
+            ?? throw new KeyNotFoundException("Wallet not found");
+        var to = await _walletRepository.GetByIdAsync(request.ToWalletId)
+            ?? throw new KeyNotFoundException("Wallet not found");
+
+        // Hai ví khác loại tiền thì số tiền nhận không thể suy ra được, phải do client quy đổi.
+        if (from.Currency != to.Currency && !request.ReceivedAmount.HasValue)
+            throw new ArgumentException(
+                $"Hai ví khác loại tiền ({from.Currency} và {to.Currency}), phải truyền receivedAmount đã quy đổi.");
+
+        var groupId = Guid.NewGuid();
+
+        // Mỗi vế mang nhãn theo chiều tiền, không nhét tên hai ví vào đây: ví bên kia đã
+        // nằm ở CounterWalletName, và client hiện nó ở dòng phụ. Ghép cả hai tên vào
+        // description làm dòng tiêu đề dài ra rồi lặp lại đúng thứ ngay bên dưới.
+        var outgoingDescription = string.IsNullOrWhiteSpace(request.Description)
+            ? "Chuyển tiền"
+            : request.Description;
+        var incomingDescription = string.IsNullOrWhiteSpace(request.Description)
+            ? "Nhận tiền"
+            : request.Description;
+
+        var outgoing = new Transaction
+        {
+            WalletId = from.Id,
+            CounterWalletId = to.Id,
+            TransferGroupId = groupId,
+            TransactionType = TransactionType.TransferOut,
+            Amount = request.Amount,
+            Description = outgoingDescription,
+            Note = request.Note,
+            TransactionDate = request.TransactionDate
+        };
+
+        var incoming = new Transaction
+        {
+            WalletId = to.Id,
+            CounterWalletId = from.Id,
+            TransferGroupId = groupId,
+            TransactionType = TransactionType.TransferIn,
+            Amount = receivedAmount,
+            Description = incomingDescription,
+            Note = request.Note,
+            TransactionDate = request.TransactionDate
+        };
+
+        await _transactionRepository.AddTransferAsync(outgoing, incoming);
+
+        outgoing.Wallet = from;
+        outgoing.CounterWallet = to;
+        incoming.Wallet = to;
+        incoming.CounterWallet = from;
+
+        return new TransferDto
+        {
+            TransferGroupId = groupId,
+            Outgoing = MapToDto(outgoing),
+            Incoming = MapToDto(incoming)
+        };
+    }
+
+    public async Task<TransactionDto> UpdateAsync(Guid id, UpdateTransactionRequest request)
+    {
+        var transaction = await _transactionRepository.GetByIdAsync(id)
+            ?? throw new KeyNotFoundException("Transaction not found");
+
+        await _guard.EnsureWalletAsync(transaction.WalletId);
+
+        // Sửa lẻ một vế chuyển tiền sẽ làm hai vế lệch nhau. Muốn đổi thì xoá rồi tạo lại.
+        if (transaction.TransferGroupId.HasValue)
+            throw new InvalidOperationException(
+                "Không sửa được một vế của giao dịch chuyển tiền. Hãy xoá và tạo lại.");
+
+        if (request.WalletId.HasValue)
+        {
+            await _guard.EnsureWalletAsync(request.WalletId.Value);
+            transaction.WalletId = request.WalletId.Value;
+        }
+
+        if (request.TransactionType.HasValue)
+            transaction.TransactionType = ParseUserType(request.TransactionType.Value);
+
+        if (request.CategoryId.HasValue)
+            transaction.CategoryId = request.CategoryId.Value;
+
+        if (transaction.CategoryId.HasValue)
+            await EnsureCategoryMatchesAsync(
+                transaction.CategoryId.Value, transaction.TransactionType, transaction.WalletId);
+
+        EnsureTextFits(request.Description, request.Note);
+        if (request.TransactionDate.HasValue)
+            EnsureHasTimeZone(request.TransactionDate.Value, "Ngày giao dịch");
+
+        if (request.Description != null) transaction.Description = request.Description;
+        if (request.Amount.HasValue)
+        {
+            EnsureAmountPositive(request.Amount.Value);
+            transaction.Amount = request.Amount.Value;
+        }
+        if (request.TransactionDate.HasValue) transaction.TransactionDate = request.TransactionDate.Value;
+        if (request.Note != null) transaction.Note = request.Note;
+
+        transaction.UpdatedAt = DateTime.UtcNow;
+
+        await _transactionRepository.UpdateAsync(transaction);
+        return MapToDto(transaction);
+    }
+
+    public async Task DeleteAsync(Guid id)
+    {
+        var transaction = await _transactionRepository.GetByIdAsync(id)
+            ?? throw new KeyNotFoundException("Transaction not found");
+
+        await _guard.EnsureWalletAsync(transaction.WalletId);
+
+        // Với giao dịch chuyển tiền, repository xoá luôn vế đối ứng. Vế kia nằm ở ví khác
+        // nhưng cùng chủ, và quyền sở hữu đã được kiểm ở trên qua ví này.
+        await _transactionRepository.DeleteAsync(id);
+    }
+
+    /// <summary>
+    /// Chấp nhận Income/Expense/Debt/DebtOut (giao dịch thường, có danh mục) và
+    /// AdjustmentIncrease/AdjustmentDecrease (điều chỉnh số dư, không danh mục).
+    /// Chuyển tiền đi qua <see cref="CreateTransferAsync"/> vì nó tạo hai bản ghi liên kết,
+    /// không phải một giao dịch đơn lẻ như các loại còn lại.
+    /// </summary>
+    private static TransactionType ParseUserType(int value)
+    {
+        if (!Enum.IsDefined(typeof(TransactionType), value))
+            throw new ArgumentException($"Loại giao dịch không hợp lệ: {value}.");
+
+        var type = (TransactionType)value;
+
+        if (!type.IsUserSelectable() && !type.IsAdjustment())
+            throw new ArgumentException("Giao dịch chuyển tiền phải tạo qua endpoint chuyển tiền.");
+
+        return type;
+    }
+
+    private static void EnsureAmountPositive(decimal amount)
+    {
+        if (amount <= 0)
+            throw new ArgumentException("Số tiền phải lớn hơn 0.");
+    }
+
+    /// <summary>
+    /// Mốc thời gian phải kèm múi giờ.
+    ///
+    /// Cột là <c>timestamp with time zone</c> và Npgsql từ chối <c>DateTime</c> có
+    /// <c>Kind=Unspecified</c> — để nó xuống tới DB thì lỗi trả về là
+    /// "An error occurred while saving the entity changes", không nói được gì cho client.
+    /// Server cũng không đoán hộ được: "17:00" không kèm múi giờ là 17:00 ở đâu?
+    /// </summary>
+    private static void EnsureHasTimeZone(DateTime value, string field)
+    {
+        if (value.Kind == DateTimeKind.Unspecified)
+            throw new ArgumentException(
+                $"{field} phải kèm múi giờ, ví dụ 2026-08-22T10:00:00Z.");
+    }
+
+    /// <summary>Giới hạn của cột trong DB, xem TransactionConfiguration.</summary>
+    private const int MaxDescriptionLength = 255;
+    private const int MaxNoteLength = 500;
+
+    /// <summary>
+    /// Kiểm độ dài trước khi xuống DB. Để Postgres tự chặn thì lỗi về là 22001, và người
+    /// dùng nhận một thông điệp chung chung không nói được trường nào quá dài.
+    /// </summary>
+    private static void EnsureTextFits(string? description, string? note)
+    {
+        if (description is { Length: > MaxDescriptionLength })
+            throw new ArgumentException(
+                $"Tên giao dịch không được dài quá {MaxDescriptionLength} ký tự.");
+
+        if (note is { Length: > MaxNoteLength })
+            throw new ArgumentException(
+                $"Ghi chú không được dài quá {MaxNoteLength} ký tự.");
+    }
+
+    /// <summary>
+    /// Danh mục phải cùng loại với giao dịch (không gán "Lương" cho một khoản chi) và phải
+    /// là danh mục hệ thống hoặc của chính chủ ví.
+    /// </summary>
+    private async Task EnsureCategoryMatchesAsync(Guid categoryId, TransactionType type, Guid walletId)
+    {
+        var category = await _categoryRepository.GetByIdAsync(categoryId)
+            ?? throw new KeyNotFoundException("Category not found");
+
+        if (category.TransactionType != type)
+            throw new ArgumentException(
+                $"Danh mục '{category.Name}' dùng cho {DetailedTypeName(category.TransactionType)}, " +
+                $"không dùng được cho {DetailedTypeName(type)}.");
+
+        if (category.CustomerId.HasValue)
+        {
+            var wallet = await _walletRepository.GetByIdAsync(walletId)
+                ?? throw new KeyNotFoundException("Wallet not found");
+
+            if (category.CustomerId != wallet.CustomerId)
+                throw new KeyNotFoundException("Category not found");
+        }
+    }
+
+    /// <summary>
+    /// <see cref="Debt"/> và <see cref="DebtOut"/> cùng hiển thị "Vay/Nợ" ở mọi nơi khác (tab,
+    /// tên danh mục) — đúng ý muốn gộp chung. Nhưng thông báo lỗi lệch category cần phân biệt
+    /// được hai chiều, không thì người dùng đọc "dùng cho Vay/Nợ, không dùng được cho Vay/Nợ"
+    /// mà không hiểu vì sao.
+    /// </summary>
+    private static string DetailedTypeName(TransactionType type) => type switch
+    {
+        TransactionType.Debt => "Vay/Nợ (tiền vào)",
+        TransactionType.DebtOut => "Vay/Nợ (tiền ra)",
+        _ => type.DisplayName()
+    };
+
+    private static TransactionDto MapToDto(Transaction t)
+    {
+        return new TransactionDto
+        {
+            Id = t.Id,
+            WalletId = t.WalletId,
+            WalletName = t.Wallet?.Name,
+            CategoryId = t.CategoryId,
+            CategoryName = t.Category?.Name,
+            CategoryIcon = t.Category?.Icon,
+            CategoryColor = t.Category?.Color,
+            Description = t.Description,
+            Amount = t.Amount,
+            TransactionType = (int)t.TransactionType,
+            TransactionTypeName = t.TransactionType.DisplayName(),
+            TransactionDate = t.TransactionDate,
+            Note = t.Note,
+            TransferGroupId = t.TransferGroupId,
+            CounterWalletId = t.CounterWalletId,
+            CounterWalletName = t.CounterWallet?.Name,
+            IsTransfer = t.IsTransfer,
+            IsAdjustment = t.TransactionType.IsAdjustment(),
+            IsRecurring = t.IsRecurring,
+            CreatedAt = t.CreatedAt
+        };
+    }
+}

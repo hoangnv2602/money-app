@@ -1,0 +1,106 @@
+using DDD.Budgets;
+
+namespace DDD.Transactions;
+
+/// <param name="Amount">Tổng chi của danh mục trong kỳ.</param>
+/// <summary>
+/// Tổng của một phạm vi. Hai vế chuyển ví tách riêng chứ không gộp vào thu/chi: chuyển
+/// tiền giữa hai ví của cùng một người không phải thu nhập cũng không phải chi tiêu,
+/// nhưng sổ giao dịch vẫn hiện chúng nên phần tóm tắt phải nói ra được.
+/// </summary>
+public record TransactionTotalsRow(
+    decimal Income,
+    decimal Expense,
+    decimal TransferIn,
+    decimal TransferOut,
+    decimal AdjustmentIncrease,
+    decimal AdjustmentDecrease,
+    int Count);
+
+public record CategorySpendingRow(
+    Guid CategoryId, string CategoryName, string? Icon, string? Color, decimal Amount);
+
+public interface ITransactionRepository
+{
+    Task<Transaction?> GetByIdAsync(Guid id);
+
+    /// <summary>Giao dịch của một ví, mới nhất trước, có phân trang.</summary>
+    Task<(IEnumerable<Transaction> items, int total)> GetByWalletIdAsync(
+        Guid walletId, int page = 1, int pageSize = 50);
+
+    Task<(IEnumerable<Transaction> items, int total)> GetByDateRangeAsync(
+        Guid walletId, DateTime startDate, DateTime endDate, int page = 1, int pageSize = 50);
+
+    Task<(IEnumerable<Transaction> items, int total)> GetAllAsync(int page = 1, int pageSize = 10, string? search = null);
+
+    /// <summary>
+    /// Giao dịch của một người dùng, gộp mọi ví. <paramref name="walletId"/> null nghĩa là
+    /// không lọc theo ví — đây là dữ liệu cho màn hình "sổ giao dịch".
+    /// </summary>
+    Task<(IEnumerable<Transaction> items, int total)> GetByCustomerAsync(
+        Guid customerId,
+        Guid? walletId,
+        DateTime? startDate,
+        DateTime? endDate,
+        int page = 1,
+        int pageSize = 50);
+
+    /// <summary>Tổng phát sinh của ví — chưa gồm số dư ban đầu của ví.</summary>
+    Task<decimal> GetNetAmountByWalletIdAsync(Guid walletId);
+
+    /// <summary>Tổng phát sinh của nhiều ví cùng lúc, tránh N+1 khi liệt kê ví.</summary>
+    Task<IReadOnlyDictionary<Guid, decimal>> GetNetAmountByWalletIdsAsync(IEnumerable<Guid> walletIds);
+
+    /// <summary>
+    /// Tổng đã chi trong khoảng [<paramref name="startDate"/>, <paramref name="endDate"/>],
+    /// dùng để tính mức tiêu của ngân sách. Bỏ qua hai vế chuyển tiền vì chúng không phải
+    /// chi tiêu thật, và chỉ cộng giao dịch của ví cùng <paramref name="currency"/> —
+    /// cộng 40 USD vào hạn mức VND là số vô nghĩa.
+    /// </summary>
+    Task<decimal> GetSpentAmountAsync(
+        Guid customerId, Guid? walletId, Guid? categoryId, DateTime startDate, DateTime endDate, string currency);
+
+    /// <summary>Tổng đã chi của mọi ngân sách theo đúng kỳ riêng của từng cái, trả về theo BudgetId.</summary>
+    Task<IReadOnlyDictionary<Guid, decimal>> GetSpentAmountsAsync(IEnumerable<Budget> budgets);
+
+    /// <summary>
+    /// Giao dịch đã sinh cho đúng một mốc của quy tắc định kỳ — job dùng để biết kỳ này
+    /// đã chạy hay chưa.
+    /// </summary>
+    Task<Transaction?> GetByRecurringRuleOccurrenceAsync(Guid recurringRuleId, DateTime occurrence);
+
+    /// <summary>
+    /// Tổng thu và tổng chi trong tháng của mọi ví cùng loại tiền. Hai vế chuyển tiền
+    /// bị loại vì chúng chỉ dịch chuyển tiền trong nội bộ người dùng.
+    /// </summary>
+    Task<(decimal income, decimal expense)> GetMonthlyTotalsAsync(
+        Guid customerId, int month, int year, string currency, Guid? walletId = null);
+
+    /// <summary>
+    /// Tổng thu/chi và số lượng giao dịch của một phạm vi tuỳ ý. Ngày để null nghĩa là
+    /// không giới hạn thời gian — dùng cho màn hình xem toàn bộ lịch sử của một ví.
+    /// </summary>
+    Task<TransactionTotalsRow> GetTotalsAsync(
+        Guid customerId, Guid? walletId, DateTime? startDate, DateTime? endDate, string currency);
+
+    /// <summary>Các danh mục chi nhiều nhất trong tháng, giảm dần.</summary>
+    Task<IReadOnlyList<CategorySpendingRow>> GetTopSpendingAsync(
+        Guid customerId, int month, int year, string currency, int take, Guid? walletId = null);
+
+    /// <summary>Giao dịch mới nhất của mọi ví thuộc một người dùng.</summary>
+    Task<IEnumerable<Transaction>> GetRecentByCustomerAsync(
+        Guid customerId, int take, Guid? walletId = null);
+
+    Task<Transaction> AddAsync(Transaction transaction);
+
+    /// <summary>Ghi cả hai vế của một lần chuyển tiền trong cùng một transaction DB.</summary>
+    Task AddTransferAsync(Transaction outgoing, Transaction incoming);
+
+    Task UpdateAsync(Transaction transaction);
+
+    /// <summary>
+    /// Xoá giao dịch. Nếu là một vế chuyển tiền thì xoá luôn vế còn lại —
+    /// để lại một nửa sẽ làm sai số dư của ví bên kia.
+    /// </summary>
+    Task DeleteAsync(Guid id);
+}

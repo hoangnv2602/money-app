@@ -1,0 +1,17 @@
+namespace DDD.Subscriptions;
+
+public class UpdateSubscriptionPlanRequest
+{
+    public string? Name { get; set; }
+    public string? Description { get; set; }
+    public string? PlanType { get; set; }
+    public string? Category { get; set; }
+    public decimal? Price { get; set; }
+    public decimal? DiscountedPrice { get; set; }
+    public int? DurationDays { get; set; }
+    public bool? IsActive { get; set; }
+    public int? SortOrder { get; set; }
+
+    /// <summary>Số thiết bị được đăng nhập cùng lúc với gói này.</summary>
+    public int? MaxDevices { get; set; }
+}

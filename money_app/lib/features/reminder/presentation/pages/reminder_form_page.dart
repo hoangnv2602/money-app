@@ -2,12 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../budget/presentation/cubit/budget_cubit.dart';
-import '../../../goal/presentation/cubit/goal_cubit.dart';
+import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../domain/entities/reminder.dart';
 import '../cubit/reminder_cubit.dart';
+import '../../../../core/widgets/app_date_picker.dart';
+import '../../../../core/widgets/form_card.dart';
+import '../../../../core/widgets/note_editor_page.dart';
+import '../../../../core/utils/app_log.dart';
+import '../../domain/requests/create_reminder_request.dart';
+import '../../domain/requests/update_reminder_request.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Một lựa chọn trong danh sách bản ghi gắn kèm (ngân sách hoặc mục tiêu).
 class _RelatedOption {
@@ -28,12 +36,12 @@ class ReminderFormPage extends StatefulWidget {
 }
 
 class _ReminderFormPageState extends State<ReminderFormPage> {
-  static const _types = <int, String>{
-    2: 'Hoá đơn',
-    1: 'Ngân sách',
-    3: 'Mục tiêu',
-    5: 'Tự đặt',
-  };
+  Map<int, String> _typesOf(AppLocalizations l10n) => <int, String>{
+        2: l10n.typeBill,
+        1: l10n.budgetTitle,
+        3: l10n.goals,
+        5: l10n.typeCustom,
+      };
 
   late final ReminderCubit _cubit;
 
@@ -60,7 +68,7 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
     if (reminder != null) {
       _titleController.text = reminder.title;
       _messageController.text = reminder.message ?? '';
-      _type = _types.containsKey(reminder.reminderType) ? reminder.reminderType : 5;
+      _type = const {1, 2, 3, 5}.contains(reminder.reminderType) ? reminder.reminderType : 5;
       _relatedId = reminder.relatedId;
       _relatedName = reminder.relatedName;
       _remindAt = reminder.remindAt;
@@ -83,16 +91,18 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocProvider<ReminderCubit>.value(
       value: _cubit,
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppTheme.cardColor,
           elevation: 0,
           title: Text(
-            isEditing ? 'Sửa nhắc nhở' : 'Nhắc nhở mới',
-            style: const TextStyle(
+            isEditing ? l10n.editReminder : l10n.newReminder,
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppTheme.textPrimary,
@@ -102,94 +112,111 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
         ),
         body: Column(
           children: [
-            Expanded(child: _buildForm()),
-            _buildSaveBar(),
+            Expanded(child: _buildForm(l10n)),
+            _buildSaveBar(l10n),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildForm() {
+  Widget _buildForm(AppLocalizations l10n) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildCard([
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TextField(
-                controller: _titleController,
-                onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  labelText: 'Nhắc việc gì',
-                  hintText: 'Đóng tiền nhà',
-                  border: InputBorder.none,
-                ),
-              ),
-            ),
-            const Divider(height: 1, indent: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TextField(
-                controller: _messageController,
-                maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'Ghi chú',
-                  hintText: 'Chuyển khoản cho chủ nhà trước ngày 5',
-                  border: InputBorder.none,
-                ),
-              ),
+          FormCard(children: [
+            FormLabeledTextField(
+              icon: Icons.edit_note_outlined,
+              label: l10n.whatToRemind,
+              controller: _titleController,
+              hintText: l10n.whatToRemindHint,
+              onChanged: (_) => setState(() {}),
             ),
           ]),
           const SizedBox(height: 16),
-          _buildTypeSelector(),
+          FormCard(children: [
+            FormFieldRow(
+              icon: Icons.notes_outlined,
+              label: l10n.note,
+              value: _messageController.text.isEmpty ? l10n.noNoteYet : _messageController.text,
+              valueColor: _messageController.text.isEmpty ? AppTheme.textSecondary : null,
+              onTap: _showNoteEditor,
+              trailing: _messageController.text.isEmpty
+                  ? null
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        GestureDetector(
+                          onTap: () => setState(() => _messageController.clear()),
+                          child: Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
+                        ),
+                        const SizedBox(width: 8),
+                        Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+                      ],
+                    ),
+            ),
+          ]),
           const SizedBox(height: 16),
-          _buildCard([
-            ListTile(
-              leading: const Icon(Icons.event_outlined, color: AppTheme.textSecondary),
-              title: const Text('Ngày nhắc'),
-              subtitle: Text(DateFormat('EEEE, dd/MM/yyyy', 'vi').format(_remindAt)),
-              trailing: const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+          _buildTypeSelector(l10n),
+          const SizedBox(height: 16),
+          FormCard(children: [
+            FormFieldRow(
+              icon: Icons.event_outlined,
+              label: l10n.reminderDateLabel,
+              value: DateFormat('EEEE, dd/MM/yyyy', Localizations.localeOf(context).languageCode)
+                  .format(_remindAt),
               onTap: _pickDate,
             ),
-            const Divider(height: 1, indent: 16),
-            ListTile(
-              leading: const Icon(Icons.schedule, color: AppTheme.textSecondary),
-              title: const Text('Giờ nhắc'),
-              subtitle: Text(DateFormat('HH:mm').format(_remindAt)),
-              trailing: const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+            const FormDivider(),
+            FormFieldRow(
+              icon: Icons.schedule,
+              label: l10n.reminderTimeLabel,
+              value: DateFormat('HH:mm').format(_remindAt),
               onTap: _pickTime,
             ),
             if (_needsRelated) ...[
-              const Divider(height: 1, indent: 16),
-              ListTile(
-                leading: const Icon(Icons.link, color: AppTheme.textSecondary),
-                title: Text(_type == 1 ? 'Ngân sách liên quan' : 'Mục tiêu liên quan'),
-                subtitle: Text(_relatedName ?? 'Không gắn'),
-                trailing: _relatedId == null
-                    ? const Icon(Icons.chevron_right, color: AppTheme.textSecondary)
-                    : IconButton(
-                        icon: const Icon(Icons.close, size: 18),
-                        onPressed: () => setState(() {
-                          _relatedId = null;
-                          _relatedName = null;
-                        }),
-                      ),
+              const FormDivider(),
+              FormFieldRow(
+                icon: Icons.link,
+                label: _type == 1 ? l10n.relatedBudgetLabel : l10n.relatedGoalLabel,
+                value: _relatedName ?? l10n.notAttached,
+                valueColor: _relatedName == null ? AppTheme.textSecondary : null,
                 onTap: _pickRelated,
+                trailing: _relatedId == null
+                    ? null
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          GestureDetector(
+                            onTap: () => setState(() {
+                              _relatedId = null;
+                              _relatedName = null;
+                            }),
+                            child: Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
+                          ),
+                          const SizedBox(width: 8),
+                          Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+                        ],
+                      ),
               ),
             ],
           ]),
           const SizedBox(height: 16),
-          _buildHint(),
+          _buildHint(l10n),
         ],
       ),
     );
   }
 
+  Future<void> _showNoteEditor() async {
+    final result = await showNoteEditor(context, initialText: _messageController.text);
+    if (result != null) setState(() => _messageController.text = result);
+  }
+
   /// Nói thẳng giới hạn hiện tại: app chưa đẩy thông báo, lời nhắc nằm ở danh sách.
-  Widget _buildHint() {
+  Widget _buildHint(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -197,20 +224,19 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
         color: AppTheme.primaryColor.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: const Text(
-        'Lời nhắc hiện chỉ nằm trong danh sách "Nhắc nhở" — app chưa gửi thông báo '
-        'ra ngoài, nên hãy mở app để xem việc đến hạn.',
-        style: TextStyle(fontSize: 13),
+      child: Text(
+        l10n.reminderHintText,
+        style: const TextStyle(fontSize: 13),
       ),
     );
   }
 
-  Widget _buildTypeSelector() {
-    return _buildCard([
+  Widget _buildTypeSelector(AppLocalizations l10n) {
+    return FormCard(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
         child: Text(
-          'Loại nhắc nhở',
+          l10n.reminderTypeLabel,
           style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
         ),
       ),
@@ -218,7 +244,7 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         child: Wrap(
           spacing: 8,
-          children: _types.entries.map((entry) {
+          children: _typesOf(l10n).entries.map((entry) {
             final selected = _type == entry.key;
             return ChoiceChip(
               label: Text(entry.value),
@@ -236,20 +262,10 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
     ]);
   }
 
-  Widget _buildCard(List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
-    );
-  }
-
-  Widget _buildSaveBar() {
+  Widget _buildSaveBar(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
-      color: Colors.white,
+      color: AppTheme.cardColor,
       child: SafeArea(
         child: SizedBox(
           width: double.infinity,
@@ -272,7 +288,7 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
                     ),
                   )
                 : Text(
-                    isEditing ? 'Cập nhật' : 'Tạo nhắc nhở',
+                    isEditing ? l10n.updateAction : l10n.createReminderAction,
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
           ),
@@ -282,7 +298,7 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
   }
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(
+    final picked = await showAppDatePicker(
       context: context,
       initialDate: _remindAt,
       firstDate: DateTime.now().subtract(const Duration(days: 365)),
@@ -314,13 +330,9 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
     if (!mounted) return;
 
     if (options.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_type == 1
+      AppLog.info(_type == 1
               ? 'Chưa có ngân sách nào để gắn.'
-              : 'Chưa có mục tiêu nào để gắn.'),
-        ),
-      );
+              : 'Chưa có mục tiêu nào để gắn.');
       return;
     }
 
@@ -333,7 +345,7 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
               .map((o) => ListTile(
                     title: Text(o.name),
                     trailing: o.id == _relatedId
-                        ? const Icon(Icons.check, color: AppTheme.primaryColor)
+                        ? Icon(Icons.check, color: AppTheme.primaryColor)
                         : null,
                     onTap: () {
                       Navigator.pop(ctx);
@@ -358,61 +370,67 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
         await cubit.close();
 
         if (state is! BudgetLoaded) return [];
-        return state.budgets.map((b) => _RelatedOption(b.id, b.name)).toList();
+        // Kỳ dự kiến mang id của kỳ gốc — để lọt vào đây thì một ngân sách hiện nhiều lần.
+        return state.budgets
+            .where((b) => !b.isProjected)
+            .map((b) => _RelatedOption(b.id, b.name))
+            .toList();
       }
 
-      final cubit = sl<GoalCubit>();
-      await cubit.loadGoals();
+      final cubit = sl<WalletCubit>();
+      await cubit.loadWallets();
       final state = cubit.state;
       await cubit.close();
 
-      if (state is! GoalLoaded) return [];
-      return state.goals.map((g) => _RelatedOption(g.id, g.name)).toList();
+      if (state is! WalletLoaded) return [];
+      // Không có entity Goal riêng — một mục tiêu CHÍNH LÀ một ví tiết kiệm có đặt số
+      // tiền cần đạt, xem Wallet.isGoal.
+      return state.wallets.where((w) => w.isGoal).map((w) => _RelatedOption(w.id, w.name)).toList();
     } catch (_) {
       return [];
     }
   }
 
   Future<void> _onSave() async {
-    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
     setState(() => _saving = true);
 
-    final data = <String, dynamic>{
-      'title': _titleController.text.trim(),
-      'message': _messageController.text.trim().isEmpty
-          ? null
-          : _messageController.text.trim(),
-      'reminderType': _type,
-      'relatedId': _needsRelated ? _relatedId : null,
-      'remindAt': _remindAt.toUtc().toIso8601String(),
-    };
+    final title = _titleController.text.trim();
+    final message = _messageController.text.trim().isEmpty
+        ? null
+        : _messageController.text.trim();
 
     try {
       if (isEditing) {
-        await _cubit.updateReminder(widget.reminder!.id, data);
+        // Loại nhắc nhở và bản ghi liên quan không sửa được sau khi tạo — hợp đồng
+        // UpdateReminderRequest bên api/ không nhận hai trường đó.
+        await _cubit.updateReminder(
+          widget.reminder!.id,
+          UpdateReminderRequest(
+            title: title,
+            message: message,
+            remindAt: _remindAt.toUtc(),
+          ),
+        );
       } else {
-        await _cubit.createReminder(data);
+        await _cubit.createReminder(CreateReminderRequest(
+          title: title,
+          message: message,
+          reminderType: _type,
+          relatedId: _needsRelated ? _relatedId : null,
+          remindAt: _remindAt.toUtc(),
+        ));
       }
 
       if (!mounted) return;
-      messenger.showSnackBar(
-        SnackBar(content: Text(isEditing ? 'Đã cập nhật' : 'Đã tạo nhắc nhở')),
-      );
+      AppLog.info(isEditing ? 'Đã cập nhật' : 'Đã tạo nhắc nhở');
       navigator.pop(true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(
-        SnackBar(content: Text('Không lưu được: ${_friendlyError(e)}')),
-      );
+      AppLog.error('Không lưu được: ${AppException.from(e).message}');
     }
   }
 
-  String _friendlyError(Object error) {
-    final match =
-        RegExp(r'"message"\s*:\s*"([^"]+)"').firstMatch(error.toString());
-    return match?.group(1) ?? 'lỗi kết nối, thử lại sau.';
-  }
 }

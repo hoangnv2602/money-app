@@ -1,0 +1,172 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+import '../../features/device/domain/repositories/device_repository.dart';
+import '../constants/app_constants.dart';
+import '../device/device_identity.dart';
+import '../di/injection.dart';
+import '../routes/app_router.dart';
+import '../utils/app_log.dart';
+import '../../firebase_options.dart';
+
+/// Chạy ở isolate riêng khi app bị đóng/nền — không đụng tới GetIt vì DI chưa init ở đây,
+/// chỉ log lại để biết push có tới hay không.
+@pragma('vm:entry-point')
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  AppLog.info('Push nhận khi app ở nền: ${message.messageId}');
+}
+
+/// Đăng ký nhận push (FCM), đồng bộ token với server, và điều hướng khi người dùng bấm
+/// vào thông báo. Xem money_app/CLAUDE.md mục "Thiết bị đăng nhập" — token xoay vòng
+/// ngoài luồng đăng nhập nên phải tự đẩy lên mỗi lần Firebase làm mới, không chỉ lúc login.
+class PushNotificationService {
+  PushNotificationService._();
+
+  static final PushNotificationService instance = PushNotificationService._();
+
+  final FlutterLocalNotificationsPlugin _localNotifications =
+      FlutterLocalNotificationsPlugin();
+
+  bool _initialized = false;
+
+  Future<void> initialize() async {
+    if (_initialized) return;
+    _initialized = true;
+
+    // Web push cần thêm VAPID key + service worker riêng — ngoài phạm vi lần này.
+    // `flutter run -d chrome` (luồng dev chính của app) vẫn chạy bình thường, chỉ không
+    // có push.
+    if (kIsWeb) {
+      AppLog.info('Bỏ qua push notification trên web.');
+      return;
+    }
+
+    try {
+      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    } catch (e, stackTrace) {
+      AppLog.error('Không khởi tạo được Firebase — bỏ qua push notification', e, stackTrace);
+      return;
+    }
+
+    if (_isPlaceholderConfig) {
+      AppLog.info(
+        'firebase_options.dart còn là file giữ chỗ (apiKey rỗng) — chạy `flutterfire '
+        'configure` để bật push notification thật.',
+      );
+      return;
+    }
+
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+
+    await _initLocalNotifications();
+    await _requestPermission();
+
+    // Tự hiện thông báo bằng flutter_local_notifications thay vì để iOS tự hiện —
+    // tránh hiện hai lần khi app đang mở.
+    await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+      alert: false,
+      badge: false,
+      sound: false,
+    );
+
+    final token = await FirebaseMessaging.instance.getToken();
+    if (token != null) {
+      sl<DeviceIdentity>().fcmToken = token;
+      await _pushTokenIfLoggedIn(token);
+    }
+
+    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
+      sl<DeviceIdentity>().fcmToken = newToken;
+      unawaited(_pushTokenIfLoggedIn(newToken));
+    });
+
+    FirebaseMessaging.onMessage.listen(_showLocalNotification);
+    FirebaseMessaging.onMessageOpenedApp.listen((message) => _navigateFromData(message.data));
+
+    final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+    if (initialMessage != null) _navigateFromData(initialMessage.data);
+  }
+
+  bool get _isPlaceholderConfig => DefaultFirebaseOptions.currentPlatform.apiKey.isEmpty;
+
+  Future<void> _requestPermission() async {
+    await FirebaseMessaging.instance.requestPermission(alert: true, badge: true, sound: true);
+
+    // Android 13+ (API 33) cần quyền runtime riêng để HIỆN thông báo — token FCM vẫn lấy
+    // được dù thiếu quyền này, nhưng người dùng sẽ không thấy gì.
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      await Permission.notification.request();
+    }
+  }
+
+  Future<void> _initLocalNotifications() async {
+    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const iosSettings = DarwinInitializationSettings();
+
+    await _localNotifications.initialize(
+      settings: const InitializationSettings(android: androidSettings, iOS: iosSettings),
+      onDidReceiveNotificationResponse: (response) => _navigateFromPayload(response.payload),
+    );
+  }
+
+  Future<void> _showLocalNotification(RemoteMessage message) async {
+    final notification = message.notification;
+    if (notification == null) return;
+
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'default_channel',
+        'Thông báo',
+        importance: Importance.high,
+        priority: Priority.high,
+      ),
+      iOS: DarwinNotificationDetails(),
+    );
+
+    await _localNotifications.show(
+      id: notification.hashCode,
+      title: notification.title,
+      body: notification.body,
+      notificationDetails: details,
+      payload: jsonEncode(message.data),
+    );
+  }
+
+  void _navigateFromPayload(String? payload) {
+    if (payload == null || payload.isEmpty) return;
+
+    try {
+      final data = jsonDecode(payload) as Map<String, dynamic>;
+      _navigateFromData(data);
+    } catch (e) {
+      AppLog.error('Không đọc được payload thông báo', e);
+    }
+  }
+
+  void _navigateFromData(Map<String, dynamic> data) {
+    switch (data['type']) {
+      case 'reminder':
+        AppRouter.router.push('/reminders');
+      case 'recurring_rule':
+        AppRouter.router.push('/recurring');
+    }
+  }
+
+  Future<void> _pushTokenIfLoggedIn(String token) async {
+    final session = await sl<FlutterSecureStorage>().read(key: StorageKeys.authToken);
+    if (session == null || session.isEmpty) return;
+
+    try {
+      await sl<DeviceRepository>().updateFcmToken(token);
+    } catch (e, stackTrace) {
+      AppLog.error('Không cập nhật được FCM token lên server', e, stackTrace);
+    }
+  }
+}

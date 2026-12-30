@@ -1,27 +1,15 @@
-import type { AdminUserDto } from "../types";
+/** Lần đăng nhập gần nhất, dạng người đọc được; chưa từng đăng nhập thì nói rõ. */
+export function formatLastLogin(lastLoginAt?: string): string {
+  if (!lastLoginAt) return "Never";
 
-/**
- * Check if admin user is super admin (has all permissions)
- */
-export function isSuperAdmin(user: AdminUserDto | null): boolean {
-  if (!user?.roleName) return false;
-  return user.roleName.toLowerCase() === "super admin";
-}
+  const diff = Date.now() - new Date(lastLoginAt).getTime();
+  const minutes = Math.floor(diff / 60_000);
+  const hours = Math.floor(diff / 3_600_000);
+  const days = Math.floor(diff / 86_400_000);
 
-/**
- * Mask email for privacy
- */
-export function maskEmail(email: string): string {
-  const [name, domain] = email.split("@");
-  if (name.length <= 2) return email;
-  const masked = name[0] + "*".repeat(name.length - 2) + name[name.length - 1];
-  return `${masked}@${domain}`;
-}
-
-/**
- * Format phone number for display
- */
-export function formatPhoneNumber(phone?: string): string {
-  if (!phone) return "-";
-  return phone;
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  if (hours < 24) return `${hours}h ago`;
+  if (days < 7) return `${days}d ago`;
+  return new Date(lastLoginAt).toLocaleDateString();
 }

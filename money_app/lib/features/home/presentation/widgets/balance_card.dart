@@ -1,35 +1,49 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_money_format.dart';
+import '../../../../core/utils/category_icons.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
+import '../../../wallet/presentation/pages/wallet_overview_page.dart';
 import '../../../wallet/domain/entities/wallet.dart';
+import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class BalanceCard extends StatefulWidget {
-  const BalanceCard({super.key});
+  /// Chèn giữa phần tổng số dư và danh sách ví.
+  final Widget? betweenBalanceAndWallets;
+
+  final VoidCallback? onSearch;
+  final VoidCallback? onReminders;
+
+  const BalanceCard({
+    super.key,
+    this.betweenBalanceAndWallets,
+    this.onSearch,
+    this.onReminders,
+  });
 
   @override
   State<BalanceCard> createState() => _BalanceCardState();
 }
 
 class _BalanceCardState extends State<BalanceCard> {
-  /// Số ví hiện thẳng trên thẻ; phần còn lại xem trong bảng "Xem tất cả".
-  static const _previewCount = 3;
+  static const double _walletCardWidth = 142;
 
   bool _isBalanceVisible = true;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     // Dùng chung cubit do MainPage cung cấp: mỗi widget tự tạo cubit riêng sẽ bắn
     // trùng request mỗi lần mở màn hình.
     return BlocBuilder<HomeCubit, HomeState>(
       builder: (context, homeState) {
         return BlocBuilder<WalletCubit, WalletState>(
           builder: (context, walletState) {
-            final currencyFormat = NumberFormat.currency(symbol: '₫', decimalDigits: 0);
-
             // Tổng số dư lấy từ API: đã tách theo loại tiền và đã trừ ví bị đánh dấu
             // loại khỏi tổng, thay vì cộng thẳng balance của mọi ví ở client.
             final overview = homeState is HomeLoaded ? homeState.overview : null;
@@ -46,8 +60,10 @@ class _BalanceCardState extends State<BalanceCard> {
               Row(
                 children: [
                   Text(
-                    _isBalanceVisible ? currencyFormat.format(totalBalance) : '●●●●●●●●',
-                    style: const TextStyle(
+                    _isBalanceVisible
+                        ? AppMoneyFormat.currency(totalBalance, 'VND')
+                        : '●●●●●●●●',
+                    style: TextStyle(
                       color: AppTheme.textPrimary,
                       fontSize: 26,
                       fontWeight: FontWeight.bold,
@@ -70,8 +86,8 @@ class _BalanceCardState extends State<BalanceCard> {
                   const Spacer(),
                   // Search icon
                   GestureDetector(
-                    onTap: () {},
-                    child: const Icon(
+                    onTap: widget.onSearch,
+                    child: Icon(
                       Icons.search,
                       color: AppTheme.textSecondary,
                       size: 22,
@@ -80,8 +96,8 @@ class _BalanceCardState extends State<BalanceCard> {
                   const SizedBox(width: 12),
                   // Notification icon
                   GestureDetector(
-                    onTap: () {},
-                    child: const Icon(
+                    onTap: widget.onReminders,
+                    child: Icon(
                       Icons.notifications_outlined,
                       color: AppTheme.textSecondary,
                       size: 22,
@@ -96,14 +112,14 @@ class _BalanceCardState extends State<BalanceCard> {
                   Text(
                     // Nói rõ vì sao con số này nhỏ hơn tổng ở màn sổ giao dịch.
                     excludedCount > 0
-                        ? 'Tổng số dư (chưa gồm $excludedCount ví ẩn)'
-                        : 'Tổng số dư',
-                    style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+                        ? l10n.totalBalanceExcluding(excludedCount)
+                        : l10n.totalBalance,
+                    style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
                   ),
                   const SizedBox(width: 4),
                   GestureDetector(
                     onTap: () => _showBalanceHelp(context),
-                    child: const Icon(
+                    child: Icon(
                       Icons.help_outline,
                       color: AppTheme.textSecondary,
                       size: 14,
@@ -117,69 +133,70 @@ class _BalanceCardState extends State<BalanceCard> {
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
                     otherBalances
-                        .map((b) => '${NumberFormat.decimalPattern().format(b.total)} ${b.currency}')
+                        .map((b) => '${AppMoneyFormat.decimal(b.total)} ${b.currency}')
                         .join('  •  '),
-                    style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+                    style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
                   ),
                 ),
               const SizedBox(height: 16),
+              ?widget.betweenBalanceAndWallets,
               // My wallets section
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Ví của tôi',
+                  Text(
+                    l10n.myWallets,
                     style: TextStyle(
                       color: AppTheme.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  // Chỉ hiện khi còn ví chưa lên thẻ — dưới ngưỡng thì thẻ đã hiện đủ,
-                  // bấm vào chỉ thấy đúng danh sách vừa xem.
-                  if (wallets.length > _previewCount)
-                    GestureDetector(
-                      onTap: () => _showAllWallets(context, wallets),
-                      child: Text(
-                        'Xem tất cả (${wallets.length})',
-                        style: const TextStyle(
-                          color: AppTheme.primaryColor,
-                          fontSize: 13,
-                        ),
+                  // Luôn hiện, kể cả khi thẻ đã đủ chỗ cho mọi ví — đây là lối vào duy
+                  // nhất của màn "Ví Của Tôi" đầy đủ (thêm/sửa/ẩn ví) từ trang chủ.
+                  GestureDetector(
+                    onTap: () => _openWalletOverview(context, totalBalance, otherBalances),
+                    child: Text(
+                      l10n.viewAllCount(wallets.length),
+                      style: TextStyle(
+                        color: AppTheme.primaryColor,
+                        fontSize: 13,
                       ),
                     ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
-              // Wallets list
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
+              if (wallets.isEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: _cardDecoration,
+                  child: Center(
+                    child: Text(
+                      l10n.noWalletsYet,
+                      style: TextStyle(color: AppTheme.textSecondary),
                     ),
-                  ],
-                ),
-                child: wallets.isEmpty
-                    ? const Center(
-                        child: Text(
-                          'Chưa có ví nào',
-                          style: TextStyle(color: AppTheme.textSecondary),
+                  ),
+                )
+              else
+                // Không cắt theo khung: bóng của thẻ và phần thẻ đang cuộn dở phải tràn ra
+                // tới mép màn hình thì mới thấy là còn cuộn được.
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  child: Row(
+                    children: [
+                      for (final (index, wallet) in wallets.indexed) ...[
+                        if (index > 0) const SizedBox(width: 12),
+                        _buildWalletCard(
+                          wallet,
+                          () => _openWalletOverview(context, totalBalance, otherBalances),
                         ),
-                      )
-                    : Column(
-                        children: wallets
-                            .take(_previewCount)
-                            .map(_buildWalletItem)
-                            .toList(),
-                      ),
-              ),
+                      ],
+                    ],
+                  ),
+                ),
               ],
             );
           },
@@ -188,121 +205,109 @@ class _BalanceCardState extends State<BalanceCard> {
     );
   }
 
-  Widget _buildWalletItem(Wallet wallet) {
-    final isPositive = wallet.balance >= 0;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
+  // Getter chứ không phải `static final`: tính một lần là giữ mãi màu của giao diện cũ.
+  static BoxDecoration get _cardDecoration => BoxDecoration(
+    color: AppTheme.cardColor,
+    borderRadius: BorderRadius.circular(12),
+    boxShadow: [
+      BoxShadow(
+        color: Colors.black.withValues(alpha: 0.05),
+        blurRadius: 10,
+        offset: const Offset(0, 2),
+      ),
+    ],
+  );
+
+  Widget _buildWalletCard(Wallet wallet, VoidCallback onTap) {
+    final color = parseCategoryColor(wallet.color);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: _walletCardWidth,
+        padding: const EdgeInsets.all(12),
+        decoration: _cardDecoration,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(_walletIcon(wallet.walletType), color: color, size: 18),
             ),
-            child: Icon(
-              Icons.account_balance_wallet,
-              color: AppTheme.primaryColor,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
+            const SizedBox(height: 10),
+            Text(
               wallet.name,
-              style: const TextStyle(
-                color: AppTheme.textPrimary,
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+            ),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                // Ẩn tổng mà vẫn để số dư từng ví thì cộng lại là ra.
+                _isBalanceVisible ? _formatBalance(wallet) : '●●●●●●',
+                style: TextStyle(
+                  color: wallet.balance >= 0 ? AppTheme.textPrimary : Colors.red,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
-          ),
-          Text(
-            _formatBalance(wallet),
-            style: TextStyle(
-              color: isPositive ? AppTheme.textPrimary : Colors.red,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  /// Số dư theo đúng loại tiền của ví — trước đây ví ngoại tệ cũng bị gắn ký hiệu ₫.
-  String _formatBalance(Wallet wallet) {
-    final amount = NumberFormat.decimalPattern().format(wallet.balance);
-    return wallet.currency == 'VND' ? '$amount ₫' : '$amount ${wallet.currency}';
-  }
+  IconData _walletIcon(int walletType) => switch (WalletTypeExtension.fromValue(walletType)) {
+        WalletType.cash => Icons.payments_outlined,
+        WalletType.bank => Icons.account_balance_outlined,
+        WalletType.eWallet => Icons.account_balance_wallet_outlined,
+        WalletType.savings => Icons.savings_outlined,
+      };
 
-  /// Danh sách đầy đủ, đặt trong bảng trượt để thẻ ở trang chủ không dài mãi theo
-  /// số ví người dùng tạo.
-  void _showAllWallets(BuildContext context, List<Wallet> wallets) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(ctx).size.height * 0.75,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: Row(
-                  children: [
-                    Text(
-                      'Ví của tôi (${wallets.length})',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  children: wallets.map(_buildWalletItem).toList(),
-                ),
-              ),
-            ],
-          ),
+  /// Số dư theo đúng loại tiền của ví — trước đây ví ngoại tệ cũng bị gắn ký hiệu ₫.
+  /// Đi qua [AppMoneyFormat.currency] để tôn trọng cả cài đặt "hiển thị đơn vị tiền tệ",
+  /// không tự nối chuỗi ở đây nữa.
+  String _formatBalance(Wallet wallet) =>
+      AppMoneyFormat.currency(wallet.balance, wallet.currency);
+
+  /// Màn hình đầy đủ thay cho bottomsheet trước đây — dùng lại đúng tổng đã tính ở
+  /// trang chủ (theo loại tiền, đã trừ ví bị loại khỏi tổng) thay vì cộng lại ở đó.
+  void _openWalletOverview(
+    BuildContext context,
+    double totalBalance,
+    List<CurrencyTotal> otherBalances,
+  ) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => WalletOverviewPage(
+          totalBalance: totalBalance,
+          otherBalances: otherBalances,
         ),
       ),
     );
   }
 
   void _showBalanceHelp(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Tổng số dư'),
-        content: const Text('Đây là tổng số dư của tất cả các ví của bạn.'),
+        title: Text(l10n.totalBalance),
+        content: Text(l10n.totalBalanceHelpText),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Đóng'),
+            child: Text(l10n.close),
           ),
         ],
       ),

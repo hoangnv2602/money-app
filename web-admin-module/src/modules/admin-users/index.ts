@@ -8,7 +8,6 @@ export * from "./schemas";
 export * from "./api";
 
 // Services
-export * from "./services";
 
 // Hooks
 export * from "./hooks";

@@ -1,22 +1,15 @@
 import '../../../../core/network/api_service.dart';
 import '../../domain/entities/wallet.dart';
+import '../../domain/requests/create_wallet_request.dart';
+import '../../domain/requests/update_wallet_request.dart';
 
 /// Abstract interface for wallet remote data source
 abstract class WalletRemoteDataSource {
   /// Ví của người đang đăng nhập. Không nhận customerId: server lấy chủ sở hữu từ token.
   Future<List<Wallet>> getWallets();
   Future<Wallet> getWallet(String id);
-  Future<Wallet> createWallet({
-    required String name,
-    required String currency,
-    required int walletType,
-    String? bankName,
-    double initialBalance = 0,
-    String color = '#2563EB',
-    bool isDefault = false,
-    bool excludeFromTotal = false,
-  });
-  Future<Wallet> updateWallet(String id, Map<String, dynamic> data);
+  Future<Wallet> createWallet(CreateWalletRequest request);
+  Future<Wallet> updateWallet(String id, UpdateWalletRequest request);
   Future<void> deleteWallet(String id);
 }
 
@@ -44,36 +37,15 @@ class WalletRemoteDataSourceImpl implements WalletRemoteDataSource {
   }
 
   @override
-  Future<Wallet> createWallet({
-    required String name,
-    required String currency,
-    required int walletType,
-    String? bankName,
-    double initialBalance = 0,
-    String color = '#2563EB',
-    bool isDefault = false,
-    bool excludeFromTotal = false,
-  }) async {
+  Future<Wallet> createWallet(CreateWalletRequest request) async {
     // Không gửi customerId: server gán ví cho chủ của token.
-    final response = await _apiService.post(
-      '/wallets',
-      data: {
-        'name': name,
-        'currency': currency,
-        'color': color,
-        'walletType': walletType,
-        'bankName': bankName,
-        'initialBalance': initialBalance,
-        'isDefault': isDefault,
-        'excludeFromTotal': excludeFromTotal,
-      },
-    );
+    final response = await _apiService.post('/wallets', data: request.toJson());
     return Wallet.fromJson(response.data as Map<String, dynamic>);
   }
 
   @override
-  Future<Wallet> updateWallet(String id, Map<String, dynamic> data) async {
-    final response = await _apiService.put('/wallets/$id', data: data);
+  Future<Wallet> updateWallet(String id, UpdateWalletRequest request) async {
+    final response = await _apiService.put('/wallets/$id', data: request.toJson());
     return Wallet.fromJson(response.data as Map<String, dynamic>);
   }
 

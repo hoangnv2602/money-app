@@ -41,10 +41,20 @@ class Wallet extends Equatable {
   final String color;
   final int walletType;
   final String? bankName;
+
+  /// Ghi chú tự do của người dùng, ví dụ mục đích dùng ví. Rỗng thì coi như chưa có.
+  final String? note;
   final bool isDefault;
   final bool isActive;
   final bool excludeFromTotal;
   final DateTime? createdAt;
+
+  /// Số tiền mục tiêu nếu ví này đang được dùng làm mục tiêu tiết kiệm; null = ví
+  /// thường. Không có entity Goal riêng — một ví tiết kiệm CHÍNH LÀ một mục tiêu.
+  final double? targetAmount;
+
+  /// Hạn hoàn thành; null = không đặt hạn.
+  final DateTime? targetDate;
 
   const Wallet({
     required this.id,
@@ -56,11 +66,36 @@ class Wallet extends Equatable {
     this.color = '#2563EB',
     this.walletType = 1,
     this.bankName,
+    this.note,
     this.isDefault = false,
     this.isActive = true,
     this.excludeFromTotal = false,
     this.createdAt,
+    this.targetAmount,
+    this.targetDate,
   });
+
+  bool get isGoal => targetAmount != null && targetAmount! > 0;
+
+  /// Chỉ dùng để thay số dư bằng số tính tại máy — các trường khác giữ nguyên.
+  Wallet copyWith({double? balance}) => Wallet(
+        id: id,
+        customerId: customerId,
+        name: name,
+        balance: balance ?? this.balance,
+        initialBalance: initialBalance,
+        currency: currency,
+        color: color,
+        walletType: walletType,
+        bankName: bankName,
+        note: note,
+        isDefault: isDefault,
+        isActive: isActive,
+        excludeFromTotal: excludeFromTotal,
+        createdAt: createdAt,
+        targetAmount: targetAmount,
+        targetDate: targetDate,
+      );
 
   factory Wallet.fromJson(Map<String, dynamic> json) {
     return Wallet(
@@ -73,12 +108,17 @@ class Wallet extends Equatable {
       color: json['color'] as String? ?? '#2563EB',
       walletType: json['walletType'] as int? ?? 1,
       bankName: json['bankName'] as String?,
+      note: json['note'] as String?,
       isDefault: json['isDefault'] as bool? ?? false,
       isActive: json['isActive'] as bool? ?? true,
       excludeFromTotal: json['excludeFromTotal'] as bool? ?? false,
       // Trường không bắt buộc: thiếu thì để null thay vì làm hỏng cả danh sách ví.
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'] as String)
+          : null,
+      targetAmount: (json['targetAmount'] as num?)?.toDouble(),
+      targetDate: json['targetDate'] != null
+          ? DateTime.parse(json['targetDate'] as String)
           : null,
     );
   }
@@ -90,9 +130,12 @@ class Wallet extends Equatable {
       'color': color,
       'walletType': walletType,
       'bankName': bankName,
+      'note': note,
       'initialBalance': initialBalance,
       'isDefault': isDefault,
       'excludeFromTotal': excludeFromTotal,
+      if (targetAmount != null) 'targetAmount': targetAmount,
+      if (targetDate != null) 'targetDate': targetDate!.toUtc().toIso8601String(),
     };
   }
 
@@ -107,9 +150,12 @@ class Wallet extends Equatable {
         initialBalance,
         walletType,
         bankName,
+        note,
         isDefault,
         isActive,
         excludeFromTotal,
         createdAt,
+        targetAmount,
+        targetDate,
       ];
 }

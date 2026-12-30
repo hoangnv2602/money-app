@@ -1,0 +1,313 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:money_app/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:money_app/core/di/injection.dart';
+import 'package:money_app/core/settings/date_format_cubit.dart';
+import 'package:money_app/core/settings/money_format_cubit.dart';
+import 'package:money_app/core/settings/week_start_cubit.dart';
+import 'package:money_app/features/budget/domain/entities/budget.dart';
+import 'package:money_app/features/budget/domain/entities/budget_period_type.dart';
+import 'package:money_app/features/budget/domain/repositories/budget_repository.dart';
+import 'package:money_app/features/budget/domain/requests/create_budget_request.dart';
+import 'package:money_app/features/budget/domain/requests/update_budget_request.dart';
+import 'package:money_app/features/budget/presentation/cubit/budget_cubit.dart';
+import 'package:money_app/features/budget/presentation/pages/budget_form_page.dart';
+import 'package:money_app/features/category/domain/entities/category.dart';
+import 'package:money_app/features/category/domain/entities/category_group.dart';
+import 'package:money_app/features/category/domain/requests/create_category_request.dart';
+import 'package:money_app/features/category/domain/requests/update_category_request.dart';
+import 'package:money_app/features/category/domain/repositories/category_repository.dart';
+import 'package:money_app/features/transaction/presentation/widgets/amount_field.dart';
+import 'package:money_app/features/transaction/presentation/widgets/amount_keypad.dart';
+
+/// Form ngân sách trước đây không mở được từ đâu cả (route `/home/budget-form` chưa
+/// từng được đăng ký) và không có đường sửa. Những test này giữ cho cả hai chiều sống.
+void main() {
+  late _FakeBudgetRepository budgets;
+
+  setUp(() async {
+    budgets = _FakeBudgetRepository();
+    sl.registerLazySingleton<BudgetRepository>(() => budgets);
+    sl.registerLazySingleton<CategoryRepository>(() => _FakeCategoryRepository());
+    sl.registerFactory<BudgetCubit>(() => BudgetCubit(sl<BudgetRepository>()));
+
+    SharedPreferences.setMockInitialValues({});
+    sl.registerSingletonAsync<SharedPreferences>(SharedPreferences.getInstance);
+    await sl.isReady<SharedPreferences>();
+    sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<DateFormatCubit>(DateFormatCubit(sl<SharedPreferences>()));
+  });
+
+  tearDown(() => sl.reset());
+
+  Future<void> pumpForm(WidgetTester tester, BudgetFormArgs args) async {
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: BudgetFormPage(args: args),
+    ));
+    await tester.pumpAndSettle();
+  }
+
+  /// Gõ số tiền qua bàn phím tính tiền riêng — đúng cách người dùng thật nhập số kể từ
+  /// khi ô tiền chuyển sang dùng chung [AmountField]/[AmountKeypad] với màn Thêm giao
+  /// dịch, thay cho bàn phím hệ thống của [TextField] trước đây.
+  Future<void> enterAmount(WidgetTester tester, String digits) async {
+    // Chưa mở thì mới cần chạm mở — tạo mới đã tự mở sẵn bàn phím (autofocus), chạm lại
+    // trúng đúng ô đang bị bàn phím che nên vô ích.
+    if (find.byType(AmountKeypad).evaluate().isEmpty) {
+      await tester.tap(find.byType(AmountField));
+      await tester.pump();
+    }
+
+    // Xoá sạch trước: đang sửa thì ô đã có sẵn số cũ, gõ thẳng số mới vào sẽ nối đuôi
+    // thay vì thay thế, đúng như bàn phím tính tiền hoạt động thật.
+    await tester.tap(find.descendant(of: find.byType(AmountKeypad), matching: find.text('C')));
+    await tester.pump();
+
+    for (final digit in digits.split('')) {
+      await tester.tap(find.descendant(
+        of: find.byType(AmountKeypad),
+        matching: find.text(digit),
+      ));
+      await tester.pump();
+    }
+
+    await tester.tap(find.text('XONG'));
+    await tester.pump();
+  }
+
+  testWidgets('tạo mới: dùng tháng đang xem ở danh sách, không phải tháng hiện tại',
+      (tester) async {
+    await pumpForm(tester, const BudgetFormArgs(month: 9, year: 2027));
+
+    expect(find.text('Thêm ngân sách'), findsOneWidget);
+    expect(find.text('01/09/2027 - 30/09/2027'), findsOneWidget);
+  });
+
+  testWidgets('chưa nhập số tiền thì không lưu được', (tester) async {
+    await pumpForm(tester, const BudgetFormArgs(month: 8, year: 2026));
+
+    final saveButton = tester.widget<ElevatedButton>(
+      find.ancestor(of: find.text('Lưu'), matching: find.byType(ElevatedButton)),
+    );
+    expect(saveButton.onPressed, isNull);
+  });
+
+  testWidgets('nhập số tiền rồi lưu thì gửi đúng tháng đang chọn', (tester) async {
+    await pumpForm(tester, const BudgetFormArgs(month: 8, year: 2026));
+
+    await enterAmount(tester, '500000');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+
+    expect(budgets.created, hasLength(1));
+    final request = budgets.created.single;
+    expect(request.amount, 500000);
+    expect(request.periodType, BudgetPeriodType.month);
+    expect(request.referenceDate!.year, 2026);
+    expect(request.referenceDate!.month, 8);
+    // Bỏ trống danh mục = ngân sách tổng.
+    expect(request.categoryId, isNull);
+    expect(request.name, 'Tổng cộng');
+    expect(request.isRecurring, isFalse);
+  });
+
+  testWidgets('đổi tháng ở form: tháng 12 tiến một bước sang tháng 1 năm sau',
+      (tester) async {
+    await pumpForm(tester, const BudgetFormArgs(month: 12, year: 2026));
+
+    // Tạo mới thì bàn phím số mở sẵn (autofocus), che mất phần dưới màn hình nhỏ —
+    // phải đóng lại mới chạm được tới nút đổi tháng, đúng như người dùng thật.
+    await tester.tap(find.text('XONG'));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Tháng sau'));
+    await tester.pump();
+
+    expect(find.text('01/01/2027 - 31/01/2027'), findsOneWidget);
+  });
+
+  testWidgets('sửa: điền sẵn số tiền và tên nhóm của ngân sách', (tester) async {
+    await pumpForm(tester, BudgetFormArgs(budget: _existingBudget()));
+
+    expect(find.text('Sửa ngân sách'), findsOneWidget);
+    expect(find.text('750.000'), findsOneWidget);
+    expect(find.text('Ăn uống'), findsOneWidget);
+    expect(find.text('01/07/2026 - 31/07/2026'), findsOneWidget);
+  });
+
+  /// UpdateBudgetRequest bên api/ chỉ nhận name/amount/isActive/isRecurring, nên hai ô
+  /// kia phải khoá lại chứ không để người dùng sửa rồi thấy thay đổi biến mất.
+  testWidgets('sửa: khoá nhóm và kỳ áp dụng, nói rõ lý do', (tester) async {
+    await pumpForm(tester, BudgetFormArgs(budget: _existingBudget()));
+
+    final nextMonth = tester.widget<IconButton>(
+      find.ancestor(of: find.byTooltip('Tháng sau'), matching: find.byType(IconButton)),
+    );
+    expect(nextMonth.onPressed, isNull);
+    expect(find.textContaining('Không đổi được danh mục và kỳ áp dụng'), findsOneWidget);
+  });
+
+  testWidgets('sửa: lưu thì gửi số tiền mới cho đúng ngân sách đó', (tester) async {
+    await pumpForm(tester, BudgetFormArgs(budget: _existingBudget()));
+
+    await enterAmount(tester, '900000');
+    await tester.tap(find.text('Lưu thay đổi'));
+    await tester.pumpAndSettle();
+
+    expect(budgets.updated, hasLength(1));
+    expect(budgets.updated.single.$1, 'budget-1');
+    expect(budgets.updated.single.$2.amount, 900000);
+    expect(budgets.created, isEmpty);
+  });
+
+  /// Tạo ngân sách đi qua hàng đợi ngoại tuyến nên lỗi 400 của server rơi vào lượt đồng
+  /// bộ sau và người dùng không thấy. Form phải tự chặn trùng trước khi ghi vào máy.
+  testWidgets('không tạo ngân sách tổng thứ hai chồng kỳ', (tester) async {
+    budgets.existing = [_budgetOverlappingAugust2026()];
+    await pumpForm(tester, const BudgetFormArgs(month: 8, year: 2026));
+
+    await enterAmount(tester, '500000');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+
+    expect(budgets.created, isEmpty);
+    expect(find.text('Thêm ngân sách'), findsOneWidget);
+  });
+
+  testWidgets('kỳ khác không chồng lấp thì vẫn tạo được dù nhóm trùng', (tester) async {
+    budgets.existing = [_budgetOverlappingAugust2026()];
+    // Tháng 10 không chồng lấp với kỳ tháng 8 đã có ở trên.
+    await pumpForm(tester, const BudgetFormArgs(month: 10, year: 2026));
+
+    await enterAmount(tester, '500000');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+
+    expect(budgets.created, hasLength(1));
+    expect(budgets.created.single.categoryId, isNull);
+  });
+
+  testWidgets('nhóm khác thì vẫn tạo được dù chồng kỳ', (tester) async {
+    budgets.existing = [_budgetOverlappingAugust2026()];
+    await pumpForm(tester, const BudgetFormArgs(month: 8, year: 2026));
+
+    // Danh sách trả về của repository không phụ thuộc kỳ trong fake này, nên chỉ cần
+    // đổi nhóm là hết trùng — đúng luật "một nhóm một ngân sách một kỳ".
+    await tester.tap(find.text('Tổng cộng').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ăn uống').last);
+    await tester.pumpAndSettle();
+
+    await enterAmount(tester, '500000');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+
+    expect(budgets.created, hasLength(1));
+    expect(budgets.created.single.categoryId, 'cat-1');
+  });
+
+  /// Lỗi hay gặp nhất là chồng kỳ cùng nhóm. Form phải ở lại để người dùng đổi kỳ, chứ
+  /// không đóng đi và nuốt mất phần vừa nhập.
+  testWidgets('lưu hỏng thì form ở lại, không đóng', (tester) async {
+    budgets.failOnCreate = true;
+    await pumpForm(tester, const BudgetFormArgs(month: 8, year: 2026));
+
+    await enterAmount(tester, '500000');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Thêm ngân sách'), findsOneWidget);
+    expect(find.text('Lưu'), findsOneWidget);
+  });
+}
+
+Budget _existingBudget() => Budget(
+      id: 'budget-1',
+      name: 'Ăn uống',
+      amount: 750000,
+      spentAmount: 120000,
+      periodType: BudgetPeriodType.month,
+      startDate: DateTime.utc(2026, 7, 1),
+      endDate: DateTime.utc(2026, 7, 31),
+      categoryId: 'cat-1',
+      categoryName: 'Ăn uống',
+      createdAt: DateTime(2026, 7, 1),
+    );
+
+/// Ngân sách tổng đã có, phủ đúng tháng 8/2026 — dùng để thử luật "một nhóm một ngân
+/// sách một kỳ, hai kỳ không được chồng lấp".
+Budget _budgetOverlappingAugust2026() => Budget(
+      id: 'budget-cu',
+      name: 'Tổng cộng',
+      amount: 1000,
+      spentAmount: 0,
+      periodType: BudgetPeriodType.month,
+      startDate: DateTime.utc(2026, 8, 1),
+      endDate: DateTime.utc(2026, 8, 31),
+      createdAt: DateTime(2026, 8, 1),
+    );
+
+class _FakeBudgetRepository implements BudgetRepository {
+  final List<CreateBudgetRequest> created = [];
+  final List<(String, UpdateBudgetRequest)> updated = [];
+  bool failOnCreate = false;
+
+  /// Ngân sách đã có, để thử luật "mỗi nhóm một ngân sách một kỳ, không chồng lấp".
+  List<Budget> existing = const [];
+
+  @override
+  Future<List<Budget>> getBudgets({
+    String? walletId,
+    bool forceRefresh = false,
+  }) async =>
+      existing;
+
+  @override
+  Future<List<Budget>> getBudgetsInRange(DateTime from, DateTime to) async => existing;
+
+  @override
+  Future<Budget> getBudget(String id) async => throw UnimplementedError();
+
+  @override
+  Future<Budget> createBudget(CreateBudgetRequest request) async {
+    if (failOnCreate) {
+      throw Exception('Đã có ngân sách cho nhóm này trùng kỳ.');
+    }
+    created.add(request);
+    return _existingBudget();
+  }
+
+  @override
+  Future<Budget> updateBudget(String id, UpdateBudgetRequest request) async {
+    updated.add((id, request));
+    return _existingBudget();
+  }
+
+  @override
+  Future<void> deleteBudget(String id) async {}
+}
+
+class _FakeCategoryRepository implements CategoryRepository {
+  @override
+  Future<List<Category>> getCategories({bool forceRefresh = false}) async => const [
+        Category(id: 'cat-1', name: 'Ăn uống', icon: 'restaurant', color: '#EF4444', type: 2),
+        Category(id: 'cat-2', name: 'Đi lại', icon: 'car', color: '#3B82F6', type: 2),
+        Category(id: 'cat-3', name: 'Lương', icon: 'total', color: '#22C55E', type: 1),
+      ];
+
+  @override
+  Future<List<CategoryGroup>> getCategoryGroups() async => throw UnimplementedError();
+  @override
+  Future<Category> createCategory(CreateCategoryRequest request) async => throw UnimplementedError();
+  @override
+  Future<Category> updateCategory(String id, UpdateCategoryRequest request) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> deleteCategory(String id) async {}
+}

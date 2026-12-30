@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
-import { useForm, type Resolver } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+import { NativeSelect } from "@/shared/ui/native-select";
 import {
   Card,
   CardContent,
@@ -14,24 +15,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/ui/card";
-import type { PermissionDto } from "@/modules/permissions/types";
-import type { RoleDto } from "@/modules/roles/types";
-import {
-  createRoleSchema,
-  updateRoleSchema,
-  type RoleType,
-} from "@/modules/roles/schemas";
-import type {
-  CreateRoleFormData,
-  UpdateRoleFormData,
-} from "@/modules/roles/schemas";
+import type { PermissionDto } from "@/modules/permissions";
+import type { RoleDto, RoleType } from "@/modules/roles/types";
+import { roleFormSchema, type RoleFormData } from "@/modules/roles/schemas";
 
 export interface RoleFormProps {
   mode: "create" | "edit";
   initialData?: RoleDto | null;
   permissions: PermissionDto[];
   isPending: boolean;
-  onSubmit: (data: CreateRoleFormData | UpdateRoleFormData) => void;
+  onSubmit: (data: RoleFormData) => void;
   onCancel: () => void;
 }
 
@@ -45,14 +38,12 @@ export function RoleForm({
 }: RoleFormProps) {
   const isEdit = mode === "edit";
 
-  const form = useForm<CreateRoleFormData | UpdateRoleFormData>({
-    resolver: zodResolver(isEdit ? updateRoleSchema : createRoleSchema) as Resolver<
-      CreateRoleFormData | UpdateRoleFormData
-    >,
+  const form = useForm<RoleFormData>({
+    resolver: zodResolver(roleFormSchema),
     defaultValues: {
       name: initialData?.name || "",
       description: initialData?.description || "",
-      type: (initialData?.type as RoleType | undefined) ?? "Custom",
+      type: initialData?.type ?? "Custom",
       permissionIds: initialData?.permissions?.map((p) => p.id) || [],
     },
   });
@@ -61,18 +52,23 @@ export function RoleForm({
     form.reset({
       name: initialData?.name || "",
       description: initialData?.description || "",
-      type: (initialData?.type as RoleType | undefined) ?? "Custom",
+      type: initialData?.type ?? "Custom",
       permissionIds: initialData?.permissions?.map((p) => p.id) || [],
     });
   }, [form, initialData]);
 
-  const selectedType = form.watch("type") || "Custom";
+  // useWatch chứ không form.watch(): watch() trả về hàm mà React Compiler không memo
+  // hoá được, nên component bị bỏ khỏi tối ưu hoá.
+  const selectedType = useWatch({ control: form.control, name: "type" });
   const isAllAccess = selectedType === "All";
-  const selectedPermissionIds = form.watch("permissionIds") || [];
+  const selectedPermissionIds = useWatch({
+    control: form.control,
+    name: "permissionIds",
+  });
 
   const togglePermission = (permId: string) => {
     if (isAllAccess) return;
-    const current = form.getValues("permissionIds") || [];
+    const current = form.getValues("permissionIds");
     if (current.includes(permId)) {
       form.setValue(
         "permissionIds",
@@ -85,7 +81,7 @@ export function RoleForm({
 
   const handleSelectAllInModule = (_moduleName: string, permIds: string[]) => {
     if (isAllAccess) return;
-    const current = form.getValues("permissionIds") || [];
+    const current = form.getValues("permissionIds");
     const allSelected = permIds.every((id) => current.includes(id));
     const next = allSelected
       ? current.filter((id) => !permIds.includes(id))
@@ -125,6 +121,7 @@ export function RoleForm({
               id="name"
               placeholder="e.g., Support, Manager"
               disabled={isPending}
+              aria-invalid={!!form.formState.errors.name}
               {...form.register("name")}
             />
             {form.formState.errors.name && (
@@ -140,18 +137,18 @@ export function RoleForm({
               id="description"
               placeholder="Optional description"
               disabled={isPending}
+              aria-invalid={!!form.formState.errors.description}
               {...form.register("description")}
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="type">Access type</Label>
-            <select
+            <NativeSelect
               id="type"
               disabled={isPending}
               value={selectedType}
               onChange={(e) => handleTypeChange(e.target.value as RoleType)}
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             >
               <option value="Custom">
                 Custom — grants only the permissions you pick below
@@ -159,7 +156,7 @@ export function RoleForm({
               <option value="All">
                 All access — bypasses all permission checks
               </option>
-            </select>
+            </NativeSelect>
           </div>
         </CardContent>
       </Card>

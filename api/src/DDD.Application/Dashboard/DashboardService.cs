@@ -1,8 +1,6 @@
-using DDD.Application.Common;
-using DDD.Application.Contracts.Dashboard;
-using DDD.Domain.Interfaces.Repositories;
+using DDD.Common;
 
-namespace DDD.Application.Dashboard;
+namespace DDD.Dashboard;
 
 /// <summary>Số liệu tổng hợp toàn hệ thống — chỉ admin được xem.</summary>
 public class DashboardService : IDashboardService

@@ -1,54 +1,80 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
-import '../../domain/repositories/auth_repository.dart';
+import '../../../../core/cubit/safe_cubit.dart';
+import '../../../../core/errors/app_exception.dart';
+import '../../../device/domain/entities/customer_device.dart';
 import '../../domain/entities/user.dart';
+import '../../domain/repositories/auth_repository.dart';
+import '../../domain/requests/update_customer_request.dart';
 
-// State
-abstract class AuthState extends Equatable {
-  const AuthState();
+part 'auth_state.dart';
 
-  @override
-  List<Object?> get props => [];
-}
-
-class AuthInitial extends AuthState {}
-
-class AuthLoading extends AuthState {}
-
-class AuthAuthenticated extends AuthState {
-  final User? user;
-
-  const AuthAuthenticated({this.user});
-
-  @override
-  List<Object?> get props => [user];
-}
-
-class AuthUnauthenticated extends AuthState {}
-
-class AuthError extends AuthState {
-  final String message;
-
-  const AuthError(this.message);
-
-  @override
-  List<Object?> get props => [message];
-}
-
-// Cubit
-class AuthCubit extends Cubit<AuthState> {
+class AuthCubit extends SafeCubit<AuthState> {
   final AuthRepository _repository;
 
   AuthCubit(this._repository) : super(AuthInitial());
 
-  Future<void> login(String email, String password) async {
+  /// [revokeDeviceId] là thiết bị người dùng vừa chọn đăng xuất để nhường chỗ.
+  Future<void> login(
+    String email,
+    String password, {
+    String? revokeDeviceId,
+  }) async {
     emit(AuthLoading());
     try {
-      await _repository.login(email, password);
+      await _repository.login(email, password, revokeDeviceId: revokeDeviceId);
       final user = await _repository.getCurrentUser();
       emit(AuthAuthenticated(user: user));
     } catch (e) {
-      emit(AuthError(e.toString()));
+      final failure = AppException.from(e);
+
+      // Hết hạn mức thiết bị không phải lỗi để đọc rồi bỏ qua: màn hình cần danh sách
+      // thiết bị để hỏi người dùng muốn đăng xuất cái nào.
+      if (failure is DeviceLimitException) {
+        emit(
+          AuthDeviceLimitReached(
+            message: failure.message,
+            maxDevices: failure.maxDevices,
+            devices: failure.devices,
+          ),
+        );
+        return;
+      }
+
+      emit(AuthError(failure.message));
+    }
+  }
+
+  /// [revokeDeviceId] giống [login] — dùng khi thử lại sau khi đã chọn thiết bị nhường chỗ.
+  Future<void> loginWithGoogle({String? revokeDeviceId}) async {
+    emit(AuthLoading());
+    try {
+      final token = await _repository.loginWithGoogle(
+        revokeDeviceId: revokeDeviceId,
+      );
+      if (token == null) {
+        // Người dùng tự đóng hộp chọn tài khoản Google — quay lại màn đăng nhập bình
+        // thường, không phải lỗi nên không emit AuthError.
+        emit(AuthUnauthenticated());
+        return;
+      }
+
+      final user = await _repository.getCurrentUser();
+      emit(AuthAuthenticated(user: user));
+    } catch (e) {
+      final failure = AppException.from(e);
+
+      if (failure is DeviceLimitException) {
+        emit(
+          AuthDeviceLimitReached(
+            message: failure.message,
+            maxDevices: failure.maxDevices,
+            devices: failure.devices,
+          ),
+        );
+        return;
+      }
+
+      emit(AuthError(failure.message));
     }
   }
 
@@ -59,7 +85,7 @@ class AuthCubit extends Cubit<AuthState> {
       final user = await _repository.getCurrentUser();
       emit(AuthAuthenticated(user: user));
     } catch (e) {
-      emit(AuthError(e.toString()));
+      emit(AuthError(AppException.from(e).message));
     }
   }
 
@@ -70,10 +96,39 @@ class AuthCubit extends Cubit<AuthState> {
     emit(AuthUnauthenticated());
   }
 
-  /// Đổi mật khẩu rồi đưa app về trạng thái chưa đăng nhập — phiên cũ đã bị thu hồi.
-  Future<void> changePassword(String currentPassword, String newPassword) async {
-    await _repository.changePassword(currentPassword, newPassword);
+  /// Đổi mật khẩu. [logoutAllDevices] true thì server đã thu hồi mọi phiên (kể cả phiên
+  /// hiện tại) nên đưa app về trạng thái chưa đăng nhập; false thì giữ nguyên đăng nhập,
+  /// không đổi state.
+  Future<void> changePassword(
+    String currentPassword,
+    String newPassword, {
+    required bool logoutAllDevices,
+  }) async {
+    await _repository.changePassword(
+      currentPassword,
+      newPassword,
+      logoutAllDevices: logoutAllDevices,
+    );
+    if (logoutAllDevices) emit(AuthUnauthenticated());
+  }
+
+  /// Không tự bắt lỗi, giống [changePassword]: màn hình tự hiện lỗi ngay tại form.
+  Future<void> forgotPassword(String email) => _repository.forgotPassword(email);
+
+  Future<void> deleteAccount(String password) async {
+    await _repository.deleteAccount(password);
     emit(AuthUnauthenticated());
+  }
+
+  Future<void> deleteAccountWithGoogle() async {
+    if (await _repository.deleteAccountWithGoogle()) emit(AuthUnauthenticated());
+  }
+
+  /// Sửa hồ sơ; không tự bắt lỗi — màn hình gọi tự `try/catch` và báo lỗi theo quy ước
+  /// chung của app (AppLog, không SnackBar), giống [changePassword].
+  Future<void> updateProfile(UpdateCustomerRequest request) async {
+    final user = await _repository.updateProfile(request);
+    emit(AuthAuthenticated(user: user));
   }
 
   Future<void> checkAuthStatus() async {

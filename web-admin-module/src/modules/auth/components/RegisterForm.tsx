@@ -66,6 +66,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
           type="text"
           placeholder="Nguyen Van A"
           disabled={isSubmitting}
+          aria-invalid={!!form.formState.errors.fullName}
           {...form.register("fullName")}
         />
         {form.formState.errors.fullName && (
@@ -83,6 +84,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
           type="email"
           placeholder="email@example.com"
           disabled={isSubmitting}
+          aria-invalid={!!form.formState.errors.email}
           {...form.register("email")}
         />
         {form.formState.errors.email && (
@@ -100,6 +102,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
           type="tel"
           placeholder="0912345678"
           disabled={isSubmitting}
+          aria-invalid={!!form.formState.errors.phoneNumber}
           {...form.register("phoneNumber")}
         />
         {form.formState.errors.phoneNumber && (
@@ -119,6 +122,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
             placeholder="••••••••"
             disabled={isSubmitting}
             className="pr-10"
+            aria-invalid={!!form.formState.errors.password}
             {...form.register("password")}
           />
           <button
@@ -146,6 +150,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
             placeholder="••••••••"
             disabled={isSubmitting}
             className="pr-10"
+            aria-invalid={!!form.formState.errors.confirmPassword}
             {...form.register("confirmPassword")}
           />
           <button

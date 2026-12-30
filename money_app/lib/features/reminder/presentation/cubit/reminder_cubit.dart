@@ -1,44 +1,14 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-
+import '../../../../core/cubit/safe_cubit.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/reminder.dart';
 import '../../domain/repositories/reminder_repository.dart';
+import '../../domain/requests/create_reminder_request.dart';
+import '../../domain/requests/update_reminder_request.dart';
 
-abstract class ReminderState extends Equatable {
-  const ReminderState();
+part 'reminder_state.dart';
 
-  @override
-  List<Object?> get props => [];
-}
-
-class ReminderInitial extends ReminderState {}
-
-class ReminderLoading extends ReminderState {}
-
-class ReminderLoaded extends ReminderState {
-  final List<Reminder> reminders;
-
-  const ReminderLoaded(this.reminders);
-
-  /// Việc còn phải làm — server đã xếp nhóm này lên đầu.
-  List<Reminder> get pending => reminders.where((r) => r.isPending).toList();
-
-  List<Reminder> get done => reminders.where((r) => !r.isPending).toList();
-
-  @override
-  List<Object?> get props => [reminders];
-}
-
-class ReminderError extends ReminderState {
-  final String message;
-
-  const ReminderError(this.message);
-
-  @override
-  List<Object?> get props => [message];
-}
-
-class ReminderCubit extends Cubit<ReminderState> {
+class ReminderCubit extends SafeCubit<ReminderState> {
   final ReminderRepository _repository;
 
   ReminderCubit(this._repository) : super(ReminderInitial());
@@ -48,28 +18,31 @@ class ReminderCubit extends Cubit<ReminderState> {
     try {
       emit(ReminderLoaded(await _repository.getReminders()));
     } catch (e) {
-      emit(ReminderError(e.toString()));
+      emit(ReminderError(AppException.from(e).message));
     }
   }
 
   /// Ném lại lỗi cho form xử lý; danh sách chỉ nạp lại khi lưu thành công.
-  Future<void> createReminder(Map<String, dynamic> data) async {
-    await _repository.createReminder(data);
+  Future<void> createReminder(CreateReminderRequest request) async {
+    await _repository.createReminder(request);
     await loadReminders();
   }
 
-  Future<void> updateReminder(String id, Map<String, dynamic> data) async {
-    await _repository.updateReminder(id, data);
+  Future<void> updateReminder(String id, UpdateReminderRequest request) async {
+    await _repository.updateReminder(id, request);
     await loadReminders();
   }
 
   /// Đánh dấu xong / bỏ đánh dấu ngay trên danh sách.
   Future<void> toggleDone(Reminder reminder) async {
     try {
-      await _repository.updateReminder(reminder.id, {'isSent': !reminder.isSent});
+      await _repository.updateReminder(
+        reminder.id,
+        UpdateReminderRequest(isSent: !reminder.isSent),
+      );
       await loadReminders();
     } catch (e) {
-      emit(ReminderError(e.toString()));
+      emit(ReminderError(AppException.from(e).message));
     }
   }
 
@@ -78,7 +51,7 @@ class ReminderCubit extends Cubit<ReminderState> {
       await _repository.deleteReminder(id);
       await loadReminders();
     } catch (e) {
-      emit(ReminderError(e.toString()));
+      emit(ReminderError(AppException.from(e).message));
     }
   }
 }

@@ -1,4 +1,6 @@
-namespace DDD.Application.Contracts.Authorization;
+using DDD.Common;
+
+namespace DDD.Authorization;
 
 /// <summary>
 /// Đánh dấu endpoint phục vụ cả web admin lẫn app mobile.

@@ -1,8 +1,19 @@
 import 'package:equatable/equatable.dart';
 
 /// Khớp với TransactionType phía API. transferOut/transferIn là hai vế của một lần
-/// chuyển tiền giữa hai ví — bị loại khỏi mọi thống kê thu/chi.
-enum TransactionType { income, expense, debt, transferOut, transferIn }
+/// chuyển tiền giữa hai ví — bị loại khỏi mọi thống kê thu/chi. adjustmentIncrease/
+/// adjustmentDecrease tương tự vậy — điều chỉnh số dư cho khớp thực tế, không phải thu
+/// nhập hay chi tiêu thật.
+enum TransactionType {
+  income,
+  expense,
+  debt,
+  transferOut,
+  transferIn,
+  debtOut,
+  adjustmentIncrease,
+  adjustmentDecrease,
+}
 
 extension TransactionTypeExtension on TransactionType {
   int get value {
@@ -17,6 +28,12 @@ extension TransactionTypeExtension on TransactionType {
         return 4;
       case TransactionType.transferIn:
         return 5;
+      case TransactionType.debtOut:
+        return 6;
+      case TransactionType.adjustmentIncrease:
+        return 7;
+      case TransactionType.adjustmentDecrease:
+        return 8;
     }
   }
 
@@ -32,6 +49,12 @@ extension TransactionTypeExtension on TransactionType {
         return TransactionType.transferOut;
       case 5:
         return TransactionType.transferIn;
+      case 6:
+        return TransactionType.debtOut;
+      case 7:
+        return TransactionType.adjustmentIncrease;
+      case 8:
+        return TransactionType.adjustmentDecrease;
       default:
         return TransactionType.expense;
     }
@@ -49,12 +72,37 @@ extension TransactionTypeExtension on TransactionType {
         return 'Chuyển đi';
       case TransactionType.transferIn:
         return 'Nhận về';
+      case TransactionType.debtOut:
+        return 'Vay/Nợ';
+      case TransactionType.adjustmentIncrease:
+      case TransactionType.adjustmentDecrease:
+        return 'Điều chỉnh số dư';
     }
   }
 
   /// Chuyển tiền chỉ dịch chuyển tiền trong nội bộ người dùng, không phải thu hay chi.
   bool get isTransfer =>
       this == TransactionType.transferOut || this == TransactionType.transferIn;
+
+  /// Tiền rời khỏi ví. Trả nợ/cho vay cũng là tiền ra — bỏ sót nó thì khoản cho vay hiện
+  /// dấu "+" màu xanh như một khoản thu.
+  bool get isOutgoing => switch (this) {
+        TransactionType.expense ||
+        TransactionType.debtOut ||
+        TransactionType.transferOut ||
+        TransactionType.adjustmentDecrease =>
+          true,
+        TransactionType.income ||
+        TransactionType.debt ||
+        TransactionType.transferIn ||
+        TransactionType.adjustmentIncrease =>
+          false,
+      };
+
+  /// Điều chỉnh số dư — không phải thu nhập/chi tiêu thật, chỉ để số dư khớp thực tế.
+  bool get isAdjustment =>
+      this == TransactionType.adjustmentIncrease ||
+      this == TransactionType.adjustmentDecrease;
 }
 
 class Transaction extends Equatable {
@@ -140,6 +188,56 @@ class Transaction extends Equatable {
   }
 
   bool get isTransfer => type.isTransfer;
+  bool get isAdjustment => type.isAdjustment;
+
+  /// Dòng chính của một dòng giao dịch: **tên danh mục**.
+  ///
+  /// Không dùng [description] vì nó thường chính là ghi chú người dùng gõ, mà ghi chú
+  /// đã nằm ở dòng nhỏ bên dưới — hiện cả hai chỗ là lặp lại một câu hai lần.
+  ///
+  /// Chuyển tiền không có danh mục nên dùng nhãn theo chiều tiền, và **không** đọc
+  /// [description]: chuỗi đó do server sinh ("Chuyển tiền: Tiền mặt → Momo"), nhét cả
+  /// tên hai ví vào dòng tiêu đề làm nó dài và lặp với dòng nhỏ bên dưới. Suy từ loại
+  /// nên dòng cũ trong máy cũng hiện đúng, không cần vá dữ liệu.
+  String get title {
+    if (isTransfer) {
+      return type == TransactionType.transferOut ? 'Chuyển tiền' : 'Nhận tiền';
+    }
+
+    if (isAdjustment) return 'Điều chỉnh số dư';
+
+    final name = categoryName?.trim();
+    if (name != null && name.isNotEmpty) return name;
+
+    return description.isEmpty ? 'Giao dịch' : description;
+  }
+
+  /// Dòng phụ: ghi chú người dùng gõ. Null khi không có gì để nói thêm.
+  ///
+  /// Bỏ qua ghi chú trùng y hệt [title] — dữ liệu cũ được ghi khi form còn nhét ghi chú
+  /// vào cả hai trường.
+  ///
+  /// Với chuyển tiền, thứ người dùng cần biết là **ví bên kia**: chuyển đi thì đến đâu,
+  /// nhận về thì từ đâu. Có tiền tố "Đến"/"Từ" vì ở chế độ xem gộp mọi ví, dòng nhỏ còn
+  /// kèm cả tên ví của chính giao dịch — hai tên ví cạnh nhau mà không nói rõ cái nào
+  /// là cái nào thì đọc không ra.
+  String? get subtitle {
+    if (isTransfer) {
+      final counter = counterWalletName?.trim();
+      final parts = [
+        if (counter != null && counter.isNotEmpty)
+          type == TransactionType.transferOut ? 'Đến $counter' : 'Từ $counter',
+        if (note?.trim().isNotEmpty ?? false) note!.trim(),
+      ];
+
+      return parts.isEmpty ? null : parts.join(' • ');
+    }
+
+    final text = (note?.trim().isNotEmpty ?? false) ? note!.trim() : description.trim();
+    if (text.isEmpty || text == title) return null;
+
+    return text;
+  }
 
   @override
   List<Object?> get props => [
@@ -161,4 +259,19 @@ class Transaction extends Equatable {
         counterWalletName,
         createdAt,
       ];
+}
+
+/// Tiền vào trừ tiền ra, tách riêng từng loại tiền: ngày có cả khoản USD lẫn VND mà cộng
+/// thẳng thì ra một con số không thuộc loại nào.
+Map<String, double> netByCurrency(
+  Iterable<Transaction> transactions,
+  String Function(Transaction) currencyOf,
+) {
+  final totals = <String, double>{};
+  for (final tx in transactions) {
+    final currency = currencyOf(tx);
+    final signed = tx.type.isOutgoing ? -tx.amount : tx.amount;
+    totals[currency] = (totals[currency] ?? 0) + signed;
+  }
+  return totals;
 }

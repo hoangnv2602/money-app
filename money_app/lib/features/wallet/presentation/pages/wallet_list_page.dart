@@ -4,14 +4,35 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_date_format.dart';
+import '../../../../core/utils/file_export.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../auth/presentation/pages/change_password_page.dart';
+import '../../../auth/presentation/pages/profile_form_page.dart';
+import '../../../category/domain/repositories/category_repository.dart';
+import '../../../home/presentation/cubit/home_cubit.dart';
 import '../../../subscription/presentation/cubit/subscription_cubit.dart';
+import '../../../transaction/domain/repositories/transaction_repository.dart';
+import '../../../transaction/domain/services/transaction_csv_exporter.dart';
 import '../../domain/entities/wallet.dart';
+import '../../domain/repositories/wallet_repository.dart';
+import '../../../../core/finance/finance_calculator.dart';
+import '../../../../core/utils/app_money_format.dart';
+import '../../../recurring_transaction/presentation/pages/recurring_transaction_list_page.dart';
 import '../cubit/wallet_cubit.dart';
-import '../../../goal/presentation/pages/goal_list_page.dart';
+import '../../../device/presentation/pages/device_list_page.dart';
+import 'savings_goal_list_page.dart';
 import '../../../reminder/presentation/pages/reminder_list_page.dart';
-import 'add_wallet_page.dart';
+import 'wallet_overview_page.dart';
+import '../../../../core/utils/app_log.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../settings/presentation/pages/settings_page.dart';
+import '../../../settings/presentation/pages/support_page.dart';
+import '../../../settings/presentation/pages/about_page.dart';
+import '../../../category/presentation/pages/category_list_page.dart';
+import '../../../../core/constants/app_constants.dart';
 
 class WalletListPage extends StatelessWidget {
   const WalletListPage({super.key});
@@ -21,8 +42,14 @@ class WalletListPage extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => sl<WalletCubit>()..loadWallets()),
+        // Tổng số dư (đã tính theo loại tiền, trừ ví bị loại khỏi tổng) để đưa sang màn
+        // "Ví Của Tôi" khi bấm vào — dùng chung một chỗ tính với BalanceCard ở trang
+        // chủ, không tự cộng lại ở đây.
+        BlocProvider(create: (_) => sl<HomeCubit>()..load()),
         // Hạng tài khoản lấy từ gói thuê bao đang hoạt động, không gắn cứng "Premium".
-        BlocProvider(create: (_) => sl<SubscriptionCubit>()..loadSubscription()),
+        BlocProvider(
+          create: (_) => sl<SubscriptionCubit>()..loadSubscription(),
+        ),
         // AuthCubit chưa được cung cấp ở trên MainPage: thiếu nó thì nút đăng xuất và
         // hồ sơ người dùng sẽ ném ProviderNotFoundException ngay khi chạm vào.
         BlocProvider(create: (_) => sl<AuthCubit>()..checkAuthStatus()),
@@ -47,14 +74,16 @@ class _WalletListPageContent extends StatelessWidget {
   }
 
   Widget _buildScaffold(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppTheme.cardColor,
         elevation: 0,
         automaticallyImplyLeading: false,
-        title: const Text(
-          'Tài khoản',
+        title: Text(
+          l10n.account,
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
@@ -65,10 +94,15 @@ class _WalletListPageContent extends StatelessWidget {
         actions: [
           Builder(
             builder: (context) => IconButton(
-              icon: const Icon(Icons.refresh, color: AppTheme.textSecondary, size: 20),
-              tooltip: 'Tải lại',
+              icon: Icon(
+                Icons.refresh,
+                color: AppTheme.textSecondary,
+                size: 20,
+              ),
+              tooltip: l10n.reload,
               onPressed: () {
-                context.read<WalletCubit>().loadWallets();
+                // Bấm tải lại là muốn số mới nhất từ server, không phải số trong máy.
+                context.read<WalletCubit>().loadWallets(forceRefresh: true);
                 context.read<SubscriptionCubit>().loadSubscription();
               },
             ),
@@ -83,115 +117,92 @@ class _WalletListPageContent extends StatelessWidget {
               children: [
                 _buildProfileCard(context),
                 const SizedBox(height: 16),
-                _buildWalletsCard(context, state),
-                const SizedBox(height: 16),
+                ?_buildGoalCard(context, state),
+                _buildMenuGroup(l10n.accountGroupMoney, [
+                  _buildMenuItem(
+                    icon: Icons.account_balance_wallet_outlined,
+                    iconColor: AppTheme.primaryColor,
+                    label: l10n.myWallets,
+                    detail: state is WalletLoaded
+                        ? l10n.walletCount(state.wallets.length)
+                        : null,
+                    onTap: () => _openWalletOverview(context),
+                  ),
+                  // Có mục tiêu rồi thì thẻ phía trên đã là lối vào.
+                  if (_featuredGoal(state) == null)
+                    _buildMenuItem(
+                      icon: Icons.flag_outlined,
+                      iconColor: Colors.deepPurple,
+                      label: l10n.savingsGoals,
+                      onTap: () => _openGoals(context),
+                    ),
+                  _buildMenuItem(
+                    icon: Icons.category_outlined,
+                    iconColor: Colors.pink,
+                    label: l10n.category,
+                    onTap: () => _push(context, const CategoryListPage()),
+                  ),
+                  _buildMenuItem(
+                    icon: Icons.repeat,
+                    iconColor: Colors.teal,
+                    label: l10n.recurringTransactionTitle,
+                    onTap: () =>
+                        _push(context, const RecurringTransactionListPage()),
+                  ),
+                  _buildMenuItem(
+                    icon: Icons.notifications_outlined,
+                    iconColor: Colors.orange,
+                    label: l10n.reminders,
+                    onTap: () => _push(context, const ReminderListPage()),
+                  ),
+                  _buildMenuItem(
+                    icon: Icons.file_download_outlined,
+                    iconColor: Colors.green,
+                    label: l10n.exportCsv,
+                    onTap: () => _exportCsv(context),
+                  ),
+                ]),
+                _buildMenuGroup(l10n.accountGroupSecurity, [
+                  _buildMenuItem(
+                    icon: Icons.person_outline,
+                    iconColor: AppTheme.primaryColor,
+                    label: l10n.manageAccount,
+                    onTap: () => _showProfile(context),
+                  ),
+                  _buildMenuItem(
+                    icon: Icons.lock_outline,
+                    iconColor: Colors.blue,
+                    label: l10n.changePassword,
+                    onTap: () => _openChangePassword(context),
+                  ),
+                  _buildMenuItem(
+                    icon: Icons.devices_outlined,
+                    iconColor: Colors.deepPurple,
+                    label: l10n.loggedInDevices,
+                    onTap: () => _push(context, const DeviceListPage()),
+                  ),
+                  _buildMenuItem(
+                    icon: Icons.settings_outlined,
+                    iconColor: Colors.teal,
+                    label: l10n.settingsTitle,
+                    onTap: () => _push(context, const SettingsPage()),
+                  ),
+                ]),
 
-                // Menu items
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
+                _buildMenuGroup(l10n.accountGroupInfo, [
+                  _buildMenuItem(
+                    icon: Icons.help_outline,
+                    iconColor: Colors.blue,
+                    label: l10n.support,
+                    onTap: () => _push(context, const SupportPage()),
                   ),
-                  child: Column(
-                    children: [
-                      _buildMenuItem(
-                        icon: Icons.person_outline,
-                        iconColor: AppTheme.primaryColor,
-                        label: 'Quản lý tài khoản',
-                        onTap: () => _showProfile(context),
-                      ),
-                      _buildDivider(),
-                      _buildMenuItem(
-                        icon: Icons.flag_outlined,
-                        iconColor: Colors.deepPurple,
-                        label: 'Mục tiêu tiết kiệm',
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => const GoalListPage()),
-                        ),
-                      ),
-                      _buildDivider(),
-                      _buildMenuItem(
-                        icon: Icons.file_download_outlined,
-                        iconColor: Colors.green,
-                        label: 'Xuất file CSV',
-                        onTap: () => _showNotImplemented(context, 'Xuất file CSV'),
-                      ),
-                      _buildDivider(),
-                      _buildMenuItem(
-                        icon: Icons.notifications_outlined,
-                        iconColor: Colors.orange,
-                        label: 'Nhắc nhở',
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => const ReminderListPage()),
-                        ),
-                      ),
-                      _buildDivider(),
-                      _buildMenuItem(
-                        icon: Icons.lock_outline,
-                        iconColor: Colors.blue,
-                        label: 'Đổi mật khẩu',
-                        onTap: () => _showChangePassword(context),
-                      ),
-                      _buildDivider(),
-                      _buildMenuItem(
-                        icon: Icons.language,
-                        iconColor: Colors.teal,
-                        label: 'Ngôn ngữ',
-                        trailing: const Text(
-                          'Tiếng Việt',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                        onTap: () => _showNotImplemented(context, 'Đổi ngôn ngữ'),
-                      ),
-                      _buildDivider(),
-                      _buildMenuItem(
-                        icon: Icons.dark_mode_outlined,
-                        iconColor: Colors.indigo,
-                        label: 'Giao diện',
-                        trailing: const Text(
-                          'Sáng',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                        onTap: () => _showNotImplemented(context, 'Đổi giao diện'),
-                      ),
-                    ],
+                  _buildMenuItem(
+                    icon: Icons.info_outline,
+                    iconColor: Colors.blueGrey,
+                    label: l10n.aboutUs,
+                    onTap: () => _push(context, const AboutPage()),
                   ),
-                ),
-                const SizedBox(height: 16),
-
-                // Support & logout
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    children: [
-                      _buildMenuItem(
-                        icon: Icons.support_agent_outlined,
-                        iconColor: Colors.blue,
-                        label: 'Hỗ trợ',
-                        onTap: () => _showNotImplemented(context, 'Hỗ trợ'),
-                      ),
-                      _buildDivider(),
-                      _buildMenuItem(
-                        icon: Icons.info_outline,
-                        iconColor: AppTheme.textSecondary,
-                        label: 'Về chúng tôi',
-                        onTap: () => _showNotImplemented(context, 'Về chúng tôi'),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
+                ]),
 
                 // Logout button
                 SizedBox(
@@ -200,18 +211,18 @@ class _WalletListPageContent extends StatelessWidget {
                   child: ElevatedButton.icon(
                     onPressed: () => _confirmLogout(context),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
+                      backgroundColor: AppTheme.cardColor,
                       foregroundColor: Colors.red,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
-                        side: const BorderSide(color: Color(0xFFFEE2E2)),
+                        side: BorderSide(color: AppTheme.errorColor.withValues(alpha: 0.2)),
                       ),
                     ),
                     icon: const Icon(Icons.logout, size: 20),
-                    label: const Text(
-                      'Đăng xuất',
-                      style: TextStyle(
+                    label: Text(
+                      l10n.logout,
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
@@ -221,8 +232,8 @@ class _WalletListPageContent extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // App version
-                const Text(
-                  'Version 1.0.0',
+                Text(
+                  l10n.appVersion(AppConstants.appVersion),
                   style: TextStyle(
                     fontSize: 12,
                     color: AppTheme.textSecondary,
@@ -239,24 +250,28 @@ class _WalletListPageContent extends StatelessWidget {
 
   /// Hồ sơ thật lấy từ /auth/me qua AuthCubit, hạng tài khoản lấy từ gói đang hoạt động.
   Widget _buildProfileCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, authState) {
         final user = authState is AuthAuthenticated ? authState.user : null;
-        final name = (user?.name.isNotEmpty ?? false) ? user!.name : 'Người dùng';
+        final name = (user?.name.isNotEmpty ?? false)
+            ? user!.name
+            : l10n.defaultUserName;
         final email = user?.email ?? '';
 
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppTheme.cardColor,
             borderRadius: BorderRadius.circular(16),
           ),
-          child: Column(
+          child: Row(
             children: [
               Container(
-                width: 72,
-                height: 72,
+                width: 52,
+                height: 52,
                 decoration: BoxDecoration(
                   color: AppTheme.primaryColor.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
@@ -264,31 +279,43 @@ class _WalletListPageContent extends StatelessWidget {
                 child: Center(
                   child: Text(
                     _initials(name),
-                    style: const TextStyle(
-                      fontSize: 24,
+                    style: TextStyle(
+                      fontSize: 20,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.primaryColor,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
-              Text(
-                name,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
+                    if (email.isNotEmpty)
+                      Text(
+                        email,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppTheme.textSecondary,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              if (email.isNotEmpty) ...[
-                const SizedBox(height: 2),
-                Text(
-                  email,
-                  style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-                ),
-              ],
-              const SizedBox(height: 8),
+              const SizedBox(width: 8),
               _buildPlanBadge(context),
             ],
           ),
@@ -299,165 +326,245 @@ class _WalletListPageContent extends StatelessWidget {
 
   /// Huy hiệu hạng tài khoản. Trước đây luôn hiện "TÀI KHOẢN PREMIUM" bất kể thực tế.
   Widget _buildPlanBadge(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocBuilder<SubscriptionCubit, SubscriptionState>(
       builder: (context, state) {
-        final subscription = state is SubscriptionLoaded ? state.subscription : null;
+        final subscription = state is SubscriptionLoaded
+            ? state.subscription
+            : null;
         final isPro = subscription?.isActive ?? false;
 
-        if (!isPro) {
-          return TextButton.icon(
-            onPressed: () => _showNotImplemented(context, 'Nâng cấp gói'),
-            icon: const Icon(Icons.star_border, size: 16),
-            label: const Text('Tài khoản miễn phí — nâng cấp'),
-            style: TextButton.styleFrom(foregroundColor: AppTheme.textSecondary),
-          );
-        }
-
-        final until = DateFormat('dd/MM/yyyy').format(subscription!.endDate.toLocal());
-
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFEF3C7),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFF59E0B)),
+        final color = isPro ? AppTheme.warningColor : AppTheme.textSecondary;
+        final badge = Material(
+          color: isPro ? AppTheme.warningColor.withValues(alpha: 0.15) : AppTheme.cardColor,
+          shape: StadiumBorder(
+            side: BorderSide(color: isPro ? color : AppTheme.borderColor),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.star, color: Color(0xFFF59E0B), size: 14),
-              const SizedBox(width: 4),
-              Text(
-                '${subscription.planName.toUpperCase()} · đến $until',
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFFF59E0B),
-                  letterSpacing: 0.5,
-                ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => context.push('/subscriptions'),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    isPro ? Icons.star : Icons.star_border,
+                    color: color,
+                    size: 14,
+                  ),
+                  const SizedBox(width: 4),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 90),
+                    child: Text(
+                      isPro ? subscription!.planName : l10n.freePlanShort,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: color,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
+        );
+
+        return Tooltip(
+          message: isPro
+              ? l10n.planActiveUntil(
+                  subscription!.planName,
+                  AppDateFormat.date(subscription.endDate.toLocal()),
+                )
+              : l10n.freeAccountUpgrade,
+          child: badge,
         );
       },
     );
   }
 
-  /// Danh sách ví — màn này tên là "Tài khoản" nhưng trước đây không hề hiện ví nào.
-  Widget _buildWalletsCard(BuildContext context, WalletState state) {
-    final format = NumberFormat.currency(symbol: '', decimalDigits: 0);
-    final wallets = state is WalletLoaded ? state.wallets : <Wallet>[];
+  Future<void> _push(BuildContext context, Widget page) =>
+      Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: Row(
-              children: [
-                const Text(
-                  'Ví của tôi',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  '${wallets.length} ví',
-                  style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-                ),
-              ],
-            ),
-          ),
-          if (state is WalletLoading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          else if (wallets.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Text('Chưa có ví nào', style: TextStyle(color: AppTheme.textSecondary)),
-            )
-          else
-            ...wallets.map((w) => _buildWalletRow(w, format)),
-          const Divider(height: 1, indent: 64, color: Color(0xFFF1F5F9)),
-          _buildMenuItem(
-            icon: Icons.add,
-            iconColor: AppTheme.successColor,
-            label: 'Thêm ví mới',
-            onTap: () async {
-              await Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AddWalletPage()),
-              );
-              if (context.mounted) context.read<WalletCubit>().loadWallets();
-            },
-          ),
-        ],
-      ),
-    );
+  Future<void> _openGoals(BuildContext context) async {
+    await _push(context, const SavingsGoalListPage());
+    if (context.mounted) context.read<WalletCubit>().loadWallets();
   }
 
-  Widget _buildWalletRow(Wallet wallet, NumberFormat format) {
-    final unit = wallet.currency == 'VND' ? 'đ' : wallet.currency;
+  /// Mục tiêu đáng chú ý nhất: chưa đạt và có hạn gần nhất. Đạt hết rồi thì lấy cái đầu.
+  Wallet? _featuredGoal(WalletState state) {
+    if (state is! WalletLoaded) return null;
+    final goals = state.wallets.where((w) => w.isGoal).toList();
+    final open = goals.where((w) => w.balance < w.targetAmount!).toList()
+      ..sort((a, b) {
+        final x = a.targetDate, y = b.targetDate;
+        if (x == null || y == null) {
+          return (x == null ? 1 : 0) - (y == null ? 1 : 0);
+        }
+        return x.compareTo(y);
+      });
+    return open.firstOrNull ?? goals.firstOrNull;
+  }
+
+  Widget? _buildGoalCard(BuildContext context, WalletState state) {
+    final goal = _featuredGoal(state);
+    if (goal == null) return null;
+
+    final l10n = AppLocalizations.of(context)!;
+    final progress = (goal.balance / goal.targetAmount!).clamp(0.0, 1.0);
+    final daysLeft = FinanceCalculator.goalDaysLeft(
+      targetDate: goal.targetDate,
+      now: DateTime.now(),
+    );
+    final isDone = goal.balance >= goal.targetAmount!;
+    final note = isDone
+        ? l10n.goalReached
+        : daysLeft == null
+        ? null
+        : daysLeft < 0
+        ? l10n.goalOverdueBy(-daysLeft)
+        : l10n.daysLeftOnly(daysLeft);
+    final small = TextStyle(fontSize: 11, color: AppTheme.textSecondary);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(_walletIcon(wallet.walletType),
-                color: AppTheme.primaryColor, size: 18),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Material(
+        color: AppTheme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _openGoals(context),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Text(
-                      wallet.name,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        color: AppTheme.textPrimary,
+                    Expanded(
+                      child: Text(
+                        l10n.savingsGoals,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textPrimary,
+                        ),
                       ),
                     ),
-                    if (wallet.isDefault) ...[
-                      const SizedBox(width: 6),
-                      const Icon(Icons.star, size: 12, color: Color(0xFFF59E0B)),
-                    ],
+                    Text(
+                      l10n.viewAll,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppTheme.primaryColor,
+                      ),
+                    ),
                   ],
                 ),
-                if (wallet.excludeFromTotal)
-                  const Text(
-                    'Không tính vào tổng',
-                    style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
-                  ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    _buildIconTile(
+                      Icons.savings_outlined,
+                      AppTheme.warningColor,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  goal.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppTheme.textPrimary,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '${(progress * 100).toInt()}%',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: LinearProgressIndicator(
+                              value: progress,
+                              minHeight: 8,
+                              backgroundColor: AppTheme.borderColor,
+                              valueColor: const AlwaysStoppedAnimation(
+                                AppTheme.successColor,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${AppMoneyFormat.decimal(goal.balance)} / '
+                                  '${AppMoneyFormat.currency(goal.targetAmount!, goal.currency)}',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: small,
+                                ),
+                              ),
+                              if (note != null) Text(note, style: small),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
-          Text(
-            '${format.format(wallet.balance)} $unit',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: wallet.balance < 0 ? Colors.red : AppTheme.textPrimary,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMenuGroup(String title, List<Widget> items) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 8),
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textSecondary,
+              ),
+            ),
+          ),
+          Material(
+            color: AppTheme.cardColor,
+            borderRadius: BorderRadius.circular(16),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final (index, item) in items.indexed) ...[
+                  if (index > 0) _buildDivider(),
+                  item,
+                ],
+              ],
             ),
           ),
         ],
@@ -465,110 +572,129 @@ class _WalletListPageContent extends StatelessWidget {
     );
   }
 
-  IconData _walletIcon(int walletType) => switch (walletType) {
-        2 => Icons.account_balance,
-        3 => Icons.account_balance_wallet,
-        4 => Icons.savings_outlined,
-        _ => Icons.payments_outlined,
-      };
+  Future<void> _openWalletOverview(BuildContext context) async {
+    final homeState = context.read<HomeCubit>().state;
+    final overview = homeState is HomeLoaded ? homeState.overview : null;
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => WalletOverviewPage(
+          totalBalance: overview?.primaryBalance ?? 0,
+          otherBalances: overview?.otherBalances ?? const [],
+        ),
+      ),
+    );
+    if (context.mounted) context.read<WalletCubit>().loadWallets();
+  }
 
   /// Chữ cái đầu của tên, dùng làm ảnh đại diện khi chưa có avatar.
   String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
     if (parts.isEmpty) return '?';
-    if (parts.length == 1) return parts.first.characters.take(1).toString().toUpperCase();
+    if (parts.length == 1) {
+      return parts.first.characters.take(1).toString().toUpperCase();
+    }
 
     return (parts[parts.length - 2].characters.take(1).toString() +
             parts.last.characters.take(1).toString())
         .toUpperCase();
   }
 
-  void _showProfile(BuildContext context) {
-    final state = context.read<AuthCubit>().state;
-    final user = state is AuthAuthenticated ? state.user : null;
-
-    showDialog(
+  Future<void> _showProfile(BuildContext context) async {
+    // showFullScreenSheet dựng route mới ngoài cây widget của WalletListPage.build —
+    // phải mang theo instance AuthCubit hiện có bằng .value, không thì ProfileFormPage
+    // đọc AuthCubit sẽ ném ProviderNotFoundException.
+    final authCubit = context.read<AuthCubit>();
+    await showFullScreenSheet(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Thông tin tài khoản'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Họ tên: ${user?.name ?? '-'}'),
-            const SizedBox(height: 4),
-            Text('Email: ${user?.email ?? '-'}'),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Đóng')),
-        ],
+      builder: (_) => BlocProvider<AuthCubit>.value(
+        value: authCubit,
+        child: const ProfileFormPage(),
       ),
     );
   }
 
-  Future<void> _showChangePassword(BuildContext context) async {
-    final currentController = TextEditingController();
-    final newController = TextEditingController();
-    final authCubit = context.read<AuthCubit>();
-    final messenger = ScaffoldMessenger.of(context);
-
-    final submitted = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Đổi mật khẩu'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: currentController,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'Mật khẩu hiện tại'),
-            ),
-            TextField(
-              controller: newController,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'Mật khẩu mới (tối thiểu 6 ký tự)'),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Đổi xong, mọi thiết bị sẽ phải đăng nhập lại.',
-              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Huỷ')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Đổi')),
-        ],
-      ),
-    );
-
-    if (submitted != true) return;
-
+  /// Xuất toàn bộ giao dịch (mọi ví, mọi thời điểm) ra một file CSV rồi đưa qua hộp
+  /// thoại chia sẻ của hệ điều hành — app không tự quản việc lưu vào đâu.
+  Future<void> _exportCsv(BuildContext context) async {
     try {
-      await authCubit.changePassword(currentController.text, newController.text);
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Đã đổi mật khẩu, hãy đăng nhập lại.')),
+      final wallets = await sl<WalletRepository>().getWallets();
+      final currencyByWalletId = {for (final w in wallets) w.id: w.currency};
+      final walletNameById = {for (final w in wallets) w.id: w.name};
+
+      // Cache SQLite ở máy không lưu tên ví/danh mục trên chính bản ghi giao dịch (chỉ
+      // giữ id), nên phải tự tra tên từ hai danh sách đầy đủ này thay vì đọc thẳng
+      // field trên Transaction — đọc thẳng sẽ ra toàn cột rỗng.
+      final categories = await sl<CategoryRepository>().getCategories();
+      final categoryNameById = {for (final c in categories) c.id: c.name};
+
+      // pageSize lớn vì đây là xuất toàn bộ lịch sử, không phải xem theo trang; API
+      // không giới hạn pageSize nên một số lớn là đủ cho khối lượng giao dịch cá nhân.
+      final transactions = await sl<TransactionRepository>().getTransactions(
+        pageSize: 100000,
+        forceRefresh: true,
       );
+
+      if (transactions.isEmpty) {
+        AppLog.info('Chưa có giao dịch nào để xuất.');
+        return;
+      }
+
+      final csv = TransactionCsvExporter.build(
+        transactions,
+        currencyByWalletId,
+        walletNameById: walletNameById,
+        categoryNameById: categoryNameById,
+      );
+      final fileName =
+          'giao-dich-${DateFormat('yyyyMMdd-HHmmss').format(DateTime.now())}.csv';
+
+      await shareTextFile(
+        fileName: fileName,
+        content: csv,
+        mimeType: 'text/csv',
+      );
+      AppLog.info('Đã xuất ${transactions.length} giao dịch ra $fileName.');
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('Không đổi được mật khẩu: $e')));
+      AppLog.error('Không xuất được file CSV', e);
     }
   }
 
+  Future<void> _openChangePassword(BuildContext context) async {
+    // Cùng lý do với _showProfile: phải mang theo instance AuthCubit hiện có bằng
+    // .value.
+    final authCubit = context.read<AuthCubit>();
+    await showFullScreenSheet(
+      context: context,
+      builder: (_) => BlocProvider<AuthCubit>.value(
+        value: authCubit,
+        child: const ChangePasswordPage(),
+      ),
+    );
+  }
+
   Future<void> _confirmLogout(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
     final authCubit = context.read<AuthCubit>();
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Đăng xuất'),
-        content: const Text('Thoát khỏi tài khoản trên thiết bị này?'),
+        title: Text(l10n.logout),
+        content: Text(l10n.logoutConfirmMessage),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Huỷ')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Đăng xuất', style: TextStyle(color: Colors.red)),
+            child: Text(l10n.logout, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -577,65 +703,56 @@ class _WalletListPageContent extends StatelessWidget {
     if (confirmed == true) await authCubit.logout();
   }
 
-  void _showNotImplemented(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$feature: chưa hỗ trợ trong bản này.')),
-    );
-  }
+  Widget _buildIconTile(IconData icon, Color color) => Container(
+    width: 36,
+    height: 36,
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Icon(icon, color: AppTheme.onSurface(color), size: 18),
+  );
 
   Widget _buildMenuItem({
     required IconData icon,
     required Color iconColor,
     required String label,
-    Widget? trailing,
-    int? badge,
+    String? detail,
     required VoidCallback onTap,
   }) {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(icon, color: iconColor, size: 18),
-            ),
+            _buildIconTile(icon, iconColor),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
                   color: AppTheme.textPrimary,
                 ),
               ),
             ),
-            if (badge != null)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.red,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  badge.toString(),
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
+            if (detail != null) ...[
+              Text(
+                detail,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppTheme.textSecondary,
                 ),
               ),
-            if (trailing != null) trailing,
-            if (trailing == null && badge == null)
-              const Icon(Icons.arrow_forward_ios, color: AppTheme.textSecondary, size: 14),
+              const SizedBox(width: 8),
+            ],
+            Icon(
+              Icons.arrow_forward_ios,
+              color: AppTheme.textSecondary,
+              size: 14,
+            ),
           ],
         ),
       ),
@@ -643,10 +760,6 @@ class _WalletListPageContent extends StatelessWidget {
   }
 
   Widget _buildDivider() {
-    return const Divider(
-      height: 1,
-      indent: 64,
-      color: Color(0xFFF1F5F9),
-    );
+    return Divider(height: 1, indent: 64, color: AppTheme.subtleColor);
   }
 }

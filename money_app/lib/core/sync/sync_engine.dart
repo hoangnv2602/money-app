@@ -1,0 +1,372 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+
+import '../database/app_database.dart';
+import '../utils/money.dart';
+import '../../features/budget/domain/entities/budget_period_type.dart';
+import '../utils/calendar_date.dart';
+import 'dao/sync_dao.dart';
+import 'sync_api.dart';
+
+/// Kết quả một lượt đồng bộ, để màn hình báo lại cho người dùng.
+class SyncOutcome {
+  final int pushed;
+  final int pushFailed;
+  final int pulled;
+  final String? error;
+
+  const SyncOutcome({
+    this.pushed = 0,
+    this.pushFailed = 0,
+    this.pulled = 0,
+    this.error,
+  });
+
+  bool get ok => error == null;
+  bool get changedAnything => pushed > 0 || pulled > 0;
+}
+
+/// Đẩy thay đổi tại máy lên server rồi kéo thay đổi từ server về.
+///
+/// Thứ tự đẩy-trước-kéo là bắt buộc: kéo trước thì bản server (cũ hơn) ghi đè lên thay
+/// đổi người dùng vừa tạo lúc offline mà chưa kịp gửi đi.
+class SyncEngine {
+  /// Số lần thử lại một thao tác trước khi bỏ qua nó.
+  ///
+  /// Có trần vì một thao tác hỏng do dữ liệu (ví đã bị xoá ở máy khác, danh mục không
+  /// còn) sẽ hỏng mãi mãi — thử vô hạn là hàng đợi kẹt cứng và mọi thao tác xếp sau nó
+  /// không bao giờ được gửi.
+  static const int maxAttempts = 5;
+
+  /// Khoá con trỏ đồng bộ trong bảng SyncMetadata.
+  static const String _cursorKey = 'all';
+
+  final AppDatabase _database;
+  final SyncDao _syncDao;
+  final SyncApi _api;
+
+  SyncEngine(this._database, this._syncDao, this._api);
+
+  /// Mốc đồng bộ gần nhất, luôn ở UTC.
+  ///
+  /// Drift trả DateTime theo giờ máy; để nguyên thì mốc này mang nhãn local và mọi phép
+  /// so sánh với giờ server về sau đều phải nhớ quy đổi — quên một chỗ là lệch múi giờ.
+  Future<DateTime?> get cursor async {
+    final row = await _syncDao.getSyncMetadata(_cursorKey);
+    return row?.lastSyncedAt.toUtc();
+  }
+
+  Future<SyncOutcome> syncNow() async {
+    try {
+      final push = await pushPending();
+      final pulled = await pull();
+
+      return SyncOutcome(
+        pushed: push.$1,
+        pushFailed: push.$2,
+        pulled: pulled,
+      );
+    } catch (e) {
+      return SyncOutcome(error: e.toString());
+    }
+  }
+
+  // ---------------------------------------------------------------- đẩy lên
+
+  /// Gửi hàng đợi lên server, theo đúng thứ tự đã xếp.
+  ///
+  /// Trả về (số thao tác thành công, số thao tác bỏ cuộc).
+  Future<(int, int)> pushPending() async {
+    final pending = await _syncDao.getPendingItems(limit: 200);
+
+    // Thứ tự là quan trọng: "tạo giao dịch" phải tới server trước "sửa giao dịch đó".
+    // getPendingItems sắp theo độ ưu tiên trước nên phải tự sắp lại theo thứ tự xếp hàng.
+    pending.sort((a, b) => a.id.compareTo(b.id));
+
+    var done = 0;
+    var gaveUp = 0;
+
+    for (final item in pending) {
+      final request = _requestFor(item);
+
+      if (request == null) {
+        // Không biết gửi đi đâu thì giữ lại còn hơn xoá âm thầm.
+        await _syncDao.markAsFailed(item.id, 'Không rõ cách gửi ${item.entityType}');
+        gaveUp++;
+        continue;
+      }
+
+      try {
+        await _syncDao.markAsSyncing(item.id);
+        await _api.push(request.method, request.path, request.payload);
+        await _syncDao.markAsSynced(item.id, lastSyncedAt: DateTime.now());
+        await _markRowSynced(item);
+        done++;
+      } catch (e) {
+        await _syncDao.incrementRetryCount(item.id);
+        await _syncDao.markAsFailed(item.id, e.toString());
+
+        if (item.retryCount + 1 >= maxAttempts) {
+          gaveUp++;
+          continue;
+        }
+
+        // Mạng hỏng thì những thao tác sau cũng hỏng; dừng lại để khỏi đốt pin và
+        // để giữ nguyên thứ tự cho lần sau.
+        break;
+      }
+    }
+
+    return (done, gaveUp);
+  }
+
+  /// Ánh xạ một thao tác trong hàng đợi thành lời gọi HTTP.
+  _PushRequest? _requestFor(SyncQueueEntry item) {
+    final path = switch (item.entityType) {
+      'transaction' => '/transactions',
+      'wallet' => '/wallets',
+      'budget' => '/budgets',
+      _ => null,
+    };
+
+    if (path == null) return null;
+
+    // Hàng đợi lưu payload dạng chuỗi JSON.
+    final payload = item.payload.isEmpty
+        ? null
+        : jsonDecode(item.payload) as Map<String, dynamic>;
+
+    return switch (item.actionType) {
+      SyncActionType.create => _PushRequest('POST', path, payload),
+      SyncActionType.update =>
+        _PushRequest('PUT', '$path/${item.entityId}', payload),
+      SyncActionType.delete => _PushRequest('DELETE', '$path/${item.entityId}', null),
+    };
+  }
+
+  Future<void> _markRowSynced(SyncQueueEntry item) async {
+    switch (item.entityType) {
+      case 'transaction':
+        await (_database.update(_database.transactionsTable)
+              ..where((t) => t.transactionId.equals(item.entityId)))
+            .write(const TransactionsTableCompanion(isSynced: Value(true)));
+      case 'wallet':
+        await (_database.update(_database.walletsTable)
+              ..where((t) => t.walletId.equals(item.entityId)))
+            .write(const WalletsTableCompanion(isSynced: Value(true)));
+      case 'budget':
+        await (_database.update(_database.budgetsTable)
+              ..where((t) => t.budgetId.equals(item.entityId)))
+            .write(const BudgetsTableCompanion(isSynced: Value(true)));
+    }
+  }
+
+  // ------------------------------------------------------------------ kéo về
+
+  /// Kéo thay đổi từ server về, lặp cho tới khi server báo hết.
+  ///
+  /// Trả về số bản ghi đã áp.
+  Future<int> pull() async {
+    var applied = 0;
+    var since = await cursor;
+
+    // Trần vòng lặp: server báo hasMore mà con trỏ không tiến thì đây là vòng vô hạn,
+    // thà dừng lại và để lần sau đồng bộ tiếp còn hơn treo app.
+    for (var round = 0; round < 50; round++) {
+      final changes = await _api.getChanges(since);
+      applied += await _apply(changes);
+
+      final next = changes.serverTime;
+      await _syncDao.updateSyncMetadata(
+        entityType: _cursorKey,
+        lastSyncedAt: next,
+        itemsSynced: applied,
+        lastSyncStatus: 'success',
+      );
+
+      if (!changes.hasMore) break;
+      if (since != null && !next.isAfter(since)) break;
+
+      since = next;
+    }
+
+    return applied;
+  }
+
+  Future<int> _apply(SyncChanges changes) async {
+    var count = 0;
+
+    await _database.transaction(() async {
+      for (final item in changes.wallets) {
+        await _applyWallet(item);
+        count++;
+      }
+      for (final item in changes.categories) {
+        await _applyCategory(item);
+        count++;
+      }
+      for (final item in changes.transactions) {
+        await _applyTransaction(item);
+        count++;
+      }
+      for (final item in changes.budgets) {
+        await _applyBudget(item);
+        count++;
+      }
+    });
+
+    return count;
+  }
+
+  Future<void> _applyWallet(SyncItem item) async {
+    final table = _database.walletsTable;
+    final local = await (_database.select(table)
+          ..where((t) => t.walletId.equals(item.id)))
+        .getSingleOrNull();
+
+    // Bản ghi tại máy chưa đẩy lên được thì không ghi đè bằng bản của server: người
+    // dùng sửa lúc offline mà bị bản server đè lên là mất thay đổi, im lặng.
+    if (local != null && !local.isSynced) return;
+
+    if (item.isDeleted) {
+      await (_database.delete(table)..where((t) => t.walletId.equals(item.id))).go();
+      return;
+    }
+
+    final data = item.data!;
+    final companion = WalletsTableCompanion.insert(
+      walletId: item.id,
+      name: data['name'] as String,
+      initialBalance: Value(Money.toStorage((data['initialBalance'] as num).toDouble())),
+      currency: Value(data['currency'] as String? ?? 'VND'),
+      color: Value(data['color'] as String?),
+      walletType: Value(data['walletType'] as int? ?? 1),
+      bankName: Value(data['bankName'] as String?),
+      note: Value(data['note'] as String?),
+      isDefault: Value(data['isDefault'] as bool? ?? false),
+      isActive: Value(data['isActive'] as bool? ?? true),
+      excludeFromTotal: Value(data['excludeFromTotal'] as bool? ?? false),
+      createdAt: Value(DateTime.parse(data['createdAt'] as String)),
+      targetAmount: Value(
+        (data['targetAmount'] as num?) == null
+            ? null
+            : Money.toStorage((data['targetAmount'] as num).toDouble()),
+      ),
+      targetDate: Value(
+        data['targetDate'] == null ? null : DateTime.parse(data['targetDate'] as String),
+      ),
+      remoteUpdatedAt: Value(item.updatedAt),
+    );
+
+    await _database.into(table).insert(companion,
+        onConflict: DoUpdate((_) => companion, target: [table.walletId]));
+  }
+
+  Future<void> _applyCategory(SyncItem item) async {
+    final table = _database.categoriesTable;
+
+    if (item.isDeleted) {
+      await (_database.delete(table)..where((t) => t.categoryId.equals(item.id))).go();
+      return;
+    }
+
+    final data = item.data!;
+    final companion = CategoriesTableCompanion.insert(
+      categoryId: item.id,
+      name: data['name'] as String,
+      icon: Value(data['icon'] as String?),
+      color: Value(data['color'] as String?),
+      type: data['transactionType'] as int,
+      // Trước đây quên gửi hai trường này xuống nên đồng bộ xong danh mục lại mất
+      // nhóm/cha — chỉ đúng khi tải lại toàn bộ qua CategoryRepositoryImpl._refresh.
+      groupName: Value(data['categoryGroupName'] as String?),
+      parentCategoryId: Value(data['parentCategoryId'] as String?),
+      parentCategoryName: Value(data['parentCategoryName'] as String?),
+      isActive: Value(data['isActive'] as bool? ?? true),
+      isSystem: Value(data['isSystem'] as bool? ?? true),
+      createdAt: Value(DateTime.parse(data['createdAt'] as String)),
+      remoteUpdatedAt: Value(item.updatedAt),
+    );
+
+    await _database.into(table).insert(companion,
+        onConflict: DoUpdate((_) => companion, target: [table.categoryId]));
+  }
+
+  Future<void> _applyTransaction(SyncItem item) async {
+    final table = _database.transactionsTable;
+    final local = await (_database.select(table)
+          ..where((t) => t.transactionId.equals(item.id)))
+        .getSingleOrNull();
+
+    if (local != null && !local.isSynced) return;
+
+    if (item.isDeleted) {
+      await (_database.delete(table)..where((t) => t.transactionId.equals(item.id))).go();
+      return;
+    }
+
+    final data = item.data!;
+    final companion = TransactionsTableCompanion.insert(
+      transactionId: item.id,
+      walletId: data['walletId'] as String,
+      categoryId: Value(data['categoryId'] as String?),
+      description: data['description'] as String,
+      amount: Money.toStorage((data['amount'] as num).toDouble()),
+      transactionType: data['transactionType'] as int,
+      transactionDate: DateTime.parse(data['transactionDate'] as String),
+      note: Value(data['note'] as String?),
+      transferGroupId: Value(data['transferGroupId'] as String?),
+      counterWalletId: Value(data['counterWalletId'] as String?),
+      isRecurring: Value(data['isRecurring'] as bool? ?? false),
+      createdAt: Value(DateTime.parse(data['createdAt'] as String)),
+      remoteUpdatedAt: Value(item.updatedAt),
+    );
+
+    await _database.into(table).insert(companion,
+        onConflict: DoUpdate((_) => companion, target: [table.transactionId]));
+  }
+
+  Future<void> _applyBudget(SyncItem item) async {
+    final table = _database.budgetsTable;
+    final local = await (_database.select(table)
+          ..where((t) => t.budgetId.equals(item.id)))
+        .getSingleOrNull();
+
+    if (local != null && !local.isSynced) return;
+
+    if (item.isDeleted) {
+      await (_database.delete(table)..where((t) => t.budgetId.equals(item.id))).go();
+      return;
+    }
+
+    final data = item.data!;
+    final companion = BudgetsTableCompanion.insert(
+      budgetId: item.id,
+      name: data['name'] as String,
+      walletId: Value(data['walletId'] as String?),
+      categoryId: Value(data['categoryId'] as String?),
+      amount: Money.toStorage((data['amount'] as num).toDouble()),
+      currency: Value(data['currency'] as String? ?? 'VND'),
+      periodType: Value(data['periodType'] as int? ?? BudgetPeriodType.month.value),
+      startDate: CalendarDate.parse(data['startDate'] as String),
+      endDate: CalendarDate.parse(data['endDate'] as String),
+      isRecurring: Value(data['isRecurring'] as bool? ?? false),
+      isActive: Value(data['isActive'] as bool? ?? true),
+      createdAt: Value(DateTime.parse(data['createdAt'] as String)),
+      remoteUpdatedAt: Value(item.updatedAt),
+    );
+
+    await _database.into(table).insert(companion,
+        onConflict: DoUpdate((_) => companion, target: [table.budgetId]));
+  }
+}
+
+/// Một lời gọi HTTP suy ra từ thao tác trong hàng đợi.
+class _PushRequest {
+  final String method;
+  final String path;
+  final Map<String, dynamic>? payload;
+
+  const _PushRequest(this.method, this.path, this.payload);
+}

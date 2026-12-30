@@ -1,4 +1,4 @@
-using DDD.Application.Contracts.Abstractions.Infrastructure;
+using DDD.Abstractions.Infrastructure;
 
 namespace DDD.Infrastructure.Auth;
 

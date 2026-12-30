@@ -1,0 +1,1798 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Money App';
+
+  @override
+  String get loginWelcomeBack => 'Welcome back';
+
+  @override
+  String get loginCreateAccount => 'Create a new account';
+
+  @override
+  String get loginSubtitleLogin => 'Sign in to manage your finances';
+
+  @override
+  String get loginSubtitleRegister => 'Sign up to get started';
+
+  @override
+  String get fullName => 'Full name';
+
+  @override
+  String get pleaseEnterFullName => 'Please enter your full name';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get pleaseEnterEmail => 'Please enter your email';
+
+  @override
+  String get pleaseEnterValidEmail => 'Please enter a valid email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get pleaseEnterPassword => 'Please enter your password';
+
+  @override
+  String get passwordTooShort => 'Password must be at least 6 characters';
+
+  @override
+  String get login => 'Log in';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get or => 'Or';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get noAccountYetRegister => 'Don\'t have an account? Sign up';
+
+  @override
+  String get alreadyHaveAccountLogin => 'Already have an account? Log in';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get chooseLanguage => 'Choose language';
+
+  @override
+  String get languageVietnamese => 'Tiếng Việt';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get chooseWallet => 'Choose wallet';
+
+  @override
+  String get noWalletsYetCreateOne => 'No wallets yet. Create one first!';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String get enterNote => 'Enter a note';
+
+  @override
+  String get chooseCategory => 'Choose category';
+
+  @override
+  String get tabExpense => 'Expense';
+
+  @override
+  String get tabIncome => 'Income';
+
+  @override
+  String get tabDebt => 'Debt';
+
+  @override
+  String get otherGroup => 'Other';
+
+  @override
+  String get noCategoriesForThisType => 'No categories for this type yet';
+
+  @override
+  String noCategoriesMatching(String keyword) {
+    return 'No categories match \"$keyword\"';
+  }
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get reload => 'Reload';
+
+  @override
+  String get manageAccount => 'Manage account';
+
+  @override
+  String get savingsGoals => 'Savings goals';
+
+  @override
+  String get exportCsv => 'Export CSV file';
+
+  @override
+  String get reminders => 'Reminders';
+
+  @override
+  String get loggedInDevices => 'Logged-in devices';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get support => 'Support';
+
+  @override
+  String get aboutUs => 'About';
+
+  @override
+  String get logout => 'Log out';
+
+  @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get defaultUserName => 'User';
+
+  @override
+  String get freeAccountUpgrade => 'Free account — upgrade';
+
+  @override
+  String planActiveUntil(String planName, String until) {
+    return '$planName · until $until';
+  }
+
+  @override
+  String get myWallets => 'My wallets';
+
+  @override
+  String walletCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wallets',
+      one: '$count wallet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountInfo => 'Account information';
+
+  @override
+  String fullNameValue(String name) {
+    return 'Full name: $name';
+  }
+
+  @override
+  String emailValue(String email) {
+    return 'Email: $email';
+  }
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get newPasswordMinLength => 'New password (at least 6 characters)';
+
+  @override
+  String get changePasswordLogsOutOtherDevices =>
+      'After changing, you can choose to log out other devices that are signed in.';
+
+  @override
+  String get logoutAllDevicesTitle => 'Log out other devices?';
+
+  @override
+  String get logoutAllDevicesQuestion =>
+      'Do you want to log out of all other devices that are currently signed in?';
+
+  @override
+  String get keepAllDevicesLoggedIn => 'No, keep them';
+
+  @override
+  String get logoutAllDevicesConfirm => 'Log out all';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get logoutConfirmMessage => 'Log out of this device?';
+
+  @override
+  String get registerTitle => 'Sign up';
+
+  @override
+  String get confirmPassword => 'Confirm password';
+
+  @override
+  String get pleaseConfirmPassword => 'Please confirm your password';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get navOverview => 'Overview';
+
+  @override
+  String get navTransactions => 'Transactions';
+
+  @override
+  String get navBudget => 'Budget';
+
+  @override
+  String get navTransactionSingular => 'Transaction';
+
+  @override
+  String get transfer => 'Transfer';
+
+  @override
+  String get recurringShort => 'Recurring';
+
+  @override
+  String get addNew => 'Add new';
+
+  @override
+  String get couldNotLoadOverview => 'Couldn\'t load overview data';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get totalBalance => 'Total balance';
+
+  @override
+  String totalBalanceExcluding(int count) {
+    return 'Total balance (excluding $count hidden wallets)';
+  }
+
+  @override
+  String get totalBalanceHelpText =>
+      'This is the total balance of all your wallets.';
+
+  @override
+  String viewAllCount(int count) {
+    return 'View all ($count)';
+  }
+
+  @override
+  String get noWalletsYet => 'No wallets yet';
+
+  @override
+  String get notEnoughDataThisMonth => 'Not enough data to analyze this month';
+
+  @override
+  String get totalExpense => 'Total expense';
+
+  @override
+  String totalSpentValue(String amount) {
+    return 'Total spent: $amount';
+  }
+
+  @override
+  String monthYear(int month, int year) {
+    return 'Month $month/$year';
+  }
+
+  @override
+  String get average => 'Average';
+
+  @override
+  String perDayValue(String amount) {
+    return '$amount/day';
+  }
+
+  @override
+  String get viewDetails => 'View details';
+
+  @override
+  String get noPreviousMonthToCompare => 'no previous month to compare';
+
+  @override
+  String percentVsLastMonth(String percent) {
+    return '$percent% vs last month';
+  }
+
+  @override
+  String get moneyInsiderHelpText =>
+      'The category you spend the most on this month, your average daily spend, and a comparison with last month.';
+
+  @override
+  String get reportThisMonth => 'This month\'s report';
+
+  @override
+  String reportForMonth(int month, int year) {
+    return 'Report for $month/$year';
+  }
+
+  @override
+  String get viewReport => 'View report';
+
+  @override
+  String get totalSpentLabel => 'Total spent';
+
+  @override
+  String get totalIncome => 'Total income';
+
+  @override
+  String get reportPageTitle => 'Report';
+
+  @override
+  String get netIncomeLabel => 'Net income';
+
+  @override
+  String get viewDetailsAction => 'View details';
+
+  @override
+  String get netIncomeDetailTitle => 'Net income details';
+
+  @override
+  String get expenseDetailTitle => 'Expense details';
+
+  @override
+  String get incomeShortLabel => 'Income';
+
+  @override
+  String get expenseShortLabel => 'Expense';
+
+  @override
+  String get reportByGroupLabel => 'Report by group';
+
+  @override
+  String get viewGroupReportAction => 'View report by group';
+
+  @override
+  String get debtLabel => 'Debt';
+
+  @override
+  String get lendLabel => 'Lending';
+
+  @override
+  String get otherShortLabel => 'Other';
+
+  @override
+  String get chooseWalletScopeTitle => 'Choose scope';
+
+  @override
+  String get reportHelpMessage =>
+      'Figures come from transactions recorded on this device, for the period and wallet scope selected above. Borrowed money counts as Income, and repayments/lending count as Expense, since both change the wallet\'s real balance.';
+
+  @override
+  String get noDataForPeriod => 'No transactions recorded for this period';
+
+  @override
+  String get chooseGroupLabel => 'Choose group';
+
+  @override
+  String get chooseGroupToViewReport => 'Choose a group to see its report';
+
+  @override
+  String get dailyAverageLabel => 'Daily average';
+
+  @override
+  String get compareToThreeMonthsAvgLabel => 'Compare to the 3-month average';
+
+  @override
+  String get showAction => 'Show';
+
+  @override
+  String get hideAction => 'Hide';
+
+  @override
+  String get detailsTabLabel => 'Details';
+
+  @override
+  String get trendTabLabel => 'Trend';
+
+  @override
+  String get transactionListLink => 'Transaction list';
+
+  @override
+  String get overspent => 'Overspent';
+
+  @override
+  String get remainingThisMonth => 'Remaining this month';
+
+  @override
+  String get noIncomeRecordedThisMonth => 'No income recorded this month';
+
+  @override
+  String percentOfIncomeSpent(String percent) {
+    return 'Spent $percent% of income';
+  }
+
+  @override
+  String get quickActions => 'Quick actions';
+
+  @override
+  String get jotDown => 'Jot down';
+
+  @override
+  String get goals => 'Goals';
+
+  @override
+  String get proPlan => 'Pro plan';
+
+  @override
+  String get recentTransactions => 'Recent transactions';
+
+  @override
+  String get viewAll => 'View all';
+
+  @override
+  String get noTransactionsYet => 'No transactions yet';
+
+  @override
+  String get topSpending => 'Top spending';
+
+  @override
+  String get noExpensesThisMonth => 'No expenses recorded this month';
+
+  @override
+  String get countedTowardTotal => 'COUNTED TOWARD TOTAL';
+
+  @override
+  String get notCountedTowardTotal => 'NOT COUNTED TOWARD TOTAL';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get grandTotal => 'Grand total';
+
+  @override
+  String get grandTotalHelpText =>
+      'The total balance of wallets counted toward the total, excluding wallets you\'ve marked as excluded. Foreign-currency wallets show separately since the app doesn\'t convert exchange rates.';
+
+  @override
+  String get addWallet => 'Add wallet';
+
+  @override
+  String get linkService => 'Link a service';
+
+  @override
+  String deleteWalletTitle(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get deleteWalletMessage =>
+      'Transactions recorded in this wallet are kept; only the wallet itself is removed from the list.';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get addWalletTitle => 'Add Wallet';
+
+  @override
+  String get chooseWalletType => 'Choose wallet type';
+
+  @override
+  String get walletTypeCash => 'Cash';
+
+  @override
+  String get walletTypeCashSubtitle => 'Cash on hand';
+
+  @override
+  String get walletTypeBank => 'Bank';
+
+  @override
+  String get walletTypeBankSubtitle => 'Bank account, ATM card';
+
+  @override
+  String get walletTypeEWallet => 'E-wallet';
+
+  @override
+  String get walletTypeEWalletSubtitle => 'Momo, ZaloPay...';
+
+  @override
+  String get walletTypeSavings => 'Savings wallet';
+
+  @override
+  String get walletTypeSavingsSubtitle => 'Savings money';
+
+  @override
+  String get upgradeRequiredTitle => 'Upgrade required';
+
+  @override
+  String get bankWalletUpgradeMessage =>
+      'Bank-linked wallets charge a monthly fee. You don\'t have an active plan yet — upgrade to use this wallet type.';
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String get upgradePlan => 'Upgrade plan';
+
+  @override
+  String get currencyLabel => 'Currency';
+
+  @override
+  String get currencyListLoadError =>
+      'Couldn\'t load the currency list. Check your connection and try again.';
+
+  @override
+  String get linkedBank => 'Linked bank';
+
+  @override
+  String get notLinked => 'Not linked';
+
+  @override
+  String get noNoteYet => 'No note yet';
+
+  @override
+  String get excludeFromTotal => 'Exclude from total';
+
+  @override
+  String get excludeFromTotalHelpText =>
+      'Exclude this wallet from the total balance shown on the home screen';
+
+  @override
+  String get action => 'Action';
+
+  @override
+  String get transferToAnotherWallet => 'Transfer to another wallet';
+
+  @override
+  String get deleteWallet => 'Delete wallet';
+
+  @override
+  String get currencyVnd => 'Vietnamese Dong';
+
+  @override
+  String get currencyUsd => 'US Dollar';
+
+  @override
+  String get currencyEur => 'Euro';
+
+  @override
+  String get couldNotLoadGoals => 'Couldn\'t load goals';
+
+  @override
+  String get addGoal => 'Add goal';
+
+  @override
+  String get noGoalsYet => 'No goals yet';
+
+  @override
+  String get goalExplanation =>
+      'A goal is a savings wallet with a target amount set — putting money into it makes the goal progress automatically, no separate action needed.';
+
+  @override
+  String get createGoal => 'Create goal';
+
+  @override
+  String get goalReached => 'Goal reached 🎉';
+
+  @override
+  String goalStillNeeds(String amount) {
+    return 'needs $amount more';
+  }
+
+  @override
+  String goalOverdueBy(int days) {
+    return '$days days overdue';
+  }
+
+  @override
+  String goalDaysLeft(int days) {
+    return '$days days left';
+  }
+
+  @override
+  String goalMonthlyNeeded(String amount) {
+    return 'needs $amount/month';
+  }
+
+  @override
+  String get goalStatusCompleted => 'Completed';
+
+  @override
+  String get goalStatusOverdue => 'Overdue';
+
+  @override
+  String get goalStatusInProgress => 'In progress';
+
+  @override
+  String get deleteGoalMessage =>
+      'This wallet will be removed from the list. Transactions already recorded in it are kept.';
+
+  @override
+  String get editWallet => 'Edit wallet';
+
+  @override
+  String addWalletTypeTitle(String type) {
+    return 'Add $type';
+  }
+
+  @override
+  String get walletName => 'Wallet name';
+
+  @override
+  String get walletNameHint => 'e.g. Cash';
+
+  @override
+  String get currentAmount => 'Current amount';
+
+  @override
+  String get initialBalance => 'Initial balance';
+
+  @override
+  String get chooseBank => 'Choose a bank';
+
+  @override
+  String get goalTarget => 'Target';
+
+  @override
+  String get endDate => 'End date';
+
+  @override
+  String get noDeadlineSet => 'No deadline set';
+
+  @override
+  String get excludeFromTotalHelpTextShort =>
+      'Exclude this wallet from the total balance';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get keypadDone => 'DONE';
+
+  @override
+  String get needAtLeastTwoWallets =>
+      'You need at least 2 wallets to transfer money.\nCreate another wallet first.';
+
+  @override
+  String get fromWallet => 'From wallet';
+
+  @override
+  String get transferFromWalletTitle => 'Transfer from wallet';
+
+  @override
+  String get toWallet => 'To wallet';
+
+  @override
+  String get transferToWalletTitle => 'Transfer to wallet';
+
+  @override
+  String get transferAmount => 'Amount to transfer';
+
+  @override
+  String get receivedAmount => 'Amount received';
+
+  @override
+  String differentCurrencyWarning(String from, String to) {
+    return 'The two wallets use different currencies ($from → $to), so you must enter the actual amount received.';
+  }
+
+  @override
+  String get transferDate => 'Transfer date';
+
+  @override
+  String get noteOptionalHint => 'Note (optional)';
+
+  @override
+  String get afterTransfer => 'After transfer';
+
+  @override
+  String get balanceAdjustmentTitle => 'Adjust balance';
+
+  @override
+  String get currentBalanceLabel => 'Current balance';
+
+  @override
+  String get actualBalanceLabel => 'Actual balance';
+
+  @override
+  String get chooseWalletToAdjustTitle => 'Choose a wallet to adjust';
+
+  @override
+  String get balanceAlreadyMatchesMessage =>
+      'Balance already matches, no adjustment needed.';
+
+  @override
+  String balanceAdjustmentIncreasePreview(String amount) {
+    return 'Balance will increase by $amount';
+  }
+
+  @override
+  String balanceAdjustmentDecreasePreview(String amount) {
+    return 'Balance will decrease by $amount';
+  }
+
+  @override
+  String get balanceAdjustmentSavedLog => 'Balance adjusted';
+
+  @override
+  String balanceAdjustmentFailedLog(String message) {
+    return 'Could not adjust balance: $message';
+  }
+
+  @override
+  String get duplicate => 'Duplicate';
+
+  @override
+  String get deleteTransactionAction => 'Delete transaction';
+
+  @override
+  String get deleteTransferConfirmMessage =>
+      'Delete this transfer? Both sides in both wallets will be deleted.';
+
+  @override
+  String deleteTransactionConfirmMessage(String title) {
+    return 'Delete \"$title\"? The wallet balance will be recalculated.';
+  }
+
+  @override
+  String get editTransaction => 'Edit transaction';
+
+  @override
+  String get addTransaction => 'Add transaction';
+
+  @override
+  String get chooseAccount => 'Choose account';
+
+  @override
+  String get amount => 'Amount';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get collapse => 'Collapse';
+
+  @override
+  String get addMoreDetails => 'Add more details';
+
+  @override
+  String get participants => 'Participants';
+
+  @override
+  String get location => 'Location';
+
+  @override
+  String get tags => 'Tags';
+
+  @override
+  String get allWallets => 'All wallets';
+
+  @override
+  String get selectedWalletFallback => 'Selected wallet';
+
+  @override
+  String get searchTransactionsTooltip => 'Search transactions';
+
+  @override
+  String get searchByNameNoteCategoryHint => 'Search by name, note, category';
+
+  @override
+  String get closeSearchTooltip => 'Close search';
+
+  @override
+  String get optionsTooltip => 'Options';
+
+  @override
+  String get fromDate => 'From date';
+
+  @override
+  String get toDate => 'To date';
+
+  @override
+  String get moneyIn => 'Money in';
+
+  @override
+  String get moneyOut => 'Money out';
+
+  @override
+  String get walletTransferRow => 'Wallet transfer';
+
+  @override
+  String get transferMovedInsideTooltip =>
+      'Money moved between your own wallets.\nNot income or expense, so it\'s not counted in the two rows above.';
+
+  @override
+  String get transferFromOtherWalletTooltip =>
+      'Money transferred in from another of your wallets.\nNot income or expense, so it\'s not counted in the two rows above.';
+
+  @override
+  String get balanceAdjustmentRow => 'Balance adjustment';
+
+  @override
+  String get balanceAdjustmentTooltip =>
+      'The wallet balance was patched to match reality.\nNot income or expense, so it\'s not counted in the two rows above.';
+
+  @override
+  String get moreOptionsSheetTitle => 'More options';
+
+  @override
+  String get viewByGroupMenuItem => 'View by group';
+
+  @override
+  String get bulkDeleteMenuItem => 'Delete multiple transactions';
+
+  @override
+  String get adjustBalanceMenuItem => 'Adjust balance';
+
+  @override
+  String get syncWalletMenuItem => 'Sync wallet';
+
+  @override
+  String get syncWalletSuccessLog => 'Synced';
+
+  @override
+  String syncWalletFailedLog(String message) {
+    return 'Sync failed: $message';
+  }
+
+  @override
+  String selectedCountLabel(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get cancelSelectionTooltip => 'Cancel selection';
+
+  @override
+  String get deleteSelectedAction => 'Delete';
+
+  @override
+  String deleteSelectedConfirmTitle(int count) {
+    return 'Delete $count transactions?';
+  }
+
+  @override
+  String get deleteSelectedConfirmMessage =>
+      'Wallet balances will be recalculated. Any selected transfer will also delete its matching leg in the other wallet.';
+
+  @override
+  String deleteSelectedFailedLog(int failed, int total, String message) {
+    return 'Failed to delete $failed/$total transactions: $message';
+  }
+
+  @override
+  String deleteSelectedSuccessLog(int count) {
+    return 'Deleted $count transactions';
+  }
+
+  @override
+  String get selectModeEnterTooltip => 'Select multiple';
+
+  @override
+  String noMatchingLoadedTransactions(String keyword) {
+    return 'No loaded transactions match \"$keyword\"';
+  }
+
+  @override
+  String matchingLoadedTransactionsCount(int count, String keyword) {
+    return '$count loaded transactions match \"$keyword\"';
+  }
+
+  @override
+  String onlyCountingCurrencyNote(String currency, String walletNames) {
+    return 'Only counting transactions in $currency. Wallets in $walletNames aren\'t added here.';
+  }
+
+  @override
+  String balanceOfWallet(String name) {
+    return '$name balance';
+  }
+
+  @override
+  String get balanceLabel => 'Balance';
+
+  @override
+  String get couldNotLoadTransactions => 'Couldn\'t load transactions';
+
+  @override
+  String noTransactionsInPeriod(String period) {
+    return 'No transactions in \"$period\"';
+  }
+
+  @override
+  String noTransactionsMatchingKeyword(String keyword) {
+    return 'No transactions match \"$keyword\"';
+  }
+
+  @override
+  String transferToWalletName(String name) {
+    return 'To $name';
+  }
+
+  @override
+  String transferFromWalletName(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String allTransactionsShownCount(int count) {
+    return 'All $count transactions shown';
+  }
+
+  @override
+  String get noWalletsShort => 'No wallets yet';
+
+  @override
+  String get allWalletsSubtitle => 'Combine transactions from all wallets';
+
+  @override
+  String get budgetTitle => 'Budget';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String monthSlashYear(int month, int year) {
+    return 'Month $month/$year';
+  }
+
+  @override
+  String get couldNotLoadBudgets => 'Couldn\'t load budgets';
+
+  @override
+  String get noBudgetsYet => 'No budgets yet';
+
+  @override
+  String get createBudgetToTrackSpending =>
+      'Create a budget to track your spending';
+
+  @override
+  String get createBudget => 'Create Budget';
+
+  @override
+  String get spentLabel => 'Spent';
+
+  @override
+  String get overLimit => 'Over';
+
+  @override
+  String get remaining => 'Remaining';
+
+  @override
+  String get deleteBudgetTitle => 'Delete budget';
+
+  @override
+  String deleteBudgetConfirmMessage(String name) {
+    return 'Delete limit \"$name\"?';
+  }
+
+  @override
+  String get overallTotal => 'Overall total';
+
+  @override
+  String get editBudget => 'Edit budget';
+
+  @override
+  String get addBudget => 'Add budget';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get lockedFieldsNote =>
+      'Category and applied period can\'t be changed after creation. To change them, delete this budget and create a new one.';
+
+  @override
+  String duplicateBudgetTotalMessage(String range) {
+    return 'An overall budget already covers the $range period. Edit that one instead of creating a new one.';
+  }
+
+  @override
+  String duplicateBudgetCategoryMessage(String range, String category) {
+    return 'A budget for the $category category already overlaps the $range period.';
+  }
+
+  @override
+  String get budgetCalculationTitle => 'How the budget is calculated';
+
+  @override
+  String get budgetCalculationExplanation =>
+      'Spent amount only counts expense transactions within the exact period and in wallets of the same currency. Transactions recorded ahead for the next period aren\'t counted yet. Each category can only have one budget per period, and periods can\'t overlap.';
+
+  @override
+  String get periodTypeLabel => 'Period type';
+
+  @override
+  String get choosePeriodType => 'Choose period type';
+
+  @override
+  String get periodTypeDay => 'Day';
+
+  @override
+  String get periodTypeWeek => 'Week';
+
+  @override
+  String get periodTypeMonth => 'Month';
+
+  @override
+  String get periodTypeQuarter => 'Quarter';
+
+  @override
+  String get periodTypeYear => 'Year';
+
+  @override
+  String get periodTypeAll => 'All';
+
+  @override
+  String get periodTypeCustom => 'Custom';
+
+  @override
+  String get timeRangeSheetTitle => 'Time range';
+
+  @override
+  String get periodAppliedLabel => 'Period applied';
+
+  @override
+  String get customStartDateLabel => 'From';
+
+  @override
+  String get customEndDateLabel => 'To';
+
+  @override
+  String get repeatBudgetLabel => 'Repeat';
+
+  @override
+  String get repeatBudgetHelpText =>
+      'When this period ends, the next one is created automatically with the same length and limit.';
+
+  @override
+  String get editRecurringTransactionTitle => 'Edit recurring transaction';
+
+  @override
+  String get recurringTransactionTitle => 'Recurring transaction';
+
+  @override
+  String get descriptionHint => 'Description, e.g. Monthly rent';
+
+  @override
+  String get walletLabel => 'Wallet';
+
+  @override
+  String get loadingEllipsis => 'Loading...';
+
+  @override
+  String get repeatLabel => 'Repeat';
+
+  @override
+  String get startFrom => 'Starts on';
+
+  @override
+  String get endLabel => 'Ends';
+
+  @override
+  String get noLimit => 'No limit';
+
+  @override
+  String get dayOfMonthLabel => 'Day of month';
+
+  @override
+  String followStartDate(int day) {
+    return 'Same as start date ($day)';
+  }
+
+  @override
+  String dayNumber(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String recurringSummaryAnchor(int day) {
+    return ' on day $day';
+  }
+
+  @override
+  String recurringSummary(
+    String frequency,
+    String anchor,
+    String amount,
+    String category,
+    String wallet,
+  ) {
+    return '$frequency$anchor, automatically records $amount đ ($category) into wallet $wallet.';
+  }
+
+  @override
+  String get updateAction => 'Update';
+
+  @override
+  String get createRuleAction => 'Create rule';
+
+  @override
+  String get couldNotLoadList => 'Couldn\'t load the list';
+
+  @override
+  String get addRule => 'Add rule';
+
+  @override
+  String get noRecurringTransactionsYet => 'No recurring transactions yet';
+
+  @override
+  String get recurringTransactionExplanation =>
+      'Create rules for recurring items like rent, salary, or subscriptions — the app will record the transaction automatically when it\'s due.';
+
+  @override
+  String nextOccurrence(String date) {
+    return 'Next: $date';
+  }
+
+  @override
+  String get paused => 'Paused';
+
+  @override
+  String get holdToDelete => 'Hold to delete';
+
+  @override
+  String get deleteRuleTitle => 'Delete rule';
+
+  @override
+  String deleteRuleConfirmMessage(String description) {
+    return 'Delete \"$description\"? Transactions already generated are kept.';
+  }
+
+  @override
+  String get editReminder => 'Edit reminder';
+
+  @override
+  String get newReminder => 'New reminder';
+
+  @override
+  String get whatToRemind => 'What to remind';
+
+  @override
+  String get whatToRemindHint => 'E.g. Pay rent';
+
+  @override
+  String get reminderTypeLabel => 'Reminder type';
+
+  @override
+  String get typeBill => 'Bill';
+
+  @override
+  String get typeCustom => 'Custom';
+
+  @override
+  String get reminderDateLabel => 'Reminder date';
+
+  @override
+  String get reminderTimeLabel => 'Reminder time';
+
+  @override
+  String get relatedBudgetLabel => 'Related budget';
+
+  @override
+  String get relatedGoalLabel => 'Related goal';
+
+  @override
+  String get notAttached => 'Not attached';
+
+  @override
+  String get reminderHintText =>
+      'Reminders currently only show up in the \"Reminders\" list — the app doesn\'t send push notifications yet, so open the app to see what\'s due.';
+
+  @override
+  String get createReminderAction => 'Create reminder';
+
+  @override
+  String get noBudgetsToAttach => 'No budgets to attach yet.';
+
+  @override
+  String get noGoalsToAttach => 'No goals to attach yet.';
+
+  @override
+  String get remindersTitle => 'Reminders';
+
+  @override
+  String get couldNotLoadReminders => 'Couldn\'t load reminders';
+
+  @override
+  String sectionCount(String title, int count) {
+    return '$title ($count)';
+  }
+
+  @override
+  String get toDoSection => 'To do';
+
+  @override
+  String get doneSection => 'Done';
+
+  @override
+  String get addReminder => 'Add reminder';
+
+  @override
+  String get noRemindersYet => 'No reminders yet';
+
+  @override
+  String get reminderListExplanation =>
+      'Track things that are due, like rent, debts, or reviewing your budget — open the app to see what\'s coming up.';
+
+  @override
+  String get unmark => 'Unmark';
+
+  @override
+  String get markDone => 'Mark as done';
+
+  @override
+  String get holdToDeleteMultiline => 'Hold to\ndelete';
+
+  @override
+  String dueNow(String time) {
+    return 'Due now — $time';
+  }
+
+  @override
+  String overdueDays(int days, String time) {
+    return 'Overdue $days days — $time';
+  }
+
+  @override
+  String todayAt(String time) {
+    return 'Today $time';
+  }
+
+  @override
+  String tomorrowAt(String time) {
+    return 'Tomorrow $time';
+  }
+
+  @override
+  String daysLeftDash(int days, String time) {
+    return '$days days left — $time';
+  }
+
+  @override
+  String get deleteReminderTitle => 'Delete reminder';
+
+  @override
+  String deleteReminderConfirmMessage(String title) {
+    return 'Delete \"$title\"?';
+  }
+
+  @override
+  String get bankLinkingPlanTitle => 'Bank linking plan';
+
+  @override
+  String get upgradePlanPageTitle => 'Upgrade plan';
+
+  @override
+  String get processingSubscription => 'Processing subscription...';
+
+  @override
+  String get bankLinkingHeading => 'Bank linking';
+
+  @override
+  String get upgradeAccountHeading => 'Upgrade account';
+
+  @override
+  String get bankLinkingSubtitle =>
+      'Billed monthly, independent from the regular upgrade plan';
+
+  @override
+  String get upgradeSubtitle => 'Unlock all premium features';
+
+  @override
+  String get inUse => 'In use';
+
+  @override
+  String expiresOn(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String get noPlansAvailable => 'No plans available to subscribe to yet.';
+
+  @override
+  String get perYear => 'year';
+
+  @override
+  String get perMonth => 'month';
+
+  @override
+  String get separatePlanNote =>
+      'Separate plan — independent from the one above';
+
+  @override
+  String get logoutDeviceTooltip => 'Log out this device';
+
+  @override
+  String get logoutDeviceTitle => 'Log out this device?';
+
+  @override
+  String logoutDeviceConfirmMessage(String deviceName) {
+    return '$deviceName will be logged out and will need to sign in again.\n\nYour data isn\'t affected: wallets, transactions, and budgets remain on the server.';
+  }
+
+  @override
+  String deviceQuotaUsage(int used, int max) {
+    return 'Using $used/$max devices';
+  }
+
+  @override
+  String get deviceQuotaFullMessage =>
+      'You\'ve reached the limit. Log out a device before adding a new one.';
+
+  @override
+  String get deviceQuotaDependsOnPlan =>
+      'The maximum number of devices depends on your subscription plan.';
+
+  @override
+  String get deviceCalculationTitle => 'How devices are counted';
+
+  @override
+  String get deviceCalculationExplanation =>
+      'Each device is counted once, even if you log in on it multiple times. Logging out frees up the slot immediately. Reinstalling the app counts as a new device.';
+
+  @override
+  String get noDevicesRecordedYet => 'No devices recorded yet';
+
+  @override
+  String get pullToReloadHint =>
+      'Pull down to reload. If it\'s still empty, try logging in again.';
+
+  @override
+  String get currentDeviceBadge => 'This device';
+
+  @override
+  String lastActive(String label) {
+    return 'Active: $label';
+  }
+
+  @override
+  String deviceLimitReachedTitle(int maxDevices) {
+    return '$maxDevices devices reached';
+  }
+
+  @override
+  String get chooseDeviceToLogoutHint =>
+      'Choose a device to log out, then this device will be signed in.';
+
+  @override
+  String get phoneNumberLabel => 'Phone number';
+
+  @override
+  String get phoneNumberHint => 'E.g. 0912345678';
+
+  @override
+  String get dateOfBirthLabel => 'Date of birth';
+
+  @override
+  String get notSetYet => 'Not set';
+
+  @override
+  String get addressLabel => 'Address';
+
+  @override
+  String get addressHint => 'E.g. 1 ABC Street, District 1, HCMC';
+
+  @override
+  String get convertCurrencyTooltip => 'Convert from another currency';
+
+  @override
+  String get convertCurrencyTitle => 'Convert exchange rate';
+
+  @override
+  String get convertFromLabel => 'From';
+
+  @override
+  String get convertAmountHint => 'Enter an amount';
+
+  @override
+  String get applyAction => 'Apply';
+
+  @override
+  String get checkRateAction => 'Check rate';
+
+  @override
+  String convertResultLabel(String amount, String currency) {
+    return '≈ $amount $currency';
+  }
+
+  @override
+  String get convertHelperNote =>
+      'Only a suggestion while entering the amount — it isn\'t applied automatically to balances or totals.';
+
+  @override
+  String get insightWeekTitle => 'This week vs last week';
+
+  @override
+  String get insightMonthTitle => 'This month vs last month';
+
+  @override
+  String get thisWeekLabel => 'This week';
+
+  @override
+  String get lastWeekLabel => 'Last week';
+
+  @override
+  String get thisMonthLabel => 'This month';
+
+  @override
+  String get noPreviousPeriodToCompare => 'No data yet for the previous period';
+
+  @override
+  String get insightHelpText =>
+      'Compares money in and money out between two consecutive periods — for reference only, it doesn\'t affect balances or any saved totals.';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get displaySection => 'Display';
+
+  @override
+  String get systemSection => 'System';
+
+  @override
+  String get databaseSection => 'Database';
+
+  @override
+  String get firstDayOfWeekLabel => 'First day of week';
+
+  @override
+  String get weekdayMonday => 'Monday';
+
+  @override
+  String get weekdaySunday => 'Sunday';
+
+  @override
+  String get moneyDisplayStyleLabel => 'Amount display style';
+
+  @override
+  String get moneyAbbreviateLabel => 'Abbreviate large amounts';
+
+  @override
+  String get moneyShowCurrencyUnitLabel => 'Show currency unit';
+
+  @override
+  String get moneyAlwaysShowDecimalsSection => 'Always show decimals';
+
+  @override
+  String get moneyDecimalSeparatorSection => 'Decimal separator';
+
+  @override
+  String get moneyNegativeStyleSection => 'Positive/negative number style';
+
+  @override
+  String get moneyNegativeStyleDefault => 'Default color';
+
+  @override
+  String get moneyNegativeStyleSign => 'Use +/- sign';
+
+  @override
+  String get moneyNegativeStyleParentheses => 'Use ( ) parentheses';
+
+  @override
+  String get dateFormatLabel => 'Date format';
+
+  @override
+  String get overviewDisplayModeLabel => 'Overview display mode';
+
+  @override
+  String get chooseOverviewDisplayMode => 'Choose display mode';
+
+  @override
+  String get overviewModeMoneyInOut => 'Money in/Money out';
+
+  @override
+  String get overviewModeBalance => 'Opening/Closing balance';
+
+  @override
+  String get openingBalanceLabel => 'Opening balance';
+
+  @override
+  String get closingBalanceLabel => 'Closing balance';
+
+  @override
+  String get todayAllowance => 'Left to spend today';
+
+  @override
+  String get todayAllowanceOver => 'Over this month\'s budget';
+
+  @override
+  String todayAllowanceBasis(int days) {
+    return 'Based on monthly budgets, $days days left';
+  }
+
+  @override
+  String get monthlyLimitTitle => 'Monthly limits';
+
+  @override
+  String periodLimitTitle(String period) {
+    return '$period limits';
+  }
+
+  @override
+  String daysLeftPerDay(int days, String amount) {
+    return '$days days left, $amount a day';
+  }
+
+  @override
+  String daysLeftOnly(int days) {
+    return '$days days left';
+  }
+
+  @override
+  String get budgetGroupMonthly => 'Monthly';
+
+  @override
+  String get budgetGroupOther => 'Other periods';
+
+  @override
+  String budgetOverBy(String amount) {
+    return 'Over by $amount';
+  }
+
+  @override
+  String budgetLeft(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String budgetLimitOf(String amount) {
+    return 'Limit $amount';
+  }
+
+  @override
+  String get budgetProjected => 'Projected';
+
+  @override
+  String get noBudgetsForFilter => 'No budgets of this period type';
+
+  @override
+  String budgetAfterSaving(String name, String left, String after) {
+    return '$name budget has $left left, $after after this';
+  }
+
+  @override
+  String budgetAfterSavingOver(String name, String left, String over) {
+    return '$name budget has $left left, this goes over by $over';
+  }
+
+  @override
+  String budgetAlreadyOver(String name, String over) {
+    return '$name budget is already over by $over';
+  }
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterExpense => 'Expense';
+
+  @override
+  String get filterIncome => 'Income';
+
+  @override
+  String get filterDebt => 'Debt';
+
+  @override
+  String get filterTransfer => 'Transfer';
+
+  @override
+  String get noTransactionsOfType =>
+      'No transactions of this type in this period';
+
+  @override
+  String get moneyDifference => 'Difference';
+
+  @override
+  String get otherCategory => 'Other';
+
+  @override
+  String get accountGroupMoney => 'My money';
+
+  @override
+  String get accountGroupSecurity => 'Security and settings';
+
+  @override
+  String get freePlanShort => 'Free';
+
+  @override
+  String get todayShort => 'Today';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get forgotPasswordTitle => 'Forgot password';
+
+  @override
+  String get forgotPasswordIntro =>
+      'Enter the email you signed up with. We\'ll send you a link to set a new password.';
+
+  @override
+  String get sendResetLink => 'Send link';
+
+  @override
+  String get backToLogin => 'Back to login';
+
+  @override
+  String get resendResetLink => 'Didn\'t get it? Send again';
+
+  @override
+  String get resetLinkSentTitle => 'Check your inbox';
+
+  @override
+  String resetLinkSentMessage(String email) {
+    return 'If $email is registered, a reset link will arrive in a few minutes. Check your spam folder too.';
+  }
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteForever => 'Delete forever';
+
+  @override
+  String get deleteAccountWarningTitle => 'This can\'t be undone';
+
+  @override
+  String get deleteAccountWarning =>
+      'All your wallets, transactions, budgets, goals, reminders and your current plan will be deleted from the server and this device. Export a CSV first if you want to keep a copy.';
+
+  @override
+  String get deleteAccountPasswordHint => 'Enter your password to confirm';
+
+  @override
+  String get deleteAccountGoogleHint =>
+      'Signed up with Google and have no password?';
+
+  @override
+  String get confirmWithGoogle => 'Confirm with Google';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete this account?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'All data is removed immediately and can\'t be recovered.';
+
+  @override
+  String get addCategory => 'Add category';
+
+  @override
+  String get editCategory => 'Edit category';
+
+  @override
+  String get categoryNameHint => 'Category name';
+
+  @override
+  String get categoryGroupLabel => 'Group';
+
+  @override
+  String get chooseCategoryGroup => 'Choose a group';
+
+  @override
+  String get colorLabel => 'Color';
+
+  @override
+  String get iconLabel => 'Icon';
+
+  @override
+  String get myCategoriesSection => 'Yours';
+
+  @override
+  String get systemCategoriesSection => 'Built-in';
+
+  @override
+  String get noCustomCategories =>
+      'You haven\'t created any categories. Tap to add one.';
+
+  @override
+  String get categoryHidden => 'Hidden';
+
+  @override
+  String get hideCategory => 'Hide';
+
+  @override
+  String get showCategory => 'Show again';
+
+  @override
+  String deleteCategoryTitle(String name) {
+    return 'Delete category $name?';
+  }
+
+  @override
+  String get deleteCategoryMessage =>
+      'Your transactions and budgets aren\'t affected. A category that\'s in use can only be hidden, not deleted.';
+
+  @override
+  String get accountGroupInfo => 'Information';
+
+  @override
+  String get contactUs => 'Contact us';
+
+  @override
+  String get openSourceLicenses => 'Open source licenses';
+
+  @override
+  String get aboutDescription =>
+      'Track your spending, wallets, budgets and savings goals.';
+
+  @override
+  String get faqCurrencyQ => 'Why isn\'t my USD wallet added to the total?';
+
+  @override
+  String get faqCurrencyA =>
+      'Each currency is counted separately and never converted. Rates change daily, so a combined total wouldn\'t be a real balance.';
+
+  @override
+  String get faqFutureQ => 'Do future transactions count against my budget?';
+
+  @override
+  String get faqFutureA =>
+      'Not yet. A transaction you log ahead of time only counts as spent once its date arrives.';
+
+  @override
+  String get faqAllowanceQ => 'How is \"left to spend today\" calculated?';
+
+  @override
+  String get faqAllowanceA =>
+      'It\'s what\'s left of your monthly budget divided by the days remaining, including today. The card is hidden if you have no monthly budget.';
+
+  @override
+  String get faqOfflineQ => 'Can I use the app offline?';
+
+  @override
+  String get faqOfflineA =>
+      'Yes for wallets, transactions and budgets: they\'re sent once you\'re back online. Categories, reminders and recurring transactions need a connection.';
+
+  @override
+  String get faqCategoryQ => 'Why can\'t I delete a category?';
+
+  @override
+  String get faqCategoryA =>
+      'A category used by a transaction, budget or recurring schedule can only be hidden. It no longer appears when choosing, but your history stays intact.';
+
+  @override
+  String get faqDeviceQ => 'Will I lose my data if I change phones?';
+
+  @override
+  String get faqDeviceA =>
+      'No. Sign in with the same account and it downloads automatically. Open the app online on your old phone first so anything logged offline is sent.';
+}

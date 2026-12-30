@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../constants/app_constants.dart';
+import '../errors/app_exception.dart';
 
 /// API Service for making HTTP requests
 class ApiService {
@@ -137,82 +138,81 @@ class ApiService {
     }
   }
 
-  /// GET request
   Future<Response> get(
     String path, {
     Map<String, dynamic>? queryParameters,
     Options? options,
-  }) async {
-    final opts = await _applyAuth(options);
-    return _dio.get(
-      '$baseUrl$path',
-      queryParameters: queryParameters,
-      options: opts,
-    );
-  }
+  }) =>
+      _send((opts) => _dio.get(
+            '$baseUrl$path',
+            queryParameters: queryParameters,
+            options: opts,
+          ), options);
 
-  /// POST request
   Future<Response> post(
     String path, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
     Options? options,
-  }) async {
-    final opts = await _applyAuth(options);
-    return _dio.post(
-      '$baseUrl$path',
-      data: data,
-      queryParameters: queryParameters,
-      options: opts,
-    );
-  }
+  }) =>
+      _send((opts) => _dio.post(
+            '$baseUrl$path',
+            data: data,
+            queryParameters: queryParameters,
+            options: opts,
+          ), options);
 
-  /// PUT request
   Future<Response> put(
     String path, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
     Options? options,
-  }) async {
-    final opts = await _applyAuth(options);
-    return _dio.put(
-      '$baseUrl$path',
-      data: data,
-      queryParameters: queryParameters,
-      options: opts,
-    );
-  }
+  }) =>
+      _send((opts) => _dio.put(
+            '$baseUrl$path',
+            data: data,
+            queryParameters: queryParameters,
+            options: opts,
+          ), options);
 
-  /// PATCH request
   Future<Response> patch(
     String path, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
     Options? options,
-  }) async {
-    final opts = await _applyAuth(options);
-    return _dio.patch(
-      '$baseUrl$path',
-      data: data,
-      queryParameters: queryParameters,
-      options: opts,
-    );
-  }
+  }) =>
+      _send((opts) => _dio.patch(
+            '$baseUrl$path',
+            data: data,
+            queryParameters: queryParameters,
+            options: opts,
+          ), options);
 
-  /// DELETE request
   Future<Response> delete(
     String path, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
     Options? options,
-  }) async {
-    final opts = await _applyAuth(options);
-    return _dio.delete(
-      '$baseUrl$path',
-      data: data,
-      queryParameters: queryParameters,
-      options: opts,
-    );
+  }) =>
+      _send((opts) => _dio.delete(
+            '$baseUrl$path',
+            data: data,
+            queryParameters: queryParameters,
+            options: opts,
+          ), options);
+
+  /// Điểm duy nhất mọi request đi qua: gắn token rồi quy DioException về
+  /// [AppException]. Gom vào đây để không tầng nào phía trên phải biết tới Dio —
+  /// và để thông điệp lỗi tiếng Việt của API không bị mất trên đường lên UI.
+  Future<Response> _send(
+    Future<Response> Function(Options options) request,
+    Options? options,
+  ) async {
+    try {
+      return await request(await _applyAuth(options));
+    } on DioException catch (error) {
+      throw AppException.from(error);
+    }
   }
 
   /// Apply auth token to options

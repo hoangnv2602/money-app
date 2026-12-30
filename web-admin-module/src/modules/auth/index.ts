@@ -4,9 +4,6 @@ export * from "./types/auth.types";
 // Store
 export * from "./store";
 
-// Services
-export * from "./services";
-
 // API
 export * from "./api";
 

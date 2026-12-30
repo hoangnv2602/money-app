@@ -1,17 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!--
+    Tầng trong cùng: chỉ reference DDD.Domain.Shared, không package nào.
+    Trước đây có PackageReference Microsoft.EntityFrameworkCore dù không dùng dòng nào —
+    để lại là mời gọi viết truy vấn EF ngay trong entity.
+  -->
   <ItemGroup>
-    <ProjectReference Include="..\..\shared\Shared.Domain\Shared.Domain.csproj" />
-  </ItemGroup>
-
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.0" />
+    <ProjectReference Include="..\DDD.Domain.Shared\DDD.Domain.Shared.csproj" />
   </ItemGroup>
 
 </Project>

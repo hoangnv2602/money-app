@@ -7,12 +7,13 @@ import '../../features/home/presentation/pages/main_page.dart';
 import '../../features/transaction/presentation/pages/transaction_list_page.dart';
 import '../../features/transaction/presentation/pages/add_transaction_page.dart';
 import '../../features/transaction/presentation/pages/transfer_page.dart';
-import '../../features/goal/presentation/pages/goal_list_page.dart';
+import '../../features/device/presentation/pages/device_list_page.dart';
+import '../../features/wallet/presentation/pages/savings_goal_list_page.dart';
 import '../../features/reminder/presentation/pages/reminder_list_page.dart';
 import '../../features/wallet/presentation/pages/wallet_list_page.dart';
 import '../../features/budget/presentation/pages/budget_list_page.dart';
 import '../../features/subscription/presentation/pages/subscription_page.dart';
-import '../../features/recurring_transaction/presentation/pages/recurring_list_page.dart';
+import '../../features/recurring_transaction/presentation/pages/recurring_transaction_list_page.dart';
 
 /// App router configuration using go_router
 class AppRouter {
@@ -58,7 +59,7 @@ class AppRouter {
       GoRoute(
         path: '/goals',
         name: 'goals',
-        builder: (context, state) => const GoalListPage(),
+        builder: (context, state) => const SavingsGoalListPage(),
       ),
 
       // Nhắc nhở
@@ -87,6 +88,13 @@ class AppRouter {
         builder: (context, state) => const AddTransactionPage(),
       ),
 
+      // Thiết bị đã đăng nhập
+      GoRoute(
+        path: '/devices',
+        name: 'devices',
+        builder: (context, state) => const DeviceListPage(),
+      ),
+
       // Wallets
       GoRoute(
         path: '/wallets',
@@ -95,6 +103,8 @@ class AppRouter {
       ),
 
       // Budgets
+      // Form ngân sách nay mở bằng showFullScreenSheet trực tiếp từ BudgetListPage
+      // (giống mọi form tạo/sửa khác), không qua go_router — không cần deep-link.
       GoRoute(
         path: '/budgets',
         name: 'budgets',
@@ -112,7 +122,7 @@ class AppRouter {
       GoRoute(
         path: '/recurring',
         name: 'recurring',
-        builder: (context, state) => const RecurringListPage(),
+        builder: (context, state) => const RecurringTransactionListPage(),
       ),
 
     ],

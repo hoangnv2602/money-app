@@ -1,0 +1,3296 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_vi.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('vi'),
+  ];
+
+  /// Tên app, hiện trên tab trình duyệt/task switcher
+  ///
+  /// In vi, this message translates to:
+  /// **'Money App'**
+  String get appTitle;
+
+  /// No description provided for @loginWelcomeBack.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chào mừng trở lại'**
+  String get loginWelcomeBack;
+
+  /// No description provided for @loginCreateAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo tài khoản mới'**
+  String get loginCreateAccount;
+
+  /// No description provided for @loginSubtitleLogin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập để quản lý tài chính'**
+  String get loginSubtitleLogin;
+
+  /// No description provided for @loginSubtitleRegister.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng ký để bắt đầu sử dụng'**
+  String get loginSubtitleRegister;
+
+  /// No description provided for @fullName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Họ và tên'**
+  String get fullName;
+
+  /// No description provided for @pleaseEnterFullName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập họ tên'**
+  String get pleaseEnterFullName;
+
+  /// No description provided for @email.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @pleaseEnterEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập email'**
+  String get pleaseEnterEmail;
+
+  /// No description provided for @pleaseEnterValidEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập email hợp lệ'**
+  String get pleaseEnterValidEmail;
+
+  /// No description provided for @password.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu'**
+  String get password;
+
+  /// No description provided for @pleaseEnterPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập mật khẩu'**
+  String get pleaseEnterPassword;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu phải có ít nhất 6 ký tự'**
+  String get passwordTooShort;
+
+  /// No description provided for @login.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập'**
+  String get login;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo tài khoản'**
+  String get createAccount;
+
+  /// No description provided for @or.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoặc'**
+  String get or;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục với Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @noAccountYetRegister.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tài khoản? Đăng ký'**
+  String get noAccountYetRegister;
+
+  /// No description provided for @alreadyHaveAccountLogin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có tài khoản? Đăng nhập'**
+  String get alreadyHaveAccountLogin;
+
+  /// No description provided for @language.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngôn ngữ'**
+  String get language;
+
+  /// No description provided for @chooseLanguage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ngôn ngữ'**
+  String get chooseLanguage;
+
+  /// No description provided for @languageVietnamese.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếng Việt'**
+  String get languageVietnamese;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In vi, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @chooseWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ví'**
+  String get chooseWallet;
+
+  /// No description provided for @noWalletsYetCreateOne.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có ví nào. Hãy tạo ví trước!'**
+  String get noWalletsYetCreateOne;
+
+  /// No description provided for @note.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú'**
+  String get note;
+
+  /// No description provided for @enterNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập ghi chú'**
+  String get enterNote;
+
+  /// No description provided for @chooseCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn danh mục'**
+  String get chooseCategory;
+
+  /// No description provided for @tabExpense.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản chi'**
+  String get tabExpense;
+
+  /// No description provided for @tabIncome.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản thu'**
+  String get tabIncome;
+
+  /// No description provided for @tabDebt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vay/Nợ'**
+  String get tabDebt;
+
+  /// No description provided for @otherGroup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get otherGroup;
+
+  /// No description provided for @noCategoriesForThisType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có danh mục nào cho loại này'**
+  String get noCategoriesForThisType;
+
+  /// No description provided for @noCategoriesMatching.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy danh mục nào khớp \"{keyword}\"'**
+  String noCategoriesMatching(String keyword);
+
+  /// No description provided for @search.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm kiếm'**
+  String get search;
+
+  /// No description provided for @account.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản'**
+  String get account;
+
+  /// No description provided for @reload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải lại'**
+  String get reload;
+
+  /// No description provided for @manageAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý tài khoản'**
+  String get manageAccount;
+
+  /// No description provided for @savingsGoals.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục tiêu tiết kiệm'**
+  String get savingsGoals;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất file CSV'**
+  String get exportCsv;
+
+  /// No description provided for @reminders.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc nhở'**
+  String get reminders;
+
+  /// No description provided for @loggedInDevices.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiết bị đã đăng nhập'**
+  String get loggedInDevices;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi mật khẩu'**
+  String get changePassword;
+
+  /// No description provided for @theme.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao diện'**
+  String get theme;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sáng'**
+  String get themeLight;
+
+  /// No description provided for @support.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỗ trợ'**
+  String get support;
+
+  /// No description provided for @aboutUs.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về ứng dụng'**
+  String get aboutUs;
+
+  /// No description provided for @logout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng xuất'**
+  String get logout;
+
+  /// No description provided for @appVersion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Version {version}'**
+  String appVersion(String version);
+
+  /// No description provided for @defaultUserName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người dùng'**
+  String get defaultUserName;
+
+  /// No description provided for @freeAccountUpgrade.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản miễn phí — nâng cấp'**
+  String get freeAccountUpgrade;
+
+  /// No description provided for @planActiveUntil.
+  ///
+  /// In vi, this message translates to:
+  /// **'{planName} · đến {until}'**
+  String planActiveUntil(String planName, String until);
+
+  /// No description provided for @myWallets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví của tôi'**
+  String get myWallets;
+
+  /// No description provided for @walletCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, other{{count} ví}}'**
+  String walletCount(int count);
+
+  /// No description provided for @accountInfo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin tài khoản'**
+  String get accountInfo;
+
+  /// No description provided for @fullNameValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Họ tên: {name}'**
+  String fullNameValue(String name);
+
+  /// No description provided for @emailValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email: {email}'**
+  String emailValue(String email);
+
+  /// No description provided for @close.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng'**
+  String get close;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu hiện tại'**
+  String get currentPassword;
+
+  /// No description provided for @newPasswordMinLength.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu mới (tối thiểu 6 ký tự)'**
+  String get newPasswordMinLength;
+
+  /// No description provided for @changePasswordLogsOutOtherDevices.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi xong, bạn có thể chọn đăng xuất khỏi các thiết bị khác đang đăng nhập.'**
+  String get changePasswordLogsOutOtherDevices;
+
+  /// No description provided for @logoutAllDevicesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng xuất khỏi thiết bị khác?'**
+  String get logoutAllDevicesTitle;
+
+  /// No description provided for @logoutAllDevicesQuestion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn có muốn đăng xuất khỏi tất cả các thiết bị khác đang đăng nhập không?'**
+  String get logoutAllDevicesQuestion;
+
+  /// No description provided for @keepAllDevicesLoggedIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không, giữ nguyên'**
+  String get keepAllDevicesLoggedIn;
+
+  /// No description provided for @logoutAllDevicesConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng xuất tất cả'**
+  String get logoutAllDevicesConfirm;
+
+  /// No description provided for @cancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ'**
+  String get cancel;
+
+  /// No description provided for @change.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi'**
+  String get change;
+
+  /// No description provided for @logoutConfirmMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thoát khỏi tài khoản trên thiết bị này?'**
+  String get logoutConfirmMessage;
+
+  /// No description provided for @registerTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng ký'**
+  String get registerTitle;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận mật khẩu'**
+  String get confirmPassword;
+
+  /// No description provided for @pleaseConfirmPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng xác nhận mật khẩu'**
+  String get pleaseConfirmPassword;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu không khớp'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @navOverview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng quan'**
+  String get navOverview;
+
+  /// No description provided for @navTransactions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sổ giao dịch'**
+  String get navTransactions;
+
+  /// No description provided for @navBudget.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách'**
+  String get navBudget;
+
+  /// No description provided for @navTransactionSingular.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao dịch'**
+  String get navTransactionSingular;
+
+  /// No description provided for @transfer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển tiền'**
+  String get transfer;
+
+  /// No description provided for @recurringShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Định kỳ'**
+  String get recurringShort;
+
+  /// No description provided for @addNew.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm mới'**
+  String get addNew;
+
+  /// No description provided for @couldNotLoadOverview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được dữ liệu tổng quan'**
+  String get couldNotLoadOverview;
+
+  /// No description provided for @retry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại'**
+  String get retry;
+
+  /// No description provided for @totalBalance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng số dư'**
+  String get totalBalance;
+
+  /// No description provided for @totalBalanceExcluding.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng số dư (chưa gồm {count} ví ẩn)'**
+  String totalBalanceExcluding(int count);
+
+  /// No description provided for @totalBalanceHelpText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đây là tổng số dư của tất cả các ví của bạn.'**
+  String get totalBalanceHelpText;
+
+  /// No description provided for @viewAllCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem tất cả ({count})'**
+  String viewAllCount(int count);
+
+  /// No description provided for @noWalletsYet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có ví nào'**
+  String get noWalletsYet;
+
+  /// No description provided for @notEnoughDataThisMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đủ dữ liệu để phân tích tháng này'**
+  String get notEnoughDataThisMonth;
+
+  /// No description provided for @totalExpense.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng chi tiêu'**
+  String get totalExpense;
+
+  /// No description provided for @totalSpentValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng đã chi: {amount}'**
+  String totalSpentValue(String amount);
+
+  /// No description provided for @monthYear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng {month}/{year}'**
+  String monthYear(int month, int year);
+
+  /// No description provided for @average.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trung bình'**
+  String get average;
+
+  /// No description provided for @perDayValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount}/ngày'**
+  String perDayValue(String amount);
+
+  /// No description provided for @viewDetails.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem chi tiết'**
+  String get viewDetails;
+
+  /// No description provided for @noPreviousMonthToCompare.
+  ///
+  /// In vi, this message translates to:
+  /// **'chưa có tháng trước để so'**
+  String get noPreviousMonthToCompare;
+
+  /// No description provided for @percentVsLastMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'{percent}% so với tháng trước'**
+  String percentVsLastMonth(String percent);
+
+  /// No description provided for @moneyInsiderHelpText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục bạn chi nhiều nhất trong tháng, mức chi trung bình mỗi ngày và so sánh với tháng trước.'**
+  String get moneyInsiderHelpText;
+
+  /// No description provided for @reportThisMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo tháng này'**
+  String get reportThisMonth;
+
+  /// No description provided for @reportForMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo tháng {month}/{year}'**
+  String reportForMonth(int month, int year);
+
+  /// No description provided for @viewReport.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem báo cáo'**
+  String get viewReport;
+
+  /// No description provided for @totalSpentLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng đã chi'**
+  String get totalSpentLabel;
+
+  /// No description provided for @totalIncome.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng thu'**
+  String get totalIncome;
+
+  /// No description provided for @reportPageTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo'**
+  String get reportPageTitle;
+
+  /// No description provided for @netIncomeLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu nhập ròng'**
+  String get netIncomeLabel;
+
+  /// No description provided for @viewDetailsAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem chi tiết'**
+  String get viewDetailsAction;
+
+  /// No description provided for @netIncomeDetailTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết thu nhập ròng'**
+  String get netIncomeDetailTitle;
+
+  /// No description provided for @expenseDetailTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết khoản chi'**
+  String get expenseDetailTitle;
+
+  /// No description provided for @incomeShortLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản thu'**
+  String get incomeShortLabel;
+
+  /// No description provided for @expenseShortLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản chi'**
+  String get expenseShortLabel;
+
+  /// No description provided for @reportByGroupLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo theo nhóm'**
+  String get reportByGroupLabel;
+
+  /// No description provided for @viewGroupReportAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem báo cáo theo nhóm'**
+  String get viewGroupReportAction;
+
+  /// No description provided for @debtLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nợ'**
+  String get debtLabel;
+
+  /// No description provided for @lendLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho vay'**
+  String get lendLabel;
+
+  /// No description provided for @otherShortLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get otherShortLabel;
+
+  /// No description provided for @chooseWalletScopeTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn phạm vi xem'**
+  String get chooseWalletScopeTitle;
+
+  /// No description provided for @reportHelpMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số liệu tính từ giao dịch đã ghi trong máy, theo kỳ và phạm vi ví đang chọn ở trên. Khoản vay được tính vào Khoản thu, trả nợ/cho vay được tính vào Khoản chi vì cả hai đều làm đổi số dư ví thật.'**
+  String get reportHelpMessage;
+
+  /// No description provided for @noDataForPeriod.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có giao dịch nào trong kỳ này'**
+  String get noDataForPeriod;
+
+  /// No description provided for @chooseGroupLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn nhóm'**
+  String get chooseGroupLabel;
+
+  /// No description provided for @chooseGroupToViewReport.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn 1 nhóm để xem báo cáo'**
+  String get chooseGroupToViewReport;
+
+  /// No description provided for @dailyAverageLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trung bình hàng ngày'**
+  String get dailyAverageLabel;
+
+  /// No description provided for @compareToThreeMonthsAvgLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'So sánh với trung bình 3 tháng trước'**
+  String get compareToThreeMonthsAvgLabel;
+
+  /// No description provided for @showAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện'**
+  String get showAction;
+
+  /// No description provided for @hideAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn'**
+  String get hideAction;
+
+  /// No description provided for @detailsTabLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết'**
+  String get detailsTabLabel;
+
+  /// No description provided for @trendTabLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xu hướng'**
+  String get trendTabLabel;
+
+  /// No description provided for @transactionListLink.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách giao dịch'**
+  String get transactionListLink;
+
+  /// No description provided for @overspent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiêu quá thu'**
+  String get overspent;
+
+  /// No description provided for @remainingThisMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn lại trong tháng'**
+  String get remainingThisMonth;
+
+  /// No description provided for @noIncomeRecordedThisMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa ghi nhận khoản thu nào trong tháng'**
+  String get noIncomeRecordedThisMonth;
+
+  /// No description provided for @percentOfIncomeSpent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tiêu {percent}% số tiền thu được'**
+  String percentOfIncomeSpent(String percent);
+
+  /// No description provided for @quickActions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thao tác nhanh'**
+  String get quickActions;
+
+  /// No description provided for @jotDown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chép'**
+  String get jotDown;
+
+  /// No description provided for @goals.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục tiêu'**
+  String get goals;
+
+  /// No description provided for @proPlan.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gói Pro'**
+  String get proPlan;
+
+  /// No description provided for @recentTransactions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao dịch gần đây'**
+  String get recentTransactions;
+
+  /// No description provided for @viewAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem tất cả'**
+  String get viewAll;
+
+  /// No description provided for @noTransactionsYet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có giao dịch'**
+  String get noTransactionsYet;
+
+  /// No description provided for @topSpending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiêu nhiều nhất'**
+  String get topSpending;
+
+  /// No description provided for @noExpensesThisMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng này chưa có khoản chi nào'**
+  String get noExpensesThisMonth;
+
+  /// No description provided for @countedTowardTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'TÍNH VÀO TỔNG'**
+  String get countedTowardTotal;
+
+  /// No description provided for @notCountedTowardTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'KHÔNG TÍNH VÀO TỔNG'**
+  String get notCountedTowardTotal;
+
+  /// No description provided for @done.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xong'**
+  String get done;
+
+  /// No description provided for @edit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa'**
+  String get edit;
+
+  /// No description provided for @grandTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng cộng'**
+  String get grandTotal;
+
+  /// No description provided for @grandTotalHelpText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng số dư của các ví được tính vào tổng, không gồm ví bạn đã chọn loại khỏi tổng. Ví ngoại tệ hiện riêng vì app không quy đổi tỷ giá.'**
+  String get grandTotalHelpText;
+
+  /// No description provided for @addWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm ví'**
+  String get addWallet;
+
+  /// No description provided for @linkService.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết dịch vụ'**
+  String get linkService;
+
+  /// No description provided for @deleteWalletTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá \"{name}\"?'**
+  String deleteWalletTitle(String name);
+
+  /// No description provided for @deleteWalletMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao dịch đã ghi trong ví này vẫn được giữ lại, chỉ riêng ví bị xoá khỏi danh sách.'**
+  String get deleteWalletMessage;
+
+  /// No description provided for @delete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá'**
+  String get delete;
+
+  /// No description provided for @addWalletTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm Ví'**
+  String get addWalletTitle;
+
+  /// No description provided for @chooseWalletType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn loại ví'**
+  String get chooseWalletType;
+
+  /// No description provided for @walletTypeCash.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền mặt'**
+  String get walletTypeCash;
+
+  /// No description provided for @walletTypeCashSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền mặt cầm tay'**
+  String get walletTypeCashSubtitle;
+
+  /// No description provided for @walletTypeBank.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân hàng'**
+  String get walletTypeBank;
+
+  /// No description provided for @walletTypeBankSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản, thẻ ATM'**
+  String get walletTypeBankSubtitle;
+
+  /// No description provided for @walletTypeEWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví điện tử'**
+  String get walletTypeEWallet;
+
+  /// No description provided for @walletTypeEWalletSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Momo, ZaloPay...'**
+  String get walletTypeEWalletSubtitle;
+
+  /// No description provided for @walletTypeSavings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví tiết kiệm'**
+  String get walletTypeSavings;
+
+  /// No description provided for @walletTypeSavingsSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền tiết kiệm'**
+  String get walletTypeSavingsSubtitle;
+
+  /// No description provided for @upgradeRequiredTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần nâng cấp gói'**
+  String get upgradeRequiredTitle;
+
+  /// No description provided for @bankWalletUpgradeMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví liên kết ngân hàng tính phí hàng tháng. Bạn chưa có gói nào đang chạy — nâng cấp gói để dùng loại ví này.'**
+  String get bankWalletUpgradeMessage;
+
+  /// No description provided for @later.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get later;
+
+  /// No description provided for @upgradePlan.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nâng cấp gói'**
+  String get upgradePlan;
+
+  /// No description provided for @currencyLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn vị tiền tệ'**
+  String get currencyLabel;
+
+  /// No description provided for @currencyListLoadError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được danh sách đơn vị tiền tệ. Kiểm tra mạng rồi thử lại.'**
+  String get currencyListLoadError;
+
+  /// No description provided for @linkedBank.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân hàng liên kết'**
+  String get linkedBank;
+
+  /// No description provided for @notLinked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa liên kết'**
+  String get notLinked;
+
+  /// No description provided for @noNoteYet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có ghi chú'**
+  String get noNoteYet;
+
+  /// No description provided for @excludeFromTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tính vào tổng'**
+  String get excludeFromTotal;
+
+  /// No description provided for @excludeFromTotalHelpText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại trừ ví này khỏi tổng số dư ở trang chủ'**
+  String get excludeFromTotalHelpText;
+
+  /// No description provided for @action.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thao tác'**
+  String get action;
+
+  /// No description provided for @transferToAnotherWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển tiền đến ví khác'**
+  String get transferToAnotherWallet;
+
+  /// No description provided for @deleteWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá ví'**
+  String get deleteWallet;
+
+  /// No description provided for @currencyVnd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Việt Nam Đồng'**
+  String get currencyVnd;
+
+  /// No description provided for @currencyUsd.
+  ///
+  /// In vi, this message translates to:
+  /// **'US Dollar'**
+  String get currencyUsd;
+
+  /// No description provided for @currencyEur.
+  ///
+  /// In vi, this message translates to:
+  /// **'Euro'**
+  String get currencyEur;
+
+  /// No description provided for @couldNotLoadGoals.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được mục tiêu'**
+  String get couldNotLoadGoals;
+
+  /// No description provided for @addGoal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm mục tiêu'**
+  String get addGoal;
+
+  /// No description provided for @noGoalsYet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có mục tiêu nào'**
+  String get noGoalsYet;
+
+  /// No description provided for @goalExplanation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Một mục tiêu là một ví tiết kiệm có đặt số tiền cần đạt — bỏ tiền vào ví đó là mục tiêu tự nhích lên, không cần thao tác riêng.'**
+  String get goalExplanation;
+
+  /// No description provided for @createGoal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo mục tiêu'**
+  String get createGoal;
+
+  /// No description provided for @goalReached.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đạt mục tiêu 🎉'**
+  String get goalReached;
+
+  /// No description provided for @goalStillNeeds.
+  ///
+  /// In vi, this message translates to:
+  /// **'còn thiếu {amount}'**
+  String goalStillNeeds(String amount);
+
+  /// No description provided for @goalOverdueBy.
+  ///
+  /// In vi, this message translates to:
+  /// **'quá hạn {days} ngày'**
+  String goalOverdueBy(int days);
+
+  /// No description provided for @goalDaysLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'còn {days} ngày'**
+  String goalDaysLeft(int days);
+
+  /// No description provided for @goalMonthlyNeeded.
+  ///
+  /// In vi, this message translates to:
+  /// **'cần {amount}/tháng'**
+  String goalMonthlyNeeded(String amount);
+
+  /// No description provided for @goalStatusCompleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn thành'**
+  String get goalStatusCompleted;
+
+  /// No description provided for @goalStatusOverdue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá hạn'**
+  String get goalStatusOverdue;
+
+  /// No description provided for @goalStatusInProgress.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang thực hiện'**
+  String get goalStatusInProgress;
+
+  /// No description provided for @deleteGoalMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví này sẽ bị xoá khỏi danh sách. Giao dịch đã ghi trong ví vẫn được giữ lại.'**
+  String get deleteGoalMessage;
+
+  /// No description provided for @editWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa ví'**
+  String get editWallet;
+
+  /// No description provided for @addWalletTypeTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm {type}'**
+  String addWalletTypeTitle(String type);
+
+  /// No description provided for @walletName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên ví'**
+  String get walletName;
+
+  /// No description provided for @walletNameHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'VD: Tiền mặt'**
+  String get walletNameHint;
+
+  /// No description provided for @currentAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền hiện có'**
+  String get currentAmount;
+
+  /// No description provided for @initialBalance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư ban đầu'**
+  String get initialBalance;
+
+  /// No description provided for @chooseBank.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ngân hàng'**
+  String get chooseBank;
+
+  /// No description provided for @goalTarget.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục tiêu'**
+  String get goalTarget;
+
+  /// No description provided for @endDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày kết thúc'**
+  String get endDate;
+
+  /// No description provided for @noDeadlineSet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đặt hạn'**
+  String get noDeadlineSet;
+
+  /// No description provided for @excludeFromTotalHelpTextShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại trừ ví này khỏi tổng số dư'**
+  String get excludeFromTotalHelpTextShort;
+
+  /// No description provided for @save.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu'**
+  String get save;
+
+  /// No description provided for @keypadDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'XONG'**
+  String get keypadDone;
+
+  /// No description provided for @needAtLeastTwoWallets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần ít nhất 2 ví để chuyển tiền.\nHãy tạo thêm ví trước.'**
+  String get needAtLeastTwoWallets;
+
+  /// No description provided for @fromWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ ví'**
+  String get fromWallet;
+
+  /// No description provided for @transferFromWalletTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển từ ví'**
+  String get transferFromWalletTitle;
+
+  /// No description provided for @toWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến ví'**
+  String get toWallet;
+
+  /// No description provided for @transferToWalletTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển đến ví'**
+  String get transferToWalletTitle;
+
+  /// No description provided for @transferAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền chuyển'**
+  String get transferAmount;
+
+  /// No description provided for @receivedAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền nhận'**
+  String get receivedAmount;
+
+  /// No description provided for @differentCurrencyWarning.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hai ví khác loại tiền ({from} → {to}) nên phải tự nhập số tiền thực nhận.'**
+  String differentCurrencyWarning(String from, String to);
+
+  /// No description provided for @transferDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày chuyển'**
+  String get transferDate;
+
+  /// No description provided for @noteOptionalHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú (tuỳ chọn)'**
+  String get noteOptionalHint;
+
+  /// No description provided for @afterTransfer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sau khi chuyển'**
+  String get afterTransfer;
+
+  /// No description provided for @balanceAdjustmentTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điều chỉnh số dư'**
+  String get balanceAdjustmentTitle;
+
+  /// No description provided for @currentBalanceLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư hiện tại'**
+  String get currentBalanceLabel;
+
+  /// No description provided for @actualBalanceLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư thực tế'**
+  String get actualBalanceLabel;
+
+  /// No description provided for @chooseWalletToAdjustTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ví cần điều chỉnh'**
+  String get chooseWalletToAdjustTitle;
+
+  /// No description provided for @balanceAlreadyMatchesMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư đã khớp, không cần điều chỉnh.'**
+  String get balanceAlreadyMatchesMessage;
+
+  /// No description provided for @balanceAdjustmentIncreasePreview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư sẽ tăng thêm {amount}'**
+  String balanceAdjustmentIncreasePreview(String amount);
+
+  /// No description provided for @balanceAdjustmentDecreasePreview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư sẽ giảm {amount}'**
+  String balanceAdjustmentDecreasePreview(String amount);
+
+  /// No description provided for @balanceAdjustmentSavedLog.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã điều chỉnh số dư'**
+  String get balanceAdjustmentSavedLog;
+
+  /// No description provided for @balanceAdjustmentFailedLog.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không điều chỉnh được: {message}'**
+  String balanceAdjustmentFailedLog(String message);
+
+  /// No description provided for @duplicate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép'**
+  String get duplicate;
+
+  /// No description provided for @deleteTransactionAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá giao dịch'**
+  String get deleteTransactionAction;
+
+  /// No description provided for @deleteTransferConfirmMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá lần chuyển tiền này? Cả hai vế ở hai ví đều bị xoá.'**
+  String get deleteTransferConfirmMessage;
+
+  /// No description provided for @deleteTransactionConfirmMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá \"{title}\"? Số dư ví sẽ được tính lại.'**
+  String deleteTransactionConfirmMessage(String title);
+
+  /// No description provided for @editTransaction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa giao dịch'**
+  String get editTransaction;
+
+  /// No description provided for @addTransaction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm giao dịch'**
+  String get addTransaction;
+
+  /// No description provided for @chooseAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn tài khoản'**
+  String get chooseAccount;
+
+  /// No description provided for @amount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền'**
+  String get amount;
+
+  /// No description provided for @category.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục'**
+  String get category;
+
+  /// No description provided for @collapse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu gọn'**
+  String get collapse;
+
+  /// No description provided for @addMoreDetails.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm chi tiết'**
+  String get addMoreDetails;
+
+  /// No description provided for @participants.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người tham gia'**
+  String get participants;
+
+  /// No description provided for @location.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm'**
+  String get location;
+
+  /// No description provided for @tags.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gắn thẻ'**
+  String get tags;
+
+  /// No description provided for @allWallets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả ví'**
+  String get allWallets;
+
+  /// No description provided for @selectedWalletFallback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví đã chọn'**
+  String get selectedWalletFallback;
+
+  /// No description provided for @searchTransactionsTooltip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm giao dịch'**
+  String get searchTransactionsTooltip;
+
+  /// No description provided for @searchByNameNoteCategoryHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm theo tên, ghi chú, danh mục'**
+  String get searchByNameNoteCategoryHint;
+
+  /// No description provided for @closeSearchTooltip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng tìm kiếm'**
+  String get closeSearchTooltip;
+
+  /// No description provided for @optionsTooltip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuỳ chọn'**
+  String get optionsTooltip;
+
+  /// No description provided for @fromDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ ngày'**
+  String get fromDate;
+
+  /// No description provided for @toDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến ngày'**
+  String get toDate;
+
+  /// No description provided for @moneyIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền vào'**
+  String get moneyIn;
+
+  /// No description provided for @moneyOut.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền ra'**
+  String get moneyOut;
+
+  /// No description provided for @walletTransferRow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển ví'**
+  String get walletTransferRow;
+
+  /// No description provided for @transferMovedInsideTooltip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền chuyển qua lại giữa các ví của bạn.\nKhông phải thu nhập hay chi tiêu nên không tính vào hai dòng trên.'**
+  String get transferMovedInsideTooltip;
+
+  /// No description provided for @transferFromOtherWalletTooltip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền chuyển từ ví khác của bạn sang.\nKhông phải thu nhập hay chi tiêu nên không tính vào hai dòng trên.'**
+  String get transferFromOtherWalletTooltip;
+
+  /// No description provided for @balanceAdjustmentRow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điều chỉnh số dư'**
+  String get balanceAdjustmentRow;
+
+  /// No description provided for @balanceAdjustmentTooltip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư ví được vá lại cho khớp thực tế.\nKhông phải thu nhập hay chi tiêu nên không tính vào hai dòng trên.'**
+  String get balanceAdjustmentTooltip;
+
+  /// No description provided for @moreOptionsSheetTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuỳ chọn khác'**
+  String get moreOptionsSheetTitle;
+
+  /// No description provided for @viewByGroupMenuItem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem theo nhóm'**
+  String get viewByGroupMenuItem;
+
+  /// No description provided for @bulkDeleteMenuItem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá nhiều giao dịch'**
+  String get bulkDeleteMenuItem;
+
+  /// No description provided for @adjustBalanceMenuItem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điều chỉnh số dư'**
+  String get adjustBalanceMenuItem;
+
+  /// No description provided for @syncWalletMenuItem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng bộ ví'**
+  String get syncWalletMenuItem;
+
+  /// No description provided for @syncWalletSuccessLog.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đồng bộ'**
+  String get syncWalletSuccessLog;
+
+  /// No description provided for @syncWalletFailedLog.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng bộ thất bại: {message}'**
+  String syncWalletFailedLog(String message);
+
+  /// No description provided for @selectedCountLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chọn {count}'**
+  String selectedCountLabel(int count);
+
+  /// No description provided for @cancelSelectionTooltip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ chọn'**
+  String get cancelSelectionTooltip;
+
+  /// No description provided for @deleteSelectedAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá'**
+  String get deleteSelectedAction;
+
+  /// No description provided for @deleteSelectedConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá {count} giao dịch?'**
+  String deleteSelectedConfirmTitle(int count);
+
+  /// No description provided for @deleteSelectedConfirmMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư ví sẽ được tính lại. Giao dịch chuyển tiền được chọn sẽ xoá luôn vế đối ứng ở ví kia.'**
+  String get deleteSelectedConfirmMessage;
+
+  /// No description provided for @deleteSelectedFailedLog.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá {failed}/{total} giao dịch không thành công: {message}'**
+  String deleteSelectedFailedLog(int failed, int total, String message);
+
+  /// No description provided for @deleteSelectedSuccessLog.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá {count} giao dịch'**
+  String deleteSelectedSuccessLog(int count);
+
+  /// No description provided for @selectModeEnterTooltip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn nhiều'**
+  String get selectModeEnterTooltip;
+
+  /// No description provided for @noMatchingLoadedTransactions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có giao dịch nào đã tải khớp \"{keyword}\"'**
+  String noMatchingLoadedTransactions(String keyword);
+
+  /// No description provided for @matchingLoadedTransactionsCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} giao dịch đã tải khớp \"{keyword}\"'**
+  String matchingLoadedTransactionsCount(int count, String keyword);
+
+  /// No description provided for @onlyCountingCurrencyNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ tính giao dịch bằng {currency}. Ví {walletNames} không cộng vào đây.'**
+  String onlyCountingCurrencyNote(String currency, String walletNames);
+
+  /// No description provided for @balanceOfWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư {name}'**
+  String balanceOfWallet(String name);
+
+  /// No description provided for @balanceLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư'**
+  String get balanceLabel;
+
+  /// No description provided for @couldNotLoadTransactions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thể tải giao dịch'**
+  String get couldNotLoadTransactions;
+
+  /// No description provided for @noTransactionsInPeriod.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có giao dịch nào trong kỳ \"{period}\"'**
+  String noTransactionsInPeriod(String period);
+
+  /// No description provided for @noTransactionsMatchingKeyword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy giao dịch nào khớp \"{keyword}\"'**
+  String noTransactionsMatchingKeyword(String keyword);
+
+  /// No description provided for @transferToWalletName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến {name}'**
+  String transferToWalletName(String name);
+
+  /// No description provided for @transferFromWalletName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ {name}'**
+  String transferFromWalletName(String name);
+
+  /// No description provided for @allTransactionsShownCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hiển thị toàn bộ {count} giao dịch'**
+  String allTransactionsShownCount(int count);
+
+  /// No description provided for @noWalletsShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có ví nào'**
+  String get noWalletsShort;
+
+  /// No description provided for @allWalletsSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gộp giao dịch của mọi ví'**
+  String get allWalletsSubtitle;
+
+  /// No description provided for @budgetTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách'**
+  String get budgetTitle;
+
+  /// No description provided for @previousMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng trước'**
+  String get previousMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng sau'**
+  String get nextMonth;
+
+  /// No description provided for @monthSlashYear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng {month}/{year}'**
+  String monthSlashYear(int month, int year);
+
+  /// No description provided for @couldNotLoadBudgets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thể tải ngân sách'**
+  String get couldNotLoadBudgets;
+
+  /// No description provided for @noBudgetsYet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có ngân sách'**
+  String get noBudgetsYet;
+
+  /// No description provided for @createBudgetToTrackSpending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo ngân sách để theo dõi chi tiêu'**
+  String get createBudgetToTrackSpending;
+
+  /// No description provided for @createBudget.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo Ngân sách'**
+  String get createBudget;
+
+  /// No description provided for @spentLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chi'**
+  String get spentLabel;
+
+  /// No description provided for @overLimit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vượt'**
+  String get overLimit;
+
+  /// No description provided for @remaining.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn lại'**
+  String get remaining;
+
+  /// No description provided for @deleteBudgetTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá ngân sách'**
+  String get deleteBudgetTitle;
+
+  /// No description provided for @deleteBudgetConfirmMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá hạn mức \"{name}\"?'**
+  String deleteBudgetConfirmMessage(String name);
+
+  /// No description provided for @overallTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng cộng'**
+  String get overallTotal;
+
+  /// No description provided for @editBudget.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa ngân sách'**
+  String get editBudget;
+
+  /// No description provided for @addBudget.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm ngân sách'**
+  String get addBudget;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu thay đổi'**
+  String get saveChanges;
+
+  /// No description provided for @lockedFieldsNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đổi được danh mục và kỳ áp dụng sau khi tạo. Muốn đổi thì xoá ngân sách này rồi tạo lại.'**
+  String get lockedFieldsNote;
+
+  /// No description provided for @duplicateBudgetTotalMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có ngân sách tổng cho kỳ {range}. Hãy sửa ngân sách đó thay vì tạo mới.'**
+  String duplicateBudgetTotalMessage(String range);
+
+  /// No description provided for @duplicateBudgetCategoryMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có ngân sách cho danh mục {category} trùng kỳ {range}.'**
+  String duplicateBudgetCategoryMessage(String range, String category);
+
+  /// No description provided for @budgetCalculationTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách tính ngân sách'**
+  String get budgetCalculationTitle;
+
+  /// No description provided for @budgetCalculationExplanation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số đã tiêu chỉ tính giao dịch chi trong đúng kỳ và ở ví cùng loại tiền. Giao dịch ghi trước cho kỳ sau chưa được tính vào. Mỗi danh mục chỉ có một ngân sách trong một kỳ, hai kỳ không được chồng lấp ngày lên nhau.'**
+  String get budgetCalculationExplanation;
+
+  /// No description provided for @periodTypeLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại kỳ'**
+  String get periodTypeLabel;
+
+  /// No description provided for @choosePeriodType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn loại kỳ'**
+  String get choosePeriodType;
+
+  /// No description provided for @periodTypeDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày'**
+  String get periodTypeDay;
+
+  /// No description provided for @periodTypeWeek.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuần'**
+  String get periodTypeWeek;
+
+  /// No description provided for @periodTypeMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng'**
+  String get periodTypeMonth;
+
+  /// No description provided for @periodTypeQuarter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quý'**
+  String get periodTypeQuarter;
+
+  /// No description provided for @periodTypeYear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Năm'**
+  String get periodTypeYear;
+
+  /// No description provided for @periodTypeAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get periodTypeAll;
+
+  /// No description provided for @periodTypeCustom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuỳ chỉnh'**
+  String get periodTypeCustom;
+
+  /// No description provided for @timeRangeSheetTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoảng thời gian'**
+  String get timeRangeSheetTitle;
+
+  /// No description provided for @periodAppliedLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kỳ áp dụng'**
+  String get periodAppliedLabel;
+
+  /// No description provided for @customStartDateLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ ngày'**
+  String get customStartDateLabel;
+
+  /// No description provided for @customEndDateLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến ngày'**
+  String get customEndDateLabel;
+
+  /// No description provided for @repeatBudgetLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lặp lại'**
+  String get repeatBudgetLabel;
+
+  /// No description provided for @repeatBudgetHelpText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết kỳ này, hệ thống tự tạo kỳ kế tiếp cùng độ dài và cùng hạn mức.'**
+  String get repeatBudgetHelpText;
+
+  /// No description provided for @editRecurringTransactionTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa giao dịch định kỳ'**
+  String get editRecurringTransactionTitle;
+
+  /// No description provided for @recurringTransactionTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao dịch định kỳ'**
+  String get recurringTransactionTitle;
+
+  /// No description provided for @descriptionHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung, VD: Tiền nhà hàng tháng'**
+  String get descriptionHint;
+
+  /// No description provided for @walletLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví'**
+  String get walletLabel;
+
+  /// No description provided for @loadingEllipsis.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải...'**
+  String get loadingEllipsis;
+
+  /// No description provided for @repeatLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lặp lại'**
+  String get repeatLabel;
+
+  /// No description provided for @startFrom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu từ'**
+  String get startFrom;
+
+  /// No description provided for @endLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết thúc'**
+  String get endLabel;
+
+  /// No description provided for @noLimit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không giới hạn'**
+  String get noLimit;
+
+  /// No description provided for @dayOfMonthLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày trong tháng'**
+  String get dayOfMonthLabel;
+
+  /// No description provided for @followStartDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo ngày bắt đầu ({day})'**
+  String followStartDate(int day);
+
+  /// No description provided for @dayNumber.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày {day}'**
+  String dayNumber(int day);
+
+  /// No description provided for @recurringSummaryAnchor.
+  ///
+  /// In vi, this message translates to:
+  /// **' vào ngày {day}'**
+  String recurringSummaryAnchor(int day);
+
+  /// No description provided for @recurringSummary.
+  ///
+  /// In vi, this message translates to:
+  /// **'{frequency}{anchor}, tự ghi {amount} đ ({category}) vào ví {wallet}.'**
+  String recurringSummary(
+    String frequency,
+    String anchor,
+    String amount,
+    String category,
+    String wallet,
+  );
+
+  /// No description provided for @updateAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cập nhật'**
+  String get updateAction;
+
+  /// No description provided for @createRuleAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo quy tắc'**
+  String get createRuleAction;
+
+  /// No description provided for @couldNotLoadList.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được danh sách'**
+  String get couldNotLoadList;
+
+  /// No description provided for @addRule.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm quy tắc'**
+  String get addRule;
+
+  /// No description provided for @noRecurringTransactionsYet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có giao dịch định kỳ'**
+  String get noRecurringTransactionsYet;
+
+  /// No description provided for @recurringTransactionExplanation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo quy tắc cho những khoản lặp lại như tiền nhà, lương, phí thuê bao — app sẽ tự ghi giao dịch khi đến hạn.'**
+  String get recurringTransactionExplanation;
+
+  /// No description provided for @nextOccurrence.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần tới: {date}'**
+  String nextOccurrence(String date);
+
+  /// No description provided for @paused.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tạm dừng'**
+  String get paused;
+
+  /// No description provided for @holdToDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ để xoá'**
+  String get holdToDelete;
+
+  /// No description provided for @deleteRuleTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá quy tắc'**
+  String get deleteRuleTitle;
+
+  /// No description provided for @deleteRuleConfirmMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá \"{description}\"? Các giao dịch đã sinh trước đó vẫn được giữ lại.'**
+  String deleteRuleConfirmMessage(String description);
+
+  /// No description provided for @editReminder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa nhắc nhở'**
+  String get editReminder;
+
+  /// No description provided for @newReminder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc nhở mới'**
+  String get newReminder;
+
+  /// No description provided for @whatToRemind.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc việc gì'**
+  String get whatToRemind;
+
+  /// No description provided for @whatToRemindHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'VD: Đóng tiền nhà'**
+  String get whatToRemindHint;
+
+  /// No description provided for @reminderTypeLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại nhắc nhở'**
+  String get reminderTypeLabel;
+
+  /// No description provided for @typeBill.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoá đơn'**
+  String get typeBill;
+
+  /// No description provided for @typeCustom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự đặt'**
+  String get typeCustom;
+
+  /// No description provided for @reminderDateLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày nhắc'**
+  String get reminderDateLabel;
+
+  /// No description provided for @reminderTimeLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ nhắc'**
+  String get reminderTimeLabel;
+
+  /// No description provided for @relatedBudgetLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách liên quan'**
+  String get relatedBudgetLabel;
+
+  /// No description provided for @relatedGoalLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục tiêu liên quan'**
+  String get relatedGoalLabel;
+
+  /// No description provided for @notAttached.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không gắn'**
+  String get notAttached;
+
+  /// No description provided for @reminderHintText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lời nhắc hiện chỉ nằm trong danh sách \"Nhắc nhở\" — app chưa gửi thông báo ra ngoài, nên hãy mở app để xem việc đến hạn.'**
+  String get reminderHintText;
+
+  /// No description provided for @createReminderAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo nhắc nhở'**
+  String get createReminderAction;
+
+  /// No description provided for @noBudgetsToAttach.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có ngân sách nào để gắn.'**
+  String get noBudgetsToAttach;
+
+  /// No description provided for @noGoalsToAttach.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có mục tiêu nào để gắn.'**
+  String get noGoalsToAttach;
+
+  /// No description provided for @remindersTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc nhở'**
+  String get remindersTitle;
+
+  /// No description provided for @couldNotLoadReminders.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được nhắc nhở'**
+  String get couldNotLoadReminders;
+
+  /// No description provided for @sectionCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{title} ({count})'**
+  String sectionCount(String title, int count);
+
+  /// No description provided for @toDoSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần làm'**
+  String get toDoSection;
+
+  /// No description provided for @doneSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xong'**
+  String get doneSection;
+
+  /// No description provided for @addReminder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm nhắc nhở'**
+  String get addReminder;
+
+  /// No description provided for @noRemindersYet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có nhắc nhở nào'**
+  String get noRemindersYet;
+
+  /// No description provided for @reminderListExplanation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi lại những việc đến hạn như đóng tiền nhà, trả nợ, xem lại ngân sách — mở app là thấy việc nào sắp tới.'**
+  String get reminderListExplanation;
+
+  /// No description provided for @unmark.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ đánh dấu'**
+  String get unmark;
+
+  /// No description provided for @markDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu đã xong'**
+  String get markDone;
+
+  /// No description provided for @holdToDeleteMultiline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ để\nxoá'**
+  String get holdToDeleteMultiline;
+
+  /// No description provided for @dueNow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tới hạn — {time}'**
+  String dueNow(String time);
+
+  /// No description provided for @overdueDays.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá hạn {days} ngày — {time}'**
+  String overdueDays(int days, String time);
+
+  /// No description provided for @todayAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay {time}'**
+  String todayAt(String time);
+
+  /// No description provided for @tomorrowAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày mai {time}'**
+  String tomorrowAt(String time);
+
+  /// No description provided for @daysLeftDash.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {days} ngày — {time}'**
+  String daysLeftDash(int days, String time);
+
+  /// No description provided for @deleteReminderTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá nhắc nhở'**
+  String get deleteReminderTitle;
+
+  /// No description provided for @deleteReminderConfirmMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá \"{title}\"?'**
+  String deleteReminderConfirmMessage(String title);
+
+  /// No description provided for @bankLinkingPlanTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gói liên kết ngân hàng'**
+  String get bankLinkingPlanTitle;
+
+  /// No description provided for @upgradePlanPageTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gói nâng cấp'**
+  String get upgradePlanPageTitle;
+
+  /// No description provided for @processingSubscription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xử lý đăng ký...'**
+  String get processingSubscription;
+
+  /// No description provided for @bankLinkingHeading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết ngân hàng'**
+  String get bankLinkingHeading;
+
+  /// No description provided for @upgradeAccountHeading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nâng cấp tài khoản'**
+  String get upgradeAccountHeading;
+
+  /// No description provided for @bankLinkingSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính phí hàng tháng, độc lập với gói nâng cấp thường'**
+  String get bankLinkingSubtitle;
+
+  /// No description provided for @upgradeSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở khoá toàn bộ tính năng cao cấp'**
+  String get upgradeSubtitle;
+
+  /// No description provided for @inUse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng'**
+  String get inUse;
+
+  /// No description provided for @expiresOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết hạn {date}'**
+  String expiresOn(String date);
+
+  /// No description provided for @noPlansAvailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện chưa có gói nào để đăng ký.'**
+  String get noPlansAvailable;
+
+  /// No description provided for @perYear.
+  ///
+  /// In vi, this message translates to:
+  /// **'năm'**
+  String get perYear;
+
+  /// No description provided for @perMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'tháng'**
+  String get perMonth;
+
+  /// No description provided for @separatePlanNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gói riêng — độc lập với gói ở trên'**
+  String get separatePlanNote;
+
+  /// No description provided for @logoutDeviceTooltip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng xuất thiết bị này'**
+  String get logoutDeviceTooltip;
+
+  /// No description provided for @logoutDeviceTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng xuất thiết bị?'**
+  String get logoutDeviceTitle;
+
+  /// No description provided for @logoutDeviceConfirmMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'{deviceName} sẽ bị đăng xuất và phải đăng nhập lại.\n\nDữ liệu của bạn không bị ảnh hưởng: ví, giao dịch và ngân sách vẫn còn nguyên trên máy chủ.'**
+  String logoutDeviceConfirmMessage(String deviceName);
+
+  /// No description provided for @deviceQuotaUsage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng {used}/{max} thiết bị'**
+  String deviceQuotaUsage(int used, int max);
+
+  /// No description provided for @deviceQuotaFullMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đủ hạn mức. Đăng nhập thêm máy mới thì phải đăng xuất một máy.'**
+  String get deviceQuotaFullMessage;
+
+  /// No description provided for @deviceQuotaDependsOnPlan.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số thiết bị tối đa phụ thuộc gói đăng ký của bạn.'**
+  String get deviceQuotaDependsOnPlan;
+
+  /// No description provided for @deviceCalculationTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách tính thiết bị'**
+  String get deviceCalculationTitle;
+
+  /// No description provided for @deviceCalculationExplanation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi máy được tính một lần, kể cả khi bạn đăng nhập lại nhiều lần trên chính máy đó. Đăng xuất sẽ nhả lại chỗ ngay. Cài lại app được tính là một máy mới.'**
+  String get deviceCalculationExplanation;
+
+  /// No description provided for @noDevicesRecordedYet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa ghi nhận thiết bị nào'**
+  String get noDevicesRecordedYet;
+
+  /// No description provided for @pullToReloadHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kéo xuống để tải lại. Nếu vẫn trống, hãy đăng nhập lại một lần.'**
+  String get pullToReloadHint;
+
+  /// No description provided for @currentDeviceBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiết bị này'**
+  String get currentDeviceBadge;
+
+  /// No description provided for @lastActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoạt động: {label}'**
+  String lastActive(String label);
+
+  /// No description provided for @deviceLimitReachedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đủ {maxDevices} thiết bị'**
+  String deviceLimitReachedTitle(int maxDevices);
+
+  /// No description provided for @chooseDeviceToLogoutHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn một thiết bị để đăng xuất, rồi thiết bị này sẽ được đăng nhập.'**
+  String get chooseDeviceToLogoutHint;
+
+  /// No description provided for @phoneNumberLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số điện thoại'**
+  String get phoneNumberLabel;
+
+  /// No description provided for @phoneNumberHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'VD: 0912345678'**
+  String get phoneNumberHint;
+
+  /// No description provided for @dateOfBirthLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày sinh'**
+  String get dateOfBirthLabel;
+
+  /// No description provided for @notSetYet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đặt'**
+  String get notSetYet;
+
+  /// No description provided for @addressLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ'**
+  String get addressLabel;
+
+  /// No description provided for @addressHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'VD: Số 1, đường ABC, Quận 1, TP.HCM'**
+  String get addressHint;
+
+  /// No description provided for @convertCurrencyTooltip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy đổi từ tiền khác'**
+  String get convertCurrencyTooltip;
+
+  /// No description provided for @convertCurrencyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy đổi tỉ giá'**
+  String get convertCurrencyTitle;
+
+  /// No description provided for @convertFromLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ'**
+  String get convertFromLabel;
+
+  /// No description provided for @convertAmountHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số tiền'**
+  String get convertAmountHint;
+
+  /// No description provided for @applyAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp dụng'**
+  String get applyAction;
+
+  /// No description provided for @checkRateAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem tỉ giá'**
+  String get checkRateAction;
+
+  /// No description provided for @convertResultLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'≈ {amount} {currency}'**
+  String convertResultLabel(String amount, String currency);
+
+  /// No description provided for @convertHelperNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ để gợi ý số tiền lúc nhập, không tự quy đổi vào số dư hay tổng.'**
+  String get convertHelperNote;
+
+  /// No description provided for @insightWeekTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuần này so với tuần trước'**
+  String get insightWeekTitle;
+
+  /// No description provided for @insightMonthTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng này so với tháng trước'**
+  String get insightMonthTitle;
+
+  /// No description provided for @thisWeekLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuần này'**
+  String get thisWeekLabel;
+
+  /// No description provided for @lastWeekLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuần trước'**
+  String get lastWeekLabel;
+
+  /// No description provided for @thisMonthLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng này'**
+  String get thisMonthLabel;
+
+  /// No description provided for @noPreviousPeriodToCompare.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có dữ liệu kỳ trước để so sánh'**
+  String get noPreviousPeriodToCompare;
+
+  /// No description provided for @insightHelpText.
+  ///
+  /// In vi, this message translates to:
+  /// **'So sánh tiền vào và tiền ra giữa hai kỳ liền nhau, chỉ mang tính tham khảo — không ảnh hưởng tới số dư hay các tổng đã lưu.'**
+  String get insightHelpText;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài Đặt'**
+  String get settingsTitle;
+
+  /// No description provided for @displaySection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiển thị'**
+  String get displaySection;
+
+  /// No description provided for @systemSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ thống'**
+  String get systemSection;
+
+  /// No description provided for @databaseSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cơ sở dữ liệu'**
+  String get databaseSection;
+
+  /// No description provided for @firstDayOfWeekLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ngày đầu tuần'**
+  String get firstDayOfWeekLabel;
+
+  /// No description provided for @weekdayMonday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thứ hai'**
+  String get weekdayMonday;
+
+  /// No description provided for @weekdaySunday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chủ nhật'**
+  String get weekdaySunday;
+
+  /// No description provided for @moneyDisplayStyleLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểu hiển thị số tiền'**
+  String get moneyDisplayStyleLabel;
+
+  /// No description provided for @moneyAbbreviateLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rút gọn số tiền'**
+  String get moneyAbbreviateLabel;
+
+  /// No description provided for @moneyShowCurrencyUnitLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiển thị đơn vị tiền tệ'**
+  String get moneyShowCurrencyUnitLabel;
+
+  /// No description provided for @moneyAlwaysShowDecimalsSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Luôn hiện phần thập phân'**
+  String get moneyAlwaysShowDecimalsSection;
+
+  /// No description provided for @moneyDecimalSeparatorSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phân cách phần thập phân'**
+  String get moneyDecimalSeparatorSection;
+
+  /// No description provided for @moneyNegativeStyleSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểu số dương/âm'**
+  String get moneyNegativeStyleSection;
+
+  /// No description provided for @moneyNegativeStyleDefault.
+  ///
+  /// In vi, this message translates to:
+  /// **'Màu sắc mặc định'**
+  String get moneyNegativeStyleDefault;
+
+  /// No description provided for @moneyNegativeStyleSign.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sử dụng dấu +/-'**
+  String get moneyNegativeStyleSign;
+
+  /// No description provided for @moneyNegativeStyleParentheses.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sử dụng dấu ( )'**
+  String get moneyNegativeStyleParentheses;
+
+  /// No description provided for @dateFormatLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Định dạng thời gian'**
+  String get dateFormatLabel;
+
+  /// No description provided for @overviewDisplayModeLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chế độ hiển thị Tổng quan'**
+  String get overviewDisplayModeLabel;
+
+  /// No description provided for @chooseOverviewDisplayMode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn chế độ hiển thị'**
+  String get chooseOverviewDisplayMode;
+
+  /// No description provided for @overviewModeMoneyInOut.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền vào/Tiền ra'**
+  String get overviewModeMoneyInOut;
+
+  /// No description provided for @overviewModeBalance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư đầu/cuối'**
+  String get overviewModeBalance;
+
+  /// No description provided for @openingBalanceLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư đầu kỳ'**
+  String get openingBalanceLabel;
+
+  /// No description provided for @closingBalanceLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư cuối kỳ'**
+  String get closingBalanceLabel;
+
+  /// No description provided for @todayAllowance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay còn được chi'**
+  String get todayAllowance;
+
+  /// No description provided for @todayAllowanceOver.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã vượt ngân sách tháng'**
+  String get todayAllowanceOver;
+
+  /// No description provided for @todayAllowanceBasis.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo ngân sách tháng, còn {days} ngày'**
+  String todayAllowanceBasis(int days);
+
+  /// No description provided for @monthlyLimitTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn mức các kỳ tháng'**
+  String get monthlyLimitTitle;
+
+  /// No description provided for @periodLimitTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn mức kỳ {period}'**
+  String periodLimitTitle(String period);
+
+  /// No description provided for @daysLeftPerDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {days} ngày, mỗi ngày {amount}'**
+  String daysLeftPerDay(int days, String amount);
+
+  /// No description provided for @daysLeftOnly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {days} ngày'**
+  String daysLeftOnly(int days);
+
+  /// No description provided for @budgetGroupMonthly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo tháng'**
+  String get budgetGroupMonthly;
+
+  /// No description provided for @budgetGroupOther.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kỳ khác'**
+  String get budgetGroupOther;
+
+  /// No description provided for @budgetOverBy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vượt {amount}'**
+  String budgetOverBy(String amount);
+
+  /// No description provided for @budgetLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {amount}'**
+  String budgetLeft(String amount);
+
+  /// No description provided for @budgetLimitOf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn mức {amount}'**
+  String budgetLimitOf(String amount);
+
+  /// No description provided for @budgetProjected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dự kiến'**
+  String get budgetProjected;
+
+  /// No description provided for @noBudgetsForFilter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có ngân sách nào thuộc loại kỳ này'**
+  String get noBudgetsForFilter;
+
+  /// No description provided for @budgetAfterSaving.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách {name} còn {left}, sau khoản này còn {after}'**
+  String budgetAfterSaving(String name, String left, String after);
+
+  /// No description provided for @budgetAfterSavingOver.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách {name} còn {left}, khoản này làm vượt {over}'**
+  String budgetAfterSavingOver(String name, String left, String over);
+
+  /// No description provided for @budgetAlreadyOver.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách {name} đã vượt {over}'**
+  String budgetAlreadyOver(String name, String over);
+
+  /// No description provided for @filterAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get filterAll;
+
+  /// No description provided for @filterExpense.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiêu'**
+  String get filterExpense;
+
+  /// No description provided for @filterIncome.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu nhập'**
+  String get filterIncome;
+
+  /// No description provided for @filterDebt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vay/Nợ'**
+  String get filterDebt;
+
+  /// No description provided for @filterTransfer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển ví'**
+  String get filterTransfer;
+
+  /// No description provided for @noTransactionsOfType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có giao dịch nào thuộc loại này trong kỳ'**
+  String get noTransactionsOfType;
+
+  /// No description provided for @moneyDifference.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chênh lệch'**
+  String get moneyDifference;
+
+  /// No description provided for @otherCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get otherCategory;
+
+  /// No description provided for @accountGroupMoney.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền của tôi'**
+  String get accountGroupMoney;
+
+  /// No description provided for @accountGroupSecurity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảo mật và cài đặt'**
+  String get accountGroupSecurity;
+
+  /// No description provided for @freePlanShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Miễn phí'**
+  String get freePlanShort;
+
+  /// No description provided for @todayShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay'**
+  String get todayShort;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối'**
+  String get themeDark;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo hệ thống'**
+  String get themeSystem;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quên mật khẩu?'**
+  String get forgotPassword;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quên mật khẩu'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập email bạn dùng để đăng ký. Chúng tôi sẽ gửi liên kết để bạn đặt mật khẩu mới.'**
+  String get forgotPasswordIntro;
+
+  /// No description provided for @sendResetLink.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi liên kết'**
+  String get sendResetLink;
+
+  /// No description provided for @backToLogin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về màn đăng nhập'**
+  String get backToLogin;
+
+  /// No description provided for @resendResetLink.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nhận được? Gửi lại'**
+  String get resendResetLink;
+
+  /// No description provided for @resetLinkSentTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra hộp thư'**
+  String get resetLinkSentTitle;
+
+  /// No description provided for @resetLinkSentMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nếu {email} đã đăng ký, bạn sẽ nhận được liên kết đặt lại mật khẩu trong vài phút. Nhớ xem cả mục thư rác.'**
+  String resetLinkSentMessage(String email);
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá tài khoản'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteForever.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá vĩnh viễn'**
+  String get deleteForever;
+
+  /// No description provided for @deleteAccountWarningTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thể khôi phục'**
+  String get deleteAccountWarningTitle;
+
+  /// No description provided for @deleteAccountWarning.
+  ///
+  /// In vi, this message translates to:
+  /// **'Toàn bộ ví, giao dịch, ngân sách, mục tiêu, nhắc nhở và gói đang dùng sẽ bị xoá khỏi máy chủ và máy này. Nếu cần giữ lại, hãy xuất file CSV trước.'**
+  String get deleteAccountWarning;
+
+  /// No description provided for @deleteAccountPasswordHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mật khẩu để xác nhận'**
+  String get deleteAccountPasswordHint;
+
+  /// No description provided for @deleteAccountGoogleHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng ký bằng Google nên không có mật khẩu?'**
+  String get deleteAccountGoogleHint;
+
+  /// No description provided for @confirmWithGoogle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận bằng Google'**
+  String get confirmWithGoogle;
+
+  /// No description provided for @deleteAccountConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá tài khoản này?'**
+  String get deleteAccountConfirmTitle;
+
+  /// No description provided for @deleteAccountConfirmMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi dữ liệu sẽ mất ngay và không lấy lại được.'**
+  String get deleteAccountConfirmMessage;
+
+  /// No description provided for @addCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm danh mục'**
+  String get addCategory;
+
+  /// No description provided for @editCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa danh mục'**
+  String get editCategory;
+
+  /// No description provided for @categoryNameHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên danh mục'**
+  String get categoryNameHint;
+
+  /// No description provided for @categoryGroupLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhóm'**
+  String get categoryGroupLabel;
+
+  /// No description provided for @chooseCategoryGroup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn nhóm'**
+  String get chooseCategoryGroup;
+
+  /// No description provided for @colorLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Màu'**
+  String get colorLabel;
+
+  /// No description provided for @iconLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Biểu tượng'**
+  String get iconLabel;
+
+  /// No description provided for @myCategoriesSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Của bạn'**
+  String get myCategoriesSection;
+
+  /// No description provided for @systemCategoriesSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có sẵn'**
+  String get systemCategoriesSection;
+
+  /// No description provided for @noCustomCategories.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa tạo danh mục nào. Chạm để thêm.'**
+  String get noCustomCategories;
+
+  /// No description provided for @categoryHidden.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang ẩn'**
+  String get categoryHidden;
+
+  /// No description provided for @hideCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn'**
+  String get hideCategory;
+
+  /// No description provided for @showCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện lại'**
+  String get showCategory;
+
+  /// No description provided for @deleteCategoryTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá danh mục {name}?'**
+  String deleteCategoryTitle(String name);
+
+  /// No description provided for @deleteCategoryMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao dịch và ngân sách của bạn không bị ảnh hưởng. Danh mục đang được dùng thì chỉ ẩn được, không xoá được.'**
+  String get deleteCategoryMessage;
+
+  /// No description provided for @accountGroupInfo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin'**
+  String get accountGroupInfo;
+
+  /// No description provided for @contactUs.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên hệ'**
+  String get contactUs;
+
+  /// No description provided for @openSourceLicenses.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giấy phép mã nguồn mở'**
+  String get openSourceLicenses;
+
+  /// No description provided for @aboutDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chép thu chi, theo dõi ví, ngân sách và mục tiêu tiết kiệm của riêng bạn.'**
+  String get aboutDescription;
+
+  /// No description provided for @faqCurrencyQ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vì sao ví USD không được cộng vào tổng?'**
+  String get faqCurrencyQ;
+
+  /// No description provided for @faqCurrencyA.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi loại tiền được tính riêng, app không tự quy đổi. Tỉ giá thay đổi hằng ngày nên cộng chung sẽ cho ra số dư không có thật.'**
+  String get faqCurrencyA;
+
+  /// No description provided for @faqFutureQ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao dịch của tháng sau có bị trừ vào ngân sách không?'**
+  String get faqFutureQ;
+
+  /// No description provided for @faqFutureA.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa. Giao dịch ghi trước chỉ được tính vào số đã chi khi tới đúng ngày của nó.'**
+  String get faqFutureA;
+
+  /// No description provided for @faqAllowanceQ.
+  ///
+  /// In vi, this message translates to:
+  /// **'\"Hôm nay còn được chi\" tính thế nào?'**
+  String get faqAllowanceQ;
+
+  /// No description provided for @faqAllowanceA.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lấy phần còn lại của ngân sách tháng chia đều cho số ngày còn lại, tính cả hôm nay. Chưa đặt ngân sách tháng thì thẻ này không hiện.'**
+  String get faqAllowanceA;
+
+  /// No description provided for @faqOfflineQ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mất mạng có ghi được không?'**
+  String get faqOfflineQ;
+
+  /// No description provided for @faqOfflineA.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví, giao dịch và ngân sách vẫn ghi được, app tự gửi lên khi có mạng lại. Danh mục, nhắc nhở và giao dịch định kỳ thì cần có mạng.'**
+  String get faqOfflineA;
+
+  /// No description provided for @faqCategoryQ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vì sao không xoá được danh mục?'**
+  String get faqCategoryQ;
+
+  /// No description provided for @faqCategoryA.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục đang có giao dịch, ngân sách hoặc lịch định kỳ dùng tới thì chỉ ẩn được. Ẩn rồi nó không hiện khi chọn nữa, còn lịch sử vẫn giữ nguyên.'**
+  String get faqCategoryA;
+
+  /// No description provided for @faqDeviceQ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi điện thoại thì dữ liệu có mất không?'**
+  String get faqDeviceQ;
+
+  /// No description provided for @faqDeviceA.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không. Đăng nhập cùng tài khoản trên máy mới là dữ liệu tự tải về. Nhớ mở app khi có mạng trên máy cũ trước, để những gì ghi lúc mất mạng được gửi lên.'**
+  String get faqDeviceA;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'vi'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'vi':
+      return AppLocalizationsVi();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

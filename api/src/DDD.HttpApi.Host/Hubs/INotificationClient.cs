@@ -1,4 +1,4 @@
-using DDD.Application.Contracts.Notification;
+using DDD.Notifications;
 
 namespace DDD.HttpApi.Host.Hubs;
 

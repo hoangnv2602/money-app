@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useForm, useWatch, type Resolver } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
@@ -16,18 +16,22 @@ import {
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+import { NativeSelect } from "@/shared/ui/native-select";
 import { Switch } from "@/shared/ui/switch";
 import type { AdminUserDto } from "@/modules/admin-users/types";
-import type { RoleDto } from "@/modules/roles/types";
-import type { CreateAdminUserFormData, UpdateAdminUserFormData } from "@/modules/admin-users/schemas";
-import { createAdminUserSchema, updateAdminUserSchema } from "@/modules/admin-users/schemas";
+import type { RoleDto } from "@/modules/roles";
+import {
+  createAdminUserSchema,
+  updateAdminUserSchema,
+  type AdminUserFormData,
+} from "@/modules/admin-users/schemas";
 
 interface AdminUserDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   user?: AdminUserDto | null;
   roles: RoleDto[];
-  onSubmit: (data: CreateAdminUserFormData | UpdateAdminUserFormData) => void;
+  onSubmit: (data: AdminUserFormData) => void;
   isPending: boolean;
 }
 
@@ -42,8 +46,8 @@ export function AdminUserDialog({
   const isEdit = !!user;
   const [showPassword, setShowPassword] = useState(false);
 
-  const form = useForm<CreateAdminUserFormData | UpdateAdminUserFormData>({
-    resolver: zodResolver(isEdit ? updateAdminUserSchema : createAdminUserSchema) as Resolver<CreateAdminUserFormData | UpdateAdminUserFormData>,
+  const form = useForm<AdminUserFormData>({
+    resolver: zodResolver(isEdit ? updateAdminUserSchema : createAdminUserSchema),
     defaultValues: {
       email: user?.email || "",
       password: "",
@@ -69,11 +73,9 @@ export function AdminUserDialog({
     }
   }, [open, user, form]);
 
-  // `password` only exists on the create branch of the union, so narrow instead of casting
-  const errors = form.formState.errors;
-  const passwordError = "password" in errors ? errors.password?.message : undefined;
+  const passwordError = form.formState.errors.password?.message;
 
-  const handleSubmit = (data: CreateAdminUserFormData | UpdateAdminUserFormData) => {
+  const handleSubmit = (data: AdminUserFormData) => {
     onSubmit(data);
   };
 
@@ -98,6 +100,7 @@ export function AdminUserDialog({
               id="fullName"
               placeholder="Nguyen Van A"
               disabled={isPending}
+              aria-invalid={!!form.formState.errors.fullName}
               {...form.register("fullName")}
             />
             {form.formState.errors.fullName && (
@@ -114,6 +117,7 @@ export function AdminUserDialog({
               type="email"
               placeholder="admin@example.com"
               disabled={isPending}
+              aria-invalid={!!form.formState.errors.email}
               {...form.register("email")}
             />
             {form.formState.errors.email && (
@@ -133,6 +137,7 @@ export function AdminUserDialog({
                   placeholder="••••••••"
                   disabled={isPending}
                   className="pr-10"
+                  aria-invalid={!!form.formState.errors.password}
                   {...form.register("password")}
                 />
                 <button
@@ -156,17 +161,18 @@ export function AdminUserDialog({
               type="tel"
               placeholder="0912345678"
               disabled={isPending}
+              aria-invalid={!!form.formState.errors.phoneNumber}
               {...form.register("phoneNumber")}
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="roleId">Role</Label>
-            <select
+            <NativeSelect
               id="roleId"
               disabled={isPending}
+              aria-invalid={!!form.formState.errors.roleId}
               {...form.register("roleId")}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <option value="">Select a role</option>
               {roles.map((role) => (
@@ -174,7 +180,12 @@ export function AdminUserDialog({
                   {role.name}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
+            {form.formState.errors.roleId && (
+              <p className="text-sm text-destructive">
+                {form.formState.errors.roleId.message as string}
+              </p>
+            )}
           </div>
 
           {isEdit && (

@@ -6,17 +6,58 @@ Bloc/Cubit cho state, GetIt (`sl`) cho DI, Dio cho HTTP, Drift cho cache offline
 
 ```
 lib/features/<tên>/
-├── domain/entities/<tên>.dart          # entity + fromJson
+├── domain/entities/<tên>.dart              # entity + fromJson
+├── domain/requests/create_<tên>_request.dart   # nếu feature có tạo/sửa
+├── domain/requests/update_<tên>_request.dart
 ├── domain/repositories/<tên>_repository.dart
 ├── data/datasources/<tên>_remote_datasource.dart
 ├── data/repositories/<tên>_repository_impl.dart
 └── presentation/
-    ├── cubit/<tên>_cubit.dart          # state + cubit chung một file
-    └── pages/<tên>_list_page.dart, <tên>_form_page.dart
+    ├── cubit/<tên>_cubit.dart              # `part '<tên>_state.dart';`
+    ├── cubit/<tên>_state.dart              # `part of '<tên>_cubit.dart';`
+    ├── pages/<tên>_list_page.dart, <tên>_form_page.dart
+    └── widgets/                            # nếu có widget riêng của feature
 ```
 
+**State và cubit tách file bằng `part`/`part of`**, đúng convention của flutter_bloc:
+import file cubit là thấy luôn các state, không phải import thêm. Trước đây bảy feature
+khai state **hai lần** — một bản trong `*_cubit.dart` (bản đang chạy) và một bản trong
+`*_state.dart` không ai import.
+
+**Tên file và tên class phải khớp tên feature.** Feature `recurring_transaction` từng
+đặt file/class là `recurring_*`, nên grep theo tên feature không ra gì.
+
 Thêm feature mới thì phải đăng ký ở `lib/core/di/injection.dart` (datasource → repository → cubit) và
-gắn route ở `lib/core/routes/app_router.dart`. Quên đăng ký DI thì lỗi chỉ nổ lúc chạy.
+gắn route ở `lib/core/routes/app_router.dart`. Quên đăng ký DI thì lỗi chỉ nổ lúc chạy, và quên
+đăng ký route thì `context.push` chỉ báo lỗi lúc người dùng bấm — `/wallet-form` từng thiếu route
+đúng kiểu đó nên chọn loại ví xong là đứt.
+
+## Không truyền `Map<String, dynamic>` qua các tầng
+
+Tạo/sửa đi bằng request model có kiểu ở `domain/requests/`, **đặt tên trùng DTO cùng nghĩa bên
+`api/src/DDD.Application.Contracts/`** để đổi hợp đồng một bên là grep ra ngay bên kia:
+
+```dart
+await cubit.addTransaction(CreateTransactionRequest(
+  walletId: wallet.id, categoryId: category.id, amount: amount, ...));
+```
+
+Map che lỗi rất giỏi: form ví tiết kiệm từng gửi `goalAmount`/`endDate` mà cả `WalletDto` lẫn
+`CreateWalletRequest` bên `api/` đều không có hai trường đó, repository lặng lẽ bỏ đi và không
+ai biết. Với request model thì chỗ đó là lỗi biên dịch.
+
+Trường nào `null` trong request `Update*` nghĩa là **không đổi**, nên `toJson()` bỏ hẳn khoá đó
+ra khỏi payload.
+
+## Lỗi: chỉ có một kiểu, và thông điệp luôn là tiếng Việt
+
+`ApiService` quy mọi `DioException` về `AppException` (`core/errors/app_exception.dart`), lấy
+`error.message` tiếng Việt mà API trả sẵn trong lớp vỏ. Cubit emit `AppException.from(e).message`,
+**không emit `e.toString()`** — làm vậy là đẩy `DioException [bad response]: ...` ra thẳng màn hình
+người dùng, đúng như trước đây.
+
+Không có mạng, quá thời gian chờ, hay 4xx/5xx không kèm body thì `AppException` tự chọn câu tiếng
+Việt tương ứng theo mã HTTP.
 
 ## Lệnh
 
@@ -29,7 +70,7 @@ dart analyze lib                                        # phải sạch lỗi tr
 **Hot reload không đủ** khi đổi đăng ký DI, asset (font, ảnh) hay schema Drift — phải hot **restart**.
 Sửa xong mà "không thấy gì thay đổi" thì gần như luôn là lý do này.
 
-## Bốn cái bẫy đã mắc phải
+## Ba cái bẫy đã mắc phải
 
 **`fromJson` khai `required` cho trường mà API không trả** → parse ném lỗi → repository nuốt lỗi →
 màn hình trắng trơn không báo gì. Trường nào không chắc chắn có thì để nullable, và repository
@@ -37,9 +78,6 @@ màn hình trắng trơn không báo gì. Trường nào không chắc chắn c�
 
 **Tên trường JSON không phải lúc nào cũng đoán được.** `Category` trả `transactionType` chứ không phải
 `type`. Đọc DTO bên `api/src/DDD.Application.Contracts/` thay vì đoán.
-
-**`lib/core/constants/api_constants.dart` là file chết** — còn trỏ về `https://api.supperapp.com`,
-`/api/v1` và khái niệm `books` đã bỏ. Base URL thật nằm ở `ApiService.baseUrl`. Đừng import file đó.
 
 **Không hardcode id.** Category, ví, ngân sách đều dùng GUID lấy từ API. Từng có form gửi `'1'`–`'15'`
 và nhận 400 từ mọi endpoint.
@@ -52,8 +90,168 @@ và nhận 400 từ mọi endpoint.
 - Danh sách dài: hiện vài dòng rồi cho `showModalBottomSheet` xem đủ, đừng để thẻ dài vô hạn.
 - Màn hình nào có cách tính dễ hiểu nhầm thì đặt một ô giải thích ngay trong form (xem mục tiêu tiết kiệm).
 - Xoá bằng nhấn giữ + hộp thoại xác nhận, nói rõ cái gì **không** bị ảnh hưởng.
-- Font: Roboto đóng gói trong `assets/fonts/`, khai báo ở `pubspec.yaml`, bật ở `AppTheme.lightTheme`.
+- Màu: lấy từ `AppTheme` (`cardColor`, `subtleColor`, `borderColor`, `textPrimary`...), **đừng viết
+  `Colors.white` hay `Color(0xFF...)` cho nền và viền** — giao diện tối sẽ ra ô trắng. Các màu này là
+  getter nên không đặt trong `const`, cũng đừng cất vào `static final`/field: đổi giao diện là kẹt màu cũ. `Colors.white` chỉ dùng cho chữ/icon nằm trên nền màu.
+- Font: Roboto đóng gói trong `assets/fonts/`, khai báo ở `pubspec.yaml`, bật ở `AppTheme.theme`.
   Không có bản SemiBold nên `FontWeight.w600` render ra Bold.
+
+## Báo kết quả thao tác
+
+**Không dùng `showSnackBar`.** Mọi thông báo đi qua `core/utils/app_log.dart`:
+`AppLog.info(...)` khi thành công, `AppLog.error(...)` khi hỏng — ra thẳng debug console.
+Snackbar tự tắt sau vài giây, cắt cụt thông điệp dài và chồng lên nội dung, đúng lúc cần
+đọc kỹ một lỗi thì nó đã biến mất.
+
+Gom về một chỗ chứ không rải `debugPrint`: muốn đổi cách hiển thị sau này thì chỉ sửa
+trong `AppLog`.
+
+## Widget dùng chung
+
+`core/widgets/app_date_picker.dart` — **mọi chỗ chọn ngày phải dùng `showAppDatePicker`**,
+đừng gọi `showDatePicker` của Material: nó bắt đầu tuần từ Chủ Nhật và giao diện lạc lõng
+với phần còn lại của app.
+
+## Mốc thời gian gửi lên API phải là UTC
+
+`toJson()` của mọi request model tự gọi `.toUtc()`, **không tin chỗ gọi**. Postgres lưu
+`timestamp with time zone` và Npgsql từ chối `DateTime` có `Kind=Unspecified`: gửi giờ địa phương
+là API nổ `DbUpdateException` với thông điệp "An error occurred while saving the entity changes",
+không nói được gì thêm.
+
+Đã xảy ra thật: màn chuyển tiền lấy ngày thẳng từ `DateTime.now()` (giờ địa phương) nên **mọi** lần
+chuyển tiền đều hỏng. Chuẩn hoá ở chỗ gọi thì sớm muộn cũng có màn hình quên.
+
+Tạo giao dịch còn tệ hơn: nó đi qua hàng đợi ngoại tuyến nên lỗi rơi vào lượt đồng bộ và người dùng
+không thấy gì — giao dịch nằm trong máy mãi mà server không có.
+
+## Sổ giao dịch: phần tổng phải giải thích được danh sách
+
+**Chuyển ví không phải thu nhập cũng không phải chi tiêu**, nên không cộng vào tiền vào/ra. Nhưng
+danh sách **có** hiện những dòng đó, nên `Totals` mang thêm `transferIn`/`transferOut` và phần tóm
+tắt có dòng "Chuyển ví". Thiếu dòng đó thì ví tiết kiệm hiện "Tiền vào 0" ngay trên một dòng
+`+5.000.000` và trông như hỏng — đây là lỗi đã xảy ra thật.
+
+**Hai tổng chỉ cộng trong một loại tiền** (app không có tỷ giá), lấy theo ví đang lọc hoặc ví mặc
+định khi xem gộp. Xem gộp mà có ví khác loại tiền thì danh sách hiện cả hai còn tổng chỉ tính một —
+phải nói ra bằng dòng "Chỉ tính giao dịch bằng VND...".
+
+**Đừng gắn cứng `đ`** ở phần tổng: ví USD từng hiện "-65 đ" cho 65 đô.
+
+**Kỳ "Tương lai" có `endDate = null`** ("từ bây giờ trở đi"). Mọi chỗ lọc theo ngày phải xử lý **từng
+mốc độc lập** — datasource từng chỉ gửi ngày khi có *cả hai* mốc, nên tab Tương lai không gửi mốc nào
+và API trả về 50 giao dịch mới nhất của mọi thời điểm.
+
+`_refresh` của repository đọc lại từ SQLite sau khi lưu, không trả thẳng kết quả API: chỗ gọi hỏi một
+phạm vi thì phải nhận đúng phạm vi đó.
+
+## Ghi offline-first nuốt mất lỗi của server
+
+Ví, giao dịch và **ngân sách** ghi vào SQLite rồi xếp hàng đồng bộ, repository trả về ngay. Nghĩa là
+form **không bao giờ thấy** lỗi 4xx của server: nó rơi vào lượt đồng bộ sau. Bản ghi cục bộ ở lại
+mãi, người dùng tưởng đã lưu xong, còn server thì không có gì.
+
+Luật nào server kiểm được mà client cũng kiểm được thì **kiểm luôn ở client trước khi ghi** — xem
+`_duplicateMessage` trong `budget_form_page.dart` cho luật "mỗi nhóm một ngân sách một tháng".
+Kiểm này đọc cache cục bộ nên vẫn sót trường hợp bản ghi do thiết bị khác tạo; đó là lý do vẫn cần
+một chỗ hiển thị lượt đồng bộ hỏng.
+
+Sửa thì khác: `updateBudget` gọi thẳng API nên form bắt được lỗi bình thường.
+
+## Thiết bị đăng nhập
+
+`core/device/device_identity.dart` giữ danh tính máy này: `deviceId` là UUID sinh một lần rồi lưu
+trong `SharedPreferences`. **Mọi lần đăng nhập và đăng ký đều phải gửi kèm** — API trả 400 nếu thiếu,
+vì không có id thì không đếm được thiết bị theo gói.
+
+Tên thiết bị hiện chỉ tới mức nền tảng ("Android", "Web (macOS)") vì lấy tên máy thật cần thêm
+`device_info_plus`. Ghi "Android" còn hơn đoán sai một cái tên.
+
+Đăng nhập khi đã đủ hạn mức thì API trả 403 `DEVICE_LIMIT_REACHED`; `AppException.from` bóc nó thành
+`DeviceLimitException` **kèm danh sách thiết bị**, `AuthCubit` emit `AuthDeviceLimitReached`, và màn
+đăng nhập mở `showDeviceLimitSheet` để người dùng chọn máy muốn đăng xuất rồi đăng nhập lại với
+`revokeDeviceId`. Đừng tự chọn hộ — đăng xuất nhầm là người dùng mất phiên đang dùng.
+
+`FcmToken` hiện luôn null: app chưa có Firebase. Khi thêm `firebase_messaging`, đặt token vào
+`DeviceIdentity.fcmToken` và gọi `DeviceRepository.updateFcmToken` mỗi lần Firebase làm mới — token
+xoay vòng ngoài luồng đăng nhập, chờ tới lần đăng nhập sau là mất thông báo suốt thời gian đó.
+
+## Lưu trữ cục bộ (SQLite qua Drift)
+
+**Tiền lưu bằng số nguyên phần trăm đơn vị** — 10.000 đ là `1000000`. Quy đổi qua
+`core/utils/money.dart`, đừng tự nhân chia tại chỗ gọi. Nhân 100 cho mọi loại tiền để
+khớp đúng `decimal(18,2)` của server, không tra bảng số lẻ theo ISO.
+
+**Từ schema v4 trở đi, migration phải giữ nguyên dữ liệu.** Bước v2→v3 còn được xoá
+bảng dựng lại vì lúc đó bảng local mới chỉ là cache đọc. Khi đường ghi đã đi qua outbox,
+bảng local giữ giao dịch người dùng tạo lúc không có mạng và chưa từng lên server — xoá
+bảng là mất trắng, không rollback được. Migration có test thật ở
+`test/schema_migration_test.dart`, thêm bước mới thì thêm test theo.
+
+**Ba cột đồng bộ** có ở mọi bảng nghiệp vụ: `remoteUpdatedAt` (mốc do server đóng dấu,
+không dùng giờ máy), `isDeleted` (bia mộ — xoá thẳng dòng thì lần đồng bộ sau server gửi
+lại), `isSynced`.
+
+## Tính tiền tại máy
+
+`core/finance/finance_calculator.dart` là **bản sao có chủ đích** của
+`TransactionRepository` bên API — số dư ví, tổng thu/chi, số đã tiêu của ngân sách.
+Hai bản phải ra đúng cùng một con số; lệch nhau thì app và web-admin hiện hai số khác
+nhau cho cùng một tháng mà không ai biết bên nào sai.
+
+**"Tiền vào" gồm cả khoản vay**, không chỉ thu nhập: khoản vay làm số dư ví tăng thật
+(`balanceSign` dương), bỏ ra ngoài thì phần tóm tắt mâu thuẫn với số dư hiện ngay bên
+trên. Hai vế chuyển tiền thì vẫn nằm ngoài cả tiền vào lẫn tiền ra — chúng chỉ dời tiền
+giữa hai ví của cùng một người.
+
+Hàm ở đây là hàm thuần, nhận và trả số nguyên phần trăm đơn vị, không đụng database.
+Sửa quy tắc ở một bên thì phải sửa cả bên kia, chụp lại fixture bằng
+`test/fixtures/capture_snapshot.py`, rồi chạy `test/finance_parity_test.dart` — bộ test
+đó đối chiếu từng con số với API trên dữ liệu demo (5 ví, 4 kỳ, 5 ngân sách, có cả ví
+USD và giao dịch ghi cho tương lai).
+
+## Chiều đọc dữ liệu
+
+Ví và giao dịch đọc **từ máy trước, gọi mạng sau**: repository trả ngay dữ liệu trong
+SQLite rồi làm mới ở nền. Máy trống mà mạng cũng hỏng thì **ném lỗi** — nuốt đi là màn
+hình hiện "Chưa có dữ liệu", vừa sai sự thật vừa giấu lỗi thật.
+
+Nút tải lại phải truyền `forceRefresh: true` xuống repository, không thì nó chỉ nhận
+lại đúng dữ liệu vừa xem.
+
+Số dư ví, tổng thu/chi và số đã tiêu của ngân sách **tính tại máy** qua `FinanceService`,
+không hỏi API. Ví, giao dịch, ngân sách và danh mục đều đọc từ máy trước; nhắc nhở, định
+kỳ và gói đăng ký thì vẫn online-only.
+
+**Không có entity Goal riêng.** Một ví tiết kiệm (`WalletType.savings`) đặt số tiền mục
+tiêu (`targetAmount`) CHÍNH LÀ một mục tiêu — lưu riêng thành bảng khác thì nó lệch với
+số dư thật của chính ví đó ngay lần đầu người dùng gửi tiền vào. Nhờ vậy mục tiêu cũng đọc
+từ máy trước như mọi ví khác; tiến độ (`FinanceCalculator.goalProgressPercent` và các hàm
+`goal*` khác) tính tại máy từ số dư đã đọc, không hỏi API — xem `SavingsGoalListPage`.
+
+**Đọc là đọc thuần — không gọi mạng.** Repository chỉ đọc SQLite; kéo dữ liệu về là việc
+của `SyncEngine`. Trước đây mỗi lượt đọc bắn kèm một lượt làm mới nền, và đó chính là thứ
+khiến không thể nghe `watchChanges` (đọc → làm mới → ghi → báo đổi → đọc lại, vô tận).
+Đừng thêm lại lời gọi mạng vào đường đọc.
+
+`TransactionCubit` và `WalletCubit` nghe `FinanceService.watchChanges()` để nạp lại sau
+mỗi lượt đồng bộ.
+
+## Ghi khi không có mạng
+
+Tạo/xoá giao dịch **không chờ server**: ghi vào SQLite với id sinh tại máy (`uuid`),
+đánh dấu `isSynced = false`, rồi xếp vào `SyncQueue`. `SyncEngine.syncNow()` đẩy hàng đợi
+lên trước rồi mới kéo thay đổi về — kéo trước thì bản server (cũ hơn) ghi đè lên thứ
+người dùng vừa tạo mà chưa kịp gửi.
+
+Khi áp dữ liệu server về, bản ghi có `isSynced = false` **bị bỏ qua**: đó là thay đổi tại
+máy chưa gửi đi, đè lên là mất trắng và im lặng.
+
+Giao dịch, ví và ngân sách đều ghi qua hàng đợi. Danh mục thì không — chủ yếu do server
+cấp sẵn.
+
+`MainPage` đồng bộ một lượt lúc vào app và mỗi khi mạng có lại (`ConnectivityService`),
+có cờ chặn hai lượt chạy chồng nhau.
 
 ## Cache và làm mới
 

@@ -1,17 +1,41 @@
+import 'dart:async';
+
+import 'package:uuid/uuid.dart';
+
+import '../../../../core/finance/finance_service.dart';
+import '../../../../core/sync/dao/sync_dao.dart';
+import '../../../../core/utils/money.dart';
 import '../../domain/entities/transaction.dart';
+import '../../domain/requests/create_transaction_request.dart';
+import '../../domain/requests/create_transfer_request.dart';
+import '../../domain/requests/update_transaction_request.dart';
 import '../../domain/entities/transaction_totals.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../datasources/transaction_remote_datasource.dart';
 import '../../../transaction/data/datasources/transaction_local_datasource.dart';
 
-/// Transaction repository with offline-first approach
+/// Đọc từ máy trước, gọi mạng sau.
+///
+/// Trước đây luôn chờ mạng rồi mới hiện, mất mạng là màn hình lỗi dù dữ liệu đã nằm sẵn
+/// trong SQLite. Nay trả ngay dữ liệu trong máy và làm mới ở nền; số liệu tổng hợp cũng
+/// tính tại máy nên không còn phụ thuộc API.
 class TransactionRepositoryImpl implements TransactionRepository {
   final TransactionRemoteDataSource remoteDataSource;
   final TransactionLocalDataSource localDataSource;
+  final FinanceService financeService;
+  final SyncDao outbox;
+
+  /// Gọi sau khi xếp hàng xong, để thử gửi ngay nếu đang có mạng.
+  final Future<void> Function()? onQueued;
+
+  final Uuid _uuid = const Uuid();
 
   TransactionRepositoryImpl({
     required this.remoteDataSource,
     required this.localDataSource,
+    required this.financeService,
+    required this.outbox,
+    this.onQueued,
   });
 
   @override
@@ -21,31 +45,68 @@ class TransactionRepositoryImpl implements TransactionRepository {
     DateTime? endDate,
     int page = 1,
     int pageSize = 50,
+    bool forceRefresh = false,
   }) async {
-    try {
-      // Try remote first
-      final transactions = await remoteDataSource.getTransactions(
+    if (forceRefresh) {
+      await _refresh(
         walletId: walletId,
         startDate: startDate,
         endDate: endDate,
         page: page,
         pageSize: pageSize,
       );
-      // Cache locally
-      await localDataSource.saveTransactions(transactions);
-      return transactions;
-    } catch (e) {
-      // Cùng lý do như ở WalletRepositoryImpl: cache rỗng thì để lỗi nổi lên,
-      // đừng giả vờ là người dùng không có giao dịch nào.
-      final cached = await localDataSource.getTransactions(
-        walletId: walletId,
-        startDate: startDate,
-        endDate: endDate,
-      );
-      if (cached.isEmpty) rethrow;
+    }
 
+    final cached = await localDataSource.getTransactions(
+      walletId: walletId,
+      startDate: startDate,
+      endDate: endDate,
+    );
+
+    // Không gọi mạng ở đây. Trước đây mỗi lượt đọc bắn thêm một lượt làm mới nền,
+    // mà lượt làm mới ghi xuống SQLite lại bắn sự kiện đổi dữ liệu -> màn hình đọc lại
+    // -> làm mới lần nữa: vòng lặp vô tận. Kéo dữ liệu về nay là việc của SyncEngine,
+    // đọc chỉ là đọc.
+    if (cached.isNotEmpty) {
       return cached;
     }
+
+    // Chưa có gì trong máy thì buộc phải chờ mạng — và nếu mạng cũng hỏng thì để lỗi
+    // nổi lên, đừng giả vờ là người dùng không có giao dịch nào.
+    return _refresh(
+      walletId: walletId,
+      startDate: startDate,
+      endDate: endDate,
+      page: page,
+      pageSize: pageSize,
+    );
+  }
+
+  Future<List<Transaction>> _refresh({
+    String? walletId,
+    DateTime? startDate,
+    DateTime? endDate,
+    required int page,
+    required int pageSize,
+  }) async {
+    final transactions = await remoteDataSource.getTransactions(
+      walletId: walletId,
+      startDate: startDate,
+      endDate: endDate,
+      page: page,
+      pageSize: pageSize,
+    );
+
+    await localDataSource.saveTransactions(transactions);
+
+    // Đọc lại từ máy thay vì trả thẳng kết quả của API: chỗ gọi hỏi một phạm vi, và
+    // phải nhận đúng phạm vi đó. Trả thẳng thì bất cứ lệch nào ở tầng mạng cũng biến
+    // thành giao dịch lạ nằm trong kỳ người dùng đang xem.
+    return localDataSource.getTransactions(
+      walletId: walletId,
+      startDate: startDate,
+      endDate: endDate,
+    );
   }
 
   @override
@@ -53,11 +114,24 @@ class TransactionRepositoryImpl implements TransactionRepository {
     String? walletId,
     DateTime? startDate,
     DateTime? endDate,
-  }) {
-    return remoteDataSource.getTotals(
+  }) async {
+    // Tính tại máy, không hỏi API nữa. Đây là chỗ từng làm sổ giao dịch trắng trơn khi
+    // mất mạng: danh sách đã có trong cache nhưng phần tổng thì không.
+    final totals = await financeService.totals(
       walletId: walletId,
-      startDate: startDate,
-      endDate: endDate,
+      start: startDate,
+      end: endDate,
+    );
+
+    return TransactionTotals(
+      income: Money.fromStorage(totals.income),
+      expense: Money.fromStorage(totals.expense),
+      transferIn: Money.fromStorage(totals.transferIn),
+      transferOut: Money.fromStorage(totals.transferOut),
+      adjustmentIncrease: Money.fromStorage(totals.adjustmentIncrease),
+      adjustmentDecrease: Money.fromStorage(totals.adjustmentDecrease),
+      currency: await financeService.resolveCurrency(walletId),
+      count: totals.count,
     );
   }
 
@@ -72,45 +146,135 @@ class TransactionRepositoryImpl implements TransactionRepository {
     }
   }
 
+  /// Ghi vào máy trước, xếp hàng gửi sau.
+  ///
+  /// Không chờ server: người dùng bấm lưu lúc không có mạng vẫn phải thấy giao dịch
+  /// xuất hiện ngay. Id sinh tại máy nên bản ghi tồn tại đầy đủ trước khi server biết
+  /// tới nó, và khi hàng đợi gửi lên thì server nhận đúng id đó.
   @override
-  Future<Transaction> createTransaction(Map<String, dynamic> data) async {
-    final result = await remoteDataSource.createTransaction(
-      walletId: data['walletId'] as String,
-      categoryId: data['categoryId'] as String,
-      description: data['description'] as String,
-      amount: (data['amount'] as num).toDouble(),
-      transactionType: data['transactionType'] as int,
-      transactionDate: data['transactionDate'] as DateTime,
-      note: data['note'] as String?,
+  Future<Transaction> createTransaction(CreateTransactionRequest request) async {
+    final withId = request.id != null
+        ? request
+        : CreateTransactionRequest(
+            id: _uuid.v4(),
+            walletId: request.walletId,
+            categoryId: request.categoryId,
+            description: request.description,
+            amount: request.amount,
+            transactionType: request.transactionType,
+            transactionDate: request.transactionDate,
+            note: request.note,
+          );
+
+    final transaction = Transaction(
+      id: withId.id!,
+      walletId: withId.walletId,
+      categoryId: withId.categoryId,
+      description: withId.description,
+      amount: withId.amount,
+      type: TransactionTypeExtension.fromValue(withId.transactionType),
+      transactionDate: withId.transactionDate,
+      note: withId.note,
+      createdAt: DateTime.now(),
     );
-    await localDataSource.saveTransaction(result);
-    return result;
+
+    await localDataSource.saveTransaction(transaction, isSynced: false);
+
+    await outbox.queueForSync(
+      entityType: 'transaction',
+      entityId: transaction.id,
+      actionType: SyncActionType.create,
+      payload: withId.toJson(),
+    );
+
+    // Có mạng thì gửi đi luôn cho người dùng thấy dấu "đã đồng bộ" sớm; không có thì
+    // thôi, hàng đợi vẫn giữ nguyên và lượt đồng bộ sau sẽ lo.
+    unawaited(_flushQuietly());
+
+    return transaction;
   }
 
-  @override
-  Future<void> createTransfer(Map<String, dynamic> data) async {
-    await remoteDataSource.createTransfer(
-      fromWalletId: data['fromWalletId'] as String,
-      toWalletId: data['toWalletId'] as String,
-      amount: (data['amount'] as num).toDouble(),
-      receivedAmount: (data['receivedAmount'] as num?)?.toDouble(),
-      transactionDate: data['transactionDate'] as DateTime,
-      description: data['description'] as String?,
-      note: data['note'] as String?,
-    );
+  Future<void> _flushQuietly() async {
+    try {
+      await onQueued?.call();
+    } catch (_) {
+      // Không có mạng là chuyện bình thường ở app offline-first.
+    }
   }
 
+  /// Chuyển tiền đi thẳng API (cần server ghi hai vế trong một lần), nhưng kết quả
+  /// **phải** được lưu xuống máy ngay.
+  ///
+  /// Mọi thao tác khác ghi vào SQLite trước rồi mới đồng bộ, nên màn hình thấy kết quả
+  /// tức thì. Riêng chuyển tiền trước đây chỉ gọi API: đọc lại là đọc SQLite, chưa có
+  /// hai vế mới, nên khoản vừa chuyển không hiện ra và số dư ví cũng chưa đổi — phải
+  /// chờ lượt đồng bộ hoặc tự kéo làm mới.
+  @override
+  Future<void> createTransfer(CreateTransferRequest request) async {
+    final legs = await remoteDataSource.createTransfer(request);
+    await localDataSource.saveTransactions(legs);
+  }
+
+  /// Sửa cũng đi qua hàng đợi như tạo và xoá.
+  ///
+  /// Gọi thẳng API thì sửa lúc không có mạng là báo lỗi, trong khi tạo và xoá vẫn chạy
+  /// — cùng một màn hình mà ba thao tác cư xử khác nhau.
   @override
   Future<Transaction> updateTransaction(
     String id,
-    Map<String, dynamic> data,
+    UpdateTransactionRequest request,
   ) async {
-    return remoteDataSource.updateTransaction(id, data);
+    final current = await localDataSource.getTransaction(id);
+
+    final updated = Transaction(
+      id: id,
+      walletId: request.walletId ?? current?.walletId ?? '',
+      categoryId: request.categoryId ?? current?.categoryId,
+      description: request.description ?? current?.description ?? '',
+      amount: request.amount ?? current?.amount ?? 0,
+      type: request.transactionType == null
+          ? (current?.type ?? TransactionType.expense)
+          : TransactionTypeExtension.fromValue(request.transactionType!),
+      transactionDate:
+          request.transactionDate ?? current?.transactionDate ?? DateTime.now(),
+      note: request.note,
+      createdAt: current?.createdAt ?? DateTime.now(),
+    );
+
+    // Gửi trạng thái sau khi gộp, không gửi nguyên request: hàng đợi có thể chạy rất
+    // lâu sau, và bản ghi trong máy đã là bản đúng.
+    await localDataSource.saveTransaction(updated, isSynced: false);
+
+    await outbox.queueForSync(
+      entityType: 'transaction',
+      entityId: id,
+      actionType: SyncActionType.update,
+      payload: UpdateTransactionRequest(
+        walletId: updated.walletId,
+        categoryId: updated.categoryId,
+        description: updated.description,
+        amount: updated.amount,
+        transactionType: updated.type.value,
+        transactionDate: updated.transactionDate.toUtc(),
+        note: updated.note,
+      ).toJson(),
+    );
+
+    unawaited(_flushQuietly());
+    return updated;
   }
 
   @override
   Future<void> deleteTransaction(String id) async {
-    await remoteDataSource.deleteTransaction(id);
     await localDataSource.deleteTransaction(id);
+
+    await outbox.queueForSync(
+      entityType: 'transaction',
+      entityId: id,
+      actionType: SyncActionType.delete,
+      payload: const {},
+    );
+
+    unawaited(_flushQuietly());
   }
 }

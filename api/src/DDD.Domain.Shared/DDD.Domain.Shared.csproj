@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Phần của Domain mà tầng Contracts cũng cần: enum lưu dạng int và các hằng số là
+    hợp đồng với client. Tách ra project riêng để Application.Contracts không phải
+    reference cả DDD.Domain — reference cả Domain là mở đường cho DTO nhận entity.
+  -->
+
+</Project>

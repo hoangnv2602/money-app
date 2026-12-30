@@ -2,11 +2,13 @@ import 'package:drift/drift.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../domain/entities/wallet.dart';
+import '../../../../core/utils/money.dart';
 
 abstract class WalletLocalDataSource {
   Future<List<Wallet>> getWallets({String? customerId});
   Future<Wallet?> getWallet(String id);
-  Future<void> saveWallet(Wallet wallet);
+  /// [isSynced] false = ví do người dùng tạo tại máy, chưa đẩy lên được.
+  Future<void> saveWallet(Wallet wallet, {bool isSynced = true});
   Future<void> saveWallets(List<Wallet> wallets);
   Future<void> deleteWallet(String id);
   Future<void> clearWallets();
@@ -32,20 +34,23 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
 
   @override
   Future<Wallet?> getWallet(String id) async {
-    final row = await (_database.select(_database.walletsTable)
-          ..where((tbl) => tbl.walletId.equals(id))
-          ..limit(1))
-        .getSingleOrNull();
+    final row =
+        await (_database.select(_database.walletsTable)
+              ..where((tbl) => tbl.walletId.equals(id))
+              ..limit(1))
+            .getSingleOrNull();
 
     return row == null ? null : _toWallet(row);
   }
 
   @override
-  Future<void> saveWallet(Wallet wallet) async {
-    await _database.into(_database.walletsTable).insert(
-          _toCompanion(wallet),
+  Future<void> saveWallet(Wallet wallet, {bool isSynced = true}) async {
+    await _database
+        .into(_database.walletsTable)
+        .insert(
+          _toCompanion(wallet, isSynced: isSynced),
           onConflict: DoUpdate(
-            (_) => _toCompanion(wallet),
+            (_) => _toCompanion(wallet, isSynced: isSynced),
             target: [_database.walletsTable.walletId],
           ),
         );
@@ -60,9 +65,9 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
 
   @override
   Future<void> deleteWallet(String id) async {
-    await (_database.delete(_database.walletsTable)
-          ..where((tbl) => tbl.walletId.equals(id)))
-        .go();
+    await (_database.delete(
+      _database.walletsTable,
+    )..where((tbl) => tbl.walletId.equals(id))).go();
   }
 
   @override
@@ -75,35 +80,46 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
       id: row.walletId,
       customerId: row.customerId ?? '',
       name: row.name,
-      balance: row.balance,
-      initialBalance: row.initialBalance,
+      // Số dư để 0: nó không được lưu mà do repository tính từ giao dịch trong máy.
+      balance: 0,
+      initialBalance: Money.fromStorage(row.initialBalance),
       currency: row.currency,
       color: row.color ?? '#2563EB',
       walletType: row.walletType,
       bankName: row.bankName,
+      note: row.note,
       isDefault: row.isDefault,
       isActive: row.isActive,
       excludeFromTotal: row.excludeFromTotal,
       createdAt: row.createdAt,
+      targetAmount: row.targetAmount == null ? null : Money.fromStorage(row.targetAmount!),
+      targetDate: row.targetDate,
     );
   }
 
-  WalletsTableCompanion _toCompanion(Wallet wallet) {
+  WalletsTableCompanion _toCompanion(Wallet wallet, {bool isSynced = true}) {
     return WalletsTableCompanion.insert(
       walletId: wallet.id,
       customerId: Value(wallet.customerId),
       name: wallet.name,
-      balance: Value(wallet.balance),
-      initialBalance: Value(wallet.initialBalance),
+      initialBalance: Value(Money.toStorage(wallet.initialBalance)),
       currency: Value(wallet.currency),
       color: Value(wallet.color),
       walletType: Value(wallet.walletType),
       bankName: Value(wallet.bankName),
+      note: Value(wallet.note),
       isDefault: Value(wallet.isDefault),
       isActive: Value(wallet.isActive),
       excludeFromTotal: Value(wallet.excludeFromTotal),
       // createdAt có thể chưa có (API không bắt buộc trả); để Drift dùng mặc định.
-      createdAt: wallet.createdAt == null ? const Value.absent() : Value(wallet.createdAt!),
+      createdAt: wallet.createdAt == null
+          ? const Value.absent()
+          : Value(wallet.createdAt!),
+      targetAmount: Value(
+        wallet.targetAmount == null ? null : Money.toStorage(wallet.targetAmount!),
+      ),
+      targetDate: Value(wallet.targetDate),
+      isSynced: Value(isSynced),
     );
   }
 }

@@ -64,6 +64,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           type="email"
           placeholder="admin@example.com"
           disabled={isSubmitting}
+          aria-invalid={!!form.formState.errors.email}
           {...form.register("email")}
         />
         {form.formState.errors.email && (
@@ -91,6 +92,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
             placeholder="••••••••"
             disabled={isSubmitting}
             className="pr-10"
+            aria-invalid={!!form.formState.errors.password}
             {...form.register("password")}
           />
           <button

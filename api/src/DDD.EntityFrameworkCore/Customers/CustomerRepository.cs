@@ -1,0 +1,102 @@
+using DDD.Auth;
+using DDD.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace DDD.Customers;
+
+public class CustomerRepository : ICustomerRepository
+{
+    private readonly AppDbContext _context;
+
+    public CustomerRepository(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<Customer?> GetByIdAsync(Guid id)
+    {
+        return await _context.Customers
+            .Include(c => c.Wallets)
+            .FirstOrDefaultAsync(c => c.Id == id);
+    }
+
+    public async Task<Customer?> GetByEmailAsync(string email)
+    {
+        return await _context.Customers
+            .FirstOrDefaultAsync(c => c.Email == email);
+    }
+
+    public async Task<List<Customer>> GetAllAsync(int page = 1, int pageSize = 10)
+    {
+        return await _context.Customers
+            .OrderByDescending(c => c.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+    }
+
+    public async Task<int> GetTotalCountAsync()
+    {
+        return await _context.Customers.CountAsync();
+    }
+
+    public async Task<Customer> AddAsync(Customer customer)
+    {
+        _context.Customers.Add(customer);
+        await _context.SaveChangesAsync();
+        return customer;
+    }
+
+    public async Task UpdateAsync(Customer customer)
+    {
+        _context.Customers.Update(customer);
+        await _context.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Xoá cứng khách hàng cùng mọi dữ liệu của họ, kể cả bản ghi đã xoá mềm.
+    ///
+    /// Phải xoá tay theo thứ tự thay vì trông vào cascade: giao dịch, ngân sách và lịch
+    /// định kỳ trỏ tới danh mục bằng khoá ngoại Restrict, nên khách nào có danh mục riêng
+    /// đang được dùng là Postgres từ chối xoá cả tài khoản.
+    /// </summary>
+    public async Task DeleteAsync(Guid id)
+    {
+        var strategy = _context.Database.CreateExecutionStrategy();
+
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
+            var email = await _context.Customers
+                .Where(c => c.Id == id)
+                .Select(c => c.Email)
+                .FirstOrDefaultAsync();
+            if (email == null) return;
+
+            await _context.Transactions.IgnoreQueryFilters()
+                .Where(t => t.Wallet!.CustomerId == id).ExecuteDeleteAsync();
+            await _context.RecurringRules.IgnoreQueryFilters()
+                .Where(r => r.CustomerId == id).ExecuteDeleteAsync();
+            await _context.Budgets.IgnoreQueryFilters()
+                .Where(b => b.CustomerId == id).ExecuteDeleteAsync();
+
+            // Danh mục con trước, cha sau: khoá ngoại tự tham chiếu cũng là Restrict.
+            await _context.Categories.IgnoreQueryFilters()
+                .Where(c => c.CustomerId == id && c.ParentCategoryId != null).ExecuteDeleteAsync();
+            await _context.Categories.IgnoreQueryFilters()
+                .Where(c => c.CustomerId == id).ExecuteDeleteAsync();
+
+            // Vé đặt lại mật khẩu gắn theo email chứ không có khoá ngoại. Để sót thì ai
+            // đăng ký lại cùng email có thể bị đổi mật khẩu bằng vé cũ.
+            await _context.PasswordResetTokens
+                .Where(t => t.Email == email && t.UserType == AccountType.Customer)
+                .ExecuteDeleteAsync();
+
+            // Phần còn lại (ví, nhắc nhở, gói, thiết bị, phiên) đi theo cascade.
+            await _context.Customers.Where(c => c.Id == id).ExecuteDeleteAsync();
+
+            await transaction.CommitAsync();
+        });
+    }
+}

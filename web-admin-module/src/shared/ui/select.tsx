@@ -37,6 +37,8 @@ function SelectTrigger({
       data-slot="select-trigger"
       className={cn(
         "flex w-full items-center justify-between gap-1.5 rounded-lg border border-[var(--border)] bg-background text-base px-3.5 py-2 transition-colors outline-none focus-visible:border-[var(--ring)] focus-visible:ring-2 focus-visible:ring-[var(--ring)]/20 disabled:cursor-not-allowed disabled:opacity-50 placeholder:text-muted-foreground",
+        "aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
+        "aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive/20",
         className
       )}
       {...props}

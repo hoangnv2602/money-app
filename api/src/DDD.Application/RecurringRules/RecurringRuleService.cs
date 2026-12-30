@@ -1,0 +1,286 @@
+using DDD.Categories;
+using DDD.Common;
+using DDD.Transactions;
+using DDD.Wallets;
+
+namespace DDD.RecurringRules;
+
+public class RecurringRuleService : IRecurringRuleService
+{
+    /// <summary>
+    /// Trần số kỳ bù cho một quy tắc trong một lần chạy. Chặn vòng lặp vô hạn nếu dữ liệu
+    /// hỏng (ví dụ NextRunDate nằm ở quá khứ xa) và tránh sinh hàng nghìn giao dịch một lúc.
+    /// </summary>
+    private const int MaxCatchUpOccurrences = 60;
+
+    private readonly IRecurringRuleRepository _ruleRepository;
+    private readonly ITransactionRepository _transactionRepository;
+    private readonly IWalletRepository _walletRepository;
+    private readonly ICategoryRepository _categoryRepository;
+    private readonly ResourceGuard _guard;
+
+    public RecurringRuleService(
+        IRecurringRuleRepository ruleRepository,
+        ITransactionRepository transactionRepository,
+        IWalletRepository walletRepository,
+        ICategoryRepository categoryRepository,
+        ResourceGuard guard)
+    {
+        _ruleRepository = ruleRepository;
+        _transactionRepository = transactionRepository;
+        _walletRepository = walletRepository;
+        _categoryRepository = categoryRepository;
+        _guard = guard;
+    }
+
+    public async Task<List<RecurringRuleDto>> GetByCustomerIdAsync(Guid customerId)
+    {
+        _guard.EnsureCustomer(customerId);
+
+        var rules = await _ruleRepository.GetByCustomerIdAsync(customerId);
+        return rules.Select(MapToDto).ToList();
+    }
+
+    public async Task<RecurringRuleDto?> GetByIdAsync(Guid id)
+    {
+        var rule = await _ruleRepository.GetByIdAsync(id);
+        if (rule == null) return null;
+
+        _guard.EnsureCustomer(rule.CustomerId);
+        return MapToDto(rule);
+    }
+
+    public async Task<RecurringRuleDto> CreateAsync(Guid customerId, CreateRecurringRuleRequest request)
+    {
+        _guard.EnsureCustomer(customerId);
+
+        if (!Enum.IsDefined(typeof(TransactionType), request.TransactionType))
+            throw new ArgumentException($"Loại giao dịch không hợp lệ: {request.TransactionType}.");
+
+        var type = (TransactionType)request.TransactionType;
+        if (!type.IsUserSelectable())
+            throw new ArgumentException("Giao dịch định kỳ không tạo được lệnh chuyển tiền.");
+
+        if (request.Amount <= 0)
+            throw new ArgumentException("Số tiền phải lớn hơn 0.");
+
+        if (!Enum.IsDefined(typeof(RecurrenceFrequency), request.Frequency))
+            throw new ArgumentException($"Chu kỳ lặp không hợp lệ: {request.Frequency}.");
+
+        var frequency = (RecurrenceFrequency)request.Frequency;
+
+        if (request.DayOfMonth is { } day && day is < 1 or > 31)
+            throw new ArgumentException("Ngày trong tháng phải nằm trong khoảng 1-31.");
+
+        // Chu kỳ theo tháng luôn cần mốc ngày; không truyền thì lấy theo ngày bắt đầu.
+        int? dayOfMonth = frequency.IsMonthBased()
+            ? request.DayOfMonth ?? request.StartDate.Day
+            : null;
+
+        // Ví là bắt buộc: giao dịch sinh ra phải rơi vào một ví cụ thể. Không chỉ định thì
+        // dùng ví mặc định, và người dùng chưa có ví mặc định thì phải báo lỗi ngay lúc
+        // tạo quy tắc, thay vì để job chạy nền hỏng về sau.
+        var walletId = request.WalletId
+            ?? (await _walletRepository.GetDefaultAsync(customerId))?.Id
+            ?? throw new InvalidOperationException(
+                "Chưa có ví mặc định. Hãy chọn ví cho giao dịch định kỳ.");
+
+        await _guard.EnsureWalletAsync(walletId);
+        await EnsureCategoryMatchesAsync(request.CategoryId, type, customerId);
+
+        var rule = new RecurringRule
+        {
+            CustomerId = customerId,
+            CategoryId = request.CategoryId,
+            WalletId = walletId,
+            Description = request.Description,
+            Amount = request.Amount,
+            TransactionType = type,
+            Frequency = frequency,
+            DayOfMonth = dayOfMonth,
+            NextRunDate = request.StartDate,
+            EndDate = request.EndDate,
+            IsActive = true
+        };
+
+        await _ruleRepository.AddAsync(rule);
+        return MapToDto(rule);
+    }
+
+    public async Task<RecurringRuleDto> UpdateAsync(Guid id, UpdateRecurringRuleRequest request)
+    {
+        var rule = await _ruleRepository.GetByIdAsync(id)
+            ?? throw new KeyNotFoundException("Recurring rule not found");
+
+        _guard.EnsureCustomer(rule.CustomerId);
+
+        if (request.Description != null)
+            rule.Description = request.Description;
+        if (request.Amount.HasValue)
+            rule.Amount = request.Amount.Value;
+        if (request.Frequency.HasValue)
+        {
+            if (!Enum.IsDefined(typeof(RecurrenceFrequency), request.Frequency.Value))
+                throw new ArgumentException($"Chu kỳ lặp không hợp lệ: {request.Frequency.Value}.");
+
+            rule.Frequency = (RecurrenceFrequency)request.Frequency.Value;
+        }
+        if (request.DayOfMonth.HasValue)
+        {
+            if (request.DayOfMonth.Value is < 1 or > 31)
+                throw new ArgumentException("Ngày trong tháng phải nằm trong khoảng 1-31.");
+
+            rule.DayOfMonth = request.DayOfMonth.Value;
+        }
+        if (request.IsActive.HasValue)
+            rule.IsActive = request.IsActive.Value;
+
+        await _ruleRepository.UpdateAsync(rule);
+        return MapToDto(rule);
+    }
+
+    public async Task DeleteAsync(Guid id)
+    {
+        var rule = await _ruleRepository.GetByIdAsync(id)
+            ?? throw new KeyNotFoundException("Recurring rule not found");
+
+        _guard.EnsureCustomer(rule.CustomerId);
+        await _ruleRepository.DeleteAsync(id);
+    }
+
+    /// <summary>
+    /// Danh mục phải cùng loại với quy tắc (không gán "Lương" cho một khoản chi định kỳ)
+    /// và phải là danh mục hệ thống hoặc của chính người dùng. Giao dịch thường đã kiểm
+    /// điều này; quy tắc định kỳ ghi thẳng qua repository nên phải kiểm ở đây, nếu không
+    /// job nền sẽ sinh ra dữ liệu sai mà không ai chặn.
+    /// </summary>
+    private async Task EnsureCategoryMatchesAsync(
+        Guid categoryId, TransactionType type, Guid customerId)
+    {
+        var category = await _categoryRepository.GetByIdAsync(categoryId)
+            ?? throw new KeyNotFoundException("Category not found");
+
+        if (category.TransactionType != type)
+            throw new ArgumentException(
+                $"Danh mục '{category.Name}' dùng cho {category.TransactionType.DisplayName()}, " +
+                $"không dùng được cho {type.DisplayName()}.");
+
+        if (category.CustomerId.HasValue && category.CustomerId != customerId)
+            throw new KeyNotFoundException("Category not found");
+    }
+
+    /// <summary>Chạy tay qua endpoint admin — chỉ để vận hành, việc chạy đều đặn thật sự là
+    /// do <see cref="ProcessDueRulesInternalAsync"/> chạy trong job nền.</summary>
+    public async Task<List<TransactionDto>> ProcessDueRulesAsync()
+    {
+        _guard.EnsureAdmin();
+        return await ProcessDueRulesInternalAsync();
+    }
+
+    /// <summary>
+    /// Sinh giao dịch cho mọi quy tắc đã đến hạn, của mọi khách hàng. Job nền
+    /// (<c>PushNotificationSchedulerService</c>) gọi mỗi phút; xem <see cref="ProcessDueRulesAsync"/>
+    /// cho đường gọi tay qua admin.
+    ///
+    /// An toàn khi chạy trùng: mỗi (quy tắc, mốc thời gian) chỉ sinh được một giao dịch,
+    /// nhờ unique index trên Transactions(RecurringRuleId, TransactionDate). Job chạy lại
+    /// sau khi lỗi giữa chừng sẽ bỏ qua phần đã sinh thay vì nhân đôi tiền.
+    /// </summary>
+    public async Task<List<TransactionDto>> ProcessDueRulesInternalAsync()
+    {
+        var now = DateTime.UtcNow;
+        var dueRules = await _ruleRepository.GetActiveRulesDueAsync(now);
+        var generated = new List<TransactionDto>();
+
+        foreach (var rule in dueRules)
+        {
+            // Job có thể đã ngừng chạy vài kỳ (server tắt, deploy hỏng); bắt kịp từng kỳ một
+            // thay vì nhảy thẳng tới hiện tại và bỏ mất các giao dịch ở giữa.
+            var safety = 0;
+
+            while (rule.IsActive && rule.NextRunDate <= now && safety++ < MaxCatchUpOccurrences)
+            {
+                if (rule.EndDate.HasValue && rule.NextRunDate > rule.EndDate.Value)
+                {
+                    rule.IsActive = false;
+                    break;
+                }
+
+                var occurrence = rule.NextRunDate;
+
+                var existing = await _transactionRepository.GetByRecurringRuleOccurrenceAsync(rule.Id, occurrence);
+                if (existing == null)
+                {
+                    var transaction = new Transaction
+                    {
+                        WalletId = rule.WalletId,
+                        CategoryId = rule.CategoryId,
+                        Description = rule.Description,
+                        Amount = rule.Amount,
+                        TransactionType = rule.TransactionType,
+                        TransactionDate = occurrence,
+                        RecurringRuleId = rule.Id
+                    };
+
+                    await _transactionRepository.AddAsync(transaction);
+                    generated.Add(MapGeneratedToDto(transaction, rule));
+                }
+
+                rule.LastRunDate = occurrence;
+                rule.NextRunDate = rule.CalculateNextRunDate(occurrence);
+
+                if (rule.EndDate.HasValue && rule.NextRunDate > rule.EndDate.Value)
+                    rule.IsActive = false;
+            }
+
+            await _ruleRepository.UpdateAsync(rule);
+        }
+
+        return generated;
+    }
+
+    private static TransactionDto MapGeneratedToDto(
+        Transaction transaction, RecurringRule rule)
+    {
+        return new TransactionDto
+        {
+            Id = transaction.Id,
+            WalletId = transaction.WalletId,
+            WalletName = rule.Wallet?.Name,
+            CategoryId = transaction.CategoryId,
+            CategoryName = rule.Category?.Name,
+            Description = transaction.Description,
+            Amount = transaction.Amount,
+            TransactionType = (int)transaction.TransactionType,
+            TransactionTypeName = transaction.TransactionType.DisplayName(),
+            TransactionDate = transaction.TransactionDate,
+            IsRecurring = true,
+            CreatedAt = transaction.CreatedAt
+        };
+    }
+
+    private static RecurringRuleDto MapToDto(RecurringRule rule)
+    {
+        return new RecurringRuleDto
+        {
+            Id = rule.Id,
+            CustomerId = rule.CustomerId,
+            CategoryId = rule.CategoryId,
+            CategoryName = rule.Category?.Name,
+            WalletId = rule.WalletId,
+            WalletName = rule.Wallet?.Name,
+            Description = rule.Description,
+            Amount = rule.Amount,
+            TransactionType = (int)rule.TransactionType,
+            TransactionTypeName = rule.TransactionType.DisplayName(),
+            Frequency = (int)rule.Frequency,
+            FrequencyName = rule.Frequency.DisplayName(),
+            NextRunDate = rule.NextRunDate,
+            LastRunDate = rule.LastRunDate,
+            EndDate = rule.EndDate,
+            IsActive = rule.IsActive,
+            DayOfMonth = rule.DayOfMonth,
+            CreatedAt = rule.CreatedAt
+        };
+    }
+}

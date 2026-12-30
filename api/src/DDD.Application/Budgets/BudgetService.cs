@@ -1,0 +1,375 @@
+using DDD.Categories;
+using DDD.Common;
+using DDD.Transactions;
+using DDD.Wallets;
+
+namespace DDD.Budgets;
+
+/// <summary>
+/// Ngân sách thuộc về người dùng, không thuộc ví. Số đã tiêu luôn tính từ giao dịch
+/// nên không bao giờ lệch với thực tế.
+/// </summary>
+public class BudgetService : IBudgetService
+{
+    private const string FallbackCurrency = "VND";
+
+    /// <summary>
+    /// Trần số kỳ bù cho một ngân sách lặp lại trong một lần chạy job — cùng lý do với
+    /// <c>RecurringRuleService.MaxCatchUpOccurrences</c>: chặn vòng lặp vô hạn nếu dữ
+    /// liệu hỏng, và tránh sinh hàng loạt kỳ một lúc khi job không chạy trong thời gian dài.
+    /// </summary>
+    private const int MaxCatchUpOccurrences = 60;
+
+    private readonly IBudgetRepository _budgetRepository;
+    private readonly ITransactionRepository _transactionRepository;
+    private readonly IWalletRepository _walletRepository;
+    private readonly ResourceGuard _guard;
+
+    public BudgetService(
+        IBudgetRepository budgetRepository,
+        ITransactionRepository transactionRepository,
+        IWalletRepository walletRepository,
+        ResourceGuard guard)
+    {
+        _budgetRepository = budgetRepository;
+        _transactionRepository = transactionRepository;
+        _walletRepository = walletRepository;
+        _guard = guard;
+    }
+
+    public async Task<List<BudgetDto>> GetMineAsync()
+    {
+        var customerId = _guard.RequireCustomerId();
+        var budgets = (await _budgetRepository.GetByCustomerIdAsync(customerId)).ToList();
+        return await MapWithSpentAsync(budgets);
+    }
+
+    public async Task<List<BudgetDto>> GetForDateAsync(DateTime date, Guid? walletId = null)
+    {
+        var customerId = _guard.RequireCustomerId();
+        EnsureHasTimeZone(date, nameof(date));
+
+        if (walletId.HasValue)
+            await _guard.EnsureWalletAsync(walletId.Value);
+
+        // Chỉ đọc, không sinh kỳ ở đây: trước đây mỗi lượt GET với ngày xa trong tương lai
+        // ghi thêm tới 60 ngân sách, và hai lượt GET song song tạo ra kỳ trùng nhau. Xem
+        // trước kỳ chưa tới là việc của client (xem BudgetProjection bên app).
+        //
+        // Cắt về ngày: EndDate là mốc 00:00 của ngày cuối kỳ nên so với một mốc giữa ngày
+        // thì ngân sách biến mất ngay trong ngày cuối cùng của chính nó.
+        var budgets = (await _budgetRepository.GetActiveForDateAsync(customerId, date.Date, walletId)).ToList();
+        return await MapWithSpentAsync(budgets);
+    }
+
+    public async Task<BudgetDto?> GetByIdAsync(Guid id)
+    {
+        var budget = await _budgetRepository.GetByIdAsync(id);
+        if (budget == null) return null;
+
+        _guard.EnsureCustomer(budget.CustomerId);
+
+        var spent = await _transactionRepository.GetSpentAmountAsync(
+            budget.CustomerId, budget.WalletId, budget.CategoryId,
+            budget.StartDate, budget.EndDate, budget.Currency);
+
+        return MapBudgetToDto(budget, spent);
+    }
+
+    public async Task<BudgetDto> CreateAsync(CreateBudgetRequest request)
+    {
+        var customerId = _guard.RequireCustomerId();
+
+        if (request.Amount <= 0)
+            throw new ArgumentException("Hạn mức ngân sách phải lớn hơn 0.");
+
+        if (request.WalletId.HasValue)
+            await _guard.EnsureWalletAsync(request.WalletId.Value);
+
+        // Gửi lại thao tác đã thành công thì trả lại bản ghi cũ. Phải kiểm trước bước
+        // báo trùng bên dưới: lần gửi lại nào cũng "trùng" với chính nó, mà báo lỗi
+        // trùng thì hàng đợi ngoại tuyến kẹt lại vĩnh viễn ở thao tác đó.
+        if (request.Id.HasValue)
+        {
+            var existing = await _budgetRepository.GetByIdAsync(request.Id.Value);
+            if (existing != null)
+            {
+                _guard.EnsureCustomer(existing.CustomerId);
+                return MapBudgetToDto(existing, await _transactionRepository.GetSpentAmountAsync(
+                    existing.CustomerId, existing.WalletId, existing.CategoryId,
+                    existing.StartDate, existing.EndDate, existing.Currency));
+            }
+        }
+
+        var (periodType, startDate, endDate) = ResolvePeriod(request);
+        var currency = await ResolveCurrencyAsync(customerId, request.WalletId, request.Currency);
+
+        // Báo lỗi rõ ràng thay vì để hai ngân sách âm thầm chồng kỳ lên nhau.
+        var overlap = await _budgetRepository.FindOverlappingAsync(
+            customerId, request.CategoryId, request.WalletId, currency, startDate, endDate);
+
+        if (overlap != null)
+            throw new InvalidOperationException(
+                $"Đã có ngân sách {currency} cho danh mục này trong khoảng {overlap.StartDate:dd/MM/yyyy} - {overlap.EndDate:dd/MM/yyyy}.");
+
+        var budget = new Budget
+        {
+            Id = request.Id ?? Guid.NewGuid(),
+            CustomerId = customerId,
+            WalletId = request.WalletId,
+            Name = request.Name,
+            Currency = currency,
+            Amount = request.Amount,
+            PeriodType = periodType,
+            StartDate = startDate,
+            EndDate = endDate,
+            IsRecurring = request.IsRecurring,
+            CategoryId = request.CategoryId,
+            IsActive = true
+        };
+
+        await _budgetRepository.AddAsync(budget);
+
+        var spent = await _transactionRepository.GetSpentAmountAsync(
+            customerId, budget.WalletId, budget.CategoryId, budget.StartDate, budget.EndDate, currency);
+
+        return MapBudgetToDto(budget, spent);
+    }
+
+    public async Task<BudgetDto> UpdateAsync(Guid id, UpdateBudgetRequest request)
+    {
+        var budget = await _budgetRepository.GetByIdAsync(id)
+            ?? throw new KeyNotFoundException("Budget not found");
+
+        _guard.EnsureCustomer(budget.CustomerId);
+
+        if (request.Name != null) budget.Name = request.Name;
+        if (request.Amount.HasValue)
+        {
+            if (request.Amount.Value <= 0)
+                throw new ArgumentException("Hạn mức ngân sách phải lớn hơn 0.");
+
+            budget.Amount = request.Amount.Value;
+        }
+        if (request.IsActive.HasValue) budget.IsActive = request.IsActive.Value;
+        if (request.IsRecurring.HasValue) budget.IsRecurring = request.IsRecurring.Value;
+
+        budget.UpdatedAt = DateTime.UtcNow;
+        await _budgetRepository.UpdateAsync(budget);
+
+        var spent = await _transactionRepository.GetSpentAmountAsync(
+            budget.CustomerId, budget.WalletId, budget.CategoryId,
+            budget.StartDate, budget.EndDate, budget.Currency);
+
+        return MapBudgetToDto(budget, spent);
+    }
+
+    public async Task DeleteAsync(Guid id)
+    {
+        var budget = await _budgetRepository.GetByIdAsync(id)
+            ?? throw new KeyNotFoundException("Budget not found");
+
+        _guard.EnsureCustomer(budget.CustomerId);
+        await _budgetRepository.DeleteAsync(id);
+    }
+
+    /// <summary>
+    /// Sinh kỳ kế tiếp cho ngân sách lặp lại đã hết kỳ. Job nền
+    /// (<c>PushNotificationSchedulerService</c>) gọi mỗi phút.
+    ///
+    /// An toàn khi chạy trùng: mỗi ngân sách chỉ sinh kỳ kế tiếp một lần nhờ
+    /// <see cref="Budget.HasRecurredForward"/> — job chạy lại sau khi lỗi giữa chừng sẽ
+    /// bỏ qua phần đã sinh thay vì tạo trùng.
+    /// </summary>
+    public async Task ProcessRecurringBudgetsInternalAsync()
+    {
+        // Kỳ mới được sinh ngay trong ngày cuối của kỳ cũ (EndDate là 00:00 UTC) — cố ý:
+        // người dùng ở UTC+7 bước sang ngày mới sớm hơn UTC bảy tiếng, đợi hết ngày theo
+        // UTC thì tới 7 giờ sáng mùng 1 họ vẫn chưa có ngân sách tháng.
+        var now = DateTime.UtcNow;
+        var dueBudgets = await _budgetRepository.GetDueForRecurrenceAsync(now);
+
+        foreach (var budget in dueBudgets)
+        {
+            var current = budget;
+            var safety = 0;
+
+            while (current.IsRecurring && !current.HasRecurredForward
+                && current.EndDate < now && safety++ < MaxCatchUpOccurrences)
+            {
+                var (nextStart, nextEnd) = current.CalculateNextPeriod();
+
+                // Job chạy trùng hoặc chạy lại sau lỗi giữa chừng có thể đã tạo kỳ này rồi.
+                var existing = await _budgetRepository.FindOverlappingAsync(
+                    current.CustomerId, current.CategoryId, current.WalletId, current.Currency,
+                    nextStart, nextEnd);
+
+                Budget next;
+                if (existing != null)
+                {
+                    next = existing;
+                }
+                else
+                {
+                    next = new Budget
+                    {
+                        CustomerId = current.CustomerId,
+                        WalletId = current.WalletId,
+                        Name = current.Name,
+                        Currency = current.Currency,
+                        Amount = current.Amount,
+                        PeriodType = current.PeriodType,
+                        StartDate = nextStart,
+                        EndDate = nextEnd,
+                        IsRecurring = current.IsRecurring,
+                        CategoryId = current.CategoryId,
+                        IsActive = true
+                    };
+
+                    // Một instance khác vừa chèn đúng kỳ này giữa lúc kiểm và lúc ghi: để nó
+                    // sinh tiếp, lượt job sau sẽ đánh dấu kỳ cũ qua nhánh existing ở trên.
+                    if (!await _budgetRepository.TryAddAsync(next)) break;
+                }
+
+                current.HasRecurredForward = true;
+                await _budgetRepository.UpdateAsync(current);
+
+                current = next;
+            }
+        }
+    }
+
+    private async Task<List<BudgetDto>> MapWithSpentAsync(List<Budget> budgets)
+    {
+        if (budgets.Count == 0) return [];
+
+        var spent = await _transactionRepository.GetSpentAmountsAsync(budgets);
+        return budgets.Select(b => MapBudgetToDto(b, spent.GetValueOrDefault(b.Id))).ToList();
+    }
+
+    /// <summary>
+    /// Loại tiền của ngân sách: ưu tiên giá trị client gửi, rồi tới tiền của ví được bó,
+    /// rồi tới ví mặc định của người dùng. Không suy ra được thì dùng VND.
+    /// </summary>
+    private async Task<string> ResolveCurrencyAsync(Guid customerId, Guid? walletId, string? requested)
+    {
+        if (!string.IsNullOrWhiteSpace(requested))
+            return requested.Trim().ToUpperInvariant();
+
+        if (walletId.HasValue)
+        {
+            var wallet = await _walletRepository.GetByIdAsync(walletId.Value);
+            if (wallet != null) return wallet.Currency;
+        }
+
+        var defaultWallet = await _walletRepository.GetDefaultAsync(customerId);
+        return defaultWallet?.Currency ?? FallbackCurrency;
+    }
+
+    /// <summary>
+    /// Tính StartDate/EndDate của ngân sách mới. Kỳ theo lịch (tuần/tháng/quý/năm) thì
+    /// server tự căn về đúng ranh giới chứa <c>ReferenceDate</c> — không nhận StartDate/
+    /// EndDate thô từ client cho các loại này, tránh client tự tính lệch múi giờ hoặc độ
+    /// dài tháng. Riêng <see cref="BudgetPeriodType.Custom"/> thì dùng đúng khoảng ngày
+    /// client chọn.
+    /// </summary>
+    private static (BudgetPeriodType Type, DateTime Start, DateTime End) ResolvePeriod(CreateBudgetRequest request)
+    {
+        if (!Enum.IsDefined(typeof(BudgetPeriodType), request.PeriodType))
+            throw new ArgumentException($"Loại kỳ không hợp lệ: {request.PeriodType}.");
+
+        var type = (BudgetPeriodType)request.PeriodType;
+
+        if (type == BudgetPeriodType.Custom)
+        {
+            if (request.StartDate is not { } start || request.EndDate is not { } end)
+                throw new ArgumentException("Kỳ tuỳ chỉnh phải có đủ ngày bắt đầu và ngày kết thúc.");
+
+            EnsureHasTimeZone(start, nameof(request.StartDate));
+            EnsureHasTimeZone(end, nameof(request.EndDate));
+
+            if (end.Date < start.Date)
+                throw new ArgumentException("Ngày kết thúc phải sau ngày bắt đầu.");
+
+            return (type, start.Date, end.Date);
+        }
+
+        var reference = request.ReferenceDate ?? DateTime.UtcNow;
+        if (request.ReferenceDate.HasValue)
+            EnsureHasTimeZone(reference, nameof(request.ReferenceDate));
+
+        var (start2, end2) = type switch
+        {
+            BudgetPeriodType.Week => WeekRange(reference),
+            BudgetPeriodType.Quarter => QuarterRange(reference),
+            BudgetPeriodType.Year => YearRange(reference),
+            _ => MonthRange(reference),
+        };
+
+        return (type, start2, end2);
+    }
+
+    /// <summary>Tuần ISO: thứ Hai tới Chủ nhật, không theo cài đặt hiển thị "ngày đầu tuần" của app.</summary>
+    private static (DateTime, DateTime) WeekRange(DateTime reference)
+    {
+        var dayOfWeek = (int)reference.DayOfWeek; // Chủ nhật = 0 .. Thứ Bảy = 6
+        var daysSinceMonday = dayOfWeek == 0 ? 6 : dayOfWeek - 1;
+        var start = reference.Date.AddDays(-daysSinceMonday);
+        return (start, start.AddDays(6));
+    }
+
+    private static (DateTime, DateTime) MonthRange(DateTime reference)
+    {
+        var start = new DateTime(reference.Year, reference.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        return (start, start.AddMonths(1).AddDays(-1));
+    }
+
+    private static (DateTime, DateTime) QuarterRange(DateTime reference)
+    {
+        var quarterStartMonth = ((reference.Month - 1) / 3) * 3 + 1;
+        var start = new DateTime(reference.Year, quarterStartMonth, 1, 0, 0, 0, DateTimeKind.Utc);
+        return (start, start.AddMonths(3).AddDays(-1));
+    }
+
+    private static (DateTime, DateTime) YearRange(DateTime reference)
+    {
+        var start = new DateTime(reference.Year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        return (start, start.AddYears(1).AddDays(-1));
+    }
+
+    /// <summary>Postgres từ chối DateTime có Kind=Unspecified — báo rõ ngay thay vì để lỗi lưu DB khó hiểu.</summary>
+    private static void EnsureHasTimeZone(DateTime value, string paramName)
+    {
+        if (value.Kind == DateTimeKind.Unspecified)
+            throw new ArgumentException(
+                $"{paramName} phải kèm múi giờ, ví dụ \"2026-08-22T00:00:00Z\".", paramName);
+    }
+
+    private static BudgetDto MapBudgetToDto(Budget budget, decimal spentAmount)
+    {
+        return new BudgetDto
+        {
+            Id = budget.Id,
+            CustomerId = budget.CustomerId,
+            WalletId = budget.WalletId,
+            WalletName = budget.Wallet?.Name,
+            Name = budget.Name,
+            Currency = budget.Currency,
+            Amount = budget.Amount,
+            SpentAmount = spentAmount,
+            RemainingAmount = budget.Amount - spentAmount,
+            UsagePercent = budget.Amount == 0
+                ? 0
+                : Math.Round(spentAmount / budget.Amount * 100, 2),
+            PeriodType = (int)budget.PeriodType,
+            PeriodTypeName = budget.PeriodType.DisplayName(),
+            StartDate = budget.StartDate,
+            EndDate = budget.EndDate,
+            IsRecurring = budget.IsRecurring,
+            CategoryId = budget.CategoryId,
+            CategoryName = budget.Category?.Name,
+            IsActive = budget.IsActive,
+            CreatedAt = budget.CreatedAt
+        };
+    }
+}

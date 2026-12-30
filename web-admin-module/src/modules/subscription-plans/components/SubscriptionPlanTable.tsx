@@ -5,7 +5,7 @@ import { DataTable, Column } from "@/shared/components/DataTable"
 import { Button } from "@/shared/ui/button"
 import { Badge } from "@/shared/ui/badge"
 import type { SubscriptionPlanDto } from "@/modules/subscription-plans/types"
-import { subscriptionPlanService } from "@/modules/subscription-plans/services"
+import { formatDuration, formatPrice } from "@/modules/subscription-plans/utils"
 
 interface SubscriptionPlanTableProps {
   plans: SubscriptionPlanDto[]
@@ -76,7 +76,7 @@ export function SubscriptionPlanTable({
       sortable: true,
       render: (plan: SubscriptionPlanDto) => (
         <span className="font-semibold">
-          {subscriptionPlanService.formatPrice(plan.price)}
+          {formatPrice(plan.price)}
         </span>
       ),
     },
@@ -87,7 +87,7 @@ export function SubscriptionPlanTable({
       render: (plan: SubscriptionPlanDto) => (
         <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <Clock className="size-4" />
-          {subscriptionPlanService.formatDuration(plan.durationDays)}
+          {formatDuration(plan.durationDays)}
         </div>
       ),
     },

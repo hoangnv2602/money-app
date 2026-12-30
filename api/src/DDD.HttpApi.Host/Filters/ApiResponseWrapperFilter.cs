@@ -1,7 +1,8 @@
 using System.Diagnostics;
-using DDD.Application.Contracts.Common;
-using Microsoft.AspNetCore.Mvc;
+using DDD.Common;
+using DDD.HttpApi.Host.Middleware;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc;
 
 namespace DDD.HttpApi.Host.Filters;
 

@@ -1,8 +1,10 @@
 using System.Security.Claims;
+using DDD.AdminUsers;
+using DDD.Notifications;
+using DDD.Roles;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
-using DDD.Application.Contracts.Notification;
 
 namespace DDD.HttpApi.Host.Hubs;
 

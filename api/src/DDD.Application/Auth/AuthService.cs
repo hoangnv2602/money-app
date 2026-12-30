@@ -1,14 +1,14 @@
 using System.Security.Cryptography;
-using DDD.Application.Contracts.Abstractions;
-using DDD.Application.Contracts.Exceptions;
-using DDD.Domain.Entities;
-using DDD.Domain.Interfaces.Repositories;
-using DDD.Application.Contracts.Abstractions.Infrastructure;
-using DDD.Application.Contracts.Notification;
-using DDD.Application.Contracts.Auth;
-using LoginResponse = DDD.Application.Contracts.Auth.LoginResponse;
+using DDD.Abstractions.Infrastructure;
+using DDD.Abstractions;
+using DDD.AdminUsers;
+using DDD.Customers;
+using DDD.Devices;
+using DDD.Exceptions;
+using DDD.Notifications;
+using DDD.Roles;
 
-namespace DDD.Application.Auth;
+namespace DDD.Auth;
 
 public class AuthService : IAuthService
 {
@@ -23,6 +23,9 @@ public class AuthService : IAuthService
     private readonly ICurrentUser _currentUser;
     private readonly IPasswordResetTokenRepository _passwordResetTokenRepository;
     private readonly IEmailService _emailService;
+    private readonly ICustomerDeviceService _deviceService;
+    private readonly IGoogleAuthVerifier _googleAuthVerifier;
+    private readonly ICustomerService _customerService;
 
     public AuthService(
         ICustomerRepository customerRepository,
@@ -35,7 +38,10 @@ public class AuthService : IAuthService
         AuthOptions authOptions,
         ICurrentUser currentUser,
         IPasswordResetTokenRepository passwordResetTokenRepository,
-        IEmailService emailService)
+        IEmailService emailService,
+        ICustomerDeviceService deviceService,
+        IGoogleAuthVerifier googleAuthVerifier,
+        ICustomerService customerService)
     {
         _customerRepository = customerRepository;
         _adminRepository = adminRepository;
@@ -48,10 +54,16 @@ public class AuthService : IAuthService
         _currentUser = currentUser;
         _passwordResetTokenRepository = passwordResetTokenRepository;
         _emailService = emailService;
+        _deviceService = deviceService;
+        _googleAuthVerifier = googleAuthVerifier;
+        _customerService = customerService;
     }
 
-    public async Task<LoginResponse> LoginAsync(string email, string password)
+    public async Task<LoginResponse> LoginAsync(LoginRequest request)
     {
+        var email = request.Email;
+        var password = request.Password;
+
         // Try admin first
         var admin = await _adminRepository.GetByEmailAsync(email);
         if (admin != null)
@@ -75,7 +87,7 @@ public class AuthService : IAuthService
                 AccessToken = token,
                 RefreshToken = "",
                 ExpiresAt = DateTime.UtcNow.AddMinutes(_authOptions.AccessTokenLifetimeMinutes),
-                Admin = new DDD.Application.Contracts.Auth.AdminDto
+                Admin = new DDD.Auth.AdminDto
                 {
                     Id = admin.Id,
                     Email = admin.Email,
@@ -96,6 +108,13 @@ public class AuthService : IAuthService
         if (!customerValid)
             throw new InvalidCredentialsException();
 
+        // Ghi nhận thiết bị trước khi cấp token: hết hạn mức thì phải là đăng nhập thất
+        // bại, không phải cấp token rồi mới báo lỗi.
+        var deviceId = await _deviceService.RegisterForLoginAsync(
+            customer.Id,
+            RequireDevice(request.Device),
+            request.RevokeDeviceId);
+
         customer.LastLoginAt = DateTime.UtcNow;
         await _customerRepository.UpdateAsync(customer);
 
@@ -106,20 +125,111 @@ public class AuthService : IAuthService
             customerId: customer.Id
         );
 
-        var refreshToken = await IssueRefreshTokenAsync(customer.Id);
+        var refreshToken = await IssueRefreshTokenAsync(customer.Id, deviceId);
 
         return new LoginResponse
         {
             AccessToken = customerToken,
             RefreshToken = refreshToken,
             ExpiresAt = DateTime.UtcNow.AddMinutes(_authOptions.AccessTokenLifetimeMinutes),
-            Customer = new DDD.Application.Contracts.Auth.CustomerDto
+            Customer = new AuthenticatedCustomerDto
             {
                 Id = customer.Id,
                 Email = customer.Email,
                 FullName = customer.FullName,
                 PhoneNumber = customer.PhoneNumber,
                 AvatarUrl = customer.AvatarUrl,
+                Address = customer.Address,
+                DateOfBirth = customer.DateOfBirth,
+                EmailVerified = customer.EmailVerified
+            }
+        };
+    }
+
+    /// <summary>
+    /// Google đã xác thực email hộ nên không cần mật khẩu: email chưa từng thấy thì tự
+    /// tạo tài khoản mới ngay tại đây, đã có thì đăng nhập vào đúng tài khoản đó (kể cả
+    /// khi tài khoản ban đầu tạo bằng email/mật khẩu — cùng email nghĩa là cùng người).
+    /// </summary>
+    public async Task<LoginResponse> GoogleLoginAsync(GoogleLoginRequest request)
+    {
+        var payload = await _googleAuthVerifier.VerifyAsync(request.IdToken);
+
+        if (!payload.EmailVerified)
+            throw new InvalidCredentialsException("Email Google chưa được xác thực.");
+
+        var customer = await _customerRepository.GetByEmailAsync(payload.Email);
+
+        if (customer == null)
+        {
+            customer = new Customer
+            {
+                Email = payload.Email,
+                // Không ai đăng nhập được bằng mật khẩu này — giá trị ngẫu nhiên không ai
+                // biết. Tài khoản tạo qua Google chỉ vào lại được bằng Google, trừ khi
+                // người dùng tự đặt mật khẩu qua "Quên mật khẩu" sau này.
+                PasswordHash = _passwordHasher.Hash(Guid.NewGuid().ToString()),
+                FullName = string.IsNullOrWhiteSpace(payload.FullName) ? payload.Email : payload.FullName,
+                IsActive = true,
+                EmailVerified = true,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await _customerRepository.AddAsync(customer);
+
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await _notificationService.NotifyNewUserRegisteredAsync(new NewUserRegisteredEvent(
+                        UserId: customer.Id,
+                        FullName: customer.FullName,
+                        Email: customer.Email,
+                        CreatedAt: customer.CreatedAt
+                    ));
+                }
+                catch (Exception)
+                {
+                    // Logged by NotificationService internally
+                }
+            });
+        }
+        else if (!customer.IsActive)
+        {
+            throw new ForbiddenAccessException("Tài khoản đã bị khoá.");
+        }
+
+        var deviceId = await _deviceService.RegisterForLoginAsync(
+            customer.Id,
+            RequireDevice(request.Device),
+            request.RevokeDeviceId);
+
+        customer.LastLoginAt = DateTime.UtcNow;
+        await _customerRepository.UpdateAsync(customer);
+
+        var accessToken = _jwtService.GenerateToken(
+            userId: customer.Id,
+            email: customer.Email,
+            role: "Customer",
+            customerId: customer.Id
+        );
+
+        var refreshToken = await IssueRefreshTokenAsync(customer.Id, deviceId);
+
+        return new LoginResponse
+        {
+            AccessToken = accessToken,
+            RefreshToken = refreshToken,
+            ExpiresAt = DateTime.UtcNow.AddMinutes(_authOptions.AccessTokenLifetimeMinutes),
+            Customer = new AuthenticatedCustomerDto
+            {
+                Id = customer.Id,
+                Email = customer.Email,
+                FullName = customer.FullName,
+                PhoneNumber = customer.PhoneNumber,
+                AvatarUrl = customer.AvatarUrl,
+                Address = customer.Address,
+                DateOfBirth = customer.DateOfBirth,
                 EmailVerified = customer.EmailVerified
             }
         };
@@ -130,13 +240,20 @@ public class AuthService : IAuthService
     /// thẳng màn hình chính — bắt đăng nhập lại sau khi vừa đăng ký là thừa một bước.
     /// Đồng thời bắn thông báo realtime cho web admin.
     /// </summary>
-    public async Task<LoginResponse> RegisterAsync(string email, string password, string fullName, string? phoneNumber)
+    public async Task<LoginResponse> RegisterAsync(RegisterRequest request)
     {
+        var email = request.Email;
+        var password = request.Password;
+        var fullName = request.FullName;
+        var phoneNumber = request.PhoneNumber;
+
+        var device = RequireDevice(request.Device);
+
         var existing = await _customerRepository.GetByEmailAsync(email);
         if (existing != null)
             throw new InvalidOperationException("Email already registered");
 
-        var customer = new Domain.Entities.Customer
+        var customer = new Customer
         {
             Email = email,
             PasswordHash = _passwordHasher.Hash(password),
@@ -173,23 +290,37 @@ public class AuthService : IAuthService
             customerId: customer.Id
         );
 
-        var refreshToken = await IssueRefreshTokenAsync(customer.Id);
+        // Tài khoản mới chưa có gói nên hạn mức là free tier — thiết bị đầu tiên luôn vừa.
+        var newDeviceId = await _deviceService.RegisterForLoginAsync(customer.Id, device);
+
+        var refreshToken = await IssueRefreshTokenAsync(customer.Id, newDeviceId);
 
         return new LoginResponse
         {
             AccessToken = accessToken,
             RefreshToken = refreshToken,
             ExpiresAt = DateTime.UtcNow.AddMinutes(_authOptions.AccessTokenLifetimeMinutes),
-            Customer = new DDD.Application.Contracts.Auth.CustomerDto
+            Customer = new AuthenticatedCustomerDto
             {
                 Id = customer.Id,
                 Email = customer.Email,
                 FullName = customer.FullName,
                 PhoneNumber = customer.PhoneNumber,
+                Address = customer.Address,
+                DateOfBirth = customer.DateOfBirth,
                 EmailVerified = customer.EmailVerified
             }
         };
     }
+
+    /// <summary>
+    /// Thiếu thông tin thiết bị là 400 chứ không phải bỏ qua: không có deviceId thì không
+    /// đếm được thiết bị, và hạn mức theo gói trở thành vô nghĩa.
+    /// </summary>
+    private static DeviceRegistrationDto RequireDevice(DeviceRegistrationDto? device)
+        => device is null || string.IsNullOrWhiteSpace(device.DeviceId)
+            ? throw new ArgumentException("Thiếu thông tin thiết bị.")
+            : device;
 
     /// <summary>
     /// Register a new admin account (for webadmin).
@@ -223,7 +354,7 @@ public class AuthService : IAuthService
             }
         }
 
-        var admin = new Domain.Entities.Admin
+        var admin = new Admin
         {
             Email = email,
             PasswordHash = _passwordHasher.Hash(password),
@@ -241,7 +372,7 @@ public class AuthService : IAuthService
             AccessToken = "",
             RefreshToken = "",
             ExpiresAt = DateTime.UtcNow.AddHours(1),
-            Admin = new DDD.Application.Contracts.Auth.AdminDto
+            Admin = new DDD.Auth.AdminDto
             {
                 Id = admin.Id,
                 Email = admin.Email,
@@ -265,7 +396,11 @@ public class AuthService : IAuthService
         token.RevokedAt = DateTime.UtcNow;
         await _refreshTokenRepository.UpdateAsync(token);
 
-        var newRefreshToken = await IssueRefreshTokenAsync(customer.Id);
+        var newRefreshToken = await IssueRefreshTokenAsync(customer.Id, token.CustomerDeviceId);
+
+        // Đóng dấu thiết bị còn dùng, để lúc đầy hạn mức người dùng biết cái nào nên bỏ.
+        if (token.CustomerDeviceId is { } deviceId)
+            await _deviceService.TouchAsync(deviceId);
 
         var accessToken = _jwtService.GenerateToken(
             userId: customer.Id,
@@ -323,14 +458,43 @@ public class AuthService : IAuthService
 
         return new CurrentUserDto
         {
-            Customer = new CustomerDto
+            Customer = new AuthenticatedCustomerDto
             {
                 Id = customer.Id,
                 Email = customer.Email,
                 FullName = customer.FullName,
                 PhoneNumber = customer.PhoneNumber,
                 AvatarUrl = customer.AvatarUrl,
+                Address = customer.Address,
+                DateOfBirth = customer.DateOfBirth,
                 EmailVerified = customer.EmailVerified
+            }
+        };
+    }
+
+    /// <summary>
+    /// Sửa hồ sơ của chính người đang đăng nhập. Chỉ áp dụng cho khách hàng — token
+    /// admin không có id khách hàng nên bị từ chối ngay, không lẫn với hồ sơ admin.
+    /// </summary>
+    public async Task<CurrentUserDto> UpdateProfileAsync(UpdateCustomerRequest request)
+    {
+        var customerId = _currentUser.CustomerId
+            ?? throw new ForbiddenAccessException("Chỉ tài khoản khách hàng mới sửa được hồ sơ này.");
+
+        var updated = await _customerService.UpdateAsync(customerId, request);
+
+        return new CurrentUserDto
+        {
+            Customer = new AuthenticatedCustomerDto
+            {
+                Id = updated.Id,
+                Email = updated.Email,
+                FullName = updated.FullName,
+                PhoneNumber = updated.PhoneNumber,
+                AvatarUrl = updated.AvatarUrl,
+                Address = updated.Address,
+                DateOfBirth = updated.DateOfBirth,
+                EmailVerified = updated.EmailVerified
             }
         };
     }
@@ -357,15 +521,24 @@ public class AuthService : IAuthService
             {
                 stored.RevokedAt = DateTime.UtcNow;
                 await _refreshTokenRepository.UpdateAsync(stored);
+
+                // Đăng xuất phải nhả luôn chỗ trong hạn mức thiết bị, không thì người dùng
+                // tự đăng xuất rồi đăng nhập lại vẫn bị chặn vì thiết bị cũ còn chiếm chỗ.
+                if (stored.CustomerDeviceId is { } deviceId)
+                    await _deviceService.RevokeAsync(deviceId);
             }
 
             return;
         }
 
         await _refreshTokenRepository.DeleteByCustomerIdAsync(id);
+
+        // Đăng xuất mọi nơi: nhả toàn bộ hạn mức.
+        foreach (var device in await _deviceService.GetMyDevicesAsync(currentDeviceId: null))
+            await _deviceService.RevokeAsync(device.Id);
     }
 
-    public async Task ChangePasswordAsync(string currentPassword, string newPassword)
+    public async Task ChangePasswordAsync(string currentPassword, string newPassword, bool logoutAllDevices)
     {
         if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 6)
             throw new ArgumentException("Mật khẩu mới phải có ít nhất 6 ký tự.", nameof(newPassword));
@@ -400,8 +573,38 @@ public class AuthService : IAuthService
         customer.UpdatedAt = DateTime.UtcNow;
         await _customerRepository.UpdateAsync(customer);
 
-        // Đổi mật khẩu là để cắt truy cập của kẻ khác, nên mọi phiên cũ phải chết theo.
-        await _refreshTokenRepository.DeleteByCustomerIdAsync(customer.Id);
+        // Mặc định đổi mật khẩu là để cắt truy cập của kẻ khác nên thu hồi mọi phiên,
+        // nhưng người dùng có thể chỉ muốn đổi mật khẩu mà vẫn giữ các thiết bị đang
+        // đăng nhập (ví dụ chính họ đang dùng cả điện thoại lẫn máy tính).
+        if (logoutAllDevices)
+            await _refreshTokenRepository.DeleteByCustomerIdAsync(customer.Id);
+    }
+
+    public async Task DeleteAccountAsync(DeleteAccountRequest request)
+    {
+        var customerId = _currentUser.CustomerId
+            ?? throw new ForbiddenAccessException("Chỉ tài khoản khách hàng mới tự xoá được tài khoản.");
+
+        var customer = await _customerRepository.GetByIdAsync(customerId)
+            ?? throw new InvalidCredentialsException("Phiên đăng nhập không hợp lệ.");
+
+        if (!string.IsNullOrWhiteSpace(request.GoogleIdToken))
+        {
+            var payload = await _googleAuthVerifier.VerifyAsync(request.GoogleIdToken);
+
+            if (!payload.EmailVerified
+                || !string.Equals(payload.Email, customer.Email, StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("Tài khoản Google vừa chọn không khớp với tài khoản đang đăng nhập.");
+        }
+        // Sai mật khẩu ở đây là 400 chứ không phải 401: phiên vẫn hợp lệ, trả 401 thì app
+        // tưởng token hết hạn, đi làm mới phiên rồi gửi lại yêu cầu xoá lần nữa.
+        else if (string.IsNullOrEmpty(request.Password)
+            || !_passwordHasher.Verify(request.Password, customer.PasswordHash))
+        {
+            throw new ArgumentException("Mật khẩu không đúng.");
+        }
+
+        await _customerRepository.DeleteAsync(customer.Id);
     }
 
     /// <summary>
@@ -429,7 +632,7 @@ public class AuthService : IAuthService
 
         var rawToken = GenerateUrlSafeToken();
 
-        await _passwordResetTokenRepository.AddAsync(new Domain.Entities.PasswordResetToken
+        await _passwordResetTokenRepository.AddAsync(new PasswordResetToken
         {
             Email = normalizedEmail,
             UserType = userType,
@@ -494,13 +697,14 @@ public class AuthService : IAuthService
     /// Sinh refresh token mới. Chuỗi gốc chỉ trả về cho client một lần duy nhất ở đây;
     /// DB chỉ giữ hash của nó.
     /// </summary>
-    private async Task<string> IssueRefreshTokenAsync(Guid customerId)
+    private async Task<string> IssueRefreshTokenAsync(Guid customerId, Guid? customerDeviceId)
     {
         var rawToken = GenerateUrlSafeToken();
 
-        await _refreshTokenRepository.AddAsync(new Domain.Entities.RefreshToken
+        await _refreshTokenRepository.AddAsync(new RefreshToken
         {
             CustomerId = customerId,
+            CustomerDeviceId = customerDeviceId,
             TokenHash = HashToken(rawToken),
             ExpiresAt = DateTime.UtcNow.AddDays(_authOptions.RefreshTokenLifetimeDays)
         });

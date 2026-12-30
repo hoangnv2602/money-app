@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'app.dart';
 import 'core/di/injection.dart';
+import 'core/push/push_notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,11 +14,17 @@ Future<void> main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  // Initialize date formatting for Vietnamese locale
+  // Nạp dữ liệu tên thứ/tháng cho cả hai ngôn ngữ app hỗ trợ — chỉ nạp 'vi' thì đổi
+  // sang tiếng Anh vẫn hiện thứ/tháng bằng tiếng Việt ở những chỗ dùng DateFormat.
   await initializeDateFormatting('vi');
+  await initializeDateFormatting('en');
 
   // Initialize dependency injection
   await initializeDependencies();
+
+  // Đăng ký nhận push trước khi vào app: đăng nhập/đăng ký cần có FcmToken sẵn trong
+  // DeviceIdentity ngay lượt gửi đầu tiên.
+  await PushNotificationService.instance.initialize();
 
   runApp(const MoneyApp());
 }

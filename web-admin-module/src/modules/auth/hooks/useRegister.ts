@@ -3,11 +3,11 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { registerApi } from "@/modules/auth/api";
 import { authStore } from "@/modules/auth/store";
-import { authService } from "@/modules/auth/services";
+import { userFromLoginResponse } from "@/modules/auth/utils";
 import type { LoginResponse } from "@/modules/auth/types";
 import type { RegisterFormData } from "@/modules/auth/schemas";
+import { authApi } from "@/modules/auth/api";
 
 interface UseRegisterOptions {
   onSuccess?: (data: LoginResponse) => void;
@@ -19,7 +19,7 @@ export function useRegister(options?: UseRegisterOptions) {
 
   return useMutation<LoginResponse, Error, RegisterFormData>({
     mutationFn: (data) =>
-      registerApi({
+      authApi.register({
         email: data.email,
         password: data.password,
         fullName: data.fullName,
@@ -28,8 +28,8 @@ export function useRegister(options?: UseRegisterOptions) {
 
     onSuccess: (data) => {
       // Get user and token from response using service
-      const user = authService.getUser(data);
-      const token = authService.getToken(data);
+      const user = userFromLoginResponse(data);
+      const token = data.accessToken;
 
       // Store auth data in authStore (handles localStorage + cookie internally)
       if (user && token) {

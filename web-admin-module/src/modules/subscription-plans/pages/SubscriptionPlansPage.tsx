@@ -9,7 +9,7 @@ import {
   useDeleteSubscriptionPlan,
 } from "@/modules/subscription-plans/hooks"
 import { SubscriptionPlanTable, SubscriptionPlanDialog } from "@/modules/subscription-plans/components"
-import { DeleteDialog } from "@/shared/components/DeleteDialog"
+import { DeleteDialog } from "@/shared/components"
 import { Button } from "@/shared/ui/button"
 import type { SortDirection } from "@/shared/components/DataTable"
 import type { SubscriptionPlanDto } from "@/modules/subscription-plans/types"

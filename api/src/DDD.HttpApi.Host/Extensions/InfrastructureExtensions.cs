@@ -1,13 +1,13 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.IdentityModel.Tokens;
 using System.Text;
-using DDD.Application.Contracts.Abstractions;
-using DDD.Application.Contracts.Abstractions.Infrastructure;
-using DDD.Application.Contracts.Auth;
+using DDD.Abstractions.Infrastructure;
+using DDD.Abstractions;
+using DDD.Auth;
 using DDD.HttpApi.Host.Auth;
 using DDD.Infrastructure.Auth;
 using DDD.Infrastructure.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.IdentityModel.Tokens;
 
 namespace DDD.HttpApi.Host.Extensions;
 
@@ -99,6 +99,25 @@ public static class InfrastructureExtensions
         configuration.GetSection(EmailOptions.SectionName).Bind(emailOptions);
         services.AddSingleton(emailOptions);
         services.AddSingleton<IEmailService, EmailService>();
+
+        var firebaseOptions = new FirebaseOptions();
+        configuration.GetSection(FirebaseOptions.SectionName).Bind(firebaseOptions);
+        services.AddSingleton(firebaseOptions);
+        services.AddSingleton<IPushNotificationService, FirebasePushNotificationService>();
+
+        var googleAuthOptions = new GoogleAuthOptions();
+        configuration.GetSection(GoogleAuthOptions.SectionName).Bind(googleAuthOptions);
+        services.AddSingleton(googleAuthOptions);
+        services.AddSingleton<IGoogleAuthVerifier, GoogleAuthVerifier>();
+
+        // Tỉ giá quy đổi: open.er-api.com miễn phí, không cần key. Cache nằm trong
+        // ExchangeRateProvider vì nguồn chỉ cập nhật khoảng 1 lần/ngày.
+        services.AddMemoryCache();
+        services.AddHttpClient<ICurrencyRateProvider, ExchangeRateProvider>(client =>
+        {
+            client.BaseAddress = new Uri("https://open.er-api.com/");
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
 
         return services;
     }

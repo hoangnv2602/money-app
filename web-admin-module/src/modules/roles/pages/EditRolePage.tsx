@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { useRole, useUpdateRole } from "@/modules/roles/hooks";
-import { usePermissions } from "@/modules/permissions/hooks";
+import { usePermissions } from "@/modules/permissions";
 import { RoleForm } from "@/modules/roles/components/RoleForm";
-import type { UpdateRoleFormData } from "@/modules/roles/schemas";
+import type { RoleFormData } from "@/modules/roles/schemas";
 
 interface EditRolePageProps {
   params: Promise<{ id: string }>;
@@ -22,7 +22,7 @@ export function EditRolePage({ params }: EditRolePageProps) {
   const permissions = permissionsData?.items ?? [];
   const updateRole = useUpdateRole();
 
-  const handleSubmit = (data: UpdateRoleFormData) => {
+  const handleSubmit = (data: RoleFormData) => {
     updateRole.mutate(
       { id, data },
       { onSuccess: () => router.push("/roles") }

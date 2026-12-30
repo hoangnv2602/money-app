@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Net;
-using System.Text.Json;
 using System.Text.Json.Serialization;
-using DDD.Application.Contracts.Common;
-using DDD.Application.Contracts.Exceptions;
+using System.Text.Json;
+using DDD.Common;
+using DDD.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -49,6 +49,18 @@ public class ExceptionHandlingMiddleware
 
         var errorResponse = exception switch
         {
+            // Hết hạn mức thiết bị: 403 kèm danh sách thiết bị, vì lúc này người dùng chưa
+            // có token để tự gọi GET /api/devices mà xem.
+            DeviceLimitReachedException deviceEx => new ErrorResponse
+            {
+                StatusCode = (int)HttpStatusCode.Forbidden,
+                Message = deviceEx.Message,
+                ErrorCode = "DEVICE_LIMIT_REACHED",
+                TraceId = traceId,
+                Devices = deviceEx.Devices,
+                MaxDevices = deviceEx.MaxDevices
+            },
+
             // Entity Framework Core - DbUpdateException
             DbUpdateException dbEx => HandleDbUpdateException(dbEx, traceId),
 
@@ -78,7 +90,9 @@ public class ExceptionHandlingMiddleware
             Message = errorResponse.Message,
             TraceId = errorResponse.TraceId,
             Detail = errorResponse.Detail,
-            ValidationErrors = errorResponse.ValidationErrors
+            ValidationErrors = errorResponse.ValidationErrors,
+            Devices = errorResponse.Devices,
+            MaxDevices = errorResponse.MaxDevices
         });
 
         await context.Response.WriteAsync(JsonSerializer.Serialize(envelope, jsonOptions));
@@ -176,6 +190,21 @@ public class ExceptionHandlingMiddleware
                 HttpStatusCode.BadRequest,
                 "Data conflict detected. The operation conflicts with existing data.",
                 "EXCLUSION_VIOLATION"
+            ),
+
+            // 22001 - string_data_right_truncation: người dùng nhập dài quá cột chịu được.
+            // Đây là lỗi dữ liệu gửi lên, không phải sự cố máy chủ, nên phải là 400.
+            "22001" => (
+                HttpStatusCode.BadRequest,
+                "Nội dung nhập vào quá dài. Vui lòng rút ngắn lại.",
+                "VALUE_TOO_LONG"
+            ),
+
+            // 23514 - check_violation
+            "23514" => (
+                HttpStatusCode.BadRequest,
+                "Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.",
+                "CHECK_VIOLATION"
             ),
 
             // 22003 - numeric_value_out_of_range
@@ -370,6 +399,13 @@ public class ErrorResponse
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Dictionary<string, string[]>? ValidationErrors { get; set; }
+
+    /// <summary>Chỉ dùng cho DEVICE_LIMIT_REACHED — xem <see cref="ApiError.Devices"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<DDD.Devices.CustomerDeviceDto>? Devices { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? MaxDevices { get; set; }
 }
 
 /// <summary>

@@ -1,8 +1,9 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using DDD.Abstractions.Infrastructure;
+using DDD.Roles;
 using Microsoft.IdentityModel.Tokens;
-using DDD.Application.Contracts.Abstractions.Infrastructure;
 
 namespace DDD.Infrastructure.Auth;
 

@@ -19,7 +19,8 @@ cd money_app && flutter run -d chrome                    # trỏ sẵn vào :517
 ```
 
 Tài khoản demo: **demo@supperapp.com / Demo@12345**. Dữ liệu mẫu tạo lại bằng
-`dotnet run --project src/DDD.DbMigrator -- demo` (5 ví, 19 giao dịch, ngân sách, mục tiêu, nhắc nhở).
+`dotnet run --project src/DDD.DbMigrator -- demo` (7 ví — 3 trong đó có đặt mục tiêu tiết
+kiệm, xem mục "Ba quy tắc về tiền" — giao dịch, ngân sách, nhắc nhở).
 
 ## Giao kèo giữa API và client
 
@@ -41,9 +42,15 @@ Thông điệp trong `error.message` viết tiếng Việt và hiển thị th�
 
 ## Ba quy tắc về tiền, vi phạm là ra số sai
 
-**Không cộng hai loại tiền với nhau.** Ví USD và ví VND tồn tại song song, app không có tỷ giá.
-Mọi phép cộng phải lọc theo `Currency` trước. Trước đây 40 USD từng bị cộng thẳng vào ngân sách VND
-thành `10.235.040` — sai kiểu này không crash, chỉ âm thầm ra số vô lý.
+**Không cộng hai loại tiền với nhau.** Ví USD và ví VND tồn tại song song, và **không phép tính lưu
+trữ nào** (số dư, tổng thu/chi, ngân sách...) được quy đổi qua tỷ giá — mọi phép cộng phải lọc theo
+`Currency` trước. Trước đây 40 USD từng bị cộng thẳng vào ngân sách VND thành `10.235.040` — sai kiểu
+này không crash, chỉ âm thầm ra số vô lý.
+
+Có một API tỉ giá (`GET /api/exchange-rates`, xem `DDD.ExchangeRates`) nhưng nó **chỉ để gợi ý số
+tiền lúc nhập liệu** (`showCurrencyConverterSheet` bên app) — người dùng gõ một loại tiền khác, app
+điền sẵn số đã quy đổi vào ô Số tiền để họ tự sửa tiếp. Không nơi nào khác được gọi API này để tính
+lại số dư/tổng đã lưu; quy tắc "không cộng hai loại tiền" ở trên vẫn giữ nguyên.
 
 **Giao dịch tương lai không tính vào "đã chi".** Người dùng ghi trước giao dịch của tháng sau là
 chuyện thường. Mọi query tính số đã tiêu phải có `TransactionDate <= now`.

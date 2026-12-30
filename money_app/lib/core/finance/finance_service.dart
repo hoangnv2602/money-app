@@ -1,0 +1,230 @@
+import 'package:drift/drift.dart';
+
+import '../database/app_database.dart';
+import '../utils/money.dart';
+import 'finance_calculator.dart';
+import 'finance_local_datasource.dart';
+
+/// Trả lời các câu hỏi về tiền bằng dữ liệu trong máy.
+///
+/// Đây là nơi duy nhất màn hình nên hỏi "tháng này tiêu bao nhiêu", "ví này còn bao
+/// nhiêu" — không hỏi API nữa. Nhờ vậy mở app lúc không có mạng vẫn thấy đủ số.
+class FinanceService {
+  static const String defaultCurrency = 'VND';
+
+  final FinanceLocalDataSource _local;
+  final AppDatabase _database;
+
+  /// Nguồn thời gian. Tách ra được để test cố định mốc "bây giờ": số đã tiêu phụ thuộc
+  /// mốc này (khoản ghi cho ngày mai chưa tính), nên test dùng giờ thật sẽ tự đỏ khi
+  /// thời gian trôi qua.
+  final DateTime Function() _clock;
+
+  FinanceService(this._local, this._database, {DateTime Function()? clock})
+    : _clock = clock ?? (() => DateTime.now().toUtc());
+
+  Stream<void> watchChanges() => _local.watchChanges();
+
+  /// Ngày của giao dịch cũ nhất; null khi chưa có giao dịch nào.
+  Future<DateTime?> earliestTransactionDate() =>
+      _local.earliestTransactionDate();
+
+  /// Số dư hiện tại của một ví, tính bằng đơn vị hiển thị.
+  Future<double> walletBalance(String walletId) async {
+    final rows = await _local.getRows();
+    final initial = (await _local.getInitialBalances())[walletId] ?? 0;
+
+    return Money.fromStorage(
+      FinanceCalculator.walletBalance(
+        walletId: walletId,
+        initialBalance: initial,
+        rows: rows,
+      ),
+    );
+  }
+
+  /// Số dư của mọi ví cùng lúc — rẻ hơn gọi [walletBalance] cho từng ví, vì chỉ đọc
+  /// bảng giao dịch một lần.
+  Future<Map<String, double>> allWalletBalances() async {
+    final rows = await _local.getRows();
+    final initials = await _local.getInitialBalances();
+
+    return {
+      for (final entry in initials.entries)
+        entry.key: Money.fromStorage(
+          FinanceCalculator.walletBalance(
+            walletId: entry.key,
+            initialBalance: entry.value,
+            rows: rows,
+          ),
+        ),
+    };
+  }
+
+  /// Tổng thu/chi của một kỳ.
+  ///
+  /// [currency] bỏ trống thì suy ra giống hệt API: lọc theo ví thì lấy tiền của ví đó,
+  /// xem gộp thì lấy theo ví mặc định. Không khớp cách suy này là app và server hiển
+  /// thị hai loại tiền khác nhau cho cùng một màn hình.
+  Future<Totals> totals({
+    String? walletId,
+    DateTime? start,
+    DateTime? end,
+    String? currency,
+  }) async {
+    final rows = await _local.getRows();
+
+    return FinanceCalculator.totals(
+      rows: rows,
+      currency: currency ?? await resolveCurrency(walletId),
+      walletId: walletId,
+      start: start,
+      end: end,
+    );
+  }
+
+  /// Số dư đầu kỳ và cuối kỳ, dùng cho phần tóm tắt của sổ giao dịch khi người dùng
+  /// chọn chế độ hiển thị "Số dư đầu/cuối" thay vì "Tiền vào/Tiền ra" (xem
+  /// `OverviewDisplayModeCubit`).
+  ///
+  /// [walletId] bỏ trống = gộp mọi ví cùng [currency] — hai vế chuyển ví giữa các ví đó
+  /// tự triệt tiêu khi gộp, xem [FinanceCalculator.balanceUpTo].
+  /// [start]/[end] lấy thẳng từ [TransactionLoaded], cùng quy ước: cả hai null là toàn
+  /// bộ lịch sử, [end] null là kỳ "Tương lai" (không có điểm dừng).
+  Future<(double opening, double closing)> periodBalance({
+    required String currency,
+    String? walletId,
+    DateTime? start,
+    DateTime? end,
+  }) async {
+    final rows = await _local.getRows();
+    final wallets =
+        await (_database.select(_database.walletsTable)..where(
+              (tbl) =>
+                  tbl.isDeleted.equals(false) & tbl.currency.equals(currency),
+            ))
+            .get();
+
+    final walletIds = walletId != null
+        ? {walletId}
+        : wallets.map((w) => w.walletId).toSet();
+
+    final initialSum = wallets
+        .where((w) => walletIds.contains(w.walletId))
+        .fold<int>(0, (sum, w) => sum + w.initialBalance);
+
+    // "Đầu kỳ" là số dư ngay TRƯỚC kỳ này. start = null nghĩa là xem toàn bộ lịch sử,
+    // tức không có gì trước đó — đầu kỳ khi ấy đúng bằng số dư ban đầu của ví, không
+    // tính giao dịch nào. Có start thì cắt ở một giây trước nó — Drift lưu DateTime độ
+    // phân giải giây (xem transaction_period.dart), giống cách app tự tính ranh giới
+    // giữa hai kỳ liền nhau ở đó.
+    final opening = start == null
+        ? initialSum
+        : initialSum +
+              FinanceCalculator.balanceUpTo(
+                rows: rows,
+                currency: currency,
+                walletIds: walletIds,
+                upTo: start.subtract(const Duration(seconds: 1)),
+              );
+
+    final closing =
+        initialSum +
+        FinanceCalculator.balanceUpTo(
+          rows: rows,
+          currency: currency,
+          walletIds: walletIds,
+          upTo: end,
+        );
+
+    return (Money.fromStorage(opening), Money.fromStorage(closing));
+  }
+
+  /// Tổng thu (hoặc chi) gộp theo danh mục — xem [FinanceCalculator.categoryBreakdown].
+  Future<List<CategoryAmount>> categoryBreakdown({
+    required String currency,
+    required bool isIncomeSide,
+    String? walletId,
+    DateTime? start,
+    DateTime? end,
+  }) async {
+    final rows = await _local.getRows();
+
+    return FinanceCalculator.categoryBreakdown(
+      rows: rows,
+      currency: currency,
+      isIncomeSide: isIncomeSide,
+      walletId: walletId,
+      start: start,
+      end: end,
+    );
+  }
+
+  /// Tổng đúng một loại giao dịch — xem [FinanceCalculator.totalByType].
+  Future<double> totalByType({
+    required int type,
+    required String currency,
+    String? walletId,
+    DateTime? start,
+    DateTime? end,
+  }) async {
+    final rows = await _local.getRows();
+
+    return Money.fromStorage(
+      FinanceCalculator.totalByType(
+        rows: rows,
+        type: type,
+        currency: currency,
+        walletId: walletId,
+        start: start,
+        end: end,
+      ),
+    );
+  }
+
+  /// Số đã tiêu của một ngân sách trong kỳ [startDate]..[endDate].
+  Future<double> spent({
+    required DateTime startDate,
+    required DateTime endDate,
+    required String currency,
+    String? walletId,
+    String? categoryId,
+    DateTime? now,
+  }) async {
+    final rows = await _local.getRows();
+
+    return Money.fromStorage(
+      FinanceCalculator.spent(
+        rows: rows,
+        startDate: startDate,
+        endDate: endDate,
+        currency: currency,
+        now: now ?? _clock(),
+        walletId: walletId,
+        categoryId: categoryId,
+      ),
+    );
+  }
+
+  /// Loại tiền của phạm vi đang xem — bản sao của `ResolveCurrencyAsync` bên API.
+  Future<String> resolveCurrency(String? walletId) async {
+    final wallets = await (_database.select(
+      _database.walletsTable,
+    )..where((tbl) => tbl.isDeleted.equals(false))).get();
+
+    if (wallets.isEmpty) return defaultCurrency;
+
+    if (walletId != null) {
+      for (final wallet in wallets) {
+        if (wallet.walletId == walletId) return wallet.currency;
+      }
+      return defaultCurrency;
+    }
+
+    for (final wallet in wallets) {
+      if (wallet.isDefault) return wallet.currency;
+    }
+
+    return defaultCurrency;
+  }
+}

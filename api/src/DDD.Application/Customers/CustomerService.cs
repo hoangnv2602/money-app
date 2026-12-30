@@ -1,0 +1,137 @@
+using DDD.Abstractions.Infrastructure;
+using DDD.Wallets;
+
+namespace DDD.Customers;
+
+public class CustomerService : ICustomerService
+{
+    private readonly ICustomerRepository _customerRepository;
+    private readonly IWalletRepository _walletRepository;
+    private readonly IPasswordHasher _passwordHasher;
+
+    public CustomerService(
+        ICustomerRepository customerRepository,
+        IWalletRepository walletRepository,
+        IPasswordHasher passwordHasher)
+    {
+        _customerRepository = customerRepository;
+        _walletRepository = walletRepository;
+        _passwordHasher = passwordHasher;
+    }
+
+    public async Task<CustomerDto?> GetByIdAsync(Guid id)
+    {
+        var customer = await _customerRepository.GetByIdAsync(id);
+        return customer == null ? null : MapToDto(customer);
+    }
+
+    public async Task<List<CustomerDto>> GetAllAsync(int page = 1, int pageSize = 10)
+    {
+        var customers = await _customerRepository.GetAllAsync(page, pageSize);
+        return customers.Select(MapToDto).ToList();
+    }
+
+    public async Task<int> GetTotalCountAsync()
+    {
+        return await _customerRepository.GetTotalCountAsync();
+    }
+
+    public async Task<CustomerDto> CreateAsync(CreateCustomerRequest request)
+    {
+        // Check if email already exists
+        var existing = await _customerRepository.GetByEmailAsync(request.Email);
+        if (existing != null)
+            throw new InvalidOperationException("Email already registered");
+
+        var customer = new Customer
+        {
+            Email = request.Email,
+            PasswordHash = _passwordHasher.Hash(request.Password),
+            FullName = request.FullName,
+            PhoneNumber = request.PhoneNumber,
+            IsActive = true
+        };
+
+        await _customerRepository.AddAsync(customer);
+        return MapToDto(customer);
+    }
+
+    public async Task<CustomerDto> UpdateAsync(Guid id, UpdateCustomerRequest request)
+    {
+        var customer = await _customerRepository.GetByIdAsync(id);
+        if (customer == null) throw new InvalidOperationException("Customer not found");
+
+        if (request.FullName != null)
+        {
+            EnsureTextFits(request.FullName, 100, "Họ và tên");
+            customer.FullName = request.FullName;
+        }
+
+        if (request.PhoneNumber != null)
+        {
+            EnsureTextFits(request.PhoneNumber, 20, "Số điện thoại");
+            customer.PhoneNumber = request.PhoneNumber;
+        }
+
+        if (request.AvatarUrl != null)
+        {
+            EnsureTextFits(request.AvatarUrl, 255, "Ảnh đại diện");
+            customer.AvatarUrl = request.AvatarUrl;
+        }
+
+        if (request.Address != null)
+        {
+            EnsureTextFits(request.Address, 500, "Địa chỉ");
+            customer.Address = request.Address;
+        }
+
+        if (request.DateOfBirth.HasValue)
+        {
+            EnsureHasTimeZone(request.DateOfBirth.Value, "Ngày sinh");
+            customer.DateOfBirth = request.DateOfBirth;
+        }
+
+        customer.UpdatedAt = DateTime.UtcNow;
+        await _customerRepository.UpdateAsync(customer);
+        return MapToDto(customer);
+    }
+
+    private static void EnsureTextFits(string value, int maxLength, string field)
+    {
+        if (value.Length > maxLength)
+            throw new ArgumentException($"{field} không được dài quá {maxLength} ký tự.");
+    }
+
+    /// <summary>
+    /// Cột <c>DateOfBirth</c> là <c>timestamp with time zone</c>; Npgsql từ chối
+    /// <c>DateTime</c> có <c>Kind=Unspecified</c>. Server không đoán hộ được múi giờ.
+    /// </summary>
+    private static void EnsureHasTimeZone(DateTime value, string field)
+    {
+        if (value.Kind == DateTimeKind.Unspecified)
+            throw new ArgumentException($"{field} phải kèm múi giờ, ví dụ 2026-08-22T10:00:00Z.");
+    }
+
+    public async Task DeleteAsync(Guid id)
+    {
+        await _customerRepository.DeleteAsync(id);
+    }
+
+    private static CustomerDto MapToDto(Customer customer)
+    {
+        return new CustomerDto
+        {
+            Id = customer.Id,
+            Email = customer.Email,
+            FullName = customer.FullName,
+            PhoneNumber = customer.PhoneNumber,
+            AvatarUrl = customer.AvatarUrl,
+            Address = customer.Address,
+            DateOfBirth = customer.DateOfBirth,
+            LastLoginAt = customer.LastLoginAt,
+            IsActive = customer.IsActive,
+            EmailVerified = customer.EmailVerified,
+            CreatedAt = customer.CreatedAt
+        };
+    }
+}

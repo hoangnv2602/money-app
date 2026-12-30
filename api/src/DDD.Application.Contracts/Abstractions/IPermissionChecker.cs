@@ -1,4 +1,4 @@
-namespace DDD.Application.Contracts.Abstractions;
+namespace DDD.Abstractions;
 
 /// <summary>
 /// Kiểm tra người đang đăng nhập có quyền nào đó không.

@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   cupertino_icons: ^1.0.8
   
   # State Management
@@ -21,14 +23,27 @@ dependencies:
   # Database
   drift: ^2.28.2
   sqlite3_flutter_libs: ^0.5.40
-  sqflite: ^2.4.2
   path: ^1.9.1
   path_provider: ^2.1.5
 
   # Networking
   dio: ^5.8.0
   connectivity_plus: ^6.1.5
-  
+
+  # Xuất file CSV: chia sẻ/lưu trên di động, tải xuống qua trình duyệt trên web.
+  share_plus: ^10.1.4
+  web: ^1.1.1
+
+  # Đăng nhập bằng Google
+  google_sign_in: ^6.3.0
+  flutter_svg: ^2.2.1
+
+  # Push notification
+  firebase_core: ^4.14.0
+  firebase_messaging: ^16.6.0
+  flutter_local_notifications: ^22.3.0
+  permission_handler: ^13.0.1
+
   # Routing
   go_router: ^14.8.1
   
@@ -38,22 +53,22 @@ dependencies:
   
   # Utilities
   intl: ^0.20.2
+  # Id sinh tại máy: bản ghi phải tồn tại đầy đủ trước khi server biết tới nó.
+  uuid: ^4.5.1
   logger: ^2.5.0
-  freezed_annotation: ^3.0.0
-  json_annotation: ^4.9.0
-  rxdart: ^0.28.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Chỉ dùng trong test migration: dựng lại schema cũ bằng SQL thô trước khi mở app.
+  sqlite3: ^2.4.6
   flutter_lints: ^6.0.0
   build_runner: ^2.4.15
   drift_dev: ^2.28.2
-  freezed: ^3.0.0
-  json_serializable: ^6.9.4
 
 flutter:
   uses-material-design: true
+  generate: true
 
   # Roboto đóng gói kèm app thay vì tải từ mạng: app dùng được khi offline và chữ
   # không nhảy font ở khung hình đầu. Bản chép từ material_fonts của Flutter SDK,

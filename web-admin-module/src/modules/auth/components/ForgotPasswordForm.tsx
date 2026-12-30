@@ -7,7 +7,7 @@ import { Loader2, CheckCircle } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-import { forgotPasswordApi } from "@/modules/auth/api";
+import { authApi } from "@/modules/auth/api";
 
 interface ForgotPasswordFormProps {
   onSuccess?: () => void;
@@ -25,7 +25,7 @@ export function ForgotPasswordForm({ onSuccess }: ForgotPasswordFormProps) {
     setIsLoading(true);
 
     try {
-      await forgotPasswordApi({ email });
+      await authApi.forgotPassword({ email });
       setIsSubmitted(true);
       onSuccess?.();
     } catch {

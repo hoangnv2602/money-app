@@ -3,8 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/google_logo.dart';
+import '../../../device/presentation/widgets/device_limit_sheet.dart';
 import '../cubit/auth_cubit.dart';
+import 'forgot_password_page.dart';
+import '../../../../core/utils/app_log.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -27,6 +33,10 @@ class _LoginPageState extends State<LoginPage> {
   bool _isLogin = true;
   final _nameController = TextEditingController();
 
+  /// Hết hạn mức thiết bị có thể xảy ra sau lượt đăng nhập bằng mật khẩu lẫn Google —
+  /// cần nhớ lượt nào vừa chạy để `_askWhichDeviceToRevoke` gọi lại đúng cách.
+  bool _lastAttemptWasGoogle = false;
+
   late final AuthCubit _authCubit;
 
   @override
@@ -47,6 +57,7 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
+    _lastAttemptWasGoogle = false;
     try {
       if (_isLogin) {
         await _authCubit.login(_emailController.text, _passwordController.text);
@@ -59,15 +70,56 @@ class _LoginPageState extends State<LoginPage> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lỗi: ${e.toString()}')),
-        );
+        AppLog.error('Lỗi: ${AppException.from(e).message}');
       }
+    }
+  }
+
+  void _openForgotPassword() => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ForgotPasswordPage(initialEmail: _emailController.text.trim()),
+        ),
+      );
+
+  Future<void> _submitGoogle() async {
+    _lastAttemptWasGoogle = true;
+    try {
+      await _authCubit.loginWithGoogle();
+    } catch (e) {
+      if (mounted) {
+        AppLog.error('Lỗi: ${AppException.from(e).message}');
+      }
+    }
+  }
+
+  /// Hết hạn mức thiết bị: hỏi ngay muốn đăng xuất cái nào rồi đăng nhập lại kèm lựa
+  /// chọn đó. Không tự chọn hộ — đăng xuất sai thiết bị là người dùng mất phiên đang dùng.
+  Future<void> _askWhichDeviceToRevoke(AuthDeviceLimitReached state) async {
+    final revokeDeviceId = await showDeviceLimitSheet(
+      context,
+      message: state.message,
+      maxDevices: state.maxDevices,
+      devices: state.devices,
+    );
+
+    if (!mounted || revokeDeviceId == null) return;
+
+    if (_lastAttemptWasGoogle) {
+      await _authCubit.loginWithGoogle(revokeDeviceId: revokeDeviceId);
+    } else {
+      await _authCubit.login(
+        _emailController.text,
+        _passwordController.text,
+        revokeDeviceId: revokeDeviceId,
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocProvider<AuthCubit>.value(
       value: _authCubit,
       child: Scaffold(
@@ -76,10 +128,10 @@ class _LoginPageState extends State<LoginPage> {
             listener: (context, state) {
               if (state is AuthAuthenticated) {
                 context.go('/main');
+              } else if (state is AuthDeviceLimitReached) {
+                _askWhichDeviceToRevoke(state);
               } else if (state is AuthError) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(state.message)),
-                );
+                AppLog.error(state.message);
               }
             },
             child: SingleChildScrollView(
@@ -97,7 +149,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      _isLogin ? 'Chào mừng trở lại' : 'Tạo tài khoản mới',
+                      _isLogin ? l10n.loginWelcomeBack : l10n.loginCreateAccount,
                       style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: AppTheme.textPrimary,
@@ -106,9 +158,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      _isLogin
-                          ? 'Đăng nhập để quản lý tài chính'
-                          : 'Đăng ký để bắt đầu sử dụng',
+                      _isLogin ? l10n.loginSubtitleLogin : l10n.loginSubtitleRegister,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             color: AppTheme.textSecondary,
                           ),
@@ -118,14 +168,14 @@ class _LoginPageState extends State<LoginPage> {
                     if (!_isLogin) ...[
                       TextFormField(
                         controller: _nameController,
-                        decoration: const InputDecoration(
-                          labelText: 'Họ và tên',
-                          prefixIcon: Icon(Icons.person_outline),
+                        decoration: InputDecoration(
+                          labelText: l10n.fullName,
+                          prefixIcon: const Icon(Icons.person_outline),
                         ),
                         textInputAction: TextInputAction.next,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Vui lòng nhập họ tên';
+                            return l10n.pleaseEnterFullName;
                           }
                           return null;
                         },
@@ -134,18 +184,18 @@ class _LoginPageState extends State<LoginPage> {
                     ],
                     TextFormField(
                       controller: _emailController,
-                      decoration: const InputDecoration(
-                        labelText: 'Email',
-                        prefixIcon: Icon(Icons.email_outlined),
+                      decoration: InputDecoration(
+                        labelText: l10n.email,
+                        prefixIcon: const Icon(Icons.email_outlined),
                       ),
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Vui lòng nhập email';
+                          return l10n.pleaseEnterEmail;
                         }
                         if (!value.contains('@')) {
-                          return 'Vui lòng nhập email hợp lệ';
+                          return l10n.pleaseEnterValidEmail;
                         }
                         return null;
                       },
@@ -154,7 +204,7 @@ class _LoginPageState extends State<LoginPage> {
                     TextFormField(
                       controller: _passwordController,
                       decoration: InputDecoration(
-                        labelText: 'Mật khẩu',
+                        labelText: l10n.password,
                         prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
                           icon: Icon(
@@ -172,15 +222,23 @@ class _LoginPageState extends State<LoginPage> {
                       onFieldSubmitted: (_) => _submit(),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Vui lòng nhập mật khẩu';
+                          return l10n.pleaseEnterPassword;
                         }
                         if (value.length < 6) {
-                          return 'Mật khẩu phải có ít nhất 6 ký tự';
+                          return l10n.passwordTooShort;
                         }
                         return null;
                       },
                     ),
-                    const SizedBox(height: 32),
+                    if (_isLogin)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: _openForgotPassword,
+                          child: Text(l10n.forgotPassword),
+                        ),
+                      ),
+                    SizedBox(height: _isLogin ? 12 : 32),
                     BlocBuilder<AuthCubit, AuthState>(
                       builder: (context, state) {
                         final isLoading = state is AuthLoading;
@@ -196,7 +254,54 @@ class _LoginPageState extends State<LoginPage> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : Text(_isLogin ? 'Đăng nhập' : 'Tạo tài khoản'),
+                              : Text(_isLogin ? l10n.login : l10n.createAccount),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        const Expanded(child: Divider()),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(
+                            l10n.or,
+                            style: TextStyle(color: AppTheme.textSecondary),
+                          ),
+                        ),
+                        const Expanded(child: Divider()),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    BlocBuilder<AuthCubit, AuthState>(
+                      builder: (context, state) {
+                        final isLoading = state is AuthLoading;
+
+                        return OutlinedButton(
+                          onPressed: isLoading ? null : _submitGoogle,
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: AppTheme.cardColor,
+                            foregroundColor: AppTheme.textPrimary,
+                            side: BorderSide(color: AppTheme.borderColor),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const GoogleLogo(size: 20),
+                              const SizedBox(width: 12),
+                              Text(
+                                l10n.continueWithGoogle,
+                                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                      color: AppTheme.textPrimary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                            ],
+                          ),
                         );
                       },
                     ),
@@ -204,9 +309,7 @@ class _LoginPageState extends State<LoginPage> {
                     TextButton(
                       onPressed: () => setState(() => _isLogin = !_isLogin),
                       child: Text(
-                        _isLogin
-                            ? 'Chưa có tài khoản? Đăng ký'
-                            : 'Đã có tài khoản? Đăng nhập',
+                        _isLogin ? l10n.noAccountYetRegister : l10n.alreadyHaveAccountLogin,
                       ),
                     ),
                   ],

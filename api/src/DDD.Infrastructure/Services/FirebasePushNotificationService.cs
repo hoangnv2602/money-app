@@ -1,0 +1,76 @@
+using DDD.Abstractions.Infrastructure;
+using FirebaseAdmin;
+using FirebaseAdmin.Messaging;
+using Google.Apis.Auth.OAuth2;
+using Microsoft.Extensions.Logging;
+
+namespace DDD.Infrastructure.Services;
+
+/// <summary>
+/// Gửi push qua Firebase Cloud Messaging bằng Firebase Admin SDK. Ở máy dev chưa cấu hình
+/// service-account thì im lặng bỏ qua (chỉ log cảnh báo) thay vì làm sập luồng nghiệp vụ gọi vào.
+/// </summary>
+public class FirebasePushNotificationService : IPushNotificationService
+{
+    private readonly ILogger<FirebasePushNotificationService> _logger;
+    private readonly Lazy<FirebaseApp?> _app;
+
+    public FirebasePushNotificationService(FirebaseOptions options, ILogger<FirebasePushNotificationService> logger)
+    {
+        _logger = logger;
+        _app = new Lazy<FirebaseApp?>(() => CreateApp(options));
+    }
+
+    public async Task SendToDeviceTokensAsync(
+        IReadOnlyCollection<string> deviceTokens,
+        string title,
+        string body,
+        IDictionary<string, string>? data = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (deviceTokens.Count == 0) return;
+
+        var app = _app.Value;
+        if (app is null)
+        {
+            _logger.LogWarning(
+                "Bỏ qua gửi push \"{Title}\": chưa cấu hình Firebase:ServiceAccountJson.", title);
+            return;
+        }
+
+        var message = new MulticastMessage
+        {
+            Tokens = deviceTokens.ToList(),
+            Notification = new Notification { Title = title, Body = body },
+            Data = data as IReadOnlyDictionary<string, string> ?? data?.ToDictionary(kv => kv.Key, kv => kv.Value)
+        };
+
+        try
+        {
+            var response = await FirebaseMessaging.GetMessaging(app)
+                .SendEachForMulticastAsync(message, cancellationToken);
+
+            if (response.FailureCount > 0)
+            {
+                _logger.LogWarning(
+                    "Gửi push \"{Title}\" thất bại cho {FailureCount}/{Total} thiết bị.",
+                    title, response.FailureCount, deviceTokens.Count);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Không gửi được push \"{Title}\".", title);
+        }
+    }
+
+    private static FirebaseApp? CreateApp(FirebaseOptions options)
+    {
+        if (string.IsNullOrWhiteSpace(options.ServiceAccountJson))
+            return null;
+
+        return FirebaseApp.Create(new AppOptions
+        {
+            Credential = GoogleCredential.FromJson(options.ServiceAccountJson)
+        });
+    }
+}

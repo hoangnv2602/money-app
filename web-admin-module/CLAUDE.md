@@ -20,15 +20,54 @@ API mặc định ở `http://localhost:5177`, đổi bằng `NEXT_PUBLIC_API_UR
 
 ```
 src/modules/<tên>/
-├── components/    # component riêng của module
-├── hooks/         # useXxx (query) + useXxxMutations (mutation)
-├── schemas/       # Zod
-├── types/
-├── utils/
-└── index.ts       # nơi duy nhất module này được import từ bên ngoài
+├── api/<tên>.api.ts   # gọi HTTP, xuất một object: rolesApi.getAll / .create / ...
+├── components/        # component riêng của module
+├── hooks/             # useXxx (query) + useXxxMutations (mutation)
+├── pages/             # component trang; app/**/page.tsx chỉ render lại nó
+├── schemas/           # Zod
+├── types/             # khớp DTO bên api/src/DDD.Application.Contracts/
+├── utils/             # hàm thuần: format nhãn, màu badge
+└── index.ts           # nơi duy nhất module này được import từ bên ngoài
 ```
 
-Import chéo module thì đi qua `index.ts`, đừng trỏ sâu vào đường dẫn nội bộ.
+**Chỉ tạo folder khi thật sự có nội dung.** `profile` và `settings` từng có sẵn sáu
+folder rỗng, làm mọi người tưởng module đó phức tạp hơn thực tế.
+
+**Không có tầng `services/`.** Các `XxxService` cũ chỉ là chỗ chứa hàm format nhãn và
+màu badge — không có state, không có phụ thuộc — nên chúng là `utils/`. Bọc chúng trong
+class rồi export một singleton chỉ thêm một lớp `xxxService.` phải gõ.
+
+**Tầng `api/` một object cho cả module.** Query string dựng bằng `withQuery` ở
+`shared/lib/query.ts`, đừng tự viết lại `URLSearchParams` — mỗi bản viết tay lại quên
+một luật khác nhau (giá trị `"all"` của ô lọc, chuỗi rỗng, số 0).
+
+**Import chéo module thì đi qua `index.ts`**, đừng trỏ sâu vào đường dẫn nội bộ. Trong
+cùng một module thì trỏ sâu là bình thường.
+
+**`types/` phải khớp DTO bên `api/`.** `RoleDto` từng thiếu `type`/`isAllAccess` và
+`PermissionDto` thì bị gán thêm `canView`/`canCreate`/... vốn chưa bao giờ tồn tại —
+`yarn typecheck` khi đó hỏng 28 chỗ.
+
+**Module `permissions` chỉ đọc.** API không có `POST`/`PUT`/`DELETE` cho quyền (quyền do
+`PermissionDefinitions` bên `api/` khai và seeder ghi vào DB). Đừng thêm lại đường ghi.
+
+## Form
+
+**Ô nhập sai thì `aria-invalid` lo phần hiển thị.** `Input`, `SelectTrigger` và
+`NativeSelect` đều có sẵn class `aria-invalid:` cho viền đỏ + vầng đỏ, nên field chỉ cần
+truyền `aria-invalid={!!form.formState.errors.<field>}`. Đừng tự thêm class đỏ tại chỗ:
+class `focus-visible` sẽ ghi đè và bấm vào ô là viền đỏ biến mất.
+
+**`<select>` thô dùng `NativeSelect` ở `shared/ui/native-select.tsx`**, đừng tự viết class.
+Ba form từng mỗi form một chuỗi class riêng — cái `h-9`, cái `h-10`, ring lúc 1px lúc 2px.
+
+**Form nào có nhiều field thì dùng react-hook-form + Zod**, một schema cho cả tạo và sửa.
+Hai schema với hai hình dạng khác nhau buộc component nhận union của hai kiểu, và trên
+union thì `errors.<field>` của field chỉ có ở một nhánh sẽ không tồn tại — đó là lỗi type
+đã xảy ra ở cả `RoleForm` và `AdminUserDialog`.
+
+`ForgotPasswordForm`, `ResetPasswordForm` và `ProfilePage` vẫn dùng `useState` với một
+biến `error` chung, chưa chuyển sang react-hook-form.
 
 ## Cần biết
 
@@ -37,6 +76,6 @@ Import chéo module thì đi qua `index.ts`, đừng trỏ sâu vào đường d
 **Admin gọi được các route theo `customerId`** (ví dụ `/api/wallets/customer/{id}`) vì token có role
 `Admin`; app người dùng cuối thì không. Đừng bê pattern của app sang đây và ngược lại.
 
-**Còn sót khái niệm `Book` đã bị xoá:** `src/modules/dashboard/types/index.ts` vẫn khai `totalBooks` và
-`DashboardPage.tsx` vẫn hiển thị nó. API không còn trả trường này nên ô đó luôn hiện `0`. Sửa khi nào
-động tới dashboard.
+**`shared/lib/http.ts` đọc token từ `@/modules/auth/store`** — tầng shared phụ thuộc vào
+một module, ngược chiều mong đợi. Chạy được vì store không import ngược lại http, nhưng
+đừng làm cho vòng phụ thuộc đó sâu thêm.

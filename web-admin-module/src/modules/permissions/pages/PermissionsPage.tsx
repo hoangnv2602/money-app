@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback, useMemo } from "react"
+import { useState, useCallback } from "react"
 import { usePermissions } from "@/modules/permissions/hooks"
 import { PermissionTable } from "@/modules/permissions/components"
 import { useDebounce } from "@/shared/hooks"
@@ -19,12 +19,9 @@ export function PermissionsPage() {
     module: moduleFilter,
   })
 
-  // Lấy danh sách module distinct từ data đang hiển thị + cache cũ nếu có
-  const modules = useMemo(() => {
-    if (!data?.items) return []
-    const set = new Set(data.items.map((p) => p.module))
-    return Array.from(set).sort()
-  }, [data?.items])
+  // Danh sách module distinct từ trang đang hiển thị. Không useMemo: React Compiler
+  // đã memo hoá, và dependency [data?.items] viết tay không khớp với cái nó suy ra.
+  const modules = Array.from(new Set((data?.items ?? []).map((p) => p.module))).sort()
 
   const handleSearch = useCallback((value: string) => {
     setSearch(value)
@@ -84,7 +81,6 @@ export function PermissionsPage() {
         ]}
         filterValues={{ module: moduleFilter }}
         onFilterChange={(_key, value) => handleModuleChange(value)}
-        readOnly
       />
     </div>
   )

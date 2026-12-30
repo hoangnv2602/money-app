@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_money_format.dart';
+import '../../../transaction/domain/entities/transaction_period.dart';
 import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
+import '../pages/category_breakdown_detail_page.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Danh mục chi nhiều nhất trong tháng. Server đã gom nhóm và sắp xếp sẵn
 /// (`/transactions/overview`), client chỉ hiển thị.
@@ -13,16 +16,13 @@ class TopSpending extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocBuilder<HomeCubit, HomeState>(
       builder: (context, state) {
         final overview = state is HomeLoaded ? state.overview : null;
         final items = overview?.topSpending ?? const <CategorySpending>[];
-
-        final currency = NumberFormat.currency(
-          locale: 'vi_VN',
-          symbol: (overview?.currency ?? 'VND') == 'VND' ? 'đ' : overview!.currency,
-          decimalDigits: 0,
-        );
+        final currencyCode = overview?.currency ?? 'VND';
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -30,8 +30,8 @@ class TopSpending extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Chi tiêu nhiều nhất',
+                Text(
+                  l10n.topSpending,
                   style: TextStyle(
                     color: AppTheme.textPrimary,
                     fontSize: 16,
@@ -39,10 +39,13 @@ class TopSpending extends StatelessWidget {
                   ),
                 ),
                 GestureDetector(
-                  onTap: () {},
-                  child: const Text(
-                    'Xem chi tiết',
-                    style: TextStyle(color: AppTheme.primaryColor, fontSize: 13),
+                  onTap: () => _openDetail(context, l10n),
+                  child: Text(
+                    l10n.viewDetails,
+                    style: TextStyle(
+                      color: AppTheme.primaryColor,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               ],
@@ -52,7 +55,7 @@ class TopSpending extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.cardColor,
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
@@ -62,7 +65,7 @@ class TopSpending extends StatelessWidget {
                   ),
                 ],
               ),
-              child: _buildContent(state, items, currency),
+              child: _buildContent(l10n, state, items, currencyCode),
             ),
           ],
         );
@@ -70,10 +73,31 @@ class TopSpending extends StatelessWidget {
     );
   }
 
+  /// Home hiển thị theo (tháng, năm) chọn riêng chứ không theo chỉ số kỳ như sổ giao
+  /// dịch/báo cáo — quy đổi sang cùng chỉ số đó (0 = tương lai, 1 = tháng hiện tại) để
+  /// mở đúng kỳ đang xem trên trang chi tiết.
+  void _openDetail(BuildContext context, AppLocalizations l10n) {
+    final cubit = context.read<HomeCubit>();
+    final now = DateTime.now();
+    final back = (now.year - cubit.year) * 12 + (now.month - cubit.month);
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CategoryBreakdownDetailPage(
+          isIncomeSide: false,
+          title: l10n.expenseDetailTitle,
+          initialPeriodIndex: TransactionPeriod.current + back,
+        ),
+      ),
+    );
+  }
+
   Widget _buildContent(
+    AppLocalizations l10n,
     HomeState state,
     List<CategorySpending> items,
-    NumberFormat currency,
+    String currencyCode,
   ) {
     if (state is HomeLoading) {
       return const Center(
@@ -85,11 +109,11 @@ class TopSpending extends StatelessWidget {
     }
 
     if (items.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 16),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
         child: Center(
           child: Text(
-            'Tháng này chưa có khoản chi nào',
+            l10n.noExpensesThisMonth,
             style: TextStyle(color: AppTheme.textSecondary),
           ),
         ),
@@ -100,13 +124,13 @@ class TopSpending extends StatelessWidget {
       children: [
         for (var i = 0; i < items.length; i++) ...[
           if (i > 0) const SizedBox(height: 12),
-          _buildSpendingItem(items[i], currency),
+          _buildSpendingItem(items[i], currencyCode),
         ],
       ],
     );
   }
 
-  Widget _buildSpendingItem(CategorySpending item, NumberFormat currency) {
+  Widget _buildSpendingItem(CategorySpending item, String currencyCode) {
     final color = _parseColor(item.color);
 
     return Row(
@@ -127,7 +151,7 @@ class TopSpending extends StatelessWidget {
             children: [
               Text(
                 item.categoryName,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppTheme.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
@@ -139,7 +163,7 @@ class TopSpending extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: (item.percent / 100).clamp(0.0, 1.0),
                   minHeight: 6,
-                  backgroundColor: Colors.grey.shade200,
+                  backgroundColor: AppTheme.borderColor,
                   valueColor: AlwaysStoppedAnimation(color),
                 ),
               ),
@@ -151,8 +175,8 @@ class TopSpending extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              currency.format(item.amount),
-              style: const TextStyle(
+              AppMoneyFormat.currency(item.amount, currencyCode),
+              style: TextStyle(
                 color: AppTheme.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -160,7 +184,10 @@ class TopSpending extends StatelessWidget {
             ),
             Text(
               '${item.percent.toStringAsFixed(0)}%',
-              style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+              style: TextStyle(
+                color: AppTheme.textSecondary,
+                fontSize: 12,
+              ),
             ),
           ],
         ),

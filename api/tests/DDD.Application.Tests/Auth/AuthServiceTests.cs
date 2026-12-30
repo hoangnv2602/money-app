@@ -1,14 +1,14 @@
-using DDD.Application.Auth;
-using DDD.Application.Contracts.Abstractions;
-using DDD.Application.Contracts.Abstractions.Infrastructure;
-using DDD.Application.Contracts.Auth;
-using DDD.Application.Contracts.Exceptions;
-using DDD.Application.Contracts.Notification;
-using DDD.Domain.Interfaces.Repositories;
+using DDD.Abstractions.Infrastructure;
+using DDD.Abstractions;
+using DDD.AdminUsers;
+using DDD.Auth;
+using DDD.Common;
+using DDD.Customers;
+using DDD.Devices;
+using DDD.Exceptions;
+using DDD.Notifications;
+using DDD.Roles;
 using NSubstitute;
-using AdminEntity = DDD.Domain.Entities.Admin;
-using CustomerEntity = DDD.Domain.Entities.Customer;
-using RefreshTokenEntity = DDD.Domain.Entities.RefreshToken;
 
 namespace DDD.Application.Tests.Auth;
 
@@ -24,6 +24,9 @@ public class AuthServiceTests
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
     private readonly IPasswordResetTokenRepository _resetTokens = Substitute.For<IPasswordResetTokenRepository>();
     private readonly IEmailService _emailService = Substitute.For<IEmailService>();
+    private readonly ICustomerDeviceService _devices = Substitute.For<ICustomerDeviceService>();
+    private readonly IGoogleAuthVerifier _googleAuthVerifier = Substitute.For<IGoogleAuthVerifier>();
+    private readonly ICustomerService _customerService = Substitute.For<ICustomerService>();
     private readonly AuthOptions _options = new()
     {
         AccessTokenLifetimeMinutes = 60,
@@ -34,12 +37,26 @@ public class AuthServiceTests
 
     private AuthService CreateService() => new(
         _customers, _admins, _roles, _refreshTokens, _passwordHasher, _jwtService, _notifications, _options,
-        _currentUser, _resetTokens, _emailService);
+        _currentUser, _resetTokens, _emailService, _devices, _googleAuthVerifier, _customerService);
 
-    private CustomerEntity ArrangeCustomer(string email = "user@test.local")
+    private static DeviceRegistrationDto TestDevice => new()
     {
-        var customer = new CustomerEntity { Id = Guid.NewGuid(), Email = email, PasswordHash = "hash", FullName = "User" };
-        _admins.GetByEmailAsync(email).Returns((AdminEntity?)null);
+        DeviceId = "device-1",
+        DeviceName = "Android 13",
+        Platform = "android"
+    };
+
+    private static LoginRequest LoginOf(string email, string password) => new()
+    {
+        Email = email,
+        Password = password,
+        Device = TestDevice
+    };
+
+    private Customer ArrangeCustomer(string email = "user@test.local")
+    {
+        var customer = new Customer { Id = Guid.NewGuid(), Email = email, PasswordHash = "hash", FullName = "User" };
+        _admins.GetByEmailAsync(email).Returns((Admin?)null);
         _customers.GetByEmailAsync(email).Returns(customer);
         _customers.GetByIdAsync(customer.Id).Returns(customer);
         return customer;
@@ -52,7 +69,7 @@ public class AuthServiceTests
         _passwordHasher.Verify("wrong", customer.PasswordHash).Returns(false);
 
         await Assert.ThrowsAsync<InvalidCredentialsException>(
-            () => CreateService().LoginAsync(customer.Email, "wrong"));
+            () => CreateService().LoginAsync(LoginOf(customer.Email, "wrong")));
     }
 
     [Fact]
@@ -63,7 +80,7 @@ public class AuthServiceTests
         _jwtService.GenerateToken(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<Guid?>())
             .Returns("access-token");
 
-        await CreateService().LoginAsync(customer.Email, "right");
+        await CreateService().LoginAsync(LoginOf(customer.Email, "right"));
 
         _jwtService.Received(1).GenerateToken(customer.Id, customer.Email, "Customer", customer.Id);
     }
@@ -74,10 +91,10 @@ public class AuthServiceTests
         var customer = ArrangeCustomer();
         _passwordHasher.Verify("right", customer.PasswordHash).Returns(true);
 
-        var response = await CreateService().LoginAsync(customer.Email, "right");
+        var response = await CreateService().LoginAsync(LoginOf(customer.Email, "right"));
 
         Assert.False(string.IsNullOrWhiteSpace(response.RefreshToken));
-        await _refreshTokens.Received(1).AddAsync(Arg.Is<RefreshTokenEntity>(t => t.CustomerId == customer.Id));
+        await _refreshTokens.Received(1).AddAsync(Arg.Is<RefreshToken>(t => t.CustomerId == customer.Id));
     }
 
     /// <summary>
@@ -90,10 +107,10 @@ public class AuthServiceTests
         var customer = ArrangeCustomer();
         _passwordHasher.Verify("right", customer.PasswordHash).Returns(true);
 
-        RefreshTokenEntity? saved = null;
-        await _refreshTokens.AddAsync(Arg.Do<RefreshTokenEntity>(t => saved = t));
+        RefreshToken? saved = null;
+        await _refreshTokens.AddAsync(Arg.Do<RefreshToken>(t => saved = t));
 
-        var response = await CreateService().LoginAsync(customer.Email, "right");
+        var response = await CreateService().LoginAsync(LoginOf(customer.Email, "right"));
 
         Assert.NotNull(saved);
         Assert.NotEqual(response.RefreshToken, saved!.TokenHash);
@@ -108,7 +125,7 @@ public class AuthServiceTests
     public async Task Refresh_returns_a_new_access_token_and_rotates_the_refresh_token()
     {
         var customer = ArrangeCustomer();
-        var stored = new RefreshTokenEntity
+        var stored = new RefreshToken
         {
             CustomerId = customer.Id,
             TokenHash = HashOf("old-refresh"),
@@ -128,7 +145,7 @@ public class AuthServiceTests
     [Fact]
     public async Task Refresh_rejects_an_already_revoked_token()
     {
-        _refreshTokens.GetByTokenHashAsync(HashOf("burned")).Returns(new RefreshTokenEntity
+        _refreshTokens.GetByTokenHashAsync(HashOf("burned")).Returns(new RefreshToken
         {
             CustomerId = Guid.NewGuid(),
             TokenHash = HashOf("burned"),
@@ -143,7 +160,7 @@ public class AuthServiceTests
     [Fact]
     public async Task Refresh_rejects_an_expired_token()
     {
-        _refreshTokens.GetByTokenHashAsync(HashOf("stale")).Returns(new RefreshTokenEntity
+        _refreshTokens.GetByTokenHashAsync(HashOf("stale")).Returns(new RefreshToken
         {
             CustomerId = Guid.NewGuid(),
             TokenHash = HashOf("stale"),
@@ -160,27 +177,27 @@ public class AuthServiceTests
     [Fact]
     public async Task Register_returns_a_usable_token_pair()
     {
-        _customers.GetByEmailAsync("new@test.local").Returns((CustomerEntity?)null);
+        _customers.GetByEmailAsync("new@test.local").Returns((Customer?)null);
         _jwtService.GenerateToken(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<Guid?>())
             .Returns("access-token");
 
         var response = await CreateService()
-            .RegisterAsync("new@test.local", "Test@12345", "New User", null);
+            .RegisterAsync(new RegisterRequest { Email = "new@test.local", Password = "Test@12345", FullName = "New User", PhoneNumber = null, Device = TestDevice });
 
         Assert.Equal("access-token", response.AccessToken);
         Assert.False(string.IsNullOrWhiteSpace(response.RefreshToken));
-        await _refreshTokens.Received(1).AddAsync(Arg.Any<RefreshTokenEntity>());
+        await _refreshTokens.Received(1).AddAsync(Arg.Any<RefreshToken>());
     }
 
     [Fact]
     public async Task Register_signs_the_token_as_a_customer_token()
     {
-        _customers.GetByEmailAsync("new@test.local").Returns((CustomerEntity?)null);
+        _customers.GetByEmailAsync("new@test.local").Returns((Customer?)null);
 
-        CustomerEntity? saved = null;
-        await _customers.AddAsync(Arg.Do<CustomerEntity>(c => saved = c));
+        Customer? saved = null;
+        await _customers.AddAsync(Arg.Do<Customer>(c => saved = c));
 
-        await CreateService().RegisterAsync("new@test.local", "Test@12345", "New User", null);
+        await CreateService().RegisterAsync(new RegisterRequest { Email = "new@test.local", Password = "Test@12345", FullName = "New User", PhoneNumber = null, Device = TestDevice });
 
         Assert.NotNull(saved);
         _jwtService.Received(1).GenerateToken(saved!.Id, "new@test.local", "Customer", saved.Id);
@@ -189,40 +206,133 @@ public class AuthServiceTests
     [Fact]
     public async Task AdminRegister_is_open_while_no_admin_exists()
     {
-        _admins.GetAllAsync(1, 1).Returns(new PaginatedResult<AdminEntity> { Total = 0 });
-        _admins.GetByEmailAsync("first@test.local").Returns((AdminEntity?)null);
-        _customers.GetByEmailAsync("first@test.local").Returns((CustomerEntity?)null);
+        _admins.GetAllAsync(1, 1).Returns(new PaginatedResult<Admin> { Total = 0 });
+        _admins.GetByEmailAsync("first@test.local").Returns((Admin?)null);
+        _customers.GetByEmailAsync("first@test.local").Returns((Customer?)null);
         _currentUser.IsAdmin.Returns(false);
 
         var response = await CreateService()
             .AdminRegisterAsync("first@test.local", "pw", "First Admin", null, null);
 
         Assert.NotNull(response.Admin);
-        await _admins.Received(1).AddAsync(Arg.Any<AdminEntity>());
+        await _admins.Received(1).AddAsync(Arg.Any<Admin>());
     }
 
     [Fact]
     public async Task AdminRegister_is_closed_to_anonymous_once_an_admin_exists()
     {
-        _admins.GetAllAsync(1, 1).Returns(new PaginatedResult<AdminEntity> { Total = 1 });
+        _admins.GetAllAsync(1, 1).Returns(new PaginatedResult<Admin> { Total = 1 });
         _currentUser.IsAdmin.Returns(false);
 
         await Assert.ThrowsAsync<ForbiddenAccessException>(
             () => CreateService().AdminRegisterAsync("second@test.local", "pw", "Second Admin", null, null));
 
-        await _admins.DidNotReceive().AddAsync(Arg.Any<AdminEntity>());
+        await _admins.DidNotReceive().AddAsync(Arg.Any<Admin>());
     }
 
     [Fact]
     public async Task AdminRegister_still_works_for_a_signed_in_admin()
     {
-        _admins.GetAllAsync(1, 1).Returns(new PaginatedResult<AdminEntity> { Total = 3 });
-        _admins.GetByEmailAsync("third@test.local").Returns((AdminEntity?)null);
-        _customers.GetByEmailAsync("third@test.local").Returns((CustomerEntity?)null);
+        _admins.GetAllAsync(1, 1).Returns(new PaginatedResult<Admin> { Total = 3 });
+        _admins.GetByEmailAsync("third@test.local").Returns((Admin?)null);
+        _customers.GetByEmailAsync("third@test.local").Returns((Customer?)null);
         _currentUser.IsAdmin.Returns(true);
 
         await CreateService().AdminRegisterAsync("third@test.local", "pw", "Third Admin", null, null);
 
-        await _admins.Received(1).AddAsync(Arg.Any<AdminEntity>());
+        await _admins.Received(1).AddAsync(Arg.Any<Admin>());
+    }
+
+    private static GoogleLoginRequest GoogleLoginOf(string idToken = "id-token") => new()
+    {
+        IdToken = idToken,
+        Device = TestDevice
+    };
+
+    [Fact]
+    public async Task GoogleLogin_creates_a_new_customer_when_the_email_has_never_signed_in()
+    {
+        _googleAuthVerifier.VerifyAsync("id-token", Arg.Any<CancellationToken>())
+            .Returns(new GoogleAuthPayload("google-sub-1", "new@test.local", true, "New Person"));
+        _customers.GetByEmailAsync("new@test.local").Returns((Customer?)null);
+
+        Customer? saved = null;
+        await _customers.AddAsync(Arg.Do<Customer>(c => saved = c));
+
+        var response = await CreateService().GoogleLoginAsync(GoogleLoginOf());
+
+        Assert.NotNull(saved);
+        Assert.Equal("new@test.local", saved!.Email);
+        Assert.Equal("New Person", saved.FullName);
+        Assert.True(saved.EmailVerified);
+        Assert.NotNull(response.Customer);
+    }
+
+    [Fact]
+    public async Task GoogleLogin_signs_into_the_existing_customer_with_the_same_email()
+    {
+        var customer = ArrangeCustomer("existing@test.local");
+        _googleAuthVerifier.VerifyAsync("id-token", Arg.Any<CancellationToken>())
+            .Returns(new GoogleAuthPayload("google-sub-2", customer.Email, true, "Existing"));
+
+        await CreateService().GoogleLoginAsync(GoogleLoginOf());
+
+        await _customers.DidNotReceive().AddAsync(Arg.Any<Customer>());
+        _jwtService.Received(1).GenerateToken(customer.Id, customer.Email, "Customer", customer.Id);
+    }
+
+    [Fact]
+    public async Task GoogleLogin_rejects_an_email_google_has_not_verified()
+    {
+        _googleAuthVerifier.VerifyAsync("id-token", Arg.Any<CancellationToken>())
+            .Returns(new GoogleAuthPayload("google-sub-3", "unverified@test.local", false, "Nobody"));
+
+        await Assert.ThrowsAsync<InvalidCredentialsException>(
+            () => CreateService().GoogleLoginAsync(GoogleLoginOf()));
+
+        await _customers.DidNotReceive().AddAsync(Arg.Any<Customer>());
+    }
+
+    [Fact]
+    public async Task GoogleLogin_rejects_a_deactivated_existing_account()
+    {
+        var customer = ArrangeCustomer("locked@test.local");
+        customer.IsActive = false;
+        _googleAuthVerifier.VerifyAsync("id-token", Arg.Any<CancellationToken>())
+            .Returns(new GoogleAuthPayload("google-sub-4", customer.Email, true, "Locked"));
+
+        await Assert.ThrowsAsync<ForbiddenAccessException>(
+            () => CreateService().GoogleLoginAsync(GoogleLoginOf()));
+    }
+
+    [Fact]
+    public async Task UpdateProfile_delegates_to_the_customer_service_for_the_caller_id()
+    {
+        var customer = ArrangeCustomer();
+        _currentUser.CustomerId.Returns(customer.Id);
+
+        var request = new UpdateCustomerRequest { FullName = "New Name" };
+        _customerService.UpdateAsync(customer.Id, request).Returns(new CustomerDto
+        {
+            Id = customer.Id,
+            Email = customer.Email,
+            FullName = "New Name"
+        });
+
+        var result = await CreateService().UpdateProfileAsync(request);
+
+        Assert.Equal("New Name", result.Customer?.FullName);
+        await _customerService.Received(1).UpdateAsync(customer.Id, request);
+    }
+
+    [Fact]
+    public async Task UpdateProfile_rejects_an_admin_token()
+    {
+        _currentUser.CustomerId.Returns((Guid?)null);
+
+        await Assert.ThrowsAsync<ForbiddenAccessException>(
+            () => CreateService().UpdateProfileAsync(new UpdateCustomerRequest { FullName = "X" }));
+
+        await _customerService.DidNotReceive().UpdateAsync(Arg.Any<Guid>(), Arg.Any<UpdateCustomerRequest>());
     }
 }

@@ -26,7 +26,6 @@ interface PermissionTableProps {
 
 const MODULE_COLORS: Record<string, string> = {
   customers: "bg-blue-100 text-blue-800",
-  books: "bg-yellow-100 text-yellow-800",
   categories: "bg-green-100 text-green-800",
   "subscription plans": "bg-pink-100 text-pink-800",
   "admin users": "bg-purple-100 text-purple-800",

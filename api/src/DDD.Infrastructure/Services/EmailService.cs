@@ -1,4 +1,4 @@
-using DDD.Application.Contracts.Abstractions.Infrastructure;
+using DDD.Abstractions.Infrastructure;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Logging;

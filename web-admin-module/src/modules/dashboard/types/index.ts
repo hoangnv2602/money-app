@@ -16,7 +16,9 @@ export interface TopCategory {
 export interface DashboardStats {
   totalCustomers: number;
   totalRevenue: number;
-  totalBooks: number;
+  /** Tổng số giao dịch. Trường này từng tên là `totalBooks` — mô hình Book đã bị thay
+   * bằng Wallet + Transaction nên API không còn trả tên cũ, ô đó luôn hiện 0. */
+  totalTransactions: number;
   activeSubscriptions: number;
   recentSubscriptions: RecentSubscription[];
   topCategories: TopCategory[];

@@ -1,13 +1,22 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_money_format.dart';
+import '../../../../core/utils/category_icons.dart';
+import '../../../../core/widgets/filter_chip_bar.dart';
+import '../../../../core/widgets/full_screen_sheet.dart';
+import '../../../category/domain/entities/category.dart';
+import '../../../category/domain/repositories/category_repository.dart';
 import '../../domain/entities/budget.dart';
+import '../../domain/entities/budget_overview.dart';
+import '../../domain/entities/budget_period_type.dart';
+import '../widgets/budget_progress_row.dart';
 import '../cubit/budget_cubit.dart';
+import 'budget_form_page.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class BudgetListPage extends StatefulWidget {
   const BudgetListPage({super.key});
@@ -20,11 +29,28 @@ class _BudgetListPageState extends State<BudgetListPage> {
 
   late final BudgetCubit _budgetCubit;
 
+  /// Null = mọi loại kỳ.
+  BudgetPeriodType? _filter;
+
+  /// Ngân sách chỉ giữ id danh mục; icon và màu phải tra từ danh sách danh mục.
+  Map<String, Category> _categories = const {};
+
   @override
   void initState() {
     super.initState();
     // Gọi một lần; trước đây load hai lần liên tiếp (constructor + microtask).
     _budgetCubit = sl<BudgetCubit>()..loadBudgets();
+    _loadCategories();
+  }
+
+  Future<void> _loadCategories() async {
+    try {
+      final categories = await sl<CategoryRepository>().getCategories();
+      if (!mounted) return;
+      setState(() => _categories = {for (final c in categories) c.id: c});
+    } catch (_) {
+      // Thiếu icon thì dòng ngân sách dùng icon mặc định, không đáng chặn cả màn hình.
+    }
   }
 
   @override
@@ -35,25 +61,39 @@ class _BudgetListPageState extends State<BudgetListPage> {
 
   Future<void> _loadBudgets() => _budgetCubit.loadBudgets();
 
-  /// Mở form tạo ngân sách rồi nạp lại khi quay về — nếu không, ngân sách vừa tạo
-  /// sẽ không xuất hiện cho tới lần mở màn hình sau.
-  Future<void> _openBudgetForm() async {
-    await context.push('/home/budget-form');
+  /// Mở form ngân sách rồi nạp lại khi quay về — nếu không, ngân sách vừa tạo hoặc vừa
+  /// sửa sẽ không xuất hiện cho tới lần mở màn hình sau.
+  ///
+  /// Truyền tháng đang xem xuống form: xem tháng sau rồi bấm thêm mà ngân sách rơi vào
+  /// tháng hiện tại là sai.
+  Future<void> _openBudgetForm({Budget? budget}) async {
+    await showFullScreenSheet(
+      context: context,
+      builder: (_) => BudgetFormPage(
+        args: BudgetFormArgs(
+          budget: budget,
+          month: _budgetCubit.month,
+          year: _budgetCubit.year,
+        ),
+      ),
+    );
     if (mounted) await _loadBudgets();
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocProvider<BudgetCubit>.value(
       value: _budgetCubit,
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppTheme.cardColor,
           elevation: 0,
           automaticallyImplyLeading: false,
-          title: const Text(
-            'Ngân sách',
+          title: Text(
+            l10n.budgetTitle,
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -63,42 +103,42 @@ class _BudgetListPageState extends State<BudgetListPage> {
           centerTitle: true,
           actions: [
             IconButton(
-              icon: const Icon(Icons.refresh, color: AppTheme.textSecondary, size: 20),
-              tooltip: 'Tải lại',
+              icon: Icon(Icons.refresh, color: AppTheme.textSecondary, size: 20),
+              tooltip: l10n.reload,
               onPressed: _loadBudgets,
             ),
           ],
         ),
         body: Column(
           children: [
-            _buildMonthNavigator(),
-            Expanded(child: _buildBody()),
+            _buildMonthNavigator(l10n),
+            Expanded(child: _buildBody(l10n)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildMonthNavigator() {
+  Widget _buildMonthNavigator(AppLocalizations l10n) {
     return BlocBuilder<BudgetCubit, BudgetState>(
       builder: (context, state) {
         final month = state is BudgetLoaded ? state.month : _budgetCubit.month;
         final year = state is BudgetLoaded ? state.year : _budgetCubit.year;
 
         return Container(
-          color: Colors.white,
+          color: AppTheme.cardColor,
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               IconButton(
                 onPressed: () => _budgetCubit.shiftMonth(-1),
-                icon: const Icon(Icons.chevron_left, color: AppTheme.textSecondary),
-                tooltip: 'Tháng trước',
+                icon: Icon(Icons.chevron_left, color: AppTheme.textSecondary),
+                tooltip: l10n.previousMonth,
               ),
               Text(
-                'Tháng $month/$year',
-                style: const TextStyle(
+                l10n.monthSlashYear(month, year),
+                style: TextStyle(
                   color: AppTheme.textPrimary,
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -106,8 +146,8 @@ class _BudgetListPageState extends State<BudgetListPage> {
               ),
               IconButton(
                 onPressed: () => _budgetCubit.shiftMonth(1),
-                icon: const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
-                tooltip: 'Tháng sau',
+                icon: Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+                tooltip: l10n.nextMonth,
               ),
             ],
           ),
@@ -116,7 +156,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
     );
   }
 
-  Widget _buildBody() {
+  Widget _buildBody(AppLocalizations l10n) {
     return BlocBuilder<BudgetCubit, BudgetState>(
       builder: (context, state) {
         if (state is BudgetLoading) {
@@ -131,13 +171,13 @@ class _BudgetListPageState extends State<BudgetListPage> {
                 Icon(Icons.error_outline, size: 48, color: Colors.red[300]),
                 const SizedBox(height: 12),
                 Text(
-                  'Không thể tải ngân sách',
+                  l10n.couldNotLoadBudgets,
                   style: TextStyle(color: AppTheme.textSecondary),
                 ),
                 const SizedBox(height: 12),
                 ElevatedButton(
                   onPressed: _loadBudgets,
-                  child: const Text('Thử lại'),
+                  child: Text(l10n.retry),
                 ),
               ],
             ),
@@ -146,25 +186,25 @@ class _BudgetListPageState extends State<BudgetListPage> {
 
         if (state is BudgetLoaded) {
           if (state.budgets.isEmpty) {
-            return _buildEmptyState();
+            return _buildEmptyState(l10n);
           }
-          return _buildBudgetContent(state.budgets);
+          return _buildBudgetContent(l10n, state);
         }
 
-        return _buildEmptyState();
+        return _buildEmptyState(l10n);
       },
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.pie_chart, size: 64, color: AppTheme.textSecondary),
           const SizedBox(height: 16),
-          const Text(
-            'Chưa có ngân sách',
+          Text(
+            l10n.noBudgetsYet,
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -173,45 +213,83 @@ class _BudgetListPageState extends State<BudgetListPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Tạo ngân sách để theo dõi chi tiêu',
+            l10n.createBudgetToTrackSpending,
             style: TextStyle(color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 24),
           ElevatedButton.icon(
-            onPressed: () => context.push('/home/budget-form'),
+            onPressed: _openBudgetForm,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.successColor,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             ),
             icon: const Icon(Icons.add, size: 20),
-            label: const Text('Tạo Ngân sách'),
+            label: Text(l10n.createBudget),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildBudgetContent(List<Budget> budgets) {
+  /// Ngày đại diện cho tháng đang xem: hôm nay nếu là tháng này, không thì ngày đầu tháng.
+  DateTime _anchor(BudgetLoaded state) {
+    final now = DateTime.now();
+    return state.month == now.month && state.year == now.year
+        ? now
+        : DateTime(state.year, state.month, 1);
+  }
+
+  Widget _buildBudgetContent(AppLocalizations l10n, BudgetLoaded state) {
+    final anchor = _anchor(state);
+    final filter = _filter;
+    final visible = filter == null
+        ? BudgetOverview.collapseWeeks(state.budgets, anchor)
+        : state.budgets.where((b) => b.periodType == filter).toList();
+
     // Gom theo loại tiền: một hạn mức 200 USD không cộng chung được với hạn mức VND.
     final groups = <String, List<Budget>>{};
-    for (final b in budgets) {
+    for (final b in visible) {
       groups.putIfAbsent(b.currency, () => []).add(b);
     }
-
-    final currencies = groups.keys.toList()..sort();
+    final currencies = BudgetOverview.sortCurrencies(groups.keys);
 
     return RefreshIndicator(
       onRefresh: _loadBudgets,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
-          for (final currency in currencies) ...[
-            _buildCurrencySection(currency, groups[currency]!),
-            const SizedBox(height: 16),
-          ],
-          const SizedBox(height: 8),
+          FilterChipBar<BudgetPeriodType?>(
+            options: [
+              (null, l10n.filterAll),
+              (BudgetPeriodType.week, l10n.periodTypeWeek),
+              (BudgetPeriodType.month, l10n.periodTypeMonth),
+              (BudgetPeriodType.quarter, l10n.periodTypeQuarter),
+              (BudgetPeriodType.year, l10n.periodTypeYear),
+              (BudgetPeriodType.custom, l10n.periodTypeCustom),
+            ],
+            selected: _filter,
+            onSelected: (value) => setState(() => _filter = value),
+          ),
+          const SizedBox(height: 12),
+          if (visible.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 48),
+              child: Text(
+                l10n.noBudgetsForFilter,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppTheme.textSecondary),
+              ),
+            ),
+          for (final currency in currencies)
+            ..._buildCurrencySection(
+              l10n,
+              currency,
+              groups[currency]!,
+              anchor,
+              showCurrency: currencies.length > 1,
+            ),
           SizedBox(
             width: double.infinity,
             height: 50,
@@ -224,228 +302,283 @@ class _BudgetListPageState extends State<BudgetListPage> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               icon: const Icon(Icons.add, size: 20),
-              label: const Text(
-                'Tạo Ngân sách',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+              label: Text(
+                l10n.createBudget,
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
               ),
             ),
           ),
-          const SizedBox(height: 16),
         ],
       ),
     );
   }
 
-  Widget _buildCurrencySection(String currency, List<Budget> budgets) {
-    final format = NumberFormat.currency(symbol: '', decimalDigits: 0);
-    final unit = currency == 'VND' ? 'đ' : currency;
+  List<Widget> _buildCurrencySection(
+    AppLocalizations l10n,
+    String currency,
+    List<Budget> budgets,
+    DateTime anchor, {
+    required bool showCurrency,
+  }) {
+    final type = _filter ?? BudgetPeriodType.month;
+    // Mỗi ngân sách tuỳ chỉnh một khoảng ngày riêng, không có "kỳ chung" để cộng lại.
+    final headline = type == BudgetPeriodType.custom
+        ? const <Budget>[]
+        : BudgetOverview.headline(budgets, type, anchor);
 
-    final totalBudget = budgets.fold<double>(0, (sum, b) => sum + b.amount);
-    final totalSpent = budgets.fold<double>(0, (sum, b) => sum + b.spentAmount);
-    final remaining = totalBudget - totalSpent;
-    final progress = totalBudget > 0 ? totalSpent / totalBudget : 0.0;
+    final monthly = budgets.where((b) => b.periodType == BudgetPeriodType.month).toList();
+    final others = budgets.where((b) => b.periodType != BudgetPeriodType.month).toList()
+      ..sort((a, b) => a.startDate.compareTo(b.startDate));
 
-    // Số ngày còn lại tính theo tháng đang xem, không phải luôn theo tháng hiện tại.
-    final state = _budgetCubit.state;
-    final month = state is BudgetLoaded ? state.month : DateTime.now().month;
-    final year = state is BudgetLoaded ? state.year : DateTime.now().year;
-    final now = DateTime.now();
-    final daysInMonth = DateTime(year, month + 1, 0).day;
-    final isCurrentMonth = month == now.month && year == now.year;
-    final daysLeft = isCurrentMonth ? daysInMonth - now.day : 0;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (_hasMultipleCurrencies(currency))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8, left: 4),
-            child: Text(
-              currency,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textSecondary,
-              ),
+    return [
+      if (showCurrency)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8, left: 4),
+          child: Text(
+            currency,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.textSecondary,
             ),
           ),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
+        ),
+      if (headline.isNotEmpty) ...[
+        _buildHeadlineCard(l10n, currency, type, headline),
+        const SizedBox(height: 16),
+      ],
+      if (monthly.isNotEmpty) ...[
+        _buildGroupCard(l10n.budgetGroupMonthly, monthly),
+        const SizedBox(height: 16),
+      ],
+      if (others.isNotEmpty) ...[
+        _buildGroupCard(
+          _filter == null ? l10n.budgetGroupOther : _periodName(l10n, _filter!),
+          others,
+        ),
+        const SizedBox(height: 16),
+      ],
+    ];
+  }
+
+  String _periodName(AppLocalizations l10n, BudgetPeriodType type) => switch (type) {
+        BudgetPeriodType.week => l10n.periodTypeWeek,
+        BudgetPeriodType.month => l10n.periodTypeMonth,
+        BudgetPeriodType.quarter => l10n.periodTypeQuarter,
+        BudgetPeriodType.year => l10n.periodTypeYear,
+        BudgetPeriodType.custom => l10n.periodTypeCustom,
+      };
+
+  Widget _buildHeadlineCard(
+    AppLocalizations l10n,
+    String currency,
+    BudgetPeriodType type,
+    List<Budget> budgets,
+  ) {
+    final now = DateTime.now();
+    final total = budgets.fold<double>(0, (sum, b) => sum + b.amount);
+    final spent = budgets.fold<double>(0, (sum, b) => sum + b.spentAmount);
+    final remaining = total - spent;
+    final progress = total > 0 ? spent / total : 0.0;
+    final isOver = remaining < 0;
+
+    String? hint;
+    if (budgets.first.coversDate(now)) {
+      final days = BudgetOverview.daysLeft(budgets.first, now);
+      hint = isOver
+          ? l10n.daysLeftOnly(days)
+          : l10n.daysLeftPerDay(
+              days,
+              AppMoneyFormat.currency(BudgetOverview.perDay(remaining, days, currency), currency),
+            );
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppTheme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  SizedBox(
-                    width: 100,
-                    height: 100,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        CustomPaint(
-                          size: const Size(100, 100),
-                          painter: CircularProgressPainter(
-                            progress: progress,
-                            progressColor:
-                                totalSpent > totalBudget ? Colors.red : AppTheme.primaryColor,
-                            backgroundColor: const Color(0xFFE2E8F0),
-                            strokeWidth: 8,
-                          ),
-                        ),
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              '${(progress * 100).toInt()}%',
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: AppTheme.textPrimary,
-                              ),
-                            ),
-                            const Text(
-                              'Đã chi',
-                              style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
-                            ),
-                          ],
-                        ),
-                      ],
+              SizedBox(
+                width: 100,
+                height: 100,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    CustomPaint(
+                      size: const Size(100, 100),
+                      painter: CircularProgressPainter(
+                        progress: progress,
+                        progressColor: isOver ? Colors.red : AppTheme.primaryColor,
+                        backgroundColor: AppTheme.borderColor,
+                        strokeWidth: 8,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 24),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
-                          'Tổng hạn mức',
-                          style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-                        ),
-                        const SizedBox(height: 4),
                         Text(
-                          '${format.format(totalBudget)} $unit',
-                          style: const TextStyle(
+                          '${(progress * 100).toInt()}%',
+                          style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
                             color: AppTheme.textPrimary,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            _buildMiniStat('Đã chi', format.format(totalSpent), Colors.red),
-                            const SizedBox(width: 16),
-                            _buildMiniStat(
-                              remaining < 0 ? 'Vượt' : 'Còn lại',
-                              format.format(remaining.abs()),
-                              remaining < 0 ? Colors.red : Colors.green,
-                            ),
-                          ],
+                        Text(
+                          l10n.spentLabel,
+                          style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
                         ),
                       ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 20),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      type == BudgetPeriodType.month
+                          ? l10n.monthlyLimitTitle
+                          : l10n.periodLimitTitle(_periodName(l10n, type).toLowerCase()),
+                      style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                    ),
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        AppMoneyFormat.currency(total, currency),
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.textPrimary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: _buildMiniStat(
+                            l10n.spentLabel,
+                            AppMoneyFormat.decimal(spent),
+                            Colors.red,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Flexible(
+                          child: _buildMiniStat(
+                            isOver ? l10n.overLimit : l10n.remaining,
+                            AppMoneyFormat.decimal(remaining.abs()),
+                            isOver ? Colors.red : Colors.green,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (hint != null) ...[
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.calendar_today_outlined,
+                      color: AppTheme.primaryColor, size: 16),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      hint,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.primaryColor,
+                      ),
                     ),
                   ),
                 ],
               ),
-              if (isCurrentMonth) ...[
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.calendar_today_outlined,
-                          color: AppTheme.primaryColor, size: 16),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Còn $daysLeft ngày trong tháng',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.primaryColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Chi tiêu theo nhóm',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 16),
-              ...budgets.map((budget) => Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: _buildBudgetRow(budget, format, unit),
-                  )),
-            ],
-          ),
-        ),
-      ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 
-  /// Chỉ hiện nhãn loại tiền khi người dùng có nhiều hơn một loại.
-  bool _hasMultipleCurrencies(String _) {
-    final state = _budgetCubit.state;
-    if (state is! BudgetLoaded) return false;
-    return state.byCurrency.length > 1;
+  Widget _buildGroupCard(String title, List<Budget> budgets) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      decoration: BoxDecoration(
+        color: AppTheme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (final budget in budgets) _buildBudgetRow(budget),
+        ],
+      ),
+    );
   }
 
-  Widget _buildBudgetRow(Budget budget, NumberFormat format, String unit) {
+  Widget _buildBudgetRow(Budget budget) {
+    final category = _categories[budget.categoryId];
+
     return InkWell(
-      onLongPress: () => _confirmDelete(budget),
-      child: _buildCategoryProgressItem(
+      // Kỳ dự kiến chưa tồn tại nên sửa là sửa kỳ gốc sinh ra nó.
+      onTap: () => _openBudgetForm(budget: budget.projectedFrom ?? budget),
+      onLongPress: budget.isProjected ? null : () => _confirmDelete(budget),
+      child: BudgetProgressRow(
+        budget: budget,
         // Tên danh mục là thứ người dùng nhận ra; tên ngân sách chỉ là nhãn tự đặt.
-        name: budget.categoryName ?? budget.name,
-        scope: budget.scopeLabel,
-        spent: budget.spentAmount,
-        budget: budget.amount,
-        usagePercent: budget.usagePercent,
-        isOverspent: budget.isOverspent,
-        currencyFormat: format,
-        unit: unit,
+        name: category?.name ?? budget.categoryName ?? budget.name,
+        icon: category == null ? Icons.pie_chart : categoryIcon(category.icon),
+        color: category == null
+            ? AppTheme.primaryColor
+            : parseCategoryColor(category.color),
       ),
     );
   }
 
   Future<void> _confirmDelete(Budget budget) async {
+    final l10n = AppLocalizations.of(context)!;
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Xoá ngân sách'),
-        content: Text('Xoá hạn mức "${budget.categoryName ?? budget.name}"?'),
+        title: Text(l10n.deleteBudgetTitle),
+        content: Text(l10n.deleteBudgetConfirmMessage(budget.categoryName ?? budget.name)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Huỷ')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Xoá', style: TextStyle(color: Colors.red)),
+            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -458,104 +591,12 @@ class _BudgetListPageState extends State<BudgetListPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
-        Text(value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: color)),
-      ],
-    );
-  }
-
-  Widget _buildCategoryProgressItem({
-    required String name,
-    required String scope,
-    required double spent,
-    required double budget,
-    required double usagePercent,
-    required bool isOverspent,
-    required NumberFormat currencyFormat,
-    required String unit,
-  }) {
-    // Dùng % do server tính; chia ở client sẽ chia cho 0 khi hạn mức bằng 0.
-    final progress = (usagePercent / 100).clamp(0.0, 1.0);
-    final progressColor = isOverspent ? Colors.red : AppTheme.successColor;
-    final difference = (spent - budget).abs();
-    final differenceStr = currencyFormat.format(difference);
-
-    return Row(
-      children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: (isOverspent ? Colors.red : AppTheme.primaryColor).withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(
-            isOverspent ? Icons.warning_amber_rounded : Icons.pie_chart,
-            color: isOverspent ? Colors.red : AppTheme.primaryColor,
-            size: 18,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          name,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: AppTheme.textPrimary,
-                          ),
-                        ),
-                        Text(
-                          scope,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Text(
-                    isOverspent
-                        ? 'vượt $differenceStr $unit'
-                        : '${currencyFormat.format(spent)} / ${currencyFormat.format(budget)} $unit',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: isOverspent ? Colors.red : AppTheme.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Container(
-                height: 8,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE2E8F0),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: FractionallySizedBox(
-                  alignment: Alignment.centerLeft,
-                  widthFactor: progress,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: progressColor,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+        Text(label, style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            value,
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: color),
           ),
         ),
       ],

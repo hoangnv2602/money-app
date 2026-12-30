@@ -1,19 +1,7 @@
-import type { RoleDto } from "../types";
-
-/**
- * Check if role has a specific permission
- */
-export function hasPermission(role: RoleDto | null, permissionName: string): boolean {
-  if (!role?.permissions) return false;
-  return role.permissions.some((p) => p.name === permissionName);
+export function statusColor(isActive: boolean): string {
+  return isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800";
 }
 
-/**
- * Check if role has all specified permissions
- */
-export function hasAllPermissions(role: RoleDto | null, permissionNames: string[]): boolean {
-  if (!role?.permissions) return false;
-  return permissionNames.every((name) =>
-    role.permissions.some((p) => p.name === name)
-  );
+export function statusLabel(isActive: boolean): string {
+  return isActive ? "Active" : "Inactive";
 }

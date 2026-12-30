@@ -1,0 +1,279 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/di/injection.dart';
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_log.dart';
+import '../../../../core/utils/category_icons.dart';
+import '../../../../core/widgets/filter_chip_bar.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../domain/entities/category.dart';
+import '../cubit/category_cubit.dart';
+import 'category_form_page.dart';
+
+enum _CategoryAction { edit, toggleActive, delete }
+
+/// Danh mục của người dùng: thêm, sửa, ẩn, xoá. Danh mục có sẵn chỉ để xem.
+class CategoryListPage extends StatefulWidget {
+  const CategoryListPage({super.key});
+
+  @override
+  State<CategoryListPage> createState() => _CategoryListPageState();
+}
+
+class _CategoryListPageState extends State<CategoryListPage> {
+  late final CategoryCubit _cubit;
+  int _type = 2;
+
+  @override
+  void initState() {
+    super.initState();
+    _cubit = sl<CategoryCubit>()..loadCategories();
+    // Hiện ngay bản trong máy rồi mới hỏi server: danh mục có thể vừa đổi ở máy khác.
+    _cubit.loadCategories(forceRefresh: true);
+  }
+
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
+  }
+
+  Future<void> _openForm([Category? existing]) async {
+    final saved = await Navigator.push<Category>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CategoryFormPage(existing: existing, initialType: _type),
+      ),
+    );
+    if (saved == null || !mounted) return;
+
+    // Tạo khoản thu trong khi đang xem khoản chi thì phải nhảy sang, không là tưởng mất.
+    setState(() => _type = saved.type);
+    _cubit.loadCategories();
+  }
+
+  Future<void> _onAction(Category category, _CategoryAction action) async {
+    switch (action) {
+      case _CategoryAction.edit:
+        await _openForm(category);
+      case _CategoryAction.toggleActive:
+        await _setActive(category, !category.isActive);
+      case _CategoryAction.delete:
+        await _delete(category);
+    }
+  }
+
+  Future<void> _setActive(Category category, bool isActive) async {
+    try {
+      await _cubit.setActive(category.id, isActive);
+    } catch (e) {
+      await _showProblem(AppException.from(e).message);
+    }
+  }
+
+  Future<void> _delete(Category category) async {
+    final l10n = AppLocalizations.of(context)!;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.deleteCategoryTitle(category.name)),
+        content: Text(l10n.deleteCategoryMessage),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.delete, style: const TextStyle(color: AppTheme.errorColor)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      await _cubit.deleteCategory(category.id);
+      AppLog.info('Đã xoá danh mục ${category.name}.');
+    } catch (e) {
+      final failure = AppException.from(e);
+      // Server từ chối vì còn giao dịch dùng tới: ẩn đi là việc người dùng thật sự muốn.
+      final canHide = failure.code == 'INVALID_OPERATION' && category.isActive;
+      await _showProblem(failure.message, onHide: canHide ? () => _setActive(category, false) : null);
+    }
+  }
+
+  Future<void> _showProblem(String message, {Future<void> Function()? onHide}) async {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+
+    final hide = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(message),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.close)),
+          if (onHide != null)
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.hideCategory)),
+        ],
+      ),
+    );
+    if (hide == true) await onHide?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.category),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add),
+            tooltip: l10n.addCategory,
+            onPressed: _openForm,
+          ),
+        ],
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FilterChipBar<int>(
+            options: [(2, l10n.tabExpense), (1, l10n.tabIncome)],
+            selected: _type,
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            onSelected: (type) => setState(() => _type = type),
+          ),
+          Expanded(
+            child: BlocBuilder<CategoryCubit, CategoryState>(
+              bloc: _cubit,
+              builder: (context, state) => switch (state) {
+                CategoryLoaded(:final categories) => _buildList(l10n, categories),
+                CategoryError(:final message) => _buildError(l10n, message),
+                _ => const Center(child: CircularProgressIndicator()),
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildError(AppLocalizations l10n, String message) => Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(message, textAlign: TextAlign.center),
+            TextButton(
+              onPressed: () => _cubit.loadCategories(forceRefresh: true),
+              child: Text(l10n.retry),
+            ),
+          ],
+        ),
+      );
+
+  Widget _buildList(AppLocalizations l10n, List<Category> all) {
+    final ofType = all.where((c) => c.type == _type).toList();
+    final mine = ofType.where((c) => !c.isSystem).toList();
+    final system = ofType.where((c) => c.isSystem && c.isActive).toList();
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      children: [
+        _buildLabel(l10n.myCategoriesSection),
+        if (mine.isEmpty)
+          _buildCard([
+            ListTile(
+              leading: Icon(Icons.add_circle_outline, color: AppTheme.primaryColor),
+              title: Text(
+                l10n.noCustomCategories,
+                style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+              ),
+              onTap: _openForm,
+            ),
+          ])
+        else
+          _buildCard([for (final c in mine) _buildRow(l10n, c)]),
+        const SizedBox(height: 16),
+        _buildLabel(l10n.systemCategoriesSection),
+        _buildCard([for (final c in system) _buildRow(l10n, c)]),
+      ],
+    );
+  }
+
+  Widget _buildLabel(String text) => Padding(
+        padding: const EdgeInsets.only(left: 4, bottom: 8),
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.textSecondary,
+          ),
+        ),
+      );
+
+  Widget _buildCard(List<Widget> rows) => Material(
+        color: AppTheme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            for (final (index, row) in rows.indexed) ...[
+              if (index > 0) Divider(height: 1, indent: 64, color: AppTheme.subtleColor),
+              row,
+            ],
+          ],
+        ),
+      );
+
+  Widget _buildRow(AppLocalizations l10n, Category category) {
+    final color = parseCategoryColor(category.color);
+
+    return Opacity(
+      opacity: category.isActive ? 1 : 0.5,
+      child: ListTile(
+        contentPadding: const EdgeInsets.only(left: 16, right: 4),
+        onTap: category.isSystem ? null : () => _openForm(category),
+        leading: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(categoryIcon(category.icon), color: color, size: 18),
+        ),
+        title: Text(
+          category.name,
+          style: TextStyle(fontSize: 15, color: AppTheme.textPrimary),
+        ),
+        subtitle: Text(
+          category.isActive ? category.groupName ?? l10n.otherGroup : l10n.categoryHidden,
+          style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+        ),
+        trailing: category.isSystem
+            ? null
+            : PopupMenuButton<_CategoryAction>(
+                icon: Icon(Icons.more_vert, color: AppTheme.textSecondary),
+                onSelected: (action) => _onAction(category, action),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: _CategoryAction.edit, child: Text(l10n.edit)),
+                  PopupMenuItem(
+                    value: _CategoryAction.toggleActive,
+                    child: Text(category.isActive ? l10n.hideCategory : l10n.showCategory),
+                  ),
+                  PopupMenuItem(
+                    value: _CategoryAction.delete,
+                    child: Text(
+                      l10n.delete,
+                      style: const TextStyle(color: AppTheme.errorColor),
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+}

@@ -1,1 +1,1 @@
-export { getUserInitials, getAvatarUrl, hasRole } from "./auth.utils";
+export * from "./auth.utils";

@@ -1,4 +1,4 @@
-namespace DDD.Application.Contracts.Exceptions;
+namespace DDD.Exceptions;
 
 /// <summary>
 /// Thrown when an authenticated caller tries to reach a resource that belongs to someone else.

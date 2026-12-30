@@ -1,10 +1,12 @@
 import '../../../../core/network/api_service.dart';
 import '../../domain/entities/reminder.dart';
+import '../../domain/requests/create_reminder_request.dart';
+import '../../domain/requests/update_reminder_request.dart';
 
 abstract class ReminderRemoteDataSource {
   Future<List<Reminder>> getReminders();
-  Future<Reminder> createReminder(Map<String, dynamic> data);
-  Future<Reminder> updateReminder(String id, Map<String, dynamic> data);
+  Future<Reminder> createReminder(CreateReminderRequest request);
+  Future<Reminder> updateReminder(String id, UpdateReminderRequest request);
   Future<void> deleteReminder(String id);
 }
 
@@ -21,14 +23,14 @@ class ReminderRemoteDataSourceImpl implements ReminderRemoteDataSource {
   }
 
   @override
-  Future<Reminder> createReminder(Map<String, dynamic> data) async {
-    final response = await _apiService.post('/reminders', data: data);
+  Future<Reminder> createReminder(CreateReminderRequest request) async {
+    final response = await _apiService.post('/reminders', data: request.toJson());
     return Reminder.fromJson(response.data as Map<String, dynamic>);
   }
 
   @override
-  Future<Reminder> updateReminder(String id, Map<String, dynamic> data) async {
-    final response = await _apiService.put('/reminders/$id', data: data);
+  Future<Reminder> updateReminder(String id, UpdateReminderRequest request) async {
+    final response = await _apiService.put('/reminders/$id', data: request.toJson());
     return Reminder.fromJson(response.data as Map<String, dynamic>);
   }
 

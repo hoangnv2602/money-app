@@ -1,14 +1,11 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
+  <!--
+    Hợp đồng với client: DTO + interface của application service.
+    Chỉ reference DDD.Domain.Shared — không thấy được entity nên DTO không thể lỡ nhận entity.
+  -->
   <ItemGroup>
-    <ProjectReference Include="..\..\shared\Shared.Application.Contracts\Shared.Application.Contracts.csproj" />
-    <ProjectReference Include="..\DDD.Domain\DDD.Domain.csproj" />
+    <ProjectReference Include="..\DDD.Domain.Shared\DDD.Domain.Shared.csproj" />
   </ItemGroup>
-
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
 
 </Project>

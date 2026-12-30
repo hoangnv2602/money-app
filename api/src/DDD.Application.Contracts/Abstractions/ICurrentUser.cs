@@ -1,4 +1,7 @@
-namespace DDD.Application.Contracts.Abstractions;
+using DDD.AdminUsers;
+using DDD.Roles;
+
+namespace DDD.Abstractions;
 
 /// <summary>
 /// Identity of the caller behind the current request, resolved from the JWT claims.

@@ -1,4 +1,4 @@
-namespace DDD.Application.Contracts.Abstractions.Infrastructure;
+namespace DDD.Abstractions.Infrastructure;
 
 /// <summary>Cấu hình SMTP, bind từ section "Email".</summary>
 public class EmailOptions

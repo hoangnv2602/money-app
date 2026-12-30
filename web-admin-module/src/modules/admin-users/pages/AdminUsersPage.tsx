@@ -3,11 +3,10 @@
 import { useState, useCallback } from "react";
 import { useDebounce } from "@/shared/hooks";
 import { useAdminUsers, useCreateAdminUser, useUpdateAdminUser, useDeleteAdminUser } from "@/modules/admin-users/hooks";
-import { useRoles } from "@/modules/roles/hooks";
+import { useRoles } from "@/modules/roles";
 import { AdminUserTable, AdminUserDialog } from "@/modules/admin-users/components";
 import type { AdminUserDto } from "@/modules/admin-users/types";
-import type { RoleDto } from "@/modules/roles/types";
-import type { CreateAdminUserFormData, UpdateAdminUserFormData } from "@/modules/admin-users/schemas";
+import type { AdminUserFormData } from "@/modules/admin-users/schemas";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -53,16 +52,18 @@ export function AdminUsersPage() {
     setDeleteDialogOpen(true);
   };
 
-  const handleSubmit = (formData: CreateAdminUserFormData | UpdateAdminUserFormData) => {
+  const handleSubmit = (formData: AdminUserFormData) => {
     if (selectedUser) {
+      // password rỗng nghĩa là giữ mật khẩu cũ — service bên api/ xử lý đúng như vậy.
       updateUser.mutate(
-        { id: selectedUser.id, data: formData as UpdateAdminUserFormData },
+        { id: selectedUser.id, data: formData },
         { onSuccess: () => setDialogOpen(false) }
       );
     } else {
-      createUser.mutate(formData as CreateAdminUserFormData, {
-        onSuccess: () => setDialogOpen(false),
-      });
+      createUser.mutate(
+        { ...formData, roleId: formData.roleId ?? "" },
+        { onSuccess: () => setDialogOpen(false) }
+      );
     }
   };
 
@@ -140,7 +141,7 @@ export function AdminUsersPage() {
             key: "roleId",
             label: "Role",
             type: "select",
-            options: roles.map((r) => ({ label: r.name, value: r.id })),
+            options: roles.map((r: { id: string; name: string }) => ({ label: r.name, value: r.id })),
             placeholder: "All roles",
           },
         ]}

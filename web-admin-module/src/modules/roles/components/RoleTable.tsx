@@ -4,7 +4,7 @@ import { Shield, Pencil, Trash2, Plus } from "lucide-react"
 import { DataTable, Column } from "@/shared/components/DataTable"
 import { Button } from "@/shared/ui/button"
 import type { RoleDto } from "@/modules/roles/types"
-import { roleService } from "@/modules/roles/services"
+import { statusColor, statusLabel } from "@/modules/roles/utils"
 
 interface RoleTableProps {
   roles: RoleDto[]
@@ -124,8 +124,8 @@ export function RoleTable({
       header: "Status",
       sortable: true,
       render: (role: RoleDto) => (
-        <span className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${roleService.getStatusColor(role.isActive)}`}>
-          {roleService.getStatusLabel(role.isActive)}
+        <span className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${statusColor(role.isActive)}`}>
+          {statusLabel(role.isActive)}
         </span>
       ),
     },

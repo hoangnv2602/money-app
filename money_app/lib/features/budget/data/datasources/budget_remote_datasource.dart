@@ -1,21 +1,16 @@
 import '../../../../core/network/api_service.dart';
 import '../../domain/entities/budget.dart';
+import '../../domain/requests/create_budget_request.dart';
+import '../../domain/requests/update_budget_request.dart';
 
 /// Abstract interface for budget remote data source
 abstract class BudgetRemoteDataSource {
   /// Ngân sách của người đang đăng nhập. walletId chỉ để lọc thêm — ngân sách thuộc
   /// về người dùng chứ không thuộc ví.
-  Future<List<Budget>> getBudgets({int? month, int? year, String? walletId});
+  Future<List<Budget>> getBudgets({String? walletId});
   Future<Budget> getBudget(String id);
-  Future<Budget> createBudget({
-    required String name,
-    required double amount,
-    required int month,
-    required int year,
-    String? categoryId,
-    String? walletId,
-  });
-  Future<Budget> updateBudget(String id, Map<String, dynamic> data);
+  Future<Budget> createBudget(CreateBudgetRequest request);
+  Future<Budget> updateBudget(String id, UpdateBudgetRequest request);
   Future<void> deleteBudget(String id);
 }
 
@@ -26,12 +21,8 @@ class BudgetRemoteDataSourceImpl implements BudgetRemoteDataSource {
   BudgetRemoteDataSourceImpl(this._apiService);
 
   @override
-  Future<List<Budget>> getBudgets({int? month, int? year, String? walletId}) async {
+  Future<List<Budget>> getBudgets({String? walletId}) async {
     final query = <String, dynamic>{};
-    if (month != null && year != null) {
-      query['month'] = month;
-      query['year'] = year;
-    }
     if (walletId != null) {
       query['walletId'] = walletId;
     }
@@ -54,32 +45,14 @@ class BudgetRemoteDataSourceImpl implements BudgetRemoteDataSource {
   }
 
   @override
-  Future<Budget> createBudget({
-    required String name,
-    required double amount,
-    required int month,
-    required int year,
-    String? categoryId,
-    String? walletId,
-  }) async {
-    final response = await _apiService.post(
-      '/budgets',
-      data: {
-        'name': name,
-        'amount': amount,
-        'month': month,
-        'year': year,
-        'categoryId': categoryId,
-        // Bỏ trống = ngân sách áp dụng cho mọi ví.
-        'walletId': walletId,
-      },
-    );
+  Future<Budget> createBudget(CreateBudgetRequest request) async {
+    final response = await _apiService.post('/budgets', data: request.toJson());
     return Budget.fromJson(response.data as Map<String, dynamic>);
   }
 
   @override
-  Future<Budget> updateBudget(String id, Map<String, dynamic> data) async {
-    final response = await _apiService.put('/budgets/$id', data: data);
+  Future<Budget> updateBudget(String id, UpdateBudgetRequest request) async {
+    final response = await _apiService.put('/budgets/$id', data: request.toJson());
     return Budget.fromJson(response.data as Map<String, dynamic>);
   }
 

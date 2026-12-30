@@ -1,5 +1,5 @@
 import { API_BASE_URL } from "@/configs/constants"
-import { getAuthToken } from "@/modules/auth/store/auth.store"
+import { getAuthToken } from "@/modules/auth/store"
 
 export interface ApiEnvelope<T = unknown> {
   success: boolean

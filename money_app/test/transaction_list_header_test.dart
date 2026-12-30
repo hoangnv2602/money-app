@@ -1,0 +1,524 @@
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:money_app/l10n/app_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:money_app/core/database/app_database.dart';
+import 'package:money_app/core/di/injection.dart';
+import 'package:money_app/core/finance/finance_local_datasource.dart';
+import 'package:money_app/core/finance/finance_service.dart';
+import 'package:money_app/core/preferences/last_wallet_store.dart';
+import 'package:money_app/core/settings/date_format_cubit.dart';
+import 'package:money_app/core/settings/money_format_cubit.dart';
+import 'package:money_app/core/settings/overview_display_mode_cubit.dart';
+import 'package:money_app/core/settings/week_start_cubit.dart';
+import 'package:money_app/features/transaction/domain/entities/transaction.dart';
+import 'package:money_app/features/transaction/domain/entities/transaction_totals.dart';
+import 'package:money_app/features/transaction/domain/repositories/transaction_repository.dart';
+import 'package:money_app/features/transaction/presentation/cubit/transaction_cubit.dart';
+import 'package:money_app/features/transaction/presentation/pages/transaction_list_page.dart';
+import 'package:money_app/features/wallet/domain/entities/wallet.dart';
+import 'package:money_app/features/wallet/domain/repositories/wallet_repository.dart';
+import 'package:money_app/features/wallet/presentation/cubit/wallet_cubit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:money_app/features/transaction/domain/requests/create_transaction_request.dart';
+import 'package:money_app/features/transaction/domain/requests/create_transfer_request.dart';
+import 'package:money_app/features/transaction/domain/requests/update_transaction_request.dart';
+import 'package:money_app/features/wallet/domain/requests/create_wallet_request.dart';
+import 'package:money_app/features/wallet/domain/requests/update_wallet_request.dart';
+
+/// Ba giao dịch phủ đủ các trường mà ô tìm kiếm phải soi tới. Nhớ rằng dòng giao dịch
+/// hiện **danh mục** làm tên và ghi chú (hoặc mô tả) làm dòng nhỏ bên dưới — nên tìm
+/// "Bún bò" là tìm theo dòng nhỏ, còn "Ăn uống" là tìm theo tên.
+final _seed = [
+  Transaction(
+    id: 'tx-1',
+    walletId: 'w1',
+    walletName: 'Tiền mặt',
+    categoryName: 'Ăn uống',
+    description: 'Bún bò',
+    amount: 50000,
+    type: TransactionType.expense,
+    transactionDate: DateTime.now().subtract(const Duration(hours: 2)),
+    createdAt: DateTime.now(),
+  ),
+  Transaction(
+    id: 'tx-2',
+    walletId: 'w2',
+    walletName: 'Momo',
+    categoryName: 'Đi lại',
+    description: 'Xăng xe',
+    note: 'đổ đầy bình',
+    amount: 80000,
+    type: TransactionType.expense,
+    transactionDate: DateTime.now().subtract(const Duration(hours: 3)),
+    createdAt: DateTime.now(),
+  ),
+  Transaction(
+    id: 'tx-3',
+    walletId: 'w1',
+    walletName: 'Tiền mặt',
+    categoryName: 'Lương',
+    description: 'Lương tháng 8',
+    amount: 20000000,
+    type: TransactionType.income,
+    transactionDate: DateTime.now().subtract(const Duration(hours: 4)),
+    createdAt: DateTime.now(),
+  ),
+];
+
+class _FakeTransactionRepository implements TransactionRepository {
+  /// Mọi khoảng đã được hỏi tới — dùng để kiểm chứng đổi cách chia kỳ có thật sự đổi
+  /// khoảng truy vấn, chứ không chỉ đổi cái nhãn.
+  ///
+  /// Phải giữ cả danh sách chứ không chỉ lần gọi cuối: sau khi nạp kỳ đang xem, màn
+  /// hình nạp trước hai kỳ kề, nên lần gọi cuối cùng là của kỳ bên cạnh.
+  static final queried = <({DateTime? start, DateTime? end})>[];
+
+  @override
+  Future<List<Transaction>> getTransactions({
+    String? walletId,
+    DateTime? startDate,
+    DateTime? endDate,
+    int page = 1,
+    int pageSize = 50,
+    bool forceRefresh = false,
+  }) async {
+    queried.add((start: startDate, end: endDate));
+    return _seed;
+  }
+
+  @override
+  Future<TransactionTotals> getTotals({
+    String? walletId,
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async =>
+      const TransactionTotals(income: 20000000, expense: 130000, count: 3);
+
+  @override
+  Future<Transaction> getTransaction(String id) => throw UnimplementedError();
+  @override
+  Future<Transaction> createTransaction(CreateTransactionRequest request) =>
+      throw UnimplementedError();
+  @override
+  Future<List<Transaction>> createTransfer(CreateTransferRequest request) => throw UnimplementedError();
+  @override
+  Future<Transaction> updateTransaction(String id, UpdateTransactionRequest request) =>
+      throw UnimplementedError();
+  @override
+  Future<void> deleteTransaction(String id) => throw UnimplementedError();
+}
+
+class _FakeWalletRepository implements WalletRepository {
+  @override
+  Future<List<Wallet>> getWallets({String? customerId, bool forceRefresh = false}) async => [
+        Wallet(
+          id: 'w1',
+          customerId: 'c1',
+          name: 'Tiền mặt',
+          balance: 1000000,
+          isDefault: true,
+          createdAt: DateTime(2026, 1, 1),
+        ),
+      ];
+
+  @override
+  Future<Wallet> createWallet(CreateWalletRequest request) => throw UnimplementedError();
+  @override
+  Future<Wallet> updateWallet(String id, UpdateWalletRequest request) =>
+      throw UnimplementedError();
+  @override
+  Future<void> deleteWallet(String id) => throw UnimplementedError();
+}
+
+void main() {
+  setUpAll(() async => initializeDateFormatting('vi'));
+
+  setUp(() async {
+    _FakeTransactionRepository.queried.clear();
+
+    SharedPreferences.setMockInitialValues({});
+    sl.registerLazySingleton<LastWalletStore>(
+      () => LastWalletStore(sl<SharedPreferences>()),
+    );
+    sl.registerSingletonAsync<SharedPreferences>(SharedPreferences.getInstance);
+    await sl.isReady<SharedPreferences>();
+
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    // Một giao dịch cũ để số kỳ vuốt được lùi tới tận đó, đủ chỗ cho mọi cách chia kỳ.
+    await db.into(db.transactionsTable).insert(
+          TransactionsTableCompanion.insert(
+            transactionId: 'tx-cu',
+            walletId: 'w1',
+            description: 'Cũ',
+            amount: 1000,
+            transactionType: 2,
+            transactionDate: DateTime.now().subtract(const Duration(days: 400)),
+          ),
+        );
+
+    sl.registerLazySingleton<FinanceService>(
+      () => FinanceService(FinanceLocalDataSourceImpl(db), db),
+    );
+    sl.registerFactory<TransactionCubit>(
+        () => TransactionCubit(_FakeTransactionRepository()));
+    sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
+    sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<OverviewDisplayModeCubit>(OverviewDisplayModeCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<DateFormatCubit>(DateFormatCubit(sl<SharedPreferences>()));
+  });
+
+  tearDown(() => sl.reset());
+
+  Future<void> open(WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: const TransactionListPage(),
+    ));
+    await tester.pumpAndSettle();
+  }
+
+  /// Mở sheet "Khoảng thời gian" — mục đầu tiên của sheet "Tuỳ chọn khác" mở từ icon
+  /// ba chấm. Hai cấp sheet, nhưng bài test chỉ quan tâm tới cấp chọn cách chia kỳ.
+  Future<void> openMenu(WidgetTester tester) async {
+    // Quên hết những gì đã hỏi trước đó: chỉ quan tâm màn hình hỏi gì sau khi đổi cách
+    // chia kỳ. Lần hỏi đầu tiên sau đó luôn là của kỳ đang xem, các lần sau là nạp
+    // trước cho hai kỳ kề — nên phải soi đúng lần đầu, không phải "có mặt đâu đó".
+    _FakeTransactionRepository.queried.clear();
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Khoảng thời gian'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> search(WidgetTester tester, String keyword) async {
+    await tester.tap(find.byIcon(Icons.search));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), keyword);
+    await tester.pumpAndSettle();
+  }
+
+  group('tìm kiếm', () {
+    testWidgets('thanh đầu có nút tìm và nút ba chấm', (tester) async {
+      await open(tester);
+
+      expect(find.byIcon(Icons.search), findsOneWidget);
+      expect(find.byIcon(Icons.more_vert), findsOneWidget);
+    });
+
+    /// Ô tìm thay chỗ viên thuốc ví chứ không chen thêm một hàng: bật tắt mà cả màn
+    /// hình tụt lên tụt xuống thì mỗi lần tìm là mỗi lần danh sách nhảy.
+    testWidgets('bấm tìm thì ô nhập thay chỗ viên thuốc ví', (tester) async {
+      await open(tester);
+      expect(find.text('Tất cả ví'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.search));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tất cả ví'), findsNothing);
+      expect(find.text('Tìm theo tên, ghi chú, danh mục'), findsOneWidget);
+    });
+
+    testWidgets('lọc theo mô tả ở dòng nhỏ', (tester) async {
+      await open(tester);
+      await search(tester, 'bún');
+
+      expect(find.textContaining('Bún bò'), findsOneWidget);
+      expect(find.textContaining('đổ đầy bình'), findsNothing);
+      expect(find.textContaining('Lương tháng 8'), findsNothing);
+    });
+
+    testWidgets('lọc theo ghi chú', (tester) async {
+      await open(tester);
+      await search(tester, 'đầy bình');
+
+      expect(find.textContaining('đổ đầy bình'), findsOneWidget);
+      expect(find.textContaining('Bún bò'), findsNothing);
+    });
+
+    /// Danh mục là chữ to nhất trên dòng giao dịch; gõ đúng thứ đang nhìn thấy mà không
+    /// ra gì thì người dùng tưởng tìm kiếm hỏng.
+    testWidgets('lọc theo danh mục', (tester) async {
+      await open(tester);
+      await search(tester, 'ăn uống');
+
+      expect(find.textContaining('Bún bò'), findsOneWidget);
+      expect(find.textContaining('đổ đầy bình'), findsNothing);
+    });
+
+    testWidgets('không phân biệt hoa thường', (tester) async {
+      await open(tester);
+      await search(tester, 'BÚN');
+
+      expect(find.textContaining('Bún bò'), findsOneWidget);
+    });
+
+    testWidgets('không khớp gì thì nói rõ, không để màn hình trống', (tester) async {
+      await open(tester);
+      await search(tester, 'xyz');
+
+      expect(find.textContaining('Không tìm thấy giao dịch nào khớp'), findsOneWidget);
+    });
+
+    /// Tổng thu/chi là của cả kỳ; để nguyên nó cạnh một danh sách đã bị cắt bớt là nói
+    /// dối, nên lúc đang lọc phải thay bằng số kết quả.
+    testWidgets('đang lọc thì thay khối tổng bằng số kết quả', (tester) async {
+      await open(tester);
+      expect(find.text('Tiền vào'), findsOneWidget);
+
+      await search(tester, 'bún');
+
+      expect(find.text('Tiền vào'), findsNothing);
+      expect(find.textContaining('1 giao dịch đã tải khớp'), findsOneWidget);
+    });
+
+    testWidgets('đóng tìm kiếm thì danh sách và khối tổng trở lại đầy đủ',
+        (tester) async {
+      await open(tester);
+      await search(tester, 'bún');
+
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tất cả ví'), findsOneWidget);
+      expect(find.text('Tiền vào'), findsOneWidget);
+      expect(find.textContaining('đổ đầy bình'), findsOneWidget);
+      expect(find.textContaining('Bún bò'), findsOneWidget);
+    });
+
+    /// Mở lại ô tìm mà từ khoá cũ còn nguyên thì người dùng thấy danh sách đã bị cắt
+    /// mà không hiểu vì sao.
+    testWidgets('đóng rồi mở lại thì ô tìm sạch', (tester) async {
+      await open(tester);
+      await search(tester, 'bún');
+
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.search));
+      await tester.pumpAndSettle();
+
+      expect(find.text('bún'), findsNothing);
+      expect(find.textContaining('đổ đầy bình'), findsOneWidget);
+    });
+  });
+
+  group('sheet tuỳ chọn khác', () {
+    testWidgets('bấm icon ba chấm hiện đủ năm mục', (tester) async {
+      await open(tester);
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+
+      for (final label in [
+        'Khoảng thời gian',
+        'Xem theo nhóm',
+        'Xoá nhiều giao dịch',
+        'Điều chỉnh số dư',
+        'Đồng bộ ví',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      // Đã bỏ khỏi sheet: chuyển tiền đã có sẵn lối vào riêng từ trang chủ/chi tiết ví.
+      expect(find.text('Chuyển tiền đến ví khác'), findsNothing);
+    });
+
+    testWidgets('bấm "Xoá nhiều giao dịch" thì bật chế độ chọn nhiều', (tester) async {
+      await open(tester);
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Xoá nhiều giao dịch'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Đã chọn 0'), findsOneWidget);
+      expect(find.byIcon(Icons.circle_outlined), findsWidgets);
+
+      // Chạm một dòng thì chọn, không mở màn chi tiết (nếu mở, dòng "Đã chọn" biến mất
+      // vì màn chi tiết đã đẩy đè lên trên).
+      await tester.tap(find.textContaining('Bún bò'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Đã chọn 1'), findsOneWidget);
+    });
+  });
+
+  group('menu chia kỳ', () {
+    testWidgets('có đủ bốn cách chia kỳ', (tester) async {
+      await open(tester);
+      await openMenu(tester);
+
+      for (final label in [
+        'Theo tuần',
+        'Theo tháng',
+        'Theo quý',
+        'Khoảng thời gian tuỳ chọn',
+      ]) {
+        expect(find.text(label), findsOneWidget);
+      }
+    });
+
+    /// Không có dấu tích thì mở menu ra không biết mình đang xem theo cách nào.
+    testWidgets('đánh dấu cách đang xem', (tester) async {
+      await open(tester);
+      await openMenu(tester);
+
+      expect(find.byIcon(Icons.check), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byIcon(Icons.check)).dy,
+        tester.getTopLeft(find.text('Theo tháng')).dy -
+            (tester.getSize(find.byIcon(Icons.check)).height -
+                    tester.getSize(find.text('Theo tháng')).height) /
+                2,
+        reason: 'dấu tích phải nằm ở dòng "Theo tháng"',
+      );
+    });
+
+    testWidgets('chọn theo tuần thì tab đổi thành tuần', (tester) async {
+      await open(tester);
+      expect(find.text('THÁNG NÀY'), findsOneWidget);
+
+      await openMenu(tester);
+      await tester.tap(find.text('Theo tuần'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('TUẦN NÀY'), findsOneWidget);
+      expect(find.text('TUẦN TRƯỚC'), findsOneWidget);
+      expect(find.text('THÁNG NÀY'), findsNothing);
+    });
+
+    /// Đổi nhãn thôi thì vô nghĩa — khoảng truy vấn phải đổi theo, nếu không màn hình
+    /// ghi "Tuần này" mà vẫn hiện dữ liệu cả tháng.
+    testWidgets('chọn theo tuần thì truy vấn từ Thứ 2 của tuần này', (tester) async {
+      await open(tester);
+
+      await openMenu(tester);
+      await tester.tap(find.text('Theo tuần'));
+      await tester.pumpAndSettle();
+
+      final now = DateTime.now();
+      final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
+
+      expect(_FakeTransactionRepository.queried.first.start, monday);
+    });
+
+    testWidgets('chọn theo quý thì tab đổi và truy vấn từ đầu quý', (tester) async {
+      await open(tester);
+
+      await openMenu(tester);
+      await tester.tap(find.text('Theo quý'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('QUÝ NÀY'), findsOneWidget);
+
+      final now = DateTime.now();
+      expect(
+        _FakeTransactionRepository.queried.first.start,
+        DateTime(now.year, ((now.month - 1) ~/ 3) * 3 + 1, 1),
+      );
+    });
+
+    /// Đổi cách xem chứ không đổi chỗ đang đứng: giữ nguyên chỉ số cũ thì "3 tháng
+    /// trước" biến thành "3 tuần trước".
+    testWidgets('đổi cách chia kỳ thì quay về kỳ đang diễn ra', (tester) async {
+      await open(tester);
+
+      await tester.tap(find.text('THÁNG TRƯỚC'));
+      await tester.pumpAndSettle();
+
+      await openMenu(tester);
+      await tester.tap(find.text('Theo tuần'));
+      await tester.pumpAndSettle();
+
+      final now = DateTime.now();
+      final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
+
+      expect(_FakeTransactionRepository.queried.first.start, monday);
+    });
+  });
+
+  group('khoảng thời gian tuỳ chọn', () {
+    /// Hai lịch liên tiếp trông y hệt nhau, phải có tiêu đề mới biết đang chọn cái nào.
+    testWidgets('hỏi từ ngày rồi đến ngày', (tester) async {
+      await open(tester);
+      await openMenu(tester);
+
+      await tester.tap(find.text('Khoảng thời gian tuỳ chọn'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Từ ngày'), findsOneWidget);
+
+      await tester.tap(find.text('3').first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Đến ngày'), findsOneWidget);
+    });
+
+    testWidgets('chọn xong thì thanh kỳ thành chính khoảng đó', (tester) async {
+      await open(tester);
+      await openMenu(tester);
+
+      await tester.tap(find.text('Khoảng thời gian tuỳ chọn'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('3').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('9').first);
+      await tester.pumpAndSettle();
+
+      final now = DateTime.now();
+      final month = now.month.toString().padLeft(2, '0');
+
+      expect(find.text('03/$month/${now.year} - 09/$month/${now.year}'), findsOneWidget);
+      // Ba tab tháng nhường chỗ: khoảng tự đặt không có kỳ nào bên cạnh để vuốt sang.
+      expect(find.text('THÁNG NÀY'), findsNothing);
+      expect(find.text('TƯƠNG LAI'), findsNothing);
+    });
+
+    /// Mốc cuối phải là hết ngày, nếu không thì mất sạch giao dịch của chính ngày đó.
+    testWidgets('truy vấn trọn từ đầu ngày đầu tới hết ngày cuối', (tester) async {
+      await open(tester);
+      await openMenu(tester);
+
+      await tester.tap(find.text('Khoảng thời gian tuỳ chọn'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('3').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('9').first);
+      await tester.pumpAndSettle();
+
+      final now = DateTime.now();
+
+      expect(_FakeTransactionRepository.queried.first, (
+        start: DateTime(now.year, now.month, 3),
+        end: DateTime(now.year, now.month, 9, 23, 59, 59),
+      ));
+    });
+
+    /// Huỷ giữa chừng mà vẫn chuyển sang chế độ tuỳ chọn thì người dùng bị bỏ lại ở một
+    /// khoảng rỗng, không hiểu dữ liệu đi đâu.
+    testWidgets('huỷ giữa chừng thì giữ nguyên cách đang xem', (tester) async {
+      await open(tester);
+      await openMenu(tester);
+
+      await tester.tap(find.text('Khoảng thời gian tuỳ chọn'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Huỷ'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('THÁNG NÀY'), findsOneWidget);
+    });
+  });
+}

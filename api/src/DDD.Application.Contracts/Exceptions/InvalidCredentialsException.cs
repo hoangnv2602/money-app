@@ -1,4 +1,4 @@
-namespace DDD.Application.Contracts.Exceptions;
+namespace DDD.Exceptions;
 
 /// <summary>
 /// Sai email hoặc mật khẩu khi đăng nhập / làm mới phiên.

@@ -1,1 +1,1 @@
-export { ProfilePage } from "./pages/ProfilePage"
+export * from "./pages";

@@ -1,0 +1,111 @@
+import '../network/api_service.dart';
+
+/// Một bản ghi trong gói thay đổi server gửi xuống.
+class SyncItem {
+  final String id;
+  final bool isDeleted;
+  final DateTime updatedAt;
+
+  /// Null khi bản ghi đã bị xoá — đây là bia mộ, chỉ cần biết id.
+  final Map<String, dynamic>? data;
+
+  const SyncItem({
+    required this.id,
+    required this.isDeleted,
+    required this.updatedAt,
+    this.data,
+  });
+
+  factory SyncItem.fromJson(Map<String, dynamic> json) => SyncItem(
+        id: json['id'] as String,
+        isDeleted: json['isDeleted'] as bool? ?? false,
+        updatedAt: DateTime.parse(json['updatedAt'] as String).toUtc(),
+        data: json['data'] as Map<String, dynamic>?,
+      );
+}
+
+class SyncChanges {
+  /// Mốc để hỏi lần sau. **Phải dùng mốc của server**, không dùng giờ máy: hai đồng hồ
+  /// lệch nhau vài giây là đủ để bỏ sót hoặc lặp lại bản ghi.
+  final DateTime serverTime;
+
+  /// Server còn thay đổi chưa gửi hết — phải gọi lại với [serverTime] vừa nhận.
+  final bool hasMore;
+
+  final List<SyncItem> wallets;
+  final List<SyncItem> transactions;
+  final List<SyncItem> categories;
+  final List<SyncItem> budgets;
+
+  const SyncChanges({
+    required this.serverTime,
+    this.hasMore = false,
+    this.wallets = const [],
+    this.transactions = const [],
+    this.categories = const [],
+    this.budgets = const [],
+  });
+
+  bool get isEmpty =>
+      wallets.isEmpty && transactions.isEmpty && categories.isEmpty && budgets.isEmpty;
+
+  factory SyncChanges.fromJson(Map<String, dynamic> json) {
+    List<SyncItem> list(String key) => ((json[key] as List?) ?? const [])
+        .map((e) => SyncItem.fromJson(e as Map<String, dynamic>))
+        .toList();
+
+    return SyncChanges(
+      serverTime: DateTime.parse(json['serverTime'] as String).toUtc(),
+      hasMore: json['hasMore'] as bool? ?? false,
+      wallets: list('wallets'),
+      transactions: list('transactions'),
+      categories: list('categories'),
+      budgets: list('budgets'),
+    );
+  }
+}
+
+/// Lời gọi mạng phục vụ đồng bộ.
+abstract class SyncApi {
+  /// Thay đổi kể từ [since]; null = lấy toàn bộ (thiết bị mới cài).
+  Future<SyncChanges> getChanges(DateTime? since);
+
+  /// Gửi một thao tác trong hàng đợi lên server.
+  ///
+  /// [path] và [payload] lấy nguyên từ hàng đợi, nên khi thêm loại bản ghi mới chỉ phải
+  /// sửa chỗ xếp hàng chứ không phải sửa ở đây.
+  Future<void> push(String method, String path, Map<String, dynamic>? payload);
+}
+
+class SyncApiImpl implements SyncApi {
+  final ApiService _apiService;
+
+  SyncApiImpl(this._apiService);
+
+  @override
+  Future<SyncChanges> getChanges(DateTime? since) async {
+    final response = await _apiService.get(
+      '/sync/changes',
+      queryParameters: since == null
+          ? null
+          : {'since': since.toUtc().toIso8601String()},
+    );
+
+    return SyncChanges.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> push(String method, String path, Map<String, dynamic>? payload) async {
+    switch (method) {
+      case 'POST':
+        await _apiService.post(path, data: payload);
+      case 'PUT':
+        await _apiService.put(path, data: payload);
+      case 'DELETE':
+        // Payload bỏ qua: xoá chỉ cần id nằm trong đường dẫn.
+        await _apiService.delete(path);
+      default:
+        throw ArgumentError('Phương thức không hỗ trợ: $method');
+    }
+  }
+}

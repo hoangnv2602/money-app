@@ -5,7 +5,9 @@ class AppConstants {
   static const String appName = 'Money App';
   static const String appVersion = '1.0.0';
 
-  // Default book ID (for development)
+  /// Địa chỉ nhận góp ý hiện ở màn Hỗ trợ. Để trống thì màn đó ẩn mục liên hệ, còn hơn
+  /// hiện một địa chỉ không ai đọc. Đặt bằng `--dart-define=SUPPORT_EMAIL=...`.
+  static const String supportEmail = String.fromEnvironment('SUPPORT_EMAIL');
 }
 
 /// Route names
@@ -39,6 +41,49 @@ class StorageKeys {
   static const String refreshToken = 'refresh_token';
   static const String user = 'user';
 
+  /// Id khách hàng sở hữu dữ liệu đang nằm trong SQLite.
+  static const String localDataOwner = 'local_data_owner';
+
   /// Mã ngôn ngữ người dùng tự chọn ('vi'/'en'); vắng mặt = theo hệ điều hành.
   static const String languageCode = 'language_code';
+
+  /// Giao diện ('light'/'dark'/'system'); vắng mặt = sáng.
+  static const String themeMode = 'theme_mode';
+
+  /// Ngày đầu tuần ('monday'/'sunday'); vắng mặt = Thứ 2 (mặc định của app).
+  static const String firstWeekday = 'first_weekday';
+
+  /// Kiểu phân cách nghìn/thập phân khi hiển thị số tiền; vắng mặt = kiểu chấm
+  /// (VD: 1.000.000,50). Tên hằng giữ nguyên dù enum đã đổi tên, để không mất giá trị
+  /// người dùng đã lưu từ trước — xem `MoneyFormatCubit._readSeparatorStyle`.
+  static const String moneyDisplayStyle = 'money_display_style';
+
+  /// Cách đánh dấu số âm ('defaultColor'/'plusMinusSign'/'parentheses'); vắng mặt =
+  /// chỉ dựa vào màu chữ.
+  static const String moneyNegativeStyle = 'money_negative_style';
+
+  /// Rút gọn số tiền lớn (2.300.000 → "2,3 triệu"); vắng mặt = tắt.
+  static const String moneyAbbreviate = 'money_abbreviate';
+
+  /// Có gắn đơn vị tiền (₫, USD...) sau số hay không; vắng mặt = có.
+  static const String moneyShowCurrencyUnit = 'money_show_currency_unit';
+
+  /// Luôn hiện phần thập phân dù bằng 0 (19.00 thay vì 19); vắng mặt = tắt.
+  static const String moneyAlwaysShowDecimals = 'money_always_show_decimals';
+
+  /// Định dạng ngày hiển thị; vắng mặt = dd/MM/yyyy.
+  static const String dateFormatPattern = 'date_format_pattern';
+
+  /// Giá trị mặc định điền sẵn cho "Không tính vào báo cáo" lúc thêm giao dịch mới.
+  static const String excludeFromReportDefault = 'exclude_from_report_default';
+
+  /// Bật/tắt nhắc thêm giao dịch hàng ngày.
+  static const String dailyReminderEnabled = 'daily_reminder_enabled';
+
+  /// Giờ nhắc hàng ngày, lưu dạng "HH:mm".
+  static const String dailyReminderTime = 'daily_reminder_time';
+
+  /// Cách hiển thị tóm tắt mỗi kỳ trong sổ giao dịch ('moneyInOut'/'balance'); vắng mặt
+  /// = tiền vào/tiền ra (mặc định của app từ trước tới nay).
+  static const String overviewDisplayMode = 'overview_display_mode';
 }

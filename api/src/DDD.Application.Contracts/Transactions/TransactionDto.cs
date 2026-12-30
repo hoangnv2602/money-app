@@ -12,7 +12,10 @@ public class TransactionDto
     public string Description { get; set; } = string.Empty;
     public decimal Amount { get; set; }
 
-    /// <summary>1=Income, 2=Expense, 3=Debt, 4=TransferOut, 5=TransferIn</summary>
+    /// <summary>
+    /// 1=Income, 2=Expense, 3=Debt, 4=TransferOut, 5=TransferIn, 6=DebtOut,
+    /// 7=AdjustmentIncrease, 8=AdjustmentDecrease
+    /// </summary>
     public int TransactionType { get; set; }
     public string TransactionTypeName { get; set; } = string.Empty;
 
@@ -25,6 +28,10 @@ public class TransactionDto
     public string? CounterWalletName { get; set; }
 
     public bool IsTransfer { get; set; }
+
+    /// <summary>Giao dịch điều chỉnh số dư (tăng/giảm) — không phải thu nhập/chi tiêu thật.</summary>
+    public bool IsAdjustment { get; set; }
+
     public bool IsRecurring { get; set; }
     public DateTime CreatedAt { get; set; }
 }

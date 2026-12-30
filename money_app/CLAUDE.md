@@ -90,7 +90,10 @@ và nhận 400 từ mọi endpoint.
 - Danh sách dài: hiện vài dòng rồi cho `showModalBottomSheet` xem đủ, đừng để thẻ dài vô hạn.
 - Màn hình nào có cách tính dễ hiểu nhầm thì đặt một ô giải thích ngay trong form (xem mục tiêu tiết kiệm).
 - Xoá bằng nhấn giữ + hộp thoại xác nhận, nói rõ cái gì **không** bị ảnh hưởng.
-- Font: Roboto đóng gói trong `assets/fonts/`, khai báo ở `pubspec.yaml`, bật ở `AppTheme.lightTheme`.
+- Màu: lấy từ `AppTheme` (`cardColor`, `subtleColor`, `borderColor`, `textPrimary`...), **đừng viết
+  `Colors.white` hay `Color(0xFF...)` cho nền và viền** — giao diện tối sẽ ra ô trắng. Các màu này là
+  getter nên không đặt trong `const`, cũng đừng cất vào `static final`/field: đổi giao diện là kẹt màu cũ. `Colors.white` chỉ dùng cho chữ/icon nằm trên nền màu.
+- Font: Roboto đóng gói trong `assets/fonts/`, khai báo ở `pubspec.yaml`, bật ở `AppTheme.theme`.
   Không có bản SemiBold nên `FontWeight.w600` render ra Bold.
 
 ## Báo kết quả thao tác

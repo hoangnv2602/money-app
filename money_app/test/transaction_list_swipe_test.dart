@@ -4,6 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/core/preferences/last_wallet_store.dart';
+import 'package:money_app/core/settings/date_format_cubit.dart';
+import 'package:money_app/core/settings/money_format_cubit.dart';
+import 'package:money_app/core/settings/overview_display_mode_cubit.dart';
+import 'package:money_app/core/settings/week_start_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:money_app/features/transaction/domain/entities/transaction.dart';
 import 'package:money_app/features/transaction/domain/entities/transaction_totals.dart';
@@ -134,6 +138,10 @@ void main() {
     sl.registerFactory<TransactionCubit>(
         () => TransactionCubit(_FakeTransactionRepository()));
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
+    sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<OverviewDisplayModeCubit>(OverviewDisplayModeCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<DateFormatCubit>(DateFormatCubit(sl<SharedPreferences>()));
   });
 
   tearDown(() => sl.reset());
@@ -150,8 +158,12 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    // Mở màn là ở "Tháng này" (tháng 8 trong dữ liệu giả).
-    expect(find.text('Chi tháng 8'), findsOneWidget,
+    // Mở màn là ở "Tháng này". Tính theo đồng hồ: viết cứng tháng 8 thì test chỉ đúng
+    // trong đúng tháng nó được viết.
+    final now = DateTime.now();
+    final thisMonth = 'Chi tháng ${now.month}';
+    final lastMonth = 'Chi tháng ${DateTime(now.year, now.month - 1).month}';
+    expect(find.text(thisMonth), findsOneWidget,
         reason: 'kỳ đang xem phải hiện giao dịch của chính nó');
 
     // Nạp trước hai kỳ kề đã chạy sau khi kỳ hiện tại xong.
@@ -164,17 +176,17 @@ void main() {
     await tester.pump();
 
     // Ngay lúc này cả hai trang cùng nằm trên màn hình, mỗi trang phải là số của nó.
-    expect(find.text('Chi tháng 7'), findsOneWidget,
+    expect(find.text(lastMonth), findsOneWidget,
         reason: 'trang kề phải hiện giao dịch của tháng trước ngay giữa cú vuốt');
-    expect(find.text('Chi tháng 8'), findsOneWidget,
+    expect(find.text(thisMonth), findsOneWidget,
         reason: 'trang đang xem vẫn giữ giao dịch của nó');
 
     await gesture.up();
     await tester.pumpAndSettle();
 
     // Thả tay xong thì đã đứng hẳn ở tháng trước.
-    expect(find.text('Chi tháng 7'), findsOneWidget);
-    expect(find.text('Chi tháng 8'), findsNothing);
+    expect(find.text(lastMonth), findsOneWidget);
+    expect(find.text(thisMonth), findsNothing);
   });
 
   testWidgets('thanh kỳ sáng sang tab mới ngay giữa cú vuốt, chưa cần thả tay',
@@ -247,6 +259,10 @@ void main() {
       () => TransactionCubit(repository, localChanges: finance.watchChanges()),
     );
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
+    sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<OverviewDisplayModeCubit>(OverviewDisplayModeCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<DateFormatCubit>(DateFormatCubit(sl<SharedPreferences>()));
 
     // Đúng thứ repository ghi ra khi người dùng bấm Lưu: thời điểm hiện tại, có cả giây.
     await repository.createTransaction(CreateTransactionRequest(
@@ -313,6 +329,10 @@ void main() {
       )),
     );
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
+    sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<OverviewDisplayModeCubit>(OverviewDisplayModeCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<DateFormatCubit>(DateFormatCubit(sl<SharedPreferences>()));
 
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('vi'),
@@ -348,6 +368,10 @@ void main() {
       () => TransactionCubit(_FakeTransactionRepository()),
     );
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
+    sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<OverviewDisplayModeCubit>(OverviewDisplayModeCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<DateFormatCubit>(DateFormatCubit(sl<SharedPreferences>()));
 
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('vi'),
@@ -383,6 +407,10 @@ void main() {
       () => TransactionCubit(_FakeTransactionRepository()),
     );
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
+    sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<OverviewDisplayModeCubit>(OverviewDisplayModeCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<DateFormatCubit>(DateFormatCubit(sl<SharedPreferences>()));
 
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('vi'),
@@ -441,6 +469,10 @@ void main() {
       )),
     );
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
+    sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<OverviewDisplayModeCubit>(OverviewDisplayModeCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<DateFormatCubit>(DateFormatCubit(sl<SharedPreferences>()));
 
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('vi'),
@@ -520,6 +552,10 @@ void main() {
       )),
     );
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
+    sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<OverviewDisplayModeCubit>(OverviewDisplayModeCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<DateFormatCubit>(DateFormatCubit(sl<SharedPreferences>()));
 
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('vi'),

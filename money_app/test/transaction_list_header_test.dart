@@ -8,6 +8,10 @@ import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/core/finance/finance_local_datasource.dart';
 import 'package:money_app/core/finance/finance_service.dart';
 import 'package:money_app/core/preferences/last_wallet_store.dart';
+import 'package:money_app/core/settings/date_format_cubit.dart';
+import 'package:money_app/core/settings/money_format_cubit.dart';
+import 'package:money_app/core/settings/overview_display_mode_cubit.dart';
+import 'package:money_app/core/settings/week_start_cubit.dart';
 import 'package:money_app/features/transaction/domain/entities/transaction.dart';
 import 'package:money_app/features/transaction/domain/entities/transaction_totals.dart';
 import 'package:money_app/features/transaction/domain/repositories/transaction_repository.dart';
@@ -162,6 +166,10 @@ void main() {
     sl.registerFactory<TransactionCubit>(
         () => TransactionCubit(_FakeTransactionRepository()));
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
+    sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<OverviewDisplayModeCubit>(OverviewDisplayModeCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<DateFormatCubit>(DateFormatCubit(sl<SharedPreferences>()));
   });
 
   tearDown(() => sl.reset());
@@ -179,6 +187,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Mở sheet "Khoảng thời gian" — mục đầu tiên của sheet "Tuỳ chọn khác" mở từ icon
+  /// ba chấm. Hai cấp sheet, nhưng bài test chỉ quan tâm tới cấp chọn cách chia kỳ.
   Future<void> openMenu(WidgetTester tester) async {
     // Quên hết những gì đã hỏi trước đó: chỉ quan tâm màn hình hỏi gì sau khi đổi cách
     // chia kỳ. Lần hỏi đầu tiên sau đó luôn là của kỳ đang xem, các lần sau là nạp
@@ -186,6 +196,9 @@ void main() {
     _FakeTransactionRepository.queried.clear();
 
     await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Khoảng thời gian'));
     await tester.pumpAndSettle();
   }
 
@@ -302,12 +315,51 @@ void main() {
     });
   });
 
+  group('sheet tuỳ chọn khác', () {
+    testWidgets('bấm icon ba chấm hiện đủ năm mục', (tester) async {
+      await open(tester);
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+
+      for (final label in [
+        'Khoảng thời gian',
+        'Xem theo nhóm',
+        'Xoá nhiều giao dịch',
+        'Điều chỉnh số dư',
+        'Đồng bộ ví',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      // Đã bỏ khỏi sheet: chuyển tiền đã có sẵn lối vào riêng từ trang chủ/chi tiết ví.
+      expect(find.text('Chuyển tiền đến ví khác'), findsNothing);
+    });
+
+    testWidgets('bấm "Xoá nhiều giao dịch" thì bật chế độ chọn nhiều', (tester) async {
+      await open(tester);
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Xoá nhiều giao dịch'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Đã chọn 0'), findsOneWidget);
+      expect(find.byIcon(Icons.circle_outlined), findsWidgets);
+
+      // Chạm một dòng thì chọn, không mở màn chi tiết (nếu mở, dòng "Đã chọn" biến mất
+      // vì màn chi tiết đã đẩy đè lên trên).
+      await tester.tap(find.textContaining('Bún bò'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Đã chọn 1'), findsOneWidget);
+    });
+  });
+
   group('menu chia kỳ', () {
-    testWidgets('có đủ bốn cách chia kỳ và nút tải lại', (tester) async {
+    testWidgets('có đủ bốn cách chia kỳ', (tester) async {
       await open(tester);
       await openMenu(tester);
 
-      expect(find.text('Tải lại'), findsOneWidget);
       for (final label in [
         'Theo tuần',
         'Theo tháng',

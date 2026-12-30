@@ -10,10 +10,7 @@ import '../../features/transaction/presentation/pages/transfer_page.dart';
 import '../../features/device/presentation/pages/device_list_page.dart';
 import '../../features/wallet/presentation/pages/savings_goal_list_page.dart';
 import '../../features/reminder/presentation/pages/reminder_list_page.dart';
-import '../../features/wallet/domain/entities/wallet.dart';
-import '../../features/wallet/presentation/pages/wallet_form_page.dart';
 import '../../features/wallet/presentation/pages/wallet_list_page.dart';
-import '../../features/budget/presentation/pages/budget_form_page.dart';
 import '../../features/budget/presentation/pages/budget_list_page.dart';
 import '../../features/subscription/presentation/pages/subscription_page.dart';
 import '../../features/recurring_transaction/presentation/pages/recurring_transaction_list_page.dart';
@@ -105,27 +102,9 @@ class AppRouter {
         builder: (context, state) => const WalletListPage(),
       ),
 
-      // Màn chọn loại ví đẩy sang đây kèm WalletType qua `extra`. Route này từng
-      // thiếu, nên chọn loại ví xong là go_router báo lỗi không tìm thấy đường đi.
-      GoRoute(
-        path: '/wallet-form',
-        name: 'wallet-form',
-        builder: (context, state) =>
-            WalletFormPage(walletType: state.extra as WalletType),
-      ),
-
       // Budgets
-      // Form ngân sách nhận BudgetFormArgs qua `extra`: có Budget = sửa, không có =
-      // tạo mới cho tháng đang xem. Route này từng thiếu nên nút "Thêm ngân sách"
-      // không mở được gì.
-      GoRoute(
-        path: '/budget-form',
-        name: 'budget-form',
-        builder: (context, state) => BudgetFormPage(
-          args: state.extra as BudgetFormArgs? ?? const BudgetFormArgs(),
-        ),
-      ),
-
+      // Form ngân sách nay mở bằng showFullScreenSheet trực tiếp từ BudgetListPage
+      // (giống mọi form tạo/sửa khác), không qua go_router — không cần deep-link.
       GoRoute(
         path: '/budgets',
         name: 'budgets',

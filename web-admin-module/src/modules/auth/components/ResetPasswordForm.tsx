@@ -68,11 +68,12 @@ export function ResetPasswordForm() {
         <div className="text-center">
           <h3 className="text-lg font-semibold">Đã đổi mật khẩu</h3>
           <p className="text-sm text-muted-foreground mt-1">
-            Bạn có thể đăng nhập bằng mật khẩu mới.
+            Bạn có thể đăng nhập bằng mật khẩu mới. Nếu dùng app trên điện thoại, hãy mở
+            lại app để đăng nhập.
           </p>
         </div>
         <Button className="w-full" onClick={() => router.push("/login")}>
-          Về trang đăng nhập
+          Về trang đăng nhập quản trị
         </Button>
       </div>
     );

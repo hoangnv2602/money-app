@@ -465,68 +465,95 @@ public class DemoDataSeeder
         [LendMoneyCategoryId] = "Cho vay",
     };
 
-    private static List<Budget> BuildBudgets(DateTime thisMonth, DateTime now) =>
-    [
-        // Ngân sách theo danh mục, áp dụng cho mọi ví.
-        new()
-        {
-            Id = new Guid("d0000000-0000-0000-0000-0000000000d1"), CustomerId = CustomerId,
-            CategoryId = FoodCategoryId, Name = "Ăn uống", Currency = "VND", Amount = 4_000_000m,
-            Month = thisMonth.Month, Year = thisMonth.Year, CreatedAt = now
-        },
-        new()
-        {
-            Id = new Guid("d0000000-0000-0000-0000-0000000000d2"), CustomerId = CustomerId,
-            CategoryId = TransportCategoryId, Name = "Di chuyển", Currency = "VND", Amount = 1_000_000m,
-            Month = thisMonth.Month, Year = thisMonth.Year, CreatedAt = now
-        },
-        // Ngân sách bó vào một ví cụ thể.
-        new()
-        {
-            Id = new Guid("d0000000-0000-0000-0000-0000000000d3"), CustomerId = CustomerId,
-            CategoryId = ShoppingCategoryId, WalletId = BankWalletId, Name = "Mua sắm (thẻ ngân hàng)",
-            Currency = "VND", Amount = 2_000_000m, Month = thisMonth.Month, Year = thisMonth.Year, CreatedAt = now
-        },
-        // Ngân sách tổng: không bó danh mục, không bó ví.
-        new()
-        {
-            Id = new Guid("d0000000-0000-0000-0000-0000000000d4"), CustomerId = CustomerId,
-            Name = "Tổng chi tiêu tháng", Currency = "VND", Amount = 15_000_000m,
-            Month = thisMonth.Month, Year = thisMonth.Year, CreatedAt = now
-        },
-        // Ngân sách bằng ngoại tệ: chứng minh khoản chi USD không lẫn vào hạn mức VND.
-        new()
-        {
-            Id = new Guid("d0000000-0000-0000-0000-0000000000d5"), CustomerId = CustomerId,
-            WalletId = UsdWalletId, Name = "Chi tiêu USD", Currency = "USD", Amount = 200m,
-            Month = thisMonth.Month, Year = thisMonth.Year, CreatedAt = now
-        },
-        new()
-        {
-            Id = new Guid("d0000000-0000-0000-0000-0000000000d6"), CustomerId = CustomerId,
-            CategoryId = BillCategoryId, Name = "Hoá đơn & Tiện ích", Currency = "VND", Amount = 1_500_000m,
-            Month = thisMonth.Month, Year = thisMonth.Year, CreatedAt = now
-        },
-        new()
-        {
-            Id = new Guid("d0000000-0000-0000-0000-0000000000d7"), CustomerId = CustomerId,
-            CategoryId = EntertainCategoryId, Name = "Giải trí", Currency = "VND", Amount = 800_000m,
-            Month = thisMonth.Month, Year = thisMonth.Year, CreatedAt = now
-        },
-        new()
-        {
-            Id = new Guid("d0000000-0000-0000-0000-0000000000d8"), CustomerId = CustomerId,
-            CategoryId = KidsCategoryId, Name = "Con cái", Currency = "VND", Amount = 2_500_000m,
-            Month = thisMonth.Month, Year = thisMonth.Year, CreatedAt = now
-        },
-        // Ngân sách của tháng trước: màn hình đổi tháng phải có gì để hiện.
-        new()
-        {
-            Id = new Guid("d0000000-0000-0000-0000-0000000000d9"), CustomerId = CustomerId,
-            CategoryId = FoodCategoryId, Name = "Ăn uống", Currency = "VND", Amount = 4_000_000m,
-            Month = thisMonth.AddMonths(-1).Month, Year = thisMonth.AddMonths(-1).Year, CreatedAt = now
-        }
-    ];
+    private static List<Budget> BuildBudgets(DateTime thisMonth, DateTime now)
+    {
+        var lastMonth = thisMonth.AddMonths(-1);
+        var thisMonthEnd = thisMonth.AddMonths(1).AddDays(-1);
+        var lastMonthEnd = thisMonth.AddDays(-1);
+
+        return
+        [
+            // Ngân sách theo danh mục, áp dụng cho mọi ví. Lặp lại hàng tháng — chứng
+            // minh job nền tự sinh kỳ kế tiếp (xem BudgetService.ProcessRecurringBudgetsInternalAsync).
+            new()
+            {
+                Id = new Guid("d0000000-0000-0000-0000-0000000000d1"), CustomerId = CustomerId,
+                CategoryId = FoodCategoryId, Name = "Ăn uống", Currency = "VND", Amount = 4_000_000m,
+                PeriodType = BudgetPeriodType.Month, StartDate = thisMonth, EndDate = thisMonthEnd,
+                IsRecurring = true, CreatedAt = now
+            },
+            new()
+            {
+                Id = new Guid("d0000000-0000-0000-0000-0000000000d2"), CustomerId = CustomerId,
+                CategoryId = TransportCategoryId, Name = "Di chuyển", Currency = "VND", Amount = 1_000_000m,
+                PeriodType = BudgetPeriodType.Month, StartDate = thisMonth, EndDate = thisMonthEnd, CreatedAt = now
+            },
+            // Ngân sách bó vào một ví cụ thể.
+            new()
+            {
+                Id = new Guid("d0000000-0000-0000-0000-0000000000d3"), CustomerId = CustomerId,
+                CategoryId = ShoppingCategoryId, WalletId = BankWalletId, Name = "Mua sắm (thẻ ngân hàng)",
+                Currency = "VND", Amount = 2_000_000m,
+                PeriodType = BudgetPeriodType.Month, StartDate = thisMonth, EndDate = thisMonthEnd, CreatedAt = now
+            },
+            // Ngân sách tổng: không bó danh mục, không bó ví.
+            new()
+            {
+                Id = new Guid("d0000000-0000-0000-0000-0000000000d4"), CustomerId = CustomerId,
+                Name = "Tổng chi tiêu tháng", Currency = "VND", Amount = 15_000_000m,
+                PeriodType = BudgetPeriodType.Month, StartDate = thisMonth, EndDate = thisMonthEnd, CreatedAt = now
+            },
+            // Ngân sách bằng ngoại tệ: chứng minh khoản chi USD không lẫn vào hạn mức VND.
+            new()
+            {
+                Id = new Guid("d0000000-0000-0000-0000-0000000000d5"), CustomerId = CustomerId,
+                WalletId = UsdWalletId, Name = "Chi tiêu USD", Currency = "USD", Amount = 200m,
+                PeriodType = BudgetPeriodType.Month, StartDate = thisMonth, EndDate = thisMonthEnd, CreatedAt = now
+            },
+            new()
+            {
+                Id = new Guid("d0000000-0000-0000-0000-0000000000d6"), CustomerId = CustomerId,
+                CategoryId = BillCategoryId, Name = "Hoá đơn & Tiện ích", Currency = "VND", Amount = 1_500_000m,
+                PeriodType = BudgetPeriodType.Month, StartDate = thisMonth, EndDate = thisMonthEnd, CreatedAt = now
+            },
+            new()
+            {
+                Id = new Guid("d0000000-0000-0000-0000-0000000000d7"), CustomerId = CustomerId,
+                CategoryId = EntertainCategoryId, Name = "Giải trí", Currency = "VND", Amount = 800_000m,
+                PeriodType = BudgetPeriodType.Month, StartDate = thisMonth, EndDate = thisMonthEnd, CreatedAt = now
+            },
+            new()
+            {
+                Id = new Guid("d0000000-0000-0000-0000-0000000000d8"), CustomerId = CustomerId,
+                CategoryId = KidsCategoryId, Name = "Con cái", Currency = "VND", Amount = 2_500_000m,
+                PeriodType = BudgetPeriodType.Month, StartDate = thisMonth, EndDate = thisMonthEnd, CreatedAt = now
+            },
+            // Ngân sách của tháng trước: màn hình đổi tháng phải có gì để hiện. Đã sinh kỳ
+            // này rồi (HasRecurredForward) nên job nền không tạo trùng với d1 ở trên.
+            new()
+            {
+                Id = new Guid("d0000000-0000-0000-0000-0000000000d9"), CustomerId = CustomerId,
+                CategoryId = FoodCategoryId, Name = "Ăn uống", Currency = "VND", Amount = 4_000_000m,
+                PeriodType = BudgetPeriodType.Month, StartDate = lastMonth, EndDate = lastMonthEnd,
+                IsRecurring = true, HasRecurredForward = true, CreatedAt = now
+            },
+            // Ngân sách theo tuần — minh hoạ loại kỳ khác tháng.
+            new()
+            {
+                Id = new Guid("d0000000-0000-0000-0000-0000000000da"), CustomerId = CustomerId,
+                CategoryId = CoffeeCategoryId, Name = "Cà phê tuần này", Currency = "VND", Amount = 300_000m,
+                PeriodType = BudgetPeriodType.Week, StartDate = WeekStart(now), EndDate = WeekStart(now).AddDays(6),
+                IsRecurring = true, CreatedAt = now
+            }
+        ];
+    }
+
+    /// <summary>Thứ Hai của tuần chứa <paramref name="date"/> (ISO), 00:00 UTC.</summary>
+    private static DateTime WeekStart(DateTime date)
+    {
+        var daysSinceMonday = (int)date.DayOfWeek == 0 ? 6 : (int)date.DayOfWeek - 1;
+        return new DateTime(date.Year, date.Month, date.Day, 0, 0, 0, DateTimeKind.Utc).AddDays(-daysSinceMonday);
+    }
 
     private static RecurringRule BuildRecurringRule(DateTime thisMonth, DateTime now) => new()
     {

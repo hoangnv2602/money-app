@@ -3,6 +3,7 @@ using DDD.AdminUsers;
 using DDD.Auth;
 using DDD.Budgets;
 using DDD.Categories;
+using DDD.Currencies;
 using DDD.Customers;
 using DDD.Dashboard;
 using DDD.EntityFrameworkCore;
@@ -50,6 +51,7 @@ public static class PersistenceExtensions
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IPermissionRepository, PermissionRepository>();
         services.AddScoped<ICategoryGroupRepository, CategoryGroupRepository>();
+        services.AddScoped<ICurrencyRepository, CurrencyRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IWalletRepository, WalletRepository>();
         services.AddScoped<ITransactionRepository, TransactionRepository>();

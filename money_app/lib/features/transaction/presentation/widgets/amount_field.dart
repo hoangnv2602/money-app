@@ -40,6 +40,9 @@ class AmountField extends StatelessWidget {
 
   final EdgeInsetsGeometry padding;
 
+  /// Số tiền to ở giữa, không khung mã tiền — dành cho màn mà số tiền là nội dung chính.
+  final bool prominent;
+
   const AmountField({
     super.key,
     required this.label,
@@ -50,11 +53,13 @@ class AmountField extends StatelessWidget {
     this.onClear,
     this.onConvertTap,
     this.padding = const EdgeInsets.fromLTRB(16, 8, 16, 12),
+    this.prominent = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final hasAmount = expression.isNotEmpty;
+    if (prominent) return _buildProminent(context, hasAmount);
 
     return GestureDetector(
       onTap: onTap,
@@ -72,7 +77,7 @@ class AmountField extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: isOpen ? AppTheme.primaryColor : const Color(0xFFE2E8F0),
+                  color: isOpen ? AppTheme.primaryColor : AppTheme.borderColor,
                 ),
               ),
               child: Text(
@@ -90,7 +95,7 @@ class AmountField extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                  Text(label, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -117,27 +122,88 @@ class AmountField extends StatelessWidget {
             ),
             // Trợ giúp quy đổi tỉ giá: nhập bằng loại tiền khác rồi điền số đã quy đổi
             // vào đây — chỉ hiện khi chỗ gọi thật sự cần (xem [onConvertTap]).
-            if (onConvertTap != null)
-              GestureDetector(
-                onTap: onConvertTap,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: Tooltip(
-                    message: AppLocalizations.of(context)!.convertCurrencyTooltip,
-                    child: const Icon(Icons.currency_exchange,
-                        size: 20, color: AppTheme.textSecondary),
+            if (onConvertTap != null) _buildConvertButton(context),
+            // Nút xoá nhanh: gõ nhầm một số dài thì bấm lùi từng ký tự rất mệt.
+            if (hasAmount && onClear != null) _buildClearButton(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildConvertButton(BuildContext context) => GestureDetector(
+        onTap: onConvertTap,
+        child: Padding(
+          padding: const EdgeInsets.only(left: 8),
+          child: Tooltip(
+            message: AppLocalizations.of(context)!.convertCurrencyTooltip,
+            child: Icon(Icons.currency_exchange,
+                size: 20, color: AppTheme.textSecondary),
+          ),
+        ),
+      );
+
+  Widget _buildClearButton() => GestureDetector(
+        onTap: onClear,
+        child: Padding(
+          padding: EdgeInsets.only(left: 8),
+          child: Icon(Icons.cancel, size: 22, color: AppTheme.textSecondary),
+        ),
+      );
+
+  Widget _buildProminent(BuildContext context, bool hasAmount) {
+    // Hai bên rộng bằng nhau để con số nằm đúng giữa dù nút xoá có hiện hay không.
+    const sideWidth = 64.0;
+
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: padding,
+        child: Column(
+          children: [
+            Text(label, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+            const SizedBox(height: 2),
+            Row(
+              children: [
+                const SizedBox(width: sideWidth),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          AmountKeypad.format(expression),
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: 34,
+                            fontWeight: FontWeight.bold,
+                            color: hasAmount ? AppTheme.textPrimary : AppTheme.textSecondary,
+                          ),
+                        ),
+                        if (isOpen) const _BlinkingCursor(height: 34),
+                        const SizedBox(width: 6),
+                        Text(
+                          currency == 'VND' ? 'đ' : currency,
+                          style: TextStyle(fontSize: 18, color: AppTheme.textSecondary),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            // Nút xoá nhanh: gõ nhầm một số dài thì bấm lùi từng ký tự rất mệt.
-            if (hasAmount && onClear != null)
-              GestureDetector(
-                onTap: onClear,
-                child: const Padding(
-                  padding: EdgeInsets.only(left: 8),
-                  child: Icon(Icons.cancel, size: 22, color: AppTheme.textSecondary),
+                SizedBox(
+                  width: sideWidth,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      if (onConvertTap != null) _buildConvertButton(context),
+                      if (hasAmount && onClear != null) _buildClearButton(),
+                    ],
+                  ),
                 ),
-              ),
+              ],
+            ),
           ],
         ),
       ),

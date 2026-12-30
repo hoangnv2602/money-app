@@ -72,9 +72,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseLanguage => 'Choose language';
 
   @override
-  String get languageSystemDefault => 'System default';
-
-  @override
   String get languageVietnamese => 'Tiếng Việt';
 
   @override
@@ -152,7 +149,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get support => 'Support';
 
   @override
-  String get aboutUs => 'About us';
+  String get aboutUs => 'About';
 
   @override
   String get logout => 'Log out';
@@ -211,7 +208,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get changePasswordLogsOutOtherDevices =>
-      'After changing, all devices will need to log in again.';
+      'After changing, you can choose to log out other devices that are signed in.';
+
+  @override
+  String get logoutAllDevicesTitle => 'Log out other devices?';
+
+  @override
+  String get logoutAllDevicesQuestion =>
+      'Do you want to log out of all other devices that are currently signed in?';
+
+  @override
+  String get keepAllDevicesLoggedIn => 'No, keep them';
+
+  @override
+  String get logoutAllDevicesConfirm => 'Log out all';
 
   @override
   String get cancel => 'Cancel';
@@ -338,6 +348,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalIncome => 'Total income';
 
   @override
+  String get reportPageTitle => 'Report';
+
+  @override
+  String get netIncomeLabel => 'Net income';
+
+  @override
+  String get viewDetailsAction => 'View details';
+
+  @override
+  String get netIncomeDetailTitle => 'Net income details';
+
+  @override
+  String get expenseDetailTitle => 'Expense details';
+
+  @override
+  String get incomeShortLabel => 'Income';
+
+  @override
+  String get expenseShortLabel => 'Expense';
+
+  @override
+  String get reportByGroupLabel => 'Report by group';
+
+  @override
+  String get viewGroupReportAction => 'View report by group';
+
+  @override
+  String get debtLabel => 'Debt';
+
+  @override
+  String get lendLabel => 'Lending';
+
+  @override
+  String get otherShortLabel => 'Other';
+
+  @override
+  String get chooseWalletScopeTitle => 'Choose scope';
+
+  @override
+  String get reportHelpMessage =>
+      'Figures come from transactions recorded on this device, for the period and wallet scope selected above. Borrowed money counts as Income, and repayments/lending count as Expense, since both change the wallet\'s real balance.';
+
+  @override
+  String get noDataForPeriod => 'No transactions recorded for this period';
+
+  @override
+  String get chooseGroupLabel => 'Choose group';
+
+  @override
+  String get chooseGroupToViewReport => 'Choose a group to see its report';
+
+  @override
+  String get dailyAverageLabel => 'Daily average';
+
+  @override
+  String get compareToThreeMonthsAvgLabel => 'Compare to the 3-month average';
+
+  @override
+  String get showAction => 'Show';
+
+  @override
+  String get hideAction => 'Hide';
+
+  @override
+  String get detailsTabLabel => 'Details';
+
+  @override
+  String get trendTabLabel => 'Trend';
+
+  @override
+  String get transactionListLink => 'Transaction list';
+
+  @override
   String get overspent => 'Overspent';
 
   @override
@@ -460,6 +543,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currencyLabel => 'Currency';
+
+  @override
+  String get currencyListLoadError =>
+      'Couldn\'t load the currency list. Check your connection and try again.';
 
   @override
   String get linkedBank => 'Linked bank';
@@ -626,6 +713,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get afterTransfer => 'After transfer';
 
   @override
+  String get balanceAdjustmentTitle => 'Adjust balance';
+
+  @override
+  String get currentBalanceLabel => 'Current balance';
+
+  @override
+  String get actualBalanceLabel => 'Actual balance';
+
+  @override
+  String get chooseWalletToAdjustTitle => 'Choose a wallet to adjust';
+
+  @override
+  String get balanceAlreadyMatchesMessage =>
+      'Balance already matches, no adjustment needed.';
+
+  @override
+  String balanceAdjustmentIncreasePreview(String amount) {
+    return 'Balance will increase by $amount';
+  }
+
+  @override
+  String balanceAdjustmentDecreasePreview(String amount) {
+    return 'Balance will decrease by $amount';
+  }
+
+  @override
+  String get balanceAdjustmentSavedLog => 'Balance adjusted';
+
+  @override
+  String balanceAdjustmentFailedLog(String message) {
+    return 'Could not adjust balance: $message';
+  }
+
+  @override
   String get duplicate => 'Duplicate';
 
   @override
@@ -710,6 +831,69 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transferFromOtherWalletTooltip =>
       'Money transferred in from another of your wallets.\nNot income or expense, so it\'s not counted in the two rows above.';
+
+  @override
+  String get balanceAdjustmentRow => 'Balance adjustment';
+
+  @override
+  String get balanceAdjustmentTooltip =>
+      'The wallet balance was patched to match reality.\nNot income or expense, so it\'s not counted in the two rows above.';
+
+  @override
+  String get moreOptionsSheetTitle => 'More options';
+
+  @override
+  String get viewByGroupMenuItem => 'View by group';
+
+  @override
+  String get bulkDeleteMenuItem => 'Delete multiple transactions';
+
+  @override
+  String get adjustBalanceMenuItem => 'Adjust balance';
+
+  @override
+  String get syncWalletMenuItem => 'Sync wallet';
+
+  @override
+  String get syncWalletSuccessLog => 'Synced';
+
+  @override
+  String syncWalletFailedLog(String message) {
+    return 'Sync failed: $message';
+  }
+
+  @override
+  String selectedCountLabel(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get cancelSelectionTooltip => 'Cancel selection';
+
+  @override
+  String get deleteSelectedAction => 'Delete';
+
+  @override
+  String deleteSelectedConfirmTitle(int count) {
+    return 'Delete $count transactions?';
+  }
+
+  @override
+  String get deleteSelectedConfirmMessage =>
+      'Wallet balances will be recalculated. Any selected transfer will also delete its matching leg in the other wallet.';
+
+  @override
+  String deleteSelectedFailedLog(int failed, int total, String message) {
+    return 'Failed to delete $failed/$total transactions: $message';
+  }
+
+  @override
+  String deleteSelectedSuccessLog(int count) {
+    return 'Deleted $count transactions';
+  }
+
+  @override
+  String get selectModeEnterTooltip => 'Select multiple';
 
   @override
   String noMatchingLoadedTransactions(String keyword) {
@@ -799,21 +983,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spentLabel => 'Spent';
 
   @override
-  String get totalLimit => 'Total limit';
-
-  @override
   String get overLimit => 'Over';
 
   @override
   String get remaining => 'Remaining';
-
-  @override
-  String daysLeftInMonth(int days) {
-    return '$days days left this month';
-  }
-
-  @override
-  String get spendingByGroup => 'Spending by group';
 
   @override
   String get deleteBudgetTitle => 'Delete budget';
@@ -821,11 +994,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String deleteBudgetConfirmMessage(String name) {
     return 'Delete limit \"$name\"?';
-  }
-
-  @override
-  String overBudgetByAmount(String amount, String unit) {
-    return 'over by $amount $unit';
   }
 
   @override
@@ -838,23 +1006,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addBudget => 'Add budget';
 
   @override
-  String get monthApplied => 'Month applied';
-
-  @override
   String get saveChanges => 'Save changes';
 
   @override
   String get lockedFieldsNote =>
-      'Category and month can\'t be changed after creation. To change them, delete this budget and create a new one.';
+      'Category and applied period can\'t be changed after creation. To change them, delete this budget and create a new one.';
 
   @override
-  String duplicateBudgetTotalMessage(int month, int year) {
-    return 'Month $month/$year already has an overall budget. Edit that one instead of creating a new one.';
+  String duplicateBudgetTotalMessage(String range) {
+    return 'An overall budget already covers the $range period. Edit that one instead of creating a new one.';
   }
 
   @override
-  String duplicateBudgetCategoryMessage(int month, int year, String category) {
-    return 'Month $month/$year already has a budget for the $category category.';
+  String duplicateBudgetCategoryMessage(String range, String category) {
+    return 'A budget for the $category category already overlaps the $range period.';
   }
 
   @override
@@ -862,7 +1027,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get budgetCalculationExplanation =>
-      'Spent amount only counts expense transactions in the month and in wallets of the same currency. Transactions recorded ahead for next month aren\'t counted yet. Each category can only have one budget per month.';
+      'Spent amount only counts expense transactions within the exact period and in wallets of the same currency. Transactions recorded ahead for the next period aren\'t counted yet. Each category can only have one budget per period, and periods can\'t overlap.';
+
+  @override
+  String get periodTypeLabel => 'Period type';
+
+  @override
+  String get choosePeriodType => 'Choose period type';
+
+  @override
+  String get periodTypeDay => 'Day';
+
+  @override
+  String get periodTypeWeek => 'Week';
+
+  @override
+  String get periodTypeMonth => 'Month';
+
+  @override
+  String get periodTypeQuarter => 'Quarter';
+
+  @override
+  String get periodTypeYear => 'Year';
+
+  @override
+  String get periodTypeAll => 'All';
+
+  @override
+  String get periodTypeCustom => 'Custom';
+
+  @override
+  String get timeRangeSheetTitle => 'Time range';
+
+  @override
+  String get periodAppliedLabel => 'Period applied';
+
+  @override
+  String get customStartDateLabel => 'From';
+
+  @override
+  String get customEndDateLabel => 'To';
+
+  @override
+  String get repeatBudgetLabel => 'Repeat';
+
+  @override
+  String get repeatBudgetHelpText =>
+      'When this period ends, the next one is created automatically with the same length and limit.';
 
   @override
   String get editRecurringTransactionTitle => 'Edit recurring transaction';
@@ -903,18 +1114,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String dayNumber(int day) {
     return 'Day $day';
   }
-
-  @override
-  String get transactionTypeLabel => 'Transaction type';
-
-  @override
-  String get typeExpense => 'Expense';
-
-  @override
-  String get typeIncome => 'Income';
-
-  @override
-  String get typeDebt => 'Debt';
 
   @override
   String recurringSummaryAnchor(int day) {
@@ -1230,4 +1429,370 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get convertHelperNote =>
       'Only a suggestion while entering the amount — it isn\'t applied automatically to balances or totals.';
+
+  @override
+  String get insightWeekTitle => 'This week vs last week';
+
+  @override
+  String get insightMonthTitle => 'This month vs last month';
+
+  @override
+  String get thisWeekLabel => 'This week';
+
+  @override
+  String get lastWeekLabel => 'Last week';
+
+  @override
+  String get thisMonthLabel => 'This month';
+
+  @override
+  String get noPreviousPeriodToCompare => 'No data yet for the previous period';
+
+  @override
+  String get insightHelpText =>
+      'Compares money in and money out between two consecutive periods — for reference only, it doesn\'t affect balances or any saved totals.';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get displaySection => 'Display';
+
+  @override
+  String get systemSection => 'System';
+
+  @override
+  String get databaseSection => 'Database';
+
+  @override
+  String get firstDayOfWeekLabel => 'First day of week';
+
+  @override
+  String get weekdayMonday => 'Monday';
+
+  @override
+  String get weekdaySunday => 'Sunday';
+
+  @override
+  String get moneyDisplayStyleLabel => 'Amount display style';
+
+  @override
+  String get moneyAbbreviateLabel => 'Abbreviate large amounts';
+
+  @override
+  String get moneyShowCurrencyUnitLabel => 'Show currency unit';
+
+  @override
+  String get moneyAlwaysShowDecimalsSection => 'Always show decimals';
+
+  @override
+  String get moneyDecimalSeparatorSection => 'Decimal separator';
+
+  @override
+  String get moneyNegativeStyleSection => 'Positive/negative number style';
+
+  @override
+  String get moneyNegativeStyleDefault => 'Default color';
+
+  @override
+  String get moneyNegativeStyleSign => 'Use +/- sign';
+
+  @override
+  String get moneyNegativeStyleParentheses => 'Use ( ) parentheses';
+
+  @override
+  String get dateFormatLabel => 'Date format';
+
+  @override
+  String get overviewDisplayModeLabel => 'Overview display mode';
+
+  @override
+  String get chooseOverviewDisplayMode => 'Choose display mode';
+
+  @override
+  String get overviewModeMoneyInOut => 'Money in/Money out';
+
+  @override
+  String get overviewModeBalance => 'Opening/Closing balance';
+
+  @override
+  String get openingBalanceLabel => 'Opening balance';
+
+  @override
+  String get closingBalanceLabel => 'Closing balance';
+
+  @override
+  String get todayAllowance => 'Left to spend today';
+
+  @override
+  String get todayAllowanceOver => 'Over this month\'s budget';
+
+  @override
+  String todayAllowanceBasis(int days) {
+    return 'Based on monthly budgets, $days days left';
+  }
+
+  @override
+  String get monthlyLimitTitle => 'Monthly limits';
+
+  @override
+  String periodLimitTitle(String period) {
+    return '$period limits';
+  }
+
+  @override
+  String daysLeftPerDay(int days, String amount) {
+    return '$days days left, $amount a day';
+  }
+
+  @override
+  String daysLeftOnly(int days) {
+    return '$days days left';
+  }
+
+  @override
+  String get budgetGroupMonthly => 'Monthly';
+
+  @override
+  String get budgetGroupOther => 'Other periods';
+
+  @override
+  String budgetOverBy(String amount) {
+    return 'Over by $amount';
+  }
+
+  @override
+  String budgetLeft(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String budgetLimitOf(String amount) {
+    return 'Limit $amount';
+  }
+
+  @override
+  String get budgetProjected => 'Projected';
+
+  @override
+  String get noBudgetsForFilter => 'No budgets of this period type';
+
+  @override
+  String budgetAfterSaving(String name, String left, String after) {
+    return '$name budget has $left left, $after after this';
+  }
+
+  @override
+  String budgetAfterSavingOver(String name, String left, String over) {
+    return '$name budget has $left left, this goes over by $over';
+  }
+
+  @override
+  String budgetAlreadyOver(String name, String over) {
+    return '$name budget is already over by $over';
+  }
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterExpense => 'Expense';
+
+  @override
+  String get filterIncome => 'Income';
+
+  @override
+  String get filterDebt => 'Debt';
+
+  @override
+  String get filterTransfer => 'Transfer';
+
+  @override
+  String get noTransactionsOfType =>
+      'No transactions of this type in this period';
+
+  @override
+  String get moneyDifference => 'Difference';
+
+  @override
+  String get otherCategory => 'Other';
+
+  @override
+  String get accountGroupMoney => 'My money';
+
+  @override
+  String get accountGroupSecurity => 'Security and settings';
+
+  @override
+  String get freePlanShort => 'Free';
+
+  @override
+  String get todayShort => 'Today';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get forgotPasswordTitle => 'Forgot password';
+
+  @override
+  String get forgotPasswordIntro =>
+      'Enter the email you signed up with. We\'ll send you a link to set a new password.';
+
+  @override
+  String get sendResetLink => 'Send link';
+
+  @override
+  String get backToLogin => 'Back to login';
+
+  @override
+  String get resendResetLink => 'Didn\'t get it? Send again';
+
+  @override
+  String get resetLinkSentTitle => 'Check your inbox';
+
+  @override
+  String resetLinkSentMessage(String email) {
+    return 'If $email is registered, a reset link will arrive in a few minutes. Check your spam folder too.';
+  }
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteForever => 'Delete forever';
+
+  @override
+  String get deleteAccountWarningTitle => 'This can\'t be undone';
+
+  @override
+  String get deleteAccountWarning =>
+      'All your wallets, transactions, budgets, goals, reminders and your current plan will be deleted from the server and this device. Export a CSV first if you want to keep a copy.';
+
+  @override
+  String get deleteAccountPasswordHint => 'Enter your password to confirm';
+
+  @override
+  String get deleteAccountGoogleHint =>
+      'Signed up with Google and have no password?';
+
+  @override
+  String get confirmWithGoogle => 'Confirm with Google';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete this account?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'All data is removed immediately and can\'t be recovered.';
+
+  @override
+  String get addCategory => 'Add category';
+
+  @override
+  String get editCategory => 'Edit category';
+
+  @override
+  String get categoryNameHint => 'Category name';
+
+  @override
+  String get categoryGroupLabel => 'Group';
+
+  @override
+  String get chooseCategoryGroup => 'Choose a group';
+
+  @override
+  String get colorLabel => 'Color';
+
+  @override
+  String get iconLabel => 'Icon';
+
+  @override
+  String get myCategoriesSection => 'Yours';
+
+  @override
+  String get systemCategoriesSection => 'Built-in';
+
+  @override
+  String get noCustomCategories =>
+      'You haven\'t created any categories. Tap to add one.';
+
+  @override
+  String get categoryHidden => 'Hidden';
+
+  @override
+  String get hideCategory => 'Hide';
+
+  @override
+  String get showCategory => 'Show again';
+
+  @override
+  String deleteCategoryTitle(String name) {
+    return 'Delete category $name?';
+  }
+
+  @override
+  String get deleteCategoryMessage =>
+      'Your transactions and budgets aren\'t affected. A category that\'s in use can only be hidden, not deleted.';
+
+  @override
+  String get accountGroupInfo => 'Information';
+
+  @override
+  String get contactUs => 'Contact us';
+
+  @override
+  String get openSourceLicenses => 'Open source licenses';
+
+  @override
+  String get aboutDescription =>
+      'Track your spending, wallets, budgets and savings goals.';
+
+  @override
+  String get faqCurrencyQ => 'Why isn\'t my USD wallet added to the total?';
+
+  @override
+  String get faqCurrencyA =>
+      'Each currency is counted separately and never converted. Rates change daily, so a combined total wouldn\'t be a real balance.';
+
+  @override
+  String get faqFutureQ => 'Do future transactions count against my budget?';
+
+  @override
+  String get faqFutureA =>
+      'Not yet. A transaction you log ahead of time only counts as spent once its date arrives.';
+
+  @override
+  String get faqAllowanceQ => 'How is \"left to spend today\" calculated?';
+
+  @override
+  String get faqAllowanceA =>
+      'It\'s what\'s left of your monthly budget divided by the days remaining, including today. The card is hidden if you have no monthly budget.';
+
+  @override
+  String get faqOfflineQ => 'Can I use the app offline?';
+
+  @override
+  String get faqOfflineA =>
+      'Yes for wallets, transactions and budgets: they\'re sent once you\'re back online. Categories, reminders and recurring transactions need a connection.';
+
+  @override
+  String get faqCategoryQ => 'Why can\'t I delete a category?';
+
+  @override
+  String get faqCategoryA =>
+      'A category used by a transaction, budget or recurring schedule can only be hidden. It no longer appears when choosing, but your history stays intact.';
+
+  @override
+  String get faqDeviceQ => 'Will I lose my data if I change phones?';
+
+  @override
+  String get faqDeviceA =>
+      'No. Sign in with the same account and it downloads automatically. Open the app online on your old phone first so anything logged offline is sent.';
 }

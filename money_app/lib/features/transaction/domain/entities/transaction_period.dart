@@ -7,7 +7,7 @@ library;
 
 import 'package:flutter/material.dart' show DateTimeRange;
 
-enum PeriodMode { week, month, quarter, custom }
+enum PeriodMode { day, week, month, quarter, year, custom, all }
 
 /// Chỉ số kỳ đếm lùi về quá khứ:
 ///   0 = Tương lai (mọi giao dịch sau thời điểm hiện tại)
@@ -15,8 +15,9 @@ enum PeriodMode { week, month, quarter, custom }
 ///   2 = kỳ liền trước, trọn kỳ
 ///   3+ = xa hơn nữa
 ///
-/// Riêng [PeriodMode.custom] chỉ có đúng một kỳ (chỉ số 0) là khoảng người dùng chọn:
-/// một khoảng tự đặt thì không có "kỳ liền trước" nào để mà vuốt sang.
+/// Riêng [PeriodMode.custom] và [PeriodMode.all] chỉ có đúng một kỳ (chỉ số 0):
+/// khoảng tự đặt thì không có "kỳ liền trước" nào để mà vuốt sang, còn "Tất cả" đã là
+/// trọn lịch sử nên không chia nhỏ ra được nữa.
 class TransactionPeriod {
   const TransactionPeriod._();
 
@@ -27,11 +28,16 @@ class TransactionPeriod {
   static const int minCount = 3;
 
   /// Khoảng thời gian của một kỳ.
+  ///
+  /// [firstWeekday] chỉ có ý nghĩa với [PeriodMode.week] — giá trị `DateTime.weekday`
+  /// (1=Thứ 2...7=CN) của ngày được coi là đầu tuần. Mặc định Thứ 2, đúng hành vi app đã
+  /// có từ trước; đổi được qua cài đặt "Chọn ngày đầu tuần".
   static ({DateTime? start, DateTime? end}) range(
     PeriodMode mode,
     int index, {
     required DateTime now,
     DateTimeRange? custom,
+    int firstWeekday = DateTime.monday,
   }) {
     if (mode == PeriodMode.custom) {
       if (custom == null) return (start: null, end: null);
@@ -58,10 +64,18 @@ class TransactionPeriod {
     // là tương lai theo cách người dùng hiểu.
     final boundary = today.add(const Duration(days: 1));
 
+    // "Tất cả": trọn lịch sử tính đến hết hôm nay. start = null cho FinanceService hiểu
+    // là không có gì trước đó (xem periodBalance); end vẫn chặn ở hết hôm nay như kỳ
+    // đang diễn ra của mọi mode khác — giao dịch ghi cho tương lai vẫn không được tính,
+    // đúng quy tắc "giao dịch tương lai không tính vào đã chi".
+    if (mode == PeriodMode.all) {
+      return (start: null, end: boundary.subtract(const Duration(seconds: 1)));
+    }
+
     if (index == future) return (start: boundary, end: null);
 
     final back = index - current;
-    final start = _shift(mode, _startOfUnit(mode, today), -back);
+    final start = _shift(mode, _startOfUnit(mode, today, firstWeekday: firstWeekday), -back);
 
     if (back == 0) {
       // Kỳ đang diễn ra dừng ở hết hôm nay, không lấn sang phần còn lại của kỳ.
@@ -82,11 +96,14 @@ class TransactionPeriod {
     int index, {
     required DateTime now,
     DateTimeRange? custom,
+    int firstWeekday = DateTime.monday,
   }) {
     if (mode == PeriodMode.custom) {
       if (custom == null) return 'Tuỳ chọn';
       return '${_shortDate(custom.start)} - ${_shortDate(custom.end)}';
     }
+
+    if (mode == PeriodMode.all) return 'Tất cả';
 
     if (index == future) return 'Tương lai';
 
@@ -95,16 +112,25 @@ class TransactionPeriod {
     // Hai kỳ gần nhất gọi tên theo lối nói thường; xa hơn thì phải ghi rõ là kỳ nào,
     // "ba tuần trước" đếm ngược trong đầu còn mệt hơn đọc ngày.
     return switch ((mode, back)) {
+      (PeriodMode.day, 0) => 'Hôm nay',
+      (PeriodMode.day, 1) => 'Hôm qua',
       (PeriodMode.week, 0) => 'Tuần này',
       (PeriodMode.week, 1) => 'Tuần trước',
       (PeriodMode.month, 0) => 'Tháng này',
       (PeriodMode.month, 1) => 'Tháng trước',
       (PeriodMode.quarter, 0) => 'Quý này',
       (PeriodMode.quarter, 1) => 'Quý trước',
-      (PeriodMode.week, _) => _weekLabel(_shift(mode, _startOfUnit(mode, now), -back)),
+      (PeriodMode.year, 0) => 'Năm nay',
+      (PeriodMode.year, 1) => 'Năm trước',
+      (PeriodMode.day, _) =>
+        _dayMonth(_shift(mode, _startOfUnit(mode, now), -back)),
+      (PeriodMode.week, _) =>
+        _weekLabel(_shift(mode, _startOfUnit(mode, now, firstWeekday: firstWeekday), -back)),
       (PeriodMode.month, _) => _monthLabel(_shift(mode, _startOfUnit(mode, now), -back)),
       (PeriodMode.quarter, _) =>
         _quarterLabel(_shift(mode, _startOfUnit(mode, now), -back)),
+      (PeriodMode.year, _) =>
+        '${_shift(mode, _startOfUnit(mode, now), -back).year}',
       _ => '',
     };
   }
@@ -113,50 +139,80 @@ class TransactionPeriod {
   ///
   /// Không dựng sẵn ba năm nữa: người dùng mới dùng app một tháng mà vuốt qua ba chục
   /// tab trống thì chẳng khác gì màn hình hỏng.
-  static int count(PeriodMode mode, DateTime? earliest, {required DateTime now}) {
+  static int count(
+    PeriodMode mode,
+    DateTime? earliest, {
+    required DateTime now,
+    int firstWeekday = DateTime.monday,
+  }) {
     if (mode == PeriodMode.custom) return 1;
+    if (mode == PeriodMode.all) return 1;
     if (earliest == null) return minCount;
 
-    final back = _unitsBetween(mode, _startOfUnit(mode, earliest), _startOfUnit(mode, now));
+    final back = _unitsBetween(
+      mode,
+      _startOfUnit(mode, earliest, firstWeekday: firstWeekday),
+      _startOfUnit(mode, now, firstWeekday: firstWeekday),
+    );
 
     // +2 cho kỳ "Tương lai" và kỳ đang diễn ra.
     return (back + 2).clamp(minCount, 1200);
   }
 
   static String modeLabel(PeriodMode mode) => switch (mode) {
+        PeriodMode.day => 'Theo ngày',
         PeriodMode.week => 'Theo tuần',
         PeriodMode.month => 'Theo tháng',
         PeriodMode.quarter => 'Theo quý',
+        PeriodMode.year => 'Theo năm',
         PeriodMode.custom => 'Khoảng thời gian tuỳ chọn',
+        PeriodMode.all => 'Tất cả',
       };
 
   // --- mốc đầu đơn vị ---
 
-  static DateTime _startOfUnit(PeriodMode mode, DateTime value) => switch (mode) {
-        // Tuần bắt đầu từ Thứ 2, đúng cách người Việt đọc lịch.
-        PeriodMode.week =>
-          DateTime(value.year, value.month, value.day - (value.weekday - DateTime.monday)),
+  static DateTime _startOfUnit(
+    PeriodMode mode,
+    DateTime value, {
+    int firstWeekday = DateTime.monday,
+  }) =>
+      switch (mode) {
+        PeriodMode.day => _dateOnly(value),
+        // Mặc định Thứ 2, đúng cách người Việt đọc lịch — đổi được qua cài đặt.
+        PeriodMode.week => DateTime(
+            value.year,
+            value.month,
+            value.day - ((value.weekday - firstWeekday + 7) % 7),
+          ),
         PeriodMode.month => DateTime(value.year, value.month),
         PeriodMode.quarter => DateTime(value.year, ((value.month - 1) ~/ 3) * 3 + 1),
-        PeriodMode.custom => _dateOnly(value),
+        PeriodMode.year => DateTime(value.year),
+        // Không bao giờ thật sự tới đây (range()/count() chặn từ trước), chỉ để switch
+        // đủ nhánh cho enum.
+        PeriodMode.custom || PeriodMode.all => _dateOnly(value),
       };
 
   /// Dịch [start] đi [units] đơn vị. Dùng số học trên trường của DateTime chứ không
   /// cộng Duration: cộng 30 ngày không ra tháng sau, và cộng giờ thì lệch khi đổi múi.
   static DateTime _shift(PeriodMode mode, DateTime start, int units) => switch (mode) {
+        PeriodMode.day => DateTime(start.year, start.month, start.day + units),
         PeriodMode.week => DateTime(start.year, start.month, start.day + units * 7),
         PeriodMode.month => DateTime(start.year, start.month + units),
         PeriodMode.quarter => DateTime(start.year, start.month + units * 3),
-        PeriodMode.custom => start,
+        PeriodMode.year => DateTime(start.year + units),
+        PeriodMode.custom || PeriodMode.all => start,
       };
 
   static int _unitsBetween(PeriodMode mode, DateTime from, DateTime to) => switch (mode) {
-        // Cả hai đều là Thứ 2 lúc 00:00 nên chia cho 7 là đủ; không có DST ở VN, mà kể
-        // cả lệch một giờ thì phép chia nguyên vẫn ra đúng số tuần.
+        PeriodMode.day => to.difference(from).inDays,
+        // Cả hai đều là đầu tuần lúc 00:00 (cùng một ngày trong tuần, do cùng gọi
+        // _startOfUnit với cùng firstWeekday) nên chia cho 7 là đủ; không có DST ở VN,
+        // mà kể cả lệch một giờ thì phép chia nguyên vẫn ra đúng số tuần.
         PeriodMode.week => to.difference(from).inDays ~/ 7,
         PeriodMode.month => (to.year - from.year) * 12 + (to.month - from.month),
         PeriodMode.quarter => ((to.year - from.year) * 12 + (to.month - from.month)) ~/ 3,
-        PeriodMode.custom => 0,
+        PeriodMode.year => to.year - from.year,
+        PeriodMode.custom || PeriodMode.all => 0,
       };
 
   // --- nhãn ---

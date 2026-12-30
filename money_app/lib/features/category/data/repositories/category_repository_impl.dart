@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import '../../domain/entities/category.dart';
+import '../../domain/entities/category_group.dart';
+import '../../domain/requests/create_category_request.dart';
+import '../../domain/requests/update_category_request.dart';
 import '../../domain/repositories/category_repository.dart';
 import '../datasources/category_local_datasource.dart';
 import '../datasources/category_remote_datasource.dart';
@@ -39,14 +42,30 @@ class CategoryRepositoryImpl implements CategoryRepository {
   }
 
   @override
-  Future<Category> createCategory(Category category) async {
-    final created = await _remoteDataSource.createCategory(category);
-    await _localDataSource.saveCategories([created]);
+  Future<List<CategoryGroup>> getCategoryGroups() => _remoteDataSource.getCategoryGroups();
+
+  // Danh mục ghi thẳng lên server chứ không qua hàng đợi ngoại tuyến như giao dịch: giao
+  // dịch tạo sau đó trỏ tới id của nó, mà id này do server cấp.
+  //
+  // Ghi xong đọc lại cả danh sách thay vì lưu bản ghi vừa nhận: phản hồi lúc tạo không
+  // kèm tên nhóm, lưu thẳng thì danh mục mới nằm nhầm ở thẻ "Khác".
+  @override
+  Future<Category> createCategory(CreateCategoryRequest request) async {
+    final created = await _remoteDataSource.createCategory(request);
+    await _refresh();
     return created;
+  }
+
+  @override
+  Future<Category> updateCategory(String id, UpdateCategoryRequest request) async {
+    final updated = await _remoteDataSource.updateCategory(id, request);
+    await _refresh();
+    return updated;
   }
 
   @override
   Future<void> deleteCategory(String id) async {
     await _remoteDataSource.deleteCategory(id);
+    await _localDataSource.deleteCategory(id);
   }
 }

@@ -148,6 +148,7 @@ public class SyncService : ISyncService
         Color = c.Color,
         TransactionType = (int)c.TransactionType,
         IsActive = c.IsActive,
+        IsSystem = c.IsSystem,
         CreatedAt = c.CreatedAt,
     };
 
@@ -158,8 +159,10 @@ public class SyncService : ISyncService
         CategoryId = b.CategoryId,
         Amount = b.Amount,
         Currency = b.Currency,
-        Month = b.Month,
-        Year = b.Year,
+        PeriodType = (int)b.PeriodType,
+        StartDate = b.StartDate,
+        EndDate = b.EndDate,
+        IsRecurring = b.IsRecurring,
         IsActive = b.IsActive,
         CreatedAt = b.CreatedAt,
     };

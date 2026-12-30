@@ -6,6 +6,7 @@ import '../../domain/entities/category.dart';
 abstract class CategoryLocalDataSource {
   Future<List<Category>> getCategories();
   Future<void> saveCategories(List<Category> categories);
+  Future<void> deleteCategory(String id);
 }
 
 class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
@@ -34,10 +35,18 @@ class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
             groupName: row.groupName,
             parentCategoryId: row.parentCategoryId,
             parentCategoryName: row.parentCategoryName,
+            isSystem: row.isSystem,
+            isActive: row.isActive,
           ),
         )
         .toList();
   }
+
+  @override
+  Future<void> deleteCategory(String id) =>
+      (_database.delete(_database.categoriesTable)
+            ..where((tbl) => tbl.categoryId.equals(id)))
+          .go();
 
   @override
   Future<void> saveCategories(List<Category> categories) async {
@@ -52,6 +61,8 @@ class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
           groupName: Value(category.groupName),
           parentCategoryId: Value(category.parentCategoryId),
           parentCategoryName: Value(category.parentCategoryName),
+          isSystem: Value(category.isSystem),
+          isActive: Value(category.isActive),
         );
 
         batch.insert(

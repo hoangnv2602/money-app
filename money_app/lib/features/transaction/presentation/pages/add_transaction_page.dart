@@ -10,7 +10,14 @@ import '../../../category/domain/repositories/category_repository.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../cubit/transaction_cubit.dart';
+import '../../../../core/utils/app_money_format.dart';
+import '../../../budget/domain/entities/budget.dart';
+import '../../../budget/domain/entities/budget_overview.dart';
+import '../../../budget/domain/repositories/budget_repository.dart';
+import '../../../category/domain/services/frequent_categories.dart';
+import '../../domain/repositories/transaction_repository.dart';
 import '../widgets/amount_field.dart';
+import '../widgets/quick_category_row.dart';
 import '../widgets/amount_keypad.dart';
 import '../../domain/entities/transaction.dart';
 import '../../../../core/widgets/app_date_picker.dart';
@@ -20,7 +27,6 @@ import '../../../../core/widgets/note_editor_page.dart';
 import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../core/widgets/currency_converter_sheet.dart';
 import '../../../../core/widgets/form_card.dart';
-import '../../../../core/utils/category_icons.dart';
 import '../../domain/requests/create_transaction_request.dart';
 import '../../domain/requests/update_transaction_request.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -66,6 +72,12 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   bool _loadingCategories = true;
   String? _categoryError;
 
+  /// Giao dịch gần đây, chỉ để biết danh mục nào hay dùng.
+  List<Transaction> _history = const [];
+
+  /// Ngân sách có kỳ chứa ngày đang chọn, cho dòng "còn lại sau khoản này".
+  List<Budget> _budgets = const [];
+
   /// Đang gửi lên server; chặn bấm Lưu hai lần thành hai giao dịch.
   bool _saving = false;
 
@@ -81,6 +93,40 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
     _tabController.addListener(_onTabChanged);
     _loadCategories();
+    _loadHistory();
+    _loadBudgets();
+  }
+
+  Future<void> _loadHistory() async {
+    try {
+      final now = DateTime.now();
+      final history = await sl<TransactionRepository>().getTransactions(
+        startDate: DateTime(now.year, now.month - 3, now.day),
+        pageSize: 300,
+      );
+      if (mounted) setState(() => _history = history);
+    } catch (_) {
+      // Chỉ là gợi ý: không có lịch sử thì hàng nút lấy các danh mục đầu danh sách.
+    }
+  }
+
+  Future<void> _loadBudgets() async {
+    final date = _selectedDate;
+    try {
+      final budgets = await sl<BudgetRepository>().getBudgetsInRange(
+        date,
+        date,
+      );
+      // Bấm lùi ngày liên tục thì lượt cũ có thể về sau lượt mới.
+      if (mounted && date == _selectedDate) setState(() => _budgets = budgets);
+    } catch (_) {
+      // Chỉ là gợi ý, không được chặn việc ghi giao dịch.
+    }
+  }
+
+  void _setDate(DateTime date) {
+    setState(() => _selectedDate = date);
+    _loadBudgets();
   }
 
   bool get _isEditing => widget.existing != null;
@@ -120,8 +166,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
         // Danh mục của giao dịch đang sửa chỉ khớp lại được sau khi danh sách về.
         if (source?.categoryId != null) {
-          _selectedCategory =
-              categories.where((c) => c.id == source!.categoryId).firstOrNull;
+          _selectedCategory = categories
+              .where((c) => c.id == source!.categoryId)
+              .firstOrNull;
         }
       });
     } catch (e) {
@@ -166,8 +213,10 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final dateFormat =
-        DateFormat('EEEE, dd/MM/yyyy', Localizations.localeOf(context).languageCode);
+    final dateFormat = DateFormat(
+      'EEEE, dd/MM/yyyy',
+      Localizations.localeOf(context).languageCode,
+    );
 
     return MultiBlocProvider(
       providers: [
@@ -187,112 +236,117 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           //
           // Việc đóng sheet thuộc về _onSave: nó biết lưu thành công hay không.
           return GestureDetector(
-              onTap: () => FocusScope.of(context).unfocus(),
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                ),
-                child: SafeArea(
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                // Chữ "Huỷ" thay cho dấu X: rõ nghĩa hơn, và cân với
-                                // nút "Lưu" ở cuối màn hình.
-                                // Bọc trong nút có nền: chữ trần lẫn vào tiêu đề, phải
-                                // nhìn kỹ mới biết chỗ nào bấm được.
-                                SizedBox(
-                                  width: 72,
-                                  child: Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: Material(
-                                      color: const Color(0xFFF1F5F9),
+            onTap: () => FocusScope.of(context).unfocus(),
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppTheme.cardColor,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              ),
+              child: SafeArea(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              // Chữ "Huỷ" thay cho dấu X: rõ nghĩa hơn, và cân với
+                              // nút "Lưu" ở cuối màn hình.
+                              // Bọc trong nút có nền: chữ trần lẫn vào tiêu đề, phải
+                              // nhìn kỹ mới biết chỗ nào bấm được.
+                              SizedBox(
+                                width: 72,
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Material(
+                                    color: AppTheme.subtleColor,
+                                    borderRadius: BorderRadius.circular(20),
+                                    child: InkWell(
+                                      onTap: () => Navigator.pop(context),
                                       borderRadius: BorderRadius.circular(20),
-                                      child: InkWell(
-                                        onTap: () => Navigator.pop(context),
-                                        borderRadius: BorderRadius.circular(20),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                            vertical: 8,
-                                          ),
-                                          child: Text(
-                                            l10n.cancel,
-                                            style: const TextStyle(
-                                              fontSize: 15,
-                                              fontWeight: FontWeight.w500,
-                                              color: AppTheme.textPrimary,
-                                            ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                          vertical: 8,
+                                        ),
+                                        child: Text(
+                                          l10n.cancel,
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w500,
+                                            color: AppTheme.textPrimary,
                                           ),
                                         ),
                                       ),
                                     ),
                                   ),
                                 ),
-                                Expanded(
-                                  child: Text(
-                                    _isEditing ? l10n.editTransaction : l10n.addTransaction,
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppTheme.textPrimary,
-                                    ),
+                              ),
+                              Expanded(
+                                child: Text(
+                                  _isEditing
+                                      ? l10n.editTransaction
+                                      : l10n.addTransaction,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppTheme.textPrimary,
                                   ),
                                 ),
-                                const SizedBox(width: 72),
-                              ],
+                              ),
+                              const SizedBox(width: 72),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Sửa giao dịch thì không cho đổi loại (thu/chi/vay-nợ)
+                            // qua tab ở đây nữa — chỉ đổi được bằng cách chọn lại
+                            // danh mục thuộc loại khác (xem _showCategoryPicker),
+                            // vì danh mục mới là nguồn xác định loại thật khi lưu
+                            // (_onSave đọc `_selectedCategory!.type`, không đọc tab).
+                            if (!_isEditing) _buildTabBar(l10n),
+                            _buildAmountInput(l10n),
+                            _buildCategorySection(l10n),
+                            const SizedBox(height: 4),
+                            _buildWalletSelector(l10n),
+                            _buildDatePicker(l10n, dateFormat),
+                            _buildNotesInput(l10n),
+                            if (_showMoreDetails) _buildMoreDetails(l10n),
+                            ?_buildBudgetHint(l10n),
+                            const SizedBox(height: 12),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              child: _buildMoreDetailsToggle(l10n),
                             ),
+                            const SizedBox(height: 24),
                           ],
                         ),
                       ),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              FormCard(children: [
-                                _buildTabBar(l10n),
-                                _buildWalletSelector(l10n),
-                                const FormDivider(),
-                                _buildAmountInput(l10n),
-                                const FormDivider(),
-                                _buildCategorySection(l10n),
-                                const FormDivider(),
-                                _buildNotesInput(l10n),
-                                const FormDivider(),
-                                _buildDatePicker(dateFormat),
-                                if (_showMoreDetails) ...[
-                                  const FormDivider(),
-                                  _buildMoreDetails(l10n),
-                                ],
-                              ]),
-                              const SizedBox(height: 12),
-                              _buildMoreDetailsToggle(l10n),
-                              const SizedBox(height: 24),
-                            ],
-                          ),
-                        ),
+                    ),
+                    _buildSaveButton(),
+                    // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
+                    if (_keypadOpen)
+                      AmountKeypad(
+                        expression: _amountExpression,
+                        onChanged: _onAmountChanged,
+                        onDone: _onAmountDone,
                       ),
-                      _buildSaveButton(),
-                      // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
-                      if (_keypadOpen)
-                        AmountKeypad(
-                          expression: _amountExpression,
-                          onChanged: _onAmountChanged,
-                          onDone: _onAmountDone,
-                        ),
-                    ],
-                  ),
+                  ],
                 ),
               ),
+            ),
           );
         },
       ),
@@ -303,10 +357,10 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     final labels = [l10n.tabExpense, l10n.tabIncome, l10n.tabDebt];
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFFF1F5F9),
+          color: AppTheme.subtleColor,
           borderRadius: BorderRadius.circular(10),
         ),
         padding: const EdgeInsets.all(4),
@@ -325,9 +379,14 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                 },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
-                    color: isSelected ? AppTheme.primaryColor : Colors.transparent,
+                    color: isSelected
+                        ? AppTheme.primaryColor
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -359,7 +418,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           final sourceWalletId = (widget.existing ?? widget.template)?.walletId;
 
           final preferred = walletList.firstWhere(
-            (w) => sourceWalletId == null ? w.isDefault : w.id == sourceWalletId,
+            (w) =>
+                sourceWalletId == null ? w.isDefault : w.id == sourceWalletId,
             orElse: () => walletList.first,
           );
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -382,6 +442,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
   Widget _buildAmountInput(AppLocalizations l10n) {
     return AmountField(
+      prominent: true,
       label: l10n.amount,
       expression: _amountExpression,
       currency: _selectedWallet?.currency ?? 'VND',
@@ -430,23 +491,149 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     setState(() {
       _amountExpression = expression;
       // Giữ controller đồng bộ để phần lưu và _canSave không phải biết gì về bàn phím.
-      _amountController.text = AmountKeypad.evaluate(expression).toStringAsFixed(0);
+      _amountController.text = AmountKeypad.evaluate(
+        expression,
+      ).toStringAsFixed(0);
     });
   }
 
+  /// Loại danh mục của tab đang chọn. Tab Vay/Nợ gồm cả hai chiều tiền (3 và 6).
+  Set<int> get _typesOfTab => switch (_selectedTabIndex) {
+    1 => const {1},
+    2 => const {3, 6},
+    _ => const {2},
+  };
+
   Widget _buildCategorySection(AppLocalizations l10n) {
-    return FormFieldRow(
-      icon: _selectedCategory != null
-          ? categoryIcon(_selectedCategory!.icon)
-          : Icons.category_outlined,
-      iconColor: _selectedCategory != null
-          ? parseCategoryColor(_selectedCategory!.color)
-          : AppTheme.primaryColor,
-      label: l10n.category,
-      value: _selectedCategory?.name ?? l10n.chooseCategory,
-      valueColor: _selectedCategory == null ? AppTheme.textSecondary : null,
-      onTap: _showCategoryPicker,
+    return Column(
+      children: [
+        // Nút "Khác" cũng mở màn này, nhưng khi danh mục chưa tải được thì hàng nút chỉ
+        // còn mỗi ô đó — dòng chữ nói rõ còn thiếu bước nào.
+        GestureDetector(
+          onTap: _showCategoryPicker,
+          behavior: HitTestBehavior.opaque,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: Text(
+              _selectedCategory?.name ?? l10n.chooseCategory,
+              style: TextStyle(
+                fontSize: 12,
+                color: AppTheme.textSecondary,
+              ),
+            ),
+          ),
+        ),
+        QuickCategoryRow(
+          categories: frequentCategories(
+            categories: _categories,
+            history: _history,
+            types: _typesOfTab,
+          ),
+          selected: _selectedCategory,
+          onSelected: (category) =>
+              setState(() => _selectedCategory = category),
+          onMore: _showCategoryPicker,
+        ),
+      ],
     );
+  }
+
+  /// "Ngân sách Ăn uống còn X, sau khoản này còn Y".
+  Widget? _buildBudgetHint(AppLocalizations l10n) {
+    final category = _selectedCategory;
+    final wallet = _selectedWallet;
+    final amount = AmountKeypad.evaluate(_amountExpression);
+    if (category == null || category.type != 2 || wallet == null || amount <= 0) {
+      return null;
+    }
+
+    // Khoản ghi cho tương lai chưa bị trừ vào ngân sách, nói "sau khoản này còn" là sai.
+    if (_selectedDate.isAfter(DateTime.now())) return null;
+
+    final budget = BudgetOverview.affectedBy(
+      _budgets,
+      categoryId: category.id,
+      walletId: wallet.id,
+      currency: wallet.currency,
+      date: _selectedDate,
+    );
+    if (budget == null) return null;
+
+    // Đang sửa thì khoản cũ đã nằm trong số đã chi: trả nó lại trước khi trừ khoản mới,
+    // không thì bị tính hai lần. Khoản cũ có thể thuộc ngân sách khác, lúc đó để yên.
+    final left = budget.remainingAmount + _alreadyCountedIn(budget);
+    final after = left - amount;
+    String money(double value) =>
+        AppMoneyFormat.currency(value, budget.currency);
+
+    final text = left < 0
+        ? l10n.budgetAlreadyOver(_budgetName(budget), money(-left))
+        : after < 0
+        ? l10n.budgetAfterSavingOver(
+            _budgetName(budget),
+            money(left),
+            money(-after),
+          )
+        : l10n.budgetAfterSaving(
+            _budgetName(budget),
+            money(left),
+            money(after),
+          );
+    final color = after < 0 ? AppTheme.errorColor : AppTheme.primaryColor;
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.pie_chart, color: color, size: 16),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(fontSize: 13, color: color, height: 1.3),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _budgetName(Budget budget) =>
+      _categories.where((c) => c.id == budget.categoryId).firstOrNull?.name ??
+      budget.name;
+
+  double _alreadyCountedIn(Budget budget) {
+    final existing = widget.existing;
+    if (existing == null ||
+        existing.type != TransactionType.expense ||
+        existing.categoryId == null ||
+        existing.transactionDate.isAfter(DateTime.now())) {
+      return 0;
+    }
+
+    final state = _walletCubit.state;
+    final currency = state is WalletLoaded
+        ? state.wallets
+              .where((w) => w.id == existing.walletId)
+              .firstOrNull
+              ?.currency
+        : null;
+    final counted =
+        currency != null &&
+        BudgetOverview.affectedBy(
+              [budget],
+              categoryId: existing.categoryId!,
+              walletId: existing.walletId,
+              currency: currency,
+              date: existing.transactionDate,
+            ) !=
+            null;
+    return counted ? existing.amount : 0;
   }
 
   Widget _buildNotesInput(AppLocalizations l10n) {
@@ -474,7 +661,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     if (saved != null) setState(() => _notesController.text = saved);
   }
 
-  Widget _buildDatePicker(DateFormat dateFormat) {
+  Widget _buildDatePicker(AppLocalizations l10n, DateFormat dateFormat) {
+    final isToday = DateUtils.isSameDay(_selectedDate, DateTime.now());
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
@@ -486,7 +675,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
               color: AppTheme.primaryColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.calendar_today_outlined,
               color: AppTheme.primaryColor,
               size: 20,
@@ -507,9 +696,11 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  dateFormat.format(_selectedDate),
+                  isToday
+                      ? '${l10n.todayShort}, ${DateFormat('dd/MM').format(_selectedDate)}'
+                      : dateFormat.format(_selectedDate),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.primaryColor,
@@ -528,9 +719,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     // Không cho chọn ngày quá xa ở tương lai thì cũng không cần chặn ở đây: người dùng
     // chủ động ghi trước, sổ giao dịch có hẳn một kỳ "Tương lai" cho việc đó.
     return GestureDetector(
-      onTap: () => setState(
-        () => _selectedDate = _selectedDate.add(Duration(days: days)),
-      ),
+      onTap: () => _setDate(_selectedDate.add(Duration(days: days))),
       child: Container(
         width: 34,
         height: 34,
@@ -549,13 +738,15 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       child: TextButton(
         onPressed: () => setState(() => _showMoreDetails = !_showMoreDetails),
         style: TextButton.styleFrom(
-          backgroundColor: const Color(0xFFF1F5F9),
+          backgroundColor: AppTheme.subtleColor,
           padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
         child: Text(
           _showMoreDetails ? l10n.collapse : l10n.addMoreDetails,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
             color: AppTheme.primaryColor,
@@ -593,10 +784,17 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+              style: TextStyle(
+                fontSize: 14,
+                color: AppTheme.textSecondary,
+              ),
             ),
           ),
-          const Icon(Icons.arrow_forward_ios, color: AppTheme.textSecondary, size: 14),
+          Icon(
+            Icons.arrow_forward_ios,
+            color: AppTheme.textSecondary,
+            size: 14,
+          ),
         ],
       ),
     );
@@ -610,7 +808,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppTheme.cardColor,
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.08),
@@ -630,7 +828,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                       ? AppTheme.primaryColor
                       : AppTheme.textSecondary.withValues(alpha: 0.3),
                   foregroundColor: Colors.white,
-                  disabledBackgroundColor: AppTheme.textSecondary.withValues(alpha: 0.1),
+                  disabledBackgroundColor: AppTheme.textSecondary.withValues(
+                    alpha: 0.1,
+                  ),
                   disabledForegroundColor: AppTheme.textSecondary,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
@@ -648,7 +848,10 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                       )
                     : Text(
                         l10n.save,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
               ),
             ),
@@ -700,11 +903,14 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     // với nhau.
     final tabIndex = switch (picked.type) {
       1 => 1, // thu nhập
-      3 || 6 => 2, // vay/nợ — đi vay/thu nợ (3) và trả nợ/cho vay (6) chung một tab
+      3 ||
+      6 => 2, // vay/nợ — đi vay/thu nợ (3) và trả nợ/cho vay (6) chung một tab
       _ => 0, // chi tiêu
     };
 
     setState(() {
+      // Vừa tạo ngay trong màn chọn thì danh sách ở đây chưa có.
+      if (!_categories.any((c) => c.id == picked.id)) _categories = [..._categories, picked];
       _selectedCategory = picked;
       _selectedTabIndex = tabIndex;
     });
@@ -719,9 +925,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       lastDate: DateTime(2100),
     );
 
-    if (picked != null) {
-      setState(() => _selectedDate = picked);
-    }
+    if (picked != null) _setDate(picked);
   }
 
   Future<void> _onSave(BuildContext context) async {
@@ -736,7 +940,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
     // Tên giao dịch là tên danh mục, KHÔNG phải ghi chú. Trước đây nhét ghi chú vào
     // đây nên danh sách hiện cùng một câu ở cả dòng chính lẫn dòng phụ.
-    final description = _selectedCategory?.name ?? AppLocalizations.of(context)!.navTransactionSingular;
+    final description =
+        _selectedCategory?.name ??
+        AppLocalizations.of(context)!.navTransactionSingular;
     final note = _notesController.text.isEmpty ? null : _notesController.text;
 
     final navigator = Navigator.of(context);
@@ -758,15 +964,17 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           ),
         );
       } else {
-        await _transactionCubit.addTransaction(CreateTransactionRequest(
-          walletId: _selectedWallet!.id,
-          categoryId: _selectedCategory!.id,
-          description: description,
-          amount: amount,
-          transactionType: transactionType,
-          transactionDate: _selectedDate,
-          note: note,
-        ));
+        await _transactionCubit.addTransaction(
+          CreateTransactionRequest(
+            walletId: _selectedWallet!.id,
+            categoryId: _selectedCategory!.id,
+            description: description,
+            amount: amount,
+            transactionType: transactionType,
+            transactionDate: _selectedDate,
+            note: note,
+          ),
+        );
       }
       if (!mounted) return;
 
@@ -780,7 +988,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       AppLog.error('Không lưu được: ${AppException.from(e).message}');
     }
   }
-
 }
 
 class AddTransactionSheet extends StatelessWidget {
@@ -801,8 +1008,8 @@ class AddTransactionSheet extends StatelessWidget {
       // lại luật đó. Form thêm giao dịch có tới bảy dòng nhập cộng bàn phím số nên
       // chật một chút là phải cuộn.
       height: media.size.height - media.viewPadding.top,
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppTheme.cardColor,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: AddTransactionPage(existing: existing, template: template),

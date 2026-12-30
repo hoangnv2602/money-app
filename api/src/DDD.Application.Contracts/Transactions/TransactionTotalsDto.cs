@@ -23,6 +23,16 @@ public class TransactionTotalsDto
 
     public decimal TotalTransferOut { get; set; }
 
-    /// <summary>Số giao dịch trong phạm vi, gồm cả hai vế chuyển tiền.</summary>
+    /// <summary>
+    /// Tổng điều chỉnh số dư tăng/giảm trong phạm vi. Cùng lý do với
+    /// <see cref="TotalTransferIn"/>/<see cref="TotalTransferOut"/>: không phải thu nhập
+    /// hay chi tiêu thật nên đứng ngoài <see cref="TotalIncome"/>/<see cref="TotalExpense"/>,
+    /// nhưng vẫn phải trả về để giải thích được các dòng đó trong sổ giao dịch.
+    /// </summary>
+    public decimal TotalAdjustmentIncrease { get; set; }
+
+    public decimal TotalAdjustmentDecrease { get; set; }
+
+    /// <summary>Số giao dịch trong phạm vi, gồm cả hai vế chuyển tiền và điều chỉnh số dư.</summary>
     public int TransactionCount { get; set; }
 }

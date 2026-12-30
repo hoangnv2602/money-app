@@ -13,11 +13,20 @@ public class CreateTransactionRequest
     public Guid? Id { get; set; }
 
     public Guid WalletId { get; set; }
-    public Guid CategoryId { get; set; }
+
+    /// <summary>
+    /// Bắt buộc với giao dịch thường (Thu nhập/Chi tiêu/Vay-nợ). Null với giao dịch điều
+    /// chỉnh số dư — điều chỉnh không thuộc danh mục nào, giống hai vế chuyển ví.
+    /// </summary>
+    public Guid? CategoryId { get; set; }
+
     public string Description { get; set; } = string.Empty;
     public decimal Amount { get; set; }
 
-    /// <summary>Chỉ nhận 1=Income, 2=Expense, 3=Debt. Chuyển tiền dùng endpoint riêng.</summary>
+    /// <summary>
+    /// Nhận 1=Income, 2=Expense, 3=Debt, 6=DebtOut, hoặc 7/8=điều chỉnh số dư (tăng/giảm).
+    /// Chuyển tiền dùng endpoint riêng.
+    /// </summary>
     public int TransactionType { get; set; }
 
     public DateTime TransactionDate { get; set; }

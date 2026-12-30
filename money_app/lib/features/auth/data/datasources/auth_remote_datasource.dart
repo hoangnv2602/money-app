@@ -27,8 +27,20 @@ abstract class AuthRemoteDataSource {
 
   Future<void> logout({String? refreshToken});
 
-  /// Đổi mật khẩu khi đang đăng nhập.
-  Future<void> changePassword(String currentPassword, String newPassword);
+  /// Đổi mật khẩu khi đang đăng nhập. [logoutAllDevices] true thì server thu hồi mọi
+  /// phiên (kể cả phiên hiện tại); false thì chỉ đổi mật khẩu, giữ nguyên đăng nhập.
+  Future<void> changePassword(
+    String currentPassword,
+    String newPassword, {
+    required bool logoutAllDevices,
+  });
+
+  /// Gửi email kèm liên kết đặt lại mật khẩu.
+  Future<void> forgotPassword(String email);
+
+  /// Xoá vĩnh viễn tài khoản; chỉ cần một trong hai cách xác nhận.
+  Future<void> deleteAccount({String? password, String? googleIdToken});
+
   Future<User> getCurrentUser();
 
   /// Sửa hồ sơ (họ tên, số điện thoại, ngày sinh, địa chỉ). Trường nào null trong
@@ -113,11 +125,29 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<void> changePassword(
     String currentPassword,
-    String newPassword,
-  ) async {
+    String newPassword, {
+    required bool logoutAllDevices,
+  }) async {
     await _apiService.post(
       '/auth/change-password',
-      data: {'currentPassword': currentPassword, 'newPassword': newPassword},
+      data: {
+        'currentPassword': currentPassword,
+        'newPassword': newPassword,
+        'logoutAllDevices': logoutAllDevices,
+      },
+    );
+  }
+
+  @override
+  Future<void> forgotPassword(String email) async {
+    await _apiService.post('/auth/forgot-password', data: {'email': email});
+  }
+
+  @override
+  Future<void> deleteAccount({String? password, String? googleIdToken}) async {
+    await _apiService.post(
+      '/auth/delete-account',
+      data: {'password': ?password, 'googleIdToken': ?googleIdToken},
     );
   }
 

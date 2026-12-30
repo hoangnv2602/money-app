@@ -15,5 +15,8 @@ public class CategorySyncDto
     public string Color { get; set; } = "#2563EB";
     public int TransactionType { get; set; }
     public bool IsActive { get; set; }
+
+    /// <summary>Danh mục hệ thống thì app không cho sửa/xoá.</summary>
+    public bool IsSystem { get; set; }
     public DateTime CreatedAt { get; set; }
 }

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../home/domain/entities/home_overview.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/requests/update_wallet_request.dart';
@@ -55,15 +56,15 @@ class _WalletOverviewContent extends StatefulWidget {
 }
 
 class _WalletOverviewContentState extends State<_WalletOverviewContent> {
-  static const _background = AppTheme.backgroundColor;
-  static const _cardBackground = Colors.white;
-  static const _cardBorder = Color(0xFFE2E8F0);
-  static const _pillBackground = Color(0xFFF1F5F9);
-  static const _dividerColor = Color(0xFFF1F5F9);
-  static const _textPrimary = AppTheme.textPrimary;
-  static const _textSecondary = AppTheme.textSecondary;
-  static const _checkBlue = AppTheme.primaryColor;
-  static const _actionGreen = AppTheme.successColor;
+  static Color get _background => AppTheme.backgroundColor;
+  static Color get _cardBackground => AppTheme.cardColor;
+  static Color get _cardBorder => AppTheme.borderColor;
+  static Color get _pillBackground => AppTheme.subtleColor;
+  static Color get _dividerColor => AppTheme.subtleColor;
+  static Color get _textPrimary => AppTheme.textPrimary;
+  static Color get _textSecondary => AppTheme.textSecondary;
+  static Color get _checkBlue => AppTheme.primaryColor;
+  static Color get _actionGreen => AppTheme.successColor;
 
   bool _editMode = false;
 
@@ -124,7 +125,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
           const Spacer(),
           Text(
             l10n.myWallets,
-            style: const TextStyle(color: _textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
+            style: TextStyle(color: _textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
           ),
           const Spacer(),
           GestureDetector(
@@ -133,8 +134,8 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
               width: 36,
               height: 36,
               margin: const EdgeInsets.only(right: 8),
-              decoration: const BoxDecoration(color: _pillBackground, shape: BoxShape.circle),
-              child: const Icon(Icons.info_outline, color: _textPrimary, size: 18),
+              decoration: BoxDecoration(color: _pillBackground, shape: BoxShape.circle),
+              child: Icon(Icons.info_outline, color: _textPrimary, size: 18),
             ),
           ),
           _buildPill(
@@ -152,7 +153,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(color: _pillBackground, borderRadius: BorderRadius.circular(20)),
-        child: Text(label, style: const TextStyle(color: _textPrimary, fontSize: 14)),
+        child: Text(label, style: TextStyle(color: _textPrimary, fontSize: 14)),
       ),
     );
   }
@@ -171,7 +172,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(color: AppTheme.primaryColor.withValues(alpha: 0.1), shape: BoxShape.circle),
-            child: const Icon(Icons.public, color: AppTheme.primaryColor, size: 22),
+            child: Icon(Icons.public, color: AppTheme.primaryColor, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -180,12 +181,12 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
               children: [
                 Text(
                   l10n.grandTotal,
-                  style: const TextStyle(color: _textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: _textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   '${currency.format(widget.totalBalance)} ₫',
-                  style: const TextStyle(color: _textSecondary, fontSize: 14),
+                  style: TextStyle(color: _textSecondary, fontSize: 14),
                 ),
                 // Ví ngoại tệ không quy đổi được nên hiện thành dòng riêng, cùng cách
                 // BalanceCard làm ở trang chủ.
@@ -196,13 +197,13 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
                       widget.otherBalances
                           .map((b) => '${currency.format(b.total)} ${b.currency}')
                           .join('  •  '),
-                      style: const TextStyle(color: _textSecondary, fontSize: 13),
+                      style: TextStyle(color: _textSecondary, fontSize: 13),
                     ),
                   ),
               ],
             ),
           ),
-          const Icon(Icons.check_circle, color: _checkBlue, size: 22),
+          Icon(Icons.check_circle, color: _checkBlue, size: 22),
         ],
       ),
     );
@@ -213,7 +214,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
       padding: const EdgeInsets.only(left: 4),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           color: _textSecondary,
           fontSize: 12,
           fontWeight: FontWeight.w600,
@@ -232,7 +233,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: _cardBorder),
         ),
-        child: Text(l10n.noWalletsYet, style: const TextStyle(color: _textSecondary)),
+        child: Text(l10n.noWalletsYet, style: TextStyle(color: _textSecondary)),
       );
     }
 
@@ -245,7 +246,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
       child: Column(
         children: [
           for (var i = 0; i < wallets.length; i++) ...[
-            if (i > 0) const Divider(height: 1, indent: 68, color: _dividerColor),
+            if (i > 0) Divider(height: 1, indent: 68, color: _dividerColor),
             _buildWalletRow(wallets[i], currency),
           ],
         ],
@@ -273,7 +274,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
             Expanded(
               child: Text(
                 wallet.name,
-                style: const TextStyle(color: _textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
+                style: TextStyle(color: _textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
             if (_editMode)
@@ -287,7 +288,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
             else
               Text(
                 '${currency.format(wallet.balance)} $unit',
-                style: const TextStyle(color: _textPrimary, fontSize: 15),
+                style: TextStyle(color: _textPrimary, fontSize: 15),
               ),
           ],
         ),
@@ -308,18 +309,18 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
             icon: Icons.add,
             label: l10n.addWallet,
             onTap: () async {
-              await Navigator.push(context, MaterialPageRoute(builder: (_) => const AddWalletPage()));
+              await showFullScreenSheet(context: context, builder: (_) => const AddWalletPage());
               if (context.mounted) context.read<WalletCubit>().loadWallets();
             },
           ),
-          const Divider(height: 1, indent: 68, color: _dividerColor),
+          Divider(height: 1, indent: 68, color: _dividerColor),
           _buildActionRow(
             icon: Icons.link,
             label: l10n.linkService,
             // Liên kết ví ngân hàng nằm sẵn trong luồng thêm ví (loại "Ngân hàng"),
             // kèm màn hỏi thanh toán nếu chưa có gói — không lặp lại logic đó ở đây.
             onTap: () async {
-              await Navigator.push(context, MaterialPageRoute(builder: (_) => const AddWalletPage()));
+              await showFullScreenSheet(context: context, builder: (_) => const AddWalletPage());
               if (context.mounted) context.read<WalletCubit>().loadWallets();
             },
           ),
@@ -338,11 +339,11 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
             Container(
               width: 32,
               height: 32,
-              decoration: const BoxDecoration(color: _actionGreen, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: _actionGreen, shape: BoxShape.circle),
               child: Icon(icon, color: Colors.white, size: 18),
             ),
             const SizedBox(width: 12),
-            Text(label, style: const TextStyle(color: _actionGreen, fontSize: 16, fontWeight: FontWeight.w500)),
+            Text(label, style: TextStyle(color: _actionGreen, fontSize: 16, fontWeight: FontWeight.w500)),
           ],
         ),
       ),

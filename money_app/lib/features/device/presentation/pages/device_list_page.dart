@@ -157,7 +157,7 @@ class _QuotaCard extends StatelessWidget {
               children: [
                 Text(
                   l10n.deviceQuotaUsage(used, max),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: AppTheme.textPrimary,
                   ),
@@ -165,7 +165,7 @@ class _QuotaCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   isFull ? l10n.deviceQuotaFullMessage : l10n.deviceQuotaDependsOnPlan,
-                  style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
                 ),
               ],
             ),
@@ -195,12 +195,12 @@ class _ExplainerCard extends StatelessWidget {
         children: [
           Text(
             l10n.deviceCalculationTitle,
-            style: const TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+            style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
           ),
           const SizedBox(height: 6),
           Text(
             l10n.deviceCalculationExplanation,
-            style: const TextStyle(color: AppTheme.textSecondary, height: 1.4, fontSize: 13),
+            style: TextStyle(color: AppTheme.textSecondary, height: 1.4, fontSize: 13),
           ),
         ],
       ),
@@ -219,17 +219,17 @@ class _EmptyView extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 48),
       child: Column(
         children: [
-          const Icon(Icons.devices_other, size: 56, color: AppTheme.textSecondary),
+          Icon(Icons.devices_other, size: 56, color: AppTheme.textSecondary),
           const SizedBox(height: 12),
           Text(
             l10n.noDevicesRecordedYet,
-            style: const TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+            style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
           ),
           const SizedBox(height: 4),
           Text(
             l10n.pullToReloadHint,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+            style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
           ),
         ],
       ),
@@ -251,12 +251,12 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.cloud_off, size: 56, color: AppTheme.textSecondary),
+            Icon(Icons.cloud_off, size: 56, color: AppTheme.textSecondary),
             const SizedBox(height: 12),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppTheme.textSecondary),
+              style: TextStyle(color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 16),
             FilledButton.icon(

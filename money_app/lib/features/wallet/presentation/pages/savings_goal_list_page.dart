@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/finance/finance_calculator.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../../core/utils/money.dart';
 import '../../domain/entities/wallet.dart';
 import '../cubit/wallet_cubit.dart';
@@ -41,13 +42,11 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
   Future<void> _reload() => _cubit.loadWallets(forceRefresh: true);
 
   Future<void> _openForm([Wallet? wallet]) async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => wallet == null
-            ? const WalletFormPage(walletType: WalletType.savings, standalone: true)
-            : WalletFormPage.edit(wallet),
-      ),
+    await showFullScreenSheet(
+      context: context,
+      builder: (_) => wallet == null
+          ? const WalletFormPage(walletType: WalletType.savings, standalone: true)
+          : WalletFormPage.edit(wallet),
     );
     if (mounted) await _reload();
   }
@@ -61,11 +60,11 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppTheme.cardColor,
           elevation: 0,
           title: Text(
             l10n.savingsGoals,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppTheme.textPrimary,
@@ -84,11 +83,11 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.cloud_off, size: 48, color: AppTheme.textSecondary),
+                    Icon(Icons.cloud_off, size: 48, color: AppTheme.textSecondary),
                     const SizedBox(height: 12),
                     Text(
                       l10n.couldNotLoadGoals,
-                      style: const TextStyle(color: AppTheme.textSecondary),
+                      style: TextStyle(color: AppTheme.textSecondary),
                     ),
                     const SizedBox(height: 12),
                     OutlinedButton(onPressed: _reload, child: Text(l10n.retry)),
@@ -130,11 +129,11 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.flag_outlined, size: 64, color: AppTheme.textSecondary),
+            Icon(Icons.flag_outlined, size: 64, color: AppTheme.textSecondary),
             const SizedBox(height: 16),
             Text(
               l10n.noGoalsYet,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textPrimary,
@@ -144,7 +143,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
             Text(
               l10n.goalExplanation,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppTheme.textSecondary),
+              style: TextStyle(color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
@@ -188,7 +187,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.cardColor,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -209,7 +208,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
                 Expanded(
                   child: Text(
                     wallet.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.textPrimary,
@@ -235,7 +234,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
               child: LinearProgressIndicator(
                 value: (percent / 100).clamp(0.0, 1.0),
                 minHeight: 8,
-                backgroundColor: Colors.grey.shade200,
+                backgroundColor: AppTheme.borderColor,
                 valueColor: AlwaysStoppedAnimation(color),
               ),
             ),
@@ -245,7 +244,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
               children: [
                 Text(
                   '${format.format(wallet.balance)} / ${format.format(wallet.targetAmount)} $unit',
-                  style: const TextStyle(fontSize: 13, color: AppTheme.textPrimary),
+                  style: TextStyle(fontSize: 13, color: AppTheme.textPrimary),
                 ),
                 Text(
                   '${percent.toStringAsFixed(0)}%',
@@ -255,7 +254,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
             ),
             if (_buildHint(l10n, status, remaining, daysLeft, monthlyNeeded, format, unit) case final hint?) ...[
               const SizedBox(height: 6),
-              Text(hint, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+              Text(hint, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
             ],
           ],
         ),

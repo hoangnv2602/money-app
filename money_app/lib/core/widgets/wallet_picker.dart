@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../features/wallet/domain/entities/wallet.dart';
 import '../theme/app_theme.dart';
+import '../utils/app_money_format.dart';
 import '../utils/category_icons.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -57,7 +57,6 @@ class _WalletPickerSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final format = NumberFormat.currency(symbol: '', decimalDigits: 0);
 
     // DraggableScrollableSheet thay vì tự tính chiều cao bằng Column/ConstrainedBox:
     // cách tự tính từng bị tràn khi danh sách dài (7+ ví) — widget này được viết riêng
@@ -79,7 +78,7 @@ class _WalletPickerSheet extends StatelessWidget {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.grey[300],
+                      color: AppTheme.borderColor,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -87,7 +86,7 @@ class _WalletPickerSheet extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(
                   title ?? l10n.chooseWallet,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: AppTheme.textPrimary,
@@ -99,7 +98,7 @@ class _WalletPickerSheet extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     child: Text(
                       l10n.noWalletsYetCreateOne,
-                      style: const TextStyle(color: AppTheme.textSecondary),
+                      style: TextStyle(color: AppTheme.textSecondary),
                     ),
                   )
                 else
@@ -108,7 +107,7 @@ class _WalletPickerSheet extends StatelessWidget {
                       controller: scrollController,
                       children: [
                         for (final wallet in wallets)
-                          _buildTile(context, wallet, format),
+                          _buildTile(context, wallet),
                       ],
                     ),
                   ),
@@ -120,7 +119,7 @@ class _WalletPickerSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildTile(BuildContext context, Wallet wallet, NumberFormat format) {
+  Widget _buildTile(BuildContext context, Wallet wallet) {
     final color = parseCategoryColor(wallet.color);
     final isSelected = wallet.id == selected?.id;
 
@@ -140,15 +139,14 @@ class _WalletPickerSheet extends StatelessWidget {
         style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
       ),
       subtitle: Text(
-        '${format.format(wallet.balance)} '
-        '${wallet.currency == 'VND' ? 'đ' : wallet.currency}',
+        AppMoneyFormat.currency(wallet.balance, wallet.currency),
         style: TextStyle(
           color: wallet.balance < 0 ? Colors.red : AppTheme.textSecondary,
           fontSize: 13,
         ),
       ),
       trailing: isSelected
-          ? const Icon(
+          ? Icon(
               Icons.check_circle,
               color: AppTheme.primaryColor,
               size: 22,

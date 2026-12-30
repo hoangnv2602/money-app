@@ -123,8 +123,8 @@ void main() {
               name: 'Đi lại',
               amount: Money.toStorage(40),
               currency: const Value('USD'),
-              month: 8,
-              year: 2026,
+              startDate: DateTime.utc(2026, 8, 1),
+              endDate: DateTime.utc(2026, 8, 31),
             ),
           );
 

@@ -23,6 +23,9 @@ import 'package:money_app/features/category/data/datasources/category_local_data
 import 'package:money_app/features/category/data/datasources/category_remote_datasource.dart';
 import 'package:money_app/features/category/data/repositories/category_repository_impl.dart';
 import 'package:money_app/features/category/domain/entities/category.dart';
+import 'package:money_app/features/category/domain/entities/category_group.dart';
+import 'package:money_app/features/category/domain/requests/create_category_request.dart';
+import 'package:money_app/features/category/domain/requests/update_category_request.dart';
 import 'package:money_app/features/wallet/domain/entities/wallet.dart';
 import 'package:money_app/features/transaction/domain/requests/create_transaction_request.dart';
 import 'package:money_app/features/transaction/domain/requests/create_transfer_request.dart';
@@ -88,8 +91,6 @@ class _OfflineWalletRemote implements WalletRemoteDataSource {
 class _OfflineBudgetRemote implements BudgetRemoteDataSource {
   @override
   Future<List<Budget>> getBudgets({
-    int? month,
-    int? year,
     String? walletId,
   }) async => throw _OfflineException();
   @override
@@ -107,7 +108,11 @@ class _OfflineCategoryRemote implements CategoryRemoteDataSource {
   @override
   Future<List<Category>> getCategories() async => throw _OfflineException();
   @override
-  Future<Category> createCategory(Category category) async =>
+  Future<List<CategoryGroup>> getCategoryGroups() async => throw _OfflineException();
+  @override
+  Future<Category> createCategory(CreateCategoryRequest request) async => throw _OfflineException();
+  @override
+  Future<Category> updateCategory(String id, UpdateCategoryRequest request) async =>
       throw _OfflineException();
   @override
   Future<void> deleteCategory(String id) async => throw _OfflineException();
@@ -192,18 +197,7 @@ void main() {
     final budgetLocal = BudgetLocalDataSourceImpl(db);
     await budgetLocal.saveBudgets([
       for (final b in snapshot['budgets'] as List)
-        Budget(
-          id: (b as Map<String, dynamic>)['id'] as String,
-          walletId: b['walletId'] as String?,
-          name: b['name'] as String,
-          currency: b['currency'] as String,
-          amount: (b['amount'] as num).toDouble(),
-          spentAmount: 0,
-          month: b['month'] as int,
-          year: b['year'] as int,
-          categoryId: b['categoryId'] as String?,
-          createdAt: DateTime(2026, 8, 1),
-        ),
+        Budget.fromJson(b as Map<String, dynamic>),
     ]);
 
     budgets = BudgetRepositoryImpl(

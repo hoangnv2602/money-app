@@ -128,6 +128,8 @@ class TransactionRepositoryImpl implements TransactionRepository {
       expense: Money.fromStorage(totals.expense),
       transferIn: Money.fromStorage(totals.transferIn),
       transferOut: Money.fromStorage(totals.transferOut),
+      adjustmentIncrease: Money.fromStorage(totals.adjustmentIncrease),
+      adjustmentDecrease: Money.fromStorage(totals.adjustmentDecrease),
       currency: await financeService.resolveCurrency(walletId),
       count: totals.count,
     );

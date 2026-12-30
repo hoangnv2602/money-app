@@ -1,3 +1,4 @@
+using DDD.Auth;
 using DDD.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -52,13 +53,50 @@ public class CustomerRepository : ICustomerRepository
         await _context.SaveChangesAsync();
     }
 
+    /// <summary>
+    /// Xoá cứng khách hàng cùng mọi dữ liệu của họ, kể cả bản ghi đã xoá mềm.
+    ///
+    /// Phải xoá tay theo thứ tự thay vì trông vào cascade: giao dịch, ngân sách và lịch
+    /// định kỳ trỏ tới danh mục bằng khoá ngoại Restrict, nên khách nào có danh mục riêng
+    /// đang được dùng là Postgres từ chối xoá cả tài khoản.
+    /// </summary>
     public async Task DeleteAsync(Guid id)
     {
-        var customer = await GetByIdAsync(id);
-        if (customer != null)
+        var strategy = _context.Database.CreateExecutionStrategy();
+
+        await strategy.ExecuteAsync(async () =>
         {
-            _context.Customers.Remove(customer);
-            await _context.SaveChangesAsync();
-        }
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
+            var email = await _context.Customers
+                .Where(c => c.Id == id)
+                .Select(c => c.Email)
+                .FirstOrDefaultAsync();
+            if (email == null) return;
+
+            await _context.Transactions.IgnoreQueryFilters()
+                .Where(t => t.Wallet!.CustomerId == id).ExecuteDeleteAsync();
+            await _context.RecurringRules.IgnoreQueryFilters()
+                .Where(r => r.CustomerId == id).ExecuteDeleteAsync();
+            await _context.Budgets.IgnoreQueryFilters()
+                .Where(b => b.CustomerId == id).ExecuteDeleteAsync();
+
+            // Danh mục con trước, cha sau: khoá ngoại tự tham chiếu cũng là Restrict.
+            await _context.Categories.IgnoreQueryFilters()
+                .Where(c => c.CustomerId == id && c.ParentCategoryId != null).ExecuteDeleteAsync();
+            await _context.Categories.IgnoreQueryFilters()
+                .Where(c => c.CustomerId == id).ExecuteDeleteAsync();
+
+            // Vé đặt lại mật khẩu gắn theo email chứ không có khoá ngoại. Để sót thì ai
+            // đăng ký lại cùng email có thể bị đổi mật khẩu bằng vé cũ.
+            await _context.PasswordResetTokens
+                .Where(t => t.Email == email && t.UserType == AccountType.Customer)
+                .ExecuteDeleteAsync();
+
+            // Phần còn lại (ví, nhắc nhở, gói, thiết bị, phiên) đi theo cascade.
+            await _context.Customers.Where(c => c.Id == id).ExecuteDeleteAsync();
+
+            await transaction.CommitAsync();
+        });
     }
 }

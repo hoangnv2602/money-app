@@ -72,17 +72,17 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
         if (!didPop) Navigator.pop(context, _controller.text);
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppTheme.cardColor,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppTheme.cardColor,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppTheme.textPrimary),
+            icon: Icon(Icons.arrow_back, color: AppTheme.textPrimary),
             onPressed: () => Navigator.pop(context, _controller.text),
           ),
           title: Text(
             widget.title ?? l10n.note,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w600,
               color: AppTheme.textPrimary,
@@ -101,10 +101,10 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
             maxLines: null,
             textAlignVertical: TextAlignVertical.top,
             textCapitalization: TextCapitalization.sentences,
-            style: const TextStyle(fontSize: 17, color: AppTheme.textPrimary),
+            style: TextStyle(fontSize: 17, color: AppTheme.textPrimary),
             decoration: InputDecoration(
               hintText: widget.hint ?? l10n.enterNote,
-              hintStyle: const TextStyle(fontSize: 17, color: AppTheme.textSecondary),
+              hintStyle: TextStyle(fontSize: 17, color: AppTheme.textSecondary),
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,

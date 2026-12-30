@@ -14,6 +14,7 @@ import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../core/utils/app_log.dart';
+import '../../../../core/utils/app_money_format.dart';
 import '../../domain/requests/create_transfer_request.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -100,11 +101,11 @@ class _TransferPageState extends State<TransferPage> {
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppTheme.cardColor,
           elevation: 0,
           title: Text(
             l10n.transfer,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppTheme.textPrimary,
@@ -140,7 +141,7 @@ class _TransferPageState extends State<TransferPage> {
                   child: Text(
                     l10n.needAtLeastTwoWallets,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppTheme.textSecondary),
+                    style: TextStyle(color: AppTheme.textSecondary),
                   ),
                 ),
               );
@@ -154,8 +155,6 @@ class _TransferPageState extends State<TransferPage> {
   }
 
   Widget _buildForm(BuildContext context, AppLocalizations l10n, List<Wallet> wallets) {
-    final format = NumberFormat.currency(symbol: '', decimalDigits: 0);
-
     return Column(
       children: [
         Expanded(
@@ -169,7 +168,6 @@ class _TransferPageState extends State<TransferPage> {
                     label: l10n.fromWallet,
                     isFrom: true,
                     wallet: _fromWallet,
-                    format: format,
                     chooseWalletLabel: l10n.chooseWallet,
                     onTap: () => _pickWallet(
                       wallets,
@@ -186,7 +184,6 @@ class _TransferPageState extends State<TransferPage> {
                     label: l10n.toWallet,
                     isFrom: false,
                     wallet: _toWallet,
-                    format: format,
                     chooseWalletLabel: l10n.chooseWallet,
                     onTap: () => _pickWallet(
                       wallets.where((w) => w.id != _fromWallet?.id).toList(),
@@ -226,7 +223,7 @@ class _TransferPageState extends State<TransferPage> {
                       child: Text(
                         l10n.differentCurrencyWarning(
                             _fromWallet!.currency, _toWallet!.currency),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: AppTheme.textSecondary,
                         ),
@@ -251,7 +248,7 @@ class _TransferPageState extends State<TransferPage> {
                 ]),
                 const SizedBox(height: 16),
                 if (_fromWallet != null && _toWallet != null && _amount > 0)
-                  _buildPreview(l10n, format),
+                  _buildPreview(l10n),
               ],
             ),
           ),
@@ -292,7 +289,7 @@ class _TransferPageState extends State<TransferPage> {
   }
 
   /// Xem trước số dư hai ví sau khi chuyển — để người dùng phát hiện nhầm ví trước khi lưu.
-  Widget _buildPreview(AppLocalizations l10n, NumberFormat format) {
+  Widget _buildPreview(AppLocalizations l10n) {
     final received = _receivedAmount ?? _amount;
     final fromAfter = _fromWallet!.balance - _amount;
     final toAfter = _toWallet!.balance + received;
@@ -309,26 +306,24 @@ class _TransferPageState extends State<TransferPage> {
         children: [
           Text(
             l10n.afterTransfer,
-            style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+            style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 8),
-          _buildPreviewRow(_fromWallet!, fromAfter, format),
+          _buildPreviewRow(_fromWallet!, fromAfter),
           const SizedBox(height: 4),
-          _buildPreviewRow(_toWallet!, toAfter, format),
+          _buildPreviewRow(_toWallet!, toAfter),
         ],
       ),
     );
   }
 
-  Widget _buildPreviewRow(Wallet wallet, double after, NumberFormat format) {
-    final unit = wallet.currency == 'VND' ? 'đ' : wallet.currency;
-
+  Widget _buildPreviewRow(Wallet wallet, double after) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(wallet.name, style: const TextStyle(fontSize: 13)),
         Text(
-          '${format.format(after)} $unit',
+          AppMoneyFormat.currency(after, wallet.currency),
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
@@ -344,14 +339,9 @@ class _TransferPageState extends State<TransferPage> {
     required String label,
     required bool isFrom,
     required Wallet? wallet,
-    required NumberFormat format,
     required String chooseWalletLabel,
     required VoidCallback onTap,
   }) {
-    final unit = wallet == null
-        ? ''
-        : (wallet.currency == 'VND' ? 'đ' : wallet.currency);
-
     return FormFieldRow(
       icon: isFrom ? Icons.arrow_upward : Icons.arrow_downward,
       label: label,
@@ -361,8 +351,8 @@ class _TransferPageState extends State<TransferPage> {
       trailing: wallet == null
           ? null
           : Text(
-              '${format.format(wallet.balance)} $unit',
-              style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+              AppMoneyFormat.currency(wallet.balance, wallet.currency),
+              style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
             ),
     );
   }
@@ -371,7 +361,7 @@ class _TransferPageState extends State<TransferPage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardColor,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.08),

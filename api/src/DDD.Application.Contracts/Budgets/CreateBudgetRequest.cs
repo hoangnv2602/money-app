@@ -21,9 +21,25 @@ public class CreateBudgetRequest
     public string? Currency { get; set; }
 
     public decimal Amount { get; set; }
-    public int Month { get; set; }
-    public int Year { get; set; }
 
     /// <summary>Bỏ trống = ngân sách tổng, không bó theo danh mục.</summary>
     public Guid? CategoryId { get; set; }
+
+    /// <summary><see cref="BudgetPeriodType"/> dạng int.</summary>
+    public int PeriodType { get; set; } = (int)BudgetPeriodType.Month;
+
+    /// <summary>
+    /// Mốc ngày để server tự căn về đầu/cuối kỳ chứa ngày này — bắt buộc với mọi loại
+    /// kỳ trừ <see cref="BudgetPeriodType.Custom"/>. Bỏ trống thì lấy hôm nay.
+    /// Server tự tính StartDate/EndDate, không nhận hai mốc đó thô từ client cho các
+    /// loại kỳ theo lịch, tránh lệch múi giờ hoặc độ dài tháng do client tự tính sai.
+    /// </summary>
+    public DateTime? ReferenceDate { get; set; }
+
+    /// <summary>Chỉ dùng khi PeriodType = Custom — người dùng tự chọn khoảng ngày.</summary>
+    public DateTime? StartDate { get; set; }
+    public DateTime? EndDate { get; set; }
+
+    /// <summary>Hết kỳ này thì server tự tạo kỳ kế tiếp cùng độ dài, cùng hạn mức.</summary>
+    public bool IsRecurring { get; set; }
 }

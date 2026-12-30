@@ -244,6 +244,8 @@ class TransactionCubit extends SafeCubit<TransactionState> {
         totalExpense: totals.expense,
         totalTransferIn: totals.transferIn,
         totalTransferOut: totals.transferOut,
+        totalAdjustmentIncrease: totals.adjustmentIncrease,
+        totalAdjustmentDecrease: totals.adjustmentDecrease,
         totalCount: totals.count,
       );
 

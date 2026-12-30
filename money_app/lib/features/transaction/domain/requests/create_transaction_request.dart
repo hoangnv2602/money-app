@@ -12,12 +12,16 @@ class CreateTransactionRequest {
   final String? id;
 
   final String walletId;
-  final String categoryId;
+
+  /// Bắt buộc với giao dịch thường. Null với giao dịch điều chỉnh số dư — điều chỉnh
+  /// không thuộc danh mục nào, giống hai vế chuyển ví.
+  final String? categoryId;
+
   final String description;
   final double amount;
 
-  /// Chỉ nhận 1=Thu nhập, 2=Chi tiêu, 3=Vay/Nợ. Chuyển tiền dùng
-  /// [CreateTransferRequest] qua endpoint riêng.
+  /// Nhận 1=Thu nhập, 2=Chi tiêu, 3=Vay/Nợ, 6=Trả nợ/Cho vay, hoặc 7/8=điều chỉnh số dư
+  /// (tăng/giảm). Chuyển tiền dùng [CreateTransferRequest] qua endpoint riêng.
   final int transactionType;
 
   final DateTime transactionDate;
@@ -26,7 +30,7 @@ class CreateTransactionRequest {
   const CreateTransactionRequest({
     this.id,
     required this.walletId,
-    required this.categoryId,
+    this.categoryId,
     required this.description,
     required this.amount,
     required this.transactionType,

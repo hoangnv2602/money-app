@@ -108,9 +108,6 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
     }
   }
 
-  List<Category> get _currentCategories =>
-      _categories.where((c) => c.type == _transactionType).toList();
-
   double get _amount => AmountKeypad.evaluate(_amountExpression);
 
   bool get _canSave =>
@@ -132,11 +129,11 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppTheme.cardColor,
           elevation: 0,
           title: Text(
             isEditing ? l10n.editRecurringTransactionTitle : l10n.recurringTransactionTitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppTheme.textPrimary,
@@ -171,9 +168,16 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildTypeSelector(l10n),
-          const SizedBox(height: 16),
+          // Cùng một FormCard gộp tab loại + ví + tiền + danh mục + mô tả, đúng thứ tự
+          // và kiểu dòng (FormFieldRow) như màn Thêm giao dịch — trước đây tách thành ba
+          // thẻ riêng và dùng ChoiceChip cho loại giao dịch, trông như hai màn khác nhau.
           FormCard(children: [
+            // Sửa quy tắc thì không cho đổi loại (thu/chi/vay-nợ), giống hệt lý do màn
+            // Thêm giao dịch ẩn tab lúc sửa: UpdateRecurringTransactionRequest bên api/
+            // không nhận transactionType.
+            if (!isEditing) _buildTabBar(l10n),
+            _buildWalletTile(l10n),
+            const FormDivider(),
             AmountField(
               label: l10n.amount,
               expression: _amountExpression,
@@ -182,6 +186,8 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
               onTap: () => setState(() => _amountKeypadOpen = true),
               onClear: () => setState(() => _amountExpression = ''),
             ),
+            const FormDivider(),
+            _buildCategoryTile(l10n),
             const FormDivider(),
             FormTextField(
               icon: Icons.short_text,
@@ -192,24 +198,15 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
           ]),
           const SizedBox(height: 16),
           FormCard(children: [
-            _buildWalletTile(l10n),
-            const FormDivider(),
-            _buildCategoryTile(l10n),
-          ]),
-          const SizedBox(height: 16),
-          FormCard(children: [
             _buildFrequencyTile(l10n),
             if (_frequency.isMonthBased) ...[
               const FormDivider(),
               _buildDayOfMonthTile(l10n),
             ],
             const FormDivider(),
-            FormFieldRow(
-              icon: Icons.calendar_today_outlined,
-              label: l10n.startFrom,
-              value: DateFormat('dd/MM/yyyy').format(_startDate),
-              onTap: () => _pickDate(isStart: true),
-            ),
+            // Cùng kiểu ô ngày có hai nút lùi/tiến một ngày như màn Thêm giao dịch —
+            // đổi "bắt đầu từ hôm nay" sang "từ ngày mai" là thao tác thường gặp nhất.
+            _buildStartDatePicker(),
             const FormDivider(),
             FormFieldRow(
               icon: Icons.event_busy_outlined,
@@ -234,6 +231,129 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
     );
   }
 
+  /// Thanh chọn loại giao dịch — bản sao kiểu dáng của
+  /// `AddTransactionPage._buildTabBar` để hai màn nhìn giống nhau.
+  Widget _buildTabBar(AppLocalizations l10n) {
+    final types = [
+      (2, l10n.tabExpense),
+      (1, l10n.tabIncome),
+      (3, l10n.tabDebt),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppTheme.subtleColor,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          children: [
+            for (final (value, label) in types)
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => setState(() {
+                    _transactionType = value;
+                    // Danh mục cũ thuộc loại khác thì không còn hợp lệ.
+                    _category = null;
+                  }),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: _transactionType == value
+                          ? AppTheme.primaryColor
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: _transactionType == value
+                            ? Colors.white
+                            : AppTheme.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Bản sao kiểu dáng của `AddTransactionPage._buildDatePicker` — icon lịch + hai nút
+  /// lùi/tiến một ngày quanh một ô tròn cạnh, thay cho FormFieldRow một dòng như trước.
+  Widget _buildStartDatePicker() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppTheme.primaryColor.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              Icons.calendar_today_outlined,
+              color: AppTheme.primaryColor,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          _buildDayStep(Icons.chevron_left, -1),
+          Expanded(
+            child: GestureDetector(
+              onTap: () => _pickDate(isStart: true),
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8),
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryColor.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  DateFormat('dd/MM/yyyy').format(_startDate),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.primaryColor,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          _buildDayStep(Icons.chevron_right, 1),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDayStep(IconData icon, int days) {
+    return GestureDetector(
+      onTap: () => setState(
+        () => _startDate = _startDate.add(Duration(days: days)),
+      ),
+      child: Container(
+        width: 34,
+        height: 34,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppTheme.primaryColor.withValues(alpha: 0.08),
+        ),
+        child: Icon(icon, size: 20, color: AppTheme.primaryColor),
+      ),
+    );
+  }
+
   /// Câu tóm tắt bằng lời để người dùng kiểm lại quy tắc trước khi lưu.
   Widget _buildSummary(AppLocalizations l10n) {
     if (!_canSave) return const SizedBox.shrink();
@@ -253,45 +373,9 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
       child: Text(
         l10n.recurringSummary(
             _frequency.label, anchor, format.format(_amount), _category!.name, _wallet!.name),
-        style: const TextStyle(fontSize: 13, color: AppTheme.textPrimary),
+        style: TextStyle(fontSize: 13, color: AppTheme.textPrimary),
       ),
     );
-  }
-
-  Widget _buildTypeSelector(AppLocalizations l10n) {
-    final types = [
-      (2, l10n.typeExpense),
-      (1, l10n.typeIncome),
-      (3, l10n.typeDebt),
-    ];
-
-    return FormCard(children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        child: Text(
-          l10n.transactionTypeLabel,
-          style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        child: Wrap(
-          spacing: 8,
-          children: [
-            for (final (value, label) in types)
-              ChoiceChip(
-                label: Text(label),
-                selected: _transactionType == value,
-                onSelected: (_) => setState(() {
-                  _transactionType = value;
-                  // Danh mục cũ thuộc loại khác thì không còn hợp lệ.
-                  _category = null;
-                }),
-              ),
-          ],
-        ),
-      ),
-    ]);
   }
 
   Widget _buildWalletTile(AppLocalizations l10n) {
@@ -354,7 +438,16 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
   Widget _buildSaveBar(BuildContext context, AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
-      color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppTheme.cardColor,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
       child: SafeArea(
         child: SizedBox(
           width: double.infinity,
@@ -364,6 +457,8 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.primaryColor,
               foregroundColor: Colors.white,
+              disabledBackgroundColor: AppTheme.textSecondary.withValues(alpha: 0.1),
+              disabledForegroundColor: AppTheme.textSecondary,
               elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -395,27 +490,42 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
   /// tự vẽ một bảng chọn khác nhau (có nơi phẳng, có nơi phân nhóm), tên gọi cũng lệch
   /// nhau ("Chọn nhóm" so với "Chọn danh mục") dù cùng là chọn một danh mục.
   ///
-  /// Loại giao dịch đã chọn sẵn bằng chip riêng ở trên nên ẩn thanh tab của màn chọn,
-  /// tránh để người dùng chọn nhầm danh mục khác loại.
+  /// Hiện đủ ba tab như màn Thêm giao dịch — mở sẵn đúng tab khớp với loại đã chọn ở
+  /// chip trên, nhưng người dùng vẫn đổi tab ngay trong màn chọn được, không bị khoá
+  /// vào một loại như trước.
   Future<void> _pickCategory() async {
-    // CategoryPickerPage tự lọc lại theo tab ngay cả khi đã ẩn thanh tab, nên phải trỏ
-    // đúng tab khớp với loại đã chọn — lệch tab là danh sách hiện ra trống trơn dù
-    // [_currentCategories] không hề rỗng.
     const tabByType = {2: 0, 1: 1, 3: 2};
 
     final picked = await Navigator.push<Category>(
       context,
       MaterialPageRoute(
         builder: (_) => CategoryPickerPage(
-          categories: _currentCategories,
+          categories: _categories,
           selected: _category,
           initialTab: tabByType[_transactionType] ?? 0,
-          showTypeTabs: false,
         ),
       ),
     );
 
-    if (picked != null) setState(() => _category = picked);
+    if (picked == null) return;
+
+    // Người dùng có thể đổi tab (chi/thu/vay-nợ) ngay trong màn chọn danh mục rồi chọn
+    // một danh mục khác loại — chip loại giao dịch ở ngoài phải đổi theo, không thì chip
+    // và danh mục đang hiện trên form lệch loại với nhau. Giống add_transaction_page,
+    // tab "Vay/Nợ" gộp cả hai chiều API (3 = đi vay/thu nợ, 6 = trả nợ/cho vay) nên chip
+    // (chỉ có giá trị 3) không phân biệt được chiều — `_onSave` đọc thẳng
+    // `_category!.type` để không mất thông tin này, xem thêm ở đó.
+    final chipValue = switch (picked.type) {
+      1 => 1, // thu nhập
+      3 || 6 => 3, // vay/nợ
+      _ => 2, // chi tiêu
+    };
+
+    setState(() {
+      if (!_categories.any((c) => c.id == picked.id)) _categories = [..._categories, picked];
+      _category = picked;
+      _transactionType = chipValue;
+    });
   }
 
   Future<void> _pickFrequency() async {
@@ -428,7 +538,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
               .map((f) => ListTile(
                     title: Text(f.label),
                     trailing: f == _frequency
-                        ? const Icon(Icons.check, color: AppTheme.primaryColor)
+                        ? Icon(Icons.check, color: AppTheme.primaryColor)
                         : null,
                     onTap: () {
                       Navigator.pop(ctx);
@@ -519,13 +629,18 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
           ),
         );
       } else {
+        // Lấy thẳng từ danh mục đã chọn, không suy từ chip: chip "Vay/Nợ" chỉ có một
+        // giá trị (3) trong khi màn chọn danh mục cho chọn cả hai chiều API (3 = đi
+        // vay/thu nợ, 6 = trả nợ/cho vay) — suy từ chip sẽ luôn gửi sai chiều 6 thành 3,
+        // sai dấu cộng/trừ số dư ví lúc job nền sinh giao dịch. Giống hệt cách
+        // add_transaction_page đọc `_selectedCategory!.type`.
         await _recurringCubit
             .createRecurringTransaction(CreateRecurringTransactionRequest(
           walletId: _wallet!.id,
           categoryId: _category!.id,
           description: description,
           amount: _amount,
-          transactionType: _transactionType,
+          transactionType: _category!.type,
           frequency: _frequency.value,
           dayOfMonth: dayOfMonth,
           startDate: _startDate.toUtc(),

@@ -87,6 +87,7 @@ class FinanceLocalDataSourceImpl implements FinanceLocalDataSource {
         TableUpdateQuery.onAllTables([
           _database.transactionsTable,
           _database.walletsTable,
+          _database.budgetsTable,
         ]),
       )
       .map((_) {});

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/form_card.dart';
@@ -11,6 +11,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/requests/update_customer_request.dart';
 import '../cubit/auth_cubit.dart';
+import 'delete_account_page.dart';
 
 /// Sửa hồ sơ của chính người đang đăng nhập: họ tên, số điện thoại, ngày sinh, địa chỉ.
 ///
@@ -66,18 +67,18 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppTheme.cardColor,
         elevation: 0,
         leading: IconButton(
           icon: Text(
             l10n.cancel,
-            style: const TextStyle(color: AppTheme.textSecondary, fontSize: 15),
+            style: TextStyle(color: AppTheme.textSecondary, fontSize: 15),
           ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           l10n.accountInfo,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
             color: AppTheme.textPrimary,
@@ -133,7 +134,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
                 label: l10n.dateOfBirthLabel,
                 value: _dateOfBirth == null
                     ? l10n.notSetYet
-                    : DateFormat('dd/MM/yyyy').format(_dateOfBirth!),
+                    : AppDateFormat.date(_dateOfBirth!),
                 valueColor: _dateOfBirth == null
                     ? AppTheme.textSecondary
                     : null,
@@ -154,6 +155,16 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
               ),
             ],
           ),
+          const SizedBox(height: 24),
+          Center(
+            child: TextButton(
+              onPressed: _openDeleteAccount,
+              child: Text(
+                l10n.deleteAccount,
+                style: const TextStyle(color: AppTheme.errorColor),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -163,7 +174,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardColor,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.08),
@@ -207,6 +218,21 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
                     ),
                   ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openDeleteAccount() async {
+    // Trang mới nằm ngoài cây của sheet này nên phải mang theo đúng AuthCubit đang có:
+    // màn Tài khoản nghe chính nó để đưa app về màn đăng nhập.
+    final authCubit = context.read<AuthCubit>();
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BlocProvider<AuthCubit>.value(
+          value: authCubit,
+          child: const DeleteAccountPage(),
         ),
       ),
     );

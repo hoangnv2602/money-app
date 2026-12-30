@@ -4,6 +4,8 @@ import 'package:drift/drift.dart';
 
 import '../database/app_database.dart';
 import '../utils/money.dart';
+import '../../features/budget/domain/entities/budget_period_type.dart';
+import '../utils/calendar_date.dart';
 import 'dao/sync_dao.dart';
 import 'sync_api.dart';
 
@@ -281,6 +283,8 @@ class SyncEngine {
       groupName: Value(data['categoryGroupName'] as String?),
       parentCategoryId: Value(data['parentCategoryId'] as String?),
       parentCategoryName: Value(data['parentCategoryName'] as String?),
+      isActive: Value(data['isActive'] as bool? ?? true),
+      isSystem: Value(data['isSystem'] as bool? ?? true),
       createdAt: Value(DateTime.parse(data['createdAt'] as String)),
       remoteUpdatedAt: Value(item.updatedAt),
     );
@@ -344,8 +348,10 @@ class SyncEngine {
       categoryId: Value(data['categoryId'] as String?),
       amount: Money.toStorage((data['amount'] as num).toDouble()),
       currency: Value(data['currency'] as String? ?? 'VND'),
-      month: data['month'] as int,
-      year: data['year'] as int,
+      periodType: Value(data['periodType'] as int? ?? BudgetPeriodType.month.value),
+      startDate: CalendarDate.parse(data['startDate'] as String),
+      endDate: CalendarDate.parse(data['endDate'] as String),
+      isRecurring: Value(data['isRecurring'] as bool? ?? false),
       isActive: Value(data['isActive'] as bool? ?? true),
       createdAt: Value(DateTime.parse(data['createdAt'] as String)),
       remoteUpdatedAt: Value(item.updatedAt),

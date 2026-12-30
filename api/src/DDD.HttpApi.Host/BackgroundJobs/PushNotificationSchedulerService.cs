@@ -1,12 +1,16 @@
+using DDD.Budgets;
 using DDD.Notifications;
+using DDD.RecurringRules;
 
 namespace DDD.HttpApi.Host.BackgroundJobs;
 
 /// <summary>
-/// Quét Reminder đến hạn và RecurringRule sắp chạy mỗi phút, gửi push qua
-/// <see cref="IPushDispatchService"/>. Đây là <see cref="BackgroundService"/> chuẩn của
-/// .NET chứ không phải Hangfire/Quartz — dự án chưa cài scheduler nào, và với tần suất
-/// mỗi phút thì PeriodicTimer là đủ, không cần thêm phụ thuộc.
+/// Mỗi phút: sinh giao dịch cho RecurringRule đã đến hạn, sinh kỳ kế tiếp cho ngân sách
+/// lặp lại đã hết kỳ, quét Reminder đến hạn và RecurringRule sắp chạy để gửi push qua
+/// <see cref="IPushDispatchService"/>. Đây là
+/// <see cref="BackgroundService"/> chuẩn của .NET chứ không phải Hangfire/Quartz — dự án
+/// chưa cài scheduler nào, và với tần suất mỗi phút thì PeriodicTimer là đủ, không cần
+/// thêm phụ thuộc.
 /// </summary>
 public class PushNotificationSchedulerService : BackgroundService
 {
@@ -37,6 +41,30 @@ public class PushNotificationSchedulerService : BackgroundService
     {
         using var scope = _scopeFactory.CreateScope();
         var dispatchService = scope.ServiceProvider.GetRequiredService<IPushDispatchService>();
+        var recurringRuleService = scope.ServiceProvider.GetRequiredService<IRecurringRuleService>();
+        var budgetService = scope.ServiceProvider.GetRequiredService<IBudgetService>();
+
+        try
+        {
+            // Đây là mắt xích thật sự sinh giao dịch — thiếu bước này thì quy tắc chỉ nằm
+            // im trong bảng, số dư ví không bao giờ đổi dù đã "đến hạn".
+            await recurringRuleService.ProcessDueRulesInternalAsync();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Lỗi khi sinh giao dịch cho quy tắc định kỳ đến hạn.");
+        }
+
+        try
+        {
+            // Thiếu bước này thì ngân sách lặp lại chỉ sống đúng một kỳ rồi biến mất —
+            // người dùng mở lại app ở tháng/tuần sau sẽ không thấy ngân sách đâu nữa.
+            await budgetService.ProcessRecurringBudgetsInternalAsync();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Lỗi khi sinh kỳ kế tiếp cho ngân sách lặp lại.");
+        }
 
         try
         {

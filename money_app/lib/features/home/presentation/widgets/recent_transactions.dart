@@ -3,27 +3,41 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_money_format.dart';
+import '../../../../core/utils/category_icons.dart';
 import '../../../transaction/domain/entities/transaction.dart';
+import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../cubit/home_cubit.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class RecentTransactions extends StatelessWidget {
-  const RecentTransactions({super.key});
+  final VoidCallback onViewAll;
+
+  const RecentTransactions({super.key, required this.onViewAll});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     // Định dạng ngày dài theo đúng ngôn ngữ đang chọn thay vì tự ghép chuỗi tiếng Việt —
     // đổi sang tiếng Anh thì tên thứ/tháng phải đổi theo, không chỉ mỗi label xung quanh.
-    final dateFormat = DateFormat.yMMMMEEEEd(Localizations.localeOf(context).languageCode);
+    final dateFormat = DateFormat.MMMd(Localizations.localeOf(context).languageCode);
 
     // Giao dịch gần đây của MỌI ví, lấy chung từ HomeCubit — trước đây widget này
     // tự tạo TransactionCubit nên chỉ thấy giao dịch của một ví.
     return BlocBuilder<HomeCubit, HomeState>(
         builder: (context, state) {
-          final currencyFormat = NumberFormat.currency(symbol: '', decimalDigits: 0);
           final transactions =
               state is HomeLoaded ? state.overview.recentTransactions : <Transaction>[];
+
+          // Bản ghi giao dịch không mang loại tiền, phải tra theo ví của nó.
+          final walletState = context.watch<WalletCubit>().state;
+          final currencies = {
+            if (walletState is WalletLoaded)
+              for (final w in walletState.wallets) w.id: w.currency,
+          };
+          String currencyOf(Transaction tx) =>
+              currencies[tx.walletId] ??
+              (state is HomeLoaded ? state.overview.currency : 'VND');
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -34,14 +48,14 @@ class RecentTransactions extends StatelessWidget {
                 children: [
                   Text(
                     l10n.recentTransactions,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppTheme.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   GestureDetector(
-                    onTap: () {},
+                    onTap: onViewAll,
                     child: Text(
                       l10n.viewAll,
                       style: TextStyle(
@@ -56,9 +70,9 @@ class RecentTransactions extends StatelessWidget {
               // Block content
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppTheme.cardColor,
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
@@ -77,10 +91,13 @@ class RecentTransactions extends StatelessWidget {
                       )
                     : transactions.isNotEmpty
                         ? Column(
-                            children: transactions
-                                .take(5)
-                                .map((tx) => _buildTransactionItem(tx, currencyFormat, dateFormat))
-                                .toList(),
+                            children: [
+                              for (final (index, tx) in transactions.take(5).indexed) ...[
+                                if (index > 0)
+                                  Divider(height: 1, color: AppTheme.subtleColor),
+                                _buildTransactionItem(tx, dateFormat, currencyOf(tx)),
+                              ],
+                            ],
                           )
                         : _buildEmptyState(l10n),
               ),
@@ -94,9 +111,9 @@ class RecentTransactions extends StatelessWidget {
     return Center(
       child: Column(
         children: [
-          const Icon(Icons.receipt_long_outlined, size: 48, color: AppTheme.textSecondary),
+          Icon(Icons.receipt_long_outlined, size: 48, color: AppTheme.textSecondary),
           const SizedBox(height: 8),
-          Text(l10n.noTransactionsYet, style: const TextStyle(color: AppTheme.textSecondary)),
+          Text(l10n.noTransactionsYet, style: TextStyle(color: AppTheme.textSecondary)),
         ],
       ),
     );
@@ -104,17 +121,20 @@ class RecentTransactions extends StatelessWidget {
 
   Widget _buildTransactionItem(
     Transaction tx,
-    NumberFormat currencyFormat,
     DateFormat dateFormat,
+    String currency,
   ) {
-    final isExpense = tx.type == TransactionType.expense;
 
     // Icon và màu lấy từ danh mục do API trả về, không đoán theo id nữa.
-    final icon = _iconFor(tx.categoryIcon, tx.isTransfer);
+    final icon = tx.isTransfer
+        ? Icons.swap_horiz
+        : tx.isAdjustment
+            ? Icons.tune
+            : categoryIcon(tx.categoryIcon);
     final color = _parseColor(tx.categoryColor, tx.isTransfer);
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: [
           Container(
@@ -133,7 +153,7 @@ class RecentTransactions extends StatelessWidget {
               children: [
                 Text(
                   tx.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppTheme.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -147,7 +167,9 @@ class RecentTransactions extends StatelessWidget {
                     dateFormat.format(tx.transactionDate),
                     if (tx.walletName != null) tx.walletName!,
                   ].join(' • '),
-                  style: const TextStyle(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
                     color: AppTheme.textSecondary,
                     fontSize: 12,
                   ),
@@ -156,9 +178,9 @@ class RecentTransactions extends StatelessWidget {
             ),
           ),
           Text(
-            '${_sign(tx)}${currencyFormat.format(tx.amount)}đ',
+            '${tx.type.isOutgoing ? '-' : '+'}${AppMoneyFormat.currency(tx.amount, currency)}',
             style: TextStyle(
-              color: _amountColor(tx, isExpense),
+              color: _amountColor(tx),
               fontSize: 14,
               fontWeight: FontWeight.bold,
             ),
@@ -168,18 +190,10 @@ class RecentTransactions extends StatelessWidget {
     );
   }
 
-  /// Chuyển tiền hiển thị dấu theo chiều tiền chạy, nhưng màu trung tính vì
-  /// nó không phải khoản thu hay chi.
-  String _sign(Transaction tx) {
-    if (tx.type == TransactionType.transferOut || tx.type == TransactionType.expense) {
-      return '-';
-    }
-    return '+';
-  }
-
-  Color _amountColor(Transaction tx, bool isExpense) {
-    if (tx.isTransfer) return AppTheme.textSecondary;
-    return isExpense ? Colors.red : Colors.green;
+  /// Chuyển tiền và điều chỉnh số dư mang màu trung tính vì không phải thu hay chi.
+  Color _amountColor(Transaction tx) {
+    if (tx.isTransfer || tx.isAdjustment) return AppTheme.textSecondary;
+    return tx.type.isOutgoing ? Colors.red : Colors.green;
   }
 
   Color _parseColor(String? hex, bool isTransfer) {
@@ -189,35 +203,6 @@ class RecentTransactions extends StatelessWidget {
       return Color(int.parse(hex.replaceFirst('#', '0xFF')));
     } catch (_) {
       return Colors.grey;
-    }
-  }
-
-  IconData _iconFor(String? icon, bool isTransfer) {
-    if (isTransfer) return Icons.swap_horiz;
-
-    switch (icon) {
-      case 'restaurant':
-        return Icons.restaurant_outlined;
-      case 'home':
-        return Icons.home_outlined;
-      case 'directions_car':
-        return Icons.directions_car_outlined;
-      case 'shopping_bag':
-        return Icons.shopping_bag_outlined;
-      case 'coffee':
-        return Icons.coffee_outlined;
-      case 'school':
-        return Icons.school_outlined;
-      case 'receipt_long':
-        return Icons.receipt_long_outlined;
-      case 'work':
-        return Icons.work_outlined;
-      case 'handshake':
-        return Icons.handshake_outlined;
-      case 'star':
-        return Icons.star_outline;
-      default:
-        return Icons.category_outlined;
     }
   }
 }

@@ -96,13 +96,32 @@ class AuthCubit extends SafeCubit<AuthState> {
     emit(AuthUnauthenticated());
   }
 
-  /// Đổi mật khẩu rồi đưa app về trạng thái chưa đăng nhập — phiên cũ đã bị thu hồi.
+  /// Đổi mật khẩu. [logoutAllDevices] true thì server đã thu hồi mọi phiên (kể cả phiên
+  /// hiện tại) nên đưa app về trạng thái chưa đăng nhập; false thì giữ nguyên đăng nhập,
+  /// không đổi state.
   Future<void> changePassword(
     String currentPassword,
-    String newPassword,
-  ) async {
-    await _repository.changePassword(currentPassword, newPassword);
+    String newPassword, {
+    required bool logoutAllDevices,
+  }) async {
+    await _repository.changePassword(
+      currentPassword,
+      newPassword,
+      logoutAllDevices: logoutAllDevices,
+    );
+    if (logoutAllDevices) emit(AuthUnauthenticated());
+  }
+
+  /// Không tự bắt lỗi, giống [changePassword]: màn hình tự hiện lỗi ngay tại form.
+  Future<void> forgotPassword(String email) => _repository.forgotPassword(email);
+
+  Future<void> deleteAccount(String password) async {
+    await _repository.deleteAccount(password);
     emit(AuthUnauthenticated());
+  }
+
+  Future<void> deleteAccountWithGoogle() async {
+    if (await _repository.deleteAccountWithGoogle()) emit(AuthUnauthenticated());
   }
 
   /// Sửa hồ sơ; không tự bắt lỗi — màn hình gọi tự `try/catch` và báo lỗi theo quy ước

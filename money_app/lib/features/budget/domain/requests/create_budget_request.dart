@@ -1,3 +1,6 @@
+import '../../../../core/utils/calendar_date.dart';
+import '../entities/budget_period_type.dart';
+
 /// Trùng với `CreateBudgetRequest` bên api/src/DDD.Application.Contracts/Budgets/.
 class CreateBudgetRequest {
   /// Id do client sinh để tạo được ngân sách lúc không có mạng.
@@ -12,11 +15,23 @@ class CreateBudgetRequest {
   final String? currency;
 
   final double amount;
-  final int month;
-  final int year;
 
   /// Bỏ trống = ngân sách tổng, không bó theo danh mục.
   final String? categoryId;
+
+  final BudgetPeriodType periodType;
+
+  /// Mốc ngày để server tự căn về đầu/cuối kỳ chứa ngày này — bắt buộc với mọi loại kỳ
+  /// trừ [BudgetPeriodType.custom]. Server tự tính StartDate/EndDate, không nhận hai
+  /// mốc đó thô cho các loại kỳ theo lịch.
+  final DateTime? referenceDate;
+
+  /// Chỉ dùng khi periodType = custom.
+  final DateTime? startDate;
+  final DateTime? endDate;
+
+  /// Hết kỳ này thì server tự tạo kỳ kế tiếp cùng độ dài, cùng hạn mức.
+  final bool isRecurring;
 
   const CreateBudgetRequest({
     this.id,
@@ -24,9 +39,12 @@ class CreateBudgetRequest {
     required this.name,
     this.currency,
     required this.amount,
-    required this.month,
-    required this.year,
     this.categoryId,
+    required this.periodType,
+    this.referenceDate,
+    this.startDate,
+    this.endDate,
+    this.isRecurring = false,
   });
 
   Map<String, dynamic> toJson() => {
@@ -35,8 +53,11 @@ class CreateBudgetRequest {
         'name': name,
         if (currency != null) 'currency': currency,
         'amount': amount,
-        'month': month,
-        'year': year,
         if (categoryId != null) 'categoryId': categoryId,
+        'periodType': periodType.value,
+        if (referenceDate != null) 'referenceDate': CalendarDate.toWire(referenceDate!),
+        if (startDate != null) 'startDate': CalendarDate.toWire(startDate!),
+        if (endDate != null) 'endDate': CalendarDate.toWire(endDate!),
+        'isRecurring': isRecurring,
       };
 }

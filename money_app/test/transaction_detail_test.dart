@@ -3,12 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:money_app/core/database/app_database.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/core/finance/finance_local_datasource.dart';
 import 'package:money_app/core/finance/finance_service.dart';
+import 'package:money_app/core/settings/date_format_cubit.dart';
+import 'package:money_app/core/settings/money_format_cubit.dart';
+import 'package:money_app/core/settings/week_start_cubit.dart';
 import 'package:money_app/core/sync/dao/sync_dao.dart';
 import 'package:money_app/features/category/domain/entities/category.dart';
+import 'package:money_app/features/category/domain/entities/category_group.dart';
+import 'package:money_app/features/category/domain/requests/create_category_request.dart';
+import 'package:money_app/features/category/domain/requests/update_category_request.dart';
 import 'package:money_app/features/category/domain/repositories/category_repository.dart';
 import 'package:money_app/features/transaction/data/datasources/transaction_local_datasource.dart';
 import 'package:money_app/features/transaction/data/datasources/transaction_remote_datasource.dart';
@@ -78,7 +85,12 @@ class _FakeCategoryRepository implements CategoryRepository {
         Category(id: 'c-1', name: 'Cà phê', icon: 'coffee', color: '#A855F7', type: 2),
       ];
   @override
-  Future<Category> createCategory(Category category) => throw UnimplementedError();
+  Future<List<CategoryGroup>> getCategoryGroups() async => throw UnimplementedError();
+  @override
+  Future<Category> createCategory(CreateCategoryRequest request) async => throw UnimplementedError();
+  @override
+  Future<Category> updateCategory(String id, UpdateCategoryRequest request) async =>
+      throw UnimplementedError();
   @override
   Future<void> deleteCategory(String id) => throw UnimplementedError();
 }
@@ -121,6 +133,13 @@ void main() {
     sl.registerLazySingleton<TransactionCubit>(() => TransactionCubit(repository));
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
     sl.registerLazySingleton<CategoryRepository>(() => _FakeCategoryRepository());
+
+    SharedPreferences.setMockInitialValues({});
+    sl.registerSingletonAsync<SharedPreferences>(SharedPreferences.getInstance);
+    await sl.isReady<SharedPreferences>();
+    sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<DateFormatCubit>(DateFormatCubit(sl<SharedPreferences>()));
   });
 
   tearDown(() async {
@@ -147,7 +166,7 @@ void main() {
     await pumpDetail(tester);
 
     expect(find.text('Cà phê'), findsOneWidget);
-    expect(find.text('25,000'), findsOneWidget);
+    expect(find.text('25.000'), findsOneWidget);
     expect(find.text('Tiền mặt'), findsOneWidget);
     expect(find.text('Cà phê với khách'), findsOneWidget);
     expect(find.textContaining('tháng 7 2026'), findsOneWidget);
@@ -199,7 +218,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sửa giao dịch'), findsOneWidget);
-    expect(find.text('25,000'), findsWidgets, reason: 'số tiền cũ điền sẵn');
+    expect(find.text('25.000'), findsWidgets, reason: 'số tiền cũ điền sẵn');
     expect(find.text('Cà phê với khách'), findsWidgets, reason: 'ghi chú cũ điền sẵn');
   });
 

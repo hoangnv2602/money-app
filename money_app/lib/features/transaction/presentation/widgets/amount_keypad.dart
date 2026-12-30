@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_money_format.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Bàn phím nhập số tiền, thay cho bàn phím hệ thống.
@@ -106,16 +106,14 @@ class AmountKeypad extends StatelessWidget {
   static String format(String expression) {
     if (expression.isEmpty) return '0';
 
-    final number = NumberFormat.decimalPattern();
-
     return expression.replaceAllMapped(RegExp(r'\d+(\.\d*)?'), (match) {
       final text = match.group(0)!;
       final dot = text.indexOf('.');
 
-      if (dot == -1) return number.format(int.parse(text));
+      if (dot == -1) return AppMoneyFormat.decimal(int.parse(text).toDouble());
 
       // Giữ nguyên phần thập phân đang gõ dở (kể cả dấu chấm cuối).
-      return '${number.format(int.parse(text.substring(0, dot)))}${text.substring(dot)}';
+      return '${AppMoneyFormat.decimal(int.parse(text.substring(0, dot)).toDouble())}${text.substring(dot)}';
     });
   }
 
@@ -149,7 +147,7 @@ class AmountKeypad extends StatelessWidget {
     final suggestions = suggestionsFor(expression);
 
     return Container(
-      color: const Color(0xFFF1F5F9),
+      color: AppTheme.subtleColor,
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
       child: SafeArea(
         top: false,
@@ -184,8 +182,6 @@ class AmountKeypad extends StatelessWidget {
   }
 
   Widget _buildSuggestions(List<double> suggestions) {
-    final format = NumberFormat.decimalPattern();
-
     return SizedBox(
       height: 44,
       child: ListView.separated(
@@ -202,13 +198,13 @@ class AmountKeypad extends StatelessWidget {
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 18),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.cardColor,
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(color: AppTheme.borderColor),
               ),
               child: Text(
-                format.format(value),
-                style: const TextStyle(
+                AppMoneyFormat.decimal(value),
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.textPrimary,
@@ -231,7 +227,7 @@ class AmountKeypad extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(4),
       child: Material(
-        color: Colors.white,
+        color: AppTheme.cardColor,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: () => _press(key),
@@ -240,7 +236,7 @@ class AmountKeypad extends StatelessWidget {
             height: 52,
             alignment: Alignment.center,
             child: key == '⌫'
-                ? const Icon(Icons.backspace_outlined,
+                ? Icon(Icons.backspace_outlined,
                     size: 22, color: AppTheme.primaryColor)
                 : Text(
                     key,

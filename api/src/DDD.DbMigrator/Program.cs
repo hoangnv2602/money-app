@@ -47,6 +47,10 @@ public class Program
                     // âm thầm bỏ qua cột mới và để lại dữ liệu mẫu không đúng.
                     await MigrateAsync(context);
                     await SeedDemoAsync(context);
+                    // Đơn vị tiền tệ là dữ liệu hệ thống, không riêng của khách hàng demo —
+                    // thiếu bước này thì bảng chọn tiền tệ lúc tạo ví trống trơn trên một
+                    // DB chỉ mới chạy "-- demo" (chưa từng chạy "seed"/"all").
+                    await new CurrencySeeder(context).SeedAsync();
                     break;
 
                 case "all":
@@ -133,6 +137,11 @@ public class Program
 
         var total = await context.Permissions.CountAsync();
         Console.WriteLine($"Tổng số quyền trong DB: {total}.");
+
+        var addedCurrencies = await new CurrencySeeder(context).SeedAsync();
+        Console.WriteLine(addedCurrencies > 0
+            ? $"Đơn vị tiền tệ: đã thêm {addedCurrencies} đơn vị mặc định."
+            : "Đơn vị tiền tệ: đã có sẵn, không có gì phải thêm.");
     }
 }
 

@@ -75,7 +75,19 @@ public class AuthController : ControllerBase
     [Authorize]
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request)
     {
-        await _authService.ChangePasswordAsync(request.CurrentPassword, request.NewPassword);
+        await _authService.ChangePasswordAsync(request.CurrentPassword, request.NewPassword, request.LogoutAllDevices);
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Xoá vĩnh viễn tài khoản của chính mình. Là POST chứ không phải DELETE vì phải gửi
+    /// kèm mật khẩu trong body, mà nhiều proxy bỏ body của DELETE.
+    /// </summary>
+    [HttpPost("delete-account")]
+    [Authorize]
+    public async Task<IActionResult> DeleteAccount([FromBody] DeleteAccountRequest request)
+    {
+        await _authService.DeleteAccountAsync(request);
         return NoContent();
     }
 

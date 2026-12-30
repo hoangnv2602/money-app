@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../domain/entities/recurring_transaction.dart';
 import '../cubit/recurring_transaction_cubit.dart';
 import 'recurring_transaction_form_page.dart';
@@ -38,9 +39,9 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
   Future<void> _reload() => _cubit.loadRecurringTransactions();
 
   Future<void> _openForm([RecurringTransaction? item]) async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => RecurringTransactionFormPage(recurringTransaction: item)),
+    await showFullScreenSheet(
+      context: context,
+      builder: (_) => RecurringTransactionFormPage(recurringTransaction: item),
     );
     if (mounted) await _reload();
   }
@@ -54,11 +55,11 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppTheme.cardColor,
           elevation: 0,
           title: Text(
             l10n.recurringTransactionTitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppTheme.textPrimary,
@@ -77,11 +78,11 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.cloud_off, size: 48, color: AppTheme.textSecondary),
+                    Icon(Icons.cloud_off, size: 48, color: AppTheme.textSecondary),
                     const SizedBox(height: 12),
                     Text(
                       l10n.couldNotLoadList,
-                      style: const TextStyle(color: AppTheme.textSecondary),
+                      style: TextStyle(color: AppTheme.textSecondary),
                     ),
                     const SizedBox(height: 12),
                     OutlinedButton(onPressed: _reload, child: Text(l10n.retry)),
@@ -123,11 +124,11 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.repeat, size: 64, color: AppTheme.textSecondary),
+            Icon(Icons.repeat, size: 64, color: AppTheme.textSecondary),
             const SizedBox(height: 16),
             Text(
               l10n.noRecurringTransactionsYet,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textPrimary,
@@ -137,7 +138,7 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
             Text(
               l10n.recurringTransactionExplanation,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppTheme.textSecondary),
+              style: TextStyle(color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
@@ -158,7 +159,7 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardColor,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Opacity(
@@ -222,7 +223,7 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
               const SizedBox(height: 4),
               Text(
                 l10n.holdToDelete,
-                style: const TextStyle(fontSize: 10, color: AppTheme.textSecondary),
+                style: TextStyle(fontSize: 10, color: AppTheme.textSecondary),
               ),
             ],
           ),

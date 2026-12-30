@@ -20,15 +20,14 @@ public class BudgetController : ControllerBase
         _budgetService = budgetService;
     }
 
-    /// <summary>Ngân sách của tôi. Có month+year thì lọc theo tháng; thêm walletId để lọc theo ví.</summary>
+    /// <summary>Ngân sách của tôi. Có date thì lọc theo ngân sách chứa ngày đó; thêm walletId để lọc theo ví.</summary>
     [HttpGet]
     public async Task<ActionResult<List<BudgetDto>>> GetMine(
-        [FromQuery] int? month,
-        [FromQuery] int? year,
+        [FromQuery] DateTime? date,
         [FromQuery] Guid? walletId)
     {
-        var budgets = month.HasValue && year.HasValue
-            ? await _budgetService.GetByMonthYearAsync(month.Value, year.Value, walletId)
+        var budgets = date.HasValue
+            ? await _budgetService.GetForDateAsync(date.Value, walletId)
             : await _budgetService.GetMineAsync();
 
         return Ok(budgets);

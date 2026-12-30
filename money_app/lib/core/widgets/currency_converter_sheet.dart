@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../di/injection.dart';
 import '../errors/app_exception.dart';
 import '../exchange_rate/exchange_rate_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/app_log.dart';
+import '../utils/app_money_format.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Ba loại tiền app hỗ trợ — trùng danh sách ở màn chọn loại tiền của ví
@@ -109,7 +109,7 @@ class _CurrencyConverterSheetState extends State<_CurrencyConverterSheet> {
           children: [
             Text(
               l10n.convertCurrencyTitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: AppTheme.textPrimary,
@@ -117,7 +117,7 @@ class _CurrencyConverterSheetState extends State<_CurrencyConverterSheet> {
             ),
             const SizedBox(height: 16),
             Text(l10n.convertFromLabel,
-                style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -150,10 +150,10 @@ class _CurrencyConverterSheetState extends State<_CurrencyConverterSheet> {
             if (converted != null)
               Text(
                 l10n.convertResultLabel(
-                  NumberFormat.decimalPattern().format(converted),
+                  AppMoneyFormat.decimal(converted),
                   widget.targetCurrency,
                 ),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: AppTheme.primaryColor,
@@ -187,7 +187,7 @@ class _CurrencyConverterSheetState extends State<_CurrencyConverterSheet> {
             const SizedBox(height: 8),
             Text(
               l10n.convertHelperNote,
-              style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+              style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
             ),
           ],
         ),

@@ -7,7 +7,7 @@ import '../../domain/requests/update_budget_request.dart';
 abstract class BudgetRemoteDataSource {
   /// Ngân sách của người đang đăng nhập. walletId chỉ để lọc thêm — ngân sách thuộc
   /// về người dùng chứ không thuộc ví.
-  Future<List<Budget>> getBudgets({int? month, int? year, String? walletId});
+  Future<List<Budget>> getBudgets({String? walletId});
   Future<Budget> getBudget(String id);
   Future<Budget> createBudget(CreateBudgetRequest request);
   Future<Budget> updateBudget(String id, UpdateBudgetRequest request);
@@ -21,12 +21,8 @@ class BudgetRemoteDataSourceImpl implements BudgetRemoteDataSource {
   BudgetRemoteDataSourceImpl(this._apiService);
 
   @override
-  Future<List<Budget>> getBudgets({int? month, int? year, String? walletId}) async {
+  Future<List<Budget>> getBudgets({String? walletId}) async {
     final query = <String, dynamic>{};
-    if (month != null && year != null) {
-      query['month'] = month;
-      query['year'] = year;
-    }
     if (walletId != null) {
       query['walletId'] = walletId;
     }

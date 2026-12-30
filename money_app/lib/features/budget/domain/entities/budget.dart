@@ -1,5 +1,8 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/utils/calendar_date.dart';
+import 'budget_period_type.dart';
+
 class Budget extends Equatable {
   final String id;
 
@@ -14,7 +17,7 @@ class Budget extends Equatable {
 
   final double amount;
 
-  /// Server tính từ giao dịch trong tháng, client không tự cộng.
+  /// Server tính từ giao dịch trong kỳ, client không tự cộng.
   final double spentAmount;
 
   /// Còn lại; âm nghĩa là đã tiêu quá hạn mức.
@@ -22,12 +25,22 @@ class Budget extends Equatable {
 
   /// Phần trăm đã dùng, do server tính.
   final double usagePercent;
-  final int month;
-  final int year;
+
+  final BudgetPeriodType periodType;
+  final DateTime startDate;
+  final DateTime endDate;
+
+  /// Hết kỳ này thì server tự tạo kỳ kế tiếp cùng độ dài, cùng hạn mức.
+  final bool isRecurring;
+
   final String? categoryId;
   final String? categoryName;
   final bool isActive;
   final DateTime createdAt;
+
+  /// Có giá trị = kỳ này chưa tồn tại, chỉ là dự kiến suy ra từ ngân sách lặp lại đó.
+  /// Không bao giờ ghi xuống máy hay gửi lên server.
+  final Budget? projectedFrom;
 
   const Budget({
     required this.id,
@@ -39,12 +52,15 @@ class Budget extends Equatable {
     required this.spentAmount,
     this.remainingAmount = 0,
     this.usagePercent = 0,
-    required this.month,
-    required this.year,
+    required this.periodType,
+    required this.startDate,
+    required this.endDate,
+    this.isRecurring = false,
     this.categoryId,
     this.categoryName,
     this.isActive = true,
     required this.createdAt,
+    this.projectedFrom,
   });
 
   /// Thay số đã tiêu bằng số tính tại máy; hai số dẫn xuất theo nó cũng tính lại.
@@ -58,12 +74,15 @@ class Budget extends Equatable {
     spentAmount: spent,
     remainingAmount: amount - spent,
     usagePercent: amount <= 0 ? 0 : (spent / amount * 100),
-    month: month,
-    year: year,
+    periodType: periodType,
+    startDate: startDate,
+    endDate: endDate,
+    isRecurring: isRecurring,
     categoryId: categoryId,
     categoryName: categoryName,
     isActive: isActive,
     createdAt: createdAt,
+    projectedFrom: projectedFrom,
   );
 
   factory Budget.fromJson(Map<String, dynamic> json) {
@@ -80,8 +99,10 @@ class Budget extends Equatable {
           ((json['amount'] as num).toDouble() -
               ((json['spentAmount'] as num?)?.toDouble() ?? 0)),
       usagePercent: (json['usagePercent'] as num?)?.toDouble() ?? 0,
-      month: json['month'] as int,
-      year: json['year'] as int,
+      periodType: BudgetPeriodType.fromValue(json['periodType'] as int?),
+      startDate: CalendarDate.parse(json['startDate'] as String),
+      endDate: CalendarDate.parse(json['endDate'] as String),
+      isRecurring: json['isRecurring'] as bool? ?? false,
       categoryId: json['categoryId'] as String?,
       categoryName: json['categoryName'] as String?,
       isActive: json['isActive'] as bool? ?? true,
@@ -96,8 +117,10 @@ class Budget extends Equatable {
       'name': name,
       'amount': amount,
       'spentAmount': spentAmount,
-      'month': month,
-      'year': year,
+      'periodType': periodType.value,
+      'startDate': CalendarDate.toWire(startDate),
+      'endDate': CalendarDate.toWire(endDate),
+      'isRecurring': isRecurring,
       'categoryId': categoryId,
       'categoryName': categoryName,
       'isActive': isActive,
@@ -105,11 +128,26 @@ class Budget extends Equatable {
     };
   }
 
+  bool get isProjected => projectedFrom != null;
+
   /// Đã tiêu quá hạn mức chưa.
   bool get isOverspent => spentAmount > amount;
 
   /// Ngân sách này áp cho ví nào; null = mọi ví.
   String get scopeLabel => walletName ?? 'Mọi ví';
+
+  /// Kỳ này có chứa [date] không (StartDate <= date <= EndDate).
+  bool coversDate(DateTime date) => overlaps(date, date);
+
+  /// Kỳ này có trùng lấp với [otherStart]..[otherEnd] không — dùng để kiểm trùng ở
+  /// client trước khi gửi lên server, giống `FindOverlappingAsync` bên api/.
+  ///
+  /// So theo ngày lịch: bản ghi đồng bộ từ trước mang mốc 07:00 giờ Việt Nam (00:00 UTC),
+  /// so thẳng với 00:00 giờ máy thì ngày đầu kỳ bị coi là nằm ngoài kỳ.
+  bool overlaps(DateTime otherStart, DateTime otherEnd) {
+    return CalendarDate.daysBetween(startDate, otherEnd) >= 0 &&
+        CalendarDate.daysBetween(otherStart, endDate) >= 0;
+  }
 
   @override
   List<Object?> get props => [
@@ -122,11 +160,14 @@ class Budget extends Equatable {
     spentAmount,
     remainingAmount,
     usagePercent,
-    month,
-    year,
+    periodType,
+    startDate,
+    endDate,
+    isRecurring,
     categoryId,
     categoryName,
     isActive,
     createdAt,
+    projectedFrom,
   ];
 }

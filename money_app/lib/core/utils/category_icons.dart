@@ -30,9 +30,31 @@ IconData categoryIcon(String? icon) {
     'movie' => Icons.movie_outlined,
     'child_care' => Icons.child_care_outlined,
     'payments' => Icons.payments_outlined,
+    'pets' => Icons.pets_outlined,
+    'fitness_center' => Icons.fitness_center_outlined,
+    'flight' => Icons.flight_outlined,
+    'savings' => Icons.savings_outlined,
+    'smartphone' => Icons.smartphone_outlined,
+    'wifi' => Icons.wifi_outlined,
+    'local_gas_station' => Icons.local_gas_station_outlined,
+    'checkroom' => Icons.checkroom_outlined,
+    'spa' => Icons.spa_outlined,
+    'menu_book' => Icons.menu_book_outlined,
+    'celebration' => Icons.celebration_outlined,
+    'volunteer_activism' => Icons.volunteer_activism_outlined,
     _ => Icons.category_outlined,
   };
 }
+
+/// Icon người dùng chọn được khi tự tạo danh mục. Tên nào cũng phải có trong
+/// [categoryIcon], không thì lưu xong hiện ra icon mặc định.
+const pickableCategoryIcons = [
+  'star', 'restaurant', 'coffee', 'shopping_bag', 'checkroom', 'home', //
+  'receipt', 'wifi', 'smartphone', 'directions_car', 'local_gas_station', 'flight',
+  'medical_services', 'fitness_center', 'spa', 'school', 'menu_book', 'movie',
+  'sports_esports', 'child_care', 'pets', 'card_giftcard', 'celebration', 'volunteer_activism',
+  'work', 'payments', 'trending_up', 'savings', 'handshake',
+];
 
 /// Màu danh mục do server gửi dạng "#RRGGBB".
 Color parseCategoryColor(String? hex) {

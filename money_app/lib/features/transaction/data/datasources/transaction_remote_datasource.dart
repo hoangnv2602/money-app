@@ -94,6 +94,10 @@ class TransactionRemoteDataSourceImpl implements TransactionRemoteDataSource {
     return TransactionTotals(
       income: (data['totalIncome'] as num?)?.toDouble() ?? 0,
       expense: (data['totalExpense'] as num?)?.toDouble() ?? 0,
+      transferIn: (data['totalTransferIn'] as num?)?.toDouble() ?? 0,
+      transferOut: (data['totalTransferOut'] as num?)?.toDouble() ?? 0,
+      adjustmentIncrease: (data['totalAdjustmentIncrease'] as num?)?.toDouble() ?? 0,
+      adjustmentDecrease: (data['totalAdjustmentDecrease'] as num?)?.toDouble() ?? 0,
       currency: data['currency'] as String? ?? 'VND',
       count: data['transactionCount'] as int? ?? 0,
     );

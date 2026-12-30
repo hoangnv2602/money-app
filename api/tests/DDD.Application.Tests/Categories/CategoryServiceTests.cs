@@ -352,4 +352,17 @@ public class CategoryServiceTests
 
         await _categories.DidNotReceive().DeleteAsync(Arg.Any<Guid>());
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task A_category_needs_a_name(string name)
+    {
+        SignedInAsCustomer();
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateCategoryAsync(
+            new CreateCategoryRequest { Name = name, TransactionType = (int)TransactionType.Expense }));
+
+        await _categories.DidNotReceive().AddAsync(Arg.Any<Category>());
+    }
 }

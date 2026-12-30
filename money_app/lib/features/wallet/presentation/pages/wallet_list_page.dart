@@ -4,24 +4,35 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_date_format.dart';
+import '../../../../core/utils/file_export.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../auth/presentation/pages/change_password_page.dart';
 import '../../../auth/presentation/pages/profile_form_page.dart';
+import '../../../category/domain/repositories/category_repository.dart';
 import '../../../home/presentation/cubit/home_cubit.dart';
 import '../../../subscription/presentation/cubit/subscription_cubit.dart';
+import '../../../transaction/domain/repositories/transaction_repository.dart';
+import '../../../transaction/domain/services/transaction_csv_exporter.dart';
+import '../../domain/entities/wallet.dart';
+import '../../domain/repositories/wallet_repository.dart';
+import '../../../../core/finance/finance_calculator.dart';
+import '../../../../core/utils/app_money_format.dart';
+import '../../../recurring_transaction/presentation/pages/recurring_transaction_list_page.dart';
 import '../cubit/wallet_cubit.dart';
 import '../../../device/presentation/pages/device_list_page.dart';
 import 'savings_goal_list_page.dart';
 import '../../../reminder/presentation/pages/reminder_list_page.dart';
 import 'wallet_overview_page.dart';
 import '../../../../core/utils/app_log.dart';
-import '../../../../core/utils/file_export.dart';
-import '../../domain/repositories/wallet_repository.dart';
-import '../../../transaction/domain/repositories/transaction_repository.dart';
-import '../../../transaction/domain/services/transaction_csv_exporter.dart';
-import '../../../category/domain/repositories/category_repository.dart';
-import '../../../../core/locale/locale_cubit.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../settings/presentation/pages/settings_page.dart';
+import '../../../settings/presentation/pages/support_page.dart';
+import '../../../settings/presentation/pages/about_page.dart';
+import '../../../category/presentation/pages/category_list_page.dart';
+import '../../../../core/constants/app_constants.dart';
 
 class WalletListPage extends StatelessWidget {
   const WalletListPage({super.key});
@@ -68,12 +79,12 @@ class _WalletListPageContent extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppTheme.cardColor,
         elevation: 0,
         automaticallyImplyLeading: false,
         title: Text(
           l10n.account,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
             color: AppTheme.textPrimary,
@@ -83,7 +94,7 @@ class _WalletListPageContent extends StatelessWidget {
         actions: [
           Builder(
             builder: (context) => IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.refresh,
                 color: AppTheme.textSecondary,
                 size: 20,
@@ -106,138 +117,92 @@ class _WalletListPageContent extends StatelessWidget {
               children: [
                 _buildProfileCard(context),
                 const SizedBox(height: 16),
-                _buildWalletsMenuItem(context, state),
-                const SizedBox(height: 16),
+                ?_buildGoalCard(context, state),
+                _buildMenuGroup(l10n.accountGroupMoney, [
+                  _buildMenuItem(
+                    icon: Icons.account_balance_wallet_outlined,
+                    iconColor: AppTheme.primaryColor,
+                    label: l10n.myWallets,
+                    detail: state is WalletLoaded
+                        ? l10n.walletCount(state.wallets.length)
+                        : null,
+                    onTap: () => _openWalletOverview(context),
+                  ),
+                  // Có mục tiêu rồi thì thẻ phía trên đã là lối vào.
+                  if (_featuredGoal(state) == null)
+                    _buildMenuItem(
+                      icon: Icons.flag_outlined,
+                      iconColor: Colors.deepPurple,
+                      label: l10n.savingsGoals,
+                      onTap: () => _openGoals(context),
+                    ),
+                  _buildMenuItem(
+                    icon: Icons.category_outlined,
+                    iconColor: Colors.pink,
+                    label: l10n.category,
+                    onTap: () => _push(context, const CategoryListPage()),
+                  ),
+                  _buildMenuItem(
+                    icon: Icons.repeat,
+                    iconColor: Colors.teal,
+                    label: l10n.recurringTransactionTitle,
+                    onTap: () =>
+                        _push(context, const RecurringTransactionListPage()),
+                  ),
+                  _buildMenuItem(
+                    icon: Icons.notifications_outlined,
+                    iconColor: Colors.orange,
+                    label: l10n.reminders,
+                    onTap: () => _push(context, const ReminderListPage()),
+                  ),
+                  _buildMenuItem(
+                    icon: Icons.file_download_outlined,
+                    iconColor: Colors.green,
+                    label: l10n.exportCsv,
+                    onTap: () => _exportCsv(context),
+                  ),
+                ]),
+                _buildMenuGroup(l10n.accountGroupSecurity, [
+                  _buildMenuItem(
+                    icon: Icons.person_outline,
+                    iconColor: AppTheme.primaryColor,
+                    label: l10n.manageAccount,
+                    onTap: () => _showProfile(context),
+                  ),
+                  _buildMenuItem(
+                    icon: Icons.lock_outline,
+                    iconColor: Colors.blue,
+                    label: l10n.changePassword,
+                    onTap: () => _openChangePassword(context),
+                  ),
+                  _buildMenuItem(
+                    icon: Icons.devices_outlined,
+                    iconColor: Colors.deepPurple,
+                    label: l10n.loggedInDevices,
+                    onTap: () => _push(context, const DeviceListPage()),
+                  ),
+                  _buildMenuItem(
+                    icon: Icons.settings_outlined,
+                    iconColor: Colors.teal,
+                    label: l10n.settingsTitle,
+                    onTap: () => _push(context, const SettingsPage()),
+                  ),
+                ]),
 
-                // Menu items
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
+                _buildMenuGroup(l10n.accountGroupInfo, [
+                  _buildMenuItem(
+                    icon: Icons.help_outline,
+                    iconColor: Colors.blue,
+                    label: l10n.support,
+                    onTap: () => _push(context, const SupportPage()),
                   ),
-                  child: Column(
-                    children: [
-                      _buildMenuItem(
-                        icon: Icons.person_outline,
-                        iconColor: AppTheme.primaryColor,
-                        label: l10n.manageAccount,
-                        onTap: () => _showProfile(context),
-                      ),
-                      _buildDivider(),
-                      _buildMenuItem(
-                        icon: Icons.flag_outlined,
-                        iconColor: Colors.deepPurple,
-                        label: l10n.savingsGoals,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const SavingsGoalListPage(),
-                          ),
-                        ),
-                      ),
-                      _buildDivider(),
-                      _buildMenuItem(
-                        icon: Icons.file_download_outlined,
-                        iconColor: Colors.green,
-                        label: l10n.exportCsv,
-                        onTap: () => _exportCsv(context),
-                      ),
-                      _buildDivider(),
-                      _buildMenuItem(
-                        icon: Icons.notifications_outlined,
-                        iconColor: Colors.orange,
-                        label: l10n.reminders,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const ReminderListPage(),
-                          ),
-                        ),
-                      ),
-                      _buildDivider(),
-                      _buildMenuItem(
-                        icon: Icons.devices_outlined,
-                        iconColor: Colors.deepPurple,
-                        label: l10n.loggedInDevices,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const DeviceListPage(),
-                          ),
-                        ),
-                      ),
-                      _buildDivider(),
-                      _buildMenuItem(
-                        icon: Icons.lock_outline,
-                        iconColor: Colors.blue,
-                        label: l10n.changePassword,
-                        onTap: () => _showChangePassword(context),
-                      ),
-                      _buildDivider(),
-                      BlocBuilder<LocaleCubit, Locale?>(
-                        bloc: sl<LocaleCubit>(),
-                        builder: (context, locale) {
-                          final l10n = AppLocalizations.of(context)!;
-
-                          return _buildMenuItem(
-                            icon: Icons.language,
-                            iconColor: Colors.teal,
-                            label: l10n.language,
-                            trailing: Text(
-                              _languageLabel(l10n, locale),
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: AppTheme.textSecondary,
-                              ),
-                            ),
-                            onTap: () => _pickLanguage(context, locale),
-                          );
-                        },
-                      ),
-                      _buildDivider(),
-                      _buildMenuItem(
-                        icon: Icons.dark_mode_outlined,
-                        iconColor: Colors.indigo,
-                        label: l10n.theme,
-                        trailing: Text(
-                          l10n.themeLight,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                        onTap: () => _showNotImplemented(context, l10n.theme),
-                      ),
-                    ],
+                  _buildMenuItem(
+                    icon: Icons.info_outline,
+                    iconColor: Colors.blueGrey,
+                    label: l10n.aboutUs,
+                    onTap: () => _push(context, const AboutPage()),
                   ),
-                ),
-                const SizedBox(height: 16),
-
-                // Support & logout
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    children: [
-                      _buildMenuItem(
-                        icon: Icons.support_agent_outlined,
-                        iconColor: Colors.blue,
-                        label: l10n.support,
-                        onTap: () => _showNotImplemented(context, l10n.support),
-                      ),
-                      _buildDivider(),
-                      _buildMenuItem(
-                        icon: Icons.info_outline,
-                        iconColor: AppTheme.textSecondary,
-                        label: l10n.aboutUs,
-                        onTap: () => _showNotImplemented(context, l10n.aboutUs),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
+                ]),
 
                 // Logout button
                 SizedBox(
@@ -246,12 +211,12 @@ class _WalletListPageContent extends StatelessWidget {
                   child: ElevatedButton.icon(
                     onPressed: () => _confirmLogout(context),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
+                      backgroundColor: AppTheme.cardColor,
                       foregroundColor: Colors.red,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
-                        side: const BorderSide(color: Color(0xFFFEE2E2)),
+                        side: BorderSide(color: AppTheme.errorColor.withValues(alpha: 0.2)),
                       ),
                     ),
                     icon: const Icon(Icons.logout, size: 20),
@@ -268,8 +233,8 @@ class _WalletListPageContent extends StatelessWidget {
 
                 // App version
                 Text(
-                  l10n.appVersion('1.0.0'),
-                  style: const TextStyle(
+                  l10n.appVersion(AppConstants.appVersion),
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppTheme.textSecondary,
                   ),
@@ -297,16 +262,16 @@ class _WalletListPageContent extends StatelessWidget {
 
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppTheme.cardColor,
             borderRadius: BorderRadius.circular(16),
           ),
-          child: Column(
+          child: Row(
             children: [
               Container(
-                width: 72,
-                height: 72,
+                width: 52,
+                height: 52,
                 decoration: BoxDecoration(
                   color: AppTheme.primaryColor.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
@@ -314,34 +279,43 @@ class _WalletListPageContent extends StatelessWidget {
                 child: Center(
                   child: Text(
                     _initials(name),
-                    style: const TextStyle(
-                      fontSize: 24,
+                    style: TextStyle(
+                      fontSize: 20,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.primaryColor,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
-              Text(
-                name,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
+                    if (email.isNotEmpty)
+                      Text(
+                        email,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppTheme.textSecondary,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              if (email.isNotEmpty) ...[
-                const SizedBox(height: 2),
-                Text(
-                  email,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 8),
+              const SizedBox(width: 8),
               _buildPlanBadge(context),
             ],
           ),
@@ -361,73 +335,239 @@ class _WalletListPageContent extends StatelessWidget {
             : null;
         final isPro = subscription?.isActive ?? false;
 
-        if (!isPro) {
-          return TextButton.icon(
-            onPressed: () => context.push('/subscriptions'),
-            icon: const Icon(Icons.star_border, size: 16),
-            label: Text(l10n.freeAccountUpgrade),
-            style: TextButton.styleFrom(
-              foregroundColor: AppTheme.textSecondary,
-            ),
-          );
-        }
-
-        final until = DateFormat(
-          'dd/MM/yyyy',
-        ).format(subscription!.endDate.toLocal());
-
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFEF3C7),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFF59E0B)),
+        final color = isPro ? AppTheme.warningColor : AppTheme.textSecondary;
+        final badge = Material(
+          color: isPro ? AppTheme.warningColor.withValues(alpha: 0.15) : AppTheme.cardColor,
+          shape: StadiumBorder(
+            side: BorderSide(color: isPro ? color : AppTheme.borderColor),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.star, color: Color(0xFFF59E0B), size: 14),
-              const SizedBox(width: 4),
-              Text(
-                l10n.planActiveUntil(
-                  subscription.planName.toUpperCase(),
-                  until,
-                ),
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFFF59E0B),
-                  letterSpacing: 0.5,
-                ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => context.push('/subscriptions'),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    isPro ? Icons.star : Icons.star_border,
+                    color: color,
+                    size: 14,
+                  ),
+                  const SizedBox(width: 4),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 90),
+                    child: Text(
+                      isPro ? subscription!.planName : l10n.freePlanShort,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: color,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
+        );
+
+        return Tooltip(
+          message: isPro
+              ? l10n.planActiveUntil(
+                  subscription!.planName,
+                  AppDateFormat.date(subscription.endDate.toLocal()),
+                )
+              : l10n.freeAccountUpgrade,
+          child: badge,
         );
       },
     );
   }
 
-  /// Chỉ là một lối vào — bấm vào mới mở màn "Ví Của Tôi" đầy đủ, giống hệt lối
-  /// "Xem tất cả" ở trang chủ. Trước đây hiện thẳng danh sách ví ở đây, lặp lại đúng
-  /// nội dung của màn kia ngay trên tab "Tài khoản".
-  Widget _buildWalletsMenuItem(BuildContext context, WalletState state) {
-    final l10n = AppLocalizations.of(context)!;
-    final count = state is WalletLoaded ? state.wallets.length : 0;
+  Future<void> _push(BuildContext context, Widget page) =>
+      Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
+  Future<void> _openGoals(BuildContext context) async {
+    await _push(context, const SavingsGoalListPage());
+    if (context.mounted) context.read<WalletCubit>().loadWallets();
+  }
+
+  /// Mục tiêu đáng chú ý nhất: chưa đạt và có hạn gần nhất. Đạt hết rồi thì lấy cái đầu.
+  Wallet? _featuredGoal(WalletState state) {
+    if (state is! WalletLoaded) return null;
+    final goals = state.wallets.where((w) => w.isGoal).toList();
+    final open = goals.where((w) => w.balance < w.targetAmount!).toList()
+      ..sort((a, b) {
+        final x = a.targetDate, y = b.targetDate;
+        if (x == null || y == null) {
+          return (x == null ? 1 : 0) - (y == null ? 1 : 0);
+        }
+        return x.compareTo(y);
+      });
+    return open.firstOrNull ?? goals.firstOrNull;
+  }
+
+  Widget? _buildGoalCard(BuildContext context, WalletState state) {
+    final goal = _featuredGoal(state);
+    if (goal == null) return null;
+
+    final l10n = AppLocalizations.of(context)!;
+    final progress = (goal.balance / goal.targetAmount!).clamp(0.0, 1.0);
+    final daysLeft = FinanceCalculator.goalDaysLeft(
+      targetDate: goal.targetDate,
+      now: DateTime.now(),
+    );
+    final isDone = goal.balance >= goal.targetAmount!;
+    final note = isDone
+        ? l10n.goalReached
+        : daysLeft == null
+        ? null
+        : daysLeft < 0
+        ? l10n.goalOverdueBy(-daysLeft)
+        : l10n.daysLeftOnly(daysLeft);
+    final small = TextStyle(fontSize: 11, color: AppTheme.textSecondary);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Material(
+        color: AppTheme.cardColor,
         borderRadius: BorderRadius.circular(16),
-      ),
-      child: _buildMenuItem(
-        icon: Icons.account_balance_wallet_outlined,
-        iconColor: AppTheme.primaryColor,
-        label: l10n.myWallets,
-        trailing: Text(
-          l10n.walletCount(count),
-          style: const TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _openGoals(context),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.savingsGoals,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textPrimary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      l10n.viewAll,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppTheme.primaryColor,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    _buildIconTile(
+                      Icons.savings_outlined,
+                      AppTheme.warningColor,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  goal.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppTheme.textPrimary,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '${(progress * 100).toInt()}%',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: LinearProgressIndicator(
+                              value: progress,
+                              minHeight: 8,
+                              backgroundColor: AppTheme.borderColor,
+                              valueColor: const AlwaysStoppedAnimation(
+                                AppTheme.successColor,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${AppMoneyFormat.decimal(goal.balance)} / '
+                                  '${AppMoneyFormat.currency(goal.targetAmount!, goal.currency)}',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: small,
+                                ),
+                              ),
+                              if (note != null) Text(note, style: small),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ),
-        onTap: () => _openWalletOverview(context),
+      ),
+    );
+  }
+
+  Widget _buildMenuGroup(String title, List<Widget> items) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 8),
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textSecondary,
+              ),
+            ),
+          ),
+          Material(
+            color: AppTheme.cardColor,
+            borderRadius: BorderRadius.circular(16),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final (index, item) in items.indexed) ...[
+                  if (index > 0) _buildDivider(),
+                  item,
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -466,174 +606,16 @@ class _WalletListPageContent extends StatelessWidget {
   }
 
   Future<void> _showProfile(BuildContext context) async {
-    // AuthCubit đăng ký ở scope của trang này (xem WalletListPage.build) nên trang sửa
-    // hồ sơ đọc/ghi được đúng cùng một instance, không cần dựng thêm cubit riêng.
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const ProfileFormPage()),
-    );
-  }
-
-  Future<void> _showChangePassword(BuildContext context) async {
-    final l10n = AppLocalizations.of(context)!;
-    final currentController = TextEditingController();
-    final newController = TextEditingController();
+    // showFullScreenSheet dựng route mới ngoài cây widget của WalletListPage.build —
+    // phải mang theo instance AuthCubit hiện có bằng .value, không thì ProfileFormPage
+    // đọc AuthCubit sẽ ném ProviderNotFoundException.
     final authCubit = context.read<AuthCubit>();
-
-    final submitted = await showDialog<bool>(
+    await showFullScreenSheet(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.changePassword),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: currentController,
-              obscureText: true,
-              decoration: InputDecoration(labelText: l10n.currentPassword),
-            ),
-            TextField(
-              controller: newController,
-              obscureText: true,
-              decoration: InputDecoration(labelText: l10n.newPasswordMinLength),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              l10n.changePasswordLogsOutOtherDevices,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppTheme.textSecondary,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.change),
-          ),
-        ],
+      builder: (_) => BlocProvider<AuthCubit>.value(
+        value: authCubit,
+        child: const ProfileFormPage(),
       ),
-    );
-
-    if (submitted != true) return;
-
-    try {
-      await authCubit.changePassword(
-        currentController.text,
-        newController.text,
-      );
-      AppLog.info('Đã đổi mật khẩu, hãy đăng nhập lại.');
-    } catch (e) {
-      AppLog.error('Không đổi được mật khẩu: $e');
-    }
-  }
-
-  Future<void> _confirmLogout(BuildContext context) async {
-    final l10n = AppLocalizations.of(context)!;
-    final authCubit = context.read<AuthCubit>();
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.logout),
-        content: Text(l10n.logoutConfirmMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.logout, style: const TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true) await authCubit.logout();
-  }
-
-  void _showNotImplemented(BuildContext context, String feature) {
-    AppLog.info('$feature: chưa hỗ trợ trong bản này.');
-  }
-
-  String _languageLabel(AppLocalizations l10n, Locale? locale) =>
-      switch (locale?.languageCode) {
-        'vi' => l10n.languageVietnamese,
-        'en' => l10n.languageEnglish,
-        _ => l10n.languageSystemDefault,
-      };
-
-  Future<void> _pickLanguage(BuildContext context, Locale? current) async {
-    final l10n = AppLocalizations.of(context)!;
-
-    await showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-              child: Text(
-                l10n.chooseLanguage,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            _languageOption(
-              ctx,
-              label: l10n.languageSystemDefault,
-              locale: null,
-              current: current,
-            ),
-            _languageOption(
-              ctx,
-              label: l10n.languageVietnamese,
-              locale: const Locale('vi'),
-              current: current,
-            ),
-            _languageOption(
-              ctx,
-              label: l10n.languageEnglish,
-              locale: const Locale('en'),
-              current: current,
-            ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _languageOption(
-    BuildContext context, {
-    required String label,
-    required Locale? locale,
-    required Locale? current,
-  }) {
-    final selected = locale?.languageCode == current?.languageCode;
-
-    return ListTile(
-      title: Text(label),
-      trailing: selected
-          ? const Icon(Icons.check, color: AppTheme.primaryColor)
-          : null,
-      onTap: () {
-        sl<LocaleCubit>().setLocale(locale);
-        Navigator.pop(context);
-      },
     );
   }
 
@@ -683,63 +665,94 @@ class _WalletListPageContent extends StatelessWidget {
     }
   }
 
+  Future<void> _openChangePassword(BuildContext context) async {
+    // Cùng lý do với _showProfile: phải mang theo instance AuthCubit hiện có bằng
+    // .value.
+    final authCubit = context.read<AuthCubit>();
+    await showFullScreenSheet(
+      context: context,
+      builder: (_) => BlocProvider<AuthCubit>.value(
+        value: authCubit,
+        child: const ChangePasswordPage(),
+      ),
+    );
+  }
+
+  Future<void> _confirmLogout(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final authCubit = context.read<AuthCubit>();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.logout),
+        content: Text(l10n.logoutConfirmMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.logout, style: const TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) await authCubit.logout();
+  }
+
+  Widget _buildIconTile(IconData icon, Color color) => Container(
+    width: 36,
+    height: 36,
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Icon(icon, color: AppTheme.onSurface(color), size: 18),
+  );
+
   Widget _buildMenuItem({
     required IconData icon,
     required Color iconColor,
     required String label,
-    Widget? trailing,
-    int? badge,
+    String? detail,
     required VoidCallback onTap,
   }) {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(icon, color: iconColor, size: 18),
-            ),
+            _buildIconTile(icon, iconColor),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
                   color: AppTheme.textPrimary,
                 ),
               ),
             ),
-            if (badge != null)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.red,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  badge.toString(),
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
+            if (detail != null) ...[
+              Text(
+                detail,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppTheme.textSecondary,
                 ),
               ),
-            ?trailing,
-            if (trailing == null && badge == null)
-              const Icon(
-                Icons.arrow_forward_ios,
-                color: AppTheme.textSecondary,
-                size: 14,
-              ),
+              const SizedBox(width: 8),
+            ],
+            Icon(
+              Icons.arrow_forward_ios,
+              color: AppTheme.textSecondary,
+              size: 14,
+            ),
           ],
         ),
       ),
@@ -747,6 +760,6 @@ class _WalletListPageContent extends StatelessWidget {
   }
 
   Widget _buildDivider() {
-    return const Divider(height: 1, indent: 64, color: Color(0xFFF1F5F9));
+    return Divider(height: 1, indent: 64, color: AppTheme.subtleColor);
   }
 }

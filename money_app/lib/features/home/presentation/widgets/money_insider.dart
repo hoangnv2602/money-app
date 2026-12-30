@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_money_format.dart';
 import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -19,18 +19,14 @@ class MoneyInsider extends StatelessWidget {
     return BlocBuilder<HomeCubit, HomeState>(
       builder: (context, state) {
         final overview = state is HomeLoaded ? state.overview : null;
-        final currency = NumberFormat.currency(
-          locale: 'vi_VN',
-          symbol: (overview?.currency ?? 'VND') == 'VND' ? 'đ' : overview!.currency,
-          decimalDigits: 0,
-        );
+        final currencyCode = overview?.currency ?? 'VND';
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                const Text(
+                Text(
                   'Money Insider',
                   style: TextStyle(
                     color: AppTheme.textPrimary,
@@ -41,7 +37,7 @@ class MoneyInsider extends StatelessWidget {
                 const SizedBox(width: 4),
                 GestureDetector(
                   onTap: () => _showHelp(context),
-                  child: const Icon(
+                  child: Icon(
                     Icons.help_outline,
                     color: AppTheme.textSecondary,
                     size: 14,
@@ -54,7 +50,7 @@ class MoneyInsider extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.cardColor,
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
@@ -64,7 +60,7 @@ class MoneyInsider extends StatelessWidget {
                   ),
                 ],
               ),
-              child: _buildContent(l10n, state, overview, currency),
+              child: _buildContent(l10n, state, overview, currencyCode),
             ),
           ],
         );
@@ -76,7 +72,7 @@ class MoneyInsider extends StatelessWidget {
     AppLocalizations l10n,
     HomeState state,
     HomeOverview? overview,
-    NumberFormat currency,
+    String currencyCode,
   ) {
     if (state is HomeLoading) {
       return const Center(
@@ -93,7 +89,7 @@ class MoneyInsider extends StatelessWidget {
         child: Center(
           child: Text(
             l10n.notEnoughDataThisMonth,
-            style: const TextStyle(color: AppTheme.textSecondary),
+            style: TextStyle(color: AppTheme.textSecondary),
           ),
         ),
       );
@@ -106,7 +102,7 @@ class MoneyInsider extends StatelessWidget {
       children: [
         Text(
           top?.categoryName ?? l10n.totalExpense,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppTheme.textPrimary,
             fontSize: 14,
             fontWeight: FontWeight.w500,
@@ -114,8 +110,10 @@ class MoneyInsider extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          l10n.totalSpentValue(currency.format(top?.amount ?? overview.totalExpense)),
-          style: const TextStyle(
+          l10n.totalSpentValue(
+            AppMoneyFormat.currency(top?.amount ?? overview.totalExpense, currencyCode),
+          ),
+          style: TextStyle(
             color: AppTheme.textPrimary,
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -126,7 +124,7 @@ class MoneyInsider extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           l10n.monthYear(overview.month, overview.year),
-          style: const TextStyle(
+          style: TextStyle(
             color: AppTheme.textPrimary,
             fontSize: 16,
             fontWeight: FontWeight.w600,
@@ -142,12 +140,14 @@ class MoneyInsider extends StatelessWidget {
                 children: [
                   Text(
                     l10n.average,
-                    style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                    style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    l10n.perDayValue(currency.format(overview.averageDailyExpense)),
-                    style: const TextStyle(
+                    l10n.perDayValue(
+                      AppMoneyFormat.currency(overview.averageDailyExpense, currencyCode),
+                    ),
+                    style: TextStyle(
                       color: AppTheme.textPrimary,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -185,7 +185,7 @@ class MoneyInsider extends StatelessWidget {
     if (change == null) {
       return Text(
         l10n.noPreviousMonthToCompare,
-        style: const TextStyle(color: AppTheme.textSecondary, fontSize: 10),
+        style: TextStyle(color: AppTheme.textSecondary, fontSize: 10),
       );
     }
 
@@ -226,12 +226,12 @@ class MoneyInsider extends StatelessWidget {
               value: (percent / 100).clamp(0.0, 1.0),
               strokeWidth: 5,
               backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.2),
-              valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
+              valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
             ),
           ),
           Text(
             '${percent.toStringAsFixed(0)}%',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppTheme.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.bold,

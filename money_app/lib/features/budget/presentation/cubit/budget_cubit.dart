@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import '../../../../core/cubit/safe_cubit.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -14,19 +16,51 @@ class BudgetCubit extends SafeCubit<BudgetState> {
   int _month = DateTime.now().month;
   int _year = DateTime.now().year;
 
-  BudgetCubit(this._repository) : super(BudgetInitial());
+  StreamSubscription<void>? _localChangesSub;
+  Timer? _localChangesDebounce;
+
+  static const Duration _localChangesWindow = Duration(milliseconds: 400);
+
+  /// [localChanges] bắn khi giao dịch, ví hoặc ngân sách trong máy đổi. Màn ngân sách nằm
+  /// trong `IndexedStack` nên không dựng lại khi quay về — không nghe thì ghi thêm một
+  /// khoản chi xong, số đã tiêu vẫn đứng yên.
+  BudgetCubit(this._repository, {Stream<void>? localChanges}) : super(BudgetInitial()) {
+    _localChangesSub = localChanges?.listen((_) {
+      _localChangesDebounce?.cancel();
+      _localChangesDebounce = Timer(_localChangesWindow, () {
+        if (state is BudgetLoaded) loadBudgets();
+      });
+    });
+  }
+
+  @override
+  Future<void> close() {
+    _localChangesDebounce?.cancel();
+    _localChangesSub?.cancel();
+    return super.close();
+  }
 
   int get month => _month;
   int get year => _year;
 
   Future<void> loadBudgets({int? month, int? year}) async {
-    emit(BudgetLoading());
+    final changedPeriod =
+        (month != null && month != _month) || (year != null && year != _year);
 
     _month = month ?? _month;
     _year = year ?? _year;
 
+    // Chỉ hiện vòng quay khi chưa có gì để hiện; nạp lại ngầm mà xoá sạch màn hình thì
+    // mỗi lần ghi giao dịch là một lần chớp.
+    if (state is! BudgetLoaded || changedPeriod) emit(BudgetLoading());
+
     try {
-      final budgets = await _repository.getBudgets(month: _month, year: _year);
+      // Cả tháng chứ không lấy một ngày làm mốc: kỳ tuần hoặc tuỳ chỉnh có thể nằm trọn
+      // trong tháng mà không chứa ngày 15, lọc theo mốc là chúng biến mất.
+      final budgets = await _repository.getBudgetsInRange(
+        DateTime(_year, _month, 1),
+        DateTime(_year, _month + 1, 0),
+      );
       emit(BudgetLoaded(budgets: budgets, month: _month, year: _year));
     } catch (e) {
       emit(BudgetError(AppException.from(e).message));

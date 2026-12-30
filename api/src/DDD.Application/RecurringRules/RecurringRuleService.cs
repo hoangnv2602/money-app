@@ -169,18 +169,25 @@ public class RecurringRuleService : IRecurringRuleService
             throw new KeyNotFoundException("Category not found");
     }
 
+    /// <summary>Chạy tay qua endpoint admin — chỉ để vận hành, việc chạy đều đặn thật sự là
+    /// do <see cref="ProcessDueRulesInternalAsync"/> chạy trong job nền.</summary>
+    public async Task<List<TransactionDto>> ProcessDueRulesAsync()
+    {
+        _guard.EnsureAdmin();
+        return await ProcessDueRulesInternalAsync();
+    }
+
     /// <summary>
-    /// Job nền: sinh giao dịch cho mọi quy tắc đã đến hạn. Chỉ admin (hoặc scheduler chạy
-    /// bằng tài khoản admin) gọi được.
+    /// Sinh giao dịch cho mọi quy tắc đã đến hạn, của mọi khách hàng. Job nền
+    /// (<c>PushNotificationSchedulerService</c>) gọi mỗi phút; xem <see cref="ProcessDueRulesAsync"/>
+    /// cho đường gọi tay qua admin.
     ///
     /// An toàn khi chạy trùng: mỗi (quy tắc, mốc thời gian) chỉ sinh được một giao dịch,
     /// nhờ unique index trên Transactions(RecurringRuleId, TransactionDate). Job chạy lại
     /// sau khi lỗi giữa chừng sẽ bỏ qua phần đã sinh thay vì nhân đôi tiền.
     /// </summary>
-    public async Task<List<TransactionDto>> ProcessDueRulesAsync()
+    public async Task<List<TransactionDto>> ProcessDueRulesInternalAsync()
     {
-        _guard.EnsureAdmin();
-
         var now = DateTime.UtcNow;
         var dueRules = await _ruleRepository.GetActiveRulesDueAsync(now);
         var generated = new List<TransactionDto>();

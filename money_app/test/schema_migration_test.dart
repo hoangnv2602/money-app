@@ -107,7 +107,7 @@ void main() {
       // Chạm vào database để Drift thực sự chạy migration.
       final transactions = await db.select(db.transactionsTable).get();
 
-      expect(db.schemaVersion, 8);
+      expect(db.schemaVersion, 10);
 
       // Bảng cache được dựng lại nên rỗng — đúng như migration mô tả.
       expect(transactions, isEmpty);
@@ -267,14 +267,17 @@ void main() {
             budgetId: 'b-1',
             name: 'Ăn uống',
             amount: Money.toStorage(4000000),
-            month: 8,
-            year: 2026,
+            // Drift luôn trả DateTime dạng giờ địa phương khi đọc lại (xem test nâng
+            // v8 lên v9 bên dưới), và so sánh `==` của DateTime tính cả cờ utc/local
+            // chứ không riêng mốc thời gian — ghi bằng local để so sánh khớp thẳng.
+            startDate: DateTime(2026, 8, 1),
+            endDate: DateTime(2026, 8, 31),
           ),
         );
 
     final row = await db.select(db.budgetsTable).getSingle();
-    expect(row.month, 8);
-    expect(row.year, 2026);
+    expect(row.startDate, DateTime(2026, 8, 1));
+    expect(row.endDate, DateTime(2026, 8, 31));
     expect(Money.fromStorage(row.amount), 4000000.0);
 
     await db.close();
@@ -603,6 +606,111 @@ void main() {
     expect(updated.targetAmount, 6000000000);
     expect(updated.targetDate, DateTime(2027, 1, 1));
 
+    await db.close();
+  });
+
+  /// Schema v8: ngân sách còn gắn với month/year, chưa có periodType/startDate/
+  /// endDate/isRecurring.
+  void createV8Database() {
+    final db = sqlite3.open(file.path);
+
+    db.execute('''
+      CREATE TABLE budgets_table (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        budget_id TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        wallet_id TEXT NULL,
+        category_id TEXT NULL,
+        amount INTEGER NOT NULL,
+        currency TEXT NOT NULL DEFAULT 'VND',
+        month INTEGER NOT NULL,
+        year INTEGER NOT NULL,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        created_at INTEGER NOT NULL,
+        remote_updated_at INTEGER NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        is_synced INTEGER NOT NULL DEFAULT 1
+      );
+      CREATE TABLE categories_table (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        category_id TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        icon TEXT NULL,
+        color TEXT NULL,
+        type INTEGER NOT NULL,
+        group_name TEXT NULL,
+        parent_category_id TEXT NULL,
+        parent_category_name TEXT NULL,
+        created_at INTEGER NOT NULL,
+        remote_updated_at INTEGER NULL,
+        is_deleted INTEGER NOT NULL DEFAULT 0,
+        is_synced INTEGER NOT NULL DEFAULT 1
+      );
+    ''');
+
+    db.execute(
+      "INSERT INTO budgets_table (budget_id, name, amount, month, year, created_at) "
+      "VALUES ('b-1', 'Ăn uống', 400000000, 8, 2026, 0)",
+    );
+
+    db.execute('PRAGMA user_version = 8');
+    // ignore: deprecated_member_use — bản sqlite3 đang dùng chưa có close().
+    db.dispose();
+  }
+
+  test(
+    'nâng v8 lên v9 thì ngân sách bỏ month/year, thay bằng startDate/endDate cùng '
+    'giá trị, dữ liệu cũ giữ nguyên',
+    () async {
+      createV8Database();
+
+      final db = AppDatabase.forTesting(NativeDatabase(file));
+      final budgets = await db.select(db.budgetsTable).get();
+
+      expect(budgets, hasLength(1));
+      final budget = budgets.single;
+      expect(budget.name, 'Ăn uống');
+      expect(Money.fromStorage(budget.amount), 4000000.0);
+
+      // Ngân sách cũ nào cũng là kỳ tháng, StartDate là ngày 1 và EndDate là ngày cuối
+      // của đúng (month=8, year=2026) đã lưu. So theo ngày lịch chứ không so nguyên
+      // DateTime: Drift trả cột ngày giờ dưới dạng giờ địa phương của máy chạy test.
+      expect(
+        DateTime(budget.startDate.year, budget.startDate.month, budget.startDate.day),
+        DateTime(2026, 8, 1),
+      );
+      expect(
+        DateTime(budget.endDate.year, budget.endDate.month, budget.endDate.day),
+        DateTime(2026, 8, 31),
+      );
+      expect(budget.periodType, 2); // BudgetPeriodType.month
+      expect(budget.isRecurring, isFalse);
+
+      await db.close();
+    },
+  );
+
+  test('nâng từ v9 giữ nguyên danh mục đã có, coi là danh mục có sẵn đang hiện', () async {
+    // Dựng bằng schema hiện tại rồi gỡ đúng hai cột v10 thêm vào.
+    var db = AppDatabase.forTesting(NativeDatabase(file));
+    await db.into(db.categoriesTable).insert(
+          CategoriesTableCompanion.insert(categoryId: 'c-1', name: 'Ăn uống', type: 2),
+        );
+    await db.close();
+
+    final raw = sqlite3.open(file.path)
+      ..execute('ALTER TABLE categories_table DROP COLUMN is_system')
+      ..execute('ALTER TABLE categories_table DROP COLUMN is_active')
+      ..execute('PRAGMA user_version = 9');
+    // ignore: deprecated_member_use — bản sqlite3 đang dùng chưa có close().
+    raw.dispose();
+
+    db = AppDatabase.forTesting(NativeDatabase(file));
+    final row = await db.select(db.categoriesTable).getSingle();
+
+    expect(row.name, 'Ăn uống');
+    expect(row.isSystem, isTrue);
+    expect(row.isActive, isTrue);
     await db.close();
   });
 }

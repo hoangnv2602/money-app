@@ -21,7 +21,13 @@ void main() {
     /// khoản vừa ghi rơi ra ngoài kỳ ngay sau khi lưu. Theo ngày thì mốc đứng yên, và
     /// "lát nữa hôm nay" cũng không phải tương lai theo cách người dùng hiểu.
     test('bắt đầu từ đầu ngày mai và không có mốc kết thúc', () {
-      for (final mode in [PeriodMode.week, PeriodMode.month, PeriodMode.quarter]) {
+      for (final mode in [
+        PeriodMode.day,
+        PeriodMode.week,
+        PeriodMode.month,
+        PeriodMode.quarter,
+        PeriodMode.year,
+      ]) {
         final r = range(mode, TransactionPeriod.future);
 
         expect(r.start, DateTime(2026, 8, 17), reason: '$mode');
@@ -120,6 +126,67 @@ void main() {
     });
   });
 
+  group('theo ngày', () {
+    test('hôm nay dừng ở hết hôm nay', () {
+      final r = range(PeriodMode.day, TransactionPeriod.current);
+
+      expect(r.start, DateTime(2026, 8, 16));
+      expect(r.end, DateTime(2026, 8, 16, 23, 59, 59));
+    });
+
+    test('hôm qua là trọn một ngày', () {
+      final r = range(PeriodMode.day, 2);
+
+      expect(r.start, DateTime(2026, 8, 15));
+      expect(r.end, DateTime(2026, 8, 15, 23, 59, 59));
+    });
+
+    test('nhãn', () {
+      expect(label(PeriodMode.day, 1), 'Hôm nay');
+      expect(label(PeriodMode.day, 2), 'Hôm qua');
+      expect(label(PeriodMode.day, 4), '13/08');
+    });
+  });
+
+  group('theo năm', () {
+    test('năm nay bắt đầu từ 1/1', () {
+      final r = range(PeriodMode.year, TransactionPeriod.current);
+
+      expect(r.start, DateTime(2026, 1, 1));
+      expect(r.end, DateTime(2026, 8, 16, 23, 59, 59));
+    });
+
+    test('năm trước là trọn 12 tháng', () {
+      final r = range(PeriodMode.year, 2);
+
+      expect(r.start, DateTime(2025, 1, 1));
+      expect(r.end, DateTime(2025, 12, 31, 23, 59, 59));
+    });
+
+    test('nhãn', () {
+      expect(label(PeriodMode.year, 1), 'Năm nay');
+      expect(label(PeriodMode.year, 2), 'Năm trước');
+      expect(label(PeriodMode.year, 4), '2023');
+    });
+  });
+
+  group('tất cả', () {
+    test('không có mốc đầu, mốc cuối dừng ở hết hôm nay', () {
+      final r = range(PeriodMode.all, 0);
+
+      expect(r.start, isNull);
+      expect(r.end, DateTime(2026, 8, 16, 23, 59, 59));
+    });
+
+    test('chỉ có đúng một kỳ', () {
+      expect(TransactionPeriod.count(PeriodMode.all, DateTime(2020, 1, 1), now: now), 1);
+    });
+
+    test('nhãn luôn là "Tất cả"', () {
+      expect(label(PeriodMode.all, 0), 'Tất cả');
+    });
+  });
+
   group('khoảng tuỳ chọn', () {
     final custom = DateTimeRange(
       start: DateTime(2026, 3, 5),
@@ -146,7 +213,7 @@ void main() {
   group('số kỳ vuốt được', () {
     test('chưa có giao dịch nào thì vẫn đủ ba ô', () {
       for (final mode in PeriodMode.values) {
-        if (mode == PeriodMode.custom) continue;
+        if (mode == PeriodMode.custom || mode == PeriodMode.all) continue;
         expect(TransactionPeriod.count(mode, null, now: now), 3, reason: '$mode');
       }
     });
@@ -184,7 +251,13 @@ void main() {
   /// Hai kỳ liền nhau không được hở và không được chồng: hở thì giao dịch biến mất khỏi
   /// mọi tab, chồng thì bị đếm hai lần vào hai kỳ.
   test('các kỳ khớp mép nhau, không hở không chồng', () {
-    for (final mode in [PeriodMode.week, PeriodMode.month, PeriodMode.quarter]) {
+    for (final mode in [
+      PeriodMode.day,
+      PeriodMode.week,
+      PeriodMode.month,
+      PeriodMode.quarter,
+      PeriodMode.year,
+    ]) {
       for (var index = 1; index < 8; index++) {
         final older = range(mode, index + 1);
         final newer = range(mode, index);

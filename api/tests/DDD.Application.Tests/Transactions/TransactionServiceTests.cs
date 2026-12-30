@@ -136,6 +136,60 @@ public class TransactionServiceTests
     }
 
     [Fact]
+    public async Task Create_rejects_a_regular_type_without_a_category()
+    {
+        var walletId = ArrangeWallet(CustomerId);
+        var request = NewExpense(walletId, ArrangeCategory(TransactionType.Expense));
+        request.CategoryId = null;
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateAsync(request));
+
+        await _transactions.DidNotReceive().AddAsync(Arg.Any<Transaction>());
+    }
+
+    [Fact]
+    public async Task Create_saves_a_balance_adjustment_without_a_category()
+    {
+        var walletId = ArrangeWallet(CustomerId);
+        var request = new CreateTransactionRequest
+        {
+            WalletId = walletId,
+            CategoryId = null,
+            Description = "Điều chỉnh số dư",
+            Amount = 20_000,
+            TransactionType = (int)TransactionType.AdjustmentIncrease,
+            TransactionDate = DateTime.UtcNow
+        };
+
+        var created = await CreateService().CreateAsync(request);
+
+        Assert.Null(created.CategoryId);
+        Assert.True(created.IsAdjustment);
+        Assert.False(created.IsTransfer);
+        await _transactions.Received(1).AddAsync(
+            Arg.Is<Transaction>(t => t.TransactionType == TransactionType.AdjustmentIncrease && t.CategoryId == null));
+    }
+
+    [Fact]
+    public async Task Create_rejects_a_balance_adjustment_with_a_category()
+    {
+        var walletId = ArrangeWallet(CustomerId);
+        var request = new CreateTransactionRequest
+        {
+            WalletId = walletId,
+            CategoryId = ArrangeCategory(TransactionType.Expense),
+            Description = "Điều chỉnh số dư",
+            Amount = 20_000,
+            TransactionType = (int)TransactionType.AdjustmentDecrease,
+            TransactionDate = DateTime.UtcNow
+        };
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateAsync(request));
+
+        await _transactions.DidNotReceive().AddAsync(Arg.Any<Transaction>());
+    }
+
+    [Fact]
     public async Task Create_refuses_a_transfer_type_because_transfers_have_their_own_endpoint()
     {
         var walletId = ArrangeWallet(CustomerId);

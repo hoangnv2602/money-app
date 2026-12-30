@@ -87,9 +87,11 @@ public class CategoryRepository : ICategoryRepository
         }
     }
 
-    public Task<bool> IsInUseAsync(Guid categoryId)
+    public async Task<bool> IsInUseAsync(Guid categoryId)
     {
-        return _context.Transactions.AnyAsync(t => t.CategoryId == categoryId);
+        return await _context.Transactions.AnyAsync(t => t.CategoryId == categoryId)
+            || await _context.Budgets.AnyAsync(b => b.CategoryId == categoryId)
+            || await _context.RecurringRules.AnyAsync(r => r.CategoryId == categoryId);
     }
 
     public Task<bool> HasChildrenAsync(Guid categoryId)

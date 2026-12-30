@@ -7,6 +7,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/app_constants.dart';
 import '../locale/locale_cubit.dart';
+import '../settings/theme_mode_cubit.dart';
+import '../settings/overview_display_mode_cubit.dart';
+import '../settings/week_start_cubit.dart';
+import '../settings/money_format_cubit.dart';
+import '../settings/date_format_cubit.dart';
 import '../../features/auth/data/datasources/auth_remote_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
@@ -20,6 +25,9 @@ import '../../features/reminder/data/datasources/reminder_remote_datasource.dart
 import '../../features/reminder/data/repositories/reminder_repository_impl.dart';
 import '../../features/reminder/domain/repositories/reminder_repository.dart';
 import '../../features/reminder/presentation/cubit/reminder_cubit.dart';
+import '../../features/currency/data/datasources/currency_remote_datasource.dart';
+import '../../features/currency/data/repositories/currency_repository_impl.dart';
+import '../../features/currency/domain/repositories/currency_repository.dart';
 import '../../features/home/data/datasources/home_remote_datasource.dart';
 import '../../features/home/data/repositories/home_repository_impl.dart';
 import '../../features/home/domain/repositories/home_repository.dart';
@@ -63,6 +71,7 @@ import '../sync/sync_api.dart';
 import '../sync/sync_engine.dart';
 import '../device/device_identity.dart';
 import '../preferences/last_wallet_store.dart';
+import '../database/local_data_owner.dart';
 
 final sl = GetIt.instance;
 
@@ -72,8 +81,16 @@ Future<void> initializeDependencies() async {
   sl.registerSingleton<SharedPreferences>(sharedPreferences);
   sl.registerLazySingleton<LastWalletStore>(() => LastWalletStore(sl<SharedPreferences>()));
   // Singleton (không phải factory) — đổi ngôn ngữ phải áp dụng ngay cho mọi màn đang
-  // mở, không riêng gì màn Tài khoản nơi đặt nút bấm.
+  // mở, không riêng gì màn Tài khoản nơi đặt nút bấm. Ba cài đặt hiển thị dưới đây
+  // cũng vậy: ngày đầu tuần, kiểu số tiền, định dạng ngày.
   sl.registerSingleton<LocaleCubit>(LocaleCubit(sl<SharedPreferences>()));
+  sl.registerSingleton<ThemeModeCubit>(ThemeModeCubit(sl<SharedPreferences>()));
+  sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
+  sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
+  sl.registerSingleton<DateFormatCubit>(DateFormatCubit(sl<SharedPreferences>()));
+  sl.registerSingleton<OverviewDisplayModeCubit>(
+    OverviewDisplayModeCubit(sl<SharedPreferences>()),
+  );
   // Danh tính thiết bị: luồng đăng nhập cần trước cả khi có token.
   sl.registerLazySingleton<DeviceIdentity>(() => DeviceIdentity(sl<SharedPreferences>()));
   sl.registerSingleton<FlutterSecureStorage>(const FlutterSecureStorage());
@@ -164,6 +181,14 @@ Future<void> initializeDependencies() async {
     () => ReminderRemoteDataSourceImpl(sl<ApiService>()),
   );
 
+  // Currency (danh sách đơn vị tiền tệ cho phép chọn khi tạo ví)
+  sl.registerLazySingleton<CurrencyRemoteDataSource>(
+    () => CurrencyRemoteDataSourceImpl(sl<ApiService>()),
+  );
+  sl.registerLazySingleton<CurrencyRepository>(
+    () => CurrencyRepositoryImpl(sl<CurrencyRemoteDataSource>()),
+  );
+
   // Subscription
   sl.registerLazySingleton<SubscriptionRemoteDataSource>(
     () => SubscriptionRemoteDataSourceImpl(sl<ApiService>()),
@@ -180,6 +205,11 @@ Future<void> initializeDependencies() async {
     () => AuthRepositoryImpl(
       remoteDataSource: sl<AuthRemoteDataSource>(),
       secureStorage: sl<FlutterSecureStorage>(),
+      localData: LocalDataOwner(
+        sl<AppDatabase>(),
+        sl<SharedPreferences>(),
+        sl<LastWalletStore>(),
+      ),
     ),
   );
 
@@ -270,7 +300,12 @@ Future<void> initializeDependencies() async {
     () => CategoryCubit(sl<CategoryRepository>()),
   );
 
-  sl.registerFactory<BudgetCubit>(() => BudgetCubit(sl<BudgetRepository>()));
+  sl.registerFactory<BudgetCubit>(
+    () => BudgetCubit(
+      sl<BudgetRepository>(),
+      localChanges: sl<FinanceService>().watchChanges(),
+    ),
+  );
 
   sl.registerLazySingleton<HomeRepository>(
     () => HomeRepositoryImpl(sl<HomeRemoteDataSource>()),

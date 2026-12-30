@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
@@ -14,15 +13,17 @@ import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/note_editor_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../currency/domain/entities/currency.dart';
+import '../../../currency/domain/repositories/currency_repository.dart';
 
 class WalletFormPage extends StatelessWidget {
   final WalletType walletType;
   final Wallet? wallet;
 
-  /// True khi màn này được mở thẳng bằng `Navigator.push` (sửa ví, hoặc tạo mục tiêu
-  /// tiết kiệm mới từ danh sách mục tiêu) — đóng lại chỉ cần một lần `pop`. False khi
-  /// mở qua luồng chọn loại ví cũ (`AddWalletPage` -> route `/wallet-form` của
-  /// go_router), lúc đó phải đóng hai màn (cả màn chọn loại lẫn form này).
+  /// True khi màn này được mở thẳng một sheet (sửa ví, hoặc tạo mục tiêu tiết kiệm mới
+  /// từ danh sách mục tiêu) — đóng lại chỉ cần một lần `pop`. False khi mở qua luồng
+  /// chọn loại ví (`AddWalletPage`, sheet chồng lên sheet), lúc đó phải đóng cả hai
+  /// sheet (màn chọn loại lẫn form này).
   final bool standalone;
 
   const WalletFormPage({super.key, required this.walletType, this.standalone = false}) : wallet = null;
@@ -132,10 +133,10 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppTheme.cardColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppTheme.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppTheme.textPrimary),
           // Navigator.pop thay vì context.pop() của go_router: màn này khi sửa ví được
           // mở bằng Navigator.push thường (không qua route go_router), context.pop() sẽ
           // pop nhầm ngữ cảnh.
@@ -143,7 +144,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
         ),
         title: Text(
           _isEditing ? l10n.editWallet : l10n.addWalletTypeTitle(_typeDisplayName(l10n, _type)),
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
         ),
         centerTitle: true,
       ),
@@ -209,10 +210,10 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
                                   children: [
                                     GestureDetector(
                                       onTap: () => setState(() => _endDate = null),
-                                      child: const Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
+                                      child: Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
                                     ),
                                     const SizedBox(width: 8),
-                                    const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+                                    Icon(Icons.chevron_right, color: AppTheme.textSecondary),
                                   ],
                                 ),
                         ),
@@ -235,10 +236,10 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
                               children: [
                                 GestureDetector(
                                   onTap: () => setState(() => _noteController.clear()),
-                                  child: const Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
+                                  child: Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
                                 ),
                                 const SizedBox(width: 8),
-                                const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+                                Icon(Icons.chevron_right, color: AppTheme.textSecondary),
                               ],
                             ),
                     ),
@@ -353,18 +354,42 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   }
 
   Widget _buildCurrencyRow(AppLocalizations l10n) {
-    return PopupMenuButton<String>(
-      onSelected: (v) => setState(() => _selectedCurrency = v),
-      itemBuilder: (_) => [
-        PopupMenuItem(value: 'VND', child: Text('VND - ${l10n.currencyVnd}')),
-        PopupMenuItem(value: 'USD', child: Text('USD - ${l10n.currencyUsd}')),
-        PopupMenuItem(value: 'EUR', child: Text('EUR - ${l10n.currencyEur}')),
-      ],
-      child: FormFieldRow(
-        icon: Icons.currency_exchange,
-        label: l10n.currencyLabel,
-        value: _selectedCurrency,
-        trailing: const Icon(Icons.arrow_drop_down, color: AppTheme.textSecondary),
+    return FormFieldRow(
+      icon: Icons.currency_exchange,
+      label: l10n.currencyLabel,
+      value: _selectedCurrency,
+      onTap: _showCurrencyPicker,
+    );
+  }
+
+  void _showCurrencyPicker() {
+    final l10n = AppLocalizations.of(context)!;
+
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+              child: Text(
+                l10n.currencyLabel,
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+              ),
+            ),
+            _CurrencyOptionList(
+              selectedCode: _selectedCurrency,
+              onPicked: (code) {
+                setState(() => _selectedCurrency = code);
+                Navigator.pop(ctx);
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
       ),
     );
   }
@@ -378,9 +403,9 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontSize: 15, color: AppTheme.textPrimary)),
+                Text(title, style: TextStyle(fontSize: 15, color: AppTheme.textPrimary)),
                 const SizedBox(height: 2),
-                Text(subtitle, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                Text(subtitle, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
               ],
             ),
           ),
@@ -398,7 +423,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardColor,
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 10, offset: const Offset(0, -4)),
         ],
@@ -443,10 +468,10 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Center(
-              child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(2))),
+              child: Container(width: 40, height: 4, decoration: BoxDecoration(color: AppTheme.borderColor, borderRadius: BorderRadius.circular(2))),
             ),
             const SizedBox(height: 16),
-            Text(l10n.linkService, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
+            Text(l10n.linkService, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
             const SizedBox(height: 16),
             ...ListTile.divideTiles(
               context: ctx,
@@ -546,15 +571,15 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
     AppLog.info(_isEditing ? 'Đã cập nhật' : 'Đã tạo ${_type.displayName.toLowerCase()}');
 
     if (widget.standalone) {
-      // Mở thẳng bằng Navigator.push (sửa ví, hoặc tạo mục tiêu mới từ danh sách mục
-      // tiêu) — không qua go_router, nên đóng bằng Navigator.pop và chỉ một lần.
+      // Mở thẳng một sheet (sửa ví, hoặc tạo mục tiêu mới từ danh sách mục tiêu) —
+      // chỉ cần đóng đúng sheet này.
       Navigator.of(context).pop(true);
       return;
     }
 
-    // Mở qua AddWalletPage -> route go_router: phải đóng cả hai màn.
-    context.pop();
-    context.pop();
+    // Mở qua AddWalletPage (sheet chọn loại ví chồng lên trên): phải đóng cả hai sheet.
+    Navigator.of(context).pop();
+    Navigator.of(context).pop();
   }
 
   String _getWalletColor(WalletType type) {
@@ -568,5 +593,76 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
       case WalletType.savings:
         return '#EF4444';
     }
+  }
+}
+
+/// Danh sách đơn vị tiền tệ trong bảng chọn — lấy từ API (`GET /api/currencies`) thay vì
+/// hardcode ở client, để đổi danh sách chỉ cần sửa một chỗ phía server.
+class _CurrencyOptionList extends StatefulWidget {
+  final String selectedCode;
+  final ValueChanged<String> onPicked;
+
+  const _CurrencyOptionList({required this.selectedCode, required this.onPicked});
+
+  @override
+  State<_CurrencyOptionList> createState() => _CurrencyOptionListState();
+}
+
+class _CurrencyOptionListState extends State<_CurrencyOptionList> {
+  late Future<List<Currency>> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = sl<CurrencyRepository>().getCurrencies();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return FutureBuilder<List<Currency>>(
+      future: _future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (snapshot.hasError) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.currencyListLoadError, style: TextStyle(color: AppTheme.textSecondary)),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => setState(() => _future = sl<CurrencyRepository>().getCurrencies()),
+                  child: Text(l10n.retry),
+                ),
+              ],
+            ),
+          );
+        }
+
+        final currencies = snapshot.data!;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final currency in currencies)
+              ListTile(
+                title: Text('${currency.code} - ${currency.name}'),
+                trailing: widget.selectedCode == currency.code
+                    ? Icon(Icons.check, color: AppTheme.primaryColor)
+                    : null,
+                onTap: () => widget.onPicked(currency.code),
+              ),
+          ],
+        );
+      },
+    );
   }
 }

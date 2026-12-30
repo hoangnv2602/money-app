@@ -22,7 +22,17 @@ public enum TransactionType
     TransferIn = 5,
 
     /// <summary>Vay/nợ, chiều ngược lại với <see cref="Debt"/>: tiền ra khỏi ví — trả nợ, cho vay.</summary>
-    DebtOut = 6
+    DebtOut = 6,
+
+    /// <summary>
+    /// Điều chỉnh số dư ví tăng lên cho khớp thực tế (người dùng gõ số dư đang có, app tự
+    /// tính chênh lệch). Không phải thu nhập thật nên loại khỏi thống kê thu/chi, giống
+    /// hai vế chuyển ví.
+    /// </summary>
+    AdjustmentIncrease = 7,
+
+    /// <summary>Đối xứng với <see cref="AdjustmentIncrease"/>: điều chỉnh số dư giảm xuống.</summary>
+    AdjustmentDecrease = 8
 }
 
 public static class TransactionTypeExtensions
@@ -34,15 +44,24 @@ public static class TransactionTypeExtensions
     public static bool IsTransfer(this TransactionType type)
         => type is TransactionType.TransferOut or TransactionType.TransferIn;
 
+    /// <summary>
+    /// Giao dịch điều chỉnh số dư — không phải thu nhập/chi tiêu thật, chỉ để số dư khớp
+    /// thực tế, nên cũng phải loại khỏi thống kê thu/chi giống <see cref="IsTransfer"/>.
+    /// </summary>
+    public static bool IsAdjustment(this TransactionType type)
+        => type is TransactionType.AdjustmentIncrease or TransactionType.AdjustmentDecrease;
+
     /// <summary>Dấu của giao dịch khi cộng vào số dư ví.</summary>
     public static int BalanceSign(this TransactionType type) => type switch
     {
         TransactionType.Income => 1,
         TransactionType.Debt => 1,
         TransactionType.TransferIn => 1,
+        TransactionType.AdjustmentIncrease => 1,
         TransactionType.Expense => -1,
         TransactionType.TransferOut => -1,
         TransactionType.DebtOut => -1,
+        TransactionType.AdjustmentDecrease => -1,
         _ => 0
     };
 
@@ -54,10 +73,11 @@ public static class TransactionTypeExtensions
         TransactionType.TransferOut => "Chuyển đi",
         TransactionType.TransferIn => "Nhận về",
         TransactionType.DebtOut => "Vay/Nợ",
+        TransactionType.AdjustmentIncrease or TransactionType.AdjustmentDecrease => "Điều chỉnh số dư",
         _ => "Khác"
     };
 
-    /// <summary>Giá trị hợp lệ khi người dùng tự nhập một giao dịch thường.</summary>
+    /// <summary>Giá trị hợp lệ khi người dùng tự nhập một giao dịch thường, có chọn danh mục.</summary>
     public static bool IsUserSelectable(this TransactionType type)
         => type is TransactionType.Income or TransactionType.Expense or TransactionType.Debt
             or TransactionType.DebtOut;

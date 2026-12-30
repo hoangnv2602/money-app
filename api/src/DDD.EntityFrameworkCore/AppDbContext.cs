@@ -3,6 +3,7 @@ using DDD.Auth;
 using DDD.Budgets;
 using DDD.Categories;
 using DDD.Common;
+using DDD.Currencies;
 using DDD.Customers;
 using DDD.Devices;
 using DDD.Permissions;
@@ -25,6 +26,7 @@ public class AppDbContext : DbContext
     public DbSet<Permission> Permissions { get; set; } = null!;
     public DbSet<CategoryGroup> CategoryGroups { get; set; } = null!;
     public DbSet<Category> Categories { get; set; } = null!;
+    public DbSet<Currency> Currencies { get; set; } = null!;
     public DbSet<Wallet> Wallets { get; set; } = null!;
     public DbSet<Budget> Budgets { get; set; } = null!;
     public DbSet<RecurringRule> RecurringRules { get; set; } = null!;

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../domain/entities/reminder.dart';
 import '../cubit/reminder_cubit.dart';
 import 'reminder_form_page.dart';
@@ -38,9 +39,9 @@ class _ReminderListPageState extends State<ReminderListPage> {
   Future<void> _reload() => _cubit.loadReminders();
 
   Future<void> _openForm([Reminder? reminder]) async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => ReminderFormPage(reminder: reminder)),
+    await showFullScreenSheet(
+      context: context,
+      builder: (_) => ReminderFormPage(reminder: reminder),
     );
     if (mounted) await _reload();
   }
@@ -54,11 +55,11 @@ class _ReminderListPageState extends State<ReminderListPage> {
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppTheme.cardColor,
           elevation: 0,
           title: Text(
             l10n.remindersTitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppTheme.textPrimary,
@@ -77,11 +78,11 @@ class _ReminderListPageState extends State<ReminderListPage> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.cloud_off, size: 48, color: AppTheme.textSecondary),
+                    Icon(Icons.cloud_off, size: 48, color: AppTheme.textSecondary),
                     const SizedBox(height: 12),
                     Text(
                       l10n.couldNotLoadReminders,
-                      style: const TextStyle(color: AppTheme.textSecondary),
+                      style: TextStyle(color: AppTheme.textSecondary),
                     ),
                     const SizedBox(height: 12),
                     OutlinedButton(onPressed: _reload, child: Text(l10n.retry)),
@@ -128,7 +129,7 @@ class _ReminderListPageState extends State<ReminderListPage> {
       padding: const EdgeInsets.only(bottom: 8, top: 4),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
           color: AppTheme.textSecondary,
@@ -144,11 +145,11 @@ class _ReminderListPageState extends State<ReminderListPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.notifications_none, size: 64, color: AppTheme.textSecondary),
+            Icon(Icons.notifications_none, size: 64, color: AppTheme.textSecondary),
             const SizedBox(height: 16),
             Text(
               l10n.noRemindersYet,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textPrimary,
@@ -158,7 +159,7 @@ class _ReminderListPageState extends State<ReminderListPage> {
             Text(
               l10n.reminderListExplanation,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppTheme.textSecondary),
+              style: TextStyle(color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
@@ -179,7 +180,7 @@ class _ReminderListPageState extends State<ReminderListPage> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardColor,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Opacity(
@@ -238,7 +239,7 @@ class _ReminderListPageState extends State<ReminderListPage> {
             child: Text(
               l10n.holdToDeleteMultiline,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 10, color: AppTheme.textSecondary),
+              style: TextStyle(fontSize: 10, color: AppTheme.textSecondary),
             ),
           ),
           isThreeLine: true,

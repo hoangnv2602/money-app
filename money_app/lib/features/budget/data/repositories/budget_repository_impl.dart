@@ -5,6 +5,8 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/sync/dao/sync_dao.dart';
 import '../../domain/entities/budget.dart';
+import '../../domain/entities/budget_period_calculator.dart';
+import '../../domain/entities/budget_projection.dart';
 import '../../domain/requests/create_budget_request.dart';
 import '../../domain/requests/update_budget_request.dart';
 import '../../domain/repositories/budget_repository.dart';
@@ -36,20 +38,14 @@ class BudgetRepositoryImpl implements BudgetRepository {
 
   @override
   Future<List<Budget>> getBudgets({
-    int? month,
-    int? year,
     String? walletId,
     bool forceRefresh = false,
   }) async {
     if (forceRefresh) {
-      await _refresh(month: month, year: year, walletId: walletId);
+      await _refresh(walletId: walletId);
     }
 
-    final cached = await _localDataSource.getBudgets(
-      month: month,
-      year: year,
-      walletId: walletId,
-    );
+    final cached = await _localDataSource.getBudgets(walletId: walletId);
 
     // Không gọi mạng ở đây. Trước đây mỗi lượt đọc bắn thêm một lượt làm mới nền,
     // mà lượt làm mới ghi xuống SQLite lại bắn sự kiện đổi dữ liệu -> màn hình đọc lại
@@ -59,15 +55,22 @@ class BudgetRepositoryImpl implements BudgetRepository {
       return _withSpent(cached);
     }
 
-    await _refresh(month: month, year: year, walletId: walletId);
+    await _refresh(walletId: walletId);
 
-    return _withSpent(
-      await _localDataSource.getBudgets(
-        month: month,
-        year: year,
-        walletId: walletId,
-      ),
-    );
+    return _withSpent(await _localDataSource.getBudgets(walletId: walletId));
+  }
+
+  @override
+  Future<List<Budget>> getBudgetsInRange(DateTime from, DateTime to) async {
+    var all = await _localDataSource.getBudgets();
+    if (all.isEmpty) {
+      await _refresh();
+      all = await _localDataSource.getBudgets();
+    }
+
+    // Lọc trước rồi mới cộng: mỗi ngân sách là một lượt cộng giao dịch, mà ngân sách lặp
+    // lại theo tuần để lại hàng trăm kỳ cũ.
+    return _withSpent(BudgetProjection.inRange(all, from, to));
   }
 
   Future<List<Budget>> _withSpent(List<Budget> budgets) async {
@@ -75,8 +78,8 @@ class BudgetRepositoryImpl implements BudgetRepository {
 
     for (final budget in budgets) {
       final spent = await _financeService.spent(
-        month: budget.month,
-        year: budget.year,
+        startDate: budget.startDate,
+        endDate: budget.endDate,
         currency: budget.currency,
         walletId: budget.walletId,
         categoryId: budget.categoryId,
@@ -88,13 +91,8 @@ class BudgetRepositoryImpl implements BudgetRepository {
     return result;
   }
 
-  Future<void> _refresh({int? month, int? year, String? walletId}) async {
-    final budgets = await _remoteDataSource.getBudgets(
-      month: month,
-      year: year,
-      walletId: walletId,
-    );
-
+  Future<void> _refresh({String? walletId}) async {
+    final budgets = await _remoteDataSource.getBudgets(walletId: walletId);
     await _localDataSource.saveBudgets(budgets);
   }
 
@@ -124,10 +122,23 @@ class BudgetRepositoryImpl implements BudgetRepository {
             name: request.name,
             currency: request.currency,
             amount: request.amount,
-            month: request.month,
-            year: request.year,
             categoryId: request.categoryId,
+            periodType: request.periodType,
+            referenceDate: request.referenceDate,
+            startDate: request.startDate,
+            endDate: request.endDate,
+            isRecurring: request.isRecurring,
           );
+
+    // Ngân sách tạo lúc offline phải có sẵn StartDate/EndDate để hiện ngay trên máy —
+    // server mới là nơi căn kỳ theo lịch (referenceDate) một cách chính thức, nên ở
+    // đây tự tính lại y hệt logic đó (xem BudgetPeriodCalculator).
+    final (start, end) = BudgetPeriodCalculator.compute(
+      withId.periodType,
+      referenceDate: withId.referenceDate,
+      startDate: withId.startDate,
+      endDate: withId.endDate,
+    );
 
     final budget = Budget(
       id: withId.id!,
@@ -136,8 +147,10 @@ class BudgetRepositoryImpl implements BudgetRepository {
       currency: withId.currency ?? 'VND',
       amount: withId.amount,
       spentAmount: 0,
-      month: withId.month,
-      year: withId.year,
+      periodType: withId.periodType,
+      startDate: start,
+      endDate: end,
+      isRecurring: withId.isRecurring,
       categoryId: withId.categoryId,
       createdAt: DateTime.now(),
     );

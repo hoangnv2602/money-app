@@ -125,6 +125,27 @@ public class RecurringRuleServiceTests
         Assert.True(rule.NextRunDate > DateTime.UtcNow);
     }
 
+    /// <summary>
+    /// Job nền chạy trong tiến trình, không có request HTTP nên không có admin nào để
+    /// kiểm — đường gọi nội bộ này phải chạy được dù không đăng nhập.
+    /// </summary>
+    [Fact]
+    public async Task The_internal_entry_point_runs_without_an_authenticated_caller()
+    {
+        _currentUser.IsAuthenticated.Returns(false);
+        _currentUser.IsAdmin.Returns(false);
+        _currentUser.CustomerId.Returns((Guid?)null);
+
+        var occurrence = DateTime.UtcNow.AddDays(-1);
+        var rule = DueRule(occurrence);
+        _rules.GetActiveRulesDueAsync(Arg.Any<DateTime>()).Returns(new[] { rule });
+
+        var generated = await CreateService().ProcessDueRulesInternalAsync();
+
+        Assert.Single(generated);
+        await _transactions.Received(1).AddAsync(Arg.Any<Transaction>());
+    }
+
     [Fact]
     public async Task A_rule_past_its_end_date_is_deactivated()
     {

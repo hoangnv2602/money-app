@@ -16,6 +16,13 @@ class Category extends Equatable {
   /// Tên danh mục cha, kèm sẵn để hiển thị mà không phải tra thêm.
   final String? parentCategoryName;
 
+  /// Danh mục có sẵn của app; false là do người dùng tự tạo nên sửa/xoá được.
+  final bool isSystem;
+
+  /// False = đang ẩn. Chỉ các màn chọn danh mục bỏ qua; báo cáo và giao dịch cũ vẫn
+  /// cần nó để hiện tên.
+  final bool isActive;
+
   const Category({
     required this.id,
     required this.name,
@@ -25,6 +32,8 @@ class Category extends Equatable {
     this.groupName,
     this.parentCategoryId,
     this.parentCategoryName,
+    this.isSystem = true,
+    this.isActive = true,
   });
 
   /// Danh mục cấp cao nhất, có thể có danh mục con — khác với "không có cha" đơn
@@ -42,20 +51,22 @@ class Category extends Equatable {
       groupName: json['categoryGroupName'] as String?,
       parentCategoryId: json['parentCategoryId'] as String?,
       parentCategoryName: json['parentCategoryName'] as String?,
+      isSystem: json['isSystem'] as bool? ?? true,
+      isActive: json['isActive'] as bool? ?? true,
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'icon': icon,
-      'color': color,
-      'type': type,
-    };
-  }
-
   @override
-  List<Object?> get props =>
-      [id, name, icon, color, type, groupName, parentCategoryId, parentCategoryName];
+  List<Object?> get props => [
+        id,
+        name,
+        icon,
+        color,
+        type,
+        groupName,
+        parentCategoryId,
+        parentCategoryName,
+        isSystem,
+        isActive,
+      ];
 }

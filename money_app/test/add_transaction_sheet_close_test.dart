@@ -5,14 +5,21 @@ import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:money_app/core/database/app_database.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/core/finance/finance_local_datasource.dart';
 import 'package:money_app/core/finance/finance_service.dart';
+import 'package:money_app/core/settings/date_format_cubit.dart';
+import 'package:money_app/core/settings/money_format_cubit.dart';
+import 'package:money_app/core/settings/week_start_cubit.dart';
 import 'package:money_app/core/sync/dao/sync_dao.dart';
 import 'package:money_app/core/utils/money.dart';
 import 'package:money_app/core/widgets/note_editor_page.dart';
 import 'package:money_app/features/category/domain/entities/category.dart';
+import 'package:money_app/features/category/domain/entities/category_group.dart';
+import 'package:money_app/features/category/domain/requests/create_category_request.dart';
+import 'package:money_app/features/category/domain/requests/update_category_request.dart';
 import 'package:money_app/features/category/domain/repositories/category_repository.dart';
 import 'package:money_app/features/transaction/data/datasources/transaction_local_datasource.dart';
 import 'package:money_app/features/transaction/data/datasources/transaction_remote_datasource.dart';
@@ -81,7 +88,12 @@ class _FakeCategoryRepository implements CategoryRepository {
         Category(id: 'c-1', name: 'Ăn uống', icon: 'restaurant', color: '#FF6B6B', type: 2),
       ];
   @override
-  Future<Category> createCategory(Category category) => throw UnimplementedError();
+  Future<List<CategoryGroup>> getCategoryGroups() async => throw UnimplementedError();
+  @override
+  Future<Category> createCategory(CreateCategoryRequest request) async => throw UnimplementedError();
+  @override
+  Future<Category> updateCategory(String id, UpdateCategoryRequest request) async =>
+      throw UnimplementedError();
   @override
   Future<void> deleteCategory(String id) => throw UnimplementedError();
 }
@@ -120,6 +132,13 @@ void main() {
     sl.registerFactory<TransactionCubit>(() => cubit);
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
     sl.registerLazySingleton<CategoryRepository>(() => _FakeCategoryRepository());
+
+    SharedPreferences.setMockInitialValues({});
+    sl.registerSingletonAsync<SharedPreferences>(SharedPreferences.getInstance);
+    await sl.isReady<SharedPreferences>();
+    sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
+    sl.registerSingleton<DateFormatCubit>(DateFormatCubit(sl<SharedPreferences>()));
   });
 
   tearDown(() async {
@@ -200,7 +219,7 @@ void main() {
     await tester.tap(find.text('XONG'));
     await tester.pumpAndSettle();
 
-    final today = DateFormat('EEEE, dd/MM/yyyy', 'vi').format(DateTime.now());
+    final today = 'Hôm nay, ${DateFormat('dd/MM').format(DateTime.now())}';
     final yesterday = DateFormat('EEEE, dd/MM/yyyy', 'vi')
         .format(DateTime.now().subtract(const Duration(days: 1)));
 
@@ -233,7 +252,7 @@ void main() {
     }
 
     // Biểu thức hiện nguyên văn để người dùng kiểm lại được phép tính.
-    expect(find.text('45,000+5,000'), findsOneWidget);
+    expect(find.text('45.000+5.000'), findsOneWidget);
 
     // Còn phép tính chưa ra kết quả thì nút hiện "=" thay vì "XONG".
     expect(find.text('='), findsOneWidget);
@@ -243,13 +262,13 @@ void main() {
     await tester.pump();
 
     // Bấm "=" chỉ rút gọn biểu thức, chưa đóng bàn phím — nút đổi lại thành "XONG".
-    expect(find.text('50,000'), findsOneWidget, reason: 'rút gọn phép tính');
+    expect(find.text('50.000'), findsOneWidget, reason: 'rút gọn phép tính');
     expect(find.text('XONG'), findsOneWidget);
 
     await tester.tap(find.text('XONG'));
     await tester.pumpAndSettle();
 
-    expect(find.text('50,000'), findsOneWidget, reason: 'chốt lại thành kết quả');
+    expect(find.text('50.000'), findsOneWidget, reason: 'chốt lại thành kết quả');
     expect(find.text('XONG'), findsNothing, reason: 'bàn phím đóng sau khi xong');
   });
 

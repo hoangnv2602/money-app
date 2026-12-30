@@ -2,10 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:money_app/core/di/injection.dart';
+import 'package:money_app/core/settings/week_start_cubit.dart';
 import 'package:money_app/core/widgets/app_date_picker.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('vi'));
+
+  // AppDatePickerDialog đọc sl<WeekStartCubit>() để biết ngày đầu tuần — cần đăng ký
+  // trước mỗi test, không thì mở lịch là ném lỗi "not registered".
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    sl.registerSingletonAsync<SharedPreferences>(SharedPreferences.getInstance);
+    await sl.isReady<SharedPreferences>();
+    sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
+  });
+
+  tearDown(() => sl.reset());
 
   /// Mở lịch và trả về ngày người dùng chọn.
   Future<DateTime?> open(

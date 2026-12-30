@@ -17,6 +17,7 @@ export default function proxy(request: NextRequest) {
     pathname.startsWith("/admin-users") ||
     pathname.startsWith("/categories") ||
     pathname.startsWith("/category-groups") ||
+    pathname.startsWith("/currencies") ||
     pathname.startsWith("/customers") ||
     pathname.startsWith("/permissions") ||
     pathname.startsWith("/profile") ||

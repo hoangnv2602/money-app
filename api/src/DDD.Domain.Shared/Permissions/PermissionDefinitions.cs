@@ -55,6 +55,15 @@ public static class PermissionDefinitions
         public const string Delete = "subscription-plans.delete";
     }
 
+    public static class Currencies
+    {
+        public const string Module = "Currencies";
+        public const string View = "currencies.view";
+        public const string Create = "currencies.create";
+        public const string Update = "currencies.update";
+        public const string Delete = "currencies.delete";
+    }
+
     public static class AdminUsers
     {
         public const string Module = "Admin Users";
@@ -112,6 +121,11 @@ public static class PermissionDefinitions
         new(SubscriptionPlans.Create, "Thêm gói thuê bao", SubscriptionPlans.Module),
         new(SubscriptionPlans.Update, "Sửa gói thuê bao",  SubscriptionPlans.Module),
         new(SubscriptionPlans.Delete, "Xoá gói thuê bao",  SubscriptionPlans.Module),
+
+        new(Currencies.View,   "Xem đơn vị tiền tệ",       Currencies.Module),
+        new(Currencies.Create, "Thêm đơn vị tiền tệ",      Currencies.Module),
+        new(Currencies.Update, "Sửa đơn vị tiền tệ",       Currencies.Module),
+        new(Currencies.Delete, "Xoá đơn vị tiền tệ",       Currencies.Module),
 
         new(AdminUsers.View,   "Xem tài khoản admin",      AdminUsers.Module),
         new(AdminUsers.Create, "Thêm tài khoản admin",     AdminUsers.Module),

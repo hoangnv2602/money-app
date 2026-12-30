@@ -4,6 +4,7 @@ using DDD.Auth;
 using DDD.Budgets;
 using DDD.Categories;
 using DDD.Common;
+using DDD.Currencies;
 using DDD.Customers;
 using DDD.Dashboard;
 using DDD.Devices;
@@ -50,6 +51,7 @@ public static class ApplicationExtensions
         services.AddScoped<ICustomerDeviceService, CustomerDeviceService>();
         services.AddScoped<IPushDispatchService, PushDispatchService>();
         services.AddScoped<IExchangeRateService, ExchangeRateService>();
+        services.AddScoped<ICurrencyService, CurrencyService>();
 
         return services;
     }

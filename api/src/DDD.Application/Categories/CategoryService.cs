@@ -132,6 +132,8 @@ public class CategoryService : ICategoryService
         if (!type.IsUserSelectable())
             throw new ArgumentException("Danh mục chỉ dùng cho thu nhập, chi tiêu hoặc vay/nợ.");
 
+        var name = RequireName(request.Name);
+
         await ValidateParentAsync(request.ParentCategoryId, request.CategoryGroupId, type);
 
         // Admin tạo danh mục hệ thống (CustomerId null); customer tạo danh mục riêng.
@@ -140,7 +142,7 @@ public class CategoryService : ICategoryService
         var category = new Category
         {
             CustomerId = ownerId,
-            Name = request.Name,
+            Name = name,
             Color = request.Color,
             Icon = request.Icon,
             CategoryGroupId = request.CategoryGroupId,
@@ -182,7 +184,7 @@ public class CategoryService : ICategoryService
             }
         }
 
-        if (request.Name != null) category.Name = request.Name;
+        if (request.Name != null) category.Name = RequireName(request.Name);
         if (request.Color != null) category.Color = request.Color;
         if (request.Icon != null) category.Icon = request.Icon;
         if (request.SortOrder.HasValue) category.SortOrder = request.SortOrder;
@@ -204,7 +206,7 @@ public class CategoryService : ICategoryService
         // Xoá danh mục đang được tham chiếu sẽ làm hỏng lịch sử giao dịch; ẩn đi là đủ.
         if (await _categoryRepository.IsInUseAsync(id))
             throw new InvalidOperationException(
-                "Danh mục đang được dùng ở giao dịch nên không xoá được. Hãy tắt (IsActive = false) thay vì xoá.");
+                "Danh mục đang được dùng nên không xoá được. Bạn có thể ẩn danh mục này thay vì xoá.");
 
         // Xoá danh mục cha mà còn con thì các con thành mồ côi, hiện lẫn vào cấp cao nhất
         // ngoài ý muốn — bắt xử lý con trước.
@@ -240,6 +242,14 @@ public class CategoryService : ICategoryService
 
         if (parent.TransactionType != type)
             throw new ArgumentException("Danh mục con phải cùng loại thu/chi với danh mục cha.");
+    }
+
+    private static string RequireName(string? name)
+    {
+        var trimmed = name?.Trim();
+        if (string.IsNullOrEmpty(trimmed)) throw new ArgumentException("Tên danh mục không được để trống.");
+        if (trimmed.Length > 100) throw new ArgumentException("Tên danh mục tối đa 100 ký tự.");
+        return trimmed;
     }
 
     private bool CanRead(Category category)

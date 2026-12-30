@@ -98,11 +98,11 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppTheme.cardColor,
           elevation: 0,
           title: Text(
             isEditing ? l10n.editReminder : l10n.newReminder,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppTheme.textPrimary,
@@ -150,10 +150,10 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
                       children: [
                         GestureDetector(
                           onTap: () => setState(() => _messageController.clear()),
-                          child: const Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
+                          child: Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
                         ),
                         const SizedBox(width: 8),
-                        const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+                        Icon(Icons.chevron_right, color: AppTheme.textSecondary),
                       ],
                     ),
             ),
@@ -194,10 +194,10 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
                               _relatedId = null;
                               _relatedName = null;
                             }),
-                            child: const Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
+                            child: Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
                           ),
                           const SizedBox(width: 8),
-                          const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+                          Icon(Icons.chevron_right, color: AppTheme.textSecondary),
                         ],
                       ),
               ),
@@ -237,7 +237,7 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
         child: Text(
           l10n.reminderTypeLabel,
-          style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+          style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
         ),
       ),
       Padding(
@@ -265,7 +265,7 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
   Widget _buildSaveBar(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
-      color: Colors.white,
+      color: AppTheme.cardColor,
       child: SafeArea(
         child: SizedBox(
           width: double.infinity,
@@ -345,7 +345,7 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
               .map((o) => ListTile(
                     title: Text(o.name),
                     trailing: o.id == _relatedId
-                        ? const Icon(Icons.check, color: AppTheme.primaryColor)
+                        ? Icon(Icons.check, color: AppTheme.primaryColor)
                         : null,
                     onTap: () {
                       Navigator.pop(ctx);
@@ -370,7 +370,11 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
         await cubit.close();
 
         if (state is! BudgetLoaded) return [];
-        return state.budgets.map((b) => _RelatedOption(b.id, b.name)).toList();
+        // Kỳ dự kiến mang id của kỳ gốc — để lọt vào đây thì một ngân sách hiện nhiều lần.
+        return state.budgets
+            .where((b) => !b.isProjected)
+            .map((b) => _RelatedOption(b.id, b.name))
+            .toList();
       }
 
       final cubit = sl<WalletCubit>();

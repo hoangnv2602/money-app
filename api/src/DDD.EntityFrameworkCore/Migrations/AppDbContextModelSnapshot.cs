@@ -186,16 +186,28 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("HasRecurredForward")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
-                    b.Property<int>("Month")
-                        .HasColumnType("integer");
+                    b.Property<bool>("IsRecurring")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<int>("PeriodType")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -203,28 +215,27 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.Property<Guid?>("WalletId")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("Year")
-                        .HasColumnType("integer");
-
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("WalletId");
 
-                    b.HasIndex("CustomerId", "Year", "Month");
+                    b.HasIndex("CustomerId", "StartDate", "EndDate");
 
-                    b.HasIndex("CustomerId", "CategoryId", "WalletId", "Currency", "Year", "Month")
+                    b.HasIndex("IsRecurring", "HasRecurredForward", "IsActive", "EndDate");
+
+                    b.HasIndex("CustomerId", "CategoryId", "WalletId", "Currency", "StartDate")
                         .IsUnique()
                         .HasFilter("\"DeletedAt\" IS NULL");
 
-                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("CustomerId", "CategoryId", "WalletId", "Currency", "Year", "Month"), false);
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("CustomerId", "CategoryId", "WalletId", "Currency", "StartDate"), false);
 
                     b.ToTable("Budgets", null, t =>
                         {
                             t.HasCheckConstraint("CK_Budgets_Amount_Positive", "\"Amount\" > 0");
 
-                            t.HasCheckConstraint("CK_Budgets_Month_Range", "\"Month\" BETWEEN 1 AND 12");
+                            t.HasCheckConstraint("CK_Budgets_EndDate_After_StartDate", "\"EndDate\" >= \"StartDate\"");
                         });
                 });
 
@@ -325,6 +336,47 @@ namespace DDD.EntityFrameworkCore.Migrations
                     b.HasIndex("ParentId");
 
                     b.ToTable("CategoryGroups", (string)null);
+                });
+
+            modelBuilder.Entity("DDD.Currencies.Currency", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Symbol")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("Currencies", (string)null);
                 });
 
             modelBuilder.Entity("DDD.Customers.Customer", b =>

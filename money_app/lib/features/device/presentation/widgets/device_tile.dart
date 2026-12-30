@@ -64,7 +64,7 @@ class DeviceTile extends StatelessWidget {
       ),
       subtitle: Text(
         l10n.lastActive(device.lastSeenLabel),
-        style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+        style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
       ),
       trailing: trailing,
     );

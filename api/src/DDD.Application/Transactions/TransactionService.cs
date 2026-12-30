@@ -88,6 +88,8 @@ public class TransactionService : ITransactionService
             NetAmount = totals.Income - totals.Expense,
             TotalTransferIn = totals.TransferIn,
             TotalTransferOut = totals.TransferOut,
+            TotalAdjustmentIncrease = totals.AdjustmentIncrease,
+            TotalAdjustmentDecrease = totals.AdjustmentDecrease,
             TransactionCount = totals.Count
         };
     }
@@ -197,7 +199,22 @@ public class TransactionService : ITransactionService
         EnsureAmountPositive(request.Amount);
         EnsureTextFits(request.Description, request.Note);
         EnsureHasTimeZone(request.TransactionDate, "Ngày giao dịch");
-        await EnsureCategoryMatchesAsync(request.CategoryId, type, request.WalletId);
+
+        // Điều chỉnh số dư không thuộc danh mục nào, giống hai vế chuyển ví — ngược lại,
+        // giao dịch thường luôn phải có danh mục.
+        if (type.IsAdjustment())
+        {
+            if (request.CategoryId.HasValue)
+                throw new ArgumentException("Giao dịch điều chỉnh số dư không được gán danh mục.");
+        }
+        else if (!request.CategoryId.HasValue)
+        {
+            throw new ArgumentException("Phải chọn danh mục.");
+        }
+        else
+        {
+            await EnsureCategoryMatchesAsync(request.CategoryId.Value, type, request.WalletId);
+        }
 
         var transaction = new Transaction
         {
@@ -350,7 +367,12 @@ public class TransactionService : ITransactionService
         await _transactionRepository.DeleteAsync(id);
     }
 
-    /// <summary>Người dùng chỉ được tự nhập Income/Expense/Debt; chuyển tiền đi qua CreateTransferAsync.</summary>
+    /// <summary>
+    /// Chấp nhận Income/Expense/Debt/DebtOut (giao dịch thường, có danh mục) và
+    /// AdjustmentIncrease/AdjustmentDecrease (điều chỉnh số dư, không danh mục).
+    /// Chuyển tiền đi qua <see cref="CreateTransferAsync"/> vì nó tạo hai bản ghi liên kết,
+    /// không phải một giao dịch đơn lẻ như các loại còn lại.
+    /// </summary>
     private static TransactionType ParseUserType(int value)
     {
         if (!Enum.IsDefined(typeof(TransactionType), value))
@@ -358,7 +380,7 @@ public class TransactionService : ITransactionService
 
         var type = (TransactionType)value;
 
-        if (!type.IsUserSelectable())
+        if (!type.IsUserSelectable() && !type.IsAdjustment())
             throw new ArgumentException("Giao dịch chuyển tiền phải tạo qua endpoint chuyển tiền.");
 
         return type;
@@ -462,6 +484,7 @@ public class TransactionService : ITransactionService
             CounterWalletId = t.CounterWalletId,
             CounterWalletName = t.CounterWallet?.Name,
             IsTransfer = t.IsTransfer,
+            IsAdjustment = t.TransactionType.IsAdjustment(),
             IsRecurring = t.IsRecurring,
             CreatedAt = t.CreatedAt
         };

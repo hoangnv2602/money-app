@@ -125,7 +125,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         l10n.separatePlanNote,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w600,
                           color: AppTheme.textSecondary,
                         ),

@@ -1,9 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:money_app/core/di/injection.dart';
+import 'package:money_app/core/settings/money_format_cubit.dart';
 import 'package:money_app/features/transaction/presentation/widgets/amount_keypad.dart';
 
 void main() {
+  // `AmountKeypad.format`/`.suggestionsFor` đọc sl<MoneyFormatCubit>() qua
+  // `AppMoneyFormat` — cần đăng ký trước mỗi test, không thì gọi là ném lỗi "not
+  // registered".
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    sl.registerSingletonAsync<SharedPreferences>(SharedPreferences.getInstance);
+    await sl.isReady<SharedPreferences>();
+    sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
+  });
+
+  tearDown(() => sl.reset());
+
   group('tính biểu thức', () {
     test('số thuần', () {
       expect(AmountKeypad.evaluate('50000'), 50000);
@@ -37,15 +52,15 @@ void main() {
 
   group('hiển thị', () {
     test('chèn dấu phân cách nghìn', () {
-      expect(AmountKeypad.format('10000000'), '10,000,000');
+      expect(AmountKeypad.format('10000000'), '10.000.000');
     });
 
     test('giữ nguyên phép tính đang gõ', () {
-      expect(AmountKeypad.format('45000+5000'), '45,000+5,000');
+      expect(AmountKeypad.format('45000+5000'), '45.000+5.000');
     });
 
     test('giữ dấu chấm đang gõ dở', () {
-      expect(AmountKeypad.format('1000.'), '1,000.');
+      expect(AmountKeypad.format('1000.'), '1.000.');
     });
 
     test('rỗng thì hiện 0', () {
@@ -170,7 +185,7 @@ void main() {
         ),
       ));
 
-      await tester.tap(find.text('60,000'));
+      await tester.tap(find.text('60.000'));
       await tester.pump();
 
       expect(expression, '60000');

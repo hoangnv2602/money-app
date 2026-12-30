@@ -122,8 +122,8 @@ void main() {
 
       final mine = FinanceCalculator.spent(
         rows: rows,
-        month: b['month'] as int,
-        year: b['year'] as int,
+        startDate: DateTime.parse(b['startDate'] as String),
+        endDate: DateTime.parse(b['endDate'] as String),
         currency: b['currency'] as String,
         // Phải dùng đúng mốc lúc chụp: giao dịch ghi cho ngày mai chưa tính vào hạn
         // mức, nên chạy test ở thời điểm khác sẽ ra số khác.
@@ -206,19 +206,22 @@ void main() {
       expect(future, isNotEmpty, reason: 'dữ liệu demo có giao dịch ghi trước');
 
       final sample = future.firstWhere((r) => r.type == TxnType.expense);
+      final monthStart = DateTime.utc(sample.date.year, sample.date.month, 1);
+      final monthEnd = DateTime.utc(sample.date.year, sample.date.month + 1, 1)
+          .subtract(const Duration(days: 1));
 
       final spent = FinanceCalculator.spent(
         rows: rows,
-        month: sample.date.month,
-        year: sample.date.year,
+        startDate: monthStart,
+        endDate: monthEnd,
         currency: sample.currency,
         now: capturedAt,
       );
 
       final spentIfCounted = FinanceCalculator.spent(
         rows: rows,
-        month: sample.date.month,
-        year: sample.date.year,
+        startDate: monthStart,
+        endDate: monthEnd,
         currency: sample.currency,
         now: sample.date.add(const Duration(days: 1)),
       );

@@ -72,9 +72,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chooseLanguage => 'Chọn ngôn ngữ';
 
   @override
-  String get languageSystemDefault => 'Theo hệ điều hành';
-
-  @override
   String get languageVietnamese => 'Tiếng Việt';
 
   @override
@@ -152,7 +149,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get support => 'Hỗ trợ';
 
   @override
-  String get aboutUs => 'Về chúng tôi';
+  String get aboutUs => 'Về ứng dụng';
 
   @override
   String get logout => 'Đăng xuất';
@@ -210,7 +207,20 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get changePasswordLogsOutOtherDevices =>
-      'Đổi xong, mọi thiết bị sẽ phải đăng nhập lại.';
+      'Đổi xong, bạn có thể chọn đăng xuất khỏi các thiết bị khác đang đăng nhập.';
+
+  @override
+  String get logoutAllDevicesTitle => 'Đăng xuất khỏi thiết bị khác?';
+
+  @override
+  String get logoutAllDevicesQuestion =>
+      'Bạn có muốn đăng xuất khỏi tất cả các thiết bị khác đang đăng nhập không?';
+
+  @override
+  String get keepAllDevicesLoggedIn => 'Không, giữ nguyên';
+
+  @override
+  String get logoutAllDevicesConfirm => 'Đăng xuất tất cả';
 
   @override
   String get cancel => 'Huỷ';
@@ -337,6 +347,80 @@ class AppLocalizationsVi extends AppLocalizations {
   String get totalIncome => 'Tổng thu';
 
   @override
+  String get reportPageTitle => 'Báo cáo';
+
+  @override
+  String get netIncomeLabel => 'Thu nhập ròng';
+
+  @override
+  String get viewDetailsAction => 'Xem chi tiết';
+
+  @override
+  String get netIncomeDetailTitle => 'Chi tiết thu nhập ròng';
+
+  @override
+  String get expenseDetailTitle => 'Chi tiết khoản chi';
+
+  @override
+  String get incomeShortLabel => 'Khoản thu';
+
+  @override
+  String get expenseShortLabel => 'Khoản chi';
+
+  @override
+  String get reportByGroupLabel => 'Báo cáo theo nhóm';
+
+  @override
+  String get viewGroupReportAction => 'Xem báo cáo theo nhóm';
+
+  @override
+  String get debtLabel => 'Nợ';
+
+  @override
+  String get lendLabel => 'Cho vay';
+
+  @override
+  String get otherShortLabel => 'Khác';
+
+  @override
+  String get chooseWalletScopeTitle => 'Chọn phạm vi xem';
+
+  @override
+  String get reportHelpMessage =>
+      'Số liệu tính từ giao dịch đã ghi trong máy, theo kỳ và phạm vi ví đang chọn ở trên. Khoản vay được tính vào Khoản thu, trả nợ/cho vay được tính vào Khoản chi vì cả hai đều làm đổi số dư ví thật.';
+
+  @override
+  String get noDataForPeriod => 'Chưa có giao dịch nào trong kỳ này';
+
+  @override
+  String get chooseGroupLabel => 'Chọn nhóm';
+
+  @override
+  String get chooseGroupToViewReport => 'Chọn 1 nhóm để xem báo cáo';
+
+  @override
+  String get dailyAverageLabel => 'Trung bình hàng ngày';
+
+  @override
+  String get compareToThreeMonthsAvgLabel =>
+      'So sánh với trung bình 3 tháng trước';
+
+  @override
+  String get showAction => 'Hiện';
+
+  @override
+  String get hideAction => 'Ẩn';
+
+  @override
+  String get detailsTabLabel => 'Chi tiết';
+
+  @override
+  String get trendTabLabel => 'Xu hướng';
+
+  @override
+  String get transactionListLink => 'Danh sách giao dịch';
+
+  @override
   String get overspent => 'Tiêu quá thu';
 
   @override
@@ -460,6 +544,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get currencyLabel => 'Đơn vị tiền tệ';
+
+  @override
+  String get currencyListLoadError =>
+      'Không tải được danh sách đơn vị tiền tệ. Kiểm tra mạng rồi thử lại.';
 
   @override
   String get linkedBank => 'Ngân hàng liên kết';
@@ -625,6 +713,40 @@ class AppLocalizationsVi extends AppLocalizations {
   String get afterTransfer => 'Sau khi chuyển';
 
   @override
+  String get balanceAdjustmentTitle => 'Điều chỉnh số dư';
+
+  @override
+  String get currentBalanceLabel => 'Số dư hiện tại';
+
+  @override
+  String get actualBalanceLabel => 'Số dư thực tế';
+
+  @override
+  String get chooseWalletToAdjustTitle => 'Chọn ví cần điều chỉnh';
+
+  @override
+  String get balanceAlreadyMatchesMessage =>
+      'Số dư đã khớp, không cần điều chỉnh.';
+
+  @override
+  String balanceAdjustmentIncreasePreview(String amount) {
+    return 'Số dư sẽ tăng thêm $amount';
+  }
+
+  @override
+  String balanceAdjustmentDecreasePreview(String amount) {
+    return 'Số dư sẽ giảm $amount';
+  }
+
+  @override
+  String get balanceAdjustmentSavedLog => 'Đã điều chỉnh số dư';
+
+  @override
+  String balanceAdjustmentFailedLog(String message) {
+    return 'Không điều chỉnh được: $message';
+  }
+
+  @override
   String get duplicate => 'Sao chép';
 
   @override
@@ -709,6 +831,69 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get transferFromOtherWalletTooltip =>
       'Tiền chuyển từ ví khác của bạn sang.\nKhông phải thu nhập hay chi tiêu nên không tính vào hai dòng trên.';
+
+  @override
+  String get balanceAdjustmentRow => 'Điều chỉnh số dư';
+
+  @override
+  String get balanceAdjustmentTooltip =>
+      'Số dư ví được vá lại cho khớp thực tế.\nKhông phải thu nhập hay chi tiêu nên không tính vào hai dòng trên.';
+
+  @override
+  String get moreOptionsSheetTitle => 'Tuỳ chọn khác';
+
+  @override
+  String get viewByGroupMenuItem => 'Xem theo nhóm';
+
+  @override
+  String get bulkDeleteMenuItem => 'Xoá nhiều giao dịch';
+
+  @override
+  String get adjustBalanceMenuItem => 'Điều chỉnh số dư';
+
+  @override
+  String get syncWalletMenuItem => 'Đồng bộ ví';
+
+  @override
+  String get syncWalletSuccessLog => 'Đã đồng bộ';
+
+  @override
+  String syncWalletFailedLog(String message) {
+    return 'Đồng bộ thất bại: $message';
+  }
+
+  @override
+  String selectedCountLabel(int count) {
+    return 'Đã chọn $count';
+  }
+
+  @override
+  String get cancelSelectionTooltip => 'Huỷ chọn';
+
+  @override
+  String get deleteSelectedAction => 'Xoá';
+
+  @override
+  String deleteSelectedConfirmTitle(int count) {
+    return 'Xoá $count giao dịch?';
+  }
+
+  @override
+  String get deleteSelectedConfirmMessage =>
+      'Số dư ví sẽ được tính lại. Giao dịch chuyển tiền được chọn sẽ xoá luôn vế đối ứng ở ví kia.';
+
+  @override
+  String deleteSelectedFailedLog(int failed, int total, String message) {
+    return 'Xoá $failed/$total giao dịch không thành công: $message';
+  }
+
+  @override
+  String deleteSelectedSuccessLog(int count) {
+    return 'Đã xoá $count giao dịch';
+  }
+
+  @override
+  String get selectModeEnterTooltip => 'Chọn nhiều';
 
   @override
   String noMatchingLoadedTransactions(String keyword) {
@@ -798,21 +983,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get spentLabel => 'Đã chi';
 
   @override
-  String get totalLimit => 'Tổng hạn mức';
-
-  @override
   String get overLimit => 'Vượt';
 
   @override
   String get remaining => 'Còn lại';
-
-  @override
-  String daysLeftInMonth(int days) {
-    return 'Còn $days ngày trong tháng';
-  }
-
-  @override
-  String get spendingByGroup => 'Chi tiêu theo nhóm';
 
   @override
   String get deleteBudgetTitle => 'Xoá ngân sách';
@@ -820,11 +994,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String deleteBudgetConfirmMessage(String name) {
     return 'Xoá hạn mức \"$name\"?';
-  }
-
-  @override
-  String overBudgetByAmount(String amount, String unit) {
-    return 'vượt $amount $unit';
   }
 
   @override
@@ -837,23 +1006,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String get addBudget => 'Thêm ngân sách';
 
   @override
-  String get monthApplied => 'Tháng áp dụng';
-
-  @override
   String get saveChanges => 'Lưu thay đổi';
 
   @override
   String get lockedFieldsNote =>
-      'Không đổi được danh mục và tháng sau khi tạo. Muốn đổi thì xoá ngân sách này rồi tạo lại.';
+      'Không đổi được danh mục và kỳ áp dụng sau khi tạo. Muốn đổi thì xoá ngân sách này rồi tạo lại.';
 
   @override
-  String duplicateBudgetTotalMessage(int month, int year) {
-    return 'Tháng $month/$year đã có ngân sách tổng. Hãy sửa ngân sách đó thay vì tạo mới.';
+  String duplicateBudgetTotalMessage(String range) {
+    return 'Đã có ngân sách tổng cho kỳ $range. Hãy sửa ngân sách đó thay vì tạo mới.';
   }
 
   @override
-  String duplicateBudgetCategoryMessage(int month, int year, String category) {
-    return 'Tháng $month/$year đã có ngân sách cho danh mục $category.';
+  String duplicateBudgetCategoryMessage(String range, String category) {
+    return 'Đã có ngân sách cho danh mục $category trùng kỳ $range.';
   }
 
   @override
@@ -861,7 +1027,53 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get budgetCalculationExplanation =>
-      'Số đã tiêu chỉ tính giao dịch chi trong tháng và ở ví cùng loại tiền. Giao dịch ghi trước cho tháng sau chưa được tính vào. Mỗi danh mục chỉ có một ngân sách trong một tháng.';
+      'Số đã tiêu chỉ tính giao dịch chi trong đúng kỳ và ở ví cùng loại tiền. Giao dịch ghi trước cho kỳ sau chưa được tính vào. Mỗi danh mục chỉ có một ngân sách trong một kỳ, hai kỳ không được chồng lấp ngày lên nhau.';
+
+  @override
+  String get periodTypeLabel => 'Loại kỳ';
+
+  @override
+  String get choosePeriodType => 'Chọn loại kỳ';
+
+  @override
+  String get periodTypeDay => 'Ngày';
+
+  @override
+  String get periodTypeWeek => 'Tuần';
+
+  @override
+  String get periodTypeMonth => 'Tháng';
+
+  @override
+  String get periodTypeQuarter => 'Quý';
+
+  @override
+  String get periodTypeYear => 'Năm';
+
+  @override
+  String get periodTypeAll => 'Tất cả';
+
+  @override
+  String get periodTypeCustom => 'Tuỳ chỉnh';
+
+  @override
+  String get timeRangeSheetTitle => 'Khoảng thời gian';
+
+  @override
+  String get periodAppliedLabel => 'Kỳ áp dụng';
+
+  @override
+  String get customStartDateLabel => 'Từ ngày';
+
+  @override
+  String get customEndDateLabel => 'Đến ngày';
+
+  @override
+  String get repeatBudgetLabel => 'Lặp lại';
+
+  @override
+  String get repeatBudgetHelpText =>
+      'Hết kỳ này, hệ thống tự tạo kỳ kế tiếp cùng độ dài và cùng hạn mức.';
 
   @override
   String get editRecurringTransactionTitle => 'Sửa giao dịch định kỳ';
@@ -902,18 +1114,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String dayNumber(int day) {
     return 'Ngày $day';
   }
-
-  @override
-  String get transactionTypeLabel => 'Loại giao dịch';
-
-  @override
-  String get typeExpense => 'Chi tiêu';
-
-  @override
-  String get typeIncome => 'Thu nhập';
-
-  @override
-  String get typeDebt => 'Vay/Nợ';
 
   @override
   String recurringSummaryAnchor(int day) {
@@ -1228,4 +1428,370 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get convertHelperNote =>
       'Chỉ để gợi ý số tiền lúc nhập, không tự quy đổi vào số dư hay tổng.';
+
+  @override
+  String get insightWeekTitle => 'Tuần này so với tuần trước';
+
+  @override
+  String get insightMonthTitle => 'Tháng này so với tháng trước';
+
+  @override
+  String get thisWeekLabel => 'Tuần này';
+
+  @override
+  String get lastWeekLabel => 'Tuần trước';
+
+  @override
+  String get thisMonthLabel => 'Tháng này';
+
+  @override
+  String get noPreviousPeriodToCompare => 'Chưa có dữ liệu kỳ trước để so sánh';
+
+  @override
+  String get insightHelpText =>
+      'So sánh tiền vào và tiền ra giữa hai kỳ liền nhau, chỉ mang tính tham khảo — không ảnh hưởng tới số dư hay các tổng đã lưu.';
+
+  @override
+  String get settingsTitle => 'Cài Đặt';
+
+  @override
+  String get displaySection => 'Hiển thị';
+
+  @override
+  String get systemSection => 'Hệ thống';
+
+  @override
+  String get databaseSection => 'Cơ sở dữ liệu';
+
+  @override
+  String get firstDayOfWeekLabel => 'Chọn ngày đầu tuần';
+
+  @override
+  String get weekdayMonday => 'Thứ hai';
+
+  @override
+  String get weekdaySunday => 'Chủ nhật';
+
+  @override
+  String get moneyDisplayStyleLabel => 'Kiểu hiển thị số tiền';
+
+  @override
+  String get moneyAbbreviateLabel => 'Rút gọn số tiền';
+
+  @override
+  String get moneyShowCurrencyUnitLabel => 'Hiển thị đơn vị tiền tệ';
+
+  @override
+  String get moneyAlwaysShowDecimalsSection => 'Luôn hiện phần thập phân';
+
+  @override
+  String get moneyDecimalSeparatorSection => 'Phân cách phần thập phân';
+
+  @override
+  String get moneyNegativeStyleSection => 'Kiểu số dương/âm';
+
+  @override
+  String get moneyNegativeStyleDefault => 'Màu sắc mặc định';
+
+  @override
+  String get moneyNegativeStyleSign => 'Sử dụng dấu +/-';
+
+  @override
+  String get moneyNegativeStyleParentheses => 'Sử dụng dấu ( )';
+
+  @override
+  String get dateFormatLabel => 'Định dạng thời gian';
+
+  @override
+  String get overviewDisplayModeLabel => 'Chế độ hiển thị Tổng quan';
+
+  @override
+  String get chooseOverviewDisplayMode => 'Chọn chế độ hiển thị';
+
+  @override
+  String get overviewModeMoneyInOut => 'Tiền vào/Tiền ra';
+
+  @override
+  String get overviewModeBalance => 'Số dư đầu/cuối';
+
+  @override
+  String get openingBalanceLabel => 'Số dư đầu kỳ';
+
+  @override
+  String get closingBalanceLabel => 'Số dư cuối kỳ';
+
+  @override
+  String get todayAllowance => 'Hôm nay còn được chi';
+
+  @override
+  String get todayAllowanceOver => 'Đã vượt ngân sách tháng';
+
+  @override
+  String todayAllowanceBasis(int days) {
+    return 'Theo ngân sách tháng, còn $days ngày';
+  }
+
+  @override
+  String get monthlyLimitTitle => 'Hạn mức các kỳ tháng';
+
+  @override
+  String periodLimitTitle(String period) {
+    return 'Hạn mức kỳ $period';
+  }
+
+  @override
+  String daysLeftPerDay(int days, String amount) {
+    return 'Còn $days ngày, mỗi ngày $amount';
+  }
+
+  @override
+  String daysLeftOnly(int days) {
+    return 'Còn $days ngày';
+  }
+
+  @override
+  String get budgetGroupMonthly => 'Theo tháng';
+
+  @override
+  String get budgetGroupOther => 'Kỳ khác';
+
+  @override
+  String budgetOverBy(String amount) {
+    return 'Vượt $amount';
+  }
+
+  @override
+  String budgetLeft(String amount) {
+    return 'Còn $amount';
+  }
+
+  @override
+  String budgetLimitOf(String amount) {
+    return 'Hạn mức $amount';
+  }
+
+  @override
+  String get budgetProjected => 'Dự kiến';
+
+  @override
+  String get noBudgetsForFilter => 'Không có ngân sách nào thuộc loại kỳ này';
+
+  @override
+  String budgetAfterSaving(String name, String left, String after) {
+    return 'Ngân sách $name còn $left, sau khoản này còn $after';
+  }
+
+  @override
+  String budgetAfterSavingOver(String name, String left, String over) {
+    return 'Ngân sách $name còn $left, khoản này làm vượt $over';
+  }
+
+  @override
+  String budgetAlreadyOver(String name, String over) {
+    return 'Ngân sách $name đã vượt $over';
+  }
+
+  @override
+  String get filterAll => 'Tất cả';
+
+  @override
+  String get filterExpense => 'Chi tiêu';
+
+  @override
+  String get filterIncome => 'Thu nhập';
+
+  @override
+  String get filterDebt => 'Vay/Nợ';
+
+  @override
+  String get filterTransfer => 'Chuyển ví';
+
+  @override
+  String get noTransactionsOfType =>
+      'Không có giao dịch nào thuộc loại này trong kỳ';
+
+  @override
+  String get moneyDifference => 'Chênh lệch';
+
+  @override
+  String get otherCategory => 'Khác';
+
+  @override
+  String get accountGroupMoney => 'Tiền của tôi';
+
+  @override
+  String get accountGroupSecurity => 'Bảo mật và cài đặt';
+
+  @override
+  String get freePlanShort => 'Miễn phí';
+
+  @override
+  String get todayShort => 'Hôm nay';
+
+  @override
+  String get themeDark => 'Tối';
+
+  @override
+  String get themeSystem => 'Theo hệ thống';
+
+  @override
+  String get forgotPassword => 'Quên mật khẩu?';
+
+  @override
+  String get forgotPasswordTitle => 'Quên mật khẩu';
+
+  @override
+  String get forgotPasswordIntro =>
+      'Nhập email bạn dùng để đăng ký. Chúng tôi sẽ gửi liên kết để bạn đặt mật khẩu mới.';
+
+  @override
+  String get sendResetLink => 'Gửi liên kết';
+
+  @override
+  String get backToLogin => 'Về màn đăng nhập';
+
+  @override
+  String get resendResetLink => 'Chưa nhận được? Gửi lại';
+
+  @override
+  String get resetLinkSentTitle => 'Kiểm tra hộp thư';
+
+  @override
+  String resetLinkSentMessage(String email) {
+    return 'Nếu $email đã đăng ký, bạn sẽ nhận được liên kết đặt lại mật khẩu trong vài phút. Nhớ xem cả mục thư rác.';
+  }
+
+  @override
+  String get deleteAccount => 'Xoá tài khoản';
+
+  @override
+  String get deleteForever => 'Xoá vĩnh viễn';
+
+  @override
+  String get deleteAccountWarningTitle => 'Không thể khôi phục';
+
+  @override
+  String get deleteAccountWarning =>
+      'Toàn bộ ví, giao dịch, ngân sách, mục tiêu, nhắc nhở và gói đang dùng sẽ bị xoá khỏi máy chủ và máy này. Nếu cần giữ lại, hãy xuất file CSV trước.';
+
+  @override
+  String get deleteAccountPasswordHint => 'Nhập mật khẩu để xác nhận';
+
+  @override
+  String get deleteAccountGoogleHint =>
+      'Đăng ký bằng Google nên không có mật khẩu?';
+
+  @override
+  String get confirmWithGoogle => 'Xác nhận bằng Google';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Xoá tài khoản này?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Mọi dữ liệu sẽ mất ngay và không lấy lại được.';
+
+  @override
+  String get addCategory => 'Thêm danh mục';
+
+  @override
+  String get editCategory => 'Sửa danh mục';
+
+  @override
+  String get categoryNameHint => 'Tên danh mục';
+
+  @override
+  String get categoryGroupLabel => 'Nhóm';
+
+  @override
+  String get chooseCategoryGroup => 'Chọn nhóm';
+
+  @override
+  String get colorLabel => 'Màu';
+
+  @override
+  String get iconLabel => 'Biểu tượng';
+
+  @override
+  String get myCategoriesSection => 'Của bạn';
+
+  @override
+  String get systemCategoriesSection => 'Có sẵn';
+
+  @override
+  String get noCustomCategories => 'Bạn chưa tạo danh mục nào. Chạm để thêm.';
+
+  @override
+  String get categoryHidden => 'Đang ẩn';
+
+  @override
+  String get hideCategory => 'Ẩn';
+
+  @override
+  String get showCategory => 'Hiện lại';
+
+  @override
+  String deleteCategoryTitle(String name) {
+    return 'Xoá danh mục $name?';
+  }
+
+  @override
+  String get deleteCategoryMessage =>
+      'Giao dịch và ngân sách của bạn không bị ảnh hưởng. Danh mục đang được dùng thì chỉ ẩn được, không xoá được.';
+
+  @override
+  String get accountGroupInfo => 'Thông tin';
+
+  @override
+  String get contactUs => 'Liên hệ';
+
+  @override
+  String get openSourceLicenses => 'Giấy phép mã nguồn mở';
+
+  @override
+  String get aboutDescription =>
+      'Ghi chép thu chi, theo dõi ví, ngân sách và mục tiêu tiết kiệm của riêng bạn.';
+
+  @override
+  String get faqCurrencyQ => 'Vì sao ví USD không được cộng vào tổng?';
+
+  @override
+  String get faqCurrencyA =>
+      'Mỗi loại tiền được tính riêng, app không tự quy đổi. Tỉ giá thay đổi hằng ngày nên cộng chung sẽ cho ra số dư không có thật.';
+
+  @override
+  String get faqFutureQ =>
+      'Giao dịch của tháng sau có bị trừ vào ngân sách không?';
+
+  @override
+  String get faqFutureA =>
+      'Chưa. Giao dịch ghi trước chỉ được tính vào số đã chi khi tới đúng ngày của nó.';
+
+  @override
+  String get faqAllowanceQ => '\"Hôm nay còn được chi\" tính thế nào?';
+
+  @override
+  String get faqAllowanceA =>
+      'Lấy phần còn lại của ngân sách tháng chia đều cho số ngày còn lại, tính cả hôm nay. Chưa đặt ngân sách tháng thì thẻ này không hiện.';
+
+  @override
+  String get faqOfflineQ => 'Mất mạng có ghi được không?';
+
+  @override
+  String get faqOfflineA =>
+      'Ví, giao dịch và ngân sách vẫn ghi được, app tự gửi lên khi có mạng lại. Danh mục, nhắc nhở và giao dịch định kỳ thì cần có mạng.';
+
+  @override
+  String get faqCategoryQ => 'Vì sao không xoá được danh mục?';
+
+  @override
+  String get faqCategoryA =>
+      'Danh mục đang có giao dịch, ngân sách hoặc lịch định kỳ dùng tới thì chỉ ẩn được. Ẩn rồi nó không hiện khi chọn nữa, còn lịch sử vẫn giữ nguyên.';
+
+  @override
+  String get faqDeviceQ => 'Đổi điện thoại thì dữ liệu có mất không?';
+
+  @override
+  String get faqDeviceA =>
+      'Không. Đăng nhập cùng tài khoản trên máy mới là dữ liệu tự tải về. Nhớ mở app khi có mạng trên máy cũ trước, để những gì ghi lúc mất mạng được gửi lên.';
 }

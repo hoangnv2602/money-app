@@ -18,7 +18,7 @@ public interface ICategoryRepository
     Task UpdateAsync(Category category);
     Task DeleteAsync(Guid id);
 
-    /// <summary>Danh mục đã được dùng ở giao dịch nào chưa — xoá sẽ làm hỏng lịch sử.</summary>
+    /// <summary>Đang được giao dịch, ngân sách hay lịch định kỳ nào dùng — xoá thì chúng mất tên danh mục.</summary>
     Task<bool> IsInUseAsync(Guid categoryId);
 
     /// <summary>Có danh mục con nào chưa — chặn xoá hoặc biến thành con của nơi khác.</summary>

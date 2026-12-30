@@ -35,10 +35,18 @@ public interface IAuthService
     /// <summary>Thu hồi refresh token của phiên hiện tại; bỏ trống thì thu hồi mọi phiên.</summary>
     Task LogoutAsync(string? refreshToken);
     /// <summary>
-    /// Đổi mật khẩu của chính người đang đăng nhập. Sai mật khẩu hiện tại thì từ chối,
-    /// đổi xong thu hồi mọi phiên để thiết bị khác phải đăng nhập lại.
+    /// Đổi mật khẩu của chính người đang đăng nhập. Sai mật khẩu hiện tại thì từ chối.
+    /// [logoutAllDevices] true thì thu hồi mọi phiên (kể cả phiên đang gọi) để mọi
+    /// thiết bị phải đăng nhập lại; false thì chỉ đổi mật khẩu, giữ nguyên phiên đang
+    /// đăng nhập — người dùng tự chọn ở màn đổi mật khẩu.
     /// </summary>
-    Task ChangePasswordAsync(string currentPassword, string newPassword);
+    Task ChangePasswordAsync(string currentPassword, string newPassword, bool logoutAllDevices);
+
+    /// <summary>
+    /// Xoá vĩnh viễn tài khoản khách hàng đang đăng nhập cùng toàn bộ dữ liệu của họ.
+    /// Không khôi phục được.
+    /// </summary>
+    Task DeleteAccountAsync(DeleteAccountRequest request);
 
     Task ForgotPasswordAsync(string email);
     Task ResetPasswordAsync(string token, string newPassword);

@@ -8,6 +8,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/google_logo.dart';
 import '../../../device/presentation/widgets/device_limit_sheet.dart';
 import '../cubit/auth_cubit.dart';
+import 'forgot_password_page.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -73,6 +74,13 @@ class _LoginPageState extends State<LoginPage> {
       }
     }
   }
+
+  void _openForgotPassword() => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ForgotPasswordPage(initialEmail: _emailController.text.trim()),
+        ),
+      );
 
   Future<void> _submitGoogle() async {
     _lastAttemptWasGoogle = true;
@@ -222,7 +230,15 @@ class _LoginPageState extends State<LoginPage> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 32),
+                    if (_isLogin)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: _openForgotPassword,
+                          child: Text(l10n.forgotPassword),
+                        ),
+                      ),
+                    SizedBox(height: _isLogin ? 12 : 32),
                     BlocBuilder<AuthCubit, AuthState>(
                       builder: (context, state) {
                         final isLoading = state is AuthLoading;
@@ -250,7 +266,7 @@ class _LoginPageState extends State<LoginPage> {
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: Text(
                             l10n.or,
-                            style: const TextStyle(color: AppTheme.textSecondary),
+                            style: TextStyle(color: AppTheme.textSecondary),
                           ),
                         ),
                         const Expanded(child: Divider()),
@@ -264,9 +280,9 @@ class _LoginPageState extends State<LoginPage> {
                         return OutlinedButton(
                           onPressed: isLoading ? null : _submitGoogle,
                           style: OutlinedButton.styleFrom(
-                            backgroundColor: Colors.white,
+                            backgroundColor: AppTheme.cardColor,
                             foregroundColor: AppTheme.textPrimary,
-                            side: const BorderSide(color: Color(0xFFE2E8F0)),
+                            side: BorderSide(color: AppTheme.borderColor),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),

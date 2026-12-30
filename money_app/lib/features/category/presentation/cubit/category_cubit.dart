@@ -3,6 +3,7 @@ import '../../../../core/cubit/safe_cubit.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/repositories/category_repository.dart';
+import '../../domain/requests/update_category_request.dart';
 
 part 'category_state.dart';
 
@@ -11,31 +12,25 @@ class CategoryCubit extends SafeCubit<CategoryState> {
 
   CategoryCubit(this._repository) : super(CategoryInitial());
 
-  Future<void> loadCategories() async {
-    emit(CategoryLoading());
+  Future<void> loadCategories({bool forceRefresh = false}) async {
+    if (state is! CategoryLoaded) emit(CategoryLoading());
     try {
-      final categories = await _repository.getCategories();
-      emit(CategoryLoaded(categories));
+      emit(CategoryLoaded(await _repository.getCategories(forceRefresh: forceRefresh)));
     } catch (e) {
-      emit(CategoryError(AppException.from(e).message));
+      // Tải mới hỏng mà trên màn đang có danh sách thì giữ lại, đừng thay bằng màn lỗi.
+      if (state is! CategoryLoaded) emit(CategoryError(AppException.from(e).message));
     }
   }
 
-  Future<void> createCategory(Category category) async {
-    try {
-      await _repository.createCategory(category);
-      await loadCategories();
-    } catch (e) {
-      emit(CategoryError(AppException.from(e).message));
-    }
+  /// Hai thao tác dưới không tự bắt lỗi: người gọi cần biết vì sao hỏng để hỏi tiếp
+  /// ("đang được dùng, ẩn đi nhé?"), chuyển thành state lỗi là mất cả danh sách.
+  Future<void> setActive(String id, bool isActive) async {
+    await _repository.updateCategory(id, UpdateCategoryRequest(isActive: isActive));
+    await loadCategories();
   }
 
   Future<void> deleteCategory(String id) async {
-    try {
-      await _repository.deleteCategory(id);
-      await loadCategories();
-    } catch (e) {
-      emit(CategoryError(AppException.from(e).message));
-    }
+    await _repository.deleteCategory(id);
+    await loadCategories();
   }
 }

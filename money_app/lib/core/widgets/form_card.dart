@@ -17,9 +17,9 @@ class FormCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardColor,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: AppTheme.borderColor),
       ),
       child: Column(children: children),
     );
@@ -33,7 +33,7 @@ class FormDivider extends StatelessWidget {
   const FormDivider({super.key, this.indent = 16});
 
   @override
-  Widget build(BuildContext context) => Divider(height: 1, indent: indent, color: const Color(0xFFF1F5F9));
+  Widget build(BuildContext context) => Divider(height: 1, indent: indent, color: AppTheme.subtleColor);
 }
 
 /// Icon đặt trong khung vuông bo góc, nền là màu chính pha loãng — kiểu icon dùng cho
@@ -42,18 +42,21 @@ class FormDivider extends StatelessWidget {
 /// trong form đều nên bọc bằng widget này thay vì đặt [Icon] thẳng.
 class LeadingIconChip extends StatelessWidget {
   final IconData icon;
-  final Color color;
+  /// Null = màu chủ đạo.
+  final Color? color;
   final double size;
 
   const LeadingIconChip({
     super.key,
     required this.icon,
-    this.color = AppTheme.primaryColor,
+    this.color,
     this.size = 40,
   });
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? AppTheme.primaryColor;
+
     return Container(
       width: size,
       height: size,
@@ -70,7 +73,7 @@ class LeadingIconChip extends StatelessWidget {
 /// chạm để mở picker — cùng kiểu với ô chọn ví/ngày ở màn Thêm giao dịch.
 class FormFieldRow extends StatelessWidget {
   final IconData? icon;
-  final Color iconColor;
+  final Color? iconColor;
   final String label;
   final String value;
   final Color? valueColor;
@@ -82,7 +85,7 @@ class FormFieldRow extends StatelessWidget {
   const FormFieldRow({
     super.key,
     this.icon,
-    this.iconColor = AppTheme.primaryColor,
+    this.iconColor,
     required this.label,
     required this.value,
     this.valueColor,
@@ -107,7 +110,7 @@ class FormFieldRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                  Text(label, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
                   const SizedBox(height: 2),
                   Text(
                     value,
@@ -125,7 +128,7 @@ class FormFieldRow extends StatelessWidget {
             const SizedBox(width: 8),
             trailing ??
                 (onTap != null
-                    ? const Icon(Icons.chevron_right, color: AppTheme.textSecondary)
+                    ? Icon(Icons.chevron_right, color: AppTheme.textSecondary)
                     : const SizedBox.shrink()),
           ],
         ),
@@ -139,26 +142,32 @@ class FormFieldRow extends StatelessWidget {
 /// với các dòng chọn khác trong cùng thẻ, thay vì để [TextField] trần không có icon.
 class FormTextField extends StatelessWidget {
   final IconData icon;
-  final Color iconColor;
+  final Color? iconColor;
   final TextEditingController controller;
   final String? hintText;
   final int maxLines;
   final TextInputType? keyboardType;
   final bool readOnly;
+  final bool obscureText;
   final VoidCallback? onTap;
   final ValueChanged<String>? onChanged;
+
+  /// Nút cuối dòng, ví dụ icon con mắt ẩn/hiện mật khẩu.
+  final Widget? suffixIcon;
 
   const FormTextField({
     super.key,
     required this.icon,
-    this.iconColor = AppTheme.primaryColor,
+    this.iconColor,
     required this.controller,
     this.hintText,
     this.maxLines = 1,
     this.keyboardType,
     this.readOnly = false,
+    this.obscureText = false,
     this.onTap,
     this.onChanged,
+    this.suffixIcon,
   });
 
   @override
@@ -176,15 +185,17 @@ class FormTextField extends StatelessWidget {
           Expanded(
             child: TextField(
               controller: controller,
-              maxLines: maxLines,
+              maxLines: obscureText ? 1 : maxLines,
+              obscureText: obscureText,
               keyboardType: keyboardType,
               readOnly: readOnly,
               onTap: onTap,
               onChanged: onChanged,
-              style: const TextStyle(fontSize: 15, color: AppTheme.textPrimary),
+              style: TextStyle(fontSize: 15, color: AppTheme.textPrimary),
               decoration: InputDecoration(
                 hintText: hintText,
-                hintStyle: const TextStyle(color: AppTheme.textSecondary),
+                hintStyle: TextStyle(color: AppTheme.textSecondary),
+                suffixIcon: suffixIcon,
                 filled: false,
                 // Theme chung của app đặt sẵn enabledBorder/focusedBorder (viền hộp bo
                 // góc) cho mọi TextField — chỉ đặt `border` thôi không đè được hai
@@ -209,7 +220,7 @@ class FormTextField extends StatelessWidget {
 /// đứng một mình đầu form không bị nhẹ hều so với ô số tiền ngay bên dưới.
 class FormLabeledTextField extends StatelessWidget {
   final IconData icon;
-  final Color iconColor;
+  final Color? iconColor;
   final String label;
   final TextEditingController controller;
   final String? hintText;
@@ -218,7 +229,7 @@ class FormLabeledTextField extends StatelessWidget {
   const FormLabeledTextField({
     super.key,
     required this.icon,
-    this.iconColor = AppTheme.primaryColor,
+    this.iconColor,
     required this.label,
     required this.controller,
     this.hintText,
@@ -237,18 +248,18 @@ class FormLabeledTextField extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                Text(label, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
                 TextField(
                   controller: controller,
                   onChanged: onChanged,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.textPrimary,
                   ),
                   decoration: InputDecoration(
                     hintText: hintText,
-                    hintStyle: const TextStyle(
+                    hintStyle: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.normal,
                       color: AppTheme.textSecondary,

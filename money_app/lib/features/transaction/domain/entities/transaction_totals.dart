@@ -14,6 +14,11 @@ class TransactionTotals extends Equatable {
   final double transferIn;
   final double transferOut;
 
+  /// Điều chỉnh số dư tăng/giảm, cùng lý do với [transferIn]/[transferOut]: không phải
+  /// thu nhập/chi tiêu thật nên đứng ngoài [income]/[expense].
+  final double adjustmentIncrease;
+  final double adjustmentDecrease;
+
   /// Loại tiền mà hai tổng trên được tính theo. Giao dịch ở ví khác loại tiền **không**
   /// được cộng vào — app không có tỷ giá.
   final String currency;
@@ -26,6 +31,8 @@ class TransactionTotals extends Equatable {
     this.expense = 0,
     this.transferIn = 0,
     this.transferOut = 0,
+    this.adjustmentIncrease = 0,
+    this.adjustmentDecrease = 0,
     this.currency = 'VND',
     this.count = 0,
   });
@@ -34,7 +41,17 @@ class TransactionTotals extends Equatable {
 
   bool get hasTransfers => transferIn != 0 || transferOut != 0;
 
+  bool get hasAdjustments => adjustmentIncrease != 0 || adjustmentDecrease != 0;
+
   @override
-  List<Object?> get props =>
-      [income, expense, transferIn, transferOut, currency, count];
+  List<Object?> get props => [
+        income,
+        expense,
+        transferIn,
+        transferOut,
+        adjustmentIncrease,
+        adjustmentDecrease,
+        currency,
+        count,
+      ];
 }

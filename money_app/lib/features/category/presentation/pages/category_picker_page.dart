@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../domain/entities/category.dart';
+import 'category_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Màn chọn danh mục.
@@ -23,12 +24,16 @@ class CategoryPickerPage extends StatefulWidget {
   /// riêng) — hiện đủ ba tab lúc đó chỉ khiến người dùng chọn nhầm loại không hợp lệ.
   final bool showTypeTabs;
 
+  /// Có nút tạo danh mục mới. Màn báo cáo thì không: danh mục vừa tạo chưa có gì để xem.
+  final bool allowCreate;
+
   const CategoryPickerPage({
     super.key,
     required this.categories,
     this.selected,
     this.initialTab = 0,
     this.showTypeTabs = true,
+    this.allowCreate = true,
   });
 
   @override
@@ -59,6 +64,8 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
 
     return widget.categories.where((c) {
       if (!_tabTypeGroups[_tab].contains(c.type)) return false;
+      // Báo cáo vẫn phải xem được danh mục đang ẩn, vì lịch sử của nó còn đó.
+      if (!c.isActive && widget.allowCreate && c.id != widget.selected?.id) return false;
       if (keyword.isEmpty) return true;
 
       // Tìm cả theo tên nhóm: gõ "ăn" phải ra được mọi danh mục trong nhóm Ăn uống.
@@ -92,18 +99,27 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
         backgroundColor: AppTheme.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppTheme.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppTheme.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           l10n.chooseCategory,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w600,
             color: AppTheme.textPrimary,
           ),
         ),
         centerTitle: true,
+        actions: [
+          // Tab Vay/Nợ không có: xem [CategoryFormPage].
+          if (widget.allowCreate && _tab != 2)
+            IconButton(
+              icon: Icon(Icons.add, color: AppTheme.textPrimary),
+              tooltip: l10n.addCategory,
+              onPressed: _create,
+            ),
+        ],
       ),
       body: Column(
         children: [
@@ -125,6 +141,20 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
     );
   }
 
+  /// Tạo xong là chọn luôn: người dùng mở màn này vì thiếu đúng danh mục đó.
+  Future<void> _create() async {
+    final created = await Navigator.push<Category>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CategoryFormPage(
+          initialType: _tab == 1 ? 1 : 2,
+          lockType: !widget.showTypeTabs,
+        ),
+      ),
+    );
+    if (created != null && mounted) Navigator.pop(context, created);
+  }
+
   Widget _buildTabs(AppLocalizations l10n) {
     final tabLabels = [l10n.tabExpense, l10n.tabIncome, l10n.tabDebt];
 
@@ -132,7 +162,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: AppTheme.subtleColor,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
@@ -145,7 +175,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
-                    color: _tab == i ? Colors.white : Colors.transparent,
+                    color: _tab == i ? AppTheme.cardColor : Colors.transparent,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
@@ -171,7 +201,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardColor,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -182,7 +212,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
               children: [
                 Text(
                   groupName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.textSecondary,
@@ -236,7 +266,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
         decoration: BoxDecoration(
           border: isLast
               ? null
-              : const Border(bottom: BorderSide(color: Color(0xFFF1F5F9))),
+              : Border(bottom: BorderSide(color: AppTheme.subtleColor)),
         ),
         child: Row(
           children: [
@@ -259,7 +289,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
               ),
             ),
             if (isSelected)
-              const Icon(Icons.check_circle, color: AppTheme.primaryColor, size: 22),
+              Icon(Icons.check_circle, color: AppTheme.primaryColor, size: 22),
           ],
         ),
       ),
@@ -275,7 +305,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
               ? l10n.noCategoriesForThisType
               : l10n.noCategoriesMatching(_keyword),
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppTheme.textSecondary),
+          style: TextStyle(color: AppTheme.textSecondary),
         ),
       ),
     );
@@ -285,7 +315,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
   /// nhất để tới đúng danh mục.
   Widget _buildSearch(AppLocalizations l10n) {
     return Container(
-      color: Colors.white,
+      color: AppTheme.cardColor,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: SafeArea(
         top: false,
@@ -293,9 +323,9 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
           onChanged: (value) => setState(() => _keyword = value),
           decoration: InputDecoration(
             hintText: l10n.search,
-            prefixIcon: const Icon(Icons.search, color: AppTheme.textSecondary),
+            prefixIcon: Icon(Icons.search, color: AppTheme.textSecondary),
             filled: true,
-            fillColor: const Color(0xFFF1F5F9),
+            fillColor: AppTheme.subtleColor,
             contentPadding: EdgeInsets.zero,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(24),

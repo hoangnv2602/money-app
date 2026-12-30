@@ -1,36 +1,88 @@
 import 'package:flutter/material.dart';
 
+/// Bảng màu của app, đổi theo giao diện sáng/tối.
+///
+/// Các màu phụ thuộc giao diện là getter chứ không phải hằng số, để mọi màn đọc cùng một
+/// tên mà ra đúng màu đang dùng. Vì vậy không đặt được chúng trong biểu thức `const`.
+/// Đổi giao diện xong phải dựng lại cả cây widget — xem `MoneyApp`.
 class AppTheme {
-  static const Color primaryColor = Color(0xFF6366F1);
+  AppTheme._();
+
+  static Brightness _brightness = Brightness.light;
+
+  static Brightness get brightness => _brightness;
+  static bool get isDark => _brightness == Brightness.dark;
+
+  static void apply(Brightness brightness) => _brightness = brightness;
+
+  static Color _pick(int light, int dark) => Color(isDark ? dark : light);
+
+  // Bản tối sáng hơn một chút: #6366F1 trên nền thẻ tối chỉ đạt tương phản ~3:1, chữ
+  // nhỏ như "Xem tất cả" đọc không nổi.
+  static Color get primaryColor => _pick(0xFF6366F1, 0xFF7C82F6);
   static const Color secondaryColor = Color(0xFF8B5CF6);
-  static const Color backgroundColor = Color(0xFFF8FAFC);
-  static const Color cardColor = Colors.white;
-  static const Color textPrimary = Color(0xFF1E293B);
-  static const Color textSecondary = Color(0xFF64748B);
   static const Color successColor = Color(0xFF22C55E);
   static const Color errorColor = Color(0xFFEF4444);
   static const Color warningColor = Color(0xFFF59E0B);
 
-  static ThemeData get lightTheme {
+  static Color get backgroundColor => _pick(0xFFF8FAFC, 0xFF0F172A);
+
+  /// Nền thẻ, thanh tiêu đề, bảng trượt.
+  static Color get cardColor => _pick(0xFFFFFFFF, 0xFF1E293B);
+
+  /// Nền ô nhập, dải chọn tab, vạch ngăn giữa các dòng.
+  static Color get subtleColor => _pick(0xFFF1F5F9, 0xFF2B3950);
+
+  /// Viền thẻ và phần chưa chạy của thanh tiến độ.
+  static Color get borderColor => _pick(0xFFE2E8F0, 0xFF3B4A61);
+
+  static Color get textPrimary => _pick(0xFF1E293B, 0xFFF1F5F9);
+  static Color get textSecondary => _pick(0xFF64748B, 0xFF9FB0C7);
+
+  /// Làm sáng các màu icon đậm (tím, chàm...) khi nền tối, không thì chìm vào nền thẻ.
+  static Color onSurface(Color color) =>
+      isDark ? Color.lerp(color, Colors.white, 0.35)! : color;
+
+  static ThemeData get theme {
+    OutlineInputBorder inputBorder(Color color, [double width = 1]) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: color, width: width),
+        );
+
     return ThemeData(
       useMaterial3: true,
+      brightness: _brightness,
       // Một khai báo ở đây là mọi Text trong app đổi theo; các chỗ đặt TextStyle riêng
       // chỉ chỉnh cỡ/độ đậm nên vẫn kế thừa font này.
       fontFamily: 'Roboto',
       colorScheme: ColorScheme.fromSeed(
         seedColor: primaryColor,
+        brightness: _brightness,
         primary: primaryColor,
         secondary: secondaryColor,
         surface: backgroundColor,
         error: errorColor,
       ),
       scaffoldBackgroundColor: backgroundColor,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: Colors.white,
+      appBarTheme: AppBarTheme(
+        backgroundColor: cardColor,
         foregroundColor: textPrimary,
         elevation: 0,
+        // Mặc định của Material 3 là ám thêm màu lên thanh tiêu đề khi nội dung cuộn bên dưới.
+        scrolledUnderElevation: 0,
         centerTitle: true,
+        titleTextStyle: TextStyle(
+          fontFamily: 'Roboto',
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: textPrimary,
+        ),
       ),
+      // Không khai thì Material 3 tự pha nền hộp thoại và bảng trượt từ màu chủ đạo, ra
+      // sắc khác hẳn nền thẻ của app.
+      dialogTheme: DialogThemeData(backgroundColor: cardColor),
+      bottomSheetTheme: BottomSheetThemeData(backgroundColor: cardColor),
+      popupMenuTheme: PopupMenuThemeData(color: cardColor),
       cardTheme: CardThemeData(
         color: cardColor,
         elevation: 2,
@@ -50,23 +102,11 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: primaryColor, width: 2),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: errorColor),
-        ),
+        fillColor: cardColor,
+        border: inputBorder(borderColor),
+        enabledBorder: inputBorder(borderColor),
+        focusedBorder: inputBorder(primaryColor, 2),
+        errorBorder: inputBorder(errorColor),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
     );

@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_money_format.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import 'add_transaction_page.dart';
@@ -56,7 +57,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
         backgroundColor: AppTheme.backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppTheme.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppTheme.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
@@ -67,7 +68,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
               onPressed: _openEdit,
               child: Text(
                 l10n.edit,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.primaryColor,
@@ -88,14 +89,14 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
   }
 
   Widget _buildSummaryCard() {
-    final amount = NumberFormat.decimalPattern().format(_transaction.amount);
+    final amount = AppMoneyFormat.decimal(_transaction.amount);
     final dateFormat =
         DateFormat('EEEE, d MMMM y', Localizations.localeOf(context).languageCode);
 
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardColor,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -119,7 +120,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
               Expanded(
                 child: Text(
                   _transaction.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.textPrimary,
@@ -172,7 +173,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(fontSize: 15, color: AppTheme.textPrimary),
+            style: TextStyle(fontSize: 15, color: AppTheme.textPrimary),
           ),
         ),
       ],
@@ -182,7 +183,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
   Widget _buildActions(AppLocalizations l10n) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardColor,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(

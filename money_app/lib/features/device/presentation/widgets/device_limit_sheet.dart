@@ -38,7 +38,7 @@ Future<String?> showDeviceLimitSheet(
                   Expanded(
                     child: Text(
                       l10n.deviceLimitReachedTitle(maxDevices),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.textPrimary,
@@ -50,7 +50,7 @@ Future<String?> showDeviceLimitSheet(
               const SizedBox(height: 8),
               Text(
                 message,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppTheme.textSecondary,
                   height: 1.4,
                 ),
@@ -58,7 +58,7 @@ Future<String?> showDeviceLimitSheet(
               const SizedBox(height: 4),
               Text(
                 l10n.chooseDeviceToLogoutHint,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppTheme.textSecondary,
                   height: 1.4,
                 ),

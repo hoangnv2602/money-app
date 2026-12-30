@@ -538,7 +538,7 @@ public class AuthService : IAuthService
             await _deviceService.RevokeAsync(device.Id);
     }
 
-    public async Task ChangePasswordAsync(string currentPassword, string newPassword)
+    public async Task ChangePasswordAsync(string currentPassword, string newPassword, bool logoutAllDevices)
     {
         if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 6)
             throw new ArgumentException("Mật khẩu mới phải có ít nhất 6 ký tự.", nameof(newPassword));
@@ -573,8 +573,38 @@ public class AuthService : IAuthService
         customer.UpdatedAt = DateTime.UtcNow;
         await _customerRepository.UpdateAsync(customer);
 
-        // Đổi mật khẩu là để cắt truy cập của kẻ khác, nên mọi phiên cũ phải chết theo.
-        await _refreshTokenRepository.DeleteByCustomerIdAsync(customer.Id);
+        // Mặc định đổi mật khẩu là để cắt truy cập của kẻ khác nên thu hồi mọi phiên,
+        // nhưng người dùng có thể chỉ muốn đổi mật khẩu mà vẫn giữ các thiết bị đang
+        // đăng nhập (ví dụ chính họ đang dùng cả điện thoại lẫn máy tính).
+        if (logoutAllDevices)
+            await _refreshTokenRepository.DeleteByCustomerIdAsync(customer.Id);
+    }
+
+    public async Task DeleteAccountAsync(DeleteAccountRequest request)
+    {
+        var customerId = _currentUser.CustomerId
+            ?? throw new ForbiddenAccessException("Chỉ tài khoản khách hàng mới tự xoá được tài khoản.");
+
+        var customer = await _customerRepository.GetByIdAsync(customerId)
+            ?? throw new InvalidCredentialsException("Phiên đăng nhập không hợp lệ.");
+
+        if (!string.IsNullOrWhiteSpace(request.GoogleIdToken))
+        {
+            var payload = await _googleAuthVerifier.VerifyAsync(request.GoogleIdToken);
+
+            if (!payload.EmailVerified
+                || !string.Equals(payload.Email, customer.Email, StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("Tài khoản Google vừa chọn không khớp với tài khoản đang đăng nhập.");
+        }
+        // Sai mật khẩu ở đây là 400 chứ không phải 401: phiên vẫn hợp lệ, trả 401 thì app
+        // tưởng token hết hạn, đi làm mới phiên rồi gửi lại yêu cầu xoá lần nữa.
+        else if (string.IsNullOrEmpty(request.Password)
+            || !_passwordHasher.Verify(request.Password, customer.PasswordHash))
+        {
+            throw new ArgumentException("Mật khẩu không đúng.");
+        }
+
+        await _customerRepository.DeleteAsync(customer.Id);
     }
 
     /// <summary>

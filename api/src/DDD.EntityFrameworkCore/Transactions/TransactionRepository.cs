@@ -106,6 +106,7 @@ public class TransactionRepository : ITransactionRepository
             .SumAsync(t => (decimal?)(
                 t.TransactionType == TransactionType.Expense || t.TransactionType == TransactionType.TransferOut
                     || t.TransactionType == TransactionType.DebtOut
+                    || t.TransactionType == TransactionType.AdjustmentDecrease
                     ? -t.Amount
                     : t.Amount)) ?? 0m;
     }
@@ -124,6 +125,7 @@ public class TransactionRepository : ITransactionRepository
                 Net = g.Sum(t =>
                     t.TransactionType == TransactionType.Expense || t.TransactionType == TransactionType.TransferOut
                         || t.TransactionType == TransactionType.DebtOut
+                        || t.TransactionType == TransactionType.AdjustmentDecrease
                         ? -t.Amount
                         : t.Amount)
             })
@@ -133,43 +135,46 @@ public class TransactionRepository : ITransactionRepository
     }
 
     public async Task<decimal> GetSpentAmountAsync(
-        Guid customerId, Guid? walletId, Guid? categoryId, int month, int year, string currency)
+        Guid customerId, Guid? walletId, Guid? categoryId, DateTime startDate, DateTime endDate, string currency)
     {
-        return await SpentQuery(customerId, walletId, categoryId, month, year, currency)
+        return await SpentQuery(customerId, walletId, categoryId, startDate, endDate, currency)
             .SumAsync(t => (decimal?)t.Amount) ?? 0m;
     }
 
     public async Task<IReadOnlyDictionary<Guid, decimal>> GetSpentAmountsAsync(IEnumerable<Budget> budgets)
     {
-        // Mỗi ngân sách có bộ lọc riêng (ví/danh mục khác nhau) nên không gộp được thành
-        // một GROUP BY. Số ngân sách của một người trong một tháng rất nhỏ và mỗi truy vấn
-        // là một SUM đi thẳng qua index, nên vòng lặp này chấp nhận được.
+        // Mỗi ngân sách có bộ lọc riêng (kỳ/ví/danh mục khác nhau) nên không gộp được
+        // thành một GROUP BY. Số ngân sách của một người rất nhỏ và mỗi truy vấn là một
+        // SUM đi thẳng qua index, nên vòng lặp này chấp nhận được.
         var result = new Dictionary<Guid, decimal>();
 
         foreach (var budget in budgets)
         {
             result[budget.Id] = await GetSpentAmountAsync(
                 budget.CustomerId, budget.WalletId, budget.CategoryId,
-                budget.Month, budget.Year, budget.Currency);
+                budget.StartDate, budget.EndDate, budget.Currency);
         }
 
         return result;
     }
 
     private IQueryable<Transaction> SpentQuery(
-        Guid customerId, Guid? walletId, Guid? categoryId, int month, int year, string currency)
+        Guid customerId, Guid? walletId, Guid? categoryId, DateTime startDate, DateTime endDate, string currency)
     {
         // Chỉ tính khoản chi thật: chuyển tiền giữa hai ví của cùng người dùng không phải chi tiêu.
         // Lọc theo loại tiền của ví — hạn mức tính bằng VND không được cộng khoản chi bằng USD.
         // Khoản ghi cho ngày tương lai chưa tiêu nên chưa trừ vào hạn mức.
+        // EndDate là mốc 00:00 của ngày cuối kỳ (bao gồm) nên phải so sánh "< ngày kế
+        // tiếp", không thì bỏ sót giao dịch ghi sau nửa đêm của chính ngày cuối kỳ.
         var now = DateTime.UtcNow;
+        var exclusiveEnd = endDate.Date.AddDays(1);
 
         var query = _context.Transactions
             .Where(t => t.TransactionType == TransactionType.Expense
                 && t.Wallet!.CustomerId == customerId
                 && t.Wallet.Currency == currency
-                && t.TransactionDate.Month == month
-                && t.TransactionDate.Year == year
+                && t.TransactionDate >= startDate.Date
+                && t.TransactionDate < exclusiveEnd
                 && t.TransactionDate <= now);
 
         if (walletId.HasValue)
@@ -248,7 +253,7 @@ public class TransactionRepository : ITransactionRepository
             .ToListAsync();
 
         var cashFlow = grouped
-            .Where(r => r.Type != TransactionType.TransferIn && r.Type != TransactionType.TransferOut)
+            .Where(r => !r.Type.IsTransfer() && !r.Type.IsAdjustment())
             .Select(r => (r.Type, r.Total))
             .ToList();
 
@@ -260,6 +265,8 @@ public class TransactionRepository : ITransactionRepository
             Expense: SumOutgoing(cashFlow),
             TransferIn: SumOf(TransactionType.TransferIn),
             TransferOut: SumOf(TransactionType.TransferOut),
+            AdjustmentIncrease: SumOf(TransactionType.AdjustmentIncrease),
+            AdjustmentDecrease: SumOf(TransactionType.AdjustmentDecrease),
             Count: count);
     }
 

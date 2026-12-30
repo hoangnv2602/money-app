@@ -3,9 +3,10 @@ import 'package:drift/drift.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/utils/money.dart';
 import '../../domain/entities/budget.dart';
+import '../../domain/entities/budget_period_type.dart';
 
 abstract class BudgetLocalDataSource {
-  Future<List<Budget>> getBudgets({int? month, int? year, String? walletId});
+  Future<List<Budget>> getBudgets({String? walletId});
   Future<Budget?> getBudget(String id);
   /// [isSynced] false = ngân sách tạo tại máy, chưa đẩy lên được.
   Future<void> saveBudgets(List<Budget> budgets, {bool isSynced = true});
@@ -18,16 +19,10 @@ class BudgetLocalDataSourceImpl implements BudgetLocalDataSource {
   BudgetLocalDataSourceImpl(this._database);
 
   @override
-  Future<List<Budget>> getBudgets({
-    int? month,
-    int? year,
-    String? walletId,
-  }) async {
+  Future<List<Budget>> getBudgets({String? walletId}) async {
     final query = _database.select(_database.budgetsTable)
       ..where((tbl) => tbl.isDeleted.equals(false));
 
-    if (month != null) query.where((tbl) => tbl.month.equals(month));
-    if (year != null) query.where((tbl) => tbl.year.equals(year));
     if (walletId != null) query.where((tbl) => tbl.walletId.equals(walletId));
 
     final rows = await query.get();
@@ -79,8 +74,10 @@ class BudgetLocalDataSourceImpl implements BudgetLocalDataSource {
       currency: row.currency,
       amount: Money.fromStorage(row.amount),
       spentAmount: 0,
-      month: row.month,
-      year: row.year,
+      periodType: BudgetPeriodType.fromValue(row.periodType),
+      startDate: row.startDate,
+      endDate: row.endDate,
+      isRecurring: row.isRecurring,
       categoryId: row.categoryId,
       isActive: row.isActive,
       createdAt: row.createdAt,
@@ -95,8 +92,10 @@ class BudgetLocalDataSourceImpl implements BudgetLocalDataSource {
       categoryId: Value(budget.categoryId),
       amount: Money.toStorage(budget.amount),
       currency: Value(budget.currency),
-      month: budget.month,
-      year: budget.year,
+      periodType: Value(budget.periodType.value),
+      startDate: budget.startDate,
+      endDate: budget.endDate,
+      isRecurring: Value(budget.isRecurring),
       isActive: Value(budget.isActive),
       createdAt: Value(budget.createdAt),
       isSynced: Value(isSynced),

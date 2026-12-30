@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/form_card.dart';
+import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../../core/widgets/note_editor_page.dart';
 import '../../../transaction/presentation/pages/transfer_page.dart';
 import '../../domain/entities/wallet.dart';
@@ -99,9 +100,9 @@ class _WalletDetailContent extends StatelessWidget {
           ),
           _buildPill(
             label: l10n.edit,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => WalletFormPage.edit(wallet)),
+            onTap: () => showFullScreenSheet(
+              context: context,
+              builder: (_) => WalletFormPage.edit(wallet),
             ),
           ),
         ],
@@ -115,10 +116,10 @@ class _WalletDetailContent extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFFF1F5F9),
+          color: AppTheme.subtleColor,
           borderRadius: BorderRadius.circular(20),
         ),
-        child: Text(label, style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14)),
+        child: Text(label, style: TextStyle(color: AppTheme.textPrimary, fontSize: 14)),
       ),
     );
   }
@@ -142,7 +143,7 @@ class _WalletDetailContent extends StatelessWidget {
             Expanded(
               child: Text(
                 wallet.name,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.textPrimary,
@@ -179,10 +180,10 @@ class _WalletDetailContent extends StatelessWidget {
                 children: [
                   GestureDetector(
                     onTap: () => _clearNote(context, wallet),
-                    child: const Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
+                    child: Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
                   ),
                   const SizedBox(width: 8),
-                  const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+                  Icon(Icons.chevron_right, color: AppTheme.textSecondary),
                 ],
               )
             : null,
@@ -212,11 +213,11 @@ class _WalletDetailContent extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l10n.excludeFromTotal, style: const TextStyle(fontSize: 15, color: AppTheme.textPrimary)),
+                  Text(l10n.excludeFromTotal, style: TextStyle(fontSize: 15, color: AppTheme.textPrimary)),
                   const SizedBox(height: 2),
                   Text(
                     l10n.excludeFromTotalHelpText,
-                    style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                    style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                   ),
                 ],
               ),
@@ -243,9 +244,9 @@ class _WalletDetailContent extends StatelessWidget {
         iconColor: AppTheme.successColor,
         label: l10n.action,
         value: l10n.transferToAnotherWallet,
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => TransferPage(fromWalletId: wallet.id)),
+        onTap: () => showFullScreenSheet(
+          context: context,
+          builder: (_) => TransferPage(fromWalletId: wallet.id),
         ),
       ),
     ]);

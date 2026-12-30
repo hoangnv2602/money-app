@@ -28,8 +28,11 @@ class AppDatabase extends _$AppDatabase {
   /// v7: danh mục có thêm danh mục cha (tối đa 2 cấp).
   /// v8: ví có thêm số tiền/hạn mục tiêu — không còn bảng mục tiêu riêng, một ví tiết
   /// kiệm CHÍNH LÀ một mục tiêu.
+  /// v9: ngân sách bỏ month/year, thay bằng startDate/endDate + periodType (tuần/tháng/
+  /// quý/năm/tuỳ chỉnh) và isRecurring — cho phép ngân sách lặp lại theo đúng kỳ đã chọn.
+  /// v10: danh mục phân biệt có sẵn/tự tạo và đang ẩn hay không.
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 10;
 
   // For testing
   AppDatabase.forTesting(super.e);
@@ -136,6 +139,62 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(walletsTable, walletsTable.targetAmount);
           await m.addColumn(walletsTable, walletsTable.targetDate);
         }
+
+        if (from < 9 &&
+            await _hasTable('budgets_table') &&
+            !await _hasColumn('budgets_table', 'period_type')) {
+          // Điều kiện cuối chặn "duplicate column": đường nâng cấp từ v2/v3 dựng lại
+          // budgets_table bằng createAll()/createTable() ở các bước "from < 2"/"from < 4"
+          // phía trên, dùng đúng định nghĩa Table MỚI NHẤT tại thời điểm chạy — nghĩa là
+          // period_type đã có sẵn từ đó, thêm lại ở đây sẽ báo trùng cột, giống hệt bẫy
+          // đã gặp với wallets_table.note/targetAmount.
+          //
+          // Bốn cột đều thêm bằng SQL thô, không qua API gõ-kiểu của Drift (addColumn
+          // đòi generic khớp GeneratedColumn<Object>, không nhận trực tiếp IntColumn/
+          // BoolColumn ở phiên bản drift đang dùng).
+          //
+          // periodType/isRecurring có DEFAULT ngay trong câu ALTER nên dòng cũ tự nhận
+          // giá trị mặc định (kỳ tháng, không lặp lại) — đúng ý nghĩa của mọi ngân sách
+          // trước đây.
+          await customStatement(
+            'ALTER TABLE budgets_table ADD COLUMN period_type INTEGER NOT NULL DEFAULT 2',
+          );
+          await customStatement(
+            'ALTER TABLE budgets_table ADD COLUMN is_recurring INTEGER NOT NULL DEFAULT 0',
+          );
+
+          // startDate/endDate thì không: cột NOT NULL không có default, mà bảng có thể
+          // đã có dữ liệu (ngân sách tạo lúc offline, chưa từng lên server). Phải thêm
+          // bằng SQL thô ở dạng nullable trước, vá xong mới coi là xong — nếu dùng API
+          // gõ-kiểu của Drift ngay từ đầu (vd. db.select(budgetsTable)) thì nó đọc theo
+          // định nghĩa Table MỚI (DateTime non-null) trong khi cột vừa thêm còn NULL,
+          // và ném lỗi ngay tại dòng chưa kịp vá.
+          await customStatement('ALTER TABLE budgets_table ADD COLUMN start_date INTEGER');
+          await customStatement('ALTER TABLE budgets_table ADD COLUMN end_date INTEGER');
+
+          // Mọi ngân sách trước đây đều là kỳ tháng: StartDate là ngày 1, EndDate là
+          // ngày cuối của đúng (month, year) đã lưu. month/year cũ để nguyên trong
+          // bảng SQLite — Drift chỉ đọc những cột mà Table definition mới khai báo, cột
+          // thừa không hại gì và không cần DROP COLUMN (SQLite chỉ hỗ trợ từ 3.35, rủi
+          // ro tương thích ngược trên các bản sqlite3 cũ bó theo thiết bị).
+          await customStatement('''
+            UPDATE budgets_table
+            SET
+              start_date = CAST(strftime('%s', printf('%04d-%02d-01', year, month)) AS INTEGER),
+              end_date = CAST(strftime('%s', date(printf('%04d-%02d-01', year, month), '+1 month', '-1 day')) AS INTEGER)
+          ''');
+        }
+
+        if (from < 10) {
+          // Mặc định true đúng với mọi dòng cũ: app trước đây chưa cho tự tạo hay ẩn
+          // danh mục. Kiểm tồn tại vì lượt nâng cấp trước có thể bị ngắt giữa hai cột.
+          if (!await _hasColumn('categories_table', 'is_system')) {
+            await m.addColumn(categoriesTable, categoriesTable.isSystem);
+          }
+          if (!await _hasColumn('categories_table', 'is_active')) {
+            await m.addColumn(categoriesTable, categoriesTable.isActive);
+          }
+        }
       },
     );
   }
@@ -146,6 +205,17 @@ class AppDatabase extends _$AppDatabase {
     final rows = await customSelect(
       'SELECT 1 FROM pragma_table_info(?) WHERE name = ?',
       variables: [Variable.withString(table), Variable.withString(column)],
+    ).get();
+    return rows.isNotEmpty;
+  }
+
+  /// Mọi máy thật đi từ v4 trở lên đều đã có `budgets_table` (bước "from &lt; 4" tạo nó
+  /// vô điều kiện), nên đây chỉ là lớp bảo vệ cho trường hợp lý thuyết bảng chưa từng
+  /// tồn tại — tránh ALTER TABLE ném lỗi "no such table".
+  Future<bool> _hasTable(String table) async {
+    final rows = await customSelect(
+      "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+      variables: [Variable.withString(table)],
     ).get();
     return rows.isNotEmpty;
   }
@@ -250,6 +320,12 @@ class CategoriesTable extends Table with _SyncColumns {
   /// Tên danh mục cha, kèm sẵn để hiển thị mà không phải tra thêm.
   TextColumn get parentCategoryName => text().nullable()();
 
+  /// False = người dùng tự tạo, sửa/xoá được.
+  BoolColumn get isSystem => boolean().withDefault(const Constant(true))();
+
+  /// False = đang ẩn khỏi các màn chọn.
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
@@ -278,9 +354,15 @@ class BudgetsTable extends Table with _SyncColumns {
   /// một khoản chi 40 USD sẽ được cộng thẳng vào ngân sách VND.
   TextColumn get currency => text().withDefault(const Constant('VND'))();
 
-  /// Ngân sách luôn gắn với một tháng cụ thể.
-  IntColumn get month => integer()();
-  IntColumn get year => integer()();
+  /// [BudgetPeriodType] dạng int — tuần/tháng/quý/năm/tuỳ chỉnh.
+  IntColumn get periodType => integer().withDefault(const Constant(2))();
+
+  DateTimeColumn get startDate => dateTime()();
+  DateTimeColumn get endDate => dateTime()();
+
+  /// Hết kỳ này thì server tự tạo kỳ kế tiếp — chỉ để hiển thị, việc sinh kỳ mới là
+  /// job nền phía server, máy không tự làm.
+  BoolColumn get isRecurring => boolean().withDefault(const Constant(false))();
 
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();

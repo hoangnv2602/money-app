@@ -1,5 +1,5 @@
-using System.Net;
 using DDD.Abstractions.Infrastructure;
+using DDD.Infrastructure.Emails;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Logging;
@@ -22,13 +22,13 @@ public class EmailService : IEmailService
         _logger = logger;
     }
 
-    public async Task<bool> SendAsync(string to, string subject, string htmlBody, CancellationToken cancellationToken = default)
+    private async Task<bool> SendAsync(string to, EmailContent content, CancellationToken cancellationToken)
     {
         var message = new MimeMessage();
         message.From.Add(new MailboxAddress(_options.FromName, _options.FromAddress));
         message.To.Add(MailboxAddress.Parse(to));
-        message.Subject = subject;
-        message.Body = new BodyBuilder { HtmlBody = htmlBody }.ToMessageBody();
+        message.Subject = content.Subject;
+        message.Body = new BodyBuilder { HtmlBody = content.Html, TextBody = content.Text }.ToMessageBody();
 
         using var client = new SmtpClient();
 
@@ -65,103 +65,18 @@ public class EmailService : IEmailService
     }
 
     public Task<bool> SendVerificationCodeEmailAsync(
-        string to, string code, int validMinutes, CancellationToken cancellationToken = default)
-    {
-        var body = $"""
-            <html>
-              <body style="font-family:sans-serif;line-height:1.6;color:#111827">
-                <h2>Xác minh email</h2>
-                <p>Nhập mã này vào app SupperApp để xác minh email của bạn:</p>
-                <p style="font-size:32px;font-weight:bold;letter-spacing:6px">{code}</p>
-                <p style="color:#6b7280;font-size:13px">
-                  Mã có hiệu lực trong {validMinutes} phút. Đừng đưa mã cho bất kỳ ai.
-                  Nếu bạn không đăng ký SupperApp, hãy bỏ qua email này.
-                </p>
-              </body>
-            </html>
-            """;
+        string to, string code, int validMinutes, CancellationToken cancellationToken = default) =>
+        SendAsync(to, EmailTemplates.VerificationCode(code, validMinutes), cancellationToken);
 
-        return SendAsync(to, $"{code} là mã xác minh SupperApp", body, cancellationToken);
-    }
-
-    public Task SendPasswordResetEmailAsync(string to, string resetLink, CancellationToken cancellationToken = default)
-    {
-        var body = BuildActionEmail(
-            heading: "Đặt lại mật khẩu",
-            message: "Bạn vừa yêu cầu đặt lại mật khẩu. Nhấn vào nút bên dưới để tạo mật khẩu mới.",
-            actionLabel: "Đặt lại mật khẩu",
-            actionUrl: resetLink,
-            footer: "Liên kết chỉ dùng được một lần và sẽ hết hạn sau 1 giờ. " +
-                    "Nếu bạn không yêu cầu, hãy bỏ qua email này.");
-
-        return SendAsync(to, "Đặt lại mật khẩu SupperApp", body, cancellationToken);
-    }
+    public Task SendPasswordResetEmailAsync(
+        string to, string resetLink, int validMinutes, CancellationToken cancellationToken = default) =>
+        SendAsync(to, EmailTemplates.PasswordReset(resetLink, validMinutes), cancellationToken);
 
     public Task SendWalletInvitationEmailAsync(
-        string to, string ownerName, string walletName, bool canWrite, CancellationToken cancellationToken = default)
-    {
-        // Tên người và tên ví do người dùng tự gõ, và thư này đi tới người lạ: không mã hoá
-        // thì ai cũng chèn được liên kết giả vào một lá thư mang tên SupperApp.
-        var owner = WebUtility.HtmlEncode(ownerName);
-        var wallet = WebUtility.HtmlEncode(walletName);
-        var email = WebUtility.HtmlEncode(to);
-        var permission = canWrite
-            ? "Bạn sẽ xem được ví và ghi giao dịch vào ví."
-            : "Bạn sẽ xem được số dư và giao dịch của ví.";
+        string to, string ownerName, string walletName, bool canWrite, CancellationToken cancellationToken = default) =>
+        SendAsync(to, EmailTemplates.WalletInvitation(to, ownerName, walletName, canWrite), cancellationToken);
 
-        var body = $"""
-            <html>
-              <body style="font-family:sans-serif;line-height:1.6;color:#111827">
-                <h2>Lời mời dùng chung ví</h2>
-                <p><b>{owner}</b> mời bạn dùng chung ví <b>{wallet}</b> trên SupperApp. {permission}</p>
-                <p>Mở app SupperApp, đăng nhập (hoặc đăng ký) bằng đúng email <b>{email}</b>,
-                   vào Tài khoản → Lời mời chia sẻ ví, rồi bấm Đồng ý.</p>
-                <p style="color:#6b7280;font-size:13px">
-                  Nếu bạn không quen người này, hãy bỏ qua email. Chưa bấm Đồng ý thì không có gì xảy ra.
-                </p>
-              </body>
-            </html>
-            """;
-
-        return SendAsync(to, "Lời mời dùng chung ví trên SupperApp", body, cancellationToken);
-    }
-
-    public Task SendInvoiceEmailAsync(string to, string invoiceDetails, CancellationToken cancellationToken = default)
-    {
-        var body = $"""
-            <html><body style="font-family:sans-serif">
-              <h2>Hoá đơn</h2>
-              <pre>{invoiceDetails}</pre>
-            </body></html>
-            """;
-
-        return SendAsync(to, "Hoá đơn SupperApp", body, cancellationToken);
-    }
-
-    private static string BuildActionEmail(
-        string heading, string message, string actionLabel, string actionUrl, string? footer)
-    {
-        var footerHtml = footer is null
-            ? string.Empty
-            : $"""<p style="color:#6b7280;font-size:13px">{footer}</p>""";
-
-        return $"""
-            <html>
-              <body style="font-family:sans-serif;line-height:1.6;color:#111827">
-                <h2>{heading}</h2>
-                <p>{message}</p>
-                <p>
-                  <a href="{actionUrl}"
-                     style="display:inline-block;padding:10px 18px;background:#2563eb;color:#fff;
-                            border-radius:6px;text-decoration:none">{actionLabel}</a>
-                </p>
-                <p style="color:#6b7280;font-size:13px">
-                  Nếu nút không bấm được, mở liên kết này:<br />
-                  <a href="{actionUrl}">{actionUrl}</a>
-                </p>
-                {footerHtml}
-              </body>
-            </html>
-            """;
-    }
+    public Task SendInvoiceEmailAsync(
+        string to, string invoiceDetails, CancellationToken cancellationToken = default) =>
+        SendAsync(to, EmailTemplates.Invoice(invoiceDetails), cancellationToken);
 }

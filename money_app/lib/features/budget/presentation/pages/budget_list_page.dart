@@ -5,8 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
+import '../../../../core/utils/app_percent.dart';
 import '../../../../core/utils/category_icons.dart';
-import '../../../../core/widgets/filter_chip_bar.dart';
+import '../../../../core/widgets/active_filter_tag.dart';
+import '../../../../core/widgets/option_menu.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../category/domain/entities/category.dart';
 import '../../../category/domain/repositories/category_repository.dart';
@@ -17,6 +19,7 @@ import '../widgets/budget_progress_row.dart';
 import '../cubit/budget_cubit.dart';
 import 'budget_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 class BudgetListPage extends StatefulWidget {
   const BudgetListPage({super.key});
@@ -102,11 +105,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
           ),
           centerTitle: true,
           actions: [
-            IconButton(
-              icon: Icon(Icons.refresh, color: AppTheme.textSecondary, size: 20),
-              tooltip: l10n.reload,
-              onPressed: _loadBudgets,
-            ),
+            OptionMenuButton(options: () => _menuOptions(l10n)),
           ],
         ),
         body: Column(
@@ -118,6 +117,31 @@ class _BudgetListPageState extends State<BudgetListPage> {
       ),
     );
   }
+
+  List<MenuOption> _menuOptions(AppLocalizations l10n) => [
+        MenuOption.choices(
+          icon: Icons.calendar_month_outlined,
+          label: l10n.periodTypeLabel,
+          choices: [
+            for (final type in <BudgetPeriodType?>[null, ...BudgetPeriodType.values])
+              MenuChoice(
+                label: _filterLabel(l10n, type),
+                selected: type == _filter,
+                onTap: () => setState(() => _filter = type),
+              ),
+          ],
+        ),
+        MenuOption(icon: Icons.refresh, label: l10n.reload, onTap: _loadBudgets),
+      ];
+
+  String _filterLabel(AppLocalizations l10n, BudgetPeriodType? type) => switch (type) {
+        null => l10n.filterAll,
+        BudgetPeriodType.week => l10n.periodTypeWeek,
+        BudgetPeriodType.month => l10n.periodTypeMonth,
+        BudgetPeriodType.quarter => l10n.periodTypeQuarter,
+        BudgetPeriodType.year => l10n.periodTypeYear,
+        BudgetPeriodType.custom => l10n.periodTypeCustom,
+      };
 
   Widget _buildMonthNavigator(AppLocalizations l10n) {
     return BlocBuilder<BudgetCubit, BudgetState>(
@@ -260,19 +284,15 @@ class _BudgetListPageState extends State<BudgetListPage> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
-          FilterChipBar<BudgetPeriodType?>(
-            options: [
-              (null, l10n.filterAll),
-              (BudgetPeriodType.week, l10n.periodTypeWeek),
-              (BudgetPeriodType.month, l10n.periodTypeMonth),
-              (BudgetPeriodType.quarter, l10n.periodTypeQuarter),
-              (BudgetPeriodType.year, l10n.periodTypeYear),
-              (BudgetPeriodType.custom, l10n.periodTypeCustom),
-            ],
-            selected: _filter,
-            onSelected: (value) => setState(() => _filter = value),
-          ),
-          const SizedBox(height: 12),
+          if (filter != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: ActiveFilterTag(
+                label: _filterLabel(l10n, filter),
+                clearTooltip: l10n.clearFilter,
+                onClear: () => setState(() => _filter = null),
+              ),
+            ),
           if (visible.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 48),
@@ -424,7 +444,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          '${(progress * 100).toInt()}%',
+                          progressPercentText(progress * 100),
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -464,24 +484,20 @@ class _BudgetListPageState extends State<BudgetListPage> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Flexible(
-                          child: _buildMiniStat(
-                            l10n.spentLabel,
-                            AppMoneyFormat.decimal(spent),
-                            Colors.red,
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Flexible(
-                          child: _buildMiniStat(
-                            isOver ? l10n.overLimit : l10n.remaining,
-                            AppMoneyFormat.decimal(remaining.abs()),
-                            isOver ? Colors.red : Colors.green,
-                          ),
-                        ),
-                      ],
+                    MoneyRow(
+                      label: l10n.spentLabel,
+                      amount: AppMoneyFormat.decimal(spent),
+                      color: Colors.red,
+                      labelSize: 12,
+                      amountSize: 14,
+                    ),
+                    const SizedBox(height: 4),
+                    MoneyRow(
+                      label: isOver ? l10n.overLimit : l10n.remaining,
+                      amount: AppMoneyFormat.decimal(remaining.abs()),
+                      color: isOver ? Colors.red : Colors.green,
+                      labelSize: 12,
+                      amountSize: 14,
                     ),
                   ],
                 ),
@@ -585,22 +601,6 @@ class _BudgetListPageState extends State<BudgetListPage> {
     );
 
     if (confirmed == true) await _budgetCubit.deleteBudget(budget.id);
-  }
-
-  Widget _buildMiniStat(String label, String value, Color color) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            value,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: color),
-          ),
-        ),
-      ],
-    );
   }
 }
 

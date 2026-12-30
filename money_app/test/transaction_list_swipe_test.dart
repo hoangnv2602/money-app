@@ -343,7 +343,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Hoá đơn & Tiện ích'), findsOneWidget);
-    expect(find.text('Youtube ngày 19'), findsOneWidget);
+    expect(find.text('Youtube ngày 19 • Tiền mặt'), findsOneWidget);
   });
 
   /// Mở sổ giao dịch phải quay lại đúng ví lần trước đang xem, không nhảy về

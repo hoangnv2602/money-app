@@ -58,6 +58,8 @@ class NetIncomeBarChart extends StatelessWidget {
             width: 48,
             height: chartHeight,
             child: Stack(
+              // Nhãn dưới cùng nằm ngang vạch đáy nên thò ra nửa chữ.
+              clipBehavior: Clip.none,
               children: [
                 _axisLabel(axisMax, 0),
                 _axisLabel(axisMax / 2, halfHeight / 2),
@@ -183,6 +185,10 @@ class NetIncomeBarChart extends StatelessWidget {
 
     final absValue = value.abs();
     final sign = value < 0 ? '-' : '';
+    if (absValue >= 1000000000) {
+      final billions = absValue / 1000000000;
+      return '$sign${billions.toStringAsFixed(billions.truncateToDouble() == billions ? 0 : 1)}tỷ';
+    }
     if (absValue >= 1000000) {
       final millions = absValue / 1000000;
       return '$sign${millions.toStringAsFixed(millions.truncateToDouble() == millions ? 0 : 1)}tr';

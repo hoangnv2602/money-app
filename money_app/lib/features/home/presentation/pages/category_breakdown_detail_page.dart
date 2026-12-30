@@ -16,6 +16,7 @@ import '../widgets/simple_bar_chart.dart';
 import 'category_transactions_page.dart';
 import 'group_report_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 class _CategoryItem {
   final Category? category;
@@ -499,14 +500,9 @@ class _CategoryBreakdownDetailPageState
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Row(
-          children: [
-            Expanded(child: _buildStat(l10n.overallTotal, data.total)),
-            Expanded(
-              child: _buildStat(l10n.dailyAverageLabel, data.dailyAverage),
-            ),
-          ],
-        ),
+        _buildStat(l10n.overallTotal, data.total),
+        const SizedBox(height: 8),
+        _buildStat(l10n.dailyAverageLabel, data.dailyAverage),
         const SizedBox(height: 16),
         _buildComparisonCard(l10n, data),
         const SizedBox(height: 20),
@@ -537,22 +533,11 @@ class _CategoryBreakdownDetailPageState
       widget.isIncomeSide ? AppTheme.successColor : AppTheme.errorColor;
 
   Widget _buildStat(String label, double value) {
-    return Column(
-      children: [
-        Text(
-          label,
-          style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          AppMoneyFormat.currency(value, _currency),
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: _amountColor,
-          ),
-        ),
-      ],
+    return MoneyRow(
+      label: label,
+      amount: AppMoneyFormat.currency(value, _currency),
+      color: _amountColor,
+      amountSize: 18,
     );
   }
 
@@ -612,7 +597,7 @@ class _CategoryBreakdownDetailPageState
           ),
           if (_showComparison) ...[
             const SizedBox(height: 8),
-            Text(
+            MoneyText(
               data.threeMonthAverage <= 0
                   ? l10n.noPreviousPeriodToCompare
                   : AppMoneyFormat.currency(data.threeMonthAverage, _currency),
@@ -808,7 +793,8 @@ class _CategoryBreakdownDetailPageState
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(
+                MoneyText(
+                  maxShare: 0.45,
                   AppMoneyFormat.currency(item.amount, _currency),
                   style: TextStyle(
                     fontSize: 14,
@@ -869,7 +855,8 @@ class _CategoryBreakdownDetailPageState
               style: TextStyle(fontSize: 14, color: AppTheme.textPrimary),
             ),
           ),
-          Text(
+          MoneyText(
+            maxShare: 0.5,
             AppMoneyFormat.currency(bucket.amount, _currency),
             style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
           ),

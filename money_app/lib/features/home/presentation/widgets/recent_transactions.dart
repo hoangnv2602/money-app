@@ -9,6 +9,7 @@ import '../../../transaction/domain/entities/transaction.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../cubit/home_cubit.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 class RecentTransactions extends StatelessWidget {
   final VoidCallback onViewAll;
@@ -177,7 +178,8 @@ class RecentTransactions extends StatelessWidget {
               ],
             ),
           ),
-          Text(
+          MoneyText(
+            maxShare: 0.45,
             AppMoneyFormat.signed(tx.amount, currency, positive: !tx.type.isOutgoing),
             style: TextStyle(
               color: _amountColor(tx),

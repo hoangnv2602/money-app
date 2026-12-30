@@ -7,6 +7,7 @@ import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
 import '../pages/report_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 /// Tổng thu/chi của tháng, lấy từ `/transactions/overview` (gộp mọi ví).
 /// Hai vế chuyển tiền đã bị server loại khỏi các con số này.
@@ -84,36 +85,24 @@ class MonthlyReport extends StatelessWidget {
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _buildSummaryItem(
-                                  label: l10n.totalSpentLabel,
-                                  value: AppMoneyFormat.currency(
-                                    overview?.totalExpense ?? 0,
-                                    currencyCode,
-                                  ),
-                                  color: Colors.red,
-                                ),
-                              ),
-                              Container(
-                                width: 1,
-                                height: 40,
-                                color: AppTheme.borderColor,
-                              ),
-                              Expanded(
-                                child: _buildSummaryItem(
-                                  label: l10n.totalIncome,
-                                  value: AppMoneyFormat.currency(
-                                    overview?.totalIncome ?? 0,
-                                    currencyCode,
-                                  ),
-                                  color: Colors.green,
-                                ),
-                              ),
-                            ],
+                          MoneyRow(
+                            label: l10n.totalSpentLabel,
+                            amount: AppMoneyFormat.currency(
+                              overview?.totalExpense ?? 0,
+                              currencyCode,
+                            ),
+                            color: Colors.red,
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 8),
+                          MoneyRow(
+                            label: l10n.totalIncome,
+                            amount: AppMoneyFormat.currency(
+                              overview?.totalIncome ?? 0,
+                              currencyCode,
+                            ),
+                            color: Colors.green,
+                          ),
+                          Divider(height: 21, color: AppTheme.borderColor),
                           _buildNetRow(l10n, overview, currencyCode),
                         ],
                       ),
@@ -144,25 +133,10 @@ class MonthlyReport extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              isOverspent ? l10n.overspent : l10n.remainingThisMonth,
-              style: TextStyle(
-                color: AppTheme.textSecondary,
-                fontSize: 12,
-              ),
-            ),
-            Text(
-              AppMoneyFormat.currency(net.abs(), currencyCode),
-              style: TextStyle(
-                color: isOverspent ? Colors.red : AppTheme.textPrimary,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
+        MoneyRow(
+          label: isOverspent ? l10n.overspent : l10n.remainingThisMonth,
+          amount: AppMoneyFormat.currency(net.abs(), currencyCode),
+          color: isOverspent ? Colors.red : AppTheme.textPrimary,
         ),
         const SizedBox(height: 8),
         ClipRRect(
@@ -182,30 +156,6 @@ class MonthlyReport extends StatelessWidget {
               ? l10n.noIncomeRecordedThisMonth
               : l10n.percentOfIncomeSpent((ratio * 100).toStringAsFixed(0)),
           style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSummaryItem({
-    required String label,
-    required String value,
-    required Color color,
-  }) {
-    return Column(
-      children: [
-        Text(
-          label,
-          style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: TextStyle(
-            color: color,
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
         ),
       ],
     );

@@ -7,6 +7,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/budget.dart';
 import '../../domain/entities/budget_overview.dart';
 import '../../domain/entities/budget_period_type.dart';
+import '../../../../core/widgets/money_text.dart';
 
 /// Một dòng ngân sách: đã chi/hạn mức, thanh tiến độ có vạch hôm nay, khoảng ngày.
 class BudgetProgressRow extends StatelessWidget {
@@ -59,33 +60,29 @@ class BudgetProgressRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        name,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: AppTheme.textPrimary,
-                        ),
-                      ),
+                NameAndMoney(
+                  name: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: AppTheme.textPrimary,
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      isOver
-                          ? l10n.budgetOverBy(AppMoneyFormat.currency(
-                              budget.spentAmount - budget.amount, budget.currency))
-                          : '${AppMoneyFormat.decimal(budget.spentAmount)} / '
-                              '${AppMoneyFormat.decimal(budget.amount)}',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: isOver ? Colors.red : AppTheme.textSecondary,
-                      ),
+                  ),
+                  money: MoneyText(
+                    isOver
+                        ? l10n.budgetOverBy(AppMoneyFormat.currency(
+                            budget.spentAmount - budget.amount, budget.currency))
+                        : '${AppMoneyFormat.decimal(budget.spentAmount)} / '
+                            '${AppMoneyFormat.decimal(budget.amount)}',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: isOver ? Colors.red : AppTheme.textSecondary,
                     ),
-                  ],
+                  ),
                 ),
                 const SizedBox(height: 6),
                 BudgetBar(
@@ -96,25 +93,21 @@ class BudgetProgressRow extends StatelessWidget {
                       : null,
                 ),
                 const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        _details(l10n),
-                        overflow: TextOverflow.ellipsis,
-                        style: small,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      isOver
-                          ? l10n.budgetLimitOf(
-                              AppMoneyFormat.currency(budget.amount, budget.currency))
-                          : l10n.budgetLeft(AppMoneyFormat.currency(
-                              budget.remainingAmount, budget.currency)),
-                      style: small,
-                    ),
-                  ],
+                NameAndMoney(
+                  name: Text(
+                    _details(l10n),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: small,
+                  ),
+                  money: MoneyText(
+                    isOver
+                        ? l10n.budgetLimitOf(
+                            AppMoneyFormat.currency(budget.amount, budget.currency))
+                        : l10n.budgetLeft(AppMoneyFormat.currency(
+                            budget.remainingAmount, budget.currency)),
+                    style: small,
+                  ),
                 ),
               ],
             ),

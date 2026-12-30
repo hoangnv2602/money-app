@@ -10,6 +10,7 @@ import '../../domain/entities/recurring_transaction.dart';
 import '../cubit/recurring_transaction_cubit.dart';
 import 'recurring_transaction_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 /// Danh sách quy tắc sinh giao dịch định kỳ của người dùng.
 ///
@@ -156,11 +157,11 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
   Widget _buildItem(AppLocalizations l10n, RecurringTransaction item) {
     final isIncome = item.transactionType == 1;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(12),
-      ),
+    // Material chứ không phải Container: nền của Container che mất hiệu ứng khi bấm.
+    return Material(
+      color: AppTheme.cardColor,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
       child: Opacity(
         // Quy tắc đã tắt vẫn hiện nhưng làm mờ, để người dùng biết nó không còn chạy.
         opacity: item.isActive ? 1 : 0.55,
@@ -180,9 +181,19 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
               size: 20,
             ),
           ),
-          title: Text(
-            item.description,
-            style: const TextStyle(fontWeight: FontWeight.w600),
+          title: NameAndMoney(
+            name: Text(
+              item.description,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            money: MoneyText(
+              AppMoneyFormat.signed(item.amount, item.walletCurrency, positive: isIncome),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 15,
+                color: isIncome ? Colors.green : Colors.red,
+              ),
+            ),
           ),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,33 +207,25 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
                 ].join(' • '),
                 style: const TextStyle(fontSize: 12),
               ),
-              Text(
-                item.isActive
-                    ? l10n.nextOccurrence(AppDateFormat.date(item.nextOccurrence))
-                    : l10n.paused,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: item.isActive ? AppTheme.primaryColor : AppTheme.textSecondary,
-                ),
-              ),
-            ],
-          ),
-          trailing: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                AppMoneyFormat.signed(item.amount, item.walletCurrency, positive: isIncome),
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                  color: isIncome ? Colors.green : Colors.red,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                l10n.holdToDelete,
-                style: TextStyle(fontSize: 10, color: AppTheme.textSecondary),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      item.isActive
+                          ? l10n.nextOccurrence(AppDateFormat.date(item.nextOccurrence))
+                          : l10n.paused,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: item.isActive ? AppTheme.primaryColor : AppTheme.textSecondary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    l10n.holdToDelete,
+                    style: TextStyle(fontSize: 10, color: AppTheme.textSecondary),
+                  ),
+                ],
               ),
             ],
           ),

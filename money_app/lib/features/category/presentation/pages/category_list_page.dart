@@ -6,7 +6,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/utils/category_icons.dart';
-import '../../../../core/widgets/filter_chip_bar.dart';
+import '../../../../core/widgets/option_menu.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/category.dart';
 import '../cubit/category_cubit.dart';
@@ -121,30 +121,56 @@ class _CategoryListPageState extends State<CategoryListPage> {
     if (hide == true) await onHide?.call();
   }
 
+  String _typeLabel(AppLocalizations l10n, int type) =>
+      type == 1 ? l10n.tabIncome : l10n.tabExpense;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.category),
+        // Loại đang xem chọn trong nút ba chấm, nên phải ghi ra ở đây.
+        title: Column(
+          children: [
+            Text(l10n.category),
+            Text(
+              _typeLabel(l10n, _type),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: AppTheme.textSecondary,
+              ),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.add),
             tooltip: l10n.addCategory,
             onPressed: _openForm,
           ),
+          OptionMenuButton(
+            options: () => [
+              MenuOption.choices(
+                icon: Icons.filter_list,
+                label: l10n.categoryTypeLabel,
+                choices: [
+                  for (final type in const [2, 1])
+                    MenuChoice(
+                      label: _typeLabel(l10n, type),
+                      selected: type == _type,
+                      onTap: () => setState(() => _type = type),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          FilterChipBar<int>(
-            options: [(2, l10n.tabExpense), (1, l10n.tabIncome)],
-            selected: _type,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            onSelected: (type) => setState(() => _type = type),
-          ),
           Expanded(
             child: BlocBuilder<CategoryCubit, CategoryState>(
               bloc: _cubit,

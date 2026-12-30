@@ -12,6 +12,7 @@ import '../cubit/wallet_cubit.dart';
 import 'add_wallet_page.dart';
 import 'wallet_detail_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 /// Màn hình đầy đủ "Ví Của Tôi", thay cho bottomsheet trước đây khi bấm "Xem tất cả"
 /// ở trang chủ. Dùng theme sáng mặc định của app — bản màu tối sẽ làm riêng khi app có
@@ -183,7 +184,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
                   style: TextStyle(color: _textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                MoneyText(
                   AppMoneyFormat.currency(widget.totalBalance, 'VND'),
                   style: TextStyle(color: _textSecondary, fontSize: 14),
                 ),
@@ -284,7 +285,8 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
                     .updateWallet(wallet.id, UpdateWalletRequest(excludeFromTotal: !value)),
               )
             else
-              Text(
+              MoneyText(
+                maxShare: 0.45,
                 AppMoneyFormat.currency(wallet.balance, wallet.currency),
                 style: TextStyle(color: _textPrimary, fontSize: 15),
               ),

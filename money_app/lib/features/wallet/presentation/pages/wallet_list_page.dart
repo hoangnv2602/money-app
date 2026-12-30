@@ -20,6 +20,7 @@ import '../../domain/entities/wallet.dart';
 import '../../domain/repositories/wallet_repository.dart';
 import '../../../../core/finance/finance_calculator.dart';
 import '../../../../core/utils/app_money_format.dart';
+import '../../../../core/utils/app_percent.dart';
 import '../../../recurring_transaction/presentation/pages/recurring_transaction_list_page.dart';
 import '../cubit/wallet_cubit.dart';
 import '../../../device/presentation/pages/device_list_page.dart';
@@ -33,6 +34,7 @@ import '../../../settings/presentation/pages/support_page.dart';
 import '../../../settings/presentation/pages/about_page.dart';
 import '../../../category/presentation/pages/category_list_page.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/money_text.dart';
 
 class WalletListPage extends StatelessWidget {
   const WalletListPage({super.key});
@@ -489,7 +491,7 @@ class _WalletListPageContent extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                '${(progress * 100).toInt()}%',
+                                progressPercentText(progress * 100),
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -514,14 +516,16 @@ class _WalletListPageContent extends StatelessWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: Text(
+                                child: MoneyText(
                                   '${AppMoneyFormat.decimal(goal.balance)} / '
                                   '${AppMoneyFormat.currency(goal.targetAmount!, goal.currency)}',
-                                  overflow: TextOverflow.ellipsis,
                                   style: small,
                                 ),
                               ),
-                              if (note != null) Text(note, style: small),
+                              if (note != null) ...[
+                                const SizedBox(width: 8),
+                                Text(note, style: small),
+                              ],
                             ],
                           ),
                         ],

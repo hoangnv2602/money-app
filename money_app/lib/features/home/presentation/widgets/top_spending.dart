@@ -3,11 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
+import '../../../../core/utils/category_icons.dart';
 import '../../../transaction/domain/entities/transaction_period.dart';
 import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
 import '../pages/category_breakdown_detail_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 /// Danh mục chi nhiều nhất trong tháng. Server đã gom nhóm và sắp xếp sẵn
 /// (`/transactions/overview`), client chỉ hiển thị.
@@ -122,7 +124,7 @@ class TopSpending extends StatelessWidget {
             color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(_iconFor(item.icon), color: color, size: 20),
+          child: Icon(categoryIcon(item.icon), color: color, size: 20),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -154,7 +156,8 @@ class TopSpending extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(
+            MoneyText(
+              maxShare: 0.45,
               AppMoneyFormat.currency(item.amount, currencyCode),
               style: TextStyle(
                 color: AppTheme.textPrimary,
@@ -182,33 +185,6 @@ class TopSpending extends StatelessWidget {
       return Color(int.parse(hex.replaceFirst('#', '0xFF')));
     } catch (_) {
       return AppTheme.primaryColor;
-    }
-  }
-
-  IconData _iconFor(String? icon) {
-    switch (icon) {
-      case 'restaurant':
-        return Icons.restaurant_outlined;
-      case 'home':
-        return Icons.home_outlined;
-      case 'directions_car':
-        return Icons.directions_car_outlined;
-      case 'shopping_bag':
-        return Icons.shopping_bag_outlined;
-      case 'coffee':
-        return Icons.coffee_outlined;
-      case 'school':
-        return Icons.school_outlined;
-      case 'receipt_long':
-        return Icons.receipt_long_outlined;
-      case 'work':
-        return Icons.work_outlined;
-      case 'handshake':
-        return Icons.handshake_outlined;
-      case 'star':
-        return Icons.star_outline;
-      default:
-        return Icons.category_outlined;
     }
   }
 }

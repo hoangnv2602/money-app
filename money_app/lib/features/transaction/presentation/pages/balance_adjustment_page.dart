@@ -16,6 +16,7 @@ import '../../../../core/utils/app_money_format.dart';
 import '../../domain/entities/transaction.dart' as domain;
 import '../../domain/requests/create_transaction_request.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 /// Vá lại số dư một ví cho khớp thực tế (ví dụ người dùng quên ghi một khoản chi).
 ///
@@ -134,7 +135,8 @@ class _BalanceAdjustmentPageState extends State<BalanceAdjustmentPage> {
                     onTap: () => _pickWallet(wallets),
                     trailing: _wallet == null
                         ? null
-                        : Text(
+                        : MoneyText(
+                            maxShare: 0.42,
                             AppMoneyFormat.currency(_wallet!.balance, _wallet!.currency),
                             style: TextStyle(
                                 fontSize: 13, color: AppTheme.textSecondary),
@@ -216,7 +218,8 @@ class _BalanceAdjustmentPageState extends State<BalanceAdjustmentPage> {
             children: [
               Text(l10n.currentBalanceLabel,
                   style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-              Text(
+              MoneyText(
+                maxShare: 0.5,
                 AppMoneyFormat.currency(_wallet!.balance, unit),
                 style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
               ),

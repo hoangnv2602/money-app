@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/utils/app_money_format.dart';
+import '../../../../core/utils/app_percent.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/finance/finance_calculator.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -11,6 +12,7 @@ import '../../domain/entities/wallet.dart';
 import '../cubit/wallet_cubit.dart';
 import 'wallet_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 /// Danh sách mục tiêu tiết kiệm.
 ///
@@ -239,13 +241,16 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  '${AppMoneyFormat.decimal(wallet.balance)} / '
-                  '${AppMoneyFormat.currency(wallet.targetAmount!, wallet.currency)}',
-                  style: TextStyle(fontSize: 13, color: AppTheme.textPrimary),
+                Expanded(
+                  child: MoneyText(
+                    '${AppMoneyFormat.decimal(wallet.balance)} / '
+                    '${AppMoneyFormat.currency(wallet.targetAmount!, wallet.currency)}',
+                    style: TextStyle(fontSize: 13, color: AppTheme.textPrimary),
+                  ),
                 ),
+                const SizedBox(width: 12),
                 Text(
-                  '${percent.toStringAsFixed(0)}%',
+                  progressPercentText(percent),
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color),
                 ),
               ],

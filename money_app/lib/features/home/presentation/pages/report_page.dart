@@ -23,6 +23,7 @@ import 'group_report_page.dart';
 import 'debt_transactions_page.dart';
 import 'net_income_detail_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 /// Số liệu của một kỳ cụ thể — tách khỏi state chung của trang vì mỗi tab trong
 /// [TabBarView] tự tải và giữ đúng số liệu của kỳ đó. Vuốt sang tab kề thấy ngay số
@@ -455,7 +456,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      MoneyText(
                         AppMoneyFormat.currency(_liveBalance, _currency),
                         style: TextStyle(
                           fontSize: 24,
@@ -533,22 +534,12 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
   }
 
   Widget _buildBalanceRow(String label, double value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
-        ),
-        Text(
-          AppMoneyFormat.currency(value, _currency),
-          style: TextStyle(
-            color: AppTheme.textPrimary,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
+    return MoneyRow(
+      label: label,
+      amount: AppMoneyFormat.currency(value, _currency),
+      color: AppTheme.textPrimary,
+      labelSize: 13,
+      amountSize: 14,
     );
   }
 
@@ -934,7 +925,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
             ],
           ),
           const SizedBox(height: 4),
-          Text(
+          MoneyText(
             AppMoneyFormat.signed(Money.fromStorage(totals.net), _currency,
                 positive: totals.net >= 0),
             style: TextStyle(
@@ -1011,7 +1002,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        MoneyText(
           amount,
           style: TextStyle(
             color: color,
@@ -1080,32 +1071,18 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
             ),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _buildGroupSummaryBox(
-                  l10n.incomeShortLabel,
-                  Money.fromStorage(data.totals.income),
-                  AppTheme.successColor,
-                  () => _openCategoryReport(
-                    initialTab: 0,
-                    periodIndex: periodIndex,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildGroupSummaryBox(
-                  l10n.expenseShortLabel,
-                  Money.fromStorage(data.totals.expense),
-                  AppTheme.errorColor,
-                  () => _openCategoryReport(
-                    initialTab: 1,
-                    periodIndex: periodIndex,
-                  ),
-                ),
-              ),
-            ],
+          _buildGroupSummaryBox(
+            l10n.incomeShortLabel,
+            Money.fromStorage(data.totals.income),
+            AppTheme.successColor,
+            () => _openCategoryReport(initialTab: 0, periodIndex: periodIndex),
+          ),
+          const SizedBox(height: 8),
+          _buildGroupSummaryBox(
+            l10n.expenseShortLabel,
+            Money.fromStorage(data.totals.expense),
+            AppTheme.errorColor,
+            () => _openCategoryReport(initialTab: 1, periodIndex: periodIndex),
           ),
           const SizedBox(height: 20),
           if (data.incomeBreakdown.isEmpty && data.expenseBreakdown.isEmpty)
@@ -1187,29 +1164,13 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
         child: Row(
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: AppTheme.textSecondary,
-                      fontSize: 12,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    AppMoneyFormat.currency(amount, _currency),
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+              child: MoneyRow(
+                label: label,
+                amount: AppMoneyFormat.currency(amount, _currency),
+                color: color,
               ),
             ),
+            const SizedBox(width: 8),
             Icon(
               Icons.chevron_right,
               color: AppTheme.textSecondary,
@@ -1374,7 +1335,8 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
+              MoneyText(
+                maxShare: 0.45,
                 AppMoneyFormat.currency(Money.fromStorage(amount), _currency),
                 style: TextStyle(
                   fontSize: 14,
@@ -1472,7 +1434,8 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
                 ),
               ),
             ),
-            Text(
+            MoneyText(
+              maxShare: 0.45,
               AppMoneyFormat.currency(amount, _currency),
               style: TextStyle(
                 fontSize: 14,

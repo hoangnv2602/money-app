@@ -1,6 +1,9 @@
 using DDD.Categories;
 using DDD.Common;
+using DDD.Customers;
+using DDD.Exceptions;
 using DDD.Wallets;
+using DDD.WalletShares;
 
 namespace DDD.Transactions;
 
@@ -13,32 +16,38 @@ public class TransactionService : ITransactionService
     private readonly ITransactionRepository _transactionRepository;
     private readonly IWalletRepository _walletRepository;
     private readonly ICategoryRepository _categoryRepository;
+    private readonly IWalletShareRepository _shareRepository;
+    private readonly ICustomerRepository _customerRepository;
     private readonly ResourceGuard _guard;
 
     public TransactionService(
         ITransactionRepository transactionRepository,
         IWalletRepository walletRepository,
         ICategoryRepository categoryRepository,
+        IWalletShareRepository shareRepository,
+        ICustomerRepository customerRepository,
         ResourceGuard guard)
     {
         _transactionRepository = transactionRepository;
         _walletRepository = walletRepository;
         _categoryRepository = categoryRepository;
+        _shareRepository = shareRepository;
+        _customerRepository = customerRepository;
         _guard = guard;
     }
 
     public async Task<PagedResult<TransactionDto>> GetByWalletIdAsync(Guid walletId, int page = 1, int pageSize = 50)
     {
-        await _guard.EnsureWalletAsync(walletId);
+        await _guard.RequireViewableWalletAsync(walletId);
 
         var (items, total) = await _transactionRepository.GetByWalletIdAsync(walletId, page, pageSize);
-        return new PagedResult<TransactionDto>(items.Select(MapToDto).ToList(), page, pageSize, total);
+        return new PagedResult<TransactionDto>(await MapAsync(items.ToList()), page, pageSize, total);
     }
 
     public async Task<PagedResult<TransactionDto>> GetByDateRangeAsync(
         Guid walletId, DateTime startDate, DateTime endDate, int page = 1, int pageSize = 50)
     {
-        await _guard.EnsureWalletAsync(walletId);
+        await _guard.RequireViewableWalletAsync(walletId);
 
         if (endDate < startDate)
             throw new ArgumentException("endDate phải lớn hơn hoặc bằng startDate.");
@@ -46,17 +55,13 @@ public class TransactionService : ITransactionService
         var (items, total) = await _transactionRepository.GetByDateRangeAsync(
             walletId, startDate, endDate, page, pageSize);
 
-        return new PagedResult<TransactionDto>(items.Select(MapToDto).ToList(), page, pageSize, total);
+        return new PagedResult<TransactionDto>(await MapAsync(items.ToList()), page, pageSize, total);
     }
 
     public async Task<PagedResult<TransactionDto>> GetMineAsync(
         Guid? walletId, DateTime? startDate, DateTime? endDate, int page = 1, int pageSize = 50)
     {
-        var customerId = _guard.RequireCustomerId();
-
-        // Lọc theo ví thì vẫn phải chắc ví đó là của mình.
-        if (walletId.HasValue)
-            await _guard.EnsureWalletAsync(walletId.Value);
+        var customerId = await ResolveScopeAsync(walletId);
 
         if (startDate.HasValue && endDate.HasValue && endDate < startDate)
             throw new ArgumentException("endDate phải lớn hơn hoặc bằng startDate.");
@@ -64,16 +69,13 @@ public class TransactionService : ITransactionService
         var (items, total) = await _transactionRepository.GetByCustomerAsync(
             customerId, walletId, startDate, endDate, page, pageSize);
 
-        return new PagedResult<TransactionDto>(items.Select(MapToDto).ToList(), page, pageSize, total);
+        return new PagedResult<TransactionDto>(await MapAsync(items.ToList()), page, pageSize, total);
     }
 
     public async Task<TransactionTotalsDto> GetTotalsAsync(
         Guid? walletId, DateTime? startDate, DateTime? endDate)
     {
-        var customerId = _guard.RequireCustomerId();
-
-        if (walletId.HasValue)
-            await _guard.EnsureWalletAsync(walletId.Value);
+        var customerId = await ResolveScopeAsync(walletId);
 
         var currency = await ResolveCurrencyAsync(customerId, walletId);
 
@@ -95,6 +97,19 @@ public class TransactionService : ITransactionService
     }
 
     /// <summary>
+    /// Chủ của phạm vi đang xem. Xem gộp thì là chính mình, nên ví người khác chia sẻ không
+    /// lọt vào tổng thu chi của mình; xem riêng một ví dùng chung thì là chủ của ví đó.
+    /// </summary>
+    private async Task<Guid> ResolveScopeAsync(Guid? walletId)
+    {
+        var viewerId = _guard.RequireCustomerId();
+
+        return walletId.HasValue
+            ? (await _guard.RequireViewableWalletAsync(walletId.Value)).CustomerId
+            : viewerId;
+    }
+
+    /// <summary>
     /// Loại tiền của phạm vi đang xem: lọc theo ví thì lấy tiền của ví đó, xem gộp thì
     /// lấy theo ví mặc định.
     /// </summary>
@@ -108,10 +123,7 @@ public class TransactionService : ITransactionService
 
     public async Task<TransactionOverviewDto> GetOverviewAsync(int month, int year, Guid? walletId = null)
     {
-        var customerId = _guard.RequireCustomerId();
-
-        if (walletId.HasValue)
-            await _guard.EnsureWalletAsync(walletId.Value);
+        var customerId = await ResolveScopeAsync(walletId);
 
         if (month is < 1 or > 12)
             throw new ArgumentException("Tháng phải nằm trong khoảng 1-12.");
@@ -154,7 +166,7 @@ public class TransactionService : ITransactionService
                     Percent = expense == 0 ? 0 : Math.Round(row.Amount / expense * 100, 2)
                 })
                 .ToList(),
-            RecentTransactions = recent.Select(MapToDto).ToList()
+            RecentTransactions = await MapAsync(recent.ToList())
         };
     }
 
@@ -175,13 +187,13 @@ public class TransactionService : ITransactionService
         var transaction = await _transactionRepository.GetByIdAsync(id);
         if (transaction == null) return null;
 
-        await _guard.EnsureWalletAsync(transaction.WalletId);
-        return MapToDto(transaction);
+        await _guard.RequireViewableWalletAsync(transaction.WalletId);
+        return await MapAsync(transaction);
     }
 
     public async Task<TransactionDto> CreateAsync(CreateTransactionRequest request)
     {
-        await _guard.EnsureWalletAsync(request.WalletId);
+        var wallet = await _guard.RequireWritableWalletAsync(request.WalletId);
 
         // Client gửi lại một thao tác đã gửi thành công (mạng chập chờn, app bị kill
         // trước khi nhận response) thì trả lại đúng bản ghi cũ, không tạo bản thứ hai.
@@ -190,12 +202,13 @@ public class TransactionService : ITransactionService
             var existing = await _transactionRepository.GetByIdAsync(request.Id.Value);
             if (existing != null)
             {
-                await _guard.EnsureWalletAsync(existing.WalletId);
-                return MapToDto(existing);
+                await _guard.RequireViewableWalletAsync(existing.WalletId);
+                return await MapAsync(existing);
             }
         }
 
         var type = ParseUserType(request.TransactionType);
+        EnsureMayAdjust(type, wallet);
         EnsureAmountPositive(request.Amount);
         EnsureTextFits(request.Description, request.Note);
         EnsureHasTimeZone(request.TransactionDate, "Ngày giao dịch");
@@ -225,11 +238,12 @@ public class TransactionService : ITransactionService
             Amount = request.Amount,
             TransactionType = type,
             TransactionDate = request.TransactionDate,
-            Note = request.Note
+            Note = request.Note,
+            CreatedByCustomerId = _guard.ViewerId
         };
 
         await _transactionRepository.AddAsync(transaction);
-        return MapToDto(transaction);
+        return await MapAsync(transaction);
     }
 
     public async Task<TransferDto> CreateTransferAsync(CreateTransferRequest request)
@@ -303,8 +317,8 @@ public class TransactionService : ITransactionService
         return new TransferDto
         {
             TransferGroupId = groupId,
-            Outgoing = MapToDto(outgoing),
-            Incoming = MapToDto(incoming)
+            Outgoing = await MapAsync(outgoing),
+            Incoming = await MapAsync(incoming)
         };
     }
 
@@ -313,21 +327,20 @@ public class TransactionService : ITransactionService
         var transaction = await _transactionRepository.GetByIdAsync(id)
             ?? throw new KeyNotFoundException("Transaction not found");
 
-        await _guard.EnsureWalletAsync(transaction.WalletId);
+        var wallet = await RequireEditableAsync(transaction);
 
         // Sửa lẻ một vế chuyển tiền sẽ làm hai vế lệch nhau. Muốn đổi thì xoá rồi tạo lại.
         if (transaction.TransferGroupId.HasValue)
             throw new InvalidOperationException(
                 "Không sửa được một vế của giao dịch chuyển tiền. Hãy xoá và tạo lại.");
 
-        if (request.WalletId.HasValue)
-        {
-            await _guard.EnsureWalletAsync(request.WalletId.Value);
-            transaction.WalletId = request.WalletId.Value;
-        }
+        if (request.WalletId.HasValue && request.WalletId.Value != wallet.Id)
+            await MoveToWalletAsync(transaction, wallet, request.WalletId.Value);
 
         if (request.TransactionType.HasValue)
             transaction.TransactionType = ParseUserType(request.TransactionType.Value);
+
+        EnsureMayAdjust(transaction.TransactionType, wallet);
 
         if (request.CategoryId.HasValue)
             transaction.CategoryId = request.CategoryId.Value;
@@ -352,7 +365,37 @@ public class TransactionService : ITransactionService
         transaction.UpdatedAt = DateTime.UtcNow;
 
         await _transactionRepository.UpdateAsync(transaction);
-        return MapToDto(transaction);
+        return await MapAsync(transaction);
+    }
+
+    /// <summary>
+    /// Chủ ví sửa được mọi giao dịch trong ví của mình. Người được chia sẻ chỉ động vào
+    /// giao dịch do chính họ ghi, không sửa được sổ sách của người khác.
+    /// </summary>
+    private async Task<Wallet> RequireEditableAsync(Transaction transaction)
+    {
+        var wallet = await _guard.RequireWritableWalletAsync(transaction.WalletId);
+
+        if (!_guard.Owns(wallet)
+            && (transaction.CreatedByCustomerId ?? wallet.CustomerId) != _guard.ViewerId)
+            throw new ForbiddenAccessException("Bạn chỉ sửa, xoá được giao dịch do chính mình ghi.");
+
+        return wallet;
+    }
+
+    private async Task MoveToWalletAsync(Transaction transaction, Wallet from, Guid toWalletId)
+    {
+        var to = await _guard.RequireWritableWalletAsync(toWalletId);
+
+        // Danh mục riêng, người ghi và lượt đồng bộ của hai chủ ví đều khác nhau.
+        if (to.CustomerId != from.CustomerId)
+            throw new ArgumentException(
+                "Không chuyển được giao dịch sang ví của người khác. Hãy xoá rồi ghi lại ở ví kia.");
+
+        if (await _shareRepository.HasMembersAsync(from.Id))
+            transaction.MovedFromWalletId = from.Id;
+
+        transaction.WalletId = to.Id;
     }
 
     public async Task DeleteAsync(Guid id)
@@ -360,10 +403,11 @@ public class TransactionService : ITransactionService
         var transaction = await _transactionRepository.GetByIdAsync(id)
             ?? throw new KeyNotFoundException("Transaction not found");
 
-        await _guard.EnsureWalletAsync(transaction.WalletId);
+        await RequireEditableAsync(transaction);
 
         // Với giao dịch chuyển tiền, repository xoá luôn vế đối ứng. Vế kia nằm ở ví khác
-        // nhưng cùng chủ, và quyền sở hữu đã được kiểm ở trên qua ví này.
+        // nhưng cùng chủ, và quyền sở hữu đã được kiểm ở trên qua ví này: chỉ chủ ví tạo
+        // được giao dịch chuyển tiền, nên người được chia sẻ không bao giờ xoá được vế nào.
         await _transactionRepository.DeleteAsync(id);
     }
 
@@ -384,6 +428,13 @@ public class TransactionService : ITransactionService
             throw new ArgumentException("Giao dịch chuyển tiền phải tạo qua endpoint chuyển tiền.");
 
         return type;
+    }
+
+    /// <summary>Điều chỉnh là đặt lại số dư của ví, việc của chủ ví chứ không phải một khoản thu chi.</summary>
+    private void EnsureMayAdjust(TransactionType type, Wallet wallet)
+    {
+        if (type.IsAdjustment() && !_guard.Owns(wallet))
+            throw new ForbiddenAccessException("Chỉ chủ ví mới điều chỉnh được số dư.");
     }
 
     private static void EnsureAmountPositive(decimal amount)
@@ -463,7 +514,18 @@ public class TransactionService : ITransactionService
         _ => type.DisplayName()
     };
 
-    private static TransactionDto MapToDto(Transaction t)
+    private async Task<List<TransactionDto>> MapAsync(IReadOnlyCollection<Transaction> transactions)
+    {
+        var creatorName = await TransactionCreators.NamesForAsync(
+            transactions, _guard.ViewerId, _customerRepository);
+
+        return transactions.Select(t => MapToDto(t, creatorName(t))).ToList();
+    }
+
+    private async Task<TransactionDto> MapAsync(Transaction transaction) =>
+        (await MapAsync([transaction]))[0];
+
+    private static TransactionDto MapToDto(Transaction t, string? createdByName)
     {
         return new TransactionDto
         {
@@ -486,6 +548,7 @@ public class TransactionService : ITransactionService
             IsTransfer = t.IsTransfer,
             IsAdjustment = t.TransactionType.IsAdjustment(),
             IsRecurring = t.IsRecurring,
+            CreatedByName = createdByName,
             CreatedAt = t.CreatedAt
         };
     }

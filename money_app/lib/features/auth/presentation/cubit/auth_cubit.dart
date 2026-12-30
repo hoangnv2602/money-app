@@ -131,6 +131,12 @@ class AuthCubit extends SafeCubit<AuthState> {
     emit(AuthAuthenticated(user: user));
   }
 
+  /// Đọc lại hồ sơ mà không qua trạng thái đang tải, để màn hình không nháy.
+  Future<void> refreshUser() async {
+    final user = await _repository.getCurrentUser();
+    if (user != null) emit(AuthAuthenticated(user: user));
+  }
+
   Future<void> checkAuthStatus() async {
     emit(AuthLoading());
     final isLoggedIn = await _repository.isLoggedIn();

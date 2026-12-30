@@ -23,7 +23,7 @@ public class CategoryServiceTests
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
 
     private CategoryService CreateService() =>
-        new(_groups, _categories, new ResourceGuard(_currentUser, _wallets));
+        new(_groups, _categories, new ResourceGuard(_currentUser, _wallets, Substitute.For<DDD.WalletShares.IWalletShareRepository>()));
 
     private void SignedInAsCustomer(Guid? customerId = null)
     {

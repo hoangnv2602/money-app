@@ -19,6 +19,7 @@ using DDD.Subscriptions;
 using DDD.Sync;
 using DDD.Transactions;
 using DDD.Wallets;
+using DDD.WalletShares;
 
 namespace DDD.HttpApi.Host.Extensions;
 
@@ -34,11 +35,13 @@ public static class ApplicationExtensions
 
         // Application Services
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IEmailVerificationService, EmailVerificationService>();
         services.AddScoped<ICustomerService, CustomerService>();
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IBudgetService, BudgetService>();
         services.AddScoped<ISubscriptionService, SubscriptionService>();
         services.AddScoped<IWalletService, WalletService>();
+        services.AddScoped<IWalletShareService, WalletShareService>();
         services.AddScoped<IRecurringRuleService, RecurringRuleService>();
         services.AddScoped<IReminderService, ReminderService>();
         services.AddScoped<ISyncService, SyncService>();

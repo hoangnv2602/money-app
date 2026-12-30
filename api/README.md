@@ -24,7 +24,7 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=...;Database
 
 ### Email (Mailpit khi chạy local)
 
-Luồng quên mật khẩu gửi mail qua SMTP. Ở Development, cấu hình sẵn trỏ vào
+Quên mật khẩu, mã xác minh email và lời mời dùng chung ví gửi mail qua SMTP. Ở Development, cấu hình sẵn trỏ vào
 **Mailpit** — mail bị giữ lại trong hộp thư ảo, không đi ra internet.
 
 ```bash
@@ -56,7 +56,10 @@ môi trường, thiếu là app không khởi động được (báo lỗi rõ r
 |-----------------|-------|
 | `JWT__Secret` | Khoá ký JWT, tối thiểu 32 ký tự |
 | `ConnectionStrings__DefaultConnection` | Chuỗi kết nối PostgreSQL |
-| `Email__Username`, `Email__Password` | Tài khoản SMTP (nếu dùng gửi mail) |
+| `Email__SmtpHost`, `Email__SmtpPort` | Máy chủ SMTP. Cổng mặc định 587 (STARTTLS); 465 dùng TLS từ đầu |
+| `Email__Username`, `Email__Password` | Tài khoản SMTP |
+| `Email__FromAddress` | Địa chỉ gửi, thuộc tên miền đã xác thực SPF/DKIM với nhà cung cấp mail |
+| `JWT__ResetPasswordUrl` | Trang đặt lại mật khẩu của web-admin, bắt buộc `https` |
 | `Redis__ConnectionString` | Chỉ đặt khi chạy nhiều instance; để trống thì SignalR dùng in-memory |
 | `Cors__AllowedOrigins__0` | Origin của web-admin |
 
@@ -64,6 +67,11 @@ môi trường, thiếu là app không khởi động được (báo lỗi rõ r
 export JWT__Secret="$(openssl rand -base64 48)"
 export ConnectionStrings__DefaultConnection="Host=...;Database=...;Username=...;Password=..."
 export Cors__AllowedOrigins__0="https://admin.example.com"
+export Email__SmtpHost="smtp.example.com"
+export Email__Username="..."
+export Email__Password="..."
+export Email__FromAddress="no-reply@example.com"
+export JWT__ResetPasswordUrl="https://admin.example.com/reset-password"
 ```
 
 ## Chạy
@@ -79,6 +87,18 @@ dotnet run --project src/DDD.HttpApi.Host      # http://localhost:5177
 Kiểm tra nhanh: `curl http://localhost:5177/health` -> 200.
 
 Swagger UI ở `/swagger` (chỉ môi trường Development).
+
+## Xác minh email
+
+Đăng ký xong dùng app được ngay, nhưng **chia sẻ ví thì phải xác minh email trước**: lời mời gửi theo
+email, mà ai cũng đăng ký được bằng email của người khác. Chưa xác minh thì các endpoint mời / xem lời
+mời / nhận lời mời trả 403 với mã `EMAIL_NOT_VERIFIED`.
+
+- `POST /api/auth/email-verification` gửi mã 6 số (hiệu lực 15 phút, nhập tối đa 5 lần, cách nhau 60
+  giây, tối đa 10 thư/ngày).
+- `POST /api/auth/email-verification/confirm` với `{ "code": "..." }`.
+- Đặt lại mật khẩu qua thư và đăng nhập Google cũng tính là đã xác minh. Đăng nhập Google vào tài khoản
+  **chưa** xác minh thì mật khẩu và mọi phiên cũ bị huỷ, vì người tạo ra nó chưa từng chứng minh giữ email.
 
 ## Mô hình phân quyền
 

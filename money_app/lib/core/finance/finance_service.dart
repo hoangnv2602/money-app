@@ -107,7 +107,7 @@ class FinanceService {
 
     final walletIds = walletId != null
         ? {walletId}
-        : wallets.map((w) => w.walletId).toSet();
+        : wallets.where((w) => w.sharePermission == null).map((w) => w.walletId).toSet();
 
     final initialSum = wallets
         .where((w) => walletIds.contains(w.walletId))

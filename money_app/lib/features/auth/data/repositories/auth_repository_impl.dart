@@ -7,6 +7,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/database/local_data_owner.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/sync/record_cache.dart';
+import '../../domain/entities/email_verification.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/requests/update_customer_request.dart';
@@ -173,6 +174,12 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> forgotPassword(String email) => remoteDataSource.forgotPassword(email);
+
+  @override
+  Future<EmailVerification> sendEmailVerification() => remoteDataSource.sendEmailVerification();
+
+  @override
+  Future<void> confirmEmail(String code) => remoteDataSource.confirmEmail(code);
 
   @override
   Future<void> deleteAccount(String password) async {

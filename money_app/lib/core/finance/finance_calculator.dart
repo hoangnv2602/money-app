@@ -70,6 +70,10 @@ class TxnRow {
 
   final bool isDeleted;
 
+  /// Nằm trong ví người khác chia sẻ. Chỉ tính khi xem riêng đúng ví đó: gộp vào tổng của
+  /// mình là cộng tiền của người khác thành tiền mình.
+  final bool isShared;
+
   const TxnRow({
     required this.walletId,
     this.categoryId,
@@ -78,6 +82,7 @@ class TxnRow {
     required this.date,
     required this.currency,
     this.isDeleted = false,
+    this.isShared = false,
   });
 }
 
@@ -137,6 +142,9 @@ class CategoryAmount {
 class FinanceCalculator {
   const FinanceCalculator._();
 
+  static bool _isOutside(TxnRow row, String? walletId) =>
+      walletId == null ? row.isShared : row.walletId != walletId;
+
   /// Số dư ví = số dư ban đầu + tổng phát sinh.
   ///
   /// Không có cột số dư lưu sẵn: cột như vậy lệch ngay lần đầu người dùng sửa hoặc xoá
@@ -180,7 +188,7 @@ class FinanceCalculator {
     for (final row in rows) {
       if (row.isDeleted) continue;
       if (row.currency != currency) continue;
-      if (walletId != null && row.walletId != walletId) continue;
+      if (_isOutside(row, walletId)) continue;
       if (start != null && row.date.isBefore(start)) continue;
       if (end != null && row.date.isAfter(end)) continue;
 
@@ -233,7 +241,7 @@ class FinanceCalculator {
     for (final row in rows) {
       if (row.isDeleted) continue;
       if (row.currency != currency) continue;
-      if (walletId != null && row.walletId != walletId) continue;
+      if (_isOutside(row, walletId)) continue;
       if (start != null && row.date.isBefore(start)) continue;
       if (end != null && row.date.isAfter(end)) continue;
 
@@ -269,7 +277,7 @@ class FinanceCalculator {
       if (row.isDeleted) continue;
       if (row.type != type) continue;
       if (row.currency != currency) continue;
-      if (walletId != null && row.walletId != walletId) continue;
+      if (_isOutside(row, walletId)) continue;
       if (start != null && row.date.isBefore(start)) continue;
       if (end != null && row.date.isAfter(end)) continue;
 
@@ -336,7 +344,7 @@ class FinanceCalculator {
       final day = DateTime(row.date.year, row.date.month, row.date.day);
       if (day.isBefore(start) || day.isAfter(end)) continue;
       if (row.date.isAfter(now)) continue;
-      if (walletId != null && row.walletId != walletId) continue;
+      if (_isOutside(row, walletId)) continue;
       if (categoryId != null && row.categoryId != categoryId) continue;
 
       total += row.amount;

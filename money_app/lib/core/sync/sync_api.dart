@@ -24,6 +24,30 @@ class SyncItem {
       );
 }
 
+/// Một ví người khác đang chia sẻ cho mình.
+class SharedWallet {
+  final String walletId;
+  final String ownerId;
+  final String ownerName;
+
+  /// 1 = chỉ xem, 2 = được ghi giao dịch.
+  final int permission;
+
+  const SharedWallet({
+    required this.walletId,
+    required this.ownerId,
+    required this.ownerName,
+    required this.permission,
+  });
+
+  factory SharedWallet.fromJson(Map<String, dynamic> json) => SharedWallet(
+        walletId: json['walletId'] as String,
+        ownerId: json['ownerId'] as String,
+        ownerName: json['ownerName'] as String? ?? '',
+        permission: json['permission'] as int? ?? 1,
+      );
+}
+
 class SyncChanges {
   /// Mốc để hỏi lần sau. **Phải dùng mốc của server**, không dùng giờ máy: hai đồng hồ
   /// lệch nhau vài giây là đủ để bỏ sót hoặc lặp lại bản ghi.
@@ -31,6 +55,10 @@ class SyncChanges {
 
   /// Server còn thay đổi chưa gửi hết — phải gọi lại với [serverTime] vừa nhận.
   final bool hasMore;
+
+  /// **Toàn bộ** ví đang được chia sẻ, không phải phần thay đổi. Null = server cũ chưa biết
+  /// chia sẻ ví — khác hẳn danh sách rỗng, vốn nghĩa là không còn ví nào.
+  final List<SharedWallet>? sharedWallets;
 
   final List<SyncItem> wallets;
   final List<SyncItem> transactions;
@@ -40,6 +68,7 @@ class SyncChanges {
   const SyncChanges({
     required this.serverTime,
     this.hasMore = false,
+    this.sharedWallets,
     this.wallets = const [],
     this.transactions = const [],
     this.categories = const [],
@@ -57,6 +86,9 @@ class SyncChanges {
     return SyncChanges(
       serverTime: DateTime.parse(json['serverTime'] as String).toUtc(),
       hasMore: json['hasMore'] as bool? ?? false,
+      sharedWallets: (json['sharedWallets'] as List?)
+          ?.map((e) => SharedWallet.fromJson(e as Map<String, dynamic>))
+          .toList(),
       wallets: list('wallets'),
       transactions: list('transactions'),
       categories: list('categories'),

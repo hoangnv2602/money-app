@@ -3,6 +3,7 @@ using DDD.AdminUsers;
 using DDD.Customers;
 using DDD.Exceptions;
 using DDD.Wallets;
+using DDD.WalletShares;
 
 namespace DDD.Common;
 
@@ -14,13 +15,16 @@ public class ResourceGuard
 {
     private readonly ICurrentUser _currentUser;
     private readonly IWalletRepository _walletRepository;
+    private readonly IWalletShareRepository _shareRepository;
 
     public ResourceGuard(
         ICurrentUser currentUser,
-        IWalletRepository walletRepository)
+        IWalletRepository walletRepository,
+        IWalletShareRepository shareRepository)
     {
         _currentUser = currentUser;
         _walletRepository = walletRepository;
+        _shareRepository = shareRepository;
     }
 
     /// <summary>Customer id of the caller. Admin tokens have none, so this throws for them.</summary>
@@ -29,6 +33,9 @@ public class ResourceGuard
         return _currentUser.CustomerId
             ?? throw new ForbiddenAccessException("This endpoint is only available to customer accounts.");
     }
+
+    /// <summary>Người đang xem; null với admin.</summary>
+    public Guid? ViewerId => _currentUser.CustomerId;
 
     public bool IsAdmin => _currentUser.IsAdmin;
 
@@ -53,6 +60,10 @@ public class ResourceGuard
             throw new ForbiddenAccessException();
     }
 
+    /// <summary>
+    /// Chỉ chủ ví. Người được chia sẻ **không** qua được cửa này: sửa ví, xoá ví, chuyển
+    /// tiền, ngân sách, định kỳ đều là việc của chủ ví.
+    /// </summary>
     public async Task EnsureWalletAsync(Guid walletId)
     {
         if (_currentUser.IsAdmin) return;
@@ -62,5 +73,38 @@ public class ResourceGuard
 
         if (wallet.CustomerId != _currentUser.CustomerId)
             throw new ForbiddenAccessException();
+    }
+
+    /// <summary>Chủ ví hoặc người được chia sẻ, quyền nào cũng được.</summary>
+    public async Task<Wallet> RequireViewableWalletAsync(Guid walletId)
+    {
+        var (wallet, permission) = await LoadAccessAsync(walletId);
+        return permission.HasValue ? wallet : throw new ForbiddenAccessException();
+    }
+
+    /// <summary>Chủ ví hoặc người được chia sẻ quyền ghi giao dịch.</summary>
+    public async Task<Wallet> RequireWritableWalletAsync(Guid walletId)
+    {
+        var (wallet, permission) = await LoadAccessAsync(walletId);
+
+        return permission switch
+        {
+            WalletSharePermission.Write => wallet,
+            WalletSharePermission.View => throw new ForbiddenAccessException("Bạn chỉ được xem ví này."),
+            _ => throw new ForbiddenAccessException()
+        };
+    }
+
+    public bool Owns(Wallet wallet) => _currentUser.IsAdmin || wallet.CustomerId == _currentUser.CustomerId;
+
+    private async Task<(Wallet, WalletSharePermission?)> LoadAccessAsync(Guid walletId)
+    {
+        var wallet = await _walletRepository.GetByIdAsync(walletId)
+            ?? throw new KeyNotFoundException("Wallet not found");
+
+        if (Owns(wallet)) return (wallet, WalletSharePermission.Write);
+        if (_currentUser.CustomerId is not { } viewerId) return (wallet, null);
+
+        return (wallet, await _shareRepository.GetPermissionAsync(walletId, viewerId));
     }
 }

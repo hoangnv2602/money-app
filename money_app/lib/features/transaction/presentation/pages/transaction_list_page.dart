@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../wallet_share/presentation/pages/wallet_share_page.dart';
+import '../../../wallet_share/presentation/widgets/leave_wallet.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../wallet/domain/entities/wallet.dart';
@@ -474,7 +476,7 @@ class _TransactionListPageState extends State<TransactionListPage>
 
     final state = _walletCubit.state;
     if (state is WalletLoaded) {
-      for (final w in state.wallets) {
+      for (final w in state.allWallets) {
         if (w.id == _selectedWalletId) return w.name;
       }
     }
@@ -605,46 +607,58 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// Menu ba chấm: bộ lọc và các hành động ít dùng nằm chung một chỗ, để màn hình chính
   /// chỉ còn số liệu và danh sách.
   Widget _buildMenuButton(AppLocalizations l10n) {
-    return OptionMenuButton(
-      filled: true,
-      options: () => [
-        MenuOption.choices(
-          icon: Icons.calendar_month_outlined,
-          label: l10n.timeRangeSheetTitle,
-          choices: [
-            // "Tất cả" chỉ dành cho màn Báo cáo (xem toàn bộ lịch sử một lượt là hợp lý ở
-            // đó); sổ giao dịch tải theo trang nên không hợp cho xem không giới hạn kỳ.
-            for (final mode in PeriodMode.values)
-              if (mode != PeriodMode.all)
-                MenuChoice(
-                  label: TransactionPeriod.modeLabel(mode),
-                  selected: mode == _periodMode,
-                  onTap: () => _selectPeriodMode(mode),
-                ),
-          ],
-        ),
-        MenuOption.choices(
-          icon: Icons.filter_list,
-          label: l10n.transactionTypeLabel,
-          choices: [
-            for (final filter in TransactionTypeFilter.values)
-              MenuChoice(
-                label: _typeFilterLabel(l10n, filter),
-                selected: filter == _typeFilter,
-                onTap: () => _setTypeFilter(filter),
-              ),
-          ],
-        ),
+    return OptionMenuButton(filled: true, options: () => _menuOptions(l10n));
+  }
+
+  List<MenuOption> _menuOptions(AppLocalizations l10n) {
+    final shared = _selectedSharedWallet;
+
+    return [
+      if (shared == null)
         MenuOption(
-          icon: Icons.grid_view_outlined,
-          label: l10n.viewByGroupMenuItem,
-          onTap: _openGroupReport,
+          icon: Icons.group_add_outlined,
+          label: l10n.shareWallet,
+          onTap: _openWalletShare,
         ),
+      MenuOption.choices(
+        icon: Icons.calendar_month_outlined,
+        label: l10n.timeRangeSheetTitle,
+        choices: [
+          // "Tất cả" chỉ dành cho màn Báo cáo (xem toàn bộ lịch sử một lượt là hợp lý ở
+          // đó); sổ giao dịch tải theo trang nên không hợp cho xem không giới hạn kỳ.
+          for (final mode in PeriodMode.values)
+            if (mode != PeriodMode.all)
+              MenuChoice(
+                label: TransactionPeriod.modeLabel(mode),
+                selected: mode == _periodMode,
+                onTap: () => _selectPeriodMode(mode),
+              ),
+        ],
+      ),
+      MenuOption.choices(
+        icon: Icons.filter_list,
+        label: l10n.transactionTypeLabel,
+        choices: [
+          for (final filter in TransactionTypeFilter.values)
+            MenuChoice(
+              label: _typeFilterLabel(l10n, filter),
+              selected: filter == _typeFilter,
+              onTap: () => _setTypeFilter(filter),
+            ),
+        ],
+      ),
+      MenuOption(
+        icon: Icons.grid_view_outlined,
+        label: l10n.viewByGroupMenuItem,
+        onTap: _openGroupReport,
+      ),
+      if (shared == null || shared.canWrite)
         MenuOption(
           icon: Icons.delete_outline,
           label: l10n.bulkDeleteMenuItem,
           onTap: _enterSelectionMode,
         ),
+      if (shared == null) ...[
         MenuOption(
           icon: Icons.swap_horiz,
           label: l10n.transferToAnotherWallet,
@@ -655,18 +669,38 @@ class _TransactionListPageState extends State<TransactionListPage>
           label: l10n.adjustBalanceMenuItem,
           onTap: _openBalanceAdjustment,
         ),
-        MenuOption(
-          icon: Icons.sync,
-          label: l10n.syncWalletMenuItem,
-          onTap: () => _syncWallet(l10n),
-        ),
+      ],
+      MenuOption(
+        icon: Icons.sync,
+        label: l10n.syncWalletMenuItem,
+        onTap: () => _syncWallet(l10n),
+      ),
+      if (shared == null)
         MenuOption(
           icon: Icons.edit_outlined,
           label: l10n.editWallet,
           onTap: _openWalletForm,
+        )
+      else
+        MenuOption(
+          icon: Icons.logout,
+          label: l10n.leaveWallet,
+          onTap: () => _leaveWallet(shared),
         ),
-      ],
-    );
+    ];
+  }
+
+  /// Ví đang xem, nếu là ví người khác chia sẻ.
+  Wallet? get _selectedSharedWallet {
+    final state = _walletCubit.state;
+    if (state is! WalletLoaded) return null;
+    return state.sharedWallets.where((w) => w.id == _selectedWalletId).firstOrNull;
+  }
+
+  Future<void> _leaveWallet(Wallet wallet) async {
+    final left = await confirmLeaveWallet(context, wallet);
+    if (!left || !mounted) return;
+    _selectWallet(null);
   }
 
   void _setTypeFilter(TransactionTypeFilter value) => setState(() {
@@ -715,13 +749,27 @@ class _TransactionListPageState extends State<TransactionListPage>
     if (saved == true) await _reloadAfterChange();
   }
 
-  /// Đang xem một ví thì sửa đúng ví đó; đang xem gộp thì hỏi sửa ví nào.
-  Future<void> _openWalletForm() async {
+  /// Đang xem một ví thì là đúng ví đó; đang xem gộp thì hỏi ví nào.
+  Future<Wallet?> _askOwnWallet() async {
     final state = _walletCubit.state;
-    if (state is! WalletLoaded || state.wallets.isEmpty) return;
+    if (state is! WalletLoaded || state.wallets.isEmpty) return null;
 
-    final wallet = state.wallets.where((w) => w.id == _selectedWalletId).firstOrNull ??
+    return state.wallets.where((w) => w.id == _selectedWalletId).firstOrNull ??
         await showWalletPicker(context: context, wallets: state.wallets);
+  }
+
+  Future<void> _openWalletShare() async {
+    final wallet = await _askOwnWallet();
+    if (wallet == null || !mounted) return;
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => WalletSharePage(wallet: wallet)),
+    );
+  }
+
+  Future<void> _openWalletForm() async {
+    final wallet = await _askOwnWallet();
     if (wallet == null || !mounted) return;
 
     final saved = await showFullScreenSheet<bool>(
@@ -775,9 +823,10 @@ class _TransactionListPageState extends State<TransactionListPage>
     });
   }
 
-  void _toggleSelected(String id) {
+  void _toggleSelected(Transaction tx) {
+    if (!tx.canEdit) return;
     setState(() {
-      if (!_selectedIds.remove(id)) _selectedIds.add(id);
+      if (!_selectedIds.remove(tx.id)) _selectedIds.add(tx.id);
     });
   }
 
@@ -1331,11 +1380,12 @@ class _TransactionListPageState extends State<TransactionListPage>
     return BlocBuilder<WalletCubit, WalletState>(
       builder: (context, state) {
         final wallets = state is WalletLoaded ? state.wallets : <Wallet>[];
-        _dropSelectionIfWalletGone(wallets);
+        final everyWallet = state is WalletLoaded ? state.allWallets : <Wallet>[];
+        _dropSelectionIfWalletGone(everyWallet);
 
         final selected = _selectedWalletId == null
             ? null
-            : wallets.where((w) => w.id == _selectedWalletId).firstOrNull;
+            : everyWallet.where((w) => w.id == _selectedWalletId).firstOrNull;
 
         // Chọn một ví: số dư đúng ví đó.
         if (selected != null) {
@@ -1641,7 +1691,7 @@ class _TransactionListPageState extends State<TransactionListPage>
 
                 return InkWell(
                   onTap: () =>
-                      _selecting ? _toggleSelected(tx.id) : _openDetail(tx),
+                      _selecting ? _toggleSelected(tx) : _openDetail(tx),
                   child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
@@ -1655,9 +1705,11 @@ class _TransactionListPageState extends State<TransactionListPage>
                     children: [
                       if (_selecting) ...[
                         Icon(
-                          _selectedIds.contains(tx.id)
-                              ? Icons.check_circle
-                              : Icons.circle_outlined,
+                          !tx.canEdit
+                              ? Icons.lock_outline
+                              : _selectedIds.contains(tx.id)
+                                  ? Icons.check_circle
+                                  : Icons.circle_outlined,
                           size: 22,
                           color: _selectedIds.contains(tx.id)
                               ? AppTheme.primaryColor
@@ -1782,6 +1834,7 @@ class _TransactionListPageState extends State<TransactionListPage>
       ?tx.subtitle,
       // Xem gộp thì phải biết giao dịch thuộc ví nào.
       if (_selectedWalletId == null && tx.walletName != null) tx.walletName!,
+      if (tx.createdByName case final name?) AppLocalizations.of(context)!.recordedBy(name),
     ];
 
     return parts.isEmpty ? null : parts.join(' • ');
@@ -1805,7 +1858,7 @@ class _TransactionListPageState extends State<TransactionListPage>
     final state = _walletCubit.state;
     if (state is! WalletLoaded) return null;
 
-    final name = state.wallets
+    final name = state.allWallets
         .where((w) => w.id == counterId)
         .map((w) => w.name)
         .firstOrNull;
@@ -1855,7 +1908,7 @@ class _TransactionListPageState extends State<TransactionListPage>
     final state = _walletCubit.state;
     if (state is! WalletLoaded) return fallback;
 
-    return state.wallets.where((w) => w.id == tx.walletId).firstOrNull?.currency ?? fallback;
+    return state.allWallets.where((w) => w.id == tx.walletId).firstOrNull?.currency ?? fallback;
   }
 
   /// Tổng phát sinh trong ngày, tách theo loại tiền — cộng 40 USD với 65.000 đ là số vô
@@ -1893,10 +1946,12 @@ class _TransactionListPageState extends State<TransactionListPage>
   void _showWalletSelector(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final state = _walletCubit.state;
-    final wallets = state is WalletLoaded ? state.wallets : <Wallet>[];
+    final wallets = state is WalletLoaded ? state.allWallets : <Wallet>[];
 
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       builder: (sheetContext) => SafeArea(
@@ -1971,7 +2026,7 @@ class _TransactionListPageState extends State<TransactionListPage>
       ),
       title: Text(wallet.name, style: const TextStyle(fontWeight: FontWeight.w500)),
       subtitle: Text(
-        AppMoneyFormat.currency(wallet.balance, wallet.currency),
+        walletSubtitle(AppLocalizations.of(context)!, wallet),
         style: TextStyle(
           color: wallet.balance < 0 ? Colors.red : AppTheme.textSecondary,
         ),

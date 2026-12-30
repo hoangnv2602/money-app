@@ -100,6 +100,12 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
                         const SizedBox(height: 8),
                         _buildWalletsCard(l10n, excluded),
                       ],
+                      if (state is WalletLoaded && state.sharedWallets.isNotEmpty) ...[
+                        const SizedBox(height: 24),
+                        _buildSectionLabel(l10n.sharedWithMe),
+                        const SizedBox(height: 8),
+                        _buildWalletsCard(l10n, state.sharedWallets),
+                      ],
                       const SizedBox(height: 24),
                       _buildActionsCard(context, l10n),
                     ],
@@ -257,8 +263,9 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
   Widget _buildWalletRow(Wallet wallet) {
 
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: _editMode ? null : () => _openWalletDetail(context, wallet),
-      onLongPress: () => _confirmDelete(wallet),
+      onLongPress: wallet.isShared ? null : () => _confirmDelete(wallet),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
@@ -271,12 +278,23 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                wallet.name,
-                style: TextStyle(color: _textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    wallet.name,
+                    style: TextStyle(
+                        color: _textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  if (wallet.isShared)
+                    Text(
+                      AppLocalizations.of(context)!.walletOfOwner(wallet.ownerName ?? ''),
+                      style: TextStyle(color: _textSecondary, fontSize: 13),
+                    ),
+                ],
               ),
             ),
-            if (_editMode)
+            if (_editMode && !wallet.isShared)
               Switch(
                 value: !wallet.excludeFromTotal,
                 activeTrackColor: _actionGreen,

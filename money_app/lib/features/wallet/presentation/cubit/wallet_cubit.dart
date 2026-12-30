@@ -36,12 +36,17 @@ class WalletCubit extends SafeCubit<WalletState> {
     if (previous is! WalletLoaded) emit(WalletLoading());
 
     try {
-      final wallets = await _repository.getWallets(customerId: customerId, forceRefresh: forceRefresh);
+      final all = await _repository.getWallets(customerId: customerId, forceRefresh: forceRefresh);
+      final wallets = all.where((w) => !w.isShared).toList();
       final total = wallets.fold<double>(
         0,
         (sum, wallet) => sum + wallet.balance,
       );
-      emit(WalletLoaded(wallets: wallets, totalBalance: total));
+      emit(WalletLoaded(
+        wallets: wallets,
+        sharedWallets: all.where((w) => w.isShared).toList(),
+        totalBalance: total,
+      ));
     } catch (e) {
       // Giữ danh sách cũ nếu đang có: lượt làm mới ngầm hỏng không đáng để đá người
       // dùng sang màn hình lỗi.

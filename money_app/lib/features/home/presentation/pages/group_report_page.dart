@@ -481,7 +481,8 @@ class _GroupReportPageState extends State<GroupReportPage>
       context,
       MaterialPageRoute(
         builder: (_) => CategoryPickerPage(
-          categories: _allCategories,
+          // Xem gộp chỉ có ví của mình nên danh mục riêng của người khác luôn ra số 0.
+          categories: widget.walletId == null ? _allCategories.mine : _allCategories,
           selected: _selected,
           initialTab: widget.initialPickerTab,
           allowCreate: false,

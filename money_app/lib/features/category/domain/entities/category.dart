@@ -23,6 +23,10 @@ class Category extends Equatable {
   /// cần nó để hiện tên.
   final bool isActive;
 
+  /// Người đang chia sẻ ví cho mình, khi đây là danh mục riêng của họ; null = của mình hoặc
+  /// có sẵn. Chỉ báo cáo và sổ giao dịch cần tới để hiện tên.
+  final String? ownerId;
+
   const Category({
     required this.id,
     required this.name,
@@ -34,6 +38,7 @@ class Category extends Equatable {
     this.parentCategoryName,
     this.isSystem = true,
     this.isActive = true,
+    this.ownerId,
   });
 
   /// Danh mục cấp cao nhất, có thể có danh mục con — khác với "không có cha" đơn
@@ -51,6 +56,7 @@ class Category extends Equatable {
         parentCategoryName: parentCategoryName,
         isSystem: isSystem,
         isActive: isActive ?? this.isActive,
+        ownerId: ownerId,
       );
 
   factory Category.fromJson(Map<String, dynamic> json) {
@@ -81,5 +87,16 @@ class Category extends Equatable {
         parentCategoryName,
         isSystem,
         isActive,
+        ownerId,
       ];
+}
+
+extension CategoryOwnership on Iterable<Category> {
+  /// Danh mục mình dùng được trong ví của mình.
+  List<Category> get mine => where((c) => c.ownerId == null).toList();
+
+  /// Danh mục dùng được trong ví người khác chia sẻ: có sẵn, hoặc riêng của chủ ví. Danh mục
+  /// riêng của mình thì không — chủ ví không có nó, và server cũng từ chối.
+  List<Category> ofWalletOwner(String ownerId) =>
+      where((c) => c.isSystem || c.ownerId == ownerId).toList();
 }

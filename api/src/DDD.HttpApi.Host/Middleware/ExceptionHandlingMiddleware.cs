@@ -297,6 +297,12 @@ public class ExceptionHandlingMiddleware
                 "FORBIDDEN"
             ),
 
+            EmailNotVerifiedException notVerifiedEx => (
+                HttpStatusCode.Forbidden,
+                notVerifiedEx.Message,
+                "EMAIL_NOT_VERIFIED"
+            ),
+
             KeyNotFoundException => (
                 HttpStatusCode.NotFound,
                 "The requested resource was not found.",

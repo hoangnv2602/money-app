@@ -13,7 +13,8 @@ namespace DDD.HttpApi.Host.Extensions;
 
 public static class InfrastructureExtensions
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
         // JWT Configuration
         var jwtSecret = configuration["JWT:Secret"];
@@ -97,6 +98,15 @@ public static class InfrastructureExtensions
         
         var emailOptions = new EmailOptions();
         configuration.GetSection(EmailOptions.SectionName).Bind(emailOptions);
+
+        if (environment.IsProduction())
+        {
+            var mailErrors = MailSettingsValidator.Validate(emailOptions, configuration["JWT:ResetPasswordUrl"]);
+            if (mailErrors.Count > 0)
+                throw new InvalidOperationException(
+                    "Chưa cấu hình xong phần gửi mail (xem api/README.md):\n- " + string.Join("\n- ", mailErrors));
+        }
+
         services.AddSingleton(emailOptions);
         services.AddSingleton<IEmailService, EmailService>();
 

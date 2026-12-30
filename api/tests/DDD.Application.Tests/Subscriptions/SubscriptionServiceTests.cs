@@ -28,7 +28,7 @@ public class SubscriptionServiceTests
     }
 
     private SubscriptionService CreateService() => new(
-        _plans, _subscriptions, new ResourceGuard(_currentUser, _wallets));
+        _plans, _subscriptions, new ResourceGuard(_currentUser, _wallets, Substitute.For<DDD.WalletShares.IWalletShareRepository>()));
 
     private Subscription ActiveSubscription(int endsInDays = 30) => new()
     {

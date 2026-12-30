@@ -16,6 +16,12 @@ IconData walletTypeIcon(int walletType) => switch (walletType) {
   _ => Icons.payments_outlined,
 };
 
+/// Số dư, kèm tên chủ khi là ví người khác chia sẻ — hai người rất dễ cùng có ví "Tiền mặt".
+String walletSubtitle(AppLocalizations l10n, Wallet wallet) => [
+  AppMoneyFormat.currency(wallet.balance, wallet.currency),
+  if (wallet.isShared) l10n.walletOfOwner(wallet.ownerName ?? ''),
+].join(' • ');
+
 /// Bảng chọn ví dùng chung, mở dưới dạng bottom sheet.
 ///
 /// Trước đây ba form (thêm giao dịch, chuyển tiền, giao dịch định kỳ) mỗi nơi tự vẽ lại
@@ -139,7 +145,7 @@ class _WalletPickerSheet extends StatelessWidget {
         style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
       ),
       subtitle: Text(
-        AppMoneyFormat.currency(wallet.balance, wallet.currency),
+        walletSubtitle(AppLocalizations.of(context)!, wallet),
         style: TextStyle(
           color: wallet.balance < 0 ? Colors.red : AppTheme.textSecondary,
           fontSize: 13,

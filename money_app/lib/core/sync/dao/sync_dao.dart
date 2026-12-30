@@ -334,6 +334,12 @@ class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
     return (select(syncMetadata)..where((tbl) => tbl.entityType.equals(entityType))).getSingleOrNull();
   }
 
+  /// Bỏ mọi thao tác đang chờ của những bản ghi này, vì server chắc chắn không nhận nữa.
+  Future<void> dropQueued(String entityType, Iterable<String> entityIds) =>
+      (delete(syncQueue)
+            ..where((tbl) => tbl.entityType.equals(entityType) & tbl.entityId.isIn(entityIds)))
+          .go();
+
   /// Get all sync metadata
   Future<List<SyncMetadataData>> getAllSyncMetadata() {
     return select(syncMetadata).get();

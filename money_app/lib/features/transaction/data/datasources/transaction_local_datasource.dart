@@ -19,7 +19,7 @@ abstract class TransactionLocalDataSource {
 }
 
 typedef _Names = ({
-  Map<String, String> wallets,
+  Map<String, WalletsTableData> wallets,
   Map<String, CategoriesTableData> categories,
 });
 
@@ -39,6 +39,14 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
 
     if (walletId != null) {
       query.where((tbl) => tbl.walletId.equals(walletId));
+    } else {
+      // Xem gộp chỉ gồm ví của mình, khớp với phần tổng: tiền trong ví người khác chia sẻ
+      // không phải thu chi của mình. Xem riêng ví đó thì vẫn thấy đủ.
+      final wallets = _database.walletsTable;
+      final shared = _database.selectOnly(wallets)
+        ..addColumns([wallets.walletId])
+        ..where(wallets.sharePermission.isNotNull());
+      query.where((tbl) => tbl.walletId.isNotInQuery(shared));
     }
     if (startDate != null) {
       query.where((tbl) => tbl.transactionDate.isBiggerOrEqualValue(startDate));
@@ -103,18 +111,20 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
     final categories = await _database.select(_database.categoriesTable).get();
 
     return (
-      wallets: {for (final w in wallets) w.walletId: w.name},
+      wallets: {for (final w in wallets) w.walletId: w},
       categories: {for (final c in categories) c.categoryId: c},
     );
   }
 
   Transaction _toTransaction(TransactionsTableData row, _Names names) {
     final category = names.categories[row.categoryId];
+    final wallet = names.wallets[row.walletId];
+    final permission = wallet?.sharePermission;
 
     return Transaction(
       id: row.transactionId,
       walletId: row.walletId,
-      walletName: names.wallets[row.walletId],
+      walletName: wallet?.name,
       categoryId: row.categoryId,
       categoryName: category?.name,
       categoryIcon: category?.icon,
@@ -126,7 +136,9 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
       note: row.note,
       transferGroupId: row.transferGroupId,
       counterWalletId: row.counterWalletId,
-      counterWalletName: names.wallets[row.counterWalletId],
+      counterWalletName: names.wallets[row.counterWalletId]?.name,
+      createdByName: row.createdByName,
+      canEdit: permission == null || (permission == 2 && row.createdByName == null),
       isRecurring: row.isRecurring,
       createdAt: row.createdAt,
     );
@@ -144,6 +156,7 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
       note: Value(transaction.note),
       transferGroupId: Value(transaction.transferGroupId),
       counterWalletId: Value(transaction.counterWalletId),
+      createdByName: Value(transaction.createdByName),
       isRecurring: Value(transaction.isRecurring),
       createdAt: Value(transaction.createdAt),
       isSynced: Value(isSynced),

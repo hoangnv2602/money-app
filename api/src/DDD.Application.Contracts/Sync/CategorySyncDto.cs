@@ -19,4 +19,10 @@ public class CategorySyncDto
     /// <summary>Danh mục hệ thống thì app không cho sửa/xoá.</summary>
     public bool IsSystem { get; set; }
     public DateTime CreatedAt { get; set; }
+
+    /// <summary>
+    /// Chủ của danh mục khi đó là người đang chia sẻ ví cho mình. Máy cần tên và icon để
+    /// hiện giao dịch, nhưng không được trộn vào danh mục của mình.
+    /// </summary>
+    public Guid? OwnerId { get; set; }
 }

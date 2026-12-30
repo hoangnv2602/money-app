@@ -13,6 +13,7 @@ using DDD.Roles;
 using DDD.Subscriptions;
 using DDD.Transactions;
 using DDD.Wallets;
+using DDD.WalletShares;
 using Microsoft.EntityFrameworkCore;
 
 namespace DDD.EntityFrameworkCore;
@@ -28,6 +29,7 @@ public class AppDbContext : DbContext
     public DbSet<Category> Categories { get; set; } = null!;
     public DbSet<Currency> Currencies { get; set; } = null!;
     public DbSet<Wallet> Wallets { get; set; } = null!;
+    public DbSet<WalletShare> WalletShares { get; set; } = null!;
     public DbSet<Budget> Budgets { get; set; } = null!;
     public DbSet<RecurringRule> RecurringRules { get; set; } = null!;
     public DbSet<Reminder> Reminders { get; set; } = null!;
@@ -35,6 +37,7 @@ public class AppDbContext : DbContext
     public DbSet<Subscription> Subscriptions { get; set; } = null!;
     public DbSet<RefreshToken> RefreshTokens { get; set; } = null!;
     public DbSet<PasswordResetToken> PasswordResetTokens { get; set; } = null!;
+    public DbSet<EmailVerificationCode> EmailVerificationCodes { get; set; } = null!;
     public DbSet<CustomerDevice> CustomerDevices { get; set; } = null!;
 
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
@@ -93,5 +96,8 @@ public class AppDbContext : DbContext
         // RecurringRule bắt buộc thuộc một ví, nên phải lọc cùng nhịp với ví: ví đã xoá thì
         // quy tắc của nó cũng phải biến mất, nếu không job nền vẫn sinh giao dịch cho ví đã xoá.
         modelBuilder.Entity<RecurringRule>().HasQueryFilter(r => r.Wallet!.DeletedAt == null);
+
+        // Ví đã xoá thì lời mời và quyền xem chung cũng hết hiệu lực.
+        modelBuilder.Entity<WalletShare>().HasQueryFilter(s => s.Wallet!.DeletedAt == null);
     }
 }

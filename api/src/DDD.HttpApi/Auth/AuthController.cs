@@ -11,10 +11,12 @@ namespace DDD.Auth;
 public class AuthController : ControllerBase
 {
     private readonly IAuthService _authService;
+    private readonly IEmailVerificationService _emailVerificationService;
 
-    public AuthController(IAuthService authService)
+    public AuthController(IAuthService authService, IEmailVerificationService emailVerificationService)
     {
         _authService = authService;
+        _emailVerificationService = emailVerificationService;
     }
 
     [HttpPost("login")]
@@ -106,6 +108,22 @@ public class AuthController : ControllerBase
     {
         await _authService.ResetPasswordAsync(request.Token, request.NewPassword);
         return Ok(new { message = "Đặt lại mật khẩu thành công." });
+    }
+
+    /// <summary>Gửi mã xác minh tới email của chính người đang đăng nhập.</summary>
+    [HttpPost("email-verification")]
+    [Authorize]
+    public async Task<ActionResult<EmailVerificationSentDto>> SendEmailVerification()
+    {
+        return Ok(await _emailVerificationService.SendCodeAsync());
+    }
+
+    [HttpPost("email-verification/confirm")]
+    [Authorize]
+    public async Task<IActionResult> ConfirmEmail([FromBody] ConfirmEmailRequest request)
+    {
+        await _emailVerificationService.ConfirmAsync(request);
+        return NoContent();
     }
 
     /// <summary>

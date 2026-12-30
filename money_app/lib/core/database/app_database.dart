@@ -33,8 +33,10 @@ class AppDatabase extends _$AppDatabase {
   /// quý/năm/tuỳ chỉnh) và isRecurring — cho phép ngân sách lặp lại theo đúng kỳ đã chọn.
   /// v10: danh mục phân biệt có sẵn/tự tạo và đang ẩn hay không.
   /// v11: bản sao nhắc nhở, giao dịch định kỳ, nhóm danh mục để dùng lúc không có mạng.
+  /// v12: ví người khác chia sẻ cho mình — quyền, tên chủ ví, người ghi giao dịch, và danh
+  /// mục riêng của chủ ví.
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   // For testing
   AppDatabase.forTesting(super.e);
@@ -101,7 +103,13 @@ class AppDatabase extends _$AppDatabase {
           // ignore: experimental_member_use
           await m.alterTable(TableMigration(
             walletsTable,
-            newColumns: [walletsTable.note, walletsTable.targetAmount, walletsTable.targetDate],
+            newColumns: [
+              walletsTable.note,
+              walletsTable.targetAmount,
+              walletsTable.targetDate,
+              walletsTable.sharePermission,
+              walletsTable.ownerName,
+            ],
           ));
         }
 
@@ -199,6 +207,24 @@ class AppDatabase extends _$AppDatabase {
         }
 
         if (from < 11) await m.createTable(cachedRecordsTable);
+
+        if (from < 12) {
+          // Đi từ v3 thì bước "from < 4" đã dựng lại wallets_table theo định nghĩa mới nhất,
+          // và cũng không được gọi _hasColumn sau nó — xem chú thích ở bước v8.
+          if (from >= 4 &&
+              await _hasTable('wallets_table') &&
+              !await _hasColumn('wallets_table', 'share_permission')) {
+            await m.addColumn(walletsTable, walletsTable.sharePermission);
+            await m.addColumn(walletsTable, walletsTable.ownerName);
+          }
+          if (await _hasTable('transactions_table') &&
+              !await _hasColumn('transactions_table', 'created_by_name')) {
+            await m.addColumn(transactionsTable, transactionsTable.createdByName);
+          }
+          if (!await _hasColumn('categories_table', 'owner_id')) {
+            await m.addColumn(categoriesTable, categoriesTable.ownerId);
+          }
+        }
       },
     );
   }
@@ -258,6 +284,9 @@ class TransactionsTable extends Table with _SyncColumns {
   TextColumn get note => text().nullable()();
   TextColumn get transferGroupId => text().nullable()();
   TextColumn get counterWalletId => text().nullable()();
+
+  /// Tên người ghi trong ví dùng chung; null = chính mình ghi.
+  TextColumn get createdByName => text().nullable()();
   BoolColumn get isRecurring => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().nullable()();
@@ -299,6 +328,11 @@ class WalletsTable extends Table with _SyncColumns {
   /// Hạn hoàn thành; null = không đặt hạn.
   DateTimeColumn get targetDate => dateTime().nullable()();
 
+  /// Quyền của mình trên ví người khác chia sẻ: 1 = chỉ xem, 2 = được ghi giao dịch.
+  /// Null = ví của mình. Lúc đó [customerId] là id chủ ví.
+  IntColumn get sharePermission => integer().nullable()();
+  TextColumn get ownerName => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -326,6 +360,10 @@ class CategoriesTable extends Table with _SyncColumns {
 
   /// False = người dùng tự tạo, sửa/xoá được.
   BoolColumn get isSystem => boolean().withDefault(const Constant(true))();
+
+  /// Người đang chia sẻ ví cho mình, khi đây là danh mục riêng của họ. Chỉ để hiện tên,
+  /// icon trong ví của người đó — không phải danh mục của mình.
+  TextColumn get ownerId => text().nullable()();
 
   /// False = đang ẩn khỏi các màn chọn.
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();

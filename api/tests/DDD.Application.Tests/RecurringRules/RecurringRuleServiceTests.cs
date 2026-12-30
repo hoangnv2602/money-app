@@ -24,7 +24,7 @@ public class RecurringRuleServiceTests
 
     private RecurringRuleService CreateService() =>
         new(_rules, _transactions, _wallets, _categories,
-            new ResourceGuard(_currentUser, _wallets));
+            new ResourceGuard(_currentUser, _wallets, Substitute.For<DDD.WalletShares.IWalletShareRepository>()));
 
     private void SignedInAsAdmin()
     {

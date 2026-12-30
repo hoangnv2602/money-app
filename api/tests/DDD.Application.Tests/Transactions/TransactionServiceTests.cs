@@ -3,7 +3,9 @@ using DDD.Categories;
 using DDD.Common;
 using DDD.Exceptions;
 using DDD.Transactions;
+using DDD.Customers;
 using DDD.Wallets;
+using DDD.WalletShares;
 using NSubstitute;
 
 namespace DDD.Application.Tests.Transactions;
@@ -16,6 +18,8 @@ public class TransactionServiceTests
     private readonly ITransactionRepository _transactions = Substitute.For<ITransactionRepository>();
     private readonly IWalletRepository _wallets = Substitute.For<IWalletRepository>();
     private readonly ICategoryRepository _categories = Substitute.For<ICategoryRepository>();
+    private readonly IWalletShareRepository _shares = Substitute.For<IWalletShareRepository>();
+    private readonly ICustomerRepository _customers = Substitute.For<ICustomerRepository>();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
 
     public TransactionServiceTests()
@@ -26,7 +30,7 @@ public class TransactionServiceTests
     }
 
     private TransactionService CreateService() =>
-        new(_transactions, _wallets, _categories, new ResourceGuard(_currentUser, _wallets));
+        new(_transactions, _wallets, _categories, _shares, _customers, new ResourceGuard(_currentUser, _wallets, _shares));
 
     private Guid ArrangeWallet(Guid ownerId, string currency = "VND", string name = "Ví")
     {
@@ -325,4 +329,160 @@ public class TransactionServiceTests
         TransactionType = (int)TransactionType.Expense,
         TransactionDate = DateTime.UtcNow
     };
+
+    private Guid ArrangeSharedWallet(WalletSharePermission permission)
+    {
+        var walletId = ArrangeWallet(OtherCustomerId);
+        _shares.GetPermissionAsync(walletId, CustomerId).Returns(permission);
+        return walletId;
+    }
+
+    private Transaction ArrangeTransaction(Guid walletId, Guid? createdBy, Guid? transferGroup = null)
+    {
+        var transaction = new Transaction
+        {
+            WalletId = walletId, Amount = 10, Description = "x", CreatedByCustomerId = createdBy,
+            TransactionType = TransactionType.Expense, TransferGroupId = transferGroup
+        };
+        _transactions.GetByIdAsync(transaction.Id).Returns(transaction);
+        return transaction;
+    }
+
+    private static CreateTransactionRequest Spend(Guid walletId, Guid? categoryId, int type = 2) => new()
+    {
+        WalletId = walletId, CategoryId = categoryId, Amount = 10, Description = "x",
+        TransactionType = type, TransactionDate = DateTime.UtcNow
+    };
+
+    [Fact]
+    public async Task Quyền_ghi_thì_ghi_được_và_ký_tên_người_ghi()
+    {
+        var walletId = ArrangeSharedWallet(WalletSharePermission.Write);
+
+        await CreateService().CreateAsync(Spend(walletId, ArrangeCategory(TransactionType.Expense)));
+
+        await _transactions.Received(1).AddAsync(Arg.Is<Transaction>(t => t.CreatedByCustomerId == CustomerId));
+    }
+
+    [Fact]
+    public async Task Chỉ_xem_thì_không_ghi_được()
+    {
+        var walletId = ArrangeSharedWallet(WalletSharePermission.View);
+
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() =>
+            CreateService().CreateAsync(Spend(walletId, ArrangeCategory(TransactionType.Expense))));
+        await _transactions.DidNotReceive().AddAsync(Arg.Any<Transaction>());
+    }
+
+    [Fact]
+    public async Task Người_được_chia_sẻ_không_điều_chỉnh_được_số_dư()
+    {
+        var walletId = ArrangeSharedWallet(WalletSharePermission.Write);
+
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() =>
+            CreateService().CreateAsync(Spend(walletId, null, (int)TransactionType.AdjustmentIncrease)));
+    }
+
+    /// <summary>Danh mục riêng của người được mời không tồn tại với chủ ví.</summary>
+    [Fact]
+    public async Task Ghi_vào_ví_chung_bằng_danh_mục_riêng_của_mình_thì_bị_từ_chối()
+    {
+        var walletId = ArrangeSharedWallet(WalletSharePermission.Write);
+        var mine = ArrangeCategory(TransactionType.Expense, CustomerId);
+
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => CreateService().CreateAsync(Spend(walletId, mine)));
+    }
+
+    [Fact]
+    public async Task Người_được_chia_sẻ_chỉ_xoá_được_giao_dịch_mình_ghi()
+    {
+        var walletId = ArrangeSharedWallet(WalletSharePermission.Write);
+        var mine = ArrangeTransaction(walletId, CustomerId);
+        var oldOwners = ArrangeTransaction(walletId, null);
+
+        await CreateService().DeleteAsync(mine.Id);
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() => CreateService().DeleteAsync(oldOwners.Id));
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() =>
+            CreateService().UpdateAsync(oldOwners.Id, new UpdateTransactionRequest { Amount = 1 }));
+
+        await _transactions.Received(1).DeleteAsync(mine.Id);
+        await _transactions.DidNotReceive().DeleteAsync(oldOwners.Id);
+    }
+
+    [Fact]
+    public async Task Bị_hạ_xuống_chỉ_xem_thì_không_xoá_được_cả_giao_dịch_mình_từng_ghi()
+    {
+        var walletId = ArrangeSharedWallet(WalletSharePermission.View);
+        var mine = ArrangeTransaction(walletId, CustomerId);
+
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() => CreateService().DeleteAsync(mine.Id));
+    }
+
+    [Fact]
+    public async Task Chủ_ví_xoá_được_giao_dịch_người_khác_ghi()
+    {
+        var theirs = ArrangeTransaction(ArrangeWallet(CustomerId), OtherCustomerId);
+
+        await CreateService().DeleteAsync(theirs.Id);
+
+        await _transactions.Received(1).DeleteAsync(theirs.Id);
+    }
+
+    [Fact]
+    public async Task Không_chuyển_giao_dịch_giữa_ví_của_hai_người()
+    {
+        var mine = ArrangeTransaction(ArrangeWallet(CustomerId), CustomerId);
+        var shared = ArrangeSharedWallet(WalletSharePermission.Write);
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            CreateService().UpdateAsync(mine.Id, new UpdateTransactionRequest { WalletId = shared }));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Rời_ví_đang_chia_sẻ_thì_để_lại_dấu_cho_lượt_đồng_bộ(bool shared)
+    {
+        var from = ArrangeWallet(CustomerId);
+        var to = ArrangeWallet(CustomerId);
+        _shares.HasMembersAsync(from).Returns(shared);
+        var transaction = ArrangeTransaction(from, null);
+
+        await CreateService().UpdateAsync(transaction.Id, new UpdateTransactionRequest { WalletId = to });
+
+        Assert.Equal(to, transaction.WalletId);
+        Assert.Equal(shared ? from : null, transaction.MovedFromWalletId);
+    }
+
+    [Fact]
+    public async Task Tên_người_ghi_chỉ_hiện_với_người_khác()
+    {
+        var walletId = ArrangeWallet(CustomerId);
+        _customers.GetNamesAsync(Arg.Any<IReadOnlyCollection<Guid>>())
+            .Returns(new Dictionary<Guid, string> { [OtherCustomerId] = "Lan" });
+        var gone = Guid.NewGuid();
+
+        var theirs = await CreateService().GetByIdAsync(ArrangeTransaction(walletId, OtherCustomerId).Id);
+        var mine = await CreateService().GetByIdAsync(ArrangeTransaction(walletId, CustomerId).Id);
+        var deleted = await CreateService().GetByIdAsync(ArrangeTransaction(walletId, gone).Id);
+
+        Assert.Equal("Lan", theirs!.CreatedByName);
+        Assert.Null(mine!.CreatedByName);
+        Assert.Equal("Tài khoản đã xoá", deleted!.CreatedByName);
+    }
+
+    /// <summary>Xem riêng ví chung thì hỏi theo chủ ví; xem gộp thì chỉ tính ví của mình.</summary>
+    [Fact]
+    public async Task Tổng_của_ví_chung_tính_theo_chủ_ví_còn_xem_gộp_chỉ_tính_ví_mình()
+    {
+        var shared = ArrangeSharedWallet(WalletSharePermission.View);
+        _transactions.GetTotalsAsync(default, default, default, default, default!)
+            .ReturnsForAnyArgs(new TransactionTotalsRow(0, 0, 0, 0, 0, 0, 0));
+
+        await CreateService().GetTotalsAsync(shared, null, null);
+        await CreateService().GetTotalsAsync(null, null, null);
+
+        await _transactions.Received(1).GetTotalsAsync(OtherCustomerId, shared, null, null, "VND");
+        await _transactions.Received(1).GetTotalsAsync(CustomerId, null, null, null, "VND");
+    }
 }

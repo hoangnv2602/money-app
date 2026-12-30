@@ -33,5 +33,9 @@ public class TransactionDto
     public bool IsAdjustment { get; set; }
 
     public bool IsRecurring { get; set; }
+
+    /// <summary>Tên người ghi trong ví dùng chung; null khi do chính người đang xem ghi.</summary>
+    public string? CreatedByName { get; set; }
+
     public DateTime CreatedAt { get; set; }
 }

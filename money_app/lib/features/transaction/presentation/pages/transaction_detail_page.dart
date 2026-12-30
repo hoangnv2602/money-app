@@ -64,7 +64,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
         actions: [
           // Chuyển tiền sửa không được: nó là hai bản ghi đối ứng, sửa một vế là hai
           // ví lệch nhau. Muốn đổi thì xoá rồi chuyển lại.
-          if (!_transaction.isTransfer)
+          if (!_transaction.isTransfer && _transaction.canEdit)
             TextButton(
               onPressed: _openEdit,
               child: Text(
@@ -82,8 +82,11 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
         padding: const EdgeInsets.all(16),
         children: [
           _buildSummaryCard(),
-          const SizedBox(height: 24),
-          _buildActions(l10n),
+          // Chuyển tiền trong ví người khác: không sao chép được, cũng không xoá được.
+          if (_transaction.canEdit || !_transaction.isTransfer) ...[
+            const SizedBox(height: 24),
+            _buildActions(l10n),
+          ],
         ],
       ),
     );
@@ -160,6 +163,20 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
             const SizedBox(height: 12),
             _buildInfoRow(Icons.notes, _transaction.subtitle!),
           ],
+          if (_transaction.createdByName case final name?) ...[
+            const SizedBox(height: 12),
+            _buildInfoRow(
+              Icons.person_outline,
+              AppLocalizations.of(context)!.recordedByLong(name),
+            ),
+          ],
+          if (!_transaction.canEdit) ...[
+            const SizedBox(height: 12),
+            _buildInfoRow(
+              Icons.lock_outline,
+              AppLocalizations.of(context)!.readOnlyTransactionNote,
+            ),
+          ],
         ],
       ),
     );
@@ -196,15 +213,16 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
               AppTheme.primaryColor,
               _openDuplicate,
             ),
-            const Divider(height: 1, indent: 16, endIndent: 16),
+            if (_transaction.canEdit) const Divider(height: 1, indent: 16, endIndent: 16),
           ],
-          _buildAction(
-            Icons.delete_outline,
-            l10n.deleteTransactionAction,
-            Colors.red,
-            _confirmDelete,
-            busy: _working,
-          ),
+          if (_transaction.canEdit)
+            _buildAction(
+              Icons.delete_outline,
+              l10n.deleteTransactionAction,
+              Colors.red,
+              _confirmDelete,
+              busy: _working,
+            ),
         ],
       ),
     );

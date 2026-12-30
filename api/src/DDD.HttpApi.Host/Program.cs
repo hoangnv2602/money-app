@@ -6,7 +6,7 @@ builder.Services.AddOpenApi();
 
 builder.Services
     .AddPersistence(builder.Configuration)
-    .AddInfrastructure(builder.Configuration)
+    .AddInfrastructure(builder.Configuration, builder.Environment)
     .AddApplication()
     .AddPresentation(builder.Configuration, builder.Environment);
 

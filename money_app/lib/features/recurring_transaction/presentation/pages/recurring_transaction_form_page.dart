@@ -90,7 +90,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
 
   Future<void> _loadCategories() async {
     try {
-      final categories = await sl<CategoryRepository>().getCategories();
+      final categories = (await sl<CategoryRepository>().getCategories()).mine;
       if (!mounted) return;
 
       setState(() {

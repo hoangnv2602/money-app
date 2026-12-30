@@ -4,7 +4,9 @@ using DDD.Categories;
 using DDD.Common;
 using DDD.Sync;
 using DDD.Transactions;
+using DDD.Customers;
 using DDD.Wallets;
+using DDD.WalletShares;
 using NSubstitute;
 
 namespace DDD.Application.Tests.Sync;
@@ -16,6 +18,8 @@ public class SyncServiceTests
 
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
     private readonly IWalletRepository _wallets = Substitute.For<IWalletRepository>();
+    private readonly IWalletShareRepository _shares = Substitute.For<IWalletShareRepository>();
+    private readonly ICustomerRepository _customers = Substitute.For<ICustomerRepository>();
     private readonly ISyncRepository _sync = Substitute.For<ISyncRepository>();
 
     public SyncServiceTests()
@@ -24,6 +28,7 @@ public class SyncServiceTests
         _currentUser.IsAdmin.Returns(false);
         _currentUser.CustomerId.Returns(CustomerId);
 
+        _shares.GetAcceptedByCustomerAsync(default).ReturnsForAnyArgs(Array.Empty<WalletShare>());
         _sync.GetChangedWalletsAsync(default, default, default)
             .ReturnsForAnyArgs(Array.Empty<Wallet>());
         _sync.GetChangedTransactionsAsync(default, default, default)
@@ -35,7 +40,7 @@ public class SyncServiceTests
     }
 
     private SyncService CreateService() =>
-        new(_sync, new ResourceGuard(_currentUser, _wallets));
+        new(_sync, _shares, _customers, new ResourceGuard(_currentUser, _wallets, _shares));
 
     private static Transaction Txn(int index) => new()
     {
@@ -104,8 +109,8 @@ public class SyncServiceTests
 
         Assert.True(changes.HasMore);
 
-        // Con trỏ là mốc của bản ghi đã gửi, không phải giờ hiện tại.
-        Assert.Equal(page.Min(t => t.UpdatedAt), changes.ServerTime);
+        // Lùi đúng một bản ghi, phòng bản ghi cuối còn người cùng mốc nằm ngoài trang.
+        Assert.Equal(page[^2].UpdatedAt, changes.ServerTime);
     }
 
     [Fact]
@@ -119,5 +124,80 @@ public class SyncServiceTests
             CustomerId,
             Arg.Is<DateTime?>(d => d.HasValue && d.Value.Kind == DateTimeKind.Utc),
             Arg.Any<int>());
+    }
+
+    [Fact]
+    public async Task Bản_ghi_cùng_mốc_ở_cuối_trang_được_gửi_lại_ở_lượt_sau()
+    {
+        var page = Enumerable.Range(1, 500).Select(Txn).ToArray();
+        page[^2].UpdatedAt = page[^1].UpdatedAt;
+        _sync.GetChangedTransactionsAsync(default, default, default).ReturnsForAnyArgs(page);
+
+        var changes = await CreateService().GetChangesAsync(null);
+
+        Assert.Equal(page[^3].UpdatedAt, changes.ServerTime);
+    }
+
+    /// <summary>Ví ít thay đổi không được kéo con trỏ của trang giao dịch về lại từ đầu.</summary>
+    [Fact]
+    public async Task Loại_đã_gửi_hết_không_giữ_con_trỏ_lại()
+    {
+        var page = Enumerable.Range(1, 500).Select(Txn).ToArray();
+        _sync.GetChangedTransactionsAsync(default, default, default).ReturnsForAnyArgs(page);
+        _sync.GetChangedWalletsAsync(default, default, default)
+            .ReturnsForAnyArgs(new[] { new Wallet { CustomerId = CustomerId, UpdatedAt = Base } });
+
+        var changes = await CreateService().GetChangesAsync(null);
+
+        Assert.Equal(page[^2].UpdatedAt, changes.ServerTime);
+    }
+
+    [Fact]
+    public async Task Ví_được_chia_sẻ_không_mang_cờ_mặc_định_và_không_tính_vào_tổng()
+    {
+        var ownerId = Guid.NewGuid();
+        var wallet = new Wallet { CustomerId = ownerId, IsDefault = true, UpdatedAt = Base };
+        _sync.GetChangedWalletsAsync(default, default, default).ReturnsForAnyArgs(new[] { wallet });
+        _shares.GetAcceptedByCustomerAsync(CustomerId).Returns(new[]
+        {
+            new WalletShare
+            {
+                WalletId = wallet.Id, Wallet = wallet, CustomerId = CustomerId,
+                Permission = WalletSharePermission.Write, AcceptedAt = Base
+            }
+        });
+
+        var changes = await CreateService().GetChangesAsync(null);
+
+        var data = Assert.IsType<WalletSyncDto>(Assert.Single(changes.Wallets).Data);
+        Assert.False(data.IsDefault);
+        Assert.True(data.ExcludeFromTotal);
+        var shared = Assert.Single(changes.SharedWallets);
+        Assert.Equal((wallet.Id, ownerId, 2), (shared.WalletId, shared.OwnerId, shared.Permission));
+    }
+
+    [Fact]
+    public async Task Giao_dịch_chuyển_sang_ví_riêng_của_chủ_ví_thì_người_xem_chung_nhận_bia_mộ()
+    {
+        var moved = Txn(1);
+        moved.Wallet = new Wallet { Id = moved.WalletId, CustomerId = Guid.NewGuid() };
+        moved.MovedFromWalletId = Guid.NewGuid();
+        _sync.GetChangedTransactionsAsync(default, default, default).ReturnsForAnyArgs(new[] { moved });
+
+        var item = Assert.Single((await CreateService().GetChangesAsync(null)).Transactions);
+
+        Assert.True(item.IsDeleted);
+        Assert.Null(item.Data);
+    }
+
+    [Fact]
+    public async Task Chính_chủ_ví_vẫn_thấy_giao_dịch_vừa_chuyển_ví()
+    {
+        var moved = Txn(1);
+        moved.Wallet = new Wallet { Id = moved.WalletId, CustomerId = CustomerId };
+        moved.MovedFromWalletId = Guid.NewGuid();
+        _sync.GetChangedTransactionsAsync(default, default, default).ReturnsForAnyArgs(new[] { moved });
+
+        Assert.False(Assert.Single((await CreateService().GetChangesAsync(null)).Transactions).IsDeleted);
     }
 }

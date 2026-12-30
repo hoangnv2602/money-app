@@ -4,6 +4,7 @@ using DDD.Common;
 using DDD.EntityFrameworkCore;
 using DDD.Transactions;
 using DDD.Wallets;
+using DDD.WalletShares;
 using Microsoft.EntityFrameworkCore;
 
 namespace DDD.Sync;
@@ -19,14 +20,24 @@ public class SyncRepository : ISyncRepository
 
     public async Task<IReadOnlyList<Wallet>> GetChangedWalletsAsync(
         Guid customerId, DateTime? since, int limit) =>
-        await Changed(_context.Wallets.Where(w => w.CustomerId == customerId), since, limit);
+        await Changed(
+            _context.Wallets.Where(w =>
+                w.CustomerId == customerId || SharedWith(customerId).Any(s => s.WalletId == w.Id)),
+            since, limit);
 
+    /// <summary>
+    /// Kèm cả giao dịch vừa rời khỏi một ví đang xem chung, để máy biết mà xoá theo —
+    /// xem <see cref="Transaction.MovedFromWalletId"/>.
+    /// </summary>
     public async Task<IReadOnlyList<Transaction>> GetChangedTransactionsAsync(
         Guid customerId, DateTime? since, int limit) =>
         await Changed(
             _context.Transactions
                 .IgnoreQueryFilters()
-                .Where(t => t.Wallet!.CustomerId == customerId),
+                .Include(t => t.Wallet)
+                .Where(t => t.Wallet!.CustomerId == customerId
+                    || SharedWith(customerId).Any(s =>
+                        s.WalletId == t.WalletId || s.WalletId == t.MovedFromWalletId)),
             since, limit);
 
     /// <summary>
@@ -39,12 +50,17 @@ public class SyncRepository : ISyncRepository
             _context.Categories
                 .Include(c => c.CategoryGroup)
                 .Include(c => c.ParentCategory)
-                .Where(c => c.CustomerId == customerId || c.CustomerId == null),
+                .Where(c => c.CustomerId == customerId || c.CustomerId == null
+                    // Danh mục riêng của người chia sẻ ví: giao dịch của họ trỏ tới đây.
+                    || SharedWith(customerId).Any(s => s.Wallet!.CustomerId == c.CustomerId)),
             since, limit);
 
     public async Task<IReadOnlyList<Budget>> GetChangedBudgetsAsync(
         Guid customerId, DateTime? since, int limit) =>
         await Changed(_context.Budgets.Where(b => b.CustomerId == customerId), since, limit);
+
+    private IQueryable<WalletShare> SharedWith(Guid customerId) =>
+        _context.WalletShares.Where(s => s.CustomerId == customerId && s.AcceptedAt != null);
 
     /// <summary>
     /// Lọc theo mốc phiên bản và sắp xếp tăng dần theo mốc đó.

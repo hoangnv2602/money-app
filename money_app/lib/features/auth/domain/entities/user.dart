@@ -10,6 +10,10 @@ class User extends Equatable {
   final String? address;
   final DateTime? dateOfBirth;
 
+  /// Bản lưu trong máy từ trước không có trường này: coi như đã xác minh để không giục
+  /// nhầm, lần tải hồ sơ kế tiếp sẽ có giá trị thật.
+  final bool emailVerified;
+
   const User({
     required this.id,
     required this.email,
@@ -19,6 +23,7 @@ class User extends Equatable {
     this.avatarUrl,
     this.address,
     this.dateOfBirth,
+    this.emailVerified = true,
   });
 
   /// API trả về 'fullName'; giữ 'name' làm phương án dự phòng cho dữ liệu cache cũ.
@@ -34,6 +39,7 @@ class User extends Equatable {
       dateOfBirth: json['dateOfBirth'] != null
           ? DateTime.parse(json['dateOfBirth'] as String)
           : null,
+      emailVerified: json['emailVerified'] as bool? ?? true,
     );
   }
 
@@ -47,6 +53,7 @@ class User extends Equatable {
     'avatarUrl': avatarUrl,
     'address': address,
     'dateOfBirth': dateOfBirth?.toIso8601String(),
+    'emailVerified': emailVerified,
   };
 
   @override
@@ -59,5 +66,6 @@ class User extends Equatable {
     avatarUrl,
     address,
     dateOfBirth,
+    emailVerified,
   ];
 }

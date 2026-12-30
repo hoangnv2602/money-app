@@ -51,4 +51,13 @@ public class WalletDto
     /// <summary>1=Đang thực hiện, 2=Hoàn thành, 3=Quá hạn. Null khi ví không có mục tiêu.</summary>
     public int? GoalStatus { get; set; }
     public string? GoalStatusName { get; set; }
+
+    /// <summary>
+    /// Quyền của người đang xem trên ví của người khác: 1=Chỉ xem, 2=Được ghi giao dịch.
+    /// Null nghĩa là ví của chính mình.
+    /// </summary>
+    public int? SharePermission { get; set; }
+
+    /// <summary>Tên chủ ví; null khi là ví của chính mình.</summary>
+    public string? OwnerName { get; set; }
 }

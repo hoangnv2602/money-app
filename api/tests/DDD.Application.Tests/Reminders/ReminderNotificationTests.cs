@@ -54,7 +54,7 @@ public class ReminderNotificationTests
         user.IsAuthenticated.Returns(true);
         user.CustomerId.Returns(CustomerId);
         var service = new ReminderService(_reminders, Substitute.For<IBudgetRepository>(), _wallets,
-            _rules, new ResourceGuard(user, _wallets));
+            _rules, new ResourceGuard(user, _wallets, Substitute.For<DDD.WalletShares.IWalletShareRepository>()));
 
         await service.UpdateAsync(reminder.Id, new UpdateReminderRequest { Title = "Tiền nhà" });
         Assert.NotNull(reminder.NotifiedAt);

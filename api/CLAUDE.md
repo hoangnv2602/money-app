@@ -1,4 +1,4 @@
-# api/ — .NET 10 + PostgreSQL
+# api/ — .NET 11 + PostgreSQL
 
 Phân tầng DDD theo cách tổ chức của ABP (không dùng framework ABP, chỉ theo cấu trúc).
 Phụ thuộc chỉ đi một chiều, `SupperApp.slnx` là solution duy nhất:

@@ -5,7 +5,7 @@
     TargetFramework/Nullable/ImplicitUsings, nên thêm project mới là lại có cơ hội khai lệch.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

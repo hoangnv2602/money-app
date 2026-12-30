@@ -4,7 +4,7 @@ App quản lý chi tiêu cá nhân. Một repo, ba dự án con:
 
 | Thư mục | Là gì | Chạy |
 |---|---|---|
-| `api/` | .NET 10 + PostgreSQL, phân tầng DDD | `dotnet run --project src/DDD.HttpApi.Host` → `:5177` |
+| `api/` | .NET 11 + PostgreSQL, phân tầng DDD | `dotnet run --project src/DDD.HttpApi.Host` → `:5177` |
 | `money_app/` | Flutter — app người dùng cuối | `flutter run -d chrome` |
 | `web-admin-module/` | Next.js 16 — trang quản trị | `yarn dev` |
 

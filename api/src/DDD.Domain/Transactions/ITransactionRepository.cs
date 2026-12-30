@@ -87,7 +87,7 @@ public interface ITransactionRepository
     Task<IReadOnlyList<CategorySpendingRow>> GetTopSpendingAsync(
         Guid customerId, int month, int year, string currency, int take, Guid? walletId = null);
 
-    /// <summary>Giao dịch mới nhất của mọi ví thuộc một người dùng.</summary>
+    /// <summary>Giao dịch mới nhất đã diễn ra, ở mọi ví của một người dùng.</summary>
     Task<IEnumerable<Transaction>> GetRecentByCustomerAsync(
         Guid customerId, int take, Guid? walletId = null);
 

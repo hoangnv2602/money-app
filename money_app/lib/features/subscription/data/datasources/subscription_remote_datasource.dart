@@ -12,7 +12,6 @@ abstract class SubscriptionRemoteDataSource {
   Future<Subscription?> getSubscription({String category = SubscriptionCategories.app});
 
   /// Đăng ký một gói cụ thể (lấy id từ /subscriptions/plans/active).
-  Future<Subscription> subscribe(String planId, {String paymentMethod, String? paymentId});
 
   Future<void> cancelSubscription();
 }
@@ -51,23 +50,6 @@ class SubscriptionRemoteDataSourceImpl implements SubscriptionRemoteDataSource {
     if (data == null || data is! Map<String, dynamic>) return null;
 
     return Subscription.fromJson(data);
-  }
-
-  @override
-  Future<Subscription> subscribe(
-    String planId, {
-    String paymentMethod = 'Stripe',
-    String? paymentId,
-  }) async {
-    final response = await _apiService.post(
-      '/subscriptions/me',
-      data: {
-        'subscriptionPlanId': planId,
-        'paymentMethod': paymentMethod,
-        'paymentId': paymentId,
-      },
-    );
-    return Subscription.fromJson(response.data as Map<String, dynamic>);
   }
 
   @override

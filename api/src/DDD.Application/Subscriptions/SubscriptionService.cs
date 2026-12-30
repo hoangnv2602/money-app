@@ -104,18 +104,15 @@ public class SubscriptionService : ISubscriptionService
 
     public Task<SubscriptionDto> SubscribeAsync(Guid customerId, SubscribeRequest request)
     {
-        return CreateSubscriptionAsync(new CreateSubscriptionRequest
-        {
-            CustomerId = customerId,
-            SubscriptionPlanId = request.SubscriptionPlanId,
-            PaymentMethod = request.PaymentMethod,
-            PaymentId = request.PaymentId
-        });
+        // Chưa nối cổng thanh toán nào: PaymentId do client gửi lên không ai xác minh, nhận
+        // là cho không gói trả phí. Mở lại khi đã kiểm được giao dịch với bên thu tiền.
+        throw new InvalidOperationException("Gói nâng cấp sắp ra mắt, hiện chưa đăng ký được.");
     }
 
     public async Task<SubscriptionDto> CreateSubscriptionAsync(CreateSubscriptionRequest request)
     {
-        _guard.EnsureCustomer(request.CustomerId);
+        // Cấp gói mà không qua thanh toán là quyền của admin, kể cả khi khách tự cấp cho mình.
+        _guard.EnsureAdmin();
 
         var plan = await _planRepository.GetByIdAsync(request.SubscriptionPlanId);
         if (plan == null) throw new InvalidOperationException("Subscription plan not found");

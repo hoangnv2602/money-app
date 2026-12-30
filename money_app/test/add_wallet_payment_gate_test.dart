@@ -14,8 +14,8 @@ import 'package:money_app/features/wallet/presentation/cubit/wallet_cubit.dart';
 import 'package:money_app/features/wallet/presentation/pages/add_wallet_page.dart';
 import 'package:money_app/features/wallet/presentation/pages/wallet_form_page.dart';
 
-/// Ví ngân hàng là ví liên kết, tính phí hàng tháng — chưa có gói "BankLinking" nào
-/// đang chạy thì bấm vào phải hỏi nâng cấp trước, không cho thẳng vào form tạo ví.
+/// Liên kết ngân hàng chưa mở bán — chưa được cấp gói "BankLinking" thì bấm vào chỉ báo
+/// sắp ra mắt, không cho thẳng vào form tạo ví.
 /// Gói "App" (nâng cấp thường) không thay thế được, vì hai loại độc lập nhau.
 void main() {
   late _FakeSubscriptionRepository subscriptions;
@@ -48,26 +48,26 @@ void main() {
     return tester.widget<WalletFormPage>(finder).walletType;
   }
 
-  testWidgets('chưa có gói BankLinking nào đang chạy thì bấm ví ngân hàng phải hỏi nâng cấp trước',
+  testWidgets('chưa có gói BankLinking nào đang chạy thì bấm ví ngân hàng chỉ báo sắp ra mắt',
       (tester) async {
     await pumpPage(tester);
 
     await tester.tap(find.text('Ngân hàng'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cần nâng cấp gói'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsOneWidget);
     expect(openedWalletFormType(tester), isNull);
   });
 
-  testWidgets('bấm "Để sau" thì đóng hộp thoại, không vào form', (tester) async {
+  testWidgets('bấm "Đóng" thì đóng hộp thoại, không vào form', (tester) async {
     await pumpPage(tester);
 
     await tester.tap(find.text('Ngân hàng'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Để sau'));
+    await tester.tap(find.text('Đóng').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Cần nâng cấp gói'), findsNothing);
+    expect(find.byType(AlertDialog), findsNothing);
     expect(openedWalletFormType(tester), isNull);
   });
 
@@ -79,11 +79,11 @@ void main() {
     await tester.tap(find.text('Ngân hàng'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cần nâng cấp gói'), findsNothing);
+    expect(find.byType(AlertDialog), findsNothing);
     expect(openedWalletFormType(tester), WalletType.bank);
   });
 
-  testWidgets('có gói App nhưng không có gói BankLinking thì vẫn phải hỏi nâng cấp',
+  testWidgets('có gói App nhưng không có gói BankLinking thì vẫn báo sắp ra mắt',
       (tester) async {
     subscriptions.setActive(SubscriptionCategories.app, _activeSubscription());
     await pumpPage(tester);
@@ -91,7 +91,7 @@ void main() {
     await tester.tap(find.text('Ngân hàng'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cần nâng cấp gói'), findsOneWidget,
+    expect(find.byType(AlertDialog), findsOneWidget,
         reason: 'gói App và gói BankLinking là hai loại độc lập nhau');
   });
 
@@ -117,7 +117,7 @@ void main() {
     await tester.tap(find.text('Ngân hàng'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cần nâng cấp gói'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsOneWidget);
   });
 
   testWidgets('loại ví khác không cần kiểm tra thanh toán', (tester) async {
@@ -126,7 +126,7 @@ void main() {
     await tester.tap(find.text('Tiền mặt'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cần nâng cấp gói'), findsNothing);
+    expect(find.byType(AlertDialog), findsNothing);
     expect(openedWalletFormType(tester), WalletType.cash);
     expect(subscriptions.callCount, 0,
         reason: 'ví không phải ngân hàng thì không cần gọi API kiểm tra thanh toán');
@@ -139,7 +139,7 @@ Subscription _activeSubscription() => Subscription(
       planName: 'Liên kết ngân hàng',
       planCategory: SubscriptionCategories.bankLinking,
       startDate: DateTime(2026, 1, 1),
-      endDate: DateTime(2027, 1, 1),
+      endDate: DateTime.now().add(const Duration(days: 30)),
       amount: 19000,
       status: 'Active',
     );
@@ -160,9 +160,6 @@ class _FakeSubscriptionRepository implements SubscriptionRepository {
   @override
   Future<List<SubscriptionPlanOption>> getPlans({String category = SubscriptionCategories.app}) async =>
       const [];
-
-  @override
-  Future<Subscription> subscribe(String planId) async => throw UnimplementedError();
 
   @override
   Future<void> cancelSubscription() async {}

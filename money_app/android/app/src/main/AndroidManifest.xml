@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Bản debug/profile tự có quyền này từ manifest riêng, bản release thì không. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="money_app"
         android:name="${applicationName}"

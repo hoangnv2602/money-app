@@ -5,7 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../subscription/domain/entities/subscription_categories.dart';
 import '../../../subscription/domain/repositories/subscription_repository.dart';
-import '../../../subscription/presentation/pages/subscription_page.dart';
+import '../../../../core/widgets/coming_soon_badge.dart';
 import '../../domain/entities/wallet.dart';
 import '../cubit/wallet_cubit.dart';
 import 'wallet_form_page.dart';
@@ -108,11 +108,11 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
     );
   }
 
-  /// Ví ngân hàng là ví liên kết, tính phí hàng tháng — không cho tạo miễn phí.
+  /// Ví ngân hàng là ví liên kết, chưa mở bán: chỉ ai đã được cấp gói mới vào được.
   ///
   /// Kiểm tra thẳng qua repository thay vì đọc trạng thái đã tải sẵn của một
-  /// [SubscriptionCubit]: người dùng có thể vừa thanh toán ở màn khác rồi quay lại
-  /// đây, đọc cache cũ sẽ chặn nhầm người đã trả tiền.
+  /// [SubscriptionCubit]: gói có thể vừa được admin cấp, đọc cache cũ sẽ
+  /// chặn nhầm người đang có gói.
   Future<void> _onSelectType(WalletType type) async {
     if (type != WalletType.bank) {
       setState(() => _selectedType = type);
@@ -133,7 +133,7 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
       setState(() => _selectedType = type);
       await _openWalletForm(type);
     } else {
-      _showPaymentRequiredDialog();
+      _showComingSoonDialog();
     }
   }
 
@@ -146,32 +146,18 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
     );
   }
 
-  void _showPaymentRequiredDialog() {
+  void _showComingSoonDialog() {
     final l10n = AppLocalizations.of(context)!;
 
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.upgradeRequiredTitle),
-        content: Text(l10n.bankWalletUpgradeMessage),
+        title: Text(l10n.comingSoon),
+        content: Text(l10n.bankWalletComingSoonMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: Text(l10n.later),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(dialogContext);
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const SubscriptionPage(
-                    category: SubscriptionCategories.bankLinking,
-                  ),
-                ),
-              );
-            },
-            child: Text(l10n.upgradePlan),
+            child: Text(l10n.close),
           ),
         ],
       ),
@@ -262,6 +248,10 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
                       ),
                     ),
                     const SizedBox(width: 8),
+                    if (type == WalletType.bank) ...[
+                      const ComingSoonBadge(),
+                      const SizedBox(width: 8),
+                    ],
                     // Ví ngân hàng: đổi thành vòng xoay trong lúc chờ kiểm tra thanh
                     // toán, không thì bấm vào không thấy phản hồi gì suốt lúc chờ mạng.
                     isChecking

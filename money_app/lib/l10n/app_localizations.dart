@@ -401,7 +401,7 @@ abstract class AppLocalizations {
   /// No description provided for @freeAccountUpgrade.
   ///
   /// In vi, this message translates to:
-  /// **'Tài khoản miễn phí — nâng cấp'**
+  /// **'Tài khoản miễn phí'**
   String get freeAccountUpgrade;
 
   /// No description provided for @planActiveUntil.
@@ -1052,29 +1052,11 @@ abstract class AppLocalizations {
   /// **'Tiền tiết kiệm'**
   String get walletTypeSavingsSubtitle;
 
-  /// No description provided for @upgradeRequiredTitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Cần nâng cấp gói'**
-  String get upgradeRequiredTitle;
-
-  /// No description provided for @bankWalletUpgradeMessage.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ví liên kết ngân hàng tính phí hàng tháng. Bạn chưa có gói nào đang chạy — nâng cấp gói để dùng loại ví này.'**
-  String get bankWalletUpgradeMessage;
-
   /// No description provided for @later.
   ///
   /// In vi, this message translates to:
   /// **'Để sau'**
   String get later;
-
-  /// No description provided for @upgradePlan.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nâng cấp gói'**
-  String get upgradePlan;
 
   /// No description provided for @currencyLabel.
   ///
@@ -2360,47 +2342,17 @@ abstract class AppLocalizations {
   /// **'Xoá \"{title}\"?'**
   String deleteReminderConfirmMessage(String title);
 
-  /// No description provided for @bankLinkingPlanTitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Gói liên kết ngân hàng'**
-  String get bankLinkingPlanTitle;
-
   /// No description provided for @upgradePlanPageTitle.
   ///
   /// In vi, this message translates to:
   /// **'Gói nâng cấp'**
   String get upgradePlanPageTitle;
 
-  /// No description provided for @processingSubscription.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đang xử lý đăng ký...'**
-  String get processingSubscription;
-
-  /// No description provided for @bankLinkingHeading.
-  ///
-  /// In vi, this message translates to:
-  /// **'Liên kết ngân hàng'**
-  String get bankLinkingHeading;
-
   /// No description provided for @upgradeAccountHeading.
   ///
   /// In vi, this message translates to:
   /// **'Nâng cấp tài khoản'**
   String get upgradeAccountHeading;
-
-  /// No description provided for @bankLinkingSubtitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tính phí hàng tháng, độc lập với gói nâng cấp thường'**
-  String get bankLinkingSubtitle;
-
-  /// No description provided for @upgradeSubtitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mở khoá toàn bộ tính năng cao cấp'**
-  String get upgradeSubtitle;
 
   /// No description provided for @inUse.
   ///
@@ -2413,30 +2365,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Hết hạn {date}'**
   String expiresOn(String date);
-
-  /// No description provided for @noPlansAvailable.
-  ///
-  /// In vi, this message translates to:
-  /// **'Hiện chưa có gói nào để đăng ký.'**
-  String get noPlansAvailable;
-
-  /// No description provided for @perYear.
-  ///
-  /// In vi, this message translates to:
-  /// **'năm'**
-  String get perYear;
-
-  /// No description provided for @perMonth.
-  ///
-  /// In vi, this message translates to:
-  /// **'tháng'**
-  String get perMonth;
-
-  /// No description provided for @separatePlanNote.
-  ///
-  /// In vi, this message translates to:
-  /// **'Gói riêng — độc lập với gói ở trên'**
-  String get separatePlanNote;
 
   /// No description provided for @logoutDeviceTooltip.
   ///
@@ -3259,6 +3187,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không. Đăng nhập cùng tài khoản trên máy mới là dữ liệu tự tải về. Nhớ mở app khi có mạng trên máy cũ trước, để những gì ghi lúc mất mạng được gửi lên.'**
   String get faqDeviceA;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp ra mắt'**
+  String get comingSoon;
+
+  /// No description provided for @plansComingSoonMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các gói dưới đây đang được hoàn thiện, hiện chưa đăng ký được. Mọi tính năng của bản miễn phí vẫn dùng bình thường.'**
+  String get plansComingSoonMessage;
+
+  /// No description provided for @bankWalletComingSoonMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết ngân hàng đang được hoàn thiện. Trong lúc chờ, bạn có thể tạo ví điện tử hoặc ví tiền mặt, đặt tên theo ngân hàng và tự ghi giao dịch.'**
+  String get bankWalletComingSoonMessage;
 }
 
 class _AppLocalizationsDelegate

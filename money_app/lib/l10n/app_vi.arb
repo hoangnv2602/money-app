@@ -63,7 +63,7 @@
     "placeholders": {"version": {"type": "String"}}
   },
   "defaultUserName": "Người dùng",
-  "freeAccountUpgrade": "Tài khoản miễn phí — nâng cấp",
+  "freeAccountUpgrade": "Tài khoản miễn phí",
   "planActiveUntil": "{planName} · đến {until}",
   "@planActiveUntil": {
     "placeholders": {"planName": {"type": "String"}, "until": {"type": "String"}}
@@ -221,10 +221,7 @@
   "walletTypeEWalletSubtitle": "Momo, ZaloPay...",
   "walletTypeSavings": "Ví tiết kiệm",
   "walletTypeSavingsSubtitle": "Tiền tiết kiệm",
-  "upgradeRequiredTitle": "Cần nâng cấp gói",
-  "bankWalletUpgradeMessage": "Ví liên kết ngân hàng tính phí hàng tháng. Bạn chưa có gói nào đang chạy — nâng cấp gói để dùng loại ví này.",
   "later": "Để sau",
-  "upgradePlan": "Nâng cấp gói",
 
   "currencyLabel": "Đơn vị tiền tệ",
   "currencyListLoadError": "Không tải được danh sách đơn vị tiền tệ. Kiểm tra mạng rồi thử lại.",
@@ -588,22 +585,13 @@
     "placeholders": {"title": {"type": "String"}}
   },
 
-  "bankLinkingPlanTitle": "Gói liên kết ngân hàng",
   "upgradePlanPageTitle": "Gói nâng cấp",
-  "processingSubscription": "Đang xử lý đăng ký...",
-  "bankLinkingHeading": "Liên kết ngân hàng",
   "upgradeAccountHeading": "Nâng cấp tài khoản",
-  "bankLinkingSubtitle": "Tính phí hàng tháng, độc lập với gói nâng cấp thường",
-  "upgradeSubtitle": "Mở khoá toàn bộ tính năng cao cấp",
   "inUse": "Đang dùng",
   "expiresOn": "Hết hạn {date}",
   "@expiresOn": {
     "placeholders": {"date": {"type": "String"}}
   },
-  "noPlansAvailable": "Hiện chưa có gói nào để đăng ký.",
-  "perYear": "năm",
-  "perMonth": "tháng",
-  "separatePlanNote": "Gói riêng — độc lập với gói ở trên",
 
   "logoutDeviceTooltip": "Đăng xuất thiết bị này",
   "logoutDeviceTitle": "Đăng xuất thiết bị?",
@@ -774,5 +762,8 @@
   "faqCategoryQ": "Vì sao không xoá được danh mục?",
   "faqCategoryA": "Danh mục đang có giao dịch, ngân sách hoặc lịch định kỳ dùng tới thì chỉ ẩn được. Ẩn rồi nó không hiện khi chọn nữa, còn lịch sử vẫn giữ nguyên.",
   "faqDeviceQ": "Đổi điện thoại thì dữ liệu có mất không?",
-  "faqDeviceA": "Không. Đăng nhập cùng tài khoản trên máy mới là dữ liệu tự tải về. Nhớ mở app khi có mạng trên máy cũ trước, để những gì ghi lúc mất mạng được gửi lên."
+  "faqDeviceA": "Không. Đăng nhập cùng tài khoản trên máy mới là dữ liệu tự tải về. Nhớ mở app khi có mạng trên máy cũ trước, để những gì ghi lúc mất mạng được gửi lên.",
+  "comingSoon": "Sắp ra mắt",
+  "plansComingSoonMessage": "Các gói dưới đây đang được hoàn thiện, hiện chưa đăng ký được. Mọi tính năng của bản miễn phí vẫn dùng bình thường.",
+  "bankWalletComingSoonMessage": "Liên kết ngân hàng đang được hoàn thiện. Trong lúc chờ, bạn có thể tạo ví điện tử hoặc ví tiền mặt, đặt tên theo ngân hàng và tự ghi giao dịch."
 }

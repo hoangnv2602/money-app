@@ -44,6 +44,9 @@ dotnet user-secrets set "Email:Username" "<user>"
 dotnet user-secrets set "Email:Password" "<pass>"
 ```
 
+Nội dung thư nằm ở `src/DDD.Infrastructure/Emails/EmailTemplates.cs`, khung chung ở `EmailLayout.cs`. Chữ do
+người dùng tự gõ (tên, tên ví) phải qua `Encode`/`Unlinked` trước khi đưa vào thư.
+
 Link trong mail trỏ tới `JWT:ResetPasswordUrl` (mặc định
 `http://localhost:3000/reset-password`, là trang của web-admin).
 

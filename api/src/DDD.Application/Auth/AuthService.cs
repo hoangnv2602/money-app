@@ -687,7 +687,8 @@ public class AuthService : IAuthService
         var separator = _authOptions.ResetPasswordUrl.Contains('?') ? "&" : "?";
         var resetLink = $"{_authOptions.ResetPasswordUrl}{separator}token={Uri.EscapeDataString(rawToken)}";
 
-        await _emailService.SendPasswordResetEmailAsync(normalizedEmail, resetLink);
+        await _emailService.SendPasswordResetEmailAsync(
+            normalizedEmail, resetLink, _authOptions.PasswordResetTokenLifetimeMinutes);
     }
 
     /// <summary>Đổi mật khẩu bằng vé còn hiệu lực. Vé dùng xong bị đánh dấu đã dùng.</summary>

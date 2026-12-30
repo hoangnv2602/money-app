@@ -54,7 +54,7 @@ public class PasswordResetTests
         await _emailService.Received(1).SendPasswordResetEmailAsync(
             email,
             Arg.Is<string>(link => link.StartsWith("http://localhost:3000/reset-password?token=")),
-            Arg.Any<CancellationToken>());
+            Arg.Any<int>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public class PasswordResetTests
 
         string? emailedLink = null;
         await _emailService.SendPasswordResetEmailAsync(
-            Arg.Any<string>(), Arg.Do<string>(link => emailedLink = link), Arg.Any<CancellationToken>());
+            Arg.Any<string>(), Arg.Do<string>(link => emailedLink = link), Arg.Any<int>(), Arg.Any<CancellationToken>());
 
         PasswordResetToken? stored = null;
         _resetTokens.AddAsync(Arg.Do<PasswordResetToken>(t => stored = t))
@@ -90,7 +90,7 @@ public class PasswordResetTests
 
         await _resetTokens.DidNotReceive().AddAsync(Arg.Any<PasswordResetToken>());
         await _emailService.DidNotReceive().SendPasswordResetEmailAsync(
-            Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
+            Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]

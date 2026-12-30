@@ -29,11 +29,6 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
   }
 
   @override
-  Future<Subscription> subscribe(String planId) async {
-    return await _remoteDataSource.subscribe(planId);
-  }
-
-  @override
   Future<void> cancelSubscription() async {
     await _remoteDataSource.cancelSubscription();
   }

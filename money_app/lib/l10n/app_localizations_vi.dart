@@ -163,7 +163,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get defaultUserName => 'Người dùng';
 
   @override
-  String get freeAccountUpgrade => 'Tài khoản miễn phí — nâng cấp';
+  String get freeAccountUpgrade => 'Tài khoản miễn phí';
 
   @override
   String planActiveUntil(String planName, String until) {
@@ -530,17 +530,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get walletTypeSavingsSubtitle => 'Tiền tiết kiệm';
 
   @override
-  String get upgradeRequiredTitle => 'Cần nâng cấp gói';
-
-  @override
-  String get bankWalletUpgradeMessage =>
-      'Ví liên kết ngân hàng tính phí hàng tháng. Bạn chưa có gói nào đang chạy — nâng cấp gói để dùng loại ví này.';
-
-  @override
   String get later => 'Để sau';
-
-  @override
-  String get upgradePlan => 'Nâng cấp gói';
 
   @override
   String get currencyLabel => 'Đơn vị tiền tệ';
@@ -1288,26 +1278,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get bankLinkingPlanTitle => 'Gói liên kết ngân hàng';
-
-  @override
   String get upgradePlanPageTitle => 'Gói nâng cấp';
 
   @override
-  String get processingSubscription => 'Đang xử lý đăng ký...';
-
-  @override
-  String get bankLinkingHeading => 'Liên kết ngân hàng';
-
-  @override
   String get upgradeAccountHeading => 'Nâng cấp tài khoản';
-
-  @override
-  String get bankLinkingSubtitle =>
-      'Tính phí hàng tháng, độc lập với gói nâng cấp thường';
-
-  @override
-  String get upgradeSubtitle => 'Mở khoá toàn bộ tính năng cao cấp';
 
   @override
   String get inUse => 'Đang dùng';
@@ -1316,18 +1290,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String expiresOn(String date) {
     return 'Hết hạn $date';
   }
-
-  @override
-  String get noPlansAvailable => 'Hiện chưa có gói nào để đăng ký.';
-
-  @override
-  String get perYear => 'năm';
-
-  @override
-  String get perMonth => 'tháng';
-
-  @override
-  String get separatePlanNote => 'Gói riêng — độc lập với gói ở trên';
 
   @override
   String get logoutDeviceTooltip => 'Đăng xuất thiết bị này';
@@ -1794,4 +1756,15 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get faqDeviceA =>
       'Không. Đăng nhập cùng tài khoản trên máy mới là dữ liệu tự tải về. Nhớ mở app khi có mạng trên máy cũ trước, để những gì ghi lúc mất mạng được gửi lên.';
+
+  @override
+  String get comingSoon => 'Sắp ra mắt';
+
+  @override
+  String get plansComingSoonMessage =>
+      'Các gói dưới đây đang được hoàn thiện, hiện chưa đăng ký được. Mọi tính năng của bản miễn phí vẫn dùng bình thường.';
+
+  @override
+  String get bankWalletComingSoonMessage =>
+      'Liên kết ngân hàng đang được hoàn thiện. Trong lúc chờ, bạn có thể tạo ví điện tử hoặc ví tiền mặt, đặt tên theo ngân hàng và tự ghi giao dịch.';
 }

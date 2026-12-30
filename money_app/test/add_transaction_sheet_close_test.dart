@@ -277,20 +277,19 @@ void main() {
     const screen = Size(420, 900);
     const statusBar = 44.0;
 
-    await tester.binding.setSurfaceSize(screen);
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    // Đặt ở View như máy thật chứ không bọc MediaQuery: showModalBottomSheet xoá khoảng
+    // chừa trên cùng khỏi MediaQuery, bọc tay thì test qua mà máy thật vẫn bị đè.
+    tester.view
+      ..physicalSize = screen
+      ..devicePixelRatio = 1
+      ..viewPadding = const FakeViewPadding(top: statusBar);
+    addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const MediaQuery(
-      data: MediaQueryData(
-        size: screen,
-        viewPadding: EdgeInsets.only(top: statusBar),
-      ),
-      child: MaterialApp(
-        locale: Locale('vi'),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: Scaffold(body: AddTransactionSheet()),
-      ),
+    await tester.pumpWidget(const MaterialApp(
+      locale: Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: Scaffold(body: AddTransactionSheet()),
     ));
     await tester.pumpAndSettle();
 

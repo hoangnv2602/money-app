@@ -293,8 +293,13 @@ public class TransactionRepository : ITransactionRepository
     public async Task<IEnumerable<Transaction>> GetRecentByCustomerAsync(
         Guid customerId, int take, Guid? walletId = null)
     {
+        // Khoản ghi trước cho tháng sau có ngày lớn nhất, không chặn thì nó chiếm hết chỗ
+        // của những giao dịch vừa xảy ra thật.
+        var now = DateTime.UtcNow;
+
         return await _context.Transactions
             .Where(t => t.Wallet!.CustomerId == customerId
+                && t.TransactionDate <= now
                 && (walletId == null || t.WalletId == walletId))
             .Include(t => t.Wallet)
             .Include(t => t.Category)

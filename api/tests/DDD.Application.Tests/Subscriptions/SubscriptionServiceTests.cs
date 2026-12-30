@@ -1,5 +1,6 @@
 using DDD.Abstractions;
 using DDD.Common;
+using DDD.Exceptions;
 using DDD.Subscriptions;
 using DDD.Wallets;
 using NSubstitute;
@@ -77,5 +78,33 @@ public class SubscriptionServiceTests
         var result = await service.GetActiveSubscriptionAsync(_customerId, SubscriptionPlanCategories.BankLinking);
 
         Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task Khach_khong_tu_cap_goi_cho_minh_duoc()
+    {
+        var plan = new SubscriptionPlan { Id = Guid.NewGuid(), DurationDays = 30, Price = 49000 };
+        _plans.GetByIdAsync(plan.Id).Returns(plan);
+        var service = CreateService();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.SubscribeAsync(
+            _customerId, new SubscribeRequest { SubscriptionPlanId = plan.Id, PaymentId = "bia-dat" }));
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() => service.CreateSubscriptionAsync(
+            new CreateSubscriptionRequest { CustomerId = _customerId, SubscriptionPlanId = plan.Id }));
+
+        await _subscriptions.DidNotReceive().AddAsync(Arg.Any<Subscription>());
+    }
+
+    [Fact]
+    public async Task Admin_van_cap_goi_cho_khach_duoc()
+    {
+        _currentUser.IsAdmin.Returns(true);
+        var plan = new SubscriptionPlan { Id = Guid.NewGuid(), DurationDays = 30, Price = 49000 };
+        _plans.GetByIdAsync(plan.Id).Returns(plan);
+
+        await CreateService().CreateSubscriptionAsync(
+            new CreateSubscriptionRequest { CustomerId = _customerId, SubscriptionPlanId = plan.Id });
+
+        await _subscriptions.Received(1).AddAsync(Arg.Is<Subscription>(s => s.CustomerId == _customerId));
     }
 }

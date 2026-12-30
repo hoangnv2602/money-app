@@ -1,165 +1,79 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../domain/entities/subscription_categories.dart';
+import '../../../../core/utils/app_date_format.dart';
+import '../../../../core/widgets/coming_soon_badge.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../domain/entities/subscription.dart';
 import '../../domain/entities/subscription_plan.dart';
 import '../cubit/subscription_cubit.dart';
-import '../../../../l10n/app_localizations.dart';
 
-class SubscriptionPage extends StatefulWidget {
-  /// 'App' | 'BankLinking' — xem [SubscriptionCategories]. Quyết định gói nào được
-  /// hỏi/hiển thị, vì hai loại độc lập nhau.
-  final String category;
-
-  const SubscriptionPage({super.key, this.category = SubscriptionCategories.app});
-
-  @override
-  State<SubscriptionPage> createState() => _SubscriptionPageState();
-}
-
-class _SubscriptionPageState extends State<SubscriptionPage> {
-
-  late final SubscriptionCubit _subscriptionCubit;
-  @override
-  void initState() {
-    super.initState();
-    _subscriptionCubit = sl<SubscriptionCubit>()..loadSubscription(category: widget.category);
-  }
+/// Gói đang dùng và các gói sắp mở bán.
+///
+/// Chưa có cổng thanh toán nên chỉ để xem: gói chưa có thì ghi "Sắp ra mắt", không hiện
+/// giá vì giá chưa chốt. API cũng từ chối đăng ký, không chỉ ẩn nút ở đây.
+class SubscriptionPage extends StatelessWidget {
+  const SubscriptionPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return BlocProvider<SubscriptionCubit>.value(
-      value: _subscriptionCubit,
+    return BlocProvider<SubscriptionCubit>(
+      create: (_) => sl<SubscriptionCubit>()..loadSubscription(),
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            widget.category == SubscriptionCategories.bankLinking
-                ? l10n.bankLinkingPlanTitle
-                : l10n.upgradePlanPageTitle,
-          ),
-        ),
+        appBar: AppBar(title: Text(l10n.upgradePlanPageTitle)),
         body: BlocBuilder<SubscriptionCubit, SubscriptionState>(
           builder: (context, state) {
-            if (state is SubscriptionLoading) {
+            if (state is SubscriptionInitial || state is SubscriptionLoading) {
               return const Center(child: CircularProgressIndicator());
             }
 
-            if (state is SubscriptionUpgrading) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const CircularProgressIndicator(),
-                    const SizedBox(height: 16),
-                    Text(l10n.processingSubscription),
-                  ],
-                ),
-              );
-            }
-
-            final subscription = state is SubscriptionLoaded ? state.subscription : null;
-            final plans = state is SubscriptionLoaded ? state.plans : const <SubscriptionPlanOption>[];
-            final isBankLinking = widget.category == SubscriptionCategories.bankLinking;
-            final currency = NumberFormat.currency(locale: 'vi_VN', symbol: '₫', decimalDigits: 0);
-
-            return SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                children: [
-                  Icon(
-                    isBankLinking ? Icons.account_balance : Icons.workspace_premium,
-                    size: 80,
-                    color: const Color(0xFFFFD700),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    isBankLinking ? l10n.bankLinkingHeading : l10n.upgradeAccountHeading,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    isBankLinking ? l10n.bankLinkingSubtitle : l10n.upgradeSubtitle,
-                    style: TextStyle(color: AppTheme.textSecondary, fontSize: 16),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 40),
-                  if (subscription != null)
-                    _buildPlanCard(
-                      title: subscription.planName,
-                      price: l10n.inUse,
-                      features: [
-                        l10n.expiresOn(
-                            DateFormat('dd/MM/yyyy').format(subscription.endDate.toLocal())),
-                      ],
-                      isSelected: true,
-                      onTap: null,
-                    )
-                  else if (plans.isEmpty)
-                    Text(l10n.noPlansAvailable)
-                  else
-                    ...plans.map((plan) => Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: _buildPlanCard(
-                            title: plan.name,
-                            price:
-                                '${currency.format(plan.effectivePrice)}/${plan.planType == 'Yearly' ? l10n.perYear : l10n.perMonth}',
-                            features: [
-                              if (plan.description != null) plan.description!,
-                            ],
-                            isSelected: false,
-                            onTap: () => _subscriptionCubit.subscribe(plan.id),
-                          ),
-                        )),
-                  if (state is SubscriptionLoaded &&
-                      (state.bankLinkingSubscription != null ||
-                          state.bankLinkingPlans.isNotEmpty)) ...[
-                    const SizedBox(height: 24),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        l10n.separatePlanNote,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.textSecondary,
-                        ),
-                      ),
+            final cards = state is SubscriptionLoaded
+                ? [
+                    ..._buildCategory(l10n, state.subscription, state.plans),
+                    ..._buildCategory(
+                      l10n,
+                      state.bankLinkingSubscription,
+                      state.bankLinkingPlans,
                     ),
-                    const SizedBox(height: 12),
-                    if (state.bankLinkingSubscription != null)
-                      _buildPlanCard(
-                        title: state.bankLinkingSubscription!.planName,
-                        price: l10n.inUse,
-                        features: [
-                          l10n.expiresOn(DateFormat('dd/MM/yyyy')
-                              .format(state.bankLinkingSubscription!.endDate.toLocal())),
-                        ],
-                        isSelected: true,
-                        onTap: null,
-                      )
-                    else
-                      ...state.bankLinkingPlans.map((plan) => Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: _buildPlanCard(
-                              title: plan.name,
-                              price:
-                                  '${currency.format(plan.effectivePrice)}/${plan.planType == 'Yearly' ? l10n.perYear : l10n.perMonth}',
-                              features: [
-                                if (plan.description != null) plan.description!,
-                              ],
-                              isSelected: false,
-                              onTap: () => _subscriptionCubit.subscribe(plan.id),
-                            ),
-                          )),
-                  ],
-                ],
-              ),
+                  ]
+                : const <Widget>[];
+
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                const SizedBox(height: 16),
+                const Icon(
+                  Icons.workspace_premium,
+                  size: 72,
+                  color: AppTheme.warningColor,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.upgradeAccountHeading,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.plansComingSoonMessage,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    height: 1.4,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                ...cards,
+              ],
             );
           },
         ),
@@ -167,55 +81,86 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
     );
   }
 
-  Widget _buildPlanCard({
-    required String title,
-    required String price,
-    required List<String> features,
-    required bool isSelected,
-    required VoidCallback? onTap,
-  }) {
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: isSelected ? AppTheme.primaryColor : Colors.transparent,
-          width: 2,
-        ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(title,
-                      style: const TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.bold)),
-                  Text(price,
-                      style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.primaryColor)),
-                ],
-              ),
-              const Divider(height: 24),
-              ...features.map((f) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Row(children: [
-                      Icon(Icons.check_circle,
-                          color: AppTheme.successColor, size: 20),
-                      const SizedBox(width: 8),
-                      Text(f),
-                    ]),
-                  )),
-            ],
+  List<Widget> _buildCategory(
+    AppLocalizations l10n,
+    Subscription? active,
+    List<SubscriptionPlanOption> plans,
+  ) {
+    if (active != null) {
+      return [
+        _buildCard(
+          title: active.planName,
+          detail: l10n.expiresOn(AppDateFormat.date(active.endDate.toLocal())),
+          isActive: true,
+          trailing: Text(
+            l10n.inUse,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.primaryColor,
+            ),
           ),
         ),
+      ];
+    }
+
+    return [
+      for (final plan in plans)
+        _buildCard(
+          title: plan.name,
+          detail: plan.description,
+          trailing: const ComingSoonBadge(),
+        ),
+    ];
+  }
+
+  Widget _buildCard({
+    required String title,
+    required Widget trailing,
+    String? detail,
+    bool isActive = false,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppTheme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isActive ? AppTheme.primaryColor : AppTheme.borderColor,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              trailing,
+            ],
+          ),
+          if (detail != null && detail.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              detail,
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.4,
+                color: AppTheme.textSecondary,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

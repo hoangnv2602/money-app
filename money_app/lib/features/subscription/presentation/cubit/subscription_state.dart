@@ -43,5 +43,3 @@ class SubscriptionError extends SubscriptionState {
   @override
   List<Object?> get props => [message];
 }
-
-class SubscriptionUpgrading extends SubscriptionState {}

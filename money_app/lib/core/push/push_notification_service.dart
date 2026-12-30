@@ -48,18 +48,20 @@ class PushNotificationService {
       return;
     }
 
-    try {
-      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-    } catch (e, stackTrace) {
-      AppLog.error('Không khởi tạo được Firebase — bỏ qua push notification', e, stackTrace);
-      return;
-    }
-
+    // Kiểm trước khi khởi tạo: khoá rỗng làm SDK iOS ném lỗi ở tầng native, try/catch của
+    // Dart không bắt được và app thoát ngay lúc mở.
     if (_isPlaceholderConfig) {
       AppLog.info(
         'firebase_options.dart còn là file giữ chỗ (apiKey rỗng) — chạy `flutterfire '
         'configure` để bật push notification thật.',
       );
+      return;
+    }
+
+    try {
+      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    } catch (e, stackTrace) {
+      AppLog.error('Không khởi tạo được Firebase — bỏ qua push notification', e, stackTrace);
       return;
     }
 

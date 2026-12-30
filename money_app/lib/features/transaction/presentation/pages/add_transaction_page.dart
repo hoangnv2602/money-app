@@ -27,6 +27,7 @@ import '../../../../core/widgets/note_editor_page.dart';
 import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../core/widgets/currency_converter_sheet.dart';
 import '../../../../core/widgets/form_card.dart';
+import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../domain/requests/create_transaction_request.dart';
 import '../../domain/requests/update_transaction_request.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -998,8 +999,6 @@ class AddTransactionSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
-
     return Container(
       // Cao hết màn hình, chỉ chừa thanh trạng thái để bo góc trên còn nhìn thấy được.
       //
@@ -1007,7 +1006,7 @@ class AddTransactionSheet extends StatelessWidget {
       // một giá trị rồi nhân với một hằng số, và ai thêm chỗ gọi thứ tư sẽ phải nhớ
       // lại luật đó. Form thêm giao dịch có tới bảy dòng nhập cộng bàn phím số nên
       // chật một chút là phải cuộn.
-      height: media.size.height - media.viewPadding.top,
+      height: fullScreenSheetHeight(context),
       decoration: BoxDecoration(
         color: AppTheme.cardColor,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),

@@ -31,6 +31,15 @@ Future<T?> showFullScreenSheet<T>({
   );
 }
 
+/// Chiều cao của bảng trượt cao hết màn hình, chừa lại thanh trạng thái.
+///
+/// Lấy khoảng chừa thẳng từ [View]: `showModalBottomSheet` xoá phần chừa trên cùng khỏi
+/// MediaQuery của nội dung bên trong, đọc từ đó luôn ra 0 và bảng trượt đè lên giờ/pin.
+/// Trên web không có thanh trạng thái nên không thấy được lỗi này.
+double fullScreenSheetHeight(BuildContext context) =>
+    MediaQuery.sizeOf(context).height -
+    MediaQueryData.fromView(View.of(context)).viewPadding.top;
+
 class _FullScreenSheetBody extends StatelessWidget {
   final WidgetBuilder builder;
 
@@ -38,14 +47,12 @@ class _FullScreenSheetBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
-
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       child: SizedBox(
         // Cao hết màn hình, chỉ chừa thanh trạng thái để bo góc trên còn nhìn thấy
         // được — giống hệt AddTransactionSheet.
-        height: media.size.height - media.viewPadding.top,
+        height: fullScreenSheetHeight(context),
         child: Builder(builder: builder),
       ),
     );

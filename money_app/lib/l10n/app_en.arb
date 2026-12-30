@@ -56,7 +56,7 @@
   "logout": "Log out",
   "appVersion": "Version {version}",
   "defaultUserName": "User",
-  "freeAccountUpgrade": "Free account — upgrade",
+  "freeAccountUpgrade": "Free account",
   "planActiveUntil": "{planName} · until {until}",
   "myWallets": "My wallets",
   "walletCount": "{count, plural, one{{count} wallet} other{{count} wallets}}",
@@ -175,10 +175,7 @@
   "walletTypeEWalletSubtitle": "Momo, ZaloPay...",
   "walletTypeSavings": "Savings wallet",
   "walletTypeSavingsSubtitle": "Savings money",
-  "upgradeRequiredTitle": "Upgrade required",
-  "bankWalletUpgradeMessage": "Bank-linked wallets charge a monthly fee. You don't have an active plan yet — upgrade to use this wallet type.",
   "later": "Later",
-  "upgradePlan": "Upgrade plan",
 
   "currencyLabel": "Currency",
   "currencyListLoadError": "Couldn't load the currency list. Check your connection and try again.",
@@ -409,19 +406,10 @@
   "deleteReminderTitle": "Delete reminder",
   "deleteReminderConfirmMessage": "Delete \"{title}\"?",
 
-  "bankLinkingPlanTitle": "Bank linking plan",
   "upgradePlanPageTitle": "Upgrade plan",
-  "processingSubscription": "Processing subscription...",
-  "bankLinkingHeading": "Bank linking",
   "upgradeAccountHeading": "Upgrade account",
-  "bankLinkingSubtitle": "Billed monthly, independent from the regular upgrade plan",
-  "upgradeSubtitle": "Unlock all premium features",
   "inUse": "In use",
   "expiresOn": "Expires {date}",
-  "noPlansAvailable": "No plans available to subscribe to yet.",
-  "perYear": "year",
-  "perMonth": "month",
-  "separatePlanNote": "Separate plan — independent from the one above",
 
   "logoutDeviceTooltip": "Log out this device",
   "logoutDeviceTitle": "Log out this device?",
@@ -577,5 +565,8 @@
   "faqCategoryQ": "Why can't I delete a category?",
   "faqCategoryA": "A category used by a transaction, budget or recurring schedule can only be hidden. It no longer appears when choosing, but your history stays intact.",
   "faqDeviceQ": "Will I lose my data if I change phones?",
-  "faqDeviceA": "No. Sign in with the same account and it downloads automatically. Open the app online on your old phone first so anything logged offline is sent."
+  "faqDeviceA": "No. Sign in with the same account and it downloads automatically. Open the app online on your old phone first so anything logged offline is sent.",
+  "comingSoon": "Coming soon",
+  "plansComingSoonMessage": "These plans are still in the works and can't be purchased yet. Everything in the free version keeps working as usual.",
+  "bankWalletComingSoonMessage": "Bank linking is still in the works. In the meantime, you can create an e-wallet or cash wallet, name it after your bank and log transactions yourself."
 }

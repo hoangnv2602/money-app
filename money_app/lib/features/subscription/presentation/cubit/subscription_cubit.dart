@@ -60,17 +60,6 @@ class SubscriptionCubit extends SafeCubit<SubscriptionState> {
     }
   }
 
-  /// Đăng ký gói; planId lấy từ danh sách gói đang mở bán của API.
-  Future<void> subscribe(String planId) async {
-    emit(SubscriptionUpgrading());
-    try {
-      await _repository.subscribe(planId);
-      await loadSubscription(category: _category);
-    } catch (e) {
-      emit(SubscriptionError(AppException.from(e).message));
-    }
-  }
-
   Future<void> cancelSubscription() async {
     try {
       await _repository.cancelSubscription();

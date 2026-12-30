@@ -163,7 +163,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get defaultUserName => 'User';
 
   @override
-  String get freeAccountUpgrade => 'Free account — upgrade';
+  String get freeAccountUpgrade => 'Free account';
 
   @override
   String planActiveUntil(String planName, String until) {
@@ -529,17 +529,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletTypeSavingsSubtitle => 'Savings money';
 
   @override
-  String get upgradeRequiredTitle => 'Upgrade required';
-
-  @override
-  String get bankWalletUpgradeMessage =>
-      'Bank-linked wallets charge a monthly fee. You don\'t have an active plan yet — upgrade to use this wallet type.';
-
-  @override
   String get later => 'Later';
-
-  @override
-  String get upgradePlan => 'Upgrade plan';
 
   @override
   String get currencyLabel => 'Currency';
@@ -1288,26 +1278,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bankLinkingPlanTitle => 'Bank linking plan';
-
-  @override
   String get upgradePlanPageTitle => 'Upgrade plan';
 
   @override
-  String get processingSubscription => 'Processing subscription...';
-
-  @override
-  String get bankLinkingHeading => 'Bank linking';
-
-  @override
   String get upgradeAccountHeading => 'Upgrade account';
-
-  @override
-  String get bankLinkingSubtitle =>
-      'Billed monthly, independent from the regular upgrade plan';
-
-  @override
-  String get upgradeSubtitle => 'Unlock all premium features';
 
   @override
   String get inUse => 'In use';
@@ -1316,19 +1290,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String expiresOn(String date) {
     return 'Expires $date';
   }
-
-  @override
-  String get noPlansAvailable => 'No plans available to subscribe to yet.';
-
-  @override
-  String get perYear => 'year';
-
-  @override
-  String get perMonth => 'month';
-
-  @override
-  String get separatePlanNote =>
-      'Separate plan — independent from the one above';
 
   @override
   String get logoutDeviceTooltip => 'Log out this device';
@@ -1795,4 +1756,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get faqDeviceA =>
       'No. Sign in with the same account and it downloads automatically. Open the app online on your old phone first so anything logged offline is sent.';
+
+  @override
+  String get comingSoon => 'Coming soon';
+
+  @override
+  String get plansComingSoonMessage =>
+      'These plans are still in the works and can\'t be purchased yet. Everything in the free version keeps working as usual.';
+
+  @override
+  String get bankWalletComingSoonMessage =>
+      'Bank linking is still in the works. In the meantime, you can create an e-wallet or cash wallet, name it after your bank and log transactions yourself.';
 }

@@ -12,6 +12,7 @@ import '../../domain/entities/wallet.dart';
 import '../cubit/wallet_cubit.dart';
 import 'wallet_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 /// Danh sách mục tiêu tiết kiệm.
 ///
@@ -240,11 +241,14 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  '${AppMoneyFormat.decimal(wallet.balance)} / '
-                  '${AppMoneyFormat.currency(wallet.targetAmount!, wallet.currency)}',
-                  style: TextStyle(fontSize: 13, color: AppTheme.textPrimary),
+                Expanded(
+                  child: MoneyText(
+                    '${AppMoneyFormat.decimal(wallet.balance)} / '
+                    '${AppMoneyFormat.currency(wallet.targetAmount!, wallet.currency)}',
+                    style: TextStyle(fontSize: 13, color: AppTheme.textPrimary),
+                  ),
                 ),
+                const SizedBox(width: 12),
                 Text(
                   progressPercentText(percent),
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color),

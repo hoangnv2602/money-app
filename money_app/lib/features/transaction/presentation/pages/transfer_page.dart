@@ -17,6 +17,7 @@ import '../../../../core/utils/app_log.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../domain/requests/create_transfer_request.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 /// Chuyển tiền giữa hai ví của chính người dùng.
 ///
@@ -322,8 +323,17 @@ class _TransferPageState extends State<TransferPage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(wallet.name, style: const TextStyle(fontSize: 13)),
-        Text(
+        Expanded(
+          child: Text(
+            wallet.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13),
+          ),
+        ),
+        const SizedBox(width: 12),
+        MoneyText(
+          maxShare: 0.5,
           AppMoneyFormat.currency(after, wallet.currency),
           style: TextStyle(
             fontSize: 13,
@@ -351,7 +361,8 @@ class _TransferPageState extends State<TransferPage> {
       onTap: onTap,
       trailing: wallet == null
           ? null
-          : Text(
+          : MoneyText(
+              maxShare: 0.42,
               AppMoneyFormat.currency(wallet.balance, wallet.currency),
               style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
             ),

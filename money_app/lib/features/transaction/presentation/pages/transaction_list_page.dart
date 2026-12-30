@@ -31,6 +31,7 @@ import '../../../../core/utils/category_icons.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../../../home/presentation/pages/group_report_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 class TransactionListPage extends StatefulWidget {
   const TransactionListPage({
@@ -1018,35 +1019,25 @@ class _TransactionListPageState extends State<TransactionListPage>
 
     return Column(
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: _buildSummaryCell(
-                l10n.moneyIn,
-                _signedMoney(income, unit, positive: true),
-                Colors.green,
-                icon: Icons.south_west,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _buildSummaryCell(
-                l10n.moneyOut,
-                _signedMoney(expense, unit, positive: false),
-                Colors.red,
-                icon: Icons.north_east,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _buildSummaryCell(
-                l10n.moneyDifference,
-                _signedMoney(net.abs(), unit, positive: net >= 0),
-                net >= 0 ? Colors.green : Colors.red,
-              ),
-            ),
-          ],
+        // Mỗi số một dòng: xếp ba cột thì số tiền hàng trăm triệu không đủ chỗ.
+        MoneyRow(
+          label: l10n.moneyIn,
+          amount: _signedMoney(income, unit, positive: true),
+          color: Colors.green,
+          icon: Icons.south_west,
+        ),
+        const SizedBox(height: 6),
+        MoneyRow(
+          label: l10n.moneyOut,
+          amount: _signedMoney(expense, unit, positive: false),
+          color: Colors.red,
+          icon: Icons.north_east,
+        ),
+        Divider(height: 17, color: AppTheme.borderColor),
+        MoneyRow(
+          label: l10n.moneyDifference,
+          amount: _signedMoney(net.abs(), unit, positive: net >= 0),
+          color: net >= 0 ? Colors.green : Colors.red,
         ),
         if (loaded != null && loaded.hasTransfers) ...[
           const SizedBox(height: 6),
@@ -1091,16 +1082,16 @@ class _TransactionListPageState extends State<TransactionListPage>
 
         return Column(
           children: [
-            _buildSummaryRow(
-              l10n.openingBalanceLabel,
-              AppMoneyFormat.currency(opening, unit),
-              AppTheme.textPrimary,
+            MoneyRow(
+              label: l10n.openingBalanceLabel,
+              amount: AppMoneyFormat.currency(opening, unit),
+              color: AppTheme.textPrimary,
             ),
             const SizedBox(height: 6),
-            _buildSummaryRow(
-              l10n.closingBalanceLabel,
-              AppMoneyFormat.currency(closing, unit),
-              closing >= 0 ? Colors.green : Colors.red,
+            MoneyRow(
+              label: l10n.closingBalanceLabel,
+              amount: AppMoneyFormat.currency(closing, unit),
+              color: closing >= 0 ? Colors.green : Colors.red,
             ),
             if (_otherCurrenciesNote(l10n, unit) case final note?) ...[
               const SizedBox(height: 8),
@@ -1155,8 +1146,10 @@ class _TransactionListPageState extends State<TransactionListPage>
         Expanded(
           child: Row(
             children: [
-              Text(l10n.walletTransferRow,
-                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 14)),
+              Flexible(
+                child: Text(l10n.walletTransferRow,
+                    style: TextStyle(color: AppTheme.textSecondary, fontSize: 14)),
+              ),
               const SizedBox(width: 6),
               Tooltip(
                 message: movedInside
@@ -1168,7 +1161,8 @@ class _TransactionListPageState extends State<TransactionListPage>
             ],
           ),
         ),
-        Text(
+        MoneyText(
+          maxShare: 0.5,
           movedInside
               ? _signedMoney(gross, unit, positive: true)
                   .replaceFirst('+', '')
@@ -1196,8 +1190,10 @@ class _TransactionListPageState extends State<TransactionListPage>
         Expanded(
           child: Row(
             children: [
-              Text(l10n.balanceAdjustmentRow,
-                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 14)),
+              Flexible(
+                child: Text(l10n.balanceAdjustmentRow,
+                    style: TextStyle(color: AppTheme.textSecondary, fontSize: 14)),
+              ),
               const SizedBox(width: 6),
               Tooltip(
                 message: l10n.balanceAdjustmentTooltip,
@@ -1207,7 +1203,8 @@ class _TransactionListPageState extends State<TransactionListPage>
             ],
           ),
         ),
-        Text(
+        MoneyText(
+          maxShare: 0.5,
           _signedMoney(net.abs(), unit, positive: net >= 0),
           style: TextStyle(
               color: AppTheme.textSecondary, fontSize: 15, fontWeight: FontWeight.w600),
@@ -1291,52 +1288,6 @@ class _TransactionListPageState extends State<TransactionListPage>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _transactionCubit.loadMore();
     });
-  }
-
-  Widget _buildSummaryCell(String label, String amount, Color color, {IconData? icon}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 14, color: color),
-              const SizedBox(width: 4),
-            ],
-            Flexible(
-              child: Text(
-                label,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 2),
-        // Co chữ thay vì cắt bớt: "+18.000.0…" là một con số sai.
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            amount,
-            style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w600),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSummaryRow(String label, String amount, Color color) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label,
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 14)),
-        Text(
-          amount,
-          style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w600),
-        ),
-      ],
-    );
   }
 
   Widget _buildPeriodSlot(int period) {
@@ -1449,7 +1400,7 @@ class _TransactionListPageState extends State<TransactionListPage>
           Text(label,
               style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
           const SizedBox(height: 4),
-          Text(
+          MoneyText(
             main,
             style: TextStyle(
               color: AppTheme.textPrimary,
@@ -1666,7 +1617,8 @@ class _TransactionListPageState extends State<TransactionListPage>
                       children: [
                         for (final MapEntry(key: currency, value: total)
                             in _dayTotals(dayTransactions, data.currency).entries)
-                          Text(
+                          MoneyText(
+                            maxShare: 0.5,
                             _signedMoney(total.abs(), currency, positive: total >= 0),
                             style: TextStyle(
                               fontSize: 14,
@@ -1759,7 +1711,8 @@ class _TransactionListPageState extends State<TransactionListPage>
                           ],
                         ),
                       ),
-                      Text(
+                      MoneyText(
+                        maxShare: 0.45,
                         _signedMoney(tx.amount, _currencyOf(tx, data.currency),
                             positive: !isOutgoing),
                         style: TextStyle(

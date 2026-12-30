@@ -10,6 +10,7 @@ import '../../../transaction/domain/entities/transaction.dart';
 import '../../../transaction/domain/repositories/transaction_repository.dart';
 import '../../../transaction/presentation/pages/transaction_detail_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 /// Danh sách giao dịch vay hoặc trả nợ/cho vay của một kỳ/ví — mở từ dòng "Nợ"/"Cho
 /// vay" ở [ReportPage]. Không có màn tương ứng cho dòng "Khác": app chưa có loại giao
@@ -187,6 +188,8 @@ class _DebtTransactionsPageState extends State<DebtTransactionsPage> {
                       dateFormat.format(tx.transactionDate),
                       if (tx.walletName != null) tx.walletName!,
                     ].join(' • '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 12,
                       color: AppTheme.textSecondary,
@@ -195,9 +198,10 @@ class _DebtTransactionsPageState extends State<DebtTransactionsPage> {
                 ],
               ),
             ),
-            Text(
+            MoneyText(
               // Vay làm số dư tăng, trả nợ/cho vay làm số dư giảm — cùng dấu với
               // TxnType.balanceSign phía FinanceCalculator.
+              maxShare: 0.45,
               AppMoneyFormat.signed(
                 tx.amount,
                 _currency,

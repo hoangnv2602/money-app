@@ -34,6 +34,7 @@ import '../../../settings/presentation/pages/support_page.dart';
 import '../../../settings/presentation/pages/about_page.dart';
 import '../../../category/presentation/pages/category_list_page.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/money_text.dart';
 
 class WalletListPage extends StatelessWidget {
   const WalletListPage({super.key});
@@ -515,14 +516,16 @@ class _WalletListPageContent extends StatelessWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: Text(
+                                child: MoneyText(
                                   '${AppMoneyFormat.decimal(goal.balance)} / '
                                   '${AppMoneyFormat.currency(goal.targetAmount!, goal.currency)}',
-                                  overflow: TextOverflow.ellipsis,
                                   style: small,
                                 ),
                               ),
-                              if (note != null) Text(note, style: small),
+                              if (note != null) ...[
+                                const SizedBox(width: 8),
+                                Text(note, style: small),
+                              ],
                             ],
                           ),
                         ],

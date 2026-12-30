@@ -11,6 +11,7 @@ import '../../../transaction/domain/entities/transaction_period.dart';
 import '../widgets/net_income_bar_chart.dart';
 import 'category_transactions_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 class _WeekBucket {
   final String label;
@@ -411,7 +412,8 @@ class _NetIncomeDetailPageState extends State<NetIncomeDetailPage>
                 color: AppTheme.textPrimary,
               ),
             ),
-            Text(
+            MoneyText(
+              maxShare: 0.6,
               AppMoneyFormat.signed(data.net, _currency, positive: data.net >= 0),
               style: TextStyle(
                 fontSize: 20,
@@ -471,7 +473,8 @@ class _NetIncomeDetailPageState extends State<NetIncomeDetailPage>
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(
+                MoneyText(
+                  maxShare: 0.5,
                   AppMoneyFormat.currency(bucket.income, _currency),
                   style: const TextStyle(
                     fontSize: 13,
@@ -480,7 +483,8 @@ class _NetIncomeDetailPageState extends State<NetIncomeDetailPage>
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                MoneyText(
+                  maxShare: 0.5,
                   AppMoneyFormat.currency(bucket.expense, _currency),
                   style: const TextStyle(
                     fontSize: 13,
@@ -489,7 +493,8 @@ class _NetIncomeDetailPageState extends State<NetIncomeDetailPage>
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                MoneyText(
+                  maxShare: 0.5,
                   AppMoneyFormat.signed(bucket.net, _currency, positive: bucket.net >= 0),
                   style: TextStyle(
                     fontSize: 13,

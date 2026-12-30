@@ -19,6 +19,7 @@ import '../widgets/budget_progress_row.dart';
 import '../cubit/budget_cubit.dart';
 import 'budget_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 class BudgetListPage extends StatefulWidget {
   const BudgetListPage({super.key});
@@ -483,24 +484,20 @@ class _BudgetListPageState extends State<BudgetListPage> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Flexible(
-                          child: _buildMiniStat(
-                            l10n.spentLabel,
-                            AppMoneyFormat.decimal(spent),
-                            Colors.red,
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Flexible(
-                          child: _buildMiniStat(
-                            isOver ? l10n.overLimit : l10n.remaining,
-                            AppMoneyFormat.decimal(remaining.abs()),
-                            isOver ? Colors.red : Colors.green,
-                          ),
-                        ),
-                      ],
+                    MoneyRow(
+                      label: l10n.spentLabel,
+                      amount: AppMoneyFormat.decimal(spent),
+                      color: Colors.red,
+                      labelSize: 12,
+                      amountSize: 14,
+                    ),
+                    const SizedBox(height: 4),
+                    MoneyRow(
+                      label: isOver ? l10n.overLimit : l10n.remaining,
+                      amount: AppMoneyFormat.decimal(remaining.abs()),
+                      color: isOver ? Colors.red : Colors.green,
+                      labelSize: 12,
+                      amountSize: 14,
                     ),
                   ],
                 ),
@@ -604,22 +601,6 @@ class _BudgetListPageState extends State<BudgetListPage> {
     );
 
     if (confirmed == true) await _budgetCubit.deleteBudget(budget.id);
-  }
-
-  Widget _buildMiniStat(String label, String value, Color color) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            value,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: color),
-          ),
-        ),
-      ],
-    );
   }
 }
 

@@ -9,6 +9,7 @@ import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
 import '../pages/category_breakdown_detail_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 /// Danh mục chi nhiều nhất trong tháng. Server đã gom nhóm và sắp xếp sẵn
 /// (`/transactions/overview`), client chỉ hiển thị.
@@ -155,7 +156,8 @@ class TopSpending extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(
+            MoneyText(
+              maxShare: 0.45,
               AppMoneyFormat.currency(item.amount, currencyCode),
               style: TextStyle(
                 color: AppTheme.textPrimary,

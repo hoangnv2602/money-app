@@ -9,6 +9,7 @@ import '../../domain/repositories/transaction_repository.dart';
 import 'add_transaction_page.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 /// Chi tiết một giao dịch: xem, sửa, sao chép, xoá.
 class TransactionDetailPage extends StatefulWidget {
@@ -130,7 +131,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
             ],
           ),
           const SizedBox(height: 16),
-          Text(
+          MoneyText(
             amount,
             style: TextStyle(
               fontSize: 34,

@@ -10,6 +10,7 @@ import '../../../wallet/domain/entities/wallet.dart';
 import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 class BalanceCard extends StatefulWidget {
   /// Chèn giữa phần tổng số dư và danh sách ví.
@@ -59,31 +60,39 @@ class _BalanceCardState extends State<BalanceCard> {
               // Balance amount with icons - no background
               Row(
                 children: [
-                  Text(
-                    _isBalanceVisible
-                        ? AppMoneyFormat.currency(totalBalance, 'VND')
-                        : '●●●●●●●●',
-                    style: TextStyle(
-                      color: AppTheme.textPrimary,
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: MoneyText(
+                            _isBalanceVisible
+                                ? AppMoneyFormat.currency(totalBalance, 'VND')
+                                : '●●●●●●●●',
+                            style: TextStyle(
+                              color: AppTheme.textPrimary,
+                              fontSize: 26,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        // Toggle visibility icon - immediately after
+                        GestureDetector(
+                          onTap: () => setState(() => _isBalanceVisible = !_isBalanceVisible),
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: Icon(
+                              _isBalanceVisible
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                              color: AppTheme.textSecondary,
+                              size: 22,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  // Toggle visibility icon - immediately after
-                  GestureDetector(
-                    onTap: () => setState(() => _isBalanceVisible = !_isBalanceVisible),
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Icon(
-                        _isBalanceVisible
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
-                        color: AppTheme.textSecondary,
-                        size: 22,
-                      ),
-                    ),
-                  ),
-                  const Spacer(),
+                  const SizedBox(width: 12),
                   // Search icon
                   GestureDetector(
                     onTap: widget.onSearch,

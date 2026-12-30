@@ -11,6 +11,7 @@ import '../../../transaction/domain/entities/transaction_period.dart';
 import '../../../transaction/domain/entities/transaction_totals.dart';
 import '../../../transaction/domain/repositories/transaction_repository.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 /// Hai biểu đồ so sánh nhanh: tuần này với tuần trước, tháng này với tháng trước.
 ///
@@ -411,15 +412,15 @@ class _MetricComparison extends StatelessWidget {
         const SizedBox(width: 8),
         SizedBox(
           width: 84,
-          child: Text(
-            AppMoneyFormat.currency(value, currencyCode),
-            textAlign: TextAlign.right,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textPrimary,
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: MoneyText(
+              AppMoneyFormat.currency(value, currencyCode),
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textPrimary,
+              ),
             ),
           ),
         ),

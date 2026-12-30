@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'amount_keypad.dart';
+import '../../../../core/widgets/money_text.dart';
 
 /// Ô hiện số tiền, dùng chung cho mọi màn hình có nhập tiền — thêm/sửa giao dịch,
 /// chuyển tiền, ví, ngân sách, mục tiêu, giao dịch định kỳ.
@@ -113,10 +114,8 @@ class AmountField extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Flexible(
-                        child: Text(
+                        child: MoneyText(
                           AmountKeypad.format(expression),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.bold,

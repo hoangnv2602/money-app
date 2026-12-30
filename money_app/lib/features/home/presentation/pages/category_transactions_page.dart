@@ -9,6 +9,7 @@ import '../../../transaction/domain/entities/transaction.dart';
 import '../../../transaction/domain/repositories/transaction_repository.dart';
 import '../../../transaction/presentation/pages/transaction_detail_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/money_text.dart';
 
 /// Danh sách giao dịch của một nhóm (một danh mục, hoặc một danh mục cha gộp cả các
 /// con) trong một khoảng ngày — mở từ [GroupReportPage]: link "Danh sách giao dịch" ở
@@ -196,7 +197,8 @@ class _CategoryTransactionsPageState extends State<CategoryTransactionsPage> {
                     ],
                   ),
                 ),
-                Text(
+                MoneyText(
+                  maxShare: 0.45,
                   AppMoneyFormat.signed(
                     _dayTotal(dayTransactions),
                     _currency,
@@ -292,7 +294,8 @@ class _CategoryTransactionsPageState extends State<CategoryTransactionsPage> {
                 ],
               ),
             ),
-            Text(
+            MoneyText(
+              maxShare: 0.45,
               AppMoneyFormat.signed(tx.amount, _currency, positive: !isOutgoing),
               style: TextStyle(
                 color: tx.isTransfer

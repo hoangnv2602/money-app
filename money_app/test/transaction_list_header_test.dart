@@ -77,6 +77,10 @@ class _FakeTransactionRepository implements TransactionRepository {
   /// hình nạp trước hai kỳ kề, nên lần gọi cuối cùng là của kỳ bên cạnh.
   static final queried = <({DateTime? start, DateTime? end})>[];
 
+  static const defaultTotals =
+      TransactionTotals(income: 20000000, expense: 130000, count: 3);
+  static TransactionTotals totals = defaultTotals;
+
   @override
   Future<List<Transaction>> getTransactions({
     String? walletId,
@@ -96,7 +100,7 @@ class _FakeTransactionRepository implements TransactionRepository {
     DateTime? startDate,
     DateTime? endDate,
   }) async =>
-      const TransactionTotals(income: 20000000, expense: 130000, count: 3);
+      totals;
 
   @override
   Future<Transaction> getTransaction(String id) => throw UnimplementedError();
@@ -441,6 +445,33 @@ void main() {
 
       expect(find.text('Đã chọn 1'), findsOneWidget);
     });
+  });
+
+  testWidgets('tiền vào, tiền ra, chênh lệch mỗi số một dòng, số lớn không vỡ', (tester) async {
+    _FakeTransactionRepository.totals = const TransactionTotals(
+      income: 123456789000,
+      expense: 98765432000,
+      count: 3,
+    );
+    addTearDown(
+        () => _FakeTransactionRepository.totals = _FakeTransactionRepository.defaultTotals);
+    await open(tester);
+    // Đổi cỡ màn hình thật chứ không chỉ khung vẽ: số tiền co theo bề rộng màn hình.
+    await tester.binding.setSurfaceSize(null);
+    tester.view
+      ..physicalSize = const Size(320, 700)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpAndSettle();
+
+    expect(tester.getSize(find.byType(TransactionListPage)).width, 320);
+    double y(String text) => tester.getCenter(find.text(text)).dy;
+    expect(y('Tiền vào'), lessThan(y('Tiền ra')));
+    expect(y('Tiền ra'), lessThan(y('Chênh lệch')));
+    expect(y('+123.456.789.000 đ'), closeTo(y('Tiền vào'), 2));
+    expect(y('-98.765.432.000 đ'), closeTo(y('Tiền ra'), 2));
+    expect(y('+24.691.357.000 đ'), closeTo(y('Chênh lệch'), 2));
+    expect(tester.takeException(), isNull);
   });
 
   group('menu chia kỳ', () {

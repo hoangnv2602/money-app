@@ -4,6 +4,8 @@
     <!-- Nhắc nhở đặt lịch trên máy: khởi động lại máy phải đặt lại lịch, và báo đúng phút. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <!-- Mở khoá app bằng vân tay hoặc khuôn mặt. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
         android:label="Money App"
         android:name="${applicationName}"

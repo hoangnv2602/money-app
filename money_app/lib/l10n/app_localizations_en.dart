@@ -1948,4 +1948,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmCode => 'Verify';
+
+  @override
+  String get appLock => 'App lock';
+
+  @override
+  String get appLockWithPin => 'Lock with a PIN';
+
+  @override
+  String get appLockOn => 'On';
+
+  @override
+  String get appLockOff => 'Off';
+
+  @override
+  String get appLockExplain =>
+      'The app locks when reopened, or after you leave it for 30 seconds or more. Logging out turns the lock off.';
+
+  @override
+  String get unlockWithBiometrics => 'Unlock with fingerprint or face';
+
+  @override
+  String get biometricReason => 'Confirm it is you to open the app';
+
+  @override
+  String get changePin => 'Change PIN';
+
+  @override
+  String get createPin => 'Create a PIN';
+
+  @override
+  String get createPinHint => 'Choose 6 digits only you know';
+
+  @override
+  String get repeatPin => 'Repeat the PIN';
+
+  @override
+  String get repeatPinHint => 'Enter the same 6 digits again';
+
+  @override
+  String get enterPin => 'Enter PIN';
+
+  @override
+  String get enterCurrentPin => 'Enter current PIN';
+
+  @override
+  String get wrongPin => 'Wrong PIN';
+
+  @override
+  String get pinMismatch => 'The PINs do not match. Please start again.';
+
+  @override
+  String get pinTooEasy => 'This PIN is too easy to guess. Choose another one.';
+
+  @override
+  String get pinErase => 'Erase one digit';
+
+  @override
+  String get forgotPin => 'Forgot PIN';
+
+  @override
+  String get forgotPinExplain =>
+      'You will be logged out. Log in again to get back in and set a new PIN. The data on this device is kept.';
+
+  @override
+  String pinTryAgainIn(int seconds) {
+    return 'Too many wrong tries. Try again in $seconds seconds.';
+  }
+
+  @override
+  String pinDigitsEntered(int count, int total) {
+    return '$count of $total digits entered';
+  }
 }

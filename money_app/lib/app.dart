@@ -10,6 +10,8 @@ import 'core/settings/money_format_cubit.dart';
 import 'core/settings/date_format_cubit.dart';
 import 'core/theme/app_theme.dart';
 import 'core/routes/app_router.dart';
+import 'features/app_lock/presentation/widgets/app_lock_gate.dart';
+import 'features/auth/domain/repositories/auth_repository.dart';
 import 'l10n/app_localizations.dart';
 
 class MoneyApp extends StatefulWidget {
@@ -45,6 +47,13 @@ class _MoneyAppState extends State<MoneyApp> with WidgetsBindingObserver {
         ThemeMode.dark => Brightness.dark,
         ThemeMode.system => WidgetsBinding.instance.platformDispatcher.platformBrightness,
       };
+
+  /// Rời màn chính trước rồi mới đăng xuất: đăng xuất xong là hết khoá, làm ngược lại thì
+  /// màn đang bị che lộ ra trong chốc lát.
+  Future<void> _logoutFromLock() async {
+    AppRouter.router.go('/login');
+    await sl<AuthRepository>().logout();
+  }
 
   void _syncTheme() {
     if (!mounted || AppTheme.brightness == _wantedBrightness) return;
@@ -87,6 +96,10 @@ class _MoneyAppState extends State<MoneyApp> with WidgetsBindingObserver {
                         title: 'Money App',
                         theme: AppTheme.theme,
                         routerConfig: AppRouter.router,
+                        builder: (context, child) => AppLockGate(
+                          onForgotPin: _logoutFromLock,
+                          child: child!,
+                        ),
                         debugShowCheckedModeBanner: false,
                         locale: locale,
                         localizationsDelegates: AppLocalizations.localizationsDelegates,

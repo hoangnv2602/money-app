@@ -237,6 +237,18 @@ khiến không thể nghe `watchChanges` (đọc → làm mới → ghi → báo
 `TransactionCubit` và `WalletCubit` nghe `FinanceService.watchChanges()` để nạp lại sau
 mỗi lượt đồng bộ.
 
+## Khoá app
+
+`features/app_lock/`. Lớp che (`AppLockGate`) nằm **trên** Navigator, gắn ở `builder` của `MaterialApp`, nên
+che được cả hộp thoại và thông báo mở màn mới cũng không chen lên trên. Hệ quả: trong `LockScreen` không
+gọi được `showDialog` hay `Navigator`.
+
+Mã PIN là của tài khoản, không phải của máy: đăng xuất hoặc người khác đăng nhập thì phải xoá
+(`onSessionEnded`, `LocalDataOwner.onWiped`), không thì người sau bị khoá bằng mã của người trước.
+
+`MainActivity` phải là `FlutterFragmentActivity` và theme phải là `Theme.AppCompat`, đổi lại là vân tay
+trên Android hỏng.
+
 ## Ví người khác chia sẻ
 
 - `WalletLoaded.wallets` **chỉ có ví của mình**; ví dùng chung nằm ở `sharedWallets`, cần cả hai thì

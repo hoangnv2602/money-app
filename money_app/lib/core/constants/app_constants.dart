@@ -41,6 +41,11 @@ class StorageKeys {
   static const String refreshToken = 'refresh_token';
   static const String user = 'user';
 
+  /// Khoá app: mã PIN đã băm, có dùng vân tay/khuôn mặt không, số lần nhập sai.
+  static const String appLockPin = 'app_lock_pin';
+  static const String appLockBiometric = 'app_lock_biometric';
+  static const String appLockFailures = 'app_lock_failures';
+
   /// Id khách hàng sở hữu dữ liệu đang nằm trong SQLite.
   static const String localDataOwner = 'local_data_owner';
 

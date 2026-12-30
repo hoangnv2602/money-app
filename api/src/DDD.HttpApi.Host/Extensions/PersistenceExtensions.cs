@@ -15,6 +15,7 @@ using DDD.Subscriptions;
 using DDD.Sync;
 using DDD.Transactions;
 using DDD.Wallets;
+using DDD.WalletShares;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.EntityFrameworkCore;
@@ -54,6 +55,7 @@ public static class PersistenceExtensions
         services.AddScoped<ICurrencyRepository, CurrencyRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IWalletRepository, WalletRepository>();
+        services.AddScoped<IWalletShareRepository, WalletShareRepository>();
         services.AddScoped<ITransactionRepository, TransactionRepository>();
         services.AddScoped<IBudgetRepository, BudgetRepository>();
         services.AddScoped<IRecurringRuleRepository, RecurringRuleRepository>();
@@ -63,6 +65,7 @@ public static class PersistenceExtensions
         services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
+        services.AddScoped<IEmailVerificationCodeRepository, EmailVerificationCodeRepository>();
         services.AddScoped<IDashboardRepository, DashboardRepository>();
         services.AddScoped<ICustomerDeviceRepository, CustomerDeviceRepository>();
 

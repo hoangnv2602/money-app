@@ -1,3 +1,4 @@
+using System.Net;
 using DDD.Abstractions.Infrastructure;
 using MailKit.Net.Smtp;
 using MailKit.Security;
@@ -21,7 +22,7 @@ public class EmailService : IEmailService
         _logger = logger;
     }
 
-    public async Task SendAsync(string to, string subject, string htmlBody, CancellationToken cancellationToken = default)
+    public async Task<bool> SendAsync(string to, string subject, string htmlBody, CancellationToken cancellationToken = default)
     {
         var message = new MimeMessage();
         message.From.Add(new MailboxAddress(_options.FromName, _options.FromAddress));
@@ -33,9 +34,11 @@ public class EmailService : IEmailService
 
         try
         {
-            var secureOption = _options.UseSsl
-                ? SecureSocketOptions.StartTlsWhenAvailable
-                : SecureSocketOptions.None;
+            // Bắt buộc mã hoá khi đã bật: "có thì dùng" là để kẻ đứng giữa ép về không mã hoá
+            // rồi đọc được mật khẩu SMTP. Cổng 465 mã hoá từ đầu nên không có bước STARTTLS.
+            var secureOption = !_options.UseSsl ? SecureSocketOptions.None
+                : _options.SmtpPort == 465 ? SecureSocketOptions.SslOnConnect
+                : SecureSocketOptions.StartTls;
 
             await client.ConnectAsync(_options.SmtpHost, _options.SmtpPort, secureOption, cancellationToken);
 
@@ -47,7 +50,9 @@ public class EmailService : IEmailService
             await client.SendAsync(message, cancellationToken);
             await client.DisconnectAsync(true, cancellationToken);
 
-            _logger.LogInformation("Email sent to {Recipient} with subject {Subject}", to, subject);
+            // Không ghi tiêu đề: tiêu đề thư xác minh có chứa mã.
+            _logger.LogInformation("Email sent to {Recipient}", to);
+            return true;
         }
         catch (Exception ex)
         {
@@ -55,19 +60,28 @@ public class EmailService : IEmailService
             // fail chỉ vì SMTP chết. Lỗi được ghi log để còn truy được.
             _logger.LogError(ex, "Failed to send email to {Recipient} via {Host}:{Port}",
                 to, _options.SmtpHost, _options.SmtpPort);
+            return false;
         }
     }
 
-    public Task SendVerificationEmailAsync(string to, string verificationLink, CancellationToken cancellationToken = default)
+    public Task<bool> SendVerificationCodeEmailAsync(
+        string to, string code, int validMinutes, CancellationToken cancellationToken = default)
     {
-        var body = BuildActionEmail(
-            heading: "Xác thực email",
-            message: "Nhấn vào nút bên dưới để xác thực địa chỉ email của bạn.",
-            actionLabel: "Xác thực email",
-            actionUrl: verificationLink,
-            footer: null);
+        var body = $"""
+            <html>
+              <body style="font-family:sans-serif;line-height:1.6;color:#111827">
+                <h2>Xác minh email</h2>
+                <p>Nhập mã này vào app SupperApp để xác minh email của bạn:</p>
+                <p style="font-size:32px;font-weight:bold;letter-spacing:6px">{code}</p>
+                <p style="color:#6b7280;font-size:13px">
+                  Mã có hiệu lực trong {validMinutes} phút. Đừng đưa mã cho bất kỳ ai.
+                  Nếu bạn không đăng ký SupperApp, hãy bỏ qua email này.
+                </p>
+              </body>
+            </html>
+            """;
 
-        return SendAsync(to, "Xác thực email SupperApp", body, cancellationToken);
+        return SendAsync(to, $"{code} là mã xác minh SupperApp", body, cancellationToken);
     }
 
     public Task SendPasswordResetEmailAsync(string to, string resetLink, CancellationToken cancellationToken = default)
@@ -81,6 +95,35 @@ public class EmailService : IEmailService
                     "Nếu bạn không yêu cầu, hãy bỏ qua email này.");
 
         return SendAsync(to, "Đặt lại mật khẩu SupperApp", body, cancellationToken);
+    }
+
+    public Task SendWalletInvitationEmailAsync(
+        string to, string ownerName, string walletName, bool canWrite, CancellationToken cancellationToken = default)
+    {
+        // Tên người và tên ví do người dùng tự gõ, và thư này đi tới người lạ: không mã hoá
+        // thì ai cũng chèn được liên kết giả vào một lá thư mang tên SupperApp.
+        var owner = WebUtility.HtmlEncode(ownerName);
+        var wallet = WebUtility.HtmlEncode(walletName);
+        var email = WebUtility.HtmlEncode(to);
+        var permission = canWrite
+            ? "Bạn sẽ xem được ví và ghi giao dịch vào ví."
+            : "Bạn sẽ xem được số dư và giao dịch của ví.";
+
+        var body = $"""
+            <html>
+              <body style="font-family:sans-serif;line-height:1.6;color:#111827">
+                <h2>Lời mời dùng chung ví</h2>
+                <p><b>{owner}</b> mời bạn dùng chung ví <b>{wallet}</b> trên SupperApp. {permission}</p>
+                <p>Mở app SupperApp, đăng nhập (hoặc đăng ký) bằng đúng email <b>{email}</b>,
+                   vào Tài khoản → Lời mời chia sẻ ví, rồi bấm Đồng ý.</p>
+                <p style="color:#6b7280;font-size:13px">
+                  Nếu bạn không quen người này, hãy bỏ qua email. Chưa bấm Đồng ý thì không có gì xảy ra.
+                </p>
+              </body>
+            </html>
+            """;
+
+        return SendAsync(to, "Lời mời dùng chung ví trên SupperApp", body, cancellationToken);
     }
 
     public Task SendInvoiceEmailAsync(string to, string invoiceDetails, CancellationToken cancellationToken = default)

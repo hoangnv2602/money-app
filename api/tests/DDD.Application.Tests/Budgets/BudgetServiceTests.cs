@@ -33,7 +33,7 @@ public class BudgetServiceTests
     }
 
     private BudgetService CreateService() =>
-        new(_budgets, _transactions, _wallets, new ResourceGuard(_currentUser, _wallets));
+        new(_budgets, _transactions, _wallets, new ResourceGuard(_currentUser, _wallets, Substitute.For<DDD.WalletShares.IWalletShareRepository>()));
 
     private static CreateBudgetRequest MonthlyRequest(
         string name, decimal amount, Guid? categoryId = null, Guid? walletId = null, string? currency = null) =>

@@ -25,7 +25,7 @@ public class CustomerDeviceServiceTests
 
     private CustomerDeviceService CreateService() => new(
         _devices, _subscriptions, _refreshTokens,
-        new ResourceGuard(_currentUser, _wallets), _currentUser);
+        new ResourceGuard(_currentUser, _wallets, Substitute.For<DDD.WalletShares.IWalletShareRepository>()), _currentUser);
 
     private static DeviceRegistrationDto Registration(string deviceId = "device-1") => new()
     {

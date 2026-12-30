@@ -14,7 +14,7 @@ public class DashboardServiceTests
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
 
     private DashboardService CreateService() =>
-        new(_dashboard, new ResourceGuard(_currentUser, _wallets));
+        new(_dashboard, new ResourceGuard(_currentUser, _wallets, Substitute.For<DDD.WalletShares.IWalletShareRepository>()));
 
     private void SignedInAsAdmin()
     {

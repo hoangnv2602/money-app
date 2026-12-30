@@ -1,8 +1,10 @@
 using DDD.Budgets;
 using DDD.Categories;
 using DDD.Common;
+using DDD.Customers;
 using DDD.Transactions;
 using DDD.Wallets;
+using DDD.WalletShares;
 
 namespace DDD.Sync;
 
@@ -21,11 +23,19 @@ public class SyncService : ISyncService
     private const int PageSize = 500;
 
     private readonly ISyncRepository _syncRepository;
+    private readonly IWalletShareRepository _shareRepository;
+    private readonly ICustomerRepository _customerRepository;
     private readonly ResourceGuard _guard;
 
-    public SyncService(ISyncRepository syncRepository, ResourceGuard guard)
+    public SyncService(
+        ISyncRepository syncRepository,
+        IWalletShareRepository shareRepository,
+        ICustomerRepository customerRepository,
+        ResourceGuard guard)
     {
         _syncRepository = syncRepository;
+        _shareRepository = shareRepository;
+        _customerRepository = customerRepository;
         _guard = guard;
     }
 
@@ -40,10 +50,16 @@ public class SyncService : ISyncService
         if (since.HasValue && since.Value.Kind != DateTimeKind.Utc)
             since = since.Value.ToUniversalTime();
 
+        var shares = await _shareRepository.GetAcceptedByCustomerAsync(customerId);
+        var sharedIds = shares.Select(s => s.WalletId).ToHashSet();
+
         var wallets = await _syncRepository.GetChangedWalletsAsync(customerId, since, PageSize);
         var transactions = await _syncRepository.GetChangedTransactionsAsync(customerId, since, PageSize);
         var categories = await _syncRepository.GetChangedCategoriesAsync(customerId, since, PageSize);
         var budgets = await _syncRepository.GetChangedBudgetsAsync(customerId, since, PageSize);
+
+        var creatorName = await TransactionCreators.NamesForAsync(
+            transactions, customerId, _customerRepository);
 
         var truncated = wallets.Count == PageSize
             || transactions.Count == PageSize
@@ -54,39 +70,53 @@ public class SyncService : ISyncService
         {
             Since = since,
             HasMore = truncated,
-            Wallets = wallets.Select(w => Item(w, MapWallet(w))).ToList(),
-            Transactions = transactions.Select(t => Item(t, MapTransaction(t))).ToList(),
-            Categories = categories.Select(c => Item(c, MapCategory(c))).ToList(),
+            SharedWallets = shares.Select(MapShare).ToList(),
+            Wallets = wallets.Select(w => Item(w, MapWallet(w, customerId))).ToList(),
+            Transactions = transactions
+                .Select(t => Item(t, MapTransaction(t, creatorName(t)), HasLeftView(t, customerId, sharedIds)))
+                .ToList(),
+            Categories = categories.Select(c => Item(c, MapCategory(c, customerId))).ToList(),
             Budgets = budgets.Select(b => Item(b, MapBudget(b))).ToList(),
         };
 
         // Bị cắt bớt thì tuyệt đối không đẩy con trỏ tới hiện tại — phần chưa gửi nằm
         // sau mốc của bản ghi cuối cùng, đẩy tới đây là mất chúng vĩnh viễn. Lùi con trỏ
         // về bản ghi cuối cùng đã gửi, client hỏi tiếp từ đó.
-        result.ServerTime = truncated ? LastCursor(result) : serverTime;
+        result.ServerTime = truncated
+            ? NextCursor(result.Wallets, result.Transactions, result.Categories, result.Budgets)
+            : serverTime;
 
         return result;
     }
 
-    private static DateTime LastCursor(SyncChangesDto changes)
-    {
-        var stamps = changes.Wallets
-            .Concat(changes.Transactions)
-            .Concat(changes.Categories)
-            .Concat(changes.Budgets)
-            .Select(i => i.UpdatedAt)
-            .ToList();
+    /// <summary>
+    /// Chỉ những loại bị cắt mới giữ con trỏ lại; loại đã gửi hết thì không còn gì phía sau.
+    ///
+    /// Trước đây lấy mốc **nhỏ nhất** của cả gói, tức bản ghi đầu tiên, nên mỗi lượt con
+    /// trỏ chỉ nhích đúng một bản ghi: sổ vài nghìn giao dịch không bao giờ tải hết.
+    /// </summary>
+    private static DateTime NextCursor(params List<SyncItemDto<object>>[] lists) =>
+        lists.Where(list => list.Count == PageSize).Min(LastSafeStamp);
 
-        return stamps.Count == 0 ? DateTime.UtcNow : stamps.Min();
+    /// <summary>
+    /// Lùi về trước nhóm bản ghi cuối cùng có cùng mốc: chúng có thể bị cắt làm đôi, mà lượt
+    /// sau hỏi "lớn hơn mốc này" nên nửa còn lại sẽ mất. Gửi lặp vài bản ghi thì vô hại.
+    /// </summary>
+    private static DateTime LastSafeStamp(List<SyncItemDto<object>> list)
+    {
+        var last = list[^1].UpdatedAt;
+        var earlier = list.Where(i => i.UpdatedAt < last).ToList();
+
+        return earlier.Count == 0 ? last : earlier[^1].UpdatedAt;
     }
 
     /// <summary>
     /// Bản ghi đã xoá gửi xuống với phần dữ liệu để trống: client chỉ cần biết id và
     /// việc nó đã bị xoá, còn nội dung thì không dùng vào đâu nữa.
     /// </summary>
-    private static SyncItemDto<object> Item(ISyncable entity, object data)
+    private static SyncItemDto<object> Item(ISyncable entity, object data, bool leftView = false)
     {
-        var deleted = entity.DeletedAt.HasValue;
+        var deleted = entity.DeletedAt.HasValue || leftView;
 
         return new SyncItemDto<object>
         {
@@ -106,7 +136,22 @@ public class SyncService : ISyncService
         _ => throw new InvalidOperationException($"Chưa hỗ trợ đồng bộ {entity.GetType().Name}."),
     };
 
-    private static WalletSyncDto MapWallet(Wallet w) => new()
+    /// <summary>
+    /// Giao dịch đã chuyển sang ví mà người này không được xem. Với họ thì nó biến mất, nên
+    /// gửi bia mộ — và không để lộ nội dung của ví kia.
+    /// </summary>
+    private static bool HasLeftView(Transaction t, Guid viewerId, HashSet<Guid> sharedIds) =>
+        t.MovedFromWalletId.HasValue && t.Wallet?.CustomerId != viewerId && !sharedIds.Contains(t.WalletId);
+
+    private static SharedWalletSyncDto MapShare(WalletShare s) => new()
+    {
+        WalletId = s.WalletId,
+        OwnerId = s.Wallet!.CustomerId,
+        OwnerName = s.Wallet.Customer?.FullName ?? string.Empty,
+        Permission = (int)s.Permission,
+    };
+
+    private static WalletSyncDto MapWallet(Wallet w, Guid viewerId) => new()
     {
         Name = w.Name,
         InitialBalance = w.InitialBalance,
@@ -115,15 +160,16 @@ public class SyncService : ISyncService
         BankName = w.BankName,
         Note = w.Note,
         Color = w.Color,
-        IsDefault = w.IsDefault,
+        // Ví của người khác không phải ví mặc định của mình, cũng không cộng vào tổng của mình.
+        IsDefault = w.IsDefault && w.CustomerId == viewerId,
         IsActive = w.IsActive,
-        ExcludeFromTotal = w.ExcludeFromTotal,
+        ExcludeFromTotal = w.ExcludeFromTotal || w.CustomerId != viewerId,
         CreatedAt = w.CreatedAt,
         TargetAmount = w.TargetAmount,
         TargetDate = w.TargetDate,
     };
 
-    private static TransactionSyncDto MapTransaction(Transaction t) => new()
+    private static TransactionSyncDto MapTransaction(Transaction t, string? createdByName) => new()
     {
         WalletId = t.WalletId,
         CategoryId = t.CategoryId,
@@ -135,10 +181,11 @@ public class SyncService : ISyncService
         TransferGroupId = t.TransferGroupId,
         CounterWalletId = t.CounterWalletId,
         IsRecurring = t.RecurringRuleId.HasValue,
+        CreatedByName = createdByName,
         CreatedAt = t.CreatedAt,
     };
 
-    private static CategorySyncDto MapCategory(Category c) => new()
+    private static CategorySyncDto MapCategory(Category c, Guid viewerId) => new()
     {
         Name = c.Name,
         CategoryGroupName = c.CategoryGroup?.Name,
@@ -149,6 +196,7 @@ public class SyncService : ISyncService
         TransactionType = (int)c.TransactionType,
         IsActive = c.IsActive,
         IsSystem = c.IsSystem,
+        OwnerId = c.CustomerId == viewerId ? null : c.CustomerId,
         CreatedAt = c.CreatedAt,
     };
 

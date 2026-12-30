@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/finance/finance_calculator.dart';
@@ -547,7 +548,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
     return BlocBuilder<WalletCubit, WalletState>(
       bloc: _walletCubit,
       builder: (context, state) {
-        final wallets = state is WalletLoaded ? state.wallets : <Wallet>[];
+        final wallets = state is WalletLoaded ? state.allWallets : <Wallet>[];
         final selected = _selectedWalletId == null
             ? null
             : wallets.where((w) => w.id == _selectedWalletId).firstOrNull;
@@ -670,10 +671,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       subtitle: Text(
-                        AppMoneyFormat.currency(
-                          wallet.balance,
-                          wallet.currency,
-                        ),
+                        walletSubtitle(l10n, wallet),
                       ),
                       trailing: isSelected
                           ? Icon(

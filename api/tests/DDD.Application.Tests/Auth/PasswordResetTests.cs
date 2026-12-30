@@ -127,6 +127,7 @@ public class PasswordResetTests
         await CreateService().ResetPasswordAsync("raw-token", "NewPassw0rd!");
 
         Assert.Equal("new-hash", customer.PasswordHash);
+        Assert.True(customer.EmailVerified);
         Assert.NotNull(token.UsedAt);
         await _resetTokens.Received(1).UpdateAsync(token);
     }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +13,7 @@ import '../../../../core/utils/file_export.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/pages/change_password_page.dart';
 import '../../../auth/presentation/pages/profile_form_page.dart';
+import '../../../auth/presentation/pages/verify_email_page.dart';
 import '../../../category/domain/repositories/category_repository.dart';
 import '../../../home/presentation/cubit/home_cubit.dart';
 import '../../../subscription/presentation/cubit/subscription_cubit.dart';
@@ -33,6 +36,8 @@ import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../settings/presentation/pages/support_page.dart';
 import '../../../settings/presentation/pages/about_page.dart';
 import '../../../category/presentation/pages/category_list_page.dart';
+import '../../../wallet_share/presentation/cubit/wallet_invitation_cubit.dart';
+import '../../../wallet_share/presentation/pages/wallet_invitation_list_page.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/money_text.dart';
 
@@ -47,7 +52,10 @@ class WalletListPage extends StatelessWidget {
         // Tổng số dư (đã tính theo loại tiền, trừ ví bị loại khỏi tổng) để đưa sang màn
         // "Ví Của Tôi" khi bấm vào — dùng chung một chỗ tính với BalanceCard ở trang
         // chủ, không tự cộng lại ở đây.
-        BlocProvider(create: (_) => sl<HomeCubit>()..load()),
+        //
+        // Không để lazy: chỉ có một chỗ đọc nó, và đọc đúng lúc bấm, nên để lazy thì lần bấm
+        // đầu tiên nó mới bắt đầu tải và tổng số dư hiện 0 đ.
+        BlocProvider(lazy: false, create: (_) => sl<HomeCubit>()..load()),
         // Hạng tài khoản lấy từ gói thuê bao đang hoạt động, không gắn cứng "Premium".
         BlocProvider(
           create: (_) => sl<SubscriptionCubit>()..loadSubscription(),
@@ -106,6 +114,7 @@ class _WalletListPageContent extends StatelessWidget {
                 // Bấm tải lại là muốn số mới nhất từ server, không phải số trong máy.
                 context.read<WalletCubit>().loadWallets(forceRefresh: true);
                 context.read<SubscriptionCubit>().loadSubscription();
+                sl<WalletInvitationCubit>().load();
               },
             ),
           ),
@@ -129,6 +138,18 @@ class _WalletListPageContent extends StatelessWidget {
                         ? l10n.walletCount(state.wallets.length)
                         : null,
                     onTap: () => _openWalletOverview(context),
+                  ),
+                  BlocBuilder<WalletInvitationCubit, WalletInvitationState>(
+                    bloc: sl<WalletInvitationCubit>(),
+                    builder: (context, invitations) => _buildMenuItem(
+                      icon: Icons.group_add_outlined,
+                      iconColor: AppTheme.primaryColor,
+                      label: l10n.walletInvitations,
+                      detail: invitations.count == 0
+                          ? null
+                          : l10n.invitationCount(invitations.count),
+                      onTap: () => _openInvitations(context),
+                    ),
                   ),
                   // Có mục tiêu rồi thì thẻ phía trên đã là lối vào.
                   if (_featuredGoal(state) == null)
@@ -165,6 +186,17 @@ class _WalletListPageContent extends StatelessWidget {
                   ),
                 ]),
                 _buildMenuGroup(l10n.accountGroupSecurity, [
+                  if (context.select<AuthCubit, bool>((c) => switch (c.state) {
+                        AuthAuthenticated(:final user?) => !user.emailVerified,
+                        _ => false,
+                      }))
+                    _buildMenuItem(
+                      icon: Icons.mark_email_unread_outlined,
+                      iconColor: Colors.orange,
+                      label: l10n.verifyEmail,
+                      detail: l10n.emailNotVerified,
+                      onTap: () => _verifyEmail(context),
+                    ),
                   _buildMenuItem(
                     icon: Icons.person_outline,
                     iconColor: AppTheme.primaryColor,
@@ -392,6 +424,18 @@ class _WalletListPageContent extends StatelessWidget {
   Future<void> _push(BuildContext context, Widget page) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
+  Future<void> _verifyEmail(BuildContext context) async {
+    if (!await VerifyEmailPage.open(context)) return;
+    sl<WalletInvitationCubit>().load();
+    if (context.mounted) await context.read<AuthCubit>().refreshUser();
+  }
+
+  Future<void> _openInvitations(BuildContext context) async {
+    await _push(context, const WalletInvitationListPage());
+    // Trong màn đó có thể vừa xác minh email xong.
+    if (context.mounted) await context.read<AuthCubit>().refreshUser();
+  }
+
   Future<void> _openGoals(BuildContext context) async {
     await _push(context, const SavingsGoalListPage());
     if (context.mounted) context.read<WalletCubit>().loadWallets();
@@ -577,7 +621,13 @@ class _WalletListPageContent extends StatelessWidget {
   }
 
   Future<void> _openWalletOverview(BuildContext context) async {
-    final homeState = context.read<HomeCubit>().state;
+    final cubit = context.read<HomeCubit>();
+    if (cubit.state is HomeError) unawaited(cubit.load());
+    // Mạng chậm thì chờ số thật, không mở ra với 0 đ.
+    final homeState = cubit.state is HomeLoading
+        ? await cubit.stream.firstWhere((s) => s is! HomeLoading, orElse: () => cubit.state)
+        : cubit.state;
+    if (!context.mounted) return;
     final overview = homeState is HomeLoaded ? homeState.overview : null;
 
     await Navigator.push(

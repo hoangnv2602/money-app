@@ -2,6 +2,7 @@ using DDD.Abstractions;
 using DDD.Common;
 using DDD.Exceptions;
 using DDD.Wallets;
+using DDD.WalletShares;
 using NSubstitute;
 
 namespace DDD.Application.Tests.Common;
@@ -13,8 +14,9 @@ public class ResourceGuardTests
 
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
     private readonly IWalletRepository _wallets = Substitute.For<IWalletRepository>();
+    private readonly IWalletShareRepository _shares = Substitute.For<IWalletShareRepository>();
 
-    private ResourceGuard CreateGuard() => new(_currentUser, _wallets);
+    private ResourceGuard CreateGuard() => new(_currentUser, _wallets, _shares);
 
     private void SignedInAsCustomer(Guid customerId)
     {
@@ -129,5 +131,26 @@ public class ResourceGuardTests
         await CreateGuard().EnsureWalletAsync(Guid.NewGuid());
 
         await _wallets.DidNotReceive().GetByIdAsync(Arg.Any<Guid>());
+    }
+
+    /// <summary>Mỗi cửa mở cho ai: (quyền, xem được, ghi được, làm việc của chủ ví được).</summary>
+    [Theory]
+    [InlineData(null, false, false)]
+    [InlineData(WalletSharePermission.View, true, false)]
+    [InlineData(WalletSharePermission.Write, true, true)]
+    public async Task Người_được_chia_sẻ_chỉ_qua_được_đúng_cửa_của_mình(
+        WalletSharePermission? permission, bool canView, bool canWrite)
+    {
+        SignedInAsCustomer(CustomerId);
+        var walletId = Guid.NewGuid();
+        _wallets.GetByIdAsync(walletId).Returns(new Wallet { Id = walletId, CustomerId = OtherCustomerId });
+        _shares.GetPermissionAsync(walletId, CustomerId).Returns(permission);
+        var guard = CreateGuard();
+
+        Assert.Equal(canView, await Record.ExceptionAsync(() => guard.RequireViewableWalletAsync(walletId)) is null);
+        Assert.Equal(canWrite, await Record.ExceptionAsync(() => guard.RequireWritableWalletAsync(walletId)) is null);
+
+        // Sửa/xoá ví, chuyển tiền, ngân sách, định kỳ: không bao giờ, kể cả có quyền ghi.
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() => guard.EnsureWalletAsync(walletId));
     }
 }

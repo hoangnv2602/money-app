@@ -1757,7 +1757,7 @@ abstract class AppLocalizations {
   /// No description provided for @allWalletsSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Gộp giao dịch của mọi ví'**
+  /// **'Gộp giao dịch của mọi ví của bạn'**
   String get allWalletsSubtitle;
 
   /// No description provided for @budgetTitle.
@@ -3229,6 +3229,264 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bỏ lọc'**
   String get clearFilter;
+
+  /// No description provided for @shareWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ ví'**
+  String get shareWallet;
+
+  /// No description provided for @inviteByEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mời bằng email'**
+  String get inviteByEmail;
+
+  /// No description provided for @shareWalletExplanation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người được mời phải bấm Đồng ý mới thấy ví. Họ xem được toàn bộ giao dịch và tên các danh mục bạn tự tạo. Chỉ bạn mới sửa, xoá ví và mời thêm người.'**
+  String get shareWalletExplanation;
+
+  /// No description provided for @shareWaiting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ đồng ý'**
+  String get shareWaiting;
+
+  /// No description provided for @permissionView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ xem'**
+  String get permissionView;
+
+  /// No description provided for @permissionWrite.
+  ///
+  /// In vi, this message translates to:
+  /// **'Được ghi giao dịch'**
+  String get permissionWrite;
+
+  /// No description provided for @permissionViewDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem số dư và giao dịch, không thay đổi được gì.'**
+  String get permissionViewDescription;
+
+  /// No description provided for @permissionWriteDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi giao dịch mới, và sửa, xoá những giao dịch do chính họ ghi.'**
+  String get permissionWriteDescription;
+
+  /// No description provided for @removeMember.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gỡ khỏi ví'**
+  String get removeMember;
+
+  /// No description provided for @cancelInvitation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ lời mời'**
+  String get cancelInvitation;
+
+  /// No description provided for @shareEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa chia sẻ ví này với ai'**
+  String get shareEmptyTitle;
+
+  /// No description provided for @shareEmptyHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mời người thân bằng email để cùng theo dõi một ví.'**
+  String get shareEmptyHint;
+
+  /// No description provided for @inviteEmailHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email người muốn chia sẻ'**
+  String get inviteEmailHint;
+
+  /// No description provided for @inviteExplanation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người đó nhận được một email, và thấy lời mời trong app khi đăng nhập bằng đúng email này. Chưa có tài khoản thì họ đăng ký bằng email này là thấy.'**
+  String get inviteExplanation;
+
+  /// No description provided for @sendInvitation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lời mời'**
+  String get sendInvitation;
+
+  /// No description provided for @walletInvitations.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lời mời chia sẻ ví'**
+  String get walletInvitations;
+
+  /// No description provided for @noInvitationsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có lời mời nào'**
+  String get noInvitationsTitle;
+
+  /// No description provided for @noInvitationsHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi có người mời bạn dùng chung ví, lời mời sẽ hiện ở đây.'**
+  String get noInvitationsHint;
+
+  /// No description provided for @declineInvitation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối'**
+  String get declineInvitation;
+
+  /// No description provided for @acceptInvitation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng ý'**
+  String get acceptInvitation;
+
+  /// No description provided for @sharedWithMe.
+  ///
+  /// In vi, this message translates to:
+  /// **'VÍ ĐƯỢC CHIA SẺ VỚI BẠN'**
+  String get sharedWithMe;
+
+  /// No description provided for @walletOwnerLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chủ ví'**
+  String get walletOwnerLabel;
+
+  /// No description provided for @yourPermissionLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quyền của bạn'**
+  String get yourPermissionLabel;
+
+  /// No description provided for @leaveWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời ví này'**
+  String get leaveWallet;
+
+  /// No description provided for @readOnlyTransactionNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chỉ xem được giao dịch này.'**
+  String get readOnlyTransactionNote;
+
+  /// No description provided for @changePermissionTo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi thành {permission}'**
+  String changePermissionTo(String permission);
+
+  /// No description provided for @removeMemberMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} sẽ không còn thấy ví này. Những giao dịch người đó đã ghi vẫn được giữ lại.'**
+  String removeMemberMessage(String name);
+
+  /// No description provided for @cancelInvitationMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lời mời gửi tới {email} sẽ không còn hiệu lực.'**
+  String cancelInvitationMessage(String email);
+
+  /// No description provided for @invitedBy.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} ({email}) mời bạn'**
+  String invitedBy(String name, String email);
+
+  /// No description provided for @invitationCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} lời mời'**
+  String invitationCount(int count);
+
+  /// No description provided for @walletOfOwner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Của {name}'**
+  String walletOfOwner(String name);
+
+  /// No description provided for @recordedBy.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} ghi'**
+  String recordedBy(String name);
+
+  /// No description provided for @recordedByLong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người ghi: {name}'**
+  String recordedByLong(String name);
+
+  /// No description provided for @leaveWalletMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn sẽ không còn thấy ví {wallet}. Giao dịch bạn đã ghi vẫn ở lại ví của {owner}.'**
+  String leaveWalletMessage(String wallet, String owner);
+
+  /// No description provided for @verifyEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác minh email'**
+  String get verifyEmail;
+
+  /// No description provided for @emailNotVerified.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xác minh'**
+  String get emailNotVerified;
+
+  /// No description provided for @verifyLater.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get verifyLater;
+
+  /// No description provided for @verifyEmailReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lời mời dùng chung ví gửi theo email, nên app cần chắc email này là của bạn.'**
+  String get verifyEmailReason;
+
+  /// No description provided for @verifyEmailToSeeInvitations.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác minh email để xem lời mời'**
+  String get verifyEmailToSeeInvitations;
+
+  /// No description provided for @verificationCodeSent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi mã 6 số tới {email}. Mã có hiệu lực trong 15 phút. Nhớ xem cả mục thư rác.'**
+  String verificationCodeSent(String email);
+
+  /// No description provided for @resendCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lại mã'**
+  String get resendCode;
+
+  /// No description provided for @resendCodeIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lại mã sau {seconds} giây'**
+  String resendCodeIn(int seconds);
+
+  /// No description provided for @confirmCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác minh'**
+  String get confirmCode;
 }
 
 class _AppLocalizationsDelegate

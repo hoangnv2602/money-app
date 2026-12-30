@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../wallet_share/presentation/cubit/wallet_invitation_cubit.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/push/push_notification_service.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -59,6 +60,7 @@ class _MainPageState extends State<MainPage> {
   final ValueNotifier<int> _searchTick = ValueNotifier<int>(0);
 
   StreamSubscription<bool>? _connectionSub;
+  late final AppLifecycleListener _lifecycle;
 
   /// Chặn hai lượt đồng bộ chạy chồng nhau: vào app đúng lúc mạng vừa có lại thì cả hai
   /// nguồn cùng kích hoạt, và hàng đợi sẽ bị gửi trùng.
@@ -73,6 +75,8 @@ class _MainPageState extends State<MainPage> {
 
     _syncInBackground();
     _prepareOfflineUse();
+    sl<WalletInvitationCubit>().start();
+    _lifecycle = AppLifecycleListener(onResume: _onResume);
 
     _pendingRoute.addListener(_openPendingRoute);
     WidgetsBinding.instance.addPostFrameCallback((_) => _openPendingRoute());
@@ -134,8 +138,16 @@ class _MainPageState extends State<MainPage> {
     context.push(route);
   }
 
+  /// Mở lại app từ nền: người dùng chung ví có thể vừa ghi gì đó, và lời mời có thể vừa tới
+  /// — nhất là khi người dùng vừa đọc email mời xong rồi quay lại đây.
+  void _onResume() {
+    _syncInBackground();
+    sl<WalletInvitationCubit>().load();
+  }
+
   @override
   void dispose() {
+    _lifecycle.dispose();
     _pendingRoute.removeListener(_openPendingRoute);
     _connectionSub?.cancel();
     _homeCubit.close();
@@ -232,11 +244,15 @@ class _MainPageState extends State<MainPage> {
                 ),
               ),
               Expanded(
-                child: _buildNavItem(
-                  3,
-                  Icons.account_balance_wallet_outlined,
-                  Icons.account_balance_wallet,
-                  l10n.account,
+                child: BlocBuilder<WalletInvitationCubit, WalletInvitationState>(
+                  bloc: sl<WalletInvitationCubit>(),
+                  builder: (context, state) => _buildNavItem(
+                    3,
+                    Icons.account_balance_wallet_outlined,
+                    Icons.account_balance_wallet,
+                    l10n.account,
+                    badge: state.count,
+                  ),
                 ),
               ),
             ],
@@ -250,8 +266,9 @@ class _MainPageState extends State<MainPage> {
     int index,
     IconData icon,
     IconData activeIcon,
-    String label,
-  ) {
+    String label, {
+    int badge = 0,
+  }) {
     final isSelected = _currentIndex == index;
     return InkWell(
       onTap: () => setState(() => _currentIndex = index),
@@ -261,10 +278,14 @@ class _MainPageState extends State<MainPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              isSelected ? activeIcon : icon,
-              color: isSelected ? AppTheme.primaryColor : AppTheme.textSecondary,
-              size: 22,
+            Badge.count(
+              count: badge,
+              isLabelVisible: badge > 0,
+              child: Icon(
+                isSelected ? activeIcon : icon,
+                color: isSelected ? AppTheme.primaryColor : AppTheme.textSecondary,
+                size: 22,
+              ),
             ),
             const SizedBox(height: 2),
             Text(

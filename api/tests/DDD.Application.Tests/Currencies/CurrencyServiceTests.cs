@@ -14,7 +14,7 @@ public class CurrencyServiceTests
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
 
     private CurrencyService CreateService() =>
-        new(_repository, new ResourceGuard(_currentUser, _wallets));
+        new(_repository, new ResourceGuard(_currentUser, _wallets, Substitute.For<DDD.WalletShares.IWalletShareRepository>()));
 
     private void SignedInAsCustomer()
     {

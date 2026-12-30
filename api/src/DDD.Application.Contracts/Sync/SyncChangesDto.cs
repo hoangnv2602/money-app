@@ -20,6 +20,13 @@ public class SyncChangesDto
     /// </summary>
     public bool HasMore { get; set; }
 
+    /// <summary>
+    /// **Toàn bộ** ví đang được chia sẻ cho mình, không phải phần thay đổi. Máy so với danh
+    /// sách của nó: ví mới thì tải lại từ đầu để lấy lịch sử cũ, ví không còn thì xoá đi.
+    /// Nhờ vậy bị gỡ quyền không cần bia mộ, và lỡ một lượt đồng bộ vẫn tự đúng lại.
+    /// </summary>
+    public List<SharedWalletSyncDto> SharedWallets { get; set; } = [];
+
     public List<SyncItemDto<object>> Wallets { get; set; } = [];
     public List<SyncItemDto<object>> Transactions { get; set; } = [];
     public List<SyncItemDto<object>> Categories { get; set; } = [];

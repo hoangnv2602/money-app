@@ -33,6 +33,11 @@ class AppException implements Exception {
   /// Mã lỗi báo tài khoản đã dùng hết số thiết bị của gói.
   static const deviceLimitReachedCode = 'DEVICE_LIMIT_REACHED';
 
+  /// Thao tác cần email đã xác minh; màn hình nên mở luôn chỗ nhập mã.
+  static const emailNotVerifiedCode = 'EMAIL_NOT_VERIFIED';
+
+  bool get isEmailNotVerified => code == emailNotVerifiedCode;
+
   factory AppException._fromDio(DioException error) {
     final status = error.response?.statusCode;
 

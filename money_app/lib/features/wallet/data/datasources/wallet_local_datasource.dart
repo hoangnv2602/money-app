@@ -94,6 +94,8 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
       createdAt: row.createdAt,
       targetAmount: row.targetAmount == null ? null : Money.fromStorage(row.targetAmount!),
       targetDate: row.targetDate,
+      sharePermission: row.sharePermission,
+      ownerName: row.ownerName,
     );
   }
 
@@ -119,6 +121,8 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
         wallet.targetAmount == null ? null : Money.toStorage(wallet.targetAmount!),
       ),
       targetDate: Value(wallet.targetDate),
+      sharePermission: Value(wallet.sharePermission),
+      ownerName: Value(wallet.ownerName),
       isSynced: Value(isSynced),
     );
   }

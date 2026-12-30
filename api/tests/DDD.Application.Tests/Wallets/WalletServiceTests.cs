@@ -3,6 +3,7 @@ using DDD.Common;
 using DDD.Exceptions;
 using DDD.Transactions;
 using DDD.Wallets;
+using DDD.WalletShares;
 using NSubstitute;
 
 namespace DDD.Application.Tests.Wallets;
@@ -18,6 +19,7 @@ public class WalletServiceTests
 
     private readonly IWalletRepository _wallets = Substitute.For<IWalletRepository>();
     private readonly ITransactionRepository _transactions = Substitute.For<ITransactionRepository>();
+    private readonly IWalletShareRepository _shares = Substitute.For<IWalletShareRepository>();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
 
     public WalletServiceTests()
@@ -28,7 +30,7 @@ public class WalletServiceTests
     }
 
     private WalletService CreateService() =>
-        new(_wallets, _transactions, new ResourceGuard(_currentUser, _wallets));
+        new(_wallets, _transactions, _shares, new ResourceGuard(_currentUser, _wallets, _shares));
 
     [Fact]
     public async Task GetByCustomerId_refuses_to_list_another_customers_wallets()
@@ -392,5 +394,32 @@ public class WalletServiceTests
 
         await Assert.ThrowsAsync<ArgumentException>(() =>
             CreateService().UpdateAsync(walletId, new UpdateWalletRequest { TargetAmount = -5 }));
+    }
+
+    [Fact]
+    public async Task Ví_được_chia_sẻ_có_trong_danh_sách_nhưng_không_vào_tổng()
+    {
+        var mine = new Wallet { CustomerId = CustomerId, Name = "Mình", InitialBalance = 100 };
+        var theirs = new Wallet
+        {
+            CustomerId = OtherCustomerId, Name = "Chung", InitialBalance = 900, IsDefault = true,
+            Customer = new DDD.Customers.Customer { FullName = "Lan" }
+        };
+        _wallets.GetByCustomerIdAsync(CustomerId).Returns(new[] { mine });
+        _transactions.GetNetAmountByWalletIdsAsync(default!)
+            .ReturnsForAnyArgs(new Dictionary<Guid, decimal>());
+        _shares.GetAcceptedByCustomerAsync(CustomerId).Returns(new[]
+        {
+            new WalletShare { WalletId = theirs.Id, Wallet = theirs, Permission = WalletSharePermission.View }
+        });
+
+        var wallets = await CreateService().GetByCustomerIdAsync(CustomerId);
+        var summary = await CreateService().GetSummaryAsync(CustomerId);
+
+        Assert.Equal(2, wallets.Count);
+        Assert.Null(wallets[0].SharePermission);
+        Assert.Equal(("Lan", 1, false, true, 900m), (wallets[1].OwnerName, wallets[1].SharePermission,
+            wallets[1].IsDefault, wallets[1].ExcludeFromTotal, wallets[1].Balance));
+        Assert.Equal(100, Assert.Single(summary.Totals).Total);
     }
 }

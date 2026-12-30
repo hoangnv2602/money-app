@@ -65,6 +65,16 @@ Không endpoint nào của người dùng cuối nhận `customerId` từ client
 `ICurrentUser`, và `ResourceGuard` trong tầng Application kiểm tra bản ghi có thuộc về người gọi không.
 Thấy route kiểu `/api/wallets/customer/{customerId}` thì đó là route cho admin, app không được gọi.
 
+**Ví có thể dùng chung** (`WalletShares`), nên "của tôi" và "tôi xem được" là hai câu hỏi khác nhau.
+`ResourceGuard` có ba mức: `EnsureWalletAsync` (chỉ chủ ví — mặc định, dùng khi không chắc),
+`RequireViewableWalletAsync`, `RequireWritableWalletAsync`. Người được chia sẻ chỉ sửa/xoá được giao
+dịch do chính họ ghi. **Mọi tổng gộp nhiều ví phải bỏ ví người khác chia sẻ**, cả ở API lẫn ở app; chỉ
+khi xem riêng đúng ví đó mới tính.
+
+**Lời mời gửi theo email nên phải có `Customer.EmailVerified`.** Ai cũng đăng ký được bằng email của
+người khác; chỗ nào cho quyền dựa vào email khớp nhau mà quên kiểm tra cờ này là lộ dữ liệu. Chưa xác
+minh thì API trả 403 `EMAIL_NOT_VERIFIED` và app mở `VerifyEmailPage`.
+
 ## Ngôn ngữ
 
 Chữ hiển thị cho người dùng (app, thông điệp lỗi từ API) viết **tiếng Việt**. Tên biến, tên class,

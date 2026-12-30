@@ -56,6 +56,13 @@ class Wallet extends Equatable {
   /// Hạn hoàn thành; null = không đặt hạn.
   final DateTime? targetDate;
 
+  /// Quyền của mình trên ví người khác chia sẻ: 1 = chỉ xem, 2 = được ghi giao dịch.
+  /// Null = ví của mình.
+  final int? sharePermission;
+
+  /// Tên chủ ví; null khi là ví của mình.
+  final String? ownerName;
+
   const Wallet({
     required this.id,
     required this.customerId,
@@ -73,7 +80,15 @@ class Wallet extends Equatable {
     this.createdAt,
     this.targetAmount,
     this.targetDate,
+    this.sharePermission,
+    this.ownerName,
   });
+
+  /// Ví của người khác, mình được cho xem chung.
+  bool get isShared => sharePermission != null;
+
+  /// Ghi giao dịch vào ví này được không.
+  bool get canWrite => sharePermission != 1;
 
   bool get isGoal => targetAmount != null && targetAmount! > 0;
 
@@ -95,6 +110,8 @@ class Wallet extends Equatable {
         createdAt: createdAt,
         targetAmount: targetAmount,
         targetDate: targetDate,
+        sharePermission: sharePermission,
+        ownerName: ownerName,
       );
 
   factory Wallet.fromJson(Map<String, dynamic> json) {
@@ -120,6 +137,8 @@ class Wallet extends Equatable {
       targetDate: json['targetDate'] != null
           ? DateTime.parse(json['targetDate'] as String)
           : null,
+      sharePermission: json['sharePermission'] as int?,
+      ownerName: json['ownerName'] as String?,
     );
   }
 
@@ -157,5 +176,7 @@ class Wallet extends Equatable {
         createdAt,
         targetAmount,
         targetDate,
+        sharePermission,
+        ownerName,
       ];
 }

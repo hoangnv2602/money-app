@@ -238,6 +238,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
       transactionDate:
           request.transactionDate ?? current?.transactionDate ?? DateTime.now(),
       note: request.note,
+      createdByName: current?.createdByName,
       createdAt: current?.createdAt ?? DateTime.now(),
     );
 

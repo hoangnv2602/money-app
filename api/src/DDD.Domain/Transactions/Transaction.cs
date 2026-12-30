@@ -61,6 +61,19 @@ public class Transaction : ISyncable
     [NotMapped]
     public bool IsTransfer => TransactionType.IsTransfer();
 
+    /// <summary>
+    /// Người ghi giao dịch; null nghĩa là chủ ví. Cố ý không đặt khoá ngoại: người được
+    /// chia sẻ xoá tài khoản thì giao dịch họ ghi vẫn phải ở lại ví, và không được biến
+    /// thành "do chủ ví ghi".
+    /// </summary>
+    public Guid? CreatedByCustomerId { get; set; }
+
+    /// <summary>
+    /// Ví đang chia sẻ mà giao dịch này vừa rời đi. Người dùng chung ví đó không còn thấy
+    /// giao dịch nữa, nên phải có dấu này thì lượt đồng bộ mới biết báo họ xoá.
+    /// </summary>
+    public Guid? MovedFromWalletId { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
 

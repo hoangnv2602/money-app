@@ -44,6 +44,12 @@ class SyncEngine {
   /// Khoá con trỏ đồng bộ trong bảng SyncMetadata.
   static const String _cursorKey = 'all';
 
+  /// Đánh dấu ví dùng chung nào đã được tải lịch sử, mỗi ví một dòng trong SyncMetadata.
+  ///
+  /// Không suy từ "ví đã có trong máy": kéo làm mới danh sách ví cũng ghi ví xuống, mà lúc
+  /// đó giao dịch cũ của nó chưa về.
+  static const String _sharedPrefix = 'shared:';
+
   final AppDatabase _database;
   final SyncDao _syncDao;
   final SyncApi _api;
@@ -135,6 +141,13 @@ class SyncEngine {
           continue;
         }
 
+        if (status == 403 && item.entityType == 'transaction') {
+          AppLog.error('Server từ chối giao dịch', e);
+          await _dropForbiddenTransaction(item);
+          gaveUp++;
+          continue;
+        }
+
         if (_isRejected(status) && _canRevert(item)) {
           AppLog.info('Server từ chối ${item.actionType.name} ${item.entityType}: $e');
           await _syncDao.markAsDeleted(item.id);
@@ -196,6 +209,17 @@ class SyncEngine {
   static bool _canRevert(SyncQueueEntry item) =>
       item.actionType != SyncActionType.create &&
       const {'category', 'reminder', 'recurring'}.contains(item.entityType);
+
+  /// Chủ ví vừa gỡ quyền ghi, trong khi máy này còn thao tác chưa gửi. Gửi lại bao nhiêu
+  /// lần cũng vậy, mà để đó thì nó chặn mọi thao tác xếp sau.
+  Future<void> _dropForbiddenTransaction(SyncQueueEntry item) async {
+    await _syncDao.dropQueued(item.entityType, [item.entityId]);
+    await (_database.delete(_database.transactionsTable)
+          ..where((t) => t.transactionId.equals(item.entityId)))
+        .go();
+    // Sửa/xoá bị từ chối thì bản trên server không đổi, phải kéo lại từ đầu mới có.
+    await _syncDao.clearSyncMetadata(_cursorKey);
+  }
 
   Future<void> _revertRow(SyncQueueEntry item) async {
     if (item.entityType == 'category') {
@@ -273,6 +297,17 @@ class SyncEngine {
     // thà dừng lại và để lần sau đồng bộ tiếp còn hơn treo app.
     for (var round = 0; round < 50; round++) {
       final changes = await _api.getChanges(since);
+
+      final shares = await _reconcileShares(changes.sharedWallets);
+      applied += shares.removed;
+
+      if (shares.added && since != null) {
+        // Vừa được chia sẻ thêm ví: giao dịch cũ của nó nằm trước mốc này, hỏi tiếp từ mốc
+        // này thì không bao giờ thấy. Tải lại từ đầu, việc hiếm khi xảy ra.
+        since = null;
+        continue;
+      }
+
       applied += await _apply(changes);
 
       final next = changes.serverTime;
@@ -292,6 +327,98 @@ class SyncEngine {
     return applied;
   }
 
+  /// So danh sách ví dùng chung của server với những ví máy này đã tải.
+  Future<({bool added, int removed})> _reconcileShares(List<SharedWallet>? shared) async {
+    if (shared == null) return (added: false, removed: 0);
+
+    return _database.transaction(() async {
+      final current = {for (final s in shared) s.walletId};
+      final known = {
+        for (final row in await _syncDao.getAllSyncMetadata())
+          if (row.entityType.startsWith(_sharedPrefix))
+            row.entityType.substring(_sharedPrefix.length),
+      };
+
+      // Làm mới danh sách ví có thể đã ghi ví xuống trước khi có dấu; bị gỡ đúng lúc đó mà
+      // chỉ nhìn dấu thì ví nằm lại mãi.
+      final wallets = _database.walletsTable;
+      final stored = await (_database.select(wallets)
+            ..where((t) => t.sharePermission.isNotNull()))
+          .get();
+
+      final removed = {...known, for (final row in stored) row.walletId}.difference(current);
+      for (final walletId in removed) {
+        await _forgetSharedWallet(walletId);
+      }
+      if (removed.isNotEmpty) {
+        final owners = {for (final s in shared) s.ownerId};
+        await (_database.delete(_database.categoriesTable)
+              ..where((t) => t.ownerId.isNotNull() & t.ownerId.isNotIn(owners)))
+            .go();
+      }
+
+      final added = current.difference(known);
+      for (final walletId in added) {
+        await _syncDao.updateSyncMetadata(
+          entityType: '$_sharedPrefix$walletId',
+          lastSyncedAt: DateTime.now(),
+          itemsSynced: 0,
+          lastSyncStatus: 'success',
+        );
+      }
+      // Cùng một transaction với dấu ở trên: mất mạng giữa chừng thì lượt sau tải tiếp từ
+      // chỗ dở, không phải bắt đầu lại.
+      if (added.isNotEmpty) await _syncDao.clearSyncMetadata(_cursorKey);
+
+      return (added: added.isNotEmpty, removed: removed.length);
+    });
+  }
+
+  /// Bị gỡ khỏi ví, tự rời, hoặc chủ ví xoá ví. Kể cả giao dịch chưa gửi được cũng bỏ:
+  /// không còn quyền thì server không nhận nữa.
+  Future<void> _forgetSharedWallet(String walletId) async {
+    final transactions = _database.transactionsTable;
+    final rows = await (_database.select(transactions)
+          ..where((t) => t.walletId.equals(walletId)))
+        .get();
+
+    await _syncDao.dropQueued('transaction', [for (final row in rows) row.transactionId]);
+    await (_database.delete(transactions)..where((t) => t.walletId.equals(walletId))).go();
+    await (_database.delete(_database.walletsTable)..where((t) => t.walletId.equals(walletId)))
+        .go();
+    await _syncDao.clearSyncMetadata('$_sharedPrefix$walletId');
+  }
+
+  /// Quyền và tên chủ ví không nằm trong bản ghi ví, và đổi quyền không làm ví "thay đổi",
+  /// nên lượt nào cũng phải so lại. Chỉ ghi khi khác: ghi là màn hình nạp lại.
+  Future<int> _applyShares(List<SharedWallet> shared) async {
+    final table = _database.walletsTable;
+    var changed = 0;
+
+    for (final share in shared) {
+      final row = await (_database.select(table)
+            ..where((t) => t.walletId.equals(share.walletId)))
+          .getSingleOrNull();
+      if (row == null ||
+          (row.sharePermission == share.permission &&
+              row.ownerName == share.ownerName &&
+              row.customerId == share.ownerId)) {
+        continue;
+      }
+
+      await (_database.update(table)..where((t) => t.walletId.equals(share.walletId))).write(
+        WalletsTableCompanion(
+          sharePermission: Value(share.permission),
+          ownerName: Value(share.ownerName),
+          customerId: Value(share.ownerId),
+        ),
+      );
+      changed++;
+    }
+
+    return changed;
+  }
+
   Future<int> _apply(SyncChanges changes) async {
     var count = 0;
 
@@ -300,6 +427,7 @@ class SyncEngine {
         await _applyWallet(item);
         count++;
       }
+      count += await _applyShares(changes.sharedWallets ?? const []);
       for (final item in changes.categories) {
         await _applyCategory(item);
         count++;
@@ -388,6 +516,7 @@ class SyncEngine {
       parentCategoryName: Value(data['parentCategoryName'] as String?),
       isActive: Value(data['isActive'] as bool? ?? true),
       isSystem: Value(data['isSystem'] as bool? ?? true),
+      ownerId: Value(data['ownerId'] as String?),
       createdAt: Value(DateTime.parse(data['createdAt'] as String)),
       remoteUpdatedAt: Value(item.updatedAt),
     );
@@ -421,6 +550,7 @@ class SyncEngine {
       note: Value(data['note'] as String?),
       transferGroupId: Value(data['transferGroupId'] as String?),
       counterWalletId: Value(data['counterWalletId'] as String?),
+      createdByName: Value(data['createdByName'] as String?),
       isRecurring: Value(data['isRecurring'] as bool? ?? false),
       createdAt: Value(DateTime.parse(data['createdAt'] as String)),
       remoteUpdatedAt: Value(item.updatedAt),

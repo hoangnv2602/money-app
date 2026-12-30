@@ -111,7 +111,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
   /// Ngân sách chỉ có nghĩa với danh mục chi tiêu, nên lọc bỏ thu nhập/vay nợ.
   Future<void> _loadCategories() async {
     try {
-      final categories = await sl<CategoryRepository>().getCategories();
+      final categories = (await sl<CategoryRepository>().getCategories()).mine;
       if (!mounted) return;
 
       setState(() {

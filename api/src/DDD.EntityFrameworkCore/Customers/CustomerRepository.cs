@@ -1,5 +1,6 @@
 using DDD.Auth;
 using DDD.EntityFrameworkCore;
+using DDD.WalletShares;
 using Microsoft.EntityFrameworkCore;
 
 namespace DDD.Customers;
@@ -25,6 +26,11 @@ public class CustomerRepository : ICustomerRepository
         return await _context.Customers
             .FirstOrDefaultAsync(c => c.Email == email);
     }
+
+    public async Task<IReadOnlyDictionary<Guid, string>> GetNamesAsync(IReadOnlyCollection<Guid> ids) =>
+        await _context.Customers
+            .Where(c => ids.Contains(c.Id))
+            .ToDictionaryAsync(c => c.Id, c => c.FullName);
 
     public async Task<List<Customer>> GetAllAsync(int page = 1, int pageSize = 10, string? search = null, string? status = null)
     {
@@ -74,6 +80,12 @@ public class CustomerRepository : ICustomerRepository
         await _context.SaveChangesAsync();
     }
 
+    /// <summary>Không qua UpdateAsync: nó đóng dấu sửa cả ví đi kèm, và mọi máy phải tải lại.</summary>
+    public async Task MarkEmailVerifiedAsync(Guid id) =>
+        await _context.Customers
+            .Where(c => c.Id == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.EmailVerified, true));
+
     /// <summary>
     /// Xoá cứng khách hàng cùng mọi dữ liệu của họ, kể cả bản ghi đã xoá mềm.
     ///
@@ -113,6 +125,12 @@ public class CustomerRepository : ICustomerRepository
             await _context.PasswordResetTokens
                 .Where(t => t.Email == email && t.UserType == AccountType.Customer)
                 .ExecuteDeleteAsync();
+
+            // Lời mời chưa trả lời chỉ gắn theo email, cùng lý do như trên: ai đăng ký lại
+            // email này sẽ thấy lời mời vốn gửi cho người cũ.
+            var invitedEmail = WalletShare.NormalizeEmail(email);
+            await _context.WalletShares.IgnoreQueryFilters()
+                .Where(s => s.InvitedEmail == invitedEmail).ExecuteDeleteAsync();
 
             // Phần còn lại (ví, nhắc nhở, gói, thiết bị, phiên) đi theo cascade.
             await _context.Customers.Where(c => c.Id == id).ExecuteDeleteAsync();

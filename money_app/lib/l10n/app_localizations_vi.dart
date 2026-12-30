@@ -942,7 +942,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get noWalletsShort => 'Chưa có ví nào';
 
   @override
-  String get allWalletsSubtitle => 'Gộp giao dịch của mọi ví';
+  String get allWalletsSubtitle => 'Gộp giao dịch của mọi ví của bạn';
 
   @override
   String get budgetTitle => 'Ngân sách';
@@ -1782,4 +1782,162 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get clearFilter => 'Bỏ lọc';
+
+  @override
+  String get shareWallet => 'Chia sẻ ví';
+
+  @override
+  String get inviteByEmail => 'Mời bằng email';
+
+  @override
+  String get shareWalletExplanation =>
+      'Người được mời phải bấm Đồng ý mới thấy ví. Họ xem được toàn bộ giao dịch và tên các danh mục bạn tự tạo. Chỉ bạn mới sửa, xoá ví và mời thêm người.';
+
+  @override
+  String get shareWaiting => 'Đang chờ đồng ý';
+
+  @override
+  String get permissionView => 'Chỉ xem';
+
+  @override
+  String get permissionWrite => 'Được ghi giao dịch';
+
+  @override
+  String get permissionViewDescription =>
+      'Xem số dư và giao dịch, không thay đổi được gì.';
+
+  @override
+  String get permissionWriteDescription =>
+      'Ghi giao dịch mới, và sửa, xoá những giao dịch do chính họ ghi.';
+
+  @override
+  String get removeMember => 'Gỡ khỏi ví';
+
+  @override
+  String get cancelInvitation => 'Huỷ lời mời';
+
+  @override
+  String get shareEmptyTitle => 'Chưa chia sẻ ví này với ai';
+
+  @override
+  String get shareEmptyHint =>
+      'Mời người thân bằng email để cùng theo dõi một ví.';
+
+  @override
+  String get inviteEmailHint => 'Email người muốn chia sẻ';
+
+  @override
+  String get inviteExplanation =>
+      'Người đó nhận được một email, và thấy lời mời trong app khi đăng nhập bằng đúng email này. Chưa có tài khoản thì họ đăng ký bằng email này là thấy.';
+
+  @override
+  String get sendInvitation => 'Gửi lời mời';
+
+  @override
+  String get walletInvitations => 'Lời mời chia sẻ ví';
+
+  @override
+  String get noInvitationsTitle => 'Không có lời mời nào';
+
+  @override
+  String get noInvitationsHint =>
+      'Khi có người mời bạn dùng chung ví, lời mời sẽ hiện ở đây.';
+
+  @override
+  String get declineInvitation => 'Từ chối';
+
+  @override
+  String get acceptInvitation => 'Đồng ý';
+
+  @override
+  String get sharedWithMe => 'VÍ ĐƯỢC CHIA SẺ VỚI BẠN';
+
+  @override
+  String get walletOwnerLabel => 'Chủ ví';
+
+  @override
+  String get yourPermissionLabel => 'Quyền của bạn';
+
+  @override
+  String get leaveWallet => 'Rời ví này';
+
+  @override
+  String get readOnlyTransactionNote => 'Bạn chỉ xem được giao dịch này.';
+
+  @override
+  String changePermissionTo(String permission) {
+    return 'Đổi thành $permission';
+  }
+
+  @override
+  String removeMemberMessage(String name) {
+    return '$name sẽ không còn thấy ví này. Những giao dịch người đó đã ghi vẫn được giữ lại.';
+  }
+
+  @override
+  String cancelInvitationMessage(String email) {
+    return 'Lời mời gửi tới $email sẽ không còn hiệu lực.';
+  }
+
+  @override
+  String invitedBy(String name, String email) {
+    return '$name ($email) mời bạn';
+  }
+
+  @override
+  String invitationCount(int count) {
+    return '$count lời mời';
+  }
+
+  @override
+  String walletOfOwner(String name) {
+    return 'Của $name';
+  }
+
+  @override
+  String recordedBy(String name) {
+    return '$name ghi';
+  }
+
+  @override
+  String recordedByLong(String name) {
+    return 'Người ghi: $name';
+  }
+
+  @override
+  String leaveWalletMessage(String wallet, String owner) {
+    return 'Bạn sẽ không còn thấy ví $wallet. Giao dịch bạn đã ghi vẫn ở lại ví của $owner.';
+  }
+
+  @override
+  String get verifyEmail => 'Xác minh email';
+
+  @override
+  String get emailNotVerified => 'Chưa xác minh';
+
+  @override
+  String get verifyLater => 'Để sau';
+
+  @override
+  String get verifyEmailReason =>
+      'Lời mời dùng chung ví gửi theo email, nên app cần chắc email này là của bạn.';
+
+  @override
+  String get verifyEmailToSeeInvitations => 'Xác minh email để xem lời mời';
+
+  @override
+  String verificationCodeSent(String email) {
+    return 'Đã gửi mã 6 số tới $email. Mã có hiệu lực trong 15 phút. Nhớ xem cả mục thư rác.';
+  }
+
+  @override
+  String get resendCode => 'Gửi lại mã';
+
+  @override
+  String resendCodeIn(int seconds) {
+    return 'Gửi lại mã sau $seconds giây';
+  }
+
+  @override
+  String get confirmCode => 'Xác minh';
 }

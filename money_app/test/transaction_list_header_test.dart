@@ -321,13 +321,14 @@ void main() {
   });
 
   group('menu ba chấm', () {
-    testWidgets('bấm icon ba chấm hiện đủ tám mục', (tester) async {
+    testWidgets('bấm icon ba chấm hiện đủ chín mục', (tester) async {
       await open(tester);
 
       await tester.tap(find.byIcon(Icons.more_vert));
       await tester.pumpAndSettle();
 
       for (final label in [
+        'Chia sẻ ví',
         'Khoảng thời gian',
         'Loại giao dịch',
         'Xem theo nhóm',

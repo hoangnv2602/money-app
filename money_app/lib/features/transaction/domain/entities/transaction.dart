@@ -131,6 +131,13 @@ class Transaction extends Equatable {
   final String? counterWalletId;
   final String? counterWalletName;
 
+  /// Tên người ghi trong ví dùng chung; null = chính mình ghi.
+  final String? createdByName;
+
+  /// Sửa, xoá được không. Trong ví người khác chia sẻ thì chỉ động được vào giao dịch do
+  /// chính mình ghi, và chỉ khi được cho quyền ghi.
+  final bool canEdit;
+
   final DateTime createdAt;
 
   const Transaction({
@@ -150,6 +157,8 @@ class Transaction extends Equatable {
     this.transferGroupId,
     this.counterWalletId,
     this.counterWalletName,
+    this.createdByName,
+    this.canEdit = true,
     required this.createdAt,
   });
 
@@ -171,6 +180,7 @@ class Transaction extends Equatable {
       transferGroupId: json['transferGroupId'] as String?,
       counterWalletId: json['counterWalletId'] as String?,
       counterWalletName: json['counterWalletName'] as String?,
+      createdByName: json['createdByName'] as String?,
       createdAt: DateTime.parse(json['createdAt'] as String),
     );
   }
@@ -257,6 +267,8 @@ class Transaction extends Equatable {
         transferGroupId,
         counterWalletId,
         counterWalletName,
+        createdByName,
+        canEdit,
         createdAt,
       ];
 }

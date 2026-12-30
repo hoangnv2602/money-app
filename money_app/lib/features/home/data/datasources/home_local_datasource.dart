@@ -30,7 +30,7 @@ class HomeLocalDataSource {
 
   /// Null khi máy chưa có dữ liệu: hiện toàn số 0 thì người dùng tưởng mất hết tiền.
   Future<HomeOverview?> getOverview({int? month, int? year}) async {
-    final wallets = await _wallets.getWallets();
+    final wallets = (await _wallets.getWallets()).where((w) => !w.isShared).toList();
     if (wallets.isEmpty) return null;
 
     final now = _clock().toLocal();

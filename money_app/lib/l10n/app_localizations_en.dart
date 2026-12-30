@@ -948,7 +948,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noWalletsShort => 'No wallets yet';
 
   @override
-  String get allWalletsSubtitle => 'Combine transactions from all wallets';
+  String get allWalletsSubtitle =>
+      'Combine transactions from all your own wallets';
 
   @override
   String get budgetTitle => 'Budget';
@@ -1788,4 +1789,163 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearFilter => 'Clear filter';
+
+  @override
+  String get shareWallet => 'Share wallet';
+
+  @override
+  String get inviteByEmail => 'Invite by email';
+
+  @override
+  String get shareWalletExplanation =>
+      'People you invite must accept before they see the wallet. They can see all its transactions and the names of categories you created. Only you can edit or delete the wallet and invite others.';
+
+  @override
+  String get shareWaiting => 'Waiting for acceptance';
+
+  @override
+  String get permissionView => 'View only';
+
+  @override
+  String get permissionWrite => 'Can add transactions';
+
+  @override
+  String get permissionViewDescription =>
+      'Can see the balance and transactions but change nothing.';
+
+  @override
+  String get permissionWriteDescription =>
+      'Can add transactions, and edit or delete the ones they added.';
+
+  @override
+  String get removeMember => 'Remove from wallet';
+
+  @override
+  String get cancelInvitation => 'Cancel invitation';
+
+  @override
+  String get shareEmptyTitle => 'This wallet isn\'t shared yet';
+
+  @override
+  String get shareEmptyHint =>
+      'Invite someone by email to track this wallet together.';
+
+  @override
+  String get inviteEmailHint => 'Email of the person to invite';
+
+  @override
+  String get inviteExplanation =>
+      'They\'ll get an email, and see the invitation in the app when signed in with this exact email. If they have no account, they\'ll see it after signing up with this email.';
+
+  @override
+  String get sendInvitation => 'Send invitation';
+
+  @override
+  String get walletInvitations => 'Wallet invitations';
+
+  @override
+  String get noInvitationsTitle => 'No invitations';
+
+  @override
+  String get noInvitationsHint =>
+      'When someone invites you to share a wallet, it will appear here.';
+
+  @override
+  String get declineInvitation => 'Decline';
+
+  @override
+  String get acceptInvitation => 'Accept';
+
+  @override
+  String get sharedWithMe => 'SHARED WITH YOU';
+
+  @override
+  String get walletOwnerLabel => 'Owner';
+
+  @override
+  String get yourPermissionLabel => 'Your permission';
+
+  @override
+  String get leaveWallet => 'Leave this wallet';
+
+  @override
+  String get readOnlyTransactionNote => 'You can only view this transaction.';
+
+  @override
+  String changePermissionTo(String permission) {
+    return 'Change to $permission';
+  }
+
+  @override
+  String removeMemberMessage(String name) {
+    return '$name will no longer see this wallet. Transactions they added are kept.';
+  }
+
+  @override
+  String cancelInvitationMessage(String email) {
+    return 'The invitation sent to $email will no longer work.';
+  }
+
+  @override
+  String invitedBy(String name, String email) {
+    return 'Invited by $name ($email)';
+  }
+
+  @override
+  String invitationCount(int count) {
+    return '$count pending';
+  }
+
+  @override
+  String walletOfOwner(String name) {
+    return 'Owned by $name';
+  }
+
+  @override
+  String recordedBy(String name) {
+    return 'by $name';
+  }
+
+  @override
+  String recordedByLong(String name) {
+    return 'Added by $name';
+  }
+
+  @override
+  String leaveWalletMessage(String wallet, String owner) {
+    return 'You will no longer see $wallet. Transactions you added stay in $owner\'s wallet.';
+  }
+
+  @override
+  String get verifyEmail => 'Verify email';
+
+  @override
+  String get emailNotVerified => 'Not verified';
+
+  @override
+  String get verifyLater => 'Later';
+
+  @override
+  String get verifyEmailReason =>
+      'Wallet invitations are sent by email, so the app needs to know this address is yours.';
+
+  @override
+  String get verifyEmailToSeeInvitations =>
+      'Verify your email to see invitations';
+
+  @override
+  String verificationCodeSent(String email) {
+    return 'We sent a 6-digit code to $email. It is valid for 15 minutes. Check your spam folder too.';
+  }
+
+  @override
+  String get resendCode => 'Resend code';
+
+  @override
+  String resendCodeIn(int seconds) {
+    return 'Resend code in ${seconds}s';
+  }
+
+  @override
+  String get confirmCode => 'Verify';
 }

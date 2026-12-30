@@ -1,5 +1,6 @@
 import '../../../../core/device/device_identity.dart';
 import '../../../../core/network/api_service.dart';
+import '../../domain/entities/email_verification.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/requests/update_customer_request.dart';
 
@@ -37,6 +38,9 @@ abstract class AuthRemoteDataSource {
 
   /// Gửi email kèm liên kết đặt lại mật khẩu.
   Future<void> forgotPassword(String email);
+
+  Future<EmailVerification> sendEmailVerification();
+  Future<void> confirmEmail(String code);
 
   /// Xoá vĩnh viễn tài khoản; chỉ cần một trong hai cách xác nhận.
   Future<void> deleteAccount({String? password, String? googleIdToken});
@@ -141,6 +145,17 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<void> forgotPassword(String email) async {
     await _apiService.post('/auth/forgot-password', data: {'email': email});
+  }
+
+  @override
+  Future<EmailVerification> sendEmailVerification() async {
+    final response = await _apiService.post('/auth/email-verification');
+    return EmailVerification.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> confirmEmail(String code) async {
+    await _apiService.post('/auth/email-verification/confirm', data: {'code': code});
   }
 
   @override

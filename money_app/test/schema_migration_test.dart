@@ -107,7 +107,7 @@ void main() {
       // Chạm vào database để Drift thực sự chạy migration.
       final transactions = await db.select(db.transactionsTable).get();
 
-      expect(db.schemaVersion, 11);
+      expect(db.schemaVersion, 12);
 
       // Bảng cache được dựng lại nên rỗng — đúng như migration mô tả.
       expect(transactions, isEmpty);
@@ -729,6 +729,41 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase(file));
     expect(await db.select(db.cachedRecordsTable).get(), isEmpty);
     expect((await db.select(db.syncQueue).getSingle()).entityId, 't-1');
+    await db.close();
+  });
+
+  test('nâng từ v11 thêm các cột chia sẻ ví, ví và giao dịch cũ vẫn là của mình', () async {
+    final current = AppDatabase.forTesting(NativeDatabase(file));
+    await current.into(current.walletsTable).insert(
+        WalletsTableCompanion.insert(walletId: 'w-1', name: 'Ví cũ'));
+    await current.into(current.transactionsTable).insert(TransactionsTableCompanion.insert(
+          transactionId: 'tx-1',
+          walletId: 'w-1',
+          description: 'Ghi lúc mất mạng',
+          amount: 5000,
+          transactionType: 2,
+          transactionDate: DateTime(2026, 12, 1),
+        ));
+    await current.close();
+
+    sqlite3.open(file.path)
+      ..execute('ALTER TABLE wallets_table DROP COLUMN share_permission')
+      ..execute('ALTER TABLE wallets_table DROP COLUMN owner_name')
+      ..execute('ALTER TABLE transactions_table DROP COLUMN created_by_name')
+      ..execute('ALTER TABLE categories_table DROP COLUMN owner_id')
+      ..execute('PRAGMA user_version = 11')
+      // ignore: deprecated_member_use — bản sqlite3 đang dùng chưa có close().
+      ..dispose();
+
+    final db = AppDatabase.forTesting(NativeDatabase(file));
+    final wallet = await db.select(db.walletsTable).getSingle();
+    final transaction = await db.select(db.transactionsTable).getSingle();
+
+    expect(wallet.name, 'Ví cũ');
+    expect(wallet.sharePermission, isNull);
+    expect(transaction.description, 'Ghi lúc mất mạng');
+    expect(transaction.createdByName, isNull);
+
     await db.close();
   });
 }

@@ -281,6 +281,29 @@ public class AuthServiceTests
         _jwtService.Received(1).GenerateToken(customer.Id, customer.Email, "Customer", customer.Id);
     }
 
+    /// <summary>
+    /// Kẻ khác đăng ký trước bằng email của người này: Google vào được thì mật khẩu và phiên
+    /// của kẻ đó phải chết. Tài khoản đã xác minh thì giữ nguyên cả hai.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task GoogleLogin_locks_out_whoever_registered_without_proving_the_email(bool verified)
+    {
+        var customer = ArrangeCustomer("existing@test.local");
+        customer.EmailVerified = verified;
+        var oldHash = customer.PasswordHash;
+        _passwordHasher.Hash(Arg.Any<string>()).Returns("random-hash");
+        _googleAuthVerifier.VerifyAsync("id-token", Arg.Any<CancellationToken>())
+            .Returns(new GoogleAuthPayload("google-sub-5", customer.Email, true, "Existing"));
+
+        await CreateService().GoogleLoginAsync(GoogleLoginOf());
+
+        Assert.True(customer.EmailVerified);
+        Assert.Equal(verified ? oldHash : "random-hash", customer.PasswordHash);
+        await _refreshTokens.Received(verified ? 0 : 1).DeleteByCustomerIdAsync(customer.Id);
+    }
+
     [Fact]
     public async Task GoogleLogin_rejects_an_email_google_has_not_verified()
     {

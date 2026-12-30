@@ -1,3 +1,4 @@
+import '../entities/email_verification.dart';
 import '../entities/user.dart';
 import '../requests/update_customer_request.dart';
 
@@ -28,6 +29,10 @@ abstract class AuthRepository {
 
   /// Gửi email kèm liên kết đặt lại mật khẩu. Không cho biết email có tồn tại hay không.
   Future<void> forgotPassword(String email);
+
+  /// Gửi mã 6 số tới email của người đang đăng nhập.
+  Future<EmailVerification> sendEmailVerification();
+  Future<void> confirmEmail(String code);
 
   /// Xoá vĩnh viễn tài khoản và dữ liệu trong máy, xác nhận bằng mật khẩu.
   Future<void> deleteAccount(String password);

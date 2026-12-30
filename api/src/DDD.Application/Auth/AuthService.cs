@@ -198,6 +198,17 @@ public class AuthService : IAuthService
         {
             throw new ForbiddenAccessException("Tài khoản đã bị khoá.");
         }
+        else if (!customer.EmailVerified)
+        {
+            // Tài khoản này do ai đó tạo bằng mật khẩu mà chưa từng chứng minh giữ email, còn
+            // người đang vào thì Google vừa chứng minh. Giữ mật khẩu và phiên cũ là để kẻ đăng
+            // ký trước bằng email người khác cùng ngồi trong tài khoản này. Lưu ngay, vì bước
+            // ghi thiết bị bên dưới có thể ném lỗi hết hạn mức.
+            customer.PasswordHash = _passwordHasher.Hash(Guid.NewGuid().ToString());
+            customer.EmailVerified = true;
+            await _customerRepository.UpdateAsync(customer);
+            await _refreshTokenRepository.DeleteByCustomerIdAsync(customer.Id);
+        }
 
         var deviceId = await _deviceService.RegisterForLoginAsync(
             customer.Id,
@@ -251,7 +262,8 @@ public class AuthService : IAuthService
 
         var existing = await _customerRepository.GetByEmailAsync(email);
         if (existing != null)
-            throw new InvalidOperationException("Email already registered");
+            throw new InvalidOperationException(
+                "Email này đã có tài khoản. Nếu đây là email của bạn, hãy dùng Quên mật khẩu để vào.");
 
         var customer = new Customer
         {
@@ -676,6 +688,8 @@ public class AuthService : IAuthService
                 ?? throw new InvalidOperationException("Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.");
 
             customer.PasswordHash = passwordHash;
+            // Bấm được liên kết trong thư tức là giữ hộp thư đó.
+            customer.EmailVerified = true;
             await _customerRepository.UpdateAsync(customer);
 
             // Mật khẩu đã đổi thì các phiên cũ phải chết theo

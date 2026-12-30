@@ -154,6 +154,38 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     _keypadOpen = false;
   }
 
+  /// Danh mục dùng được với ví đang chọn: mỗi ví theo bộ danh mục của chủ nó.
+  List<Category> get _usableCategories {
+    final wallet = _selectedWallet;
+    return wallet != null && wallet.isShared
+        ? _categories.ofWalletOwner(wallet.customerId)
+        : _categories.mine;
+  }
+
+  void _selectWallet(Wallet wallet) => setState(() {
+    _selectedWallet = wallet;
+    _dropUnusableCategory();
+  });
+
+  void _dropUnusableCategory() {
+    final category = _selectedCategory;
+    if (category == null || _selectedWallet == null) return;
+    if (!_usableCategories.any((c) => c.id == category.id)) _selectedCategory = null;
+  }
+
+  /// Ví chọn được. Giao dịch trong ví dùng chung thì ở yên trong ví đó: chuyển nó sang ví
+  /// của người khác là đổi chủ một khoản tiền.
+  List<Wallet> _walletOptions(WalletState state) {
+    if (state is! WalletLoaded) return const [];
+
+    final existing = widget.existing;
+    if (existing == null) {
+      return [...state.wallets, ...state.sharedWallets.where((w) => w.canWrite)];
+    }
+    final shared = state.sharedWallets.where((w) => w.id == existing.walletId).toList();
+    return shared.isEmpty ? state.wallets : shared;
+  }
+
   Future<void> _loadCategories() async {
     try {
       final categories = await sl<CategoryRepository>().getCategories();
@@ -171,6 +203,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
               .where((c) => c.id == source!.categoryId)
               .firstOrNull;
         }
+        _dropUnusableCategory();
       });
     } catch (e) {
       if (!mounted) return;
@@ -408,7 +441,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   Widget _buildWalletSelector(AppLocalizations l10n) {
     return BlocBuilder<WalletCubit, WalletState>(
       builder: (context, state) {
-        final walletList = state is WalletLoaded ? state.wallets : <Wallet>[];
+        final walletList = _walletOptions(state);
+        final locked = _isEditing && (_selectedWallet?.isShared ?? false);
 
         // Chọn sẵn ví mặc định ngay khi danh sách ví về, đỡ một thao tác cho người dùng.
         // Đang sửa thì phải là đúng ví của giao dịch đó, không phải ví mặc định.
@@ -422,7 +456,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           );
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted && _selectedWallet == null) {
-              setState(() => _selectedWallet = preferred);
+              _selectWallet(preferred);
             }
           });
         }
@@ -432,7 +466,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           label: l10n.account,
           value: _selectedWallet?.name ?? l10n.chooseAccount,
           valueColor: _selectedWallet == null ? AppTheme.textSecondary : null,
-          onTap: () => _pickWallet(walletList),
+          onTap: locked ? null : () => _pickWallet(walletList),
         );
       },
     );
@@ -523,7 +557,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         ),
         QuickCategoryRow(
           categories: frequentCategories(
-            categories: _categories,
+            categories: _usableCategories,
             history: _history,
             types: _typesOfTab,
           ),
@@ -541,7 +575,12 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     final category = _selectedCategory;
     final wallet = _selectedWallet;
     final amount = AmountKeypad.evaluate(_amountExpression);
-    if (category == null || category.type != 2 || wallet == null || amount <= 0) {
+    // Ngân sách của mình không tính tiền tiêu từ ví người khác.
+    if (category == null ||
+        category.type != 2 ||
+        wallet == null ||
+        wallet.isShared ||
+        amount <= 0) {
       return null;
     }
 
@@ -867,7 +906,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       selected: _selectedWallet,
     );
 
-    if (picked != null) setState(() => _selectedWallet = picked);
+    if (picked != null) _selectWallet(picked);
   }
 
   /// Mở màn chọn danh mục.
@@ -883,13 +922,21 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       if (!mounted) return;
     }
 
+    final isShared = _selectedWallet?.isShared ?? false;
     final picked = await Navigator.push<Category>(
       context,
       MaterialPageRoute(
         builder: (_) => CategoryPickerPage(
-          categories: _categories,
+          categories: isShared
+              // Không có nút tạo mới thì màn chọn hiện cả danh mục đang ẩn.
+              ? _usableCategories
+                  .where((c) => c.isActive || c.id == _selectedCategory?.id)
+                  .toList()
+              : _usableCategories,
           selected: _selectedCategory,
           initialTab: _selectedTabIndex,
+          // Danh mục mới tạo là của mình, không dùng được trong ví người khác.
+          allowCreate: !isShared,
         ),
       ),
     );

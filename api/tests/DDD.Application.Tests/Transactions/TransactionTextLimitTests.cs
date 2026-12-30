@@ -43,7 +43,9 @@ public class TransactionTextLimitTests
         _transactions,
         _wallets,
         _categories,
-        new ResourceGuard(_currentUser, _wallets));
+        Substitute.For<DDD.WalletShares.IWalletShareRepository>(),
+        Substitute.For<DDD.Customers.ICustomerRepository>(),
+        new ResourceGuard(_currentUser, _wallets, Substitute.For<DDD.WalletShares.IWalletShareRepository>()));
 
     private CreateTransferRequest Transfer(string? description = null, string? note = null) => new()
     {

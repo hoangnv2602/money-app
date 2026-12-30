@@ -15,6 +15,10 @@ import '../settings/overview_display_mode_cubit.dart';
 import '../settings/week_start_cubit.dart';
 import '../settings/money_format_cubit.dart';
 import '../settings/date_format_cubit.dart';
+import '../../features/wallet_share/data/datasources/wallet_share_remote_datasource.dart';
+import '../../features/wallet_share/data/repositories/wallet_share_repository_impl.dart';
+import '../../features/wallet_share/domain/repositories/wallet_share_repository.dart';
+import '../../features/wallet_share/presentation/cubit/wallet_invitation_cubit.dart';
 import '../../features/auth/data/datasources/auth_remote_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
@@ -300,7 +304,22 @@ Future<void> initializeDependencies() async {
     ),
   );
 
+  sl.registerLazySingleton<WalletShareRemoteDataSource>(
+    () => WalletShareRemoteDataSourceImpl(sl<ApiService>()),
+  );
+  sl.registerLazySingleton<WalletShareRepository>(
+    () => WalletShareRepositoryImpl(
+      sl<WalletShareRemoteDataSource>(),
+      () => sl<SyncEngine>().syncNow(),
+    ),
+  );
+
   // ========== CUBITS ==========
+
+  // Singleton: dấu báo ở thanh dưới, mục trong tab Tài khoản và màn lời mời cùng một số.
+  sl.registerLazySingleton<WalletInvitationCubit>(
+    () => WalletInvitationCubit(sl<WalletShareRepository>()),
+  );
 
   sl.registerFactory<AuthCubit>(() => AuthCubit(sl<AuthRepository>()));
 

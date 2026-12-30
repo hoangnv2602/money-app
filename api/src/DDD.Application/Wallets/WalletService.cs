@@ -1,5 +1,6 @@
 using DDD.Common;
 using DDD.Transactions;
+using DDD.WalletShares;
 
 namespace DDD.Wallets;
 
@@ -7,15 +8,18 @@ public class WalletService : IWalletService
 {
     private readonly IWalletRepository _walletRepository;
     private readonly ITransactionRepository _transactionRepository;
+    private readonly IWalletShareRepository _shareRepository;
     private readonly ResourceGuard _guard;
 
     public WalletService(
         IWalletRepository walletRepository,
         ITransactionRepository transactionRepository,
+        IWalletShareRepository shareRepository,
         ResourceGuard guard)
     {
         _walletRepository = walletRepository;
         _transactionRepository = transactionRepository;
+        _shareRepository = shareRepository;
         _guard = guard;
     }
 
@@ -25,11 +29,19 @@ public class WalletService : IWalletService
 
         var wallets = (await _walletRepository.GetByCustomerIdAsync(customerId)).ToList();
 
+        // Admin xem một khách hàng thì chỉ thấy ví của khách đó.
+        IReadOnlyList<WalletShare> shares = _guard.IsAdmin
+            ? []
+            : await _shareRepository.GetAcceptedByCustomerAsync(customerId);
+
         // Một truy vấn gộp cho mọi ví thay vì mỗi ví một lần đọc.
-        var netAmounts = await _transactionRepository.GetNetAmountByWalletIdsAsync(wallets.Select(w => w.Id));
+        var netAmounts = await _transactionRepository.GetNetAmountByWalletIdsAsync(
+            wallets.Select(w => w.Id).Concat(shares.Select(s => s.WalletId)));
 
         return wallets
             .Select(w => MapWalletToDto(w, netAmounts.GetValueOrDefault(w.Id)))
+            .Concat(shares.Select(s =>
+                MapSharedWalletToDto(s, s.Wallet!, netAmounts.GetValueOrDefault(s.WalletId))))
             .ToList();
     }
 
@@ -69,10 +81,13 @@ public class WalletService : IWalletService
         var wallet = await _walletRepository.GetByIdAsync(id);
         if (wallet == null) return null;
 
-        _guard.EnsureCustomer(wallet.CustomerId);
+        await _guard.RequireViewableWalletAsync(id);
 
         var net = await _transactionRepository.GetNetAmountByWalletIdAsync(id);
-        return MapWalletToDto(wallet, net);
+        if (_guard.Owns(wallet)) return MapWalletToDto(wallet, net);
+
+        var share = await _shareRepository.GetAcceptedAsync(id, _guard.RequireCustomerId());
+        return share == null ? null : MapSharedWalletToDto(share, wallet, net);
     }
 
     public async Task<WalletDto> CreateAsync(Guid customerId, CreateWalletRequest request)
@@ -206,6 +221,20 @@ public class WalletService : IWalletService
     {
         if (value.Kind == DateTimeKind.Unspecified)
             throw new ArgumentException($"{field} phải kèm múi giờ, ví dụ 2026-08-22T10:00:00Z.");
+    }
+
+    /// <summary>
+    /// Ví của người khác không bao giờ là ví mặc định của mình, và không cộng vào tổng tài
+    /// sản của mình — tiền đó đã nằm trong tổng của chủ ví.
+    /// </summary>
+    private static WalletDto MapSharedWalletToDto(WalletShare share, Wallet wallet, decimal netAmount)
+    {
+        var dto = MapWalletToDto(wallet, netAmount);
+        dto.IsDefault = false;
+        dto.ExcludeFromTotal = true;
+        dto.SharePermission = (int)share.Permission;
+        dto.OwnerName = wallet.Customer?.FullName;
+        return dto;
     }
 
     private static WalletDto MapWalletToDto(Wallet wallet, decimal netAmount)

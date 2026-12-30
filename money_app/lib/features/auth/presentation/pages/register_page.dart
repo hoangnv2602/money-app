@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../cubit/auth_cubit.dart';
+import 'verify_email_page.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -68,8 +69,12 @@ class _RegisterPageState extends State<RegisterPage> {
           title: Text(l10n.registerTitle),
         ),
         body: BlocListener<AuthCubit, AuthState>(
-          listener: (context, state) {
+          listener: (context, state) async {
             if (state is AuthAuthenticated) {
+              if (!(state.user?.emailVerified ?? false)) {
+                await VerifyEmailPage.open(context, canSkip: true);
+                if (!context.mounted) return;
+              }
               context.go('/main');
             } else if (state is AuthError) {
               AppLog.error(state.message);

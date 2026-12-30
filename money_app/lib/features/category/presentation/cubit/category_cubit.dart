@@ -15,7 +15,7 @@ class CategoryCubit extends SafeCubit<CategoryState> {
   Future<void> loadCategories({bool forceRefresh = false}) async {
     if (state is! CategoryLoaded) emit(CategoryLoading());
     try {
-      emit(CategoryLoaded(await _repository.getCategories(forceRefresh: forceRefresh)));
+      emit(CategoryLoaded((await _repository.getCategories(forceRefresh: forceRefresh)).mine));
     } catch (e) {
       // Tải mới hỏng mà trên màn đang có danh sách thì giữ lại, đừng thay bằng màn lỗi.
       if (state is! CategoryLoaded) emit(CategoryError(AppException.from(e).message));

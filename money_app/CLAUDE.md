@@ -237,6 +237,17 @@ khiến không thể nghe `watchChanges` (đọc → làm mới → ghi → báo
 `TransactionCubit` và `WalletCubit` nghe `FinanceService.watchChanges()` để nạp lại sau
 mỗi lượt đồng bộ.
 
+## Ví người khác chia sẻ
+
+- `WalletLoaded.wallets` **chỉ có ví của mình**; ví dùng chung nằm ở `sharedWallets`, cần cả hai thì
+  dùng `allWallets`. Tách như vậy để màn mới viết sau mặc định là đúng.
+- `getCategories()` trả cả danh mục riêng của người chia sẻ (báo cáo cần tên của chúng). Màn chọn danh
+  mục phải lọc qua `.mine` hoặc `.ofWalletOwner(...)`.
+- `sharedWallets` của `/sync/changes` là **toàn bộ** danh sách, không phải phần thay đổi. Có ví mới thì
+  `SyncEngine` tải lại từ đầu, vì giao dịch cũ của ví đó nằm trước mốc đồng bộ; ví nào không còn trong
+  danh sách thì xoá khỏi máy.
+- Hiện nút sửa/xoá giao dịch theo `Transaction.canEdit`.
+
 ## Ghi khi không có mạng
 
 Tạo/xoá giao dịch **không chờ server**: ghi vào SQLite với id sinh tại máy (`uuid`),

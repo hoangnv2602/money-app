@@ -47,6 +47,7 @@ class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
             parentCategoryName: row.parentCategoryName,
             isSystem: row.isSystem,
             isActive: row.isActive,
+            ownerId: row.ownerId,
           ),
         )
         .toList();

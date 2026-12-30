@@ -12,6 +12,9 @@ import '../../domain/requests/update_wallet_request.dart';
 import '../cubit/wallet_cubit.dart';
 import 'wallet_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../wallet_share/domain/entities/wallet_share.dart';
+import '../../../wallet_share/presentation/pages/wallet_share_page.dart';
+import '../../../wallet_share/presentation/widgets/leave_wallet.dart';
 
 /// Chi tiết một ví, mở khi bấm vào ví trong danh sách. Đọc lại ví từ [WalletCubit]
 /// theo id thay vì giữ nguyên bản đã truyền vào — bản mới thêm sau khi sửa (đi qua
@@ -47,7 +50,7 @@ class _WalletDetailContent extends StatelessWidget {
               return const Center(child: CircularProgressIndicator());
             }
 
-            final wallets = state is WalletLoaded ? state.wallets : const <Wallet>[];
+            final wallets = state is WalletLoaded ? state.allWallets : const <Wallet>[];
             final index = wallets.indexWhere((w) => w.id == walletId);
 
             // Ví vừa bị xoá (từ chính màn này hoặc nơi khác) thì đóng lại thay vì hiện
@@ -69,12 +72,17 @@ class _WalletDetailContent extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                     children: [
                       _buildInfoCard(context, wallet),
-                      const SizedBox(height: 16),
-                      _buildToggleCard(context, wallet),
-                      const SizedBox(height: 16),
-                      _buildTransferAction(context, wallet),
-                      const SizedBox(height: 24),
-                      _buildDeleteButton(context, wallet),
+                      if (wallet.isShared) ...[
+                        const SizedBox(height: 24),
+                        _buildLeaveButton(context, wallet),
+                      ] else ...[
+                        const SizedBox(height: 16),
+                        _buildToggleCard(context, wallet),
+                        const SizedBox(height: 16),
+                        _buildActions(context, wallet),
+                        const SizedBox(height: 24),
+                        _buildDeleteButton(context, wallet),
+                      ],
                     ],
                   ),
                 ),
@@ -98,13 +106,14 @@ class _WalletDetailContent extends StatelessWidget {
             label: l10n.close,
             onTap: () => Navigator.pop(context),
           ),
-          _buildPill(
-            label: l10n.edit,
-            onTap: () => showFullScreenSheet(
-              context: context,
-              builder: (_) => WalletFormPage.edit(wallet),
+          if (!wallet.isShared)
+            _buildPill(
+              label: l10n.edit,
+              onTap: () => showFullScreenSheet(
+                context: context,
+                builder: (_) => WalletFormPage.edit(wallet),
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -159,6 +168,21 @@ class _WalletDetailContent extends StatelessWidget {
         label: l10n.currencyLabel,
         value: _currencyDisplayName(l10n, wallet.currency),
       ),
+      if (wallet.isShared) ...[
+        const FormDivider(),
+        FormFieldRow(
+          icon: Icons.person_outline,
+          label: l10n.walletOwnerLabel,
+          value: wallet.ownerName ?? '',
+        ),
+        const FormDivider(),
+        FormFieldRow(
+          icon: wallet.canWrite ? Icons.edit_outlined : Icons.visibility_outlined,
+          label: l10n.yourPermissionLabel,
+          value: sharePermissionLabel(
+              l10n, WalletSharePermission.fromValue(wallet.sharePermission)),
+        ),
+      ],
       if (wallet.walletType == WalletType.bank.apiValue) ...[
         const FormDivider(),
         FormFieldRow(
@@ -173,8 +197,8 @@ class _WalletDetailContent extends StatelessWidget {
         label: l10n.note,
         value: hasNote ? wallet.note! : l10n.noNoteYet,
         valueColor: hasNote ? null : AppTheme.textSecondary,
-        onTap: () => _editNote(context, wallet),
-        trailing: hasNote
+        onTap: wallet.isShared ? null : () => _editNote(context, wallet),
+        trailing: hasNote && !wallet.isShared
             ? Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -235,7 +259,7 @@ class _WalletDetailContent extends StatelessWidget {
     ]);
   }
 
-  Widget _buildTransferAction(BuildContext context, Wallet wallet) {
+  Widget _buildActions(BuildContext context, Wallet wallet) {
     final l10n = AppLocalizations.of(context)!;
 
     return FormCard(children: [
@@ -249,7 +273,31 @@ class _WalletDetailContent extends StatelessWidget {
           builder: (_) => TransferPage(fromWalletId: wallet.id),
         ),
       ),
+      const FormDivider(),
+      FormFieldRow(
+        icon: Icons.group_add_outlined,
+        label: l10n.action,
+        value: l10n.shareWallet,
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => WalletSharePage(wallet: wallet)),
+        ),
+      ),
     ]);
+  }
+
+  /// Rời xong thì ví biến mất khỏi máy và trang này tự đóng, như lúc ví bị xoá.
+  Widget _buildLeaveButton(BuildContext context, Wallet wallet) {
+    return SizedBox(
+      width: double.infinity,
+      child: TextButton(
+        onPressed: () => confirmLeaveWallet(context, wallet),
+        child: Text(
+          AppLocalizations.of(context)!.leaveWallet,
+          style: const TextStyle(color: AppTheme.errorColor, fontWeight: FontWeight.w600),
+        ),
+      ),
+    );
   }
 
   Widget _buildDeleteButton(BuildContext context, Wallet wallet) {

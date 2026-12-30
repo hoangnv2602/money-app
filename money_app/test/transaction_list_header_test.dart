@@ -1,3 +1,5 @@
+import 'package:money_app/features/transaction/presentation/pages/transfer_page.dart';
+import 'package:money_app/features/wallet/presentation/pages/wallet_form_page.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:money_app/l10n/app_localizations.dart';
@@ -187,8 +189,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Mở sheet "Khoảng thời gian" — mục đầu tiên của sheet "Tuỳ chọn khác" mở từ icon
-  /// ba chấm. Hai cấp sheet, nhưng bài test chỉ quan tâm tới cấp chọn cách chia kỳ.
+  /// Mở danh sách "Khoảng thời gian" trong menu ba chấm.
   Future<void> openMenu(WidgetTester tester) async {
     // Quên hết những gì đã hỏi trước đó: chỉ quan tâm màn hình hỏi gì sau khi đổi cách
     // chia kỳ. Lần hỏi đầu tiên sau đó luôn là của kỳ đang xem, các lần sau là nạp
@@ -315,8 +316,8 @@ void main() {
     });
   });
 
-  group('sheet tuỳ chọn khác', () {
-    testWidgets('bấm icon ba chấm hiện đủ năm mục', (tester) async {
+  group('menu ba chấm', () {
+    testWidgets('bấm icon ba chấm hiện đủ tám mục', (tester) async {
       await open(tester);
 
       await tester.tap(find.byIcon(Icons.more_vert));
@@ -324,15 +325,102 @@ void main() {
 
       for (final label in [
         'Khoảng thời gian',
+        'Loại giao dịch',
         'Xem theo nhóm',
         'Xoá nhiều giao dịch',
+        'Chuyển tiền đến ví khác',
         'Điều chỉnh số dư',
         'Đồng bộ ví',
+        'Sửa ví',
       ]) {
         expect(find.text(label), findsOneWidget, reason: label);
       }
-      // Đã bỏ khỏi sheet: chuyển tiền đã có sẵn lối vào riêng từ trang chủ/chi tiết ví.
-      expect(find.text('Chuyển tiền đến ví khác'), findsNothing);
+    });
+
+    testWidgets('sửa ví lúc đang xem gộp thì hỏi sửa ví nào', (tester) async {
+      await open(tester);
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sửa ví'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chọn ví'), findsOneWidget);
+
+      await tester.tap(find.text('Tiền mặt').last);
+      await tester.pumpAndSettle();
+      expect(find.byType(WalletFormPage), findsOneWidget);
+    });
+
+    testWidgets('mở được màn chuyển tiền', (tester) async {
+      await open(tester);
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Chuyển tiền đến ví khác'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TransferPage), findsOneWidget);
+    });
+
+    /// Bộ lọc nằm trong nút ba chấm, không bày thành hàng nút ngoài màn hình.
+    testWidgets('lọc loại giao dịch trong menu, đang lọc thì có nhãn để bỏ', (tester) async {
+      await open(tester);
+      for (final label in ['Chi tiêu', 'Thu nhập', 'Vay/Nợ', 'Chuyển ví']) {
+        expect(find.text(label), findsNothing, reason: label);
+      }
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Loại giao dịch'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Thu nhập'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lương'), findsOneWidget);
+      expect(find.text('Ăn uống'), findsNothing);
+      expect(find.text('Thu nhập'), findsOneWidget, reason: 'nhãn đang lọc');
+
+      await tester.tap(find.byTooltip('Bỏ lọc'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ăn uống'), findsOneWidget);
+      expect(find.text('Thu nhập'), findsNothing);
+    });
+
+    testWidgets('lựa chọn mở ngay trong khung menu, bấm tiêu đề để quay lại', (tester) async {
+      await open(tester);
+      final button = tester.getRect(find.byTooltip('Tuỳ chọn'));
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.text('Khoảng thời gian')).dy,
+          lessThan(button.bottom + 40), reason: 'bung ra tại nút, không trượt từ đáy');
+
+      await tester.tap(find.text('Khoảng thời gian'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đồng bộ ví'), findsNothing);
+      expect(find.byIcon(Icons.check), findsOneWidget);
+
+      await tester.tap(find.text('Khoảng thời gian'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đồng bộ ví'), findsOneWidget);
+
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      expect(find.text('Đồng bộ ví'), findsNothing, reason: 'chạm ngoài thì đóng');
+    });
+
+    testWidgets('màn hình thấp vẫn kéo tới được mục cuối', (tester) async {
+      await open(tester);
+      await tester.binding.setSurfaceSize(const Size(568, 320));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Đồng bộ ví'));
+
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('bấm "Xoá nhiều giao dịch" thì bật chế độ chọn nhiều', (tester) async {

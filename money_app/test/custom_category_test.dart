@@ -80,6 +80,26 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  // Thanh tiêu đề cũng có nút ba chấm, nên phải tìm đúng nút trong danh sách.
+  final rowMenu = find.descendant(
+    of: find.byType(ListView),
+    matching: find.byIcon(Icons.more_vert),
+  );
+
+  testWidgets('đổi khoản chi/khoản thu trong nút ba chấm', (tester) async {
+    await pump(tester, const CategoryListPage());
+    expect(find.text('Khoản chi'), findsOneWidget, reason: 'ghi dưới tiêu đề');
+    expect(find.text('Khoản thu'), findsNothing);
+
+    await tester.tap(find.byTooltip('Tuỳ chọn'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Khoản thu'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Khoản thu'), findsOneWidget);
+    expect(find.text('Của tôi'), findsNothing, reason: 'là khoản chi');
+  });
+
   test('mọi icon cho chọn đều có hình riêng, không rơi về icon mặc định', () {
     for (final name in pickableCategoryIcons) {
       expect(categoryIcon(name), isNot(Icons.category_outlined), reason: name);
@@ -104,7 +124,7 @@ void main() {
     await pump(tester, const CategoryListPage());
 
     expect(find.text('Có sẵn'), findsNWidgets(2), reason: 'tiêu đề mục và tên danh mục');
-    expect(find.byIcon(Icons.more_vert), findsOneWidget);
+    expect(rowMenu, findsOneWidget);
   });
 
   testWidgets('xoá không được vì đang dùng thì mời ẩn đi', (tester) async {
@@ -112,7 +132,7 @@ void main() {
         const AppException('Danh mục đang được dùng', code: 'INVALID_OPERATION');
     await pump(tester, const CategoryListPage());
 
-    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.tap(rowMenu);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Xoá'));
     await tester.pumpAndSettle();

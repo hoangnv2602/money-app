@@ -18,6 +18,11 @@ abstract class TransactionLocalDataSource {
   Future<void> clearTransactions();
 }
 
+typedef _Names = ({
+  Map<String, String> wallets,
+  Map<String, CategoriesTableData> categories,
+});
+
 class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
   final AppDatabase _database;
 
@@ -43,7 +48,8 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
     }
 
     final rows = await query.get();
-    return rows.map(_toTransaction).toList();
+    final names = await _loadNames();
+    return rows.map((row) => _toTransaction(row, names)).toList();
   }
 
   @override
@@ -53,7 +59,7 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
           ..limit(1))
         .getSingleOrNull();
 
-    return row == null ? null : _toTransaction(row);
+    return row == null ? null : _toTransaction(row, await _loadNames());
   }
 
   @override
@@ -88,11 +94,31 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
     await _database.delete(_database.transactionsTable).go();
   }
 
-  Transaction _toTransaction(TransactionsTableData row) {
+  /// Bảng giao dịch chỉ lưu id của ví và danh mục, nên phải tra tên, icon, màu lúc đọc.
+  /// Chép sẵn vào từng dòng thì đổi tên danh mục xong, giao dịch cũ vẫn hiện tên cũ.
+  ///
+  /// Lấy cả danh mục đã xoá: giao dịch cũ vẫn trỏ tới nó.
+  Future<_Names> _loadNames() async {
+    final wallets = await _database.select(_database.walletsTable).get();
+    final categories = await _database.select(_database.categoriesTable).get();
+
+    return (
+      wallets: {for (final w in wallets) w.walletId: w.name},
+      categories: {for (final c in categories) c.categoryId: c},
+    );
+  }
+
+  Transaction _toTransaction(TransactionsTableData row, _Names names) {
+    final category = names.categories[row.categoryId];
+
     return Transaction(
       id: row.transactionId,
       walletId: row.walletId,
+      walletName: names.wallets[row.walletId],
       categoryId: row.categoryId,
+      categoryName: category?.name,
+      categoryIcon: category?.icon,
+      categoryColor: category?.color,
       description: row.description,
       amount: Money.fromStorage(row.amount),
       type: TransactionTypeExtension.fromValue(row.transactionType),
@@ -100,6 +126,7 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
       note: row.note,
       transferGroupId: row.transferGroupId,
       counterWalletId: row.counterWalletId,
+      counterWalletName: names.wallets[row.counterWalletId],
       isRecurring: row.isRecurring,
       createdAt: row.createdAt,
     );

@@ -350,7 +350,6 @@
   "balanceAdjustmentRow": "Điều chỉnh số dư",
   "balanceAdjustmentTooltip": "Số dư ví được vá lại cho khớp thực tế.\nKhông phải thu nhập hay chi tiêu nên không tính vào hai dòng trên.",
 
-  "moreOptionsSheetTitle": "Tuỳ chọn khác",
   "viewByGroupMenuItem": "Xem theo nhóm",
   "bulkDeleteMenuItem": "Xoá nhiều giao dịch",
   "adjustBalanceMenuItem": "Điều chỉnh số dư",
@@ -402,6 +401,10 @@
     "placeholders": {"name": {"type": "String"}}
   },
   "balanceLabel": "Số dư",
+  "balanceIncludingHidden": "Số dư (gồm cả {count} ví ẩn)",
+  "@balanceIncludingHidden": {
+    "placeholders": {"count": {"type": "int"}}
+  },
   "couldNotLoadTransactions": "Không thể tải giao dịch",
   "noTransactionsInPeriod": "Không có giao dịch nào trong kỳ \"{period}\"",
   "@noTransactionsInPeriod": {
@@ -766,5 +769,8 @@
   "faqDeviceA": "Không. Đăng nhập cùng tài khoản trên máy mới là dữ liệu tự tải về. Nhớ mở app khi có mạng trên máy cũ trước, để những gì ghi lúc mất mạng được gửi lên.",
   "comingSoon": "Sắp ra mắt",
   "plansComingSoonMessage": "Các gói dưới đây đang được hoàn thiện, hiện chưa đăng ký được. Mọi tính năng của bản miễn phí vẫn dùng bình thường.",
-  "bankWalletComingSoonMessage": "Liên kết ngân hàng đang được hoàn thiện. Trong lúc chờ, bạn có thể tạo ví điện tử hoặc ví tiền mặt, đặt tên theo ngân hàng và tự ghi giao dịch."
+  "bankWalletComingSoonMessage": "Liên kết ngân hàng đang được hoàn thiện. Trong lúc chờ, bạn có thể tạo ví điện tử hoặc ví tiền mặt, đặt tên theo ngân hàng và tự ghi giao dịch.",
+  "transactionTypeLabel": "Loại giao dịch",
+  "categoryTypeLabel": "Loại danh mục",
+  "clearFilter": "Bỏ lọc"
 }

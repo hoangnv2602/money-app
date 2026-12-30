@@ -88,6 +88,8 @@ class FinanceLocalDataSourceImpl implements FinanceLocalDataSource {
           _database.transactionsTable,
           _database.walletsTable,
           _database.budgetsTable,
+          // Dòng giao dịch hiện tên, icon, màu của danh mục.
+          _database.categoriesTable,
         ]),
       )
       .map((_) {});

@@ -1592,12 +1592,6 @@ abstract class AppLocalizations {
   /// **'Số dư ví được vá lại cho khớp thực tế.\nKhông phải thu nhập hay chi tiêu nên không tính vào hai dòng trên.'**
   String get balanceAdjustmentTooltip;
 
-  /// No description provided for @moreOptionsSheetTitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tuỳ chọn khác'**
-  String get moreOptionsSheetTitle;
-
   /// No description provided for @viewByGroupMenuItem.
   ///
   /// In vi, this message translates to:
@@ -1711,6 +1705,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Số dư'**
   String get balanceLabel;
+
+  /// No description provided for @balanceIncludingHidden.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư (gồm cả {count} ví ẩn)'**
+  String balanceIncludingHidden(int count);
 
   /// No description provided for @couldNotLoadTransactions.
   ///
@@ -3211,6 +3211,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Liên kết ngân hàng đang được hoàn thiện. Trong lúc chờ, bạn có thể tạo ví điện tử hoặc ví tiền mặt, đặt tên theo ngân hàng và tự ghi giao dịch.'**
   String get bankWalletComingSoonMessage;
+
+  /// No description provided for @transactionTypeLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại giao dịch'**
+  String get transactionTypeLabel;
+
+  /// No description provided for @categoryTypeLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại danh mục'**
+  String get categoryTypeLabel;
+
+  /// No description provided for @clearFilter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ lọc'**
+  String get clearFilter;
 }
 
 class _AppLocalizationsDelegate

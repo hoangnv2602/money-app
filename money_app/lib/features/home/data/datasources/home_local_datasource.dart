@@ -51,7 +51,6 @@ class HomeLocalDataSource {
         await sum(TxnType.expense, previousStart, _lastSecondOf(previousStart));
 
     final categories = {for (final c in await _categories.getCategories()) c.id: c};
-    final walletById = {for (final w in wallets) w.id: w};
     final currencies = await _finance.walletCurrencies();
     final past = await _transactions.getTransactions(endDate: now);
 
@@ -101,28 +100,7 @@ class HomeLocalDataSource {
             percent: entry.value / expense * 100,
           ),
       ],
-      recentTransactions: [
-        for (final tx in past.take(_recentCount))
-          Transaction(
-            id: tx.id,
-            walletId: tx.walletId,
-            walletName: walletById[tx.walletId]?.name,
-            categoryId: tx.categoryId,
-            categoryName: categories[tx.categoryId]?.name,
-            categoryIcon: categories[tx.categoryId]?.icon,
-            categoryColor: categories[tx.categoryId]?.color,
-            description: tx.description,
-            amount: tx.amount,
-            type: tx.type,
-            transactionDate: tx.transactionDate,
-            note: tx.note,
-            isRecurring: tx.isRecurring,
-            transferGroupId: tx.transferGroupId,
-            counterWalletId: tx.counterWalletId,
-            counterWalletName: walletById[tx.counterWalletId]?.name,
-            createdAt: tx.createdAt,
-          ),
-      ],
+      recentTransactions: past.take(_recentCount).toList(),
       balances: [
         for (final MapEntry(key: code, value: (total, count)) in totals.entries)
           CurrencyTotal(currency: code, total: total, walletCount: count),

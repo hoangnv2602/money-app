@@ -13,6 +13,7 @@ import 'package:money_app/features/budget/domain/requests/create_budget_request.
 import 'package:money_app/features/budget/domain/requests/update_budget_request.dart';
 import 'package:money_app/features/budget/presentation/cubit/budget_cubit.dart';
 import 'package:money_app/features/budget/presentation/pages/budget_form_page.dart';
+import 'package:money_app/features/budget/presentation/pages/budget_list_page.dart';
 import 'package:money_app/features/category/domain/entities/category.dart';
 import 'package:money_app/features/category/domain/entities/category_group.dart';
 import 'package:money_app/features/category/domain/requests/create_category_request.dart';
@@ -51,6 +52,34 @@ void main() {
     ));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('lọc loại kỳ nằm trong nút ba chấm, có nhãn để bỏ lọc', (tester) async {
+    budgets.existing = [_existingBudget()];
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: const BudgetListPage(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Quý'), findsNothing);
+
+    await tester.tap(find.byTooltip('Tuỳ chọn'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tải lại'), findsOneWidget);
+    await tester.tap(find.text('Loại kỳ'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Quý'));
+    await tester.pumpAndSettle();
+
+    const empty = 'Không có ngân sách nào thuộc loại kỳ này';
+    expect(find.text(empty), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Bỏ lọc'));
+    await tester.pumpAndSettle();
+    expect(find.text(empty), findsNothing);
+    expect(find.text('Quý'), findsNothing);
+  });
 
   /// Gõ số tiền qua bàn phím tính tiền riêng — đúng cách người dùng thật nhập số kể từ
   /// khi ô tiền chuyển sang dùng chung [AmountField]/[AmountKeypad] với màn Thêm giao

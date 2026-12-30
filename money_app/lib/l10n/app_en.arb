@@ -274,7 +274,6 @@
   "balanceAdjustmentRow": "Balance adjustment",
   "balanceAdjustmentTooltip": "The wallet balance was patched to match reality.\nNot income or expense, so it's not counted in the two rows above.",
 
-  "moreOptionsSheetTitle": "More options",
   "viewByGroupMenuItem": "View by group",
   "bulkDeleteMenuItem": "Delete multiple transactions",
   "adjustBalanceMenuItem": "Adjust balance",
@@ -295,6 +294,7 @@
   "onlyCountingCurrencyNote": "Only counting transactions in {currency}. Wallets in {walletNames} aren't added here.",
   "balanceOfWallet": "{name} balance",
   "balanceLabel": "Balance",
+  "balanceIncludingHidden": "Balance (including {count, plural, =1{1 hidden wallet} other{{count} hidden wallets}})",
   "couldNotLoadTransactions": "Couldn't load transactions",
   "noTransactionsInPeriod": "No transactions in \"{period}\"",
   "noTransactionsMatchingKeyword": "No transactions match \"{keyword}\"",
@@ -569,5 +569,8 @@
   "faqDeviceA": "No. Sign in with the same account and it downloads automatically. Open the app online on your old phone first so anything logged offline is sent.",
   "comingSoon": "Coming soon",
   "plansComingSoonMessage": "These plans are still in the works and can't be purchased yet. Everything in the free version keeps working as usual.",
-  "bankWalletComingSoonMessage": "Bank linking is still in the works. In the meantime, you can create an e-wallet or cash wallet, name it after your bank and log transactions yourself."
+  "bankWalletComingSoonMessage": "Bank linking is still in the works. In the meantime, you can create an e-wallet or cash wallet, name it after your bank and log transactions yourself.",
+  "transactionTypeLabel": "Transaction type",
+  "categoryTypeLabel": "Category type",
+  "clearFilter": "Clear filter"
 }

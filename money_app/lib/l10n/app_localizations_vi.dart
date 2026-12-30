@@ -830,9 +830,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Số dư ví được vá lại cho khớp thực tế.\nKhông phải thu nhập hay chi tiêu nên không tính vào hai dòng trên.';
 
   @override
-  String get moreOptionsSheetTitle => 'Tuỳ chọn khác';
-
-  @override
   String get viewByGroupMenuItem => 'Xem theo nhóm';
 
   @override
@@ -907,6 +904,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get balanceLabel => 'Số dư';
+
+  @override
+  String balanceIncludingHidden(int count) {
+    return 'Số dư (gồm cả $count ví ẩn)';
+  }
 
   @override
   String get couldNotLoadTransactions => 'Không thể tải giao dịch';
@@ -1771,4 +1773,13 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get bankWalletComingSoonMessage =>
       'Liên kết ngân hàng đang được hoàn thiện. Trong lúc chờ, bạn có thể tạo ví điện tử hoặc ví tiền mặt, đặt tên theo ngân hàng và tự ghi giao dịch.';
+
+  @override
+  String get transactionTypeLabel => 'Loại giao dịch';
+
+  @override
+  String get categoryTypeLabel => 'Loại danh mục';
+
+  @override
+  String get clearFilter => 'Bỏ lọc';
 }

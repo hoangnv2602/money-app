@@ -20,6 +20,7 @@ import '../../domain/entities/wallet.dart';
 import '../../domain/repositories/wallet_repository.dart';
 import '../../../../core/finance/finance_calculator.dart';
 import '../../../../core/utils/app_money_format.dart';
+import '../../../../core/utils/app_percent.dart';
 import '../../../recurring_transaction/presentation/pages/recurring_transaction_list_page.dart';
 import '../cubit/wallet_cubit.dart';
 import '../../../device/presentation/pages/device_list_page.dart';
@@ -489,7 +490,7 @@ class _WalletListPageContent extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                '${(progress * 100).toInt()}%',
+                                progressPercentText(progress * 100),
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,

@@ -830,9 +830,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The wallet balance was patched to match reality.\nNot income or expense, so it\'s not counted in the two rows above.';
 
   @override
-  String get moreOptionsSheetTitle => 'More options';
-
-  @override
   String get viewByGroupMenuItem => 'View by group';
 
   @override
@@ -907,6 +904,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get balanceLabel => 'Balance';
+
+  @override
+  String balanceIncludingHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hidden wallets',
+      one: '1 hidden wallet',
+    );
+    return 'Balance (including $_temp0)';
+  }
 
   @override
   String get couldNotLoadTransactions => 'Couldn\'t load transactions';
@@ -1771,4 +1779,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bankWalletComingSoonMessage =>
       'Bank linking is still in the works. In the meantime, you can create an e-wallet or cash wallet, name it after your bank and log transactions yourself.';
+
+  @override
+  String get transactionTypeLabel => 'Transaction type';
+
+  @override
+  String get categoryTypeLabel => 'Category type';
+
+  @override
+  String get clearFilter => 'Clear filter';
 }

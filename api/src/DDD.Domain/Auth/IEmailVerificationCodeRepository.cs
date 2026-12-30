@@ -2,9 +2,9 @@ namespace DDD.Auth;
 
 public interface IEmailVerificationCodeRepository
 {
-    Task<EmailVerificationCode?> GetAsync(Guid customerId);
+    Task<EmailVerificationCode?> GetAsync(string email);
 
-    /// <summary>Thêm mới, hoặc ghi đè mã cũ của tài khoản này.</summary>
+    /// <summary>Thêm mới, hoặc ghi đè mã cũ của email này. Tiện thể dọn những dòng đã quá cũ.</summary>
     Task SaveAsync(EmailVerificationCode code);
 
     /// <summary>
@@ -12,7 +12,7 @@ public interface IEmailVerificationCodeRepository
     /// Phải là một câu lệnh duy nhất: đọc rồi mới ghi thì gửi trăm yêu cầu cùng lúc là vượt
     /// được giới hạn.
     /// </summary>
-    Task<bool> TryUseAttemptAsync(Guid customerId, int maxAttempts, DateTime now);
+    Task<bool> TryUseAttemptAsync(string email, int maxAttempts, DateTime now);
 
-    Task DeleteAsync(Guid customerId);
+    Task DeleteAsync(string email);
 }

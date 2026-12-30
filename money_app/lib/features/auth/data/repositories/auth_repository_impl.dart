@@ -61,9 +61,13 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<String> register(String email, String password, String name) async {
+  Future<EmailVerification> sendRegistrationCode(String email) =>
+      remoteDataSource.sendRegistrationCode(email);
+
+  @override
+  Future<String> register(String email, String password, String name, String code) async {
     // Đăng ký cũng trả về cặp token dùng được ngay, không cần gọi login thêm lần nữa.
-    return _storeTokens(await remoteDataSource.register(email, password, name));
+    return _storeTokens(await remoteDataSource.register(email, password, name, code));
   }
 
   @override

@@ -618,7 +618,7 @@
   "@leaveWalletMessage": {"placeholders": {"wallet": {"type": "String"}, "owner": {"type": "String"}}},
   "verifyEmail": "Verify email",
   "emailNotVerified": "Not verified",
-  "verifyLater": "Later",
+  "wrongEmailGoBack": "Wrong email? Go back and fix it",
   "verifyEmailReason": "Wallet invitations are sent by email, so the app needs to know this address is yours.",
   "verifyEmailToSeeInvitations": "Verify your email to see invitations",
   "verificationCodeSent": "We sent a 6-digit code to {email}. It is valid for 15 minutes. Check your spam folder too.",

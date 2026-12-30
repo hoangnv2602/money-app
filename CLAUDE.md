@@ -71,9 +71,10 @@ Thấy route kiểu `/api/wallets/customer/{customerId}` thì đó là route cho
 dịch do chính họ ghi. **Mọi tổng gộp nhiều ví phải bỏ ví người khác chia sẻ**, cả ở API lẫn ở app; chỉ
 khi xem riêng đúng ví đó mới tính.
 
-**Lời mời gửi theo email nên phải có `Customer.EmailVerified`.** Ai cũng đăng ký được bằng email của
-người khác; chỗ nào cho quyền dựa vào email khớp nhau mà quên kiểm tra cờ này là lộ dữ liệu. Chưa xác
-minh thì API trả 403 `EMAIL_NOT_VERIFIED` và app mở `VerifyEmailPage`.
+**Lời mời gửi theo email nên phải có `Customer.EmailVerified`.** Đăng ký mới thì nhập đúng mã gửi qua
+email mới tạo tài khoản, nên cờ này luôn bật. Nhưng tài khoản tạo từ trang quản trị thì chưa ai chứng
+minh giữ email đó; chỗ nào cho quyền dựa vào email khớp nhau mà quên kiểm tra cờ này là lộ dữ liệu. Chưa
+xác minh thì API trả 403 `EMAIL_NOT_VERIFIED` và app mở `VerifyEmailPage`.
 
 ## Ngôn ngữ
 

@@ -12,15 +12,15 @@ public class EmailVerificationCodeRepository : IEmailVerificationCodeRepository
         _context = context;
     }
 
-    public async Task<EmailVerificationCode?> GetAsync(Guid customerId) =>
+    public async Task<EmailVerificationCode?> GetAsync(string email) =>
         await _context.EmailVerificationCodes
             .AsNoTracking()
-            .FirstOrDefaultAsync(c => c.CustomerId == customerId);
+            .FirstOrDefaultAsync(c => c.Email == email);
 
     public async Task SaveAsync(EmailVerificationCode code)
     {
         var current = await _context.EmailVerificationCodes
-            .FirstOrDefaultAsync(c => c.CustomerId == code.CustomerId);
+            .FirstOrDefaultAsync(c => c.Email == code.Email);
 
         if (current == null)
             _context.EmailVerificationCodes.Add(code);
@@ -28,15 +28,19 @@ public class EmailVerificationCodeRepository : IEmailVerificationCodeRepository
             _context.Entry(current).CurrentValues.SetValues(code);
 
         await _context.SaveChangesAsync();
+
+        // Người xin mã rồi bỏ dở không bao giờ có tài khoản; giữ email của họ mãi là thừa.
+        var expired = code.SentAt.AddDays(-2);
+        await _context.EmailVerificationCodes.Where(c => c.SentAt < expired).ExecuteDeleteAsync();
     }
 
-    public async Task<bool> TryUseAttemptAsync(Guid customerId, int maxAttempts, DateTime now) =>
+    public async Task<bool> TryUseAttemptAsync(string email, int maxAttempts, DateTime now) =>
         await _context.EmailVerificationCodes
-            .Where(c => c.CustomerId == customerId && c.Attempts < maxAttempts && c.ExpiresAt > now)
+            .Where(c => c.Email == email && c.Attempts < maxAttempts && c.ExpiresAt > now)
             .ExecuteUpdateAsync(s => s.SetProperty(c => c.Attempts, c => c.Attempts + 1)) > 0;
 
-    public async Task DeleteAsync(Guid customerId) =>
+    public async Task DeleteAsync(string email) =>
         await _context.EmailVerificationCodes
-            .Where(c => c.CustomerId == customerId)
+            .Where(c => c.Email == email)
             .ExecuteDeleteAsync();
 }

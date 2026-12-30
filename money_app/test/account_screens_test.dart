@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/core/errors/app_exception.dart';
 import 'package:money_app/features/auth/domain/entities/email_verification.dart';
+import 'package:money_app/features/auth/domain/entities/user.dart';
 import 'package:money_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:money_app/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:money_app/features/auth/presentation/pages/delete_account_page.dart';
 import 'package:money_app/features/auth/presentation/pages/forgot_password_page.dart';
+import 'package:money_app/features/auth/presentation/pages/login_page.dart';
+import 'package:money_app/features/auth/presentation/pages/register_page.dart';
 import 'package:money_app/features/auth/presentation/pages/verify_email_page.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 
@@ -17,7 +21,29 @@ class _FakeAuthRepository implements AuthRepository {
   final List<String> codes = [];
   int sent = 0;
   bool alreadyVerified = false;
+  final List<String> registrations = [];
+  final List<String> registrationCodes = [];
   Object? failure;
+
+  @override
+  Future<EmailVerification> sendRegistrationCode(String email) async {
+    if (failure case final f?) throw f;
+    registrationCodes.add(email);
+    return EmailVerification(email: email, resendAfterSeconds: 2);
+  }
+
+  @override
+  Future<String> register(String email, String password, String name, String code) async {
+    if (failure case final f?) throw f;
+    registrations.add('$email $name $code');
+    return 'token';
+  }
+
+  @override
+  Future<bool> isLoggedIn() async => registrations.isNotEmpty;
+
+  @override
+  Future<User?> getCurrentUser() async => const User(id: 'u', email: 'x', name: 'x');
 
   @override
   Future<EmailVerification> sendEmailVerification() async {
@@ -101,7 +127,7 @@ void main() {
         tester,
         Builder(
           builder: (context) => TextButton(
-            onPressed: () async => result = await VerifyEmailPage.open(context, canSkip: true),
+            onPressed: () async => result = await VerifyEmailPage.open(context),
             child: const Text('mở'),
           ),
         ),
@@ -130,7 +156,7 @@ void main() {
       expect(result, isTrue);
     });
 
-    testWidgets('mã sai thì ở lại và nói lý do; bấm Để sau thì chưa xác minh', (tester) async {
+    testWidgets('mã sai thì ở lại và nói lý do; quay ra thì chưa xác minh', (tester) async {
       await openVerify(tester);
       repository.failure = const AppException('Mã không đúng.');
       await tester.enterText(find.byType(TextField), '999999');
@@ -142,7 +168,7 @@ void main() {
       expect(find.text('Mã không đúng.'), findsOneWidget);
       expect(result, isNull);
 
-      await tester.tap(find.text('Để sau'));
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(result, isFalse);
     });
@@ -166,6 +192,88 @@ void main() {
       await openVerify(tester);
       await tester.pumpAndSettle();
       expect(result, isTrue);
+    });
+  });
+
+  group('đăng ký', () {
+    Future<void> openForm(WidgetTester tester, Widget page) async {
+      sl.registerFactory<AuthCubit>(() => AuthCubit(repository));
+      await tester.binding.setSurfaceSize(const Size(400, 1000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(MaterialApp.router(
+        locale: const Locale('vi'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: GoRouter(routes: [
+          GoRoute(path: '/', builder: (_, _) => page),
+          GoRoute(path: '/main', builder: (_, _) => const Text('đã vào app')),
+        ]),
+      ));
+      if (page is LoginPage) {
+        await tester.tap(find.textContaining('Đăng ký'));
+        await tester.pumpAndSettle();
+      }
+    }
+
+    Future<void> fill(WidgetTester tester, String email) async {
+      await tester.enterText(find.widgetWithText(TextFormField, 'Họ và tên'), 'Lan');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Email'), email);
+      for (final label in ['Mật khẩu', 'Xác nhận mật khẩu']) {
+        final field = find.widgetWithText(TextFormField, label);
+        if (field.evaluate().isNotEmpty) await tester.enterText(field, 'mat-khau');
+      }
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Tạo tài khoản'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    Future<void> enterCode(WidgetTester tester, String code) async {
+      await tester.enterText(find.byType(TextField).last, code);
+      await tester.pump();
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Xác minh'));
+      await tester.pumpAndSettle();
+    }
+
+    for (final page in const [LoginPage(), RegisterPage()]) {
+      testWidgets('$page: đúng mã mới tạo tài khoản rồi vào thẳng app', (tester) async {
+        await openForm(tester, page);
+        await fill(tester, ' lan@test.local ');
+        expect(repository.registrationCodes, ['lan@test.local']);
+        expect(repository.registrations, isEmpty);
+
+        repository.failure = const AppException('Mã không đúng.');
+        await enterCode(tester, '000000');
+        expect(find.text('Mã không đúng.'), findsOneWidget);
+
+        repository.failure = null;
+        await enterCode(tester, '123456');
+        expect(repository.registrations, ['lan@test.local Lan 123456']);
+        expect(find.text('đã vào app'), findsOneWidget);
+      });
+    }
+
+    testWidgets('gõ nhầm email thì quay lại sửa, form còn nguyên, chưa có tài khoản nào',
+        (tester) async {
+      await openForm(tester, const LoginPage());
+      await fill(tester, 'nham@test.local');
+      await tester.tap(find.text('Sai email? Quay lại sửa'));
+      await tester.pumpAndSettle();
+
+      expect(repository.registrations, isEmpty);
+      expect(find.text('Lan'), findsOneWidget);
+
+      await fill(tester, 'dung@test.local');
+      expect(repository.registrationCodes, ['nham@test.local', 'dung@test.local']);
+      expect(find.textContaining('dung@test.local'), findsWidgets);
+    });
+
+    testWidgets('email đã có tài khoản thì báo ngay trên form', (tester) async {
+      await openForm(tester, const LoginPage());
+      repository.failure = const AppException('Email này đã có tài khoản.');
+      await fill(tester, 'co-roi@test.local');
+
+      expect(find.text('Email này đã có tài khoản.'), findsOneWidget);
+      expect(find.text('Xác minh'), findsNothing);
     });
   });
 

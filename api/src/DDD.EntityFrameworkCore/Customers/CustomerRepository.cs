@@ -126,6 +126,10 @@ public class CustomerRepository : ICustomerRepository
                 .Where(t => t.Email == email && t.UserType == AccountType.Customer)
                 .ExecuteDeleteAsync();
 
+            var codeKey = EmailVerificationCode.KeyOf(email);
+            await _context.EmailVerificationCodes
+                .Where(c => c.Email == codeKey).ExecuteDeleteAsync();
+
             // Lời mời chưa trả lời chỉ gắn theo email, cùng lý do như trên: ai đăng ký lại
             // email này sẽ thấy lời mời vốn gửi cho người cũ.
             var invitedEmail = WalletShare.NormalizeEmail(email);

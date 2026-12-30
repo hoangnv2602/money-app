@@ -27,6 +27,7 @@ public class AuthServiceTests
     private readonly ICustomerDeviceService _devices = Substitute.For<ICustomerDeviceService>();
     private readonly IGoogleAuthVerifier _googleAuthVerifier = Substitute.For<IGoogleAuthVerifier>();
     private readonly ICustomerService _customerService = Substitute.For<ICustomerService>();
+    private readonly IEmailCodeService _emailCodes = Substitute.For<IEmailCodeService>();
     private readonly AuthOptions _options = new()
     {
         AccessTokenLifetimeMinutes = 60,
@@ -37,7 +38,7 @@ public class AuthServiceTests
 
     private AuthService CreateService() => new(
         _customers, _admins, _roles, _refreshTokens, _passwordHasher, _jwtService, _notifications, _options,
-        _currentUser, _resetTokens, _emailService, _devices, _googleAuthVerifier, _customerService);
+        _currentUser, _resetTokens, _emailService, _devices, _googleAuthVerifier, _customerService, _emailCodes);
 
     private static DeviceRegistrationDto TestDevice => new()
     {
@@ -187,6 +188,54 @@ public class AuthServiceTests
         Assert.Equal("access-token", response.AccessToken);
         Assert.False(string.IsNullOrWhiteSpace(response.RefreshToken));
         await _refreshTokens.Received(1).AddAsync(Arg.Any<RefreshToken>());
+    }
+
+    private static RegisterRequest RegisterOf(string email) => new()
+    {
+        Email = email, Password = "Test@12345", FullName = "New User", Code = "123456", Device = TestDevice
+    };
+
+    [Fact]
+    public async Task Đăng_ký_đúng_mã_thì_tạo_tài_khoản_đã_xác_minh_và_bỏ_mã()
+    {
+        _customers.GetByEmailAsync("new@test.local").Returns((Customer?)null);
+        Customer? saved = null;
+        await _customers.AddAsync(Arg.Do<Customer>(c => saved = c));
+
+        await CreateService().RegisterAsync(RegisterOf(" new@test.local "));
+
+        Assert.Equal("new@test.local", saved!.Email);
+        Assert.True(saved.EmailVerified);
+        await _emailCodes.Received(1).EnsureCorrectAsync("new@test.local", "123456");
+        await _emailCodes.Received(1).ForgetAsync("new@test.local");
+    }
+
+    [Fact]
+    public async Task Đăng_ký_sai_mã_thì_không_tạo_gì_cả()
+    {
+        _customers.GetByEmailAsync("new@test.local").Returns((Customer?)null);
+        _emailCodes.EnsureCorrectAsync(Arg.Any<string>(), Arg.Any<string?>())
+            .Returns(Task.FromException(new ArgumentException("Mã không đúng.")));
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => CreateService().RegisterAsync(RegisterOf("new@test.local")));
+
+        await _customers.DidNotReceive().AddAsync(Arg.Any<Customer>());
+        await _emailCodes.DidNotReceive().ForgetAsync(Arg.Any<string>());
+    }
+
+    [Fact]
+    public async Task Xin_mã_đăng_ký_bằng_email_hỏng_hoặc_đã_có_tài_khoản_thì_không_gửi_thư()
+    {
+        var existing = ArrangeCustomer();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => CreateService()
+            .SendRegistrationCodeAsync(new SendRegistrationCodeRequest { Email = existing.Email }));
+        foreach (var bad in new[] { "", "khong-phai-email", "lan@localhost", "Lan <lan@test.local>" })
+            await Assert.ThrowsAsync<ArgumentException>(() => CreateService()
+                .SendRegistrationCodeAsync(new SendRegistrationCodeRequest { Email = bad }));
+
+        await _emailCodes.DidNotReceive().SendAsync(Arg.Any<string>());
     }
 
     [Fact]

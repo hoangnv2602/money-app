@@ -9,19 +9,55 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/form_save_bar.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/entities/email_verification.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../cubit/auth_cubit.dart';
 
 /// Nhập mã 6 số gửi tới email. Trả về true khi đã xác minh xong.
 class VerifyEmailPage extends StatefulWidget {
-  /// Ngay sau khi đăng ký thì cho bỏ qua: chỉ chia sẻ ví mới cần email đã xác minh.
-  final bool canSkip;
+  final Future<EmailVerification> Function() _sendCode;
+  final Future<void> Function(String code) _confirmCode;
 
-  const VerifyEmailPage({super.key, this.canSkip = false});
+  /// Có sẵn khi đang đăng ký: mã đầu tiên đã gửi trước lúc mở màn này, để "email đã có tài
+  /// khoản" hiện ngay ở form đăng ký.
+  final EmailVerification? _alreadySent;
 
-  static Future<bool> open(BuildContext context, {bool canSkip = false}) async =>
-      await Navigator.of(context).push<bool>(
-          MaterialPageRoute(builder: (_) => VerifyEmailPage(canSkip: canSkip))) ??
-      false;
+  /// Xác minh bù cho tài khoản đang đăng nhập.
+  VerifyEmailPage({super.key})
+      : _sendCode = sl<AuthRepository>().sendEmailVerification,
+        _confirmCode = sl<AuthRepository>().confirmEmail,
+        _alreadySent = null;
+
+  const VerifyEmailPage._registration(this._alreadySent, this._sendCode, this._confirmCode);
+
+  static Future<bool> open(BuildContext context) => _push(context, VerifyEmailPage());
+
+  /// Gửi mã, chờ nhập đúng, tạo tài khoản rồi đăng nhập. Bỏ dở giữa chừng thì chưa có gì
+  /// được tạo, và form phía dưới còn nguyên để sửa email.
+  static Future<void> register(
+    BuildContext context,
+    AuthCubit cubit, {
+    required String email,
+    required String password,
+    required String name,
+  }) async {
+    final address = email.trim();
+    final sent = await cubit.sendRegistrationCode(address);
+    if (sent == null || !context.mounted) return;
+
+    final registered = await _push(
+      context,
+      VerifyEmailPage._registration(
+        sent,
+        () => sl<AuthRepository>().sendRegistrationCode(address),
+        (code) => cubit.register(address, password, name, code),
+      ),
+    );
+    if (registered) await cubit.checkAuthStatus();
+  }
+
+  static Future<bool> _push(BuildContext context, VerifyEmailPage page) async =>
+      await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => page)) ?? false;
 
   @override
   State<VerifyEmailPage> createState() => _VerifyEmailPageState();
@@ -41,7 +77,11 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
   @override
   void initState() {
     super.initState();
-    _send();
+    if (widget._alreadySent case final sent?) {
+      _showSent(sent);
+    } else {
+      _send();
+    }
   }
 
   @override
@@ -64,25 +104,29 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
     });
 
     try {
-      final result = await sl<AuthRepository>().sendEmailVerification();
+      final result = await widget._sendCode();
       if (!mounted) return;
       if (result.alreadyVerified) {
         Navigator.pop(context, true);
         return;
       }
 
-      _sentTo = result.email;
-      _resendAt = DateTime.now().add(Duration(seconds: result.resendAfterSeconds));
-      _timer?.cancel();
-      _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-        if (_secondsLeft == 0) timer.cancel();
-        setState(() {});
-      });
+      _showSent(result);
     } catch (e) {
       if (mounted) _error = AppException.from(e).message;
     } finally {
       if (mounted) setState(() => _sending = false);
     }
+  }
+
+  void _showSent(EmailVerification sent) {
+    _sentTo = sent.email;
+    _resendAt = DateTime.now().add(Duration(seconds: sent.resendAfterSeconds));
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_secondsLeft == 0) timer.cancel();
+      setState(() {});
+    });
   }
 
   Future<void> _confirm() async {
@@ -92,7 +136,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
     });
 
     try {
-      await sl<AuthRepository>().confirmEmail(_codeController.text);
+      await widget._confirmCode(_codeController.text);
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
@@ -111,13 +155,6 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.verifyEmail),
-        actions: [
-          if (widget.canSkip)
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.verifyLater),
-            ),
-        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -175,6 +212,13 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                 child: Text(_secondsLeft == 0
                     ? l10n.resendCode
                     : l10n.resendCodeIn(_secondsLeft)),
+              ),
+            ),
+          if (widget._alreadySent != null)
+            Center(
+              child: TextButton(
+                onPressed: _confirming ? null : () => Navigator.pop(context, false),
+                child: Text(l10n.wrongEmailGoBack),
               ),
             ),
         ],

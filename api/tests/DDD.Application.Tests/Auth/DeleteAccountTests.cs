@@ -37,7 +37,8 @@ public class DeleteAccountTests
         Substitute.For<IRefreshTokenRepository>(), _passwordHasher, Substitute.For<IJwtService>(),
         Substitute.For<INotificationService>(), new AuthOptions(), _currentUser,
         Substitute.For<IPasswordResetTokenRepository>(), Substitute.For<IEmailService>(),
-        Substitute.For<ICustomerDeviceService>(), _google, Substitute.For<ICustomerService>());
+        Substitute.For<ICustomerDeviceService>(), _google, Substitute.For<ICustomerService>(),
+        Substitute.For<IEmailCodeService>());
 
     private void GoogleReturns(string email, bool verified = true) =>
         _google.VerifyAsync("token", Arg.Any<CancellationToken>())

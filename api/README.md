@@ -90,15 +90,22 @@ Swagger UI ở `/swagger` (chỉ môi trường Development).
 
 ## Xác minh email
 
-Đăng ký xong dùng app được ngay, nhưng **chia sẻ ví thì phải xác minh email trước**: lời mời gửi theo
-email, mà ai cũng đăng ký được bằng email của người khác. Chưa xác minh thì các endpoint mời / xem lời
-mời / nhận lời mời trả 403 với mã `EMAIL_NOT_VERIFIED`.
+Đăng ký có hai bước, **đúng mã thì mới tạo tài khoản**. Gõ nhầm email thì người lạ chỉ nhận một thư mã,
+không có tài khoản nào đứng tên họ nên không có thư nào khác.
 
-- `POST /api/auth/email-verification` gửi mã 6 số (hiệu lực 15 phút, nhập tối đa 5 lần, cách nhau 60
-  giây, tối đa 10 thư/ngày).
-- `POST /api/auth/email-verification/confirm` với `{ "code": "..." }`.
-- Đặt lại mật khẩu qua thư và đăng nhập Google cũng tính là đã xác minh. Đăng nhập Google vào tài khoản
-  **chưa** xác minh thì mật khẩu và mọi phiên cũ bị huỷ, vì người tạo ra nó chưa từng chứng minh giữ email.
+- `POST /api/auth/register/code` với `{ "email": "..." }` gửi mã 6 số: hiệu lực 15 phút, nhập tối đa 5
+  lần, cách nhau 60 giây, mỗi địa chỉ tối đa 10 thư/ngày.
+- `POST /api/auth/register` gửi kèm `code`.
+
+Lời mời dùng chung ví gửi được tới cả người chưa có tài khoản. Họ đăng ký bằng đúng email đó là thấy lời
+mời ngay.
+
+Tài khoản tạo từ trang quản trị, hoặc có từ trước khi có bước nhập mã, thì chưa xác minh: các endpoint
+mời / xem / nhận lời mời trả 403 `EMAIL_NOT_VERIFIED`, và app cho xác minh bù qua
+`POST /api/auth/email-verification` rồi `.../confirm`.
+
+Đặt lại mật khẩu qua thư và đăng nhập Google cũng tính là đã xác minh. Đăng nhập Google vào tài khoản
+**chưa** xác minh thì mật khẩu và mọi phiên cũ bị huỷ, vì người tạo ra nó chưa từng chứng minh giữ email.
 
 ## Mô hình phân quyền
 

@@ -8,13 +8,14 @@ namespace DDD.Application.Tests.Auth;
 
 public class EmailVerificationTests
 {
-    private readonly Customer _me = new() { Email = "lan@example.com", FullName = "Lan" };
+    private readonly Customer _me = new() { Email = "Lan@Example.com", FullName = "Lan" };
     private readonly ICustomerRepository _customers = Substitute.For<ICustomerRepository>();
     private readonly IEmailVerificationCodeRepository _codes = Substitute.For<IEmailVerificationCodeRepository>();
     private readonly IPasswordHasher _hasher = Substitute.For<IPasswordHasher>();
     private readonly IEmailService _email = Substitute.For<IEmailService>();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
 
+    private const string Key = "lan@example.com";
     private EmailVerificationCode? _saved;
     private string _sentCode = "";
 
@@ -26,13 +27,14 @@ public class EmailVerificationTests
         _hasher.Verify(Arg.Any<string>(), Arg.Any<string>())
             .Returns(c => c.ArgAt<string>(1) == "hash:" + c.ArgAt<string>(0));
         _codes.SaveAsync(Arg.Do<EmailVerificationCode>(c => _saved = c));
-        _codes.GetAsync(_me.Id).Returns(_ => _saved);
-        _codes.TryUseAttemptAsync(_me.Id, Arg.Any<int>(), Arg.Any<DateTime>()).Returns(true);
+        _codes.GetAsync(Key).Returns(_ => _saved);
+        _codes.TryUseAttemptAsync(Key, Arg.Any<int>(), Arg.Any<DateTime>()).Returns(true);
         _email.SendVerificationCodeEmailAsync(_me.Email, Arg.Do<string>(c => _sentCode = c), Arg.Any<int>())
             .Returns(true);
     }
 
-    private EmailVerificationService CreateService() => new(_customers, _codes, _hasher, _email, _currentUser);
+    private EmailVerificationService CreateService() =>
+        new(_customers, new EmailCodeService(_codes, _hasher, _email), _currentUser);
 
     private static ConfirmEmailRequest Code(string code) => new() { Code = code };
 
@@ -47,7 +49,7 @@ public class EmailVerificationTests
         await CreateService().ConfirmAsync(Code($" {_sentCode} "));
 
         await _customers.Received(1).MarkEmailVerifiedAsync(_me.Id);
-        await _codes.Received(1).DeleteAsync(_me.Id);
+        await _codes.Received(1).DeleteAsync(Key);
     }
 
     [Fact]
@@ -57,7 +59,7 @@ public class EmailVerificationTests
 
         await Assert.ThrowsAsync<ArgumentException>(() => CreateService().ConfirmAsync(Code("khác")));
 
-        _codes.TryUseAttemptAsync(_me.Id, Arg.Any<int>(), Arg.Any<DateTime>()).Returns(false);
+        _codes.TryUseAttemptAsync(Key, Arg.Any<int>(), Arg.Any<DateTime>()).Returns(false);
         await Assert.ThrowsAsync<ArgumentException>(() => CreateService().ConfirmAsync(Code(_sentCode)));
 
         await _customers.DidNotReceive().MarkEmailVerifiedAsync(Arg.Any<Guid>());
@@ -79,7 +81,7 @@ public class EmailVerificationTests
         var now = DateTime.UtcNow;
         _saved = new EmailVerificationCode
         {
-            CustomerId = _me.Id, SendCount = 10, SentAt = now.AddHours(-1), WindowStartedAt = now.AddHours(-5)
+            Email = Key, SendCount = 10, SentAt = now.AddHours(-1), WindowStartedAt = now.AddHours(-5)
         };
         await Assert.ThrowsAsync<ArgumentException>(() => CreateService().SendCodeAsync());
 

@@ -18,6 +18,13 @@ public interface IAuthService
     /// </exception>
     Task<LoginResponse> GoogleLoginAsync(GoogleLoginRequest request);
 
+    /// <summary>Bước một của đăng ký: gửi mã tới email. Chưa tạo tài khoản nào.</summary>
+    /// <exception cref="ArgumentException">Email không hợp lệ hoặc đã nhận quá nhiều mã.</exception>
+    /// <exception cref="InvalidOperationException">Email đã có tài khoản, hoặc không gửi được thư.</exception>
+    Task<EmailVerificationSentDto> SendRegistrationCodeAsync(SendRegistrationCodeRequest request);
+
+    /// <summary>Bước hai: đúng mã thì mới tạo tài khoản, và email coi như đã xác minh.</summary>
+    /// <exception cref="ArgumentException">Mã sai hoặc hết hạn.</exception>
     Task<LoginResponse> RegisterAsync(RegisterRequest request);
     Task<LoginResponse> AdminRegisterAsync(string email, string password, string fullName, string? phoneNumber, Guid? roleId);
     Task<LoginResponse> RefreshTokenAsync(string refreshToken);

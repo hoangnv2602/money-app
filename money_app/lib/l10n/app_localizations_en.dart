@@ -1923,7 +1923,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailNotVerified => 'Not verified';
 
   @override
-  String get verifyLater => 'Later';
+  String get wrongEmailGoBack => 'Wrong email? Go back and fix it';
 
   @override
   String get verifyEmailReason =>

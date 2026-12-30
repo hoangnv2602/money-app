@@ -14,7 +14,10 @@ class LocalDataOwner {
   final SharedPreferences _prefs;
   final LastWalletStore _lastWallet;
 
-  LocalDataOwner(this._database, this._prefs, this._lastWallet);
+  /// Dọn những gì của tài khoản nằm ngoài SQLite, như mã PIN khoá app.
+  final Future<void> Function()? onWiped;
+
+  LocalDataOwner(this._database, this._prefs, this._lastWallet, {this.onWiped});
 
   /// Gọi khi vừa đăng nhập: dữ liệu không chắc là của [customerId] thì xoá trước đã.
   Future<void> claim(String customerId) async {
@@ -41,5 +44,6 @@ class LocalDataOwner {
     });
     await _lastWallet.write(null);
     await _prefs.remove(StorageKeys.localDataOwner);
+    await onWiped?.call();
   }
 }

@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../app_lock/presentation/cubit/app_lock_cubit.dart';
+import '../../../app_lock/presentation/pages/app_lock_page.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -208,6 +210,16 @@ class _WalletListPageContent extends StatelessWidget {
                     iconColor: Colors.blue,
                     label: l10n.changePassword,
                     onTap: () => _openChangePassword(context),
+                  ),
+                  BlocBuilder<AppLockCubit, AppLockState>(
+                    bloc: sl<AppLockCubit>(),
+                    builder: (context, state) => _buildMenuItem(
+                      icon: Icons.phonelink_lock,
+                      iconColor: Colors.green,
+                      label: l10n.appLock,
+                      detail: state.enabled ? l10n.appLockOn : l10n.appLockOff,
+                      onTap: () => _push(context, const AppLockPage()),
+                    ),
                   ),
                   _buildMenuItem(
                     icon: Icons.devices_outlined,

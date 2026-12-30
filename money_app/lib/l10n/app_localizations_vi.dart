@@ -1940,4 +1940,77 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get confirmCode => 'Xác minh';
+
+  @override
+  String get appLock => 'Khoá app';
+
+  @override
+  String get appLockWithPin => 'Khoá bằng mã PIN';
+
+  @override
+  String get appLockOn => 'Đang bật';
+
+  @override
+  String get appLockOff => 'Đang tắt';
+
+  @override
+  String get appLockExplain =>
+      'App tự khoá khi mở lại, hoặc khi bạn rời app từ 30 giây trở lên. Đăng xuất thì khoá app cũng tắt.';
+
+  @override
+  String get unlockWithBiometrics => 'Mở bằng vân tay hoặc khuôn mặt';
+
+  @override
+  String get biometricReason => 'Xác nhận là bạn để mở app';
+
+  @override
+  String get changePin => 'Đổi mã PIN';
+
+  @override
+  String get createPin => 'Đặt mã PIN';
+
+  @override
+  String get createPinHint => 'Chọn 6 số chỉ mình bạn biết';
+
+  @override
+  String get repeatPin => 'Nhập lại mã PIN';
+
+  @override
+  String get repeatPinHint => 'Nhập đúng 6 số bạn vừa chọn';
+
+  @override
+  String get enterPin => 'Nhập mã PIN';
+
+  @override
+  String get enterCurrentPin => 'Nhập mã PIN hiện tại';
+
+  @override
+  String get wrongPin => 'Mã PIN không đúng';
+
+  @override
+  String get pinMismatch =>
+      'Hai lần nhập không giống nhau. Hãy đặt lại từ đầu.';
+
+  @override
+  String get pinTooEasy => 'Mã này quá dễ đoán. Hãy chọn mã khác.';
+
+  @override
+  String get pinErase => 'Xoá một số';
+
+  @override
+  String get forgotPin => 'Quên mã PIN';
+
+  @override
+  String get forgotPinExplain =>
+      'Bạn sẽ được đăng xuất. Đăng nhập lại là vào được và đặt mã PIN mới. Dữ liệu trong máy vẫn còn nguyên.';
+
+  @override
+  String pinTryAgainIn(int seconds) {
+    return 'Nhập sai quá nhiều. Thử lại sau $seconds giây.';
+  }
+
+  @override
+  String pinDigitsEntered(int count, int total) {
+    return 'Đã nhập $count trên $total số';
+  }
 }

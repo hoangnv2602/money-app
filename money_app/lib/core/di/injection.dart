@@ -15,6 +15,9 @@ import '../settings/overview_display_mode_cubit.dart';
 import '../settings/week_start_cubit.dart';
 import '../settings/money_format_cubit.dart';
 import '../settings/date_format_cubit.dart';
+import '../../features/app_lock/data/app_lock_store.dart';
+import '../../features/app_lock/data/biometric_auth.dart';
+import '../../features/app_lock/presentation/cubit/app_lock_cubit.dart';
 import '../../features/wallet_share/data/datasources/wallet_share_remote_datasource.dart';
 import '../../features/wallet_share/data/repositories/wallet_share_repository_impl.dart';
 import '../../features/wallet_share/domain/repositories/wallet_share_repository.dart';
@@ -105,6 +108,9 @@ Future<void> initializeDependencies() async {
   // Danh tính thiết bị: luồng đăng nhập cần trước cả khi có token.
   sl.registerLazySingleton<DeviceIdentity>(() => DeviceIdentity(sl<SharedPreferences>()));
   sl.registerSingleton<FlutterSecureStorage>(const FlutterSecureStorage());
+  sl.registerSingleton<AppLockCubit>(
+    AppLockCubit(AppLockStore(sl<FlutterSecureStorage>()), BiometricAuth()),
+  );
   sl.registerSingleton<Connectivity>(Connectivity());
 
   // ========== Logger ==========
@@ -220,9 +226,13 @@ Future<void> initializeDependencies() async {
         sl<AppDatabase>(),
         sl<SharedPreferences>(),
         sl<LastWalletStore>(),
+        onWiped: () => sl<AppLockCubit>().disable(),
       ),
       cache: sl<RecordCache>(),
-      onSessionEnded: () => sl<ReminderNotificationScheduler>().cancelAll(),
+      onSessionEnded: () async {
+        await sl<ReminderNotificationScheduler>().cancelAll();
+        await sl<AppLockCubit>().disable();
+      },
     ),
   );
 

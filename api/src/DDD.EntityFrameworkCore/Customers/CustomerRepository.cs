@@ -26,18 +26,39 @@ public class CustomerRepository : ICustomerRepository
             .FirstOrDefaultAsync(c => c.Email == email);
     }
 
-    public async Task<List<Customer>> GetAllAsync(int page = 1, int pageSize = 10)
+    public async Task<List<Customer>> GetAllAsync(int page = 1, int pageSize = 10, string? search = null, string? status = null)
     {
-        return await _context.Customers
+        return await Filter(search, status)
             .OrderByDescending(c => c.CreatedAt)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
     }
 
-    public async Task<int> GetTotalCountAsync()
+    public async Task<int> GetTotalCountAsync(string? search = null, string? status = null)
     {
-        return await _context.Customers.CountAsync();
+        return await Filter(search, status).CountAsync();
+    }
+
+    /// <summary>Danh sách và tổng số phải lọc giống hệt nhau, nếu không số trang sai.</summary>
+    private IQueryable<Customer> Filter(string? search, string? status)
+    {
+        var query = _context.Customers.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLower();
+            query = query.Where(c => c.Email.ToLower().Contains(term)
+                || c.FullName.ToLower().Contains(term)
+                || (c.PhoneNumber != null && c.PhoneNumber.Contains(term)));
+        }
+
+        return status switch
+        {
+            "active" => query.Where(c => c.IsActive),
+            "inactive" => query.Where(c => !c.IsActive),
+            _ => query
+        };
     }
 
     public async Task<Customer> AddAsync(Customer customer)

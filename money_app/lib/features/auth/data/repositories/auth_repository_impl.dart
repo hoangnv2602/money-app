@@ -6,6 +6,7 @@ import '../../../../core/auth/google_sign_in_config.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/database/local_data_owner.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/sync/record_cache.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/requests/update_customer_request.dart';
@@ -13,9 +14,15 @@ import '../datasources/auth_remote_datasource.dart';
 
 /// Auth repository implementation with offline-first approach
 class AuthRepositoryImpl implements AuthRepository {
+  static const _profileCache = 'profile';
+
   final AuthRemoteDataSource remoteDataSource;
   final FlutterSecureStorage secureStorage;
   final LocalDataOwner localData;
+  final RecordCache cache;
+
+  /// Dọn những gì còn chạy ngoài app sau khi đăng xuất, như lịch báo nhắc nhở.
+  final Future<void> Function()? onSessionEnded;
 
   /// Không dựng `GoogleSignIn` trong constructor: plugin web tự kiểm `clientId` ngay lúc
   /// khởi tạo (không đợi tới lúc gọi `signIn()`), nên dựng sớm là app đứng ngay lúc vào
@@ -26,6 +33,8 @@ class AuthRepositoryImpl implements AuthRepository {
     required this.remoteDataSource,
     required this.secureStorage,
     required this.localData,
+    required this.cache,
+    this.onSessionEnded,
   });
 
   GoogleSignIn get _googleSignInInstance => _googleSignIn ??= GoogleSignIn(
@@ -133,6 +142,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } catch (_) {}
     await secureStorage.delete(key: StorageKeys.authToken);
     await secureStorage.delete(key: StorageKeys.refreshToken);
+    await onSessionEnded?.call();
   }
 
   @override
@@ -158,6 +168,7 @@ class AuthRepositoryImpl implements AuthRepository {
     // Server đã thu hồi mọi refresh token; xoá luôn phiên ở máy để app về màn đăng nhập.
     await secureStorage.delete(key: StorageKeys.authToken);
     await secureStorage.delete(key: StorageKeys.refreshToken);
+    await onSessionEnded?.call();
   }
 
   @override
@@ -184,6 +195,7 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> _forgetEverything() async {
     await secureStorage.delete(key: StorageKeys.authToken);
     await secureStorage.delete(key: StorageKeys.refreshToken);
+    await onSessionEnded?.call();
     await localData.wipe();
   }
 
@@ -192,9 +204,11 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       final user = await remoteDataSource.getCurrentUser();
       await localData.adopt(user.id);
+      await cache.replaceAll(_profileCache, [user.toJson()]);
       return user;
-    } catch (_) {
-      return null;
+    } catch (e) {
+      if (!AppException.from(e).isOffline) return null;
+      return (await cache.read(_profileCache)).map(User.fromJson).firstOrNull;
     }
   }
 

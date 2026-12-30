@@ -59,6 +59,19 @@ class AmountField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasAmount = expression.isNotEmpty;
+
+    // Bàn phím số mở lên (rồi cao thêm một hàng gợi ý khi bắt đầu gõ) là vùng cuộn thấp đi;
+    // máy màn hình nhỏ thì chính ô đang gõ bị đẩy khuất. Chỉ cuộn khi mép dưới bị che.
+    if (isOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        Scrollable.ensureVisible(
+          context,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        );
+      });
+    }
+
     if (prominent) return _buildProminent(context, hasAmount);
 
     return GestureDetector(

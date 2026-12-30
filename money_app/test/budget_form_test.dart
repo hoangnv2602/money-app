@@ -89,6 +89,10 @@ void main() {
   });
 
   testWidgets('chưa nhập số tiền thì không lưu được', (tester) async {
+    tester.view
+      ..physicalSize = const Size(420, 900)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await pumpForm(tester, const BudgetFormArgs(month: 8, year: 2026));
 
     final saveButton = tester.widget<ElevatedButton>(

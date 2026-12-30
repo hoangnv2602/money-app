@@ -1118,7 +1118,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String category,
     String wallet,
   ) {
-    return '$frequency$anchor, automatically records $amount đ ($category) into wallet $wallet.';
+    return '$frequency$anchor, automatically records $amount ($category) into wallet $wallet.';
   }
 
   @override
@@ -1197,7 +1197,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderHintText =>
-      'Reminders currently only show up in the \"Reminders\" list — the app doesn\'t send push notifications yet, so open the app to see what\'s due.';
+      'Your phone will show a notification at the reminder time, even when you\'re offline.';
 
   @override
   String get createReminderAction => 'Create reminder';
@@ -1207,6 +1207,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noGoalsToAttach => 'No goals to attach yet.';
+
+  @override
+  String get reminderHintWeb =>
+      'The web version can\'t send notifications, so check Reminders to see what\'s due. Use the phone app to be notified on time.';
 
   @override
   String get remindersTitle => 'Reminders';
@@ -1233,7 +1237,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderListExplanation =>
-      'Track things that are due, like rent, debts, or reviewing your budget — open the app to see what\'s coming up.';
+      'Track things that are due, like rent, debts, or reviewing your budget, so nothing slips by.';
 
   @override
   String get unmark => 'Unmark';

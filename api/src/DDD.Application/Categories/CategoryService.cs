@@ -125,6 +125,12 @@ public class CategoryService : ICategoryService
 
     public async Task<CategoryDto> CreateCategoryAsync(CreateCategoryRequest request)
     {
+        if (request.Id is { } id && await _categoryRepository.GetByIdAsync(id) is { } existing)
+        {
+            EnsureCanModify(existing);
+            return MapCategoryToDto(existing);
+        }
+
         if (!Enum.IsDefined(typeof(TransactionType), request.TransactionType))
             throw new ArgumentException($"Loại giao dịch không hợp lệ: {request.TransactionType}.");
 
@@ -141,6 +147,7 @@ public class CategoryService : ICategoryService
 
         var category = new Category
         {
+            Id = request.Id ?? Guid.NewGuid(),
             CustomerId = ownerId,
             Name = name,
             Color = request.Color,

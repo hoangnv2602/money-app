@@ -17,7 +17,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/shared/ui/alert-dialog";
-import type { SortDirection } from "@/shared/components/DataTable";
 
 export function AdminUsersPage() {
   const [page, setPage] = useState(1);
@@ -25,13 +24,11 @@ export function AdminUsersPage() {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
   const [filterValues, setFilterValues] = useState<Record<string, string>>({});
-  const [sortKey, setSortKey] = useState<string>("");
-  const [sortDirection, setSortDirection] = useState<SortDirection>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<AdminUserDto | null>(null);
 
-  const { data, isLoading, error } = useAdminUsers({ page, pageSize, search: debouncedSearch });
+  const { data, isLoading, error } = useAdminUsers({ page, pageSize, search: debouncedSearch, status: filterValues.status });
   const { data: rolesData } = useRoles({ pageSize: 100 });
   const createUser = useCreateAdminUser();
   const updateUser = useUpdateAdminUser();
@@ -89,11 +86,6 @@ export function AdminUsersPage() {
     setPage(1);
   }, []);
 
-  const handleSortChange = useCallback((key: string, direction: SortDirection) => {
-    setSortKey(key);
-    setSortDirection(direction);
-  }, []);
-
   const roles = rolesData?.items ?? [];
 
   if (error) {
@@ -127,29 +119,19 @@ export function AdminUsersPage() {
         onSearch={handleSearch}
         filters={[
           {
-            key: "isActive",
+            key: "status",
             label: "Status",
             type: "select",
             options: [
               { label: "All", value: "all" },
-              { label: "Active", value: "true" },
-              { label: "Inactive", value: "false" },
+              { label: "Active", value: "active" },
+              { label: "Inactive", value: "inactive" },
             ],
             placeholder: "All statuses",
-          },
-          {
-            key: "roleId",
-            label: "Role",
-            type: "select",
-            options: roles.map((r: { id: string; name: string }) => ({ label: r.name, value: r.id })),
-            placeholder: "All roles",
           },
         ]}
         filterValues={filterValues}
         onFilterChange={handleFilterChange}
-        sortKey={sortKey}
-        sortDirection={sortDirection}
-        onSortChange={handleSortChange}
       />
 
       <AdminUserDialog

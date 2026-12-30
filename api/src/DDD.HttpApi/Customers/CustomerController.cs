@@ -23,10 +23,11 @@ public class CustomerController : ControllerBase
     public async Task<ActionResult<PagedResult<CustomerDto>>> GetAll(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10,
-        [FromQuery] string? search = null)
+        [FromQuery] string? search = null,
+        [FromQuery] string? status = null)
     {
-        var customers = await _customerService.GetAllAsync(page, pageSize);
-        var total = await _customerService.GetTotalCountAsync();
+        var customers = await _customerService.GetAllAsync(page, pageSize, search, status);
+        var total = await _customerService.GetTotalCountAsync(search, status);
         return Ok(new PagedResult<CustomerDto>(customers, page, pageSize, total));
     }
 

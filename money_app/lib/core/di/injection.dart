@@ -1,5 +1,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
@@ -7,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/app_constants.dart';
 import '../locale/locale_cubit.dart';
+import '../push/push_notification_service.dart';
 import '../settings/theme_mode_cubit.dart';
 import '../settings/overview_display_mode_cubit.dart';
 import '../settings/week_start_cubit.dart';
@@ -23,11 +26,13 @@ import '../../features/device/domain/repositories/device_repository.dart';
 import '../../features/device/presentation/cubit/device_cubit.dart';
 import '../../features/reminder/data/datasources/reminder_remote_datasource.dart';
 import '../../features/reminder/data/repositories/reminder_repository_impl.dart';
+import '../../features/reminder/data/services/reminder_notification_scheduler.dart';
 import '../../features/reminder/domain/repositories/reminder_repository.dart';
 import '../../features/reminder/presentation/cubit/reminder_cubit.dart';
 import '../../features/currency/data/datasources/currency_remote_datasource.dart';
 import '../../features/currency/data/repositories/currency_repository_impl.dart';
 import '../../features/currency/domain/repositories/currency_repository.dart';
+import '../../features/home/data/datasources/home_local_datasource.dart';
 import '../../features/home/data/datasources/home_remote_datasource.dart';
 import '../../features/home/data/repositories/home_repository_impl.dart';
 import '../../features/home/domain/repositories/home_repository.dart';
@@ -68,6 +73,8 @@ import '../finance/finance_service.dart';
 import '../../features/budget/data/datasources/budget_local_datasource.dart';
 import '../../features/category/data/datasources/category_local_datasource.dart';
 import '../sync/sync_api.dart';
+import '../sync/offline_writer.dart';
+import '../sync/record_cache.dart';
 import '../sync/sync_engine.dart';
 import '../device/device_identity.dart';
 import '../preferences/last_wallet_store.dart';
@@ -210,6 +217,8 @@ Future<void> initializeDependencies() async {
         sl<SharedPreferences>(),
         sl<LastWalletStore>(),
       ),
+      cache: sl<RecordCache>(),
+      onSessionEnded: () => sl<ReminderNotificationScheduler>().cancelAll(),
     ),
   );
 
@@ -224,6 +233,11 @@ Future<void> initializeDependencies() async {
   sl.registerLazySingleton<SyncApi>(() => SyncApiImpl(sl<ApiService>()));
   sl.registerLazySingleton<SyncEngine>(
     () => SyncEngine(sl<AppDatabase>(), sl<SyncDao>(), sl<SyncApi>()),
+  );
+
+  sl.registerLazySingleton<RecordCache>(() => RecordCache(sl<AppDatabase>(), sl<SyncDao>()));
+  sl.registerLazySingleton<OfflineWriter>(
+    () => OfflineWriter(sl<SyncDao>(), () => sl<SyncEngine>().pushPending()),
   );
 
   sl.registerLazySingleton<TransactionRepository>(
@@ -254,6 +268,8 @@ Future<void> initializeDependencies() async {
     () => CategoryRepositoryImpl(
       sl<CategoryRemoteDataSource>(),
       sl<CategoryLocalDataSource>(),
+      sl<OfflineWriter>(),
+      sl<RecordCache>(),
     ),
   );
 
@@ -275,7 +291,13 @@ Future<void> initializeDependencies() async {
   );
 
   sl.registerLazySingleton<RecurringTransactionRepository>(
-    () => RecurringTransactionRepositoryImpl(sl<RecurringTransactionRemoteDataSource>()),
+    () => RecurringTransactionRepositoryImpl(
+      sl<RecurringTransactionRemoteDataSource>(),
+      sl<WalletLocalDataSource>(),
+      sl<CategoryLocalDataSource>(),
+      sl<OfflineWriter>(),
+      sl<RecordCache>(),
+    ),
   );
 
   // ========== CUBITS ==========
@@ -308,7 +330,15 @@ Future<void> initializeDependencies() async {
   );
 
   sl.registerLazySingleton<HomeRepository>(
-    () => HomeRepositoryImpl(sl<HomeRemoteDataSource>()),
+    () => HomeRepositoryImpl(
+      sl<HomeRemoteDataSource>(),
+      HomeLocalDataSource(
+        sl<FinanceService>(),
+        sl<WalletLocalDataSource>(),
+        sl<TransactionLocalDataSource>(),
+        sl<CategoryLocalDataSource>(),
+      ),
+    ),
   );
 
   sl.registerFactory<HomeCubit>(
@@ -324,7 +354,18 @@ Future<void> initializeDependencies() async {
   sl.registerFactory<DeviceCubit>(() => DeviceCubit(sl<DeviceRepository>()));
 
   sl.registerLazySingleton<ReminderRepository>(
-    () => ReminderRepositoryImpl(sl<ReminderRemoteDataSource>()),
+    () => ReminderRepositoryImpl(
+      sl<ReminderRemoteDataSource>(),
+      sl<ReminderNotificationScheduler>(),
+      sl<OfflineWriter>(),
+      sl<RecordCache>(),
+    ),
+  );
+  sl.registerLazySingleton<ReminderNotificationScheduler>(
+    () => ReminderNotificationScheduler(
+      LocalReminderAlarms(FlutterLocalNotificationsPlugin()),
+      isEnabled: () => !kIsWeb && !PushNotificationService.instance.isActive,
+    ),
   );
   sl.registerFactory<ReminderCubit>(
     () => ReminderCubit(sl<ReminderRepository>()),

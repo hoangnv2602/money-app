@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -236,7 +236,7 @@ class _TransferPageState extends State<TransferPage> {
                   FormFieldRow(
                     icon: Icons.calendar_today_outlined,
                     label: l10n.transferDate,
-                    value: DateFormat('dd/MM/yyyy').format(_date),
+                    value: AppDateFormat.date(_date),
                     onTap: _pickDate,
                   ),
                   const FormDivider(),
@@ -253,7 +253,8 @@ class _TransferPageState extends State<TransferPage> {
             ),
           ),
         ),
-        _buildSaveBar(context, l10n),
+        if (_openAmountField == null || !AmountKeypad.coversSaveBar(context))
+          _buildSaveBar(context, l10n),
         // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
         if (_openAmountField != null) _buildAmountKeypad(),
       ],

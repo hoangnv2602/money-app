@@ -12,6 +12,7 @@ part 'app_database.g.dart';
     WalletsTable,
     CategoriesTable,
     BudgetsTable,
+    CachedRecordsTable,
     SyncQueue,
     SyncHistory,
     SyncMetadata,
@@ -31,8 +32,9 @@ class AppDatabase extends _$AppDatabase {
   /// v9: ngân sách bỏ month/year, thay bằng startDate/endDate + periodType (tuần/tháng/
   /// quý/năm/tuỳ chỉnh) và isRecurring — cho phép ngân sách lặp lại theo đúng kỳ đã chọn.
   /// v10: danh mục phân biệt có sẵn/tự tạo và đang ẩn hay không.
+  /// v11: bản sao nhắc nhở, giao dịch định kỳ, nhóm danh mục để dùng lúc không có mạng.
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   // For testing
   AppDatabase.forTesting(super.e);
@@ -195,6 +197,8 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(categoriesTable, categoriesTable.isActive);
           }
         }
+
+        if (from < 11) await m.createTable(cachedRecordsTable);
       },
     );
   }
@@ -369,4 +373,19 @@ class BudgetsTable extends Table with _SyncColumns {
 
   @override
   Set<Column> get primaryKey => {id};
+}
+
+/// Bản ghi lưu nguyên JSON — xem `RecordCache`.
+class CachedRecordsTable extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get entityType => text()();
+  TextColumn get recordId => text()();
+  TextColumn get json => text()();
+  BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(true))();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {entityType, recordId},
+      ];
 }

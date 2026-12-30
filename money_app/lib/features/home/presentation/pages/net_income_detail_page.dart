@@ -272,10 +272,14 @@ class _NetIncomeDetailPageState extends State<NetIncomeDetailPage>
       var weekEnd = weekStart.add(const Duration(days: 6));
       if (weekEnd.isAfter(endDay)) weekEnd = endDay;
 
+      // Hết ngày cuối, không phải 00:00 của nó — không thì mất giao dịch của chính ngày đó.
+      final bucketEnd =
+          DateTime(weekEnd.year, weekEnd.month, weekEnd.day, 23, 59, 59);
+
       final weekTotals = await service.totals(
         walletId: widget.walletId,
         start: cursor,
-        end: weekEnd,
+        end: bucketEnd,
         currency: _currency,
       );
 
@@ -283,7 +287,7 @@ class _NetIncomeDetailPageState extends State<NetIncomeDetailPage>
         _WeekBucket(
           label: '${cursor.day}-${weekEnd.day}',
           start: cursor,
-          end: weekEnd,
+          end: bucketEnd,
           income: Money.fromStorage(weekTotals.income),
           expense: Money.fromStorage(weekTotals.expense),
         ),
@@ -408,7 +412,7 @@ class _NetIncomeDetailPageState extends State<NetIncomeDetailPage>
               ),
             ),
             Text(
-              '${data.net >= 0 ? '+' : ''}${AppMoneyFormat.currency(data.net, _currency)}',
+              AppMoneyFormat.signed(data.net, _currency, positive: data.net >= 0),
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -486,7 +490,7 @@ class _NetIncomeDetailPageState extends State<NetIncomeDetailPage>
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${bucket.net >= 0 ? '+' : ''}${AppMoneyFormat.currency(bucket.net, _currency)}',
+                  AppMoneyFormat.signed(bucket.net, _currency, positive: bucket.net >= 0),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,

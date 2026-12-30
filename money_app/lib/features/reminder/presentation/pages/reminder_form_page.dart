@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -165,8 +167,8 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
             FormFieldRow(
               icon: Icons.event_outlined,
               label: l10n.reminderDateLabel,
-              value: DateFormat('EEEE, dd/MM/yyyy', Localizations.localeOf(context).languageCode)
-                  .format(_remindAt),
+              value: AppDateFormat.weekdayDate(
+                  _remindAt, Localizations.localeOf(context).languageCode),
               onTap: _pickDate,
             ),
             const FormDivider(),
@@ -225,7 +227,7 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        l10n.reminderHintText,
+        kIsWeb ? l10n.reminderHintWeb : l10n.reminderHintText,
         style: const TextStyle(fontSize: 13),
       ),
     );

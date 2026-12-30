@@ -114,6 +114,26 @@ class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
                   tbl.syncStatus.equals('failed'))))
         .getSingleOrNull();
 
+    if (existing != null && actionType == SyncActionType.update) {
+      // Trường vắng mặt nghĩa là "không đổi", nên thay hẳn payload là mất trường của lần
+      // sửa trước. Xếp lại xuống cuối vì lần sửa này có thể trỏ tới bản ghi tạo sau nó.
+      final merged = {
+        ...jsonDecode(existing.payload) as Map<String, dynamic>,
+        ...payload,
+      };
+      return transaction(() async {
+        await (delete(syncQueue)..where((tbl) => tbl.id.equals(existing.id))).go();
+        return insertSyncQueue(SyncQueueCompanion.insert(
+          entityType: entityType,
+          entityId: entityId,
+          actionType: actionType.name,
+          payload: jsonEncode(merged),
+          priority: Value(priority),
+          idempotencyKey: Value(existing.idempotencyKey),
+        ));
+      });
+    }
+
     if (existing != null) {
       // Update payload and reset status if needed
       return (update(syncQueue)..where((tbl) => tbl.id.equals(existing.id)))
@@ -146,6 +166,24 @@ class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
 
     return results.map(_mapToEntry).toList();
   }
+
+  /// Bản ghi này còn thao tác nào chưa gửi xong không.
+  Future<bool> hasQueued(String entityType, String entityId) async {
+    final rows = await (select(syncQueue)
+          ..where((tbl) =>
+              tbl.entityType.equals(entityType) &
+              tbl.entityId.equals(entityId) &
+              tbl.syncStatus.isIn(['pending', 'failed', 'syncing']))
+          ..limit(1))
+        .get();
+    return rows.isNotEmpty;
+  }
+
+  /// App bị tắt đúng lúc đang gửi thì thao tác nằm lại ở "syncing", mà hàng đợi chỉ lấy
+  /// pending/failed — không trả về thì nó không bao giờ được gửi nữa.
+  Future<void> resetInterrupted() =>
+      (update(syncQueue)..where((tbl) => tbl.syncStatus.equals('syncing')))
+          .write(const SyncQueueCompanion(syncStatus: Value('pending')));
 
   /// Get a single sync queue entry by ID
   Future<SyncQueueEntry?> getSyncQueueItem(int id) async {
@@ -276,13 +314,20 @@ class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
     required int itemsSynced,
     required String lastSyncStatus,
   }) {
-    return into(syncMetadata).insertOnConflictUpdate(SyncMetadataCompanion.insert(
+    final row = SyncMetadataCompanion.insert(
       entityType: entityType,
       lastSyncedAt: lastSyncedAt,
       itemsSynced: Value(itemsSynced),
       lastSyncStatus: lastSyncStatus,
-    ));
+    );
+    // Phải chỉ rõ cột: insertOnConflictUpdate dò trùng theo khoá chính (id tự tăng), nên
+    // từ lần thứ hai trở đi luôn vỡ ràng buộc UNIQUE và mốc đồng bộ đứng yên mãi.
+    return into(syncMetadata).insert(row,
+        onConflict: DoUpdate((_) => row, target: [syncMetadata.entityType]));
   }
+
+  Future<void> clearSyncMetadata(String entityType) =>
+      (delete(syncMetadata)..where((tbl) => tbl.entityType.equals(entityType))).go();
 
   /// Get last sync metadata for an entity type
   Future<SyncMetadataData?> getSyncMetadata(String entityType) {

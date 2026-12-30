@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/finance/finance_service.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
@@ -33,6 +34,7 @@ class DebtTransactionsPage extends StatefulWidget {
 
 class _DebtTransactionsPageState extends State<DebtTransactionsPage> {
   late Future<List<Transaction>> _future;
+  String _currency = FinanceService.defaultCurrency;
 
   @override
   void initState() {
@@ -41,6 +43,13 @@ class _DebtTransactionsPageState extends State<DebtTransactionsPage> {
   }
 
   Future<List<Transaction>> _load() async {
+    final service = sl<FinanceService>();
+    // Cùng cách suy loại tiền với màn báo cáo mở ra trang này, nên danh sách cộng lại
+    // khớp đúng con số vừa bấm vào.
+    final currency = await service.resolveCurrency(widget.walletId);
+    final currencies = await service.walletCurrencies();
+    _currency = currency;
+
     final transactions = await sl<TransactionRepository>().getTransactions(
       walletId: widget.walletId,
       startDate: widget.start,
@@ -48,7 +57,13 @@ class _DebtTransactionsPageState extends State<DebtTransactionsPage> {
       pageSize: 200,
     );
 
-    final filtered = transactions.where((t) => t.type == widget.type).toList()
+    final filtered = transactions
+        .where(
+          (t) =>
+              t.type == widget.type &&
+              (currencies[t.walletId] ?? currency) == currency,
+        )
+        .toList()
       ..sort((a, b) => b.transactionDate.compareTo(a.transactionDate));
 
     return filtered;
@@ -183,7 +198,11 @@ class _DebtTransactionsPageState extends State<DebtTransactionsPage> {
             Text(
               // Vay làm số dư tăng, trả nợ/cho vay làm số dư giảm — cùng dấu với
               // TxnType.balanceSign phía FinanceCalculator.
-              '${tx.type == TransactionType.debt ? '+' : '-'}${AppMoneyFormat.decimal(tx.amount)}đ',
+              AppMoneyFormat.signed(
+                tx.amount,
+                _currency,
+                positive: tx.type == TransactionType.debt,
+              ),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,

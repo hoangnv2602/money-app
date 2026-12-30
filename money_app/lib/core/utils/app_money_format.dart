@@ -40,6 +40,20 @@ class AppMoneyFormat {
     return _applySign(isNegative, format.format(scaled) + suffix);
   }
 
+  /// Số tiền của một khoản thu/chi, luôn có dấu cho biết tiền vào hay ra. [amount] là số
+  /// dương như API lưu, chiều do [positive] quyết định.
+  ///
+  /// Đừng tự ghép '+'/'-' trước [currency]: khi bật kiểu "+/-" thì hàm đó đã tự thêm '+',
+  /// ghép tay ra "-+50.000 đ".
+  static String signed(double amount, String currencyCode, {required bool positive}) {
+    final magnitude = amount.abs();
+    if (magnitude == 0) return currency(0, currencyCode).replaceFirst('+', '');
+    if (!positive) return currency(-magnitude, currencyCode);
+
+    final text = currency(magnitude, currencyCode);
+    return _options.negativeStyle == NegativeAmountStyle.defaultColor ? '+$text' : text;
+  }
+
   /// Rút gọn số lớn khi bật `abbreviate`, ví dụ 2.300.000 → (2.3, " triệu"). Không rút
   /// gọn thì trả về nguyên số và hậu tố rỗng.
   static (double, String) _abbreviate(double absAmount) {

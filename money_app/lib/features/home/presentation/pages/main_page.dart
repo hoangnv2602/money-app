@@ -2,9 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/push/push_notification_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_log.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
+import '../../../category/domain/repositories/category_repository.dart';
+import '../../../recurring_transaction/domain/repositories/recurring_transaction_repository.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../../transaction/presentation/cubit/transaction_cubit.dart';
 import '../../../transaction/presentation/pages/transaction_list_page.dart';
@@ -25,6 +30,7 @@ import '../widgets/top_spending.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/sync/services/connectivity_service.dart';
 import '../../../subscription/presentation/pages/subscription_page.dart';
+import '../../../reminder/domain/repositories/reminder_repository.dart';
 import '../../../reminder/presentation/pages/reminder_list_page.dart';
 import '../../../wallet/presentation/pages/savings_goal_list_page.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -66,6 +72,10 @@ class _MainPageState extends State<MainPage> {
     _transactionCubit = sl<TransactionCubit>();
 
     _syncInBackground();
+    _prepareOfflineUse();
+
+    _pendingRoute.addListener(_openPendingRoute);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openPendingRoute());
 
     // Có mạng trở lại thì đẩy ngay những gì đã ghi lúc offline. Không có bước này thì
     // hàng đợi nằm im tới lần mở app sau, và người dùng tưởng đã lưu lên server rồi.
@@ -95,8 +105,38 @@ class _MainPageState extends State<MainPage> {
     _walletCubit.loadWallets();
   }
 
+  /// Tải nhắc nhở một lượt để máy đặt lịch báo: nhắc nhở có thể vừa tạo ở máy khác, hoặc
+  /// máy này vừa cài lại app. Mất mạng thì lịch đã đặt từ lần trước vẫn còn nguyên.
+  Future<void> _prepareOfflineUse() async {
+    try {
+      await sl<ReminderRepository>().getReminders();
+    } catch (e) {
+      AppLog.info('Chưa tải được nhắc nhở để đặt lịch: $e');
+    }
+
+    // Tải sẵn hai danh sách này: chưa từng mở màn đó lúc có mạng thì lúc mất mạng không
+    // có gì để hiện, và không tạo được danh mục vì không biết có những nhóm nào.
+    try {
+      await sl<CategoryRepository>().getCategoryGroups();
+      await sl<RecurringTransactionRepository>().getRecurringTransactions();
+    } catch (e) {
+      AppLog.info('Chưa tải sẵn được dữ liệu dùng lúc mất mạng: $e');
+    }
+  }
+
+  ValueNotifier<String?> get _pendingRoute => PushNotificationService.instance.pendingRoute;
+
+  void _openPendingRoute() {
+    final route = _pendingRoute.value;
+    if (route == null || !mounted) return;
+
+    _pendingRoute.value = null;
+    context.push(route);
+  }
+
   @override
   void dispose() {
+    _pendingRoute.removeListener(_openPendingRoute);
     _connectionSub?.cancel();
     _homeCubit.close();
     _walletCubit.close();

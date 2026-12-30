@@ -216,7 +216,8 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
                 ),
               ),
             ),
-            _buildSaveButton(l10n),
+            if (!_amountKeypadOpen || !AmountKeypad.coversSaveBar(context))
+              _buildSaveButton(l10n),
             // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
             if (_amountKeypadOpen)
               AmountKeypad(

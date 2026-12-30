@@ -325,8 +325,13 @@ class _GroupReportPageState extends State<GroupReportPage>
     );
 
     final relevantIds = _relevantCategoryIds;
+    final currencies = await sl<FinanceService>().walletCurrencies();
     final relevant = transactions
-        .where((t) => relevantIds.contains(t.categoryId))
+        .where(
+          (t) =>
+              relevantIds.contains(t.categoryId) &&
+              (currencies[t.walletId] ?? _currency) == _currency,
+        )
         .toList();
 
     double sumInRange(DateTime start, DateTime? end) => relevant
@@ -459,7 +464,8 @@ class _GroupReportPageState extends State<GroupReportPage>
         _Bucket(
           label: '${cursor.day}-${weekEnd.day}',
           start: cursor,
-          end: weekEnd,
+          // Hết ngày cuối, không thì danh sách mở ra thiếu giao dịch của chính ngày đó.
+          end: DateTime(weekEnd.year, weekEnd.month, weekEnd.day, 23, 59, 59),
           amount: amount,
         ),
       );

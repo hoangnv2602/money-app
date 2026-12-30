@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
@@ -71,7 +71,6 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final currency = NumberFormat.decimalPattern();
 
     return Scaffold(
       backgroundColor: _background,
@@ -89,16 +88,16 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                     children: [
-                      _buildTotalCard(l10n, currency),
+                      _buildTotalCard(l10n),
                       const SizedBox(height: 24),
                       _buildSectionLabel(l10n.countedTowardTotal),
                       const SizedBox(height: 8),
-                      _buildWalletsCard(l10n, counted, currency),
+                      _buildWalletsCard(l10n, counted),
                       if (excluded.isNotEmpty) ...[
                         const SizedBox(height: 24),
                         _buildSectionLabel(l10n.notCountedTowardTotal),
                         const SizedBox(height: 8),
-                        _buildWalletsCard(l10n, excluded, currency),
+                        _buildWalletsCard(l10n, excluded),
                       ],
                       const SizedBox(height: 24),
                       _buildActionsCard(context, l10n),
@@ -158,7 +157,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
     );
   }
 
-  Widget _buildTotalCard(AppLocalizations l10n, NumberFormat currency) {
+  Widget _buildTotalCard(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -185,7 +184,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${currency.format(widget.totalBalance)} ₫',
+                  AppMoneyFormat.currency(widget.totalBalance, 'VND'),
                   style: TextStyle(color: _textSecondary, fontSize: 14),
                 ),
                 // Ví ngoại tệ không quy đổi được nên hiện thành dòng riêng, cùng cách
@@ -195,7 +194,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       widget.otherBalances
-                          .map((b) => '${currency.format(b.total)} ${b.currency}')
+                          .map((b) => AppMoneyFormat.currency(b.total, b.currency))
                           .join('  •  '),
                       style: TextStyle(color: _textSecondary, fontSize: 13),
                     ),
@@ -224,7 +223,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
     );
   }
 
-  Widget _buildWalletsCard(AppLocalizations l10n, List<Wallet> wallets, NumberFormat currency) {
+  Widget _buildWalletsCard(AppLocalizations l10n, List<Wallet> wallets) {
     if (wallets.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(16),
@@ -247,15 +246,14 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
         children: [
           for (var i = 0; i < wallets.length; i++) ...[
             if (i > 0) Divider(height: 1, indent: 68, color: _dividerColor),
-            _buildWalletRow(wallets[i], currency),
+            _buildWalletRow(wallets[i]),
           ],
         ],
       ),
     );
   }
 
-  Widget _buildWalletRow(Wallet wallet, NumberFormat currency) {
-    final unit = wallet.currency == 'VND' ? '₫' : wallet.currency;
+  Widget _buildWalletRow(Wallet wallet) {
 
     return GestureDetector(
       onTap: _editMode ? null : () => _openWalletDetail(context, wallet),
@@ -287,7 +285,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
               )
             else
               Text(
-                '${currency.format(wallet.balance)} $unit',
+                AppMoneyFormat.currency(wallet.balance, wallet.currency),
                 style: TextStyle(color: _textPrimary, fontSize: 15),
               ),
           ],

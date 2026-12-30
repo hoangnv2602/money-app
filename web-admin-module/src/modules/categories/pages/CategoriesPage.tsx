@@ -9,8 +9,10 @@ import { Button } from "@/shared/ui/button"
 import { Badge } from "@/shared/ui/badge"
 import { DeleteDialog } from "@/shared/components"
 import { Plus } from "lucide-react"
+import { CATEGORY_TYPES } from "@/modules/categories/constants"
 import type { Category } from "@/modules/categories/types"
 import type { CreateCategoryFormData, UpdateCategoryFormData } from "@/modules/categories/schemas"
+import { applyLocalTable } from "@/shared/utils"
 import type { SortDirection } from "@/shared/components/DataTable"
 
 export function CategoriesPage() {
@@ -28,7 +30,16 @@ export function CategoriesPage() {
   const [editingCategory, setEditingCategory] = useState<Category | null>(null)
   const [deletingCategory, setDeletingCategory] = useState<Category | null>(null)
 
-  const { data, isLoading } = useCategories({ page, pageSize, search })
+  const { data, isLoading } = useCategories()
+  const { rows, total } = applyLocalTable(data?.items ?? [], {
+    search,
+    searchText: (category) => category.name,
+    isActive: filterValues.isActive,
+    sortKey,
+    sortDirection,
+    page,
+    pageSize,
+  })
   const createCategory = useCreateCategory()
   const updateCategory = useUpdateCategory()
   const deleteCategory = useDeleteCategory()
@@ -111,7 +122,7 @@ export function CategoriesPage() {
       sortable: true,
       render: (cat: Category) => (
         <Badge variant="outline">
-          {cat.transactionType === 1 ? "Income" : cat.transactionType === 2 ? "Expense" : "Both"}
+          {CATEGORY_TYPES[cat.transactionType ?? 0] ?? "-"}
         </Badge>
       ),
     },
@@ -165,12 +176,12 @@ export function CategoriesPage() {
       </div>
 
       <DataTable
-        data={data?.items || []}
+        data={rows}
         columns={columns}
         isLoading={isLoading}
         page={page}
         pageSize={pageSize}
-        total={data?.total || 0}
+        total={total}
         onPageChange={setPage}
         onPageSizeChange={setPageSize}
         searchPlaceholder="Search categories..."
@@ -192,7 +203,10 @@ export function CategoriesPage() {
           },
         ]}
         filterValues={filterValues}
-        onFilterChange={(key, value) => setFilterValues((prev) => ({ ...prev, [key]: value }))}
+        onFilterChange={(key, value) => {
+          setFilterValues((prev) => ({ ...prev, [key]: value }))
+          setPage(1)
+        }}
       />
 
       <CategoryDialog

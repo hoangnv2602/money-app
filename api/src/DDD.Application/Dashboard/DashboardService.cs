@@ -42,7 +42,8 @@ public class DashboardService : IDashboardService
                     Id = s.Id,
                     CustomerName = s.CustomerName,
                     PlanName = s.PlanName,
-                    Status = s.Status,
+                    // Không có job nào đổi trạng thái khi hết hạn, cột này đứng mãi ở "Active".
+                    Status = s.Status == "Active" && s.EndDate <= now ? "Expired" : s.Status,
                     StartDate = s.StartDate
                 })
                 .ToList(),

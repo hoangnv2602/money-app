@@ -7,6 +7,16 @@ abstract class CategoryLocalDataSource {
   Future<List<Category>> getCategories();
   Future<void> saveCategories(List<Category> categories);
   Future<void> deleteCategory(String id);
+
+  /// Lưu một thay đổi chưa gửi được lên server.
+  Future<void> saveUnsynced(Category category);
+
+  /// Ẩn đi nhưng giữ dòng cho tới khi server xoá xong: xoá hẳn thì lượt làm mới kế tiếp
+  /// lại kéo nó về.
+  Future<void> markDeleted(String id);
+
+  /// Còn giao dịch hoặc danh mục con trỏ tới.
+  Future<bool> isInUse(String id);
 }
 
 class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
@@ -49,7 +59,39 @@ class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
           .go();
 
   @override
+  Future<void> markDeleted(String id) => (_database.update(_database.categoriesTable)
+        ..where((tbl) => tbl.categoryId.equals(id)))
+      .write(const CategoriesTableCompanion(isDeleted: Value(true), isSynced: Value(false)));
+
+  @override
+  Future<bool> isInUse(String id) async {
+    final transaction = await (_database.select(_database.transactionsTable)
+          ..where((tbl) => tbl.categoryId.equals(id) & tbl.isDeleted.equals(false))
+          ..limit(1))
+        .get();
+    if (transaction.isNotEmpty) return true;
+
+    final child = await (_database.select(_database.categoriesTable)
+          ..where((tbl) => tbl.parentCategoryId.equals(id) & tbl.isDeleted.equals(false))
+          ..limit(1))
+        .get();
+    return child.isNotEmpty;
+  }
+
+  @override
+  Future<void> saveUnsynced(Category category) => _save([category], isSynced: false);
+
+  @override
   Future<void> saveCategories(List<Category> categories) async {
+    final waiting = await (_database.select(_database.categoriesTable)
+          ..where((tbl) => tbl.isSynced.equals(false)))
+        .get();
+    final waitingIds = {for (final row in waiting) row.categoryId};
+
+    await _save(categories.where((c) => !waitingIds.contains(c.id)), isSynced: true);
+  }
+
+  Future<void> _save(Iterable<Category> categories, {required bool isSynced}) async {
     await _database.batch((batch) {
       for (final category in categories) {
         final companion = CategoriesTableCompanion.insert(
@@ -63,6 +105,7 @@ class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
           parentCategoryName: Value(category.parentCategoryName),
           isSystem: Value(category.isSystem),
           isActive: Value(category.isActive),
+          isSynced: Value(isSynced),
         );
 
         batch.insert(

@@ -3,8 +3,9 @@
 import { StatsCard } from "../components/StatsCard"
 import { RecentSubscriptionsCard } from "../components/RecentSubscriptionsCard"
 import { TopCategoriesCard } from "../components/TopCategoriesCard"
-import { Users, DollarSign, ArrowLeftRight, CreditCard } from "lucide-react"
+import { Users, Banknote, ArrowLeftRight, CreditCard } from "lucide-react"
 import { useDashboardStats } from "../hooks"
+import { formatPrice } from "@/modules/subscription-plans/utils"
 
 export function DashboardPage() {
   const { data: stats, isLoading, isError, error } = useDashboardStats()
@@ -43,8 +44,8 @@ export function DashboardPage() {
         />
         <StatsCard
           title="Total Revenue"
-          value={`$${(stats?.totalRevenue || 0).toLocaleString()}`}
-          icon={DollarSign}
+          value={formatPrice(stats?.totalRevenue || 0)}
+          icon={Banknote}
           description="Total revenue to date"
         />
         <StatsCard

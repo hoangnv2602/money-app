@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -125,8 +125,8 @@ class BudgetProgressRow extends StatelessWidget {
   }
 
   String _details(AppLocalizations l10n) {
-    final day = DateFormat('dd/MM');
-    final range = '${day.format(budget.startDate)} - ${day.format(budget.endDate)}';
+    final range = '${AppDateFormat.dayMonth(budget.startDate)} - '
+        '${AppDateFormat.dayMonth(budget.endDate)}';
     final type = switch (budget.periodType) {
       BudgetPeriodType.month => null,
       BudgetPeriodType.week => l10n.periodTypeWeek,

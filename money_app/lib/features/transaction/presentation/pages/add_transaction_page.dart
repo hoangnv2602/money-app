@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -214,10 +214,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final dateFormat = DateFormat(
-      'EEEE, dd/MM/yyyy',
-      Localizations.localeOf(context).languageCode,
-    );
 
     return MultiBlocProvider(
       providers: [
@@ -320,7 +316,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                             _buildCategorySection(l10n),
                             const SizedBox(height: 4),
                             _buildWalletSelector(l10n),
-                            _buildDatePicker(l10n, dateFormat),
+                            _buildDatePicker(l10n),
                             _buildNotesInput(l10n),
                             if (_showMoreDetails) _buildMoreDetails(l10n),
                             ?_buildBudgetHint(l10n),
@@ -336,7 +332,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                         ),
                       ),
                     ),
-                    _buildSaveButton(),
+                    if (!_keypadOpen || !AmountKeypad.coversSaveBar(context))
+                      _buildSaveButton(),
                     // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
                     if (_keypadOpen)
                       AmountKeypad(
@@ -662,7 +659,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     if (saved != null) setState(() => _notesController.text = saved);
   }
 
-  Widget _buildDatePicker(AppLocalizations l10n, DateFormat dateFormat) {
+  Widget _buildDatePicker(AppLocalizations l10n) {
     final isToday = DateUtils.isSameDay(_selectedDate, DateTime.now());
 
     return Padding(
@@ -698,8 +695,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                 ),
                 child: Text(
                   isToday
-                      ? '${l10n.todayShort}, ${DateFormat('dd/MM').format(_selectedDate)}'
-                      : dateFormat.format(_selectedDate),
+                      ? '${l10n.todayShort}, ${AppDateFormat.dayMonth(_selectedDate)}'
+                      : AppDateFormat.weekdayDate(
+                          _selectedDate, Localizations.localeOf(context).languageCode),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,

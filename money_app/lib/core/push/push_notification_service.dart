@@ -12,7 +12,6 @@ import '../../features/device/domain/repositories/device_repository.dart';
 import '../constants/app_constants.dart';
 import '../device/device_identity.dart';
 import '../di/injection.dart';
-import '../routes/app_router.dart';
 import '../utils/app_log.dart';
 import '../../firebase_options.dart';
 
@@ -36,6 +35,17 @@ class PushNotificationService {
 
   bool _initialized = false;
 
+  /// Push của Firebase đang chạy thật. Khi đó server lo việc báo nhắc nhở, máy không tự
+  /// đặt lịch nữa — không thì mỗi lời nhắc hiện hai lần.
+  bool get isActive => _active;
+  bool _active = false;
+
+  /// Màn cần mở vì người dùng vừa bấm một thông báo; màn chính lấy ra mở.
+  ///
+  /// Không tự mở ngay từ đây: bấm thông báo lúc app đã tắt thì màn chờ còn đang kiểm
+  /// phiên, chen vào lúc đó là màn được mở đứng một mình, bấm quay lại thì thoát app.
+  final ValueNotifier<String?> pendingRoute = ValueNotifier(null);
+
   Future<void> initialize() async {
     if (_initialized) return;
     _initialized = true;
@@ -46,6 +56,13 @@ class PushNotificationService {
     if (kIsWeb) {
       AppLog.info('Bỏ qua push notification trên web.');
       return;
+    }
+
+    // Trước cả Firebase: nhắc nhở đặt lịch trên máy vẫn chạy khi chưa cấu hình push.
+    try {
+      await _initLocalNotifications();
+    } catch (e, stackTrace) {
+      AppLog.error('Không khởi tạo được thông báo trên máy', e, stackTrace);
     }
 
     // Kiểm trước khi khởi tạo: khoá rỗng làm SDK iOS ném lỗi ở tầng native, try/catch của
@@ -67,7 +84,7 @@ class PushNotificationService {
 
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
-    await _initLocalNotifications();
+    _active = true;
     await _requestPermission();
 
     // Tự hiện thông báo bằng flutter_local_notifications thay vì để iOS tự hiện —
@@ -109,13 +126,24 @@ class PushNotificationService {
   }
 
   Future<void> _initLocalNotifications() async {
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const iosSettings = DarwinInitializationSettings();
+    const androidSettings = AndroidInitializationSettings('ic_notification');
+    // Không xin quyền ngay lúc mở app: người mới chưa biết để làm gì thì dễ bấm từ chối,
+    // mà iOS chỉ cho hỏi đúng một lần.
+    const iosSettings = DarwinInitializationSettings(
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
+    );
 
     await _localNotifications.initialize(
       settings: const InitializationSettings(android: androidSettings, iOS: iosSettings),
       onDidReceiveNotificationResponse: (response) => _navigateFromPayload(response.payload),
     );
+
+    final launch = await _localNotifications.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp ?? false) {
+      _open(_routeFromPayload(launch!.notificationResponse?.payload));
+    }
   }
 
   Future<void> _showLocalNotification(RemoteMessage message) async {
@@ -141,25 +169,30 @@ class PushNotificationService {
     );
   }
 
-  void _navigateFromPayload(String? payload) {
-    if (payload == null || payload.isEmpty) return;
+  void _navigateFromPayload(String? payload) => _open(_routeFromPayload(payload));
+
+  void _navigateFromData(Map<String, dynamic> data) => _open(_routeOf(data));
+
+  void _open(String? route) {
+    if (route != null) pendingRoute.value = route;
+  }
+
+  String? _routeFromPayload(String? payload) {
+    if (payload == null || payload.isEmpty) return null;
 
     try {
-      final data = jsonDecode(payload) as Map<String, dynamic>;
-      _navigateFromData(data);
+      return _routeOf(jsonDecode(payload) as Map<String, dynamic>);
     } catch (e) {
       AppLog.error('Không đọc được payload thông báo', e);
+      return null;
     }
   }
 
-  void _navigateFromData(Map<String, dynamic> data) {
-    switch (data['type']) {
-      case 'reminder':
-        AppRouter.router.push('/reminders');
-      case 'recurring_rule':
-        AppRouter.router.push('/recurring');
-    }
-  }
+  String? _routeOf(Map<String, dynamic> data) => switch (data['type']) {
+        'reminder' => '/reminders',
+        'recurring_rule' => '/recurring',
+        _ => null,
+      };
 
   Future<void> _pushTokenIfLoggedIn(String token) async {
     final session = await sl<FlutterSecureStorage>().read(key: StorageKeys.authToken);

@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../database/app_database.dart';
+import '../errors/app_exception.dart';
+import '../utils/app_log.dart';
 import '../utils/money.dart';
 import '../../features/budget/domain/entities/budget_period_type.dart';
 import '../utils/calendar_date.dart';
@@ -77,7 +79,26 @@ class SyncEngine {
   /// Gửi hàng đợi lên server, theo đúng thứ tự đã xếp.
   ///
   /// Trả về (số thao tác thành công, số thao tác bỏ cuộc).
-  Future<(int, int)> pushPending() async {
+  ///
+  /// Mỗi lúc chỉ một lượt chạy: hai lượt chồng nhau cùng gửi một thao tác, và thao tác sau
+  /// có thể vượt lên trước thao tác nó phụ thuộc.
+  Future<(int, int)> pushPending() {
+    if (_waiting case final waiting?) return waiting;
+
+    final run = _running.then((_) {
+      _waiting = null;
+      return _push();
+    });
+    _waiting = run;
+    _running = run.then((_) {}, onError: (_) {});
+    return run;
+  }
+
+  Future<void> _running = Future.value();
+  Future<(int, int)>? _waiting;
+
+  Future<(int, int)> _push() async {
+    await _syncDao.resetInterrupted();
     final pending = await _syncDao.getPendingItems(limit: 200);
 
     // Thứ tự là quan trọng: "tạo giao dịch" phải tới server trước "sửa giao dịch đó".
@@ -104,6 +125,24 @@ class SyncEngine {
         await _markRowSynced(item);
         done++;
       } catch (e) {
+        final status = AppException.from(e).statusCode;
+
+        if (item.actionType == SyncActionType.delete && status == 404) {
+          // Máy khác đã xoá trước: kết quả đúng là điều người dùng muốn.
+          await _syncDao.markAsSynced(item.id, lastSyncedAt: DateTime.now());
+          await _markRowSynced(item);
+          done++;
+          continue;
+        }
+
+        if (_isRejected(status) && _canRevert(item)) {
+          AppLog.info('Server từ chối ${item.actionType.name} ${item.entityType}: $e');
+          await _syncDao.markAsDeleted(item.id);
+          await _revertRow(item);
+          gaveUp++;
+          continue;
+        }
+
         await _syncDao.incrementRetryCount(item.id);
         await _syncDao.markAsFailed(item.id, e.toString());
 
@@ -127,6 +166,9 @@ class SyncEngine {
       'transaction' => '/transactions',
       'wallet' => '/wallets',
       'budget' => '/budgets',
+      'category' => '/categories',
+      'reminder' => '/reminders',
+      'recurring' => '/recurring-transactions',
       _ => null,
     };
 
@@ -145,7 +187,44 @@ class SyncEngine {
     };
   }
 
+  /// Server đã trả lời và không nhận; gửi lại y nguyên thì vẫn bị từ chối.
+  static bool _isRejected(int? status) =>
+      status != null && status >= 400 && status < 500 && !const {401, 408, 429}.contains(status);
+
+  /// Sửa/xoá bị từ chối thì trả về đúng bản trên server. Tạo mới thì không: đó là bản duy
+  /// nhất của thứ người dùng đã gõ, giữ lại và thử tiếp.
+  static bool _canRevert(SyncQueueEntry item) =>
+      item.actionType != SyncActionType.create &&
+      const {'category', 'reminder', 'recurring'}.contains(item.entityType);
+
+  Future<void> _revertRow(SyncQueueEntry item) async {
+    if (item.entityType == 'category') {
+      await (_database.update(_database.categoriesTable)
+            ..where((t) => t.categoryId.equals(item.entityId)))
+          .write(const CategoriesTableCompanion(isSynced: Value(true), isDeleted: Value(false)));
+      // Bản trên server không đổi nên không nằm trong gói thay đổi; phải kéo lại từ đầu.
+      await _syncDao.clearSyncMetadata(_cursorKey);
+      return;
+    }
+
+    // Lượt tải danh sách kế tiếp thay mọi dòng đã đánh dấu đồng bộ bằng bản của server.
+    await _updateCached(item, const CachedRecordsTableCompanion(
+      isSynced: Value(true),
+      isDeleted: Value(false),
+    ));
+  }
+
+  Future<void> _updateCached(SyncQueueEntry item, CachedRecordsTableCompanion change) =>
+      (_database.update(_database.cachedRecordsTable)
+            ..where((t) =>
+                t.entityType.equals(item.entityType) & t.recordId.equals(item.entityId)))
+          .write(change);
+
   Future<void> _markRowSynced(SyncQueueEntry item) async {
+    // Còn thao tác khác của bản ghi này đang chờ: đánh dấu xong lúc này là lượt kéo về
+    // ghi đè mất nó.
+    if (await _syncDao.hasQueued(item.entityType, item.entityId)) return;
+
     switch (item.entityType) {
       case 'transaction':
         await (_database.update(_database.transactionsTable)
@@ -159,6 +238,25 @@ class SyncEngine {
         await (_database.update(_database.budgetsTable)
               ..where((t) => t.budgetId.equals(item.entityId)))
             .write(const BudgetsTableCompanion(isSynced: Value(true)));
+      case 'category':
+        if (item.actionType == SyncActionType.delete) {
+          await (_database.delete(_database.categoriesTable)
+                ..where((t) => t.categoryId.equals(item.entityId)))
+              .go();
+        } else {
+          await (_database.update(_database.categoriesTable)
+                ..where((t) => t.categoryId.equals(item.entityId)))
+              .write(const CategoriesTableCompanion(isSynced: Value(true)));
+        }
+      case 'reminder' || 'recurring':
+        if (item.actionType == SyncActionType.delete) {
+          await (_database.delete(_database.cachedRecordsTable)
+                ..where((t) =>
+                    t.entityType.equals(item.entityType) & t.recordId.equals(item.entityId)))
+              .go();
+        } else {
+          await _updateCached(item, const CachedRecordsTableCompanion(isSynced: Value(true)));
+        }
     }
   }
 
@@ -265,6 +363,11 @@ class SyncEngine {
 
   Future<void> _applyCategory(SyncItem item) async {
     final table = _database.categoriesTable;
+    final local = await (_database.select(table)
+          ..where((t) => t.categoryId.equals(item.id)))
+        .getSingleOrNull();
+
+    if (local != null && !local.isSynced) return;
 
     if (item.isDeleted) {
       await (_database.delete(table)..where((t) => t.categoryId.equals(item.id))).go();

@@ -54,6 +54,12 @@ public class RecurringRuleService : IRecurringRuleService
     {
         _guard.EnsureCustomer(customerId);
 
+        if (request.Id is { } id && await _ruleRepository.GetByIdAsync(id) is { } existing)
+        {
+            _guard.EnsureCustomer(existing.CustomerId);
+            return MapToDto(existing);
+        }
+
         if (!Enum.IsDefined(typeof(TransactionType), request.TransactionType))
             throw new ArgumentException($"Loại giao dịch không hợp lệ: {request.TransactionType}.");
 
@@ -90,6 +96,7 @@ public class RecurringRuleService : IRecurringRuleService
 
         var rule = new RecurringRule
         {
+            Id = request.Id ?? Guid.NewGuid(),
             CustomerId = customerId,
             CategoryId = request.CategoryId,
             WalletId = walletId,
@@ -269,6 +276,7 @@ public class RecurringRuleService : IRecurringRuleService
             CategoryName = rule.Category?.Name,
             WalletId = rule.WalletId,
             WalletName = rule.Wallet?.Name,
+            WalletCurrency = rule.Wallet?.Currency,
             Description = rule.Description,
             Amount = rule.Amount,
             TransactionType = (int)rule.TransactionType,

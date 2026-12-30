@@ -365,4 +365,31 @@ public class CategoryServiceTests
 
         await _categories.DidNotReceive().AddAsync(Arg.Any<Category>());
     }
+
+    [Fact]
+    public async Task Sending_the_same_offline_category_twice_creates_it_once()
+    {
+        SignedInAsCustomer();
+        var id = Guid.NewGuid();
+        var request = new CreateCategoryRequest { Id = id, Name = "Cà phê", TransactionType = 2 };
+
+        var first = await CreateService().CreateCategoryAsync(request);
+        _categories.GetByIdAsync(id).Returns(PrivateCategory(id, CustomerId));
+        var second = await CreateService().CreateCategoryAsync(request);
+
+        Assert.Equal(id, first.Id);
+        Assert.Equal(id, second.Id);
+        await _categories.Received(1).AddAsync(Arg.Any<Category>());
+    }
+
+    [Fact]
+    public async Task A_client_id_belonging_to_someone_else_is_refused()
+    {
+        SignedInAsCustomer();
+        var id = Guid.NewGuid();
+        _categories.GetByIdAsync(id).Returns(PrivateCategory(id, OtherCustomerId));
+
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() => CreateService().CreateCategoryAsync(
+            new CreateCategoryRequest { Id = id, Name = "Cà phê", TransactionType = 2 }));
+    }
 }

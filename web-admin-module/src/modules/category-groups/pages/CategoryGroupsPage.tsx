@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useCallback } from "react"
-import { Folder, Pencil, Trash2, Check, X } from "lucide-react"
+import { Folder, Pencil, Trash2 } from "lucide-react"
 import { useCategoryGroups, useCreateCategoryGroup, useDeleteCategoryGroup, useUpdateCategoryGroup } from "@/modules/category-groups/hooks"
 import { CategoryGroupDialog } from "@/modules/category-groups/components/CategoryGroupDialog"
 import { DataTable, Column } from "@/shared/components/DataTable"
@@ -11,17 +11,11 @@ import { DeleteDialog } from "@/shared/components"
 import { Plus } from "lucide-react"
 import type { CategoryGroup } from "@/modules/category-groups/types"
 import type { CreateCategoryGroupFormData, UpdateCategoryGroupFormData } from "@/modules/category-groups/schemas"
-import type { SortDirection } from "@/shared/components/DataTable"
 
 export function CategoryGroupsPage() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [search, setSearch] = useState("")
-  const [sortKey, setSortKey] = useState("")
-  const [sortDirection, setSortDirection] = useState<SortDirection>(null)
-  const [filterValues, setFilterValues] = useState<Record<string, string>>({
-    isActive: "all",
-  })
 
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
@@ -36,11 +30,6 @@ export function CategoryGroupsPage() {
   const handleSearch = useCallback((value: string) => {
     setSearch(value)
     setPage(1)
-  }, [])
-
-  const handleSortChange = useCallback((key: string, direction: SortDirection) => {
-    setSortKey(key)
-    setSortDirection(direction)
   }, [])
 
   const handleOpenCreateDialog = () => {
@@ -100,35 +89,12 @@ export function CategoryGroupsPage() {
       ),
     },
     {
-      key: "description",
-      header: "Description",
-      sortable: true,
-      render: (group: CategoryGroup) => group.description || "-",
-    },
-    {
       key: "categories",
       header: "Categories",
       sortable: true,
       render: (group: CategoryGroup) => (
         <Badge variant="secondary">{group.categories?.length || 0}</Badge>
       ),
-    },
-    {
-      key: "isActive",
-      header: "Status",
-      sortable: true,
-      render: (group: CategoryGroup) =>
-        group.isActive ? (
-          <Badge variant="success">
-            <Check className="size-3 mr-1" />
-            Active
-          </Badge>
-        ) : (
-          <Badge variant="secondary">
-            <X className="size-3 mr-1" />
-            Inactive
-          </Badge>
-        ),
     },
     {
       key: "actions",
@@ -174,23 +140,6 @@ export function CategoryGroupsPage() {
         searchPlaceholder="Search category groups..."
         onSearch={handleSearch}
         searchValue={search}
-        sortKey={sortKey}
-        sortDirection={sortDirection}
-        onSortChange={handleSortChange}
-        filters={[
-          {
-            key: "isActive",
-            label: "Status",
-            type: "select",
-            options: [
-              { label: "All", value: "all" },
-              { label: "Active", value: "true" },
-              { label: "Inactive", value: "false" },
-            ],
-          },
-        ]}
-        filterValues={filterValues}
-        onFilterChange={(key, value) => setFilterValues((prev) => ({ ...prev, [key]: value }))}
       />
 
       <CategoryGroupDialog

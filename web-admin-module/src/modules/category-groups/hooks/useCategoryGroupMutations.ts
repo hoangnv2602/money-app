@@ -7,7 +7,7 @@ import { categoryGroupsApi } from "@/modules/category-groups/api";
 export function useCreateCategoryGroup() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: { name: string; description?: string; isActive?: boolean }) =>
+    mutationFn: (data: { name: string }) =>
       categoryGroupsApi.create(data),
     onSuccess: () => {
       toast.success("Category group created successfully");
@@ -22,7 +22,7 @@ export function useCreateCategoryGroup() {
 export function useUpdateCategoryGroup() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: { name?: string; description?: string; isActive?: boolean } }) =>
+    mutationFn: ({ id, data }: { id: string; data: { name?: string } }) =>
       categoryGroupsApi.update(id, data),
     onSuccess: () => {
       toast.success("Category group updated successfully");

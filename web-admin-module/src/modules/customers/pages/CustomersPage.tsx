@@ -11,14 +11,11 @@ import { DeleteDialog } from "@/shared/components"
 import { Plus } from "lucide-react"
 import type { Customer } from "@/modules/customers/types"
 import type { CreateCustomerFormData, UpdateCustomerFormData } from "@/modules/customers/schemas/customer.schema"
-import type { SortDirection } from "@/shared/components/DataTable"
 
 export function CustomersPage() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [search, setSearch] = useState("")
-  const [sortKey, setSortKey] = useState("")
-  const [sortDirection, setSortDirection] = useState<SortDirection>(null)
   const [filterValues, setFilterValues] = useState<Record<string, string>>({
     status: "all",
   })
@@ -28,7 +25,7 @@ export function CustomersPage() {
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null)
   const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(null)
 
-  const { data, isLoading } = useCustomers({ page, pageSize, search })
+  const { data, isLoading } = useCustomers({ page, pageSize, search, status: filterValues.status })
   const createCustomer = useCreateCustomer()
   const updateCustomer = useUpdateCustomer()
   const deleteCustomer = useDeleteCustomer()
@@ -36,11 +33,6 @@ export function CustomersPage() {
   const handleSearch = useCallback((value: string) => {
     setSearch(value)
     setPage(1)
-  }, [])
-
-  const handleSortChange = useCallback((key: string, direction: SortDirection) => {
-    setSortKey(key)
-    setSortDirection(direction)
   }, [])
 
   const handleOpenCreateDialog = () => {
@@ -182,9 +174,6 @@ export function CustomersPage() {
         searchPlaceholder="Search customers..."
         onSearch={handleSearch}
         searchValue={search}
-        sortKey={sortKey}
-        sortDirection={sortDirection}
-        onSortChange={handleSortChange}
         filters={[
           {
             key: "status",
@@ -198,7 +187,10 @@ export function CustomersPage() {
           },
         ]}
         filterValues={filterValues}
-        onFilterChange={(key, value) => setFilterValues((prev) => ({ ...prev, [key]: value }))}
+        onFilterChange={(key, value) => {
+          setFilterValues((prev) => ({ ...prev, [key]: value }))
+          setPage(1)
+        }}
       />
 
       <CustomerDialog

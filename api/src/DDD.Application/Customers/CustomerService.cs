@@ -25,15 +25,15 @@ public class CustomerService : ICustomerService
         return customer == null ? null : MapToDto(customer);
     }
 
-    public async Task<List<CustomerDto>> GetAllAsync(int page = 1, int pageSize = 10)
+    public async Task<List<CustomerDto>> GetAllAsync(int page = 1, int pageSize = 10, string? search = null, string? status = null)
     {
-        var customers = await _customerRepository.GetAllAsync(page, pageSize);
+        var customers = await _customerRepository.GetAllAsync(page, pageSize, search, status);
         return customers.Select(MapToDto).ToList();
     }
 
-    public async Task<int> GetTotalCountAsync()
+    public async Task<int> GetTotalCountAsync(string? search = null, string? status = null)
     {
-        return await _customerRepository.GetTotalCountAsync();
+        return await _customerRepository.GetTotalCountAsync(search, status);
     }
 
     public async Task<CustomerDto> CreateAsync(CreateCustomerRequest request)

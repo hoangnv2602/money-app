@@ -18,7 +18,10 @@ class AppException implements Exception {
   /// Dùng để phân nhánh xử lý, đừng hiển thị.
   final String? code;
 
-  const AppException(this.message, {this.statusCode, this.code});
+  /// Không tới được server, nên thao tác chưa bị từ chối và gửi lại sau vẫn được.
+  final bool isOffline;
+
+  const AppException(this.message, {this.statusCode, this.code, this.isOffline = false});
 
   /// Quy mọi loại lỗi về một kiểu. Gọi được với bất cứ thứ gì `catch` bắt được.
   factory AppException.from(Object error) => switch (error) {
@@ -40,6 +43,7 @@ class AppException implements Exception {
         return AppException(
           'Kết nối tới máy chủ quá lâu. Kiểm tra mạng rồi thử lại.',
           statusCode: status,
+          isOffline: true,
         );
       case DioExceptionType.connectionError:
       case DioExceptionType.transformTimeout:
@@ -47,6 +51,7 @@ class AppException implements Exception {
         return AppException(
           'Không kết nối được tới máy chủ. Kiểm tra mạng rồi thử lại.',
           statusCode: status,
+          isOffline: true,
         );
       case DioExceptionType.cancel:
         return AppException('Yêu cầu đã bị huỷ.', statusCode: status);

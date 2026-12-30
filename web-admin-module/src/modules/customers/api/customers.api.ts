@@ -2,11 +2,12 @@ import { http } from "@/shared/lib";
 import type { Customer } from "@/modules/customers/types";
 
 export const customersApi = {
-  getAll: (params?: { page?: number; pageSize?: number; search?: string }) => {
+  getAll: (params?: { page?: number; pageSize?: number; search?: string; status?: string }) => {
     const searchParams = new URLSearchParams();
     if (params?.page) searchParams.set("page", params.page.toString());
     if (params?.pageSize) searchParams.set("pageSize", params.pageSize.toString());
     if (params?.search) searchParams.set("search", params.search);
+    if (params?.status && params.status !== "all") searchParams.set("status", params.status);
     const query = searchParams.toString();
     return http.getPaged<Customer>(`/api/customers${query ? `?${query}` : ""}`);
   },

@@ -1,12 +1,11 @@
 "use client";
 
-import { useForm, useWatch, type Resolver } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-import { Switch } from "@/shared/ui/switch";
 import type { CategoryGroup } from "@/modules/category-groups/types";
 import { createCategoryGroupSchema, updateCategoryGroupSchema, type CreateCategoryGroupFormData, type UpdateCategoryGroupFormData } from "@/modules/category-groups/schemas";
 
@@ -25,12 +24,8 @@ export function CategoryGroupDialog({ isOpen, onClose, editingGroup, onSubmit, i
     resolver: zodResolver(isEdit ? updateCategoryGroupSchema : createCategoryGroupSchema) as Resolver<CreateCategoryGroupFormData | UpdateCategoryGroupFormData>,
     defaultValues: {
       name: editingGroup?.name || "",
-      description: editingGroup?.description || "",
-      isActive: editingGroup?.isActive ?? true,
     },
   });
-
-  const isActive = useWatch({ control: form.control, name: "isActive" });
 
   const handleSubmit = (data: CreateCategoryGroupFormData | UpdateCategoryGroupFormData) => {
     onSubmit(data);
@@ -60,34 +55,6 @@ export function CategoryGroupDialog({ isOpen, onClose, editingGroup, onSubmit, i
               <p className="text-sm text-destructive">{form.formState.errors.name.message as string}</p>
             )}
           </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="description">Description</Label>
-            <Input
-              id="description"
-              placeholder="Optional description"
-              disabled={isPending}
-              aria-invalid={!!form.formState.errors.description}
-              {...form.register("description")}
-            />
-          </div>
-
-          {isEdit && (
-            <div className="flex items-center justify-between rounded-lg border p-4">
-              <div className="space-y-0.5">
-                <Label htmlFor="isActive">Active Status</Label>
-                <p className="text-sm text-muted-foreground">
-                  Control whether this category group is active
-                </p>
-              </div>
-              <Switch
-                id="isActive"
-                checked={isActive}
-                onCheckedChange={(checked) => form.setValue("isActive", checked)}
-                disabled={isPending}
-              />
-            </div>
-          )}
 
           <DialogFooter>
             <Button variant="outline" onClick={onClose} disabled={isPending}>Cancel</Button>

@@ -206,6 +206,15 @@ class FinanceService {
     );
   }
 
+  /// Loại tiền của từng ví — kể cả ví đã xoá, vì giao dịch của nó vẫn còn trong sổ.
+  ///
+  /// Bản ghi giao dịch không mang loại tiền. Màn nào cộng nhiều giao dịch của nhiều ví
+  /// phải lọc theo đây trước, không thì 40 USD cộng thẳng vào tổng VND.
+  Future<Map<String, String>> walletCurrencies() async {
+    final wallets = await _database.select(_database.walletsTable).get();
+    return {for (final wallet in wallets) wallet.walletId: wallet.currency};
+  }
+
   /// Loại tiền của phạm vi đang xem — bản sao của `ResolveCurrencyAsync` bên API.
   Future<String> resolveCurrency(String? walletId) async {
     final wallets = await (_database.select(

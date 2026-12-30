@@ -36,7 +36,7 @@ public class CategoryGroupRepository : ICategoryGroupRepository
 
         if (!string.IsNullOrWhiteSpace(search))
         {
-            query = query.Where(cg => cg.Name.Contains(search));
+            query = query.Where(cg => cg.Name.ToLower().Contains(search.Trim().ToLower()));
         }
 
         var total = await query.CountAsync();

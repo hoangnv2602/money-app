@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
@@ -266,7 +267,8 @@ class _ReminderListPageState extends State<ReminderListPage> {
 
   /// "Hôm nay 09:00", "Ngày mai 09:00", "Quá hạn 3 ngày — 12/08 09:00"...
   String _whenLabel(AppLocalizations l10n, Reminder reminder) {
-    final time = DateFormat('dd/MM HH:mm').format(reminder.remindAt);
+    final time = '${AppDateFormat.dayMonth(reminder.remindAt)} '
+        '${DateFormat('HH:mm').format(reminder.remindAt)}';
 
     if (!reminder.isPending) return time;
     if (reminder.isOverdue) {

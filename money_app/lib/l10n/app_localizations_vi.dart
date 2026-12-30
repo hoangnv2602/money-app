@@ -1118,7 +1118,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String category,
     String wallet,
   ) {
-    return '$frequency$anchor, tự ghi $amount đ ($category) vào ví $wallet.';
+    return '$frequency$anchor, tự ghi $amount ($category) vào ví $wallet.';
   }
 
   @override
@@ -1197,7 +1197,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reminderHintText =>
-      'Lời nhắc hiện chỉ nằm trong danh sách \"Nhắc nhở\" — app chưa gửi thông báo ra ngoài, nên hãy mở app để xem việc đến hạn.';
+      'Tới giờ nhắc, điện thoại sẽ hiện thông báo, kể cả khi đang mất mạng.';
 
   @override
   String get createReminderAction => 'Tạo nhắc nhở';
@@ -1207,6 +1207,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get noGoalsToAttach => 'Chưa có mục tiêu nào để gắn.';
+
+  @override
+  String get reminderHintWeb =>
+      'Bản web không gửi thông báo, hãy mở mục Nhắc nhở để xem việc đến hạn. Dùng app trên điện thoại để được báo đúng giờ.';
 
   @override
   String get remindersTitle => 'Nhắc nhở';
@@ -1233,7 +1237,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reminderListExplanation =>
-      'Ghi lại những việc đến hạn như đóng tiền nhà, trả nợ, xem lại ngân sách — mở app là thấy việc nào sắp tới.';
+      'Ghi lại những việc đến hạn như đóng tiền nhà, trả nợ, xem lại ngân sách để không bỏ lỡ.';
 
   @override
   String get unmark => 'Bỏ đánh dấu';

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../wallet/domain/entities/wallet.dart';
@@ -1141,8 +1141,7 @@ class _TransactionListPageState extends State<TransactionListPage>
     String currency, {
     required bool positive,
   }) {
-    final sign = amount == 0 ? '' : (positive ? '+' : '-');
-    return '$sign${AppMoneyFormat.currency(amount, currency)}';
+    return AppMoneyFormat.signed(amount, currency, positive: positive);
   }
 
   /// Dòng "Chuyển ví".

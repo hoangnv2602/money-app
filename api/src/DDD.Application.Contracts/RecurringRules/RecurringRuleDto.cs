@@ -10,6 +10,7 @@ public class RecurringRuleDto
     public string? CategoryName { get; set; }
     public Guid WalletId { get; set; }
     public string? WalletName { get; set; }
+    public string? WalletCurrency { get; set; }
     public string Description { get; set; } = string.Empty;
     public decimal Amount { get; set; }
 

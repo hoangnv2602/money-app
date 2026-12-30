@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation"
 import { useRoles, useDeleteRole } from "@/modules/roles/hooks"
 import { RoleTable } from "@/modules/roles/components"
 import type { RoleDto } from "@/modules/roles/types"
-import type { SortDirection } from "@/shared/components/DataTable"
 import { useDebounce } from "@/shared/hooks"
 import {
   AlertDialog,
@@ -24,8 +23,6 @@ export function RolesPage() {
   const [pageSize, setPageSize] = useState(10)
   const [search, setSearch] = useState("")
   const debouncedSearch = useDebounce(search, 300)
-  const [sortKey, setSortKey] = useState("")
-  const [sortDirection, setSortDirection] = useState<SortDirection>(null)
   const [filterValues, setFilterValues] = useState<Record<string, string>>({
     isActive: "all",
   })
@@ -56,11 +53,6 @@ export function RolesPage() {
   const handleFilterChange = useCallback((key: string, value: string) => {
     setFilterValues((prev) => ({ ...prev, [key]: value }))
     setPage(1)
-  }, [])
-
-  const handleSortChange = useCallback((key: string, direction: SortDirection) => {
-    setSortKey(key)
-    setSortDirection(direction)
   }, [])
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
@@ -121,9 +113,6 @@ export function RolesPage() {
         onPageSizeChange={handlePageSizeChange}
         onSearch={handleSearch}
         searchValue={search}
-        sortKey={sortKey}
-        sortDirection={sortDirection}
-        onSortChange={handleSortChange}
         filters={[
           {
             key: "isActive",

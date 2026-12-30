@@ -1,0 +1,54 @@
+import '../errors/app_exception.dart';
+import 'dao/sync_dao.dart';
+
+/// Ghi thẳng lên server khi có mạng, và chỉ xếp hàng khi không tới được server.
+///
+/// Khác giao dịch và ví (luôn xếp hàng): danh mục, nhắc nhở, định kỳ có những thao tác bị
+/// server từ chối là chuyện thường ("danh mục đang được dùng"). Xếp hàng cả lúc có mạng
+/// thì người dùng tưởng đã xong, còn lời từ chối thì không ai thấy.
+class OfflineWriter {
+  final SyncDao _outbox;
+  final Future<void> Function() _flush;
+
+  OfflineWriter(this._outbox, this._flush);
+
+  Future<T> write<T>({
+    required String entityType,
+    required String entityId,
+    required SyncActionType action,
+    Map<String, dynamic> payload = const {},
+    required Future<T> Function() online,
+    required Future<T> Function() offline,
+  }) async {
+    await flush();
+
+    // Còn thao tác cũ của chính bản ghi này đang chờ thì phải xếp sau nó: gửi thẳng lúc
+    // này là sửa một bản ghi mà server chưa hề biết tới.
+    if (!await _outbox.hasQueued(entityType, entityId)) {
+      try {
+        return await online();
+      } on AppException catch (e) {
+        if (!e.isOffline) rethrow;
+      }
+    }
+
+    final result = await offline();
+    await _outbox.queueForSync(
+      entityType: entityType,
+      entityId: entityId,
+      actionType: action,
+      payload: payload,
+    );
+    return result;
+  }
+
+  /// Gửi nốt những gì đang chờ, để lượt đọc ngay sau đó thấy đủ.
+  Future<void> flush() async {
+    if (await _outbox.getPendingCount() == 0) return;
+    try {
+      await _flush();
+    } catch (_) {
+      // Không có mạng là chuyện bình thường ở app offline-first.
+    }
+  }
+}

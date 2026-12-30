@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
+import '../../../../core/utils/app_date_format.dart';
+import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
@@ -153,8 +154,6 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
   }
 
   Widget _buildItem(AppLocalizations l10n, RecurringTransaction item) {
-    final format = NumberFormat.currency(symbol: '', decimalDigits: 0);
-    final dateFormat = DateFormat('dd/MM/yyyy');
     final isIncome = item.transactionType == 1;
 
     return Container(
@@ -199,7 +198,7 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
               ),
               Text(
                 item.isActive
-                    ? l10n.nextOccurrence(dateFormat.format(item.nextOccurrence))
+                    ? l10n.nextOccurrence(AppDateFormat.date(item.nextOccurrence))
                     : l10n.paused,
                 style: TextStyle(
                   fontSize: 12,
@@ -213,7 +212,7 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '${isIncome ? '+' : '-'}${format.format(item.amount)} đ',
+                AppMoneyFormat.signed(item.amount, item.walletCurrency, positive: isIncome),
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 15,

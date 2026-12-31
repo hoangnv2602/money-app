@@ -25,6 +25,7 @@ export const NAV_ITEMS = [
     icon: 'Wallet',
     children: [
       { title: 'Subscription Plans', href: '/subscription-plans' },
+      { title: 'Bank Transfers', href: '/payments' },
       { title: 'Currencies', href: '/currencies' },
     ],
   },

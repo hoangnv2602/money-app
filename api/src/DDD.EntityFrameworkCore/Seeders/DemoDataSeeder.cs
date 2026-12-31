@@ -1,3 +1,4 @@
+using DDD.Payments;
 using DDD.Budgets;
 using DDD.Categories;
 using DDD.Customers;
@@ -673,7 +674,7 @@ public class DemoDataSeeder
         StartDate = now.AddDays(-10),
         EndDate = now.AddDays(20),
         Amount = 49_000m,
-        PaymentMethod = "Stripe",
+        PaymentMethod = PaymentMethods.Manual,
         Status = "Active",
         CreatedAt = now.AddDays(-10)
     };

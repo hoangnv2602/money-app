@@ -1,28 +1,218 @@
+using System.Security.Cryptography;
+using DDD.Abstractions;
+using DDD.Common;
 using DDD.Subscriptions;
 
 namespace DDD.Payments;
 
+/// <summary>
+/// Bán gói trên web bằng chuyển khoản. Không có cổng thanh toán nào báo tiền về, nên gói chỉ mở
+/// khi quản trị đối chiếu sao kê rồi xác nhận; khách bấm "đã chuyển" không tự mở được gì.
+/// </summary>
 public class PaymentService : IPaymentService
 {
-    private readonly ISubscriptionPlanRepository _planRepository;
+    private readonly IPaymentRepository _payments;
+    private readonly ISubscriptionPlanRepository _plans;
+    private readonly ISubscriptionRepository _subscriptions;
+    private readonly ResourceGuard _guard;
+    private readonly ICurrentUser _currentUser;
 
-    public PaymentService(ISubscriptionPlanRepository planRepository)
+    public PaymentService(
+        IPaymentRepository payments,
+        ISubscriptionPlanRepository plans,
+        ISubscriptionRepository subscriptions,
+        ResourceGuard guard,
+        ICurrentUser currentUser)
     {
-        _planRepository = planRepository;
+        _payments = payments;
+        _plans = plans;
+        _subscriptions = subscriptions;
+        _guard = guard;
+        _currentUser = currentUser;
     }
 
-    public async Task<PaymentIntentDto> CreatePaymentIntentAsync(CreatePaymentIntentRequest request)
+    public async Task<TransferInfoDto> GetTransferInfoAsync(Guid customerId)
     {
-        var plan = await _planRepository.GetByIdAsync(request.SubscriptionPlanId);
-        if (plan == null)
-            throw new InvalidOperationException("Subscription plan not found");
+        var account = await _payments.GetBankAccountAsync();
+        var order = await _payments.GetLatestOrderAsync(customerId);
 
-        return new PaymentIntentDto
+        return new TransferInfoDto
         {
-            ClientSecret = $"pi_{Guid.NewGuid()}_secret_{Guid.NewGuid()}",
-            PaymentIntentId = $"pi_{Guid.NewGuid()}",
-            Amount = plan.DiscountedPrice ?? plan.Price,
-            Currency = "usd"
+            BankAccount = account is { IsEnabled: true } ? MapAccount(account) : null,
+            LatestOrder = order == null ? null : MapOrder(order)
         };
+    }
+
+    public async Task<TransferOrderDto> CreateOrderAsync(Guid customerId, CreateTransferOrderRequest request)
+    {
+        if (await _payments.GetBankAccountAsync() is not { IsEnabled: true })
+            throw new InvalidOperationException("Hiện chưa nhận thanh toán bằng chuyển khoản.");
+
+        var plan = await _plans.GetByIdAsync(request.SubscriptionPlanId);
+        var amount = plan?.DiscountedPrice ?? plan?.Price ?? 0;
+        // Gói liên kết ngân hàng chưa có tính năng nào để dùng, bán là thu tiền không.
+        if (plan is not { IsActive: true, Category: SubscriptionPlanCategories.App } || amount <= 0)
+            throw new InvalidOperationException("Gói này hiện không bán.");
+
+        var latest = await _payments.GetLatestOrderAsync(customerId);
+        if (latest?.Status == TransferOrderStatus.Reported)
+            throw new InvalidOperationException("Bạn đang có một đơn chờ xác nhận. Vui lòng đợi xử lý xong.");
+
+        if (latest?.Status == TransferOrderStatus.Pending)
+        {
+            // Mở lại trang thì phải thấy đúng mã cũ: khách có thể đã chuyển theo mã đó.
+            if (latest.SubscriptionPlanId == plan.Id && latest.Amount == amount) return MapOrder(latest);
+            await _payments.TryMoveAsync(
+                latest.Id, [TransferOrderStatus.Pending], TransferOrderStatus.Cancelled, DateTime.UtcNow);
+        }
+
+        var order = new TransferOrder
+        {
+            CustomerId = customerId,
+            SubscriptionPlanId = plan.Id,
+            Code = NewCode(),
+            Amount = amount
+        };
+        await _payments.AddOrderAsync(order);
+
+        order.SubscriptionPlan = plan;
+        return MapOrder(order);
+    }
+
+    public async Task<TransferOrderDto> ReportTransferredAsync(Guid customerId, Guid orderId)
+    {
+        var order = await _payments.GetOrderAsync(orderId);
+        if (order == null || order.CustomerId != customerId)
+            throw new KeyNotFoundException("Không tìm thấy đơn.");
+
+        // Bấm hai lần hoặc quản trị vừa xác nhận xong thì giữ nguyên trạng thái đang có.
+        await _payments.TryMoveAsync(
+            orderId, [TransferOrderStatus.Pending], TransferOrderStatus.Reported, DateTime.UtcNow);
+        return MapOrder((await _payments.GetOrderAsync(orderId))!);
+    }
+
+    public async Task<BankAccountDto> GetBankAccountAsync()
+    {
+        _guard.EnsureAdmin();
+        return await _payments.GetBankAccountAsync() is { } account ? MapAccount(account) : new BankAccountDto();
+    }
+
+    public async Task<BankAccountDto> UpdateBankAccountAsync(UpdateBankAccountRequest request)
+    {
+        _guard.EnsureAdmin();
+
+        var number = request.AccountNumber.Replace(" ", "");
+        // Có ngân hàng cho dùng tên làm số tài khoản, nên nhận cả chữ.
+        if (number.Length is < 4 or > 30 || !number.All(char.IsAsciiLetterOrDigit))
+            throw new ArgumentException("Số tài khoản phải từ 4 đến 30 chữ số hoặc chữ cái.");
+
+        var account = new BankAccount
+        {
+            BankName = Require(request.BankName, "tên ngân hàng"),
+            AccountNumber = number,
+            AccountName = Require(request.AccountName, "tên chủ tài khoản"),
+            IsEnabled = request.IsEnabled,
+            UpdatedAt = DateTime.UtcNow,
+            UpdatedBy = _currentUser.UserId
+        };
+        await _payments.SaveBankAccountAsync(account);
+        return MapAccount(account);
+    }
+
+    public async Task<PagedResult<TransferOrderDto>> GetOrdersAsync(int page, int pageSize, int? status, string? search)
+    {
+        _guard.EnsureAdmin();
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var (items, total) = await _payments.GetOrdersAsync(page, pageSize, (TransferOrderStatus?)status, search?.Trim());
+        return new PagedResult<TransferOrderDto>(items.Select(MapOrderForAdmin).ToList(), page, pageSize, total);
+    }
+
+    public async Task<TransferOrderDto> ConfirmAsync(Guid orderId)
+    {
+        var order = await RequireOrderAsync(orderId);
+        var plan = order.SubscriptionPlan!;
+        var now = DateTime.UtcNow;
+
+        // Mua thêm khi gói cũ còn hạn thì cộng nối tiếp, không để khách mất những ngày đã trả tiền.
+        var current = await _subscriptions.GetActiveByCustomerIdAsync(order.CustomerId, plan.Category);
+        var from = current is not null && current.EndDate > now ? current.EndDate : now;
+
+        var opened = await _payments.TryConfirmAsync(orderId, new Subscription
+        {
+            CustomerId = order.CustomerId,
+            SubscriptionPlanId = plan.Id,
+            StartDate = now,
+            EndDate = from.AddDays(plan.DurationDays),
+            Amount = order.Amount,
+            PaymentMethod = PaymentMethods.BankTransfer,
+            PaymentId = order.Code,
+            Status = "Active"
+        }, now, _currentUser.UserId);
+
+        if (!opened) throw new InvalidOperationException("Đơn này đã được xác nhận trước đó.");
+        return MapOrderForAdmin((await _payments.GetOrderAsync(orderId))!);
+    }
+
+    public async Task<TransferOrderDto> RejectAsync(Guid orderId)
+    {
+        await RequireOrderAsync(orderId);
+
+        if (!await _payments.TryMoveAsync(
+                orderId, [TransferOrderStatus.Pending, TransferOrderStatus.Reported],
+                TransferOrderStatus.Rejected, DateTime.UtcNow, _currentUser.UserId))
+            throw new InvalidOperationException("Đơn này đã được xử lý trước đó.");
+        return MapOrderForAdmin((await _payments.GetOrderAsync(orderId))!);
+    }
+
+    private async Task<TransferOrder> RequireOrderAsync(Guid id)
+    {
+        _guard.EnsureAdmin();
+        return await _payments.GetOrderAsync(id) ?? throw new KeyNotFoundException("Không tìm thấy đơn.");
+    }
+
+    private static string Require(string value, string what)
+    {
+        var text = value.Trim();
+        if (text.Length is 0 or > 100) throw new ArgumentException($"Nhập {what}, tối đa 100 ký tự.");
+        return text;
+    }
+
+    /// <summary>
+    /// Bỏ các ký tự dễ đọc nhầm (0/O, 1/I/L) vì khách có thể gõ tay, và chỉ dùng chữ với số vì
+    /// nhiều ngân hàng lược bỏ dấu trong nội dung chuyển khoản.
+    /// </summary>
+    private static string NewCode() =>
+        "GOI" + RandomNumberGenerator.GetString("ABCDEFGHJKMNPQRSTUVWXYZ23456789", 8);
+
+    private static BankAccountDto MapAccount(BankAccount account) => new()
+    {
+        BankName = account.BankName,
+        AccountNumber = account.AccountNumber,
+        AccountName = account.AccountName,
+        IsEnabled = account.IsEnabled,
+        UpdatedAt = account.UpdatedAt
+    };
+
+    private static TransferOrderDto MapOrder(TransferOrder order) => new()
+    {
+        Id = order.Id,
+        SubscriptionPlanId = order.SubscriptionPlanId,
+        PlanName = order.SubscriptionPlan?.Name ?? string.Empty,
+        Code = order.Code,
+        Amount = order.Amount,
+        Status = (int)order.Status,
+        CreatedAt = order.CreatedAt,
+        ReportedAt = order.ReportedAt,
+        ProcessedAt = order.ProcessedAt
+    };
+
+    private static TransferOrderDto MapOrderForAdmin(TransferOrder order)
+    {
+        var dto = MapOrder(order);
+        dto.CustomerName = order.Customer?.FullName;
+        dto.CustomerEmail = order.Customer?.Email;
+        return dto;
     }
 }

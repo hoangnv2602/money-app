@@ -84,6 +84,15 @@ email mới tạo tài khoản, nên cờ này luôn bật. Nhưng tài khoản 
 minh giữ email đó; chỗ nào cho quyền dựa vào email khớp nhau mà quên kiểm tra cờ này là lộ dữ liệu. Chưa
 xác minh thì API trả 403 `EMAIL_NOT_VERIFIED` và app mở `VerifyEmailPage`.
 
+## Bán gói
+
+App chỉ bán qua Google Play và Apple (chưa làm). Web bán bằng chuyển khoản vào tài khoản công ty, số tài khoản đặt ở
+trang `/payments` của web admin. **Trong app không được nhắc tới việc mua trên web**, hai cửa hàng từ chối duyệt vì
+chuyện đó.
+
+Khách bấm "Tôi đã chuyển khoản" không mở gì cả; gói chỉ mở khi quản trị xác nhận (`PaymentService.ConfirmAsync`). Mã
+đơn trong nội dung chuyển khoản là thứ duy nhất nối khoản tiền với khách.
+
 ## Ngôn ngữ
 
 Chữ hiển thị cho người dùng (app, thông điệp lỗi từ API) viết **tiếng Việt**. Tên biến, tên class,

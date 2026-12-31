@@ -7,6 +7,7 @@ using DDD.Currencies;
 using DDD.Customers;
 using DDD.Dashboard;
 using DDD.EntityFrameworkCore;
+using DDD.Payments;
 using DDD.Permissions;
 using DDD.RecurringRules;
 using DDD.Reminders;
@@ -63,6 +64,7 @@ public static class PersistenceExtensions
         services.AddScoped<ISyncRepository, SyncRepository>();
         services.AddScoped<ISubscriptionPlanRepository, SubscriptionPlanRepository>();
         services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
+        services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
         services.AddScoped<IEmailVerificationCodeRepository, EmailVerificationCodeRepository>();

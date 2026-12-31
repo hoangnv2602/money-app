@@ -15,7 +15,7 @@ public class SubscriptionConfiguration : IEntityTypeConfiguration<Subscription>
             t.HasCheckConstraint("CK_Subscriptions_Status",
                 "\"Status\" IN ('Active', 'Expired', 'Cancelled')");
             t.HasCheckConstraint("CK_Subscriptions_PaymentMethod",
-                "\"PaymentMethod\" IN ('Stripe', 'IAP')");
+                "\"PaymentMethod\" IN ('BankTransfer', 'AppStore', 'GooglePlay', 'Manual')");
         });
 
         builder.Property(e => e.Amount).HasColumnType("decimal(18,2)");

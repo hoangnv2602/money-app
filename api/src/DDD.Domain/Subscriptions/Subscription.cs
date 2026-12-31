@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 using DDD.Customers;
+using DDD.Payments;
 
 namespace DDD.Subscriptions;
 
@@ -22,10 +23,10 @@ public class Subscription
     public decimal Amount { get; set; }
 
     [MaxLength(50)]
-    public string PaymentMethod { get; set; } = "Stripe"; // Stripe, IAP
+    public string PaymentMethod { get; set; } = PaymentMethods.Manual;
 
     [MaxLength(100)]
-    public string? PaymentId { get; set; } // Stripe PaymentIntent ID or Apple Store Receipt
+    public string? PaymentId { get; set; } // Mã đơn chuyển khoản hoặc mã giao dịch của cửa hàng
 
     [MaxLength(50)]
     public string Status { get; set; } = "Active"; // Active, Expired, Cancelled

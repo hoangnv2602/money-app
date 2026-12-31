@@ -55,6 +55,16 @@ public static class PermissionDefinitions
         public const string Delete = "subscription-plans.delete";
     }
 
+    public static class Payments
+    {
+        public const string Module = "Payments";
+        public const string View = "payments.view";
+        public const string Confirm = "payments.confirm";
+
+        /// <summary>Đổi tài khoản nhận tiền; tách riêng để người đối soát không đổi được.</summary>
+        public const string Configure = "payments.configure";
+    }
+
     public static class Currencies
     {
         public const string Module = "Currencies";
@@ -121,6 +131,10 @@ public static class PermissionDefinitions
         new(SubscriptionPlans.Create, "Thêm gói thuê bao", SubscriptionPlans.Module),
         new(SubscriptionPlans.Update, "Sửa gói thuê bao",  SubscriptionPlans.Module),
         new(SubscriptionPlans.Delete, "Xoá gói thuê bao",  SubscriptionPlans.Module),
+
+        new(Payments.View,      "Xem thanh toán",                Payments.Module),
+        new(Payments.Confirm,   "Xác nhận đã nhận tiền",         Payments.Module),
+        new(Payments.Configure, "Đổi tài khoản nhận tiền",       Payments.Module),
 
         new(Currencies.View,   "Xem đơn vị tiền tệ",       Currencies.Module),
         new(Currencies.Create, "Thêm đơn vị tiền tệ",      Currencies.Module),

@@ -63,7 +63,9 @@ class HomeLocalDataSource {
           tx.transactionDate.isAfter(end)) {
         continue;
       }
-      byCategory[categoryId] = (byCategory[categoryId] ?? 0) + tx.amount;
+      // Danh mục con gộp vào danh mục cha, như GetTopSpendingAsync bên API.
+      final group = categories[categoryId]?.parentCategoryId ?? categoryId;
+      byCategory[group] = (byCategory[group] ?? 0) + tx.amount;
     }
     final top = byCategory.entries.where((e) => categories.containsKey(e.key)).toList()
       ..sort((a, b) => b.value.compareTo(a.value));

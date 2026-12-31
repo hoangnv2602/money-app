@@ -238,6 +238,9 @@ class FinanceCalculator {
   /// tách riêng thì tổng các lát bánh sẽ không khớp con số "Khoản thu"/"Khoản chi" ở
   /// phần tổng phía trên, và người dùng thấy hai chỗ trên cùng một màn hình lệch nhau.
   ///
+  /// Khoản ở danh mục con gộp vào danh mục cha theo [categoryParents] (id con → id cha),
+  /// để khớp với "đã chi" của ngân sách danh mục cha.
+  ///
   /// Sắp xếp giảm dần theo số tiền — chỗ gọi vẽ biểu đồ không phải tự sắp lại.
   static List<CategoryAmount> categoryBreakdown({
     required Iterable<TxnRow> rows,
@@ -246,6 +249,7 @@ class FinanceCalculator {
     String? walletId,
     DateTime? start,
     DateTime? end,
+    Map<String, String> categoryParents = const {},
   }) {
     final totals = <String?, int>{};
 
@@ -261,7 +265,8 @@ class FinanceCalculator {
           : (row.type == TxnType.expense || row.type == TxnType.debtOut);
       if (!matchesSide) continue;
 
-      totals[row.categoryId] = (totals[row.categoryId] ?? 0) + row.amount;
+      final categoryId = categoryParents[row.categoryId] ?? row.categoryId;
+      totals[categoryId] = (totals[categoryId] ?? 0) + row.amount;
     }
 
     final result = [

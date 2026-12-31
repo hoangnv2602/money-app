@@ -86,7 +86,7 @@ public interface ITransactionRepository
     Task<TransactionTotalsRow> GetTotalsAsync(
         Guid customerId, Guid? walletId, DateTime? startDate, DateTime? endDate, string currency);
 
-    /// <summary>Các danh mục chi nhiều nhất trong tháng, giảm dần.</summary>
+    /// <summary>Các danh mục chi nhiều nhất trong tháng, giảm dần. Danh mục con gộp vào cha.</summary>
     Task<IReadOnlyList<CategorySpendingRow>> GetTopSpendingAsync(
         Guid customerId, int month, int year, string currency, int take, Guid? walletId = null);
 

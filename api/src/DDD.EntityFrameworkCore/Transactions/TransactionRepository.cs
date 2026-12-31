@@ -295,12 +295,14 @@ public class TransactionRepository : ITransactionRepository
     {
         // Gom theo CategoryId trước rồi mới join sang Categories: gộp thẳng cột của bảng
         // liên kết vào khoá GroupBy thì EF không dịch được sang SQL.
+        // Danh mục con gộp vào danh mục cha, để khớp với "đã chi" của ngân sách danh mục cha.
         var totals = await MonthQuery(customerId, month, year, currency, walletId)
             .Where(t => (t.TransactionType == TransactionType.Expense
                     || t.TransactionType == TransactionType.DebtOut)
                 && t.CategoryId != null)
-            .GroupBy(t => t.CategoryId!.Value)
-            .Select(g => new { CategoryId = g.Key, Amount = g.Sum(t => t.Amount) })
+            .Select(t => new { CategoryId = t.Category!.ParentCategoryId ?? t.CategoryId!.Value, t.Amount })
+            .GroupBy(x => x.CategoryId)
+            .Select(g => new { CategoryId = g.Key, Amount = g.Sum(x => x.Amount) })
             .OrderByDescending(x => x.Amount)
             .Take(take)
             .Join(_context.Categories,

@@ -45,6 +45,7 @@ wallets = get('/wallets')
 txns = get('/transactions', page=1, pageSize=500)
 budgets = get('/budgets')
 categories = get('/categories')
+overview = get('/transactions/overview')
 
 # Không có endpoint /goals riêng: một ví tiết kiệm có targetAmount CHÍNH LÀ một mục
 # tiêu, xem WalletService.MapWalletToDto bên api/.
@@ -73,6 +74,7 @@ fixture = {
     'transactions': txns,
     'budgets': budgets,
     'categories': categories,
+    'overview': overview,
     'totals': totals,
 }
 

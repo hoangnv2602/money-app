@@ -46,11 +46,11 @@ void main() {
           ));
 
   var next = 0;
-  Future<void> tx(String wallet, int type, int amount, DateTime date) =>
+  Future<void> tx(String wallet, int type, int amount, DateTime date, {String category = 'c'}) =>
       db.into(db.transactionsTable).insert(TransactionsTableCompanion.insert(
             transactionId: 't${next++}',
             walletId: wallet,
-            categoryId: const Value('c'),
+            categoryId: Value(category),
             description: 'x',
             amount: amount * 100,
             transactionType: type,
@@ -86,6 +86,21 @@ void main() {
     expect(result.recentTransactions.first.categoryName, 'Ăn uống');
     expect(result.balances.map((b) => (b.currency, b.total)), [('USD', -40), ('VND', -70 + 1000 - 300 - 200)]);
     expect(result.excludedWalletCount, 1);
+  });
+
+  test('danh mục chi nhiều nhất gộp danh mục con vào danh mục cha', () async {
+    await wallet('vnd', 'VND', isDefault: true);
+    for (final (id, name, parent) in [('c', 'Ăn uống', null), ('con', 'Đi chợ', 'c'), ('xe', 'Đi lại', null)]) {
+      await db.into(db.categoriesTable).insert(CategoriesTableCompanion.insert(
+          categoryId: id, name: name, type: 2, parentCategoryId: Value(parent)));
+    }
+    await tx('vnd', 2, 100, DateTime(2026, 8, 5));
+    await tx('vnd', 2, 200, DateTime(2026, 8, 6), category: 'con');
+    await tx('vnd', 2, 250, DateTime(2026, 8, 7), category: 'xe');
+
+    final result = await repository().getOverview();
+
+    expect(result.topSpending.map((c) => (c.categoryName, c.amount)), [('Ăn uống', 300), ('Đi lại', 250)]);
   });
 
   test('máy chưa có dữ liệu, hoặc server báo lỗi thật, thì vẫn là lỗi', () async {

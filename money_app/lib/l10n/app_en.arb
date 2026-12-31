@@ -117,6 +117,11 @@
   "viewDetailsAction": "View details",
   "netIncomeDetailTitle": "Net income details",
   "expenseDetailTitle": "Expense details",
+  "incomeDetailTitle": "Income details",
+  "reportExcludedNote": "Balance leaves out {count} wallet(s) excluded from the total. Income and expenses still cover every wallet.",
+  "@reportExcludedNote": {
+    "placeholders": {"count": {"type": "int"}}
+  },
   "incomeShortLabel": "Income",
   "expenseShortLabel": "Expense",
   "reportByGroupLabel": "Report by group",

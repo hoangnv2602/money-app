@@ -11,6 +11,7 @@ import '../../../transaction/domain/entities/transaction_period.dart';
 import '../../../transaction/domain/entities/transaction_totals.dart';
 import '../../../transaction/domain/repositories/transaction_repository.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../pages/report_page.dart';
 import '../../../../core/widgets/money_text.dart';
 
 /// Hai biểu đồ so sánh nhanh: tuần này với tuần trước, tháng này với tháng trước.
@@ -129,6 +130,7 @@ class _InsightComparisonState extends State<InsightComparison> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _ComparisonCard(
+              mode: PeriodMode.week,
               title: l10n.insightWeekTitle,
               currentLabel: l10n.thisWeekLabel,
               previousLabel: l10n.lastWeekLabel,
@@ -137,6 +139,7 @@ class _InsightComparisonState extends State<InsightComparison> {
             ),
             const SizedBox(height: 16),
             _ComparisonCard(
+              mode: PeriodMode.month,
               title: l10n.insightMonthTitle,
               currentLabel: l10n.thisMonthLabel,
               previousLabel: l10n.previousMonth,
@@ -165,6 +168,7 @@ class _InsightData {
 }
 
 class _ComparisonCard extends StatelessWidget {
+  final PeriodMode mode;
   final String title;
   final String currentLabel;
   final String previousLabel;
@@ -172,6 +176,7 @@ class _ComparisonCard extends StatelessWidget {
   final TransactionTotals previous;
 
   const _ComparisonCard({
+    required this.mode,
     required this.title,
     required this.currentLabel,
     required this.previousLabel,
@@ -183,70 +188,78 @@ class _ComparisonCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => ReportPage(initialMode: mode)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    color: AppTheme.textPrimary,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppTheme.cardColor,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      color: AppTheme.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-              GestureDetector(
-                onTap: () => _showHelp(context, l10n),
-                child: Icon(
-                  Icons.help_outline,
-                  color: AppTheme.textSecondary,
-                  size: 14,
+                GestureDetector(
+                  onTap: () => _showHelp(context, l10n),
+                  child: Icon(
+                    Icons.help_outline,
+                    color: AppTheme.textSecondary,
+                    size: 14,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          _MetricComparison(
-            label: l10n.moneyIn,
-            color: Colors.green,
-            currentLabel: currentLabel,
-            previousLabel: previousLabel,
-            currentValue: current.income,
-            previousValue: previous.income,
-            currencyCode: current.currency,
-            // Thu nhiều hơn kỳ trước là tin tốt, tô xanh.
-            increaseIsGood: true,
-          ),
-          const SizedBox(height: 16),
-          _MetricComparison(
-            label: l10n.moneyOut,
-            color: Colors.red,
-            currentLabel: currentLabel,
-            previousLabel: previousLabel,
-            currentValue: current.expense,
-            previousValue: previous.expense,
-            currencyCode: current.currency,
-            // Chi nhiều hơn kỳ trước là tin xấu, tô đỏ.
-            increaseIsGood: false,
-          ),
-        ],
+                const SizedBox(width: 8),
+                Icon(Icons.chevron_right, color: AppTheme.textSecondary, size: 18),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _MetricComparison(
+              label: l10n.moneyIn,
+              color: Colors.green,
+              currentLabel: currentLabel,
+              previousLabel: previousLabel,
+              currentValue: current.income,
+              previousValue: previous.income,
+              currencyCode: current.currency,
+              // Thu nhiều hơn kỳ trước là tin tốt, tô xanh.
+              increaseIsGood: true,
+            ),
+            const SizedBox(height: 16),
+            _MetricComparison(
+              label: l10n.moneyOut,
+              color: Colors.red,
+              currentLabel: currentLabel,
+              previousLabel: previousLabel,
+              currentValue: current.expense,
+              previousValue: previous.expense,
+              currencyCode: current.currency,
+              // Chi nhiều hơn kỳ trước là tin xấu, tô đỏ.
+              increaseIsGood: false,
+            ),
+          ],
+        ),
       ),
     );
   }

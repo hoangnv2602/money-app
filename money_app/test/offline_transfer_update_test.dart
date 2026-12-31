@@ -17,6 +17,7 @@ import 'package:money_app/features/transaction/data/datasources/transaction_loca
 import 'package:money_app/features/transaction/data/datasources/transaction_remote_datasource.dart';
 import 'package:money_app/features/transaction/data/repositories/transaction_repository_impl.dart';
 import 'package:money_app/features/transaction/domain/requests/create_transfer_request.dart';
+import 'package:money_app/features/transaction/domain/requests/update_transaction_request.dart';
 import 'package:money_app/features/wallet/data/datasources/wallet_local_datasource.dart';
 import 'package:money_app/features/wallet/data/datasources/wallet_remote_datasource.dart';
 import 'package:money_app/features/wallet/data/repositories/wallet_repository_impl.dart';
@@ -160,6 +161,31 @@ void main() {
     await engine.pushPending();
     expect(server.received.map((r) => r.$1),
         ['POST /transactions/transfer', 'DELETE /transactions/${leg.transactionId}']);
+  });
+
+  test('xoá trắng ghi chú giao dịch thì server cũng xoá; không nhắc tới thì giữ nguyên', () async {
+    for (final id in ['t-1', 't-2']) {
+      await db.into(db.transactionsTable).insert(TransactionsTableCompanion.insert(
+            transactionId: id,
+            walletId: 'w-1',
+            description: 'Ăn uống',
+            amount: Money.toStorage(50000),
+            transactionType: 2,
+            transactionDate: DateTime.utc(2026, 8, 16),
+            note: const Value('ghi chú cũ'),
+          ));
+    }
+
+    final cleared =
+        await transactions.updateTransaction('t-1', const UpdateTransactionRequest(note: ''));
+    final kept =
+        await transactions.updateTransaction('t-2', const UpdateTransactionRequest(amount: 60000));
+    expect((cleared.note, kept.note), (null, 'ghi chú cũ'));
+
+    server.error = null;
+    await engine.pushPending();
+    expect({for (final r in server.received) r.$1: r.$2!['note']},
+        {'PUT /transactions/t-1': '', 'PUT /transactions/t-2': 'ghi chú cũ'});
   });
 
   test('sửa ví lúc mất mạng hai lần: hiện ngay, gửi gộp, trường không sửa giữ nguyên', () async {

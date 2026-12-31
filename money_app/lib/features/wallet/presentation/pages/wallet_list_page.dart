@@ -647,23 +647,11 @@ class _WalletListPageContent extends StatelessWidget {
   }
 
   Future<void> _openWalletOverview(BuildContext context) async {
-    final cubit = context.read<HomeCubit>();
-    if (cubit.state is HomeError) unawaited(cubit.load());
-    // Mạng chậm thì chờ số thật, không mở ra với 0 đ.
-    final homeState = cubit.state is HomeLoading
-        ? await cubit.stream.firstWhere((s) => s is! HomeLoading, orElse: () => cubit.state)
-        : cubit.state;
-    if (!context.mounted) return;
-    final overview = homeState is HomeLoaded ? homeState.overview : null;
+    final homeCubit = context.read<HomeCubit>();
 
     await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => WalletOverviewPage(
-          totalBalance: overview?.primaryBalance ?? 0,
-          otherBalances: overview?.otherBalances ?? const [],
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => WalletOverviewPage(homeCubit: homeCubit)),
     );
     if (context.mounted) context.read<WalletCubit>().loadWallets();
   }

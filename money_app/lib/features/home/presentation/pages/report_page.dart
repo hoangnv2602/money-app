@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../report_refresh_mixin.dart';
 import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/di/injection.dart';
@@ -20,6 +21,7 @@ import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../widgets/donut_chart.dart';
 import '../widgets/income_expense_bar_chart.dart';
+import 'category_breakdown_detail_page.dart';
 import 'group_report_page.dart';
 import 'debt_transactions_page.dart';
 import 'net_income_detail_page.dart';
@@ -64,15 +66,23 @@ class _PeriodData {
 /// Đây là trang thật cho liên kết đó, mở bằng `Navigator.push` (không cần deep-link nên
 /// không qua go_router, giống `WalletFormPage.edit`).
 class ReportPage extends StatefulWidget {
-  const ReportPage({super.key});
+  /// Kỳ mở sẵn, để bấm từ thẻ nào ở Tổng quan thì thấy đúng kỳ của thẻ đó.
+  final PeriodMode initialMode;
+  final int initialPeriodIndex;
+
+  const ReportPage({
+    super.key,
+    this.initialMode = PeriodMode.month,
+    this.initialPeriodIndex = TransactionPeriod.current,
+  });
 
   @override
   State<ReportPage> createState() => _ReportPageState();
 }
 
-class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
+class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, ReportRefreshMixin {
   /// Cách chia kỳ, đổi được qua icon quả địa cầu trên AppBar.
-  PeriodMode _mode = PeriodMode.month;
+  late PeriodMode _mode = widget.initialMode;
 
   /// Khoảng người dùng tự đặt; chỉ có nghĩa khi [_mode] là [PeriodMode.custom].
   DateTimeRange? _customRange;
@@ -80,7 +90,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
   late final WalletCubit _walletCubit;
   late TabController _periodTabController;
 
-  int _periodIndex = TransactionPeriod.current;
+  late int _periodIndex = widget.initialPeriodIndex;
   int _periodCount = TransactionPeriod.minCount;
   String? _selectedWalletId;
 
@@ -120,7 +130,9 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
 
   @override
   void dispose() {
-    _disposeTabController(_periodTabController);
+    // Thoát ra trước khi tải xong thì thanh kỳ còn chưa được tạo.
+    if (!_initializing) _disposeTabController(_periodTabController);
+    _walletCubit.close();
     super.dispose();
   }
 
@@ -138,10 +150,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
 
     final categories = await sl<CategoryRepository>().getCategories();
     final currency = await service.resolveCurrency(_selectedWalletId);
-    final liveBalance = await service.periodBalance(
-      currency: currency,
-      walletId: _selectedWalletId,
-    );
+    final liveBalance = await _fetchLiveBalance(currency, _selectedWalletId);
 
     if (!mounted) return;
 
@@ -150,10 +159,31 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
     setState(() {
       _categoriesById = {for (final c in categories) c.id: c};
       _currency = currency;
-      _liveBalance = liveBalance.$2;
+      _liveBalance = liveBalance;
       _initializing = false;
     });
   }
+
+  @override
+  Future<void> onDataChanged() async {
+    if (_initializing) return;
+
+    final walletId = _selectedWalletId;
+    final balance = await _fetchLiveBalance(_currency, walletId);
+    if (!mounted || walletId != _selectedWalletId) return;
+
+    setState(() {
+      _liveBalance = balance;
+      _periodDataCache.clear();
+    });
+  }
+
+  Future<double> _fetchLiveBalance(String currency, String? walletId) async =>
+      (await sl<FinanceService>().periodBalance(
+        currency: currency,
+        walletId: walletId,
+        countedOnly: true,
+      )).$2;
 
   TabController _newTabController() {
     final controller = TabController(
@@ -227,6 +257,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
     final periodBalance = await service.periodBalance(
       currency: _currency,
       walletId: _selectedWalletId,
+      countedOnly: true,
       start: period.start,
       end: period.end,
     );
@@ -393,16 +424,13 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
 
     final service = sl<FinanceService>();
     final currency = await service.resolveCurrency(walletId);
-    final liveBalance = await service.periodBalance(
-      currency: currency,
-      walletId: walletId,
-    );
+    final liveBalance = await _fetchLiveBalance(currency, walletId);
 
     if (!mounted) return;
     setState(() {
       _selectedWalletId = walletId;
       _currency = currency;
-      _liveBalance = liveBalance.$2;
+      _liveBalance = liveBalance;
       _periodDataCache.clear();
     });
   }
@@ -465,6 +493,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
                           color: AppTheme.textPrimary,
                         ),
                       ),
+                      _buildExcludedNote(l10n),
                     ],
                   ),
                 ),
@@ -531,6 +560,30 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
           );
         },
       ),
+    );
+  }
+
+  /// Không nói ra thì người dùng lấy cuối kỳ trừ đầu kỳ sẽ thấy lệch với thu nhập ròng.
+  Widget _buildExcludedNote(AppLocalizations l10n) {
+    return BlocBuilder<WalletCubit, WalletState>(
+      bloc: _walletCubit,
+      builder: (context, state) {
+        final count = _selectedWalletId != null || state is! WalletLoaded
+            ? 0
+            : state.wallets
+                  .where((w) => w.excludeFromTotal && w.currency == _currency)
+                  .length;
+        if (count == 0) return const SizedBox.shrink();
+
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          child: Text(
+            l10n.reportExcludedNote(count),
+            textAlign: TextAlign.center,
+            style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+          ),
+        );
+      },
     );
   }
 
@@ -1073,14 +1126,14 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
             l10n.incomeShortLabel,
             Money.fromStorage(data.totals.income),
             AppTheme.successColor,
-            () => _openCategoryReport(initialTab: 0, periodIndex: periodIndex),
+            () => _openBreakdown(isIncomeSide: true, periodIndex: periodIndex),
           ),
           const SizedBox(height: 8),
           _buildGroupSummaryBox(
             l10n.expenseShortLabel,
             Money.fromStorage(data.totals.expense),
             AppTheme.errorColor,
-            () => _openCategoryReport(initialTab: 1, periodIndex: periodIndex),
+            () => _openBreakdown(isIncomeSide: false, periodIndex: periodIndex),
           ),
           const SizedBox(height: 20),
           if (data.incomeBreakdown.isEmpty && data.expenseBreakdown.isEmpty)
@@ -1100,24 +1153,19 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
                     l10n.expenseShortLabel,
                     data.expenseBreakdown,
                     _expenseColors,
-                    () => _openCategoryReport(
-                      initialTab: 1,
-                      periodIndex: periodIndex,
-                    ),
+                    periodIndex,
+                    isIncomeSide: false,
                   )
                 : _buildBreakdown(
                     l10n.incomeShortLabel,
                     data.incomeBreakdown,
                     _incomeColors,
-                    () => _openCategoryReport(
-                      initialTab: 0,
-                      periodIndex: periodIndex,
-                    ),
+                    periodIndex,
+                    isIncomeSide: true,
                   ),
           const Divider(height: 24),
           GestureDetector(
-            onTap: () =>
-                _openCategoryReport(initialTab: 0, periodIndex: periodIndex),
+            onTap: () => _openGroupReport(periodIndex),
             child: Row(
               children: [
                 const Icon(
@@ -1205,8 +1253,9 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
     String title,
     List<CategoryAmount> breakdown,
     List<Color> palette,
-    VoidCallback onTap,
-  ) {
+    int periodIndex, {
+    required bool isIncomeSide,
+  }) {
     // Tối đa 5 danh mục lớn nhất, phần còn lại gộp vào "Khác" — vẽ hết mọi danh mục
     // trên một vòng nhỏ chỉ khiến các lát mảnh không đọc nổi phần trăm.
     final total = breakdown.fold<int>(0, (sum, item) => sum + item.amount);
@@ -1226,8 +1275,11 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
         (category: null, amount: rest, color: const Color(0xFF94A3B8)),
     ];
 
+    void openAll() =>
+        _openBreakdown(isIncomeSide: isIncomeSide, periodIndex: periodIndex);
+
     return GestureDetector(
-      onTap: onTap,
+      onTap: openAll,
       behavior: HitTestBehavior.opaque,
       child: Column(
         children: [
@@ -1276,6 +1328,9 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
               s.amount,
               percentOf(s.amount),
               s.color,
+              s.category == null
+                  ? openAll
+                  : () => _openGroupReport(periodIndex, category: s.category),
             ),
         ],
       ),
@@ -1287,71 +1342,76 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
     int amount,
     double percent,
     Color color,
+    VoidCallback onTap,
   ) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(categoryIcon(category?.icon), color: color, size: 20),
             ),
-            child: Icon(categoryIcon(category?.icon), color: color, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    category?.name ?? AppLocalizations.of(context)!.otherCategory,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(3),
+                    child: LinearProgressIndicator(
+                      value: percent / 100,
+                      minHeight: 6,
+                      backgroundColor: AppTheme.borderColor,
+                      valueColor: AlwaysStoppedAnimation(color),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(
-                  category?.name ?? AppLocalizations.of(context)!.otherCategory,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                MoneyText(
+                  maxShare: 0.45,
+                  AppMoneyFormat.currency(Money.fromStorage(amount), _currency),
                   style: TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                     color: AppTheme.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 6),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: percent / 100,
-                    minHeight: 6,
-                    backgroundColor: AppTheme.borderColor,
-                    valueColor: AlwaysStoppedAnimation(color),
+                Text(
+                  '${percent.toStringAsFixed(0)}%',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppTheme.textSecondary,
                   ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              MoneyText(
-                maxShare: 0.45,
-                AppMoneyFormat.currency(Money.fromStorage(amount), _currency),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
-              Text(
-                '${percent.toStringAsFixed(0)}%',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppTheme.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1388,10 +1448,6 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
               end: data.periodEnd,
             ),
           ),
-          const Divider(height: 1, indent: 16, endIndent: 16),
-          // "Khác" không ứng với loại giao dịch nào trong app hiện tại — giữ chỗ cho
-          // sau này, không bấm được (mở ra sẽ luôn trống, gây hiểu nhầm là hỏng).
-          _buildDebtRow(l10n.otherShortLabel, 0),
         ],
       ),
     );
@@ -1415,7 +1471,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildDebtRow(String label, double amount, {VoidCallback? onTap}) {
+  Widget _buildDebtRow(String label, double amount, {required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -1443,9 +1499,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
             const SizedBox(width: 8),
             Icon(
               Icons.chevron_right,
-              color: onTap == null
-                  ? Colors.transparent
-                  : AppTheme.textSecondary,
+              color: AppTheme.textSecondary,
               size: 18,
             ),
           ],
@@ -1470,10 +1524,26 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
     );
   }
 
-  void _openCategoryReport({
-    required int initialTab,
-    required int periodIndex,
-  }) {
+  void _openBreakdown({required bool isIncomeSide, required int periodIndex}) {
+    final l10n = AppLocalizations.of(context)!;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CategoryBreakdownDetailPage(
+          isIncomeSide: isIncomeSide,
+          title: isIncomeSide ? l10n.incomeDetailTitle : l10n.expenseDetailTitle,
+          walletId: _selectedWalletId,
+          initialPeriodIndex: periodIndex,
+          initialMode: _mode,
+          initialCustomRange: _customRange,
+        ),
+      ),
+    );
+  }
+
+  /// Không truyền [category] thì trang kia cho người dùng tự chọn nhóm.
+  void _openGroupReport(int periodIndex, {Category? category}) {
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -1482,10 +1552,8 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin {
           initialPeriodIndex: periodIndex,
           initialMode: _mode,
           initialCustomRange: _customRange,
-          // Khoản thu/Khoản chi/Xem báo cáo theo nhóm gọi cùng chỉ số tab của
-          // CategoryPickerPage (0=chi, 1=thu) — chỉ để mở sẵn đúng tab khi bấm "Chọn
-          // nhóm", màn này luôn bắt đầu ở trạng thái chưa chọn nhóm nào.
-          initialPickerTab: initialTab,
+          initialPickerTab: GroupReportPage.pickerTabFor(category?.type),
+          initialCategory: category,
         ),
       ),
     );

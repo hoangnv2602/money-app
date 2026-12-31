@@ -92,11 +92,14 @@ class FinanceService {
   /// tự triệt tiêu khi gộp, xem [FinanceCalculator.balanceUpTo].
   /// [start]/[end] lấy thẳng từ [TransactionLoaded], cùng quy ước: cả hai null là toàn
   /// bộ lịch sử, [end] null là kỳ "Tương lai" (không có điểm dừng).
+  ///
+  /// [countedOnly] bỏ ví người dùng đã loại khỏi tổng, để khớp số dư ở Tổng quan.
   Future<(double opening, double closing)> periodBalance({
     required String currency,
     String? walletId,
     DateTime? start,
     DateTime? end,
+    bool countedOnly = false,
   }) async {
     final rows = await _local.getRows();
     final wallets =
@@ -108,7 +111,10 @@ class FinanceService {
 
     final walletIds = walletId != null
         ? {walletId}
-        : wallets.where((w) => w.sharePermission == null).map((w) => w.walletId).toSet();
+        : wallets
+              .where((w) => w.sharePermission == null && !(countedOnly && w.excludeFromTotal))
+              .map((w) => w.walletId)
+              .toSet();
 
     final initialSum = wallets
         .where((w) => walletIds.contains(w.walletId))

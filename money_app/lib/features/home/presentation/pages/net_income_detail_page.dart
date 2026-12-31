@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../report_refresh_mixin.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/settings/week_start_cubit.dart';
@@ -74,7 +75,7 @@ class NetIncomeDetailPage extends StatefulWidget {
 }
 
 class _NetIncomeDetailPageState extends State<NetIncomeDetailPage>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, ReportRefreshMixin {
   late PeriodMode _mode;
   DateTimeRange? _customRange;
 
@@ -117,7 +118,8 @@ class _NetIncomeDetailPageState extends State<NetIncomeDetailPage>
 
   @override
   void dispose() {
-    _disposeTabController(_periodTabController);
+    // Thoát ra trước khi tải xong thì thanh kỳ còn chưa được tạo.
+    if (!_initializing) _disposeTabController(_periodTabController);
     super.dispose();
   }
 
@@ -139,6 +141,11 @@ class _NetIncomeDetailPageState extends State<NetIncomeDetailPage>
     _periodTabController = _newTabController();
 
     setState(() => _initializing = false);
+  }
+
+  @override
+  void onDataChanged() {
+    if (!_initializing) setState(_periodDataCache.clear);
   }
 
   TabController _newTabController() {

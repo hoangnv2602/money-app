@@ -13,8 +13,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
 
 /// Danh sách giao dịch vay hoặc trả nợ/cho vay của một kỳ/ví — mở từ dòng "Nợ"/"Cho
-/// vay" ở [ReportPage]. Không có màn tương ứng cho dòng "Khác": app chưa có loại giao
-/// dịch nào ứng với nhãn đó, dòng ấy chỉ giữ chỗ cho tương lai.
+/// vay" ở [ReportPage].
 class DebtTransactionsPage extends StatefulWidget {
   final TransactionType type;
   final String? walletId;

@@ -365,9 +365,7 @@ void main() {
     'giao dịch định kỳ': () => const RecurringTransactionListPage(),
     'chi tiết giao dịch': () => TransactionDetailPage(transaction: _transactions.first),
     'mục tiêu tiết kiệm': () => const SavingsGoalListPage(),
-    'ví của tôi': () => const WalletOverviewPage(
-        totalBalance: _big,
-        otherBalances: [CurrencyTotal(currency: 'USD', total: _big, walletCount: 1)]),
+    'ví của tôi': () => WalletOverviewPage(homeCubit: sl<HomeCubit>()..load()),
     'chuyển tiền': () => const TransferPage(fromWalletId: 'w1'),
     'điều chỉnh số dư': () => const BalanceAdjustmentPage(walletId: 'w1'),
     'ô nhập số tiền': () => scroll(AmountField(

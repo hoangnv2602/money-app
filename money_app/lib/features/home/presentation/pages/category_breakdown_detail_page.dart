@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../report_refresh_mixin.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/settings/week_start_cubit.dart';
@@ -89,7 +90,7 @@ class CategoryBreakdownDetailPage extends StatefulWidget {
 
 class _CategoryBreakdownDetailPageState
     extends State<CategoryBreakdownDetailPage>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, ReportRefreshMixin {
   late PeriodMode _mode;
   DateTimeRange? _customRange;
 
@@ -130,15 +131,10 @@ class _CategoryBreakdownDetailPageState
 
   @override
   void dispose() {
-    _disposeTabController(_periodTabController);
+    // Thoát ra trước khi tải xong thì thanh kỳ còn chưa được tạo.
+    if (!_initializing) _disposeTabController(_periodTabController);
     super.dispose();
   }
-
-  int _pickerTabForType(int type) => switch (type) {
-    1 => 1,
-    3 || 6 => 2,
-    _ => 0,
-  };
 
   Future<void> _init() async {
     final service = sl<FinanceService>();
@@ -164,6 +160,11 @@ class _CategoryBreakdownDetailPageState
     _periodTabController = _newTabController();
 
     setState(() => _initializing = false);
+  }
+
+  @override
+  void onDataChanged() {
+    if (!_initializing) setState(_periodDataCache.clear);
   }
 
   TabController _newTabController() {
@@ -393,7 +394,7 @@ class _CategoryBreakdownDetailPageState
           initialPeriodIndex: periodIndex,
           initialMode: _mode,
           initialCustomRange: _customRange,
-          initialPickerTab: _pickerTabForType(category.type),
+          initialPickerTab: GroupReportPage.pickerTabFor(category.type),
           initialCategory: category,
         ),
       ),
@@ -502,7 +503,7 @@ class _CategoryBreakdownDetailPageState
       children: [
         _buildStat(l10n.overallTotal, data.total),
         const SizedBox(height: 8),
-        _buildStat(l10n.dailyAverageLabel, data.dailyAverage),
+        _buildStat(l10n.dailyAverageLabel, data.dailyAverage, isAverage: true),
         const SizedBox(height: 16),
         _buildComparisonCard(l10n, data),
         const SizedBox(height: 20),
@@ -532,10 +533,12 @@ class _CategoryBreakdownDetailPageState
   Color get _amountColor =>
       widget.isIncomeSide ? AppTheme.successColor : AppTheme.errorColor;
 
-  Widget _buildStat(String label, double value) {
+  Widget _buildStat(String label, double value, {bool isAverage = false}) {
     return MoneyRow(
       label: label,
-      amount: AppMoneyFormat.currency(value, _currency),
+      amount: isAverage
+          ? AppMoneyFormat.average(value, _currency)
+          : AppMoneyFormat.currency(value, _currency),
       color: _amountColor,
       amountSize: 18,
     );
@@ -600,7 +603,7 @@ class _CategoryBreakdownDetailPageState
             MoneyText(
               data.threeMonthAverage <= 0
                   ? l10n.noPreviousPeriodToCompare
-                  : AppMoneyFormat.currency(data.threeMonthAverage, _currency),
+                  : AppMoneyFormat.average(data.threeMonthAverage, _currency),
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,

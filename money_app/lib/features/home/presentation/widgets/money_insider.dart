@@ -147,7 +147,7 @@ class MoneyInsider extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     l10n.perDayValue(
-                      AppMoneyFormat.currency(overview.averageDailyExpense, currencyCode),
+                      AppMoneyFormat.average(overview.averageDailyExpense, currencyCode),
                     ),
                     style: TextStyle(
                       color: AppTheme.textPrimary,
@@ -191,6 +191,14 @@ class MoneyInsider extends StatelessWidget {
       );
     }
 
+    final percent = change.abs().toStringAsFixed(0);
+    if (percent == '0') {
+      return Text(
+        l10n.percentVsLastMonth(percent),
+        style: TextStyle(color: AppTheme.textSecondary, fontSize: 10),
+      );
+    }
+
     final increased = change > 0;
 
     return Row(
@@ -203,7 +211,7 @@ class MoneyInsider extends StatelessWidget {
         ),
         const SizedBox(width: 2),
         Text(
-          l10n.percentVsLastMonth(change.abs().toStringAsFixed(0)),
+          l10n.percentVsLastMonth(percent),
           style: TextStyle(
             color: increased ? Colors.red : Colors.green,
             fontSize: 10,

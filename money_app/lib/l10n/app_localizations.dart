@@ -734,6 +734,18 @@ abstract class AppLocalizations {
   /// **'Chi tiết khoản chi'**
   String get expenseDetailTitle;
 
+  /// No description provided for @incomeDetailTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết khoản thu'**
+  String get incomeDetailTitle;
+
+  /// No description provided for @reportExcludedNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư không gồm {count} ví đã loại khỏi tổng. Thu chi vẫn tính đủ mọi ví.'**
+  String reportExcludedNote(int count);
+
   /// No description provided for @incomeShortLabel.
   ///
   /// In vi, this message translates to:

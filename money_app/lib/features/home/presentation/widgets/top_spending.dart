@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_log.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../transaction/domain/entities/transaction_period.dart';
 import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
+import '../../../category/domain/entities/category.dart';
+import '../../../category/domain/repositories/category_repository.dart';
 import '../pages/category_breakdown_detail_page.dart';
+import '../pages/group_report_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
 
@@ -67,7 +72,7 @@ class TopSpending extends StatelessWidget {
                   ),
                 ],
               ),
-              child: _buildContent(l10n, state, items, currencyCode),
+              child: _buildContent(context, l10n, state, items, currencyCode),
             ),
           ],
         );
@@ -76,6 +81,7 @@ class TopSpending extends StatelessWidget {
   }
 
   Widget _buildContent(
+    BuildContext context,
     AppLocalizations l10n,
     HomeState state,
     List<CategorySpending> items,
@@ -106,9 +112,41 @@ class TopSpending extends StatelessWidget {
       children: [
         for (var i = 0; i < items.length; i++) ...[
           if (i > 0) const SizedBox(height: 12),
-          _buildSpendingItem(items[i], currencyCode),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _openCategory(context, items[i].categoryId),
+            child: _buildSpendingItem(items[i], currencyCode),
+          ),
         ],
       ],
+    );
+  }
+
+  Future<void> _openCategory(BuildContext context, String categoryId) async {
+    final periodIndex = homePeriodIndex(context);
+    Category? category;
+    try {
+      final all = await sl<CategoryRepository>().getCategories();
+      category = all.where((c) => c.id == categoryId).firstOrNull;
+    } catch (e) {
+      AppLog.info('Chưa tải được danh mục để mở báo cáo: $e');
+    }
+    if (!context.mounted) return;
+
+    // Danh mục đã bị xoá thì vẫn mở được danh sách chung, không để bấm mà im lặng.
+    if (category == null) {
+      openHomeExpenseDetail(context);
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => GroupReportPage(
+          initialPeriodIndex: periodIndex,
+          initialCategory: category,
+        ),
+      ),
     );
   }
 
@@ -189,16 +227,21 @@ class TopSpending extends StatelessWidget {
   }
 }
 
-/// Mở báo cáo chi tiết khoản chi của tháng đang xem ở Trang chủ. Dùng chung cho mọi thẻ
-/// có nút "Xem chi tiết".
-///
 /// Home hiển thị theo (tháng, năm) chọn riêng chứ không theo chỉ số kỳ như sổ giao
 /// dịch/báo cáo — quy đổi sang cùng chỉ số đó (0 = tương lai, 1 = tháng hiện tại) để
 /// mở đúng kỳ đang xem trên trang chi tiết.
-void openHomeExpenseDetail(BuildContext context) {
+int homePeriodIndex(BuildContext context) {
   final cubit = context.read<HomeCubit>();
   final now = DateTime.now();
   final back = (now.year - cubit.year) * 12 + (now.month - cubit.month);
+
+  return TransactionPeriod.current + back;
+}
+
+/// Mở báo cáo chi tiết khoản chi của tháng đang xem ở Trang chủ. Dùng chung cho mọi thẻ
+/// có nút "Xem chi tiết".
+void openHomeExpenseDetail(BuildContext context) {
+  final periodIndex = homePeriodIndex(context);
 
   Navigator.push(
     context,
@@ -206,7 +249,7 @@ void openHomeExpenseDetail(BuildContext context) {
       builder: (_) => CategoryBreakdownDetailPage(
         isIncomeSide: false,
         title: AppLocalizations.of(context)!.expenseDetailTitle,
-        initialPeriodIndex: TransactionPeriod.current + back,
+        initialPeriodIndex: periodIndex,
       ),
     ),
   );

@@ -94,7 +94,6 @@ class _BudgetListPageState extends State<BudgetListPage> {
         appBar: AppBar(
           backgroundColor: AppTheme.cardColor,
           elevation: 0,
-          automaticallyImplyLeading: false,
           title: Text(
             l10n.budgetTitle,
             style: TextStyle(

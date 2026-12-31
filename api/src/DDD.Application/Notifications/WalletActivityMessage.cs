@@ -1,17 +1,8 @@
-using System.Globalization;
-
 namespace DDD.Notifications;
 
 /// <summary>Gộp các thay đổi của một người trong một ví thành một câu thông báo.</summary>
 public static class WalletActivityMessage
 {
-    // Khai thẳng thay vì lấy theo vi-VN: máy chủ không cài dữ liệu ngôn ngữ thì ra dấu phẩy kiểu Mỹ.
-    private static readonly NumberFormatInfo Vietnamese = new()
-    {
-        NumberGroupSeparator = ".",
-        NumberDecimalSeparator = ","
-    };
-
     /// <returns>Null khi rốt cuộc không có gì thay đổi, ví dụ vừa ghi xong đã xoá.</returns>
     public static string? Build(string actorName, string currency, IEnumerable<WalletActivity> activities)
     {
@@ -60,8 +51,7 @@ public static class WalletActivityMessage
         if (activity.SignedAmount is not { } signed) return "một khoản chuyển tiền";
 
         var sign = signed < 0 ? "-" : "+";
-        var unit = currency == "VND" ? "đ" : currency;
-        var amount = $"{sign}{Math.Abs(signed).ToString("#,0.##", Vietnamese)} {unit}";
+        var amount = sign + PushMoney.Format(Math.Abs(signed), currency);
 
         return string.IsNullOrWhiteSpace(activity.Description)
             ? amount

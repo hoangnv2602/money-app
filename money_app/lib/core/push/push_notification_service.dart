@@ -200,6 +200,7 @@ class PushNotificationService {
   static String? routeOf(Map<String, dynamic> data) => switch (data['type']) {
         'reminder' => '/reminders',
         'recurring_rule' => '/recurring',
+        'budget' => '/budgets',
         'wallet_invitation' => '/wallet-invitations',
         'shared_wallet' => Uri(
             path: '/transactions',

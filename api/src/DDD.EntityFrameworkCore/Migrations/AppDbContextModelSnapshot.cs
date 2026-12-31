@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230091722_VerifyEmailBeforeRegistration";
+    public override string LastMigrationId => "20261230102623_AddBudgetAlerts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -201,6 +201,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
+
+                b.Property<int>("AlertedLevel")
+                    .HasColumnType("integer");
 
                 b.Property<decimal>("Amount")
                     .HasColumnType("decimal(18,2)");
@@ -881,7 +884,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CounterWalletId");
 
+                b.HasIndex("TransactionDate");
+
                 b.HasIndex("TransferGroupId");
+
+                b.HasIndex("UpdatedAt");
 
                 b.HasIndex("RecurringRuleId", "TransactionDate")
                     .IsUnique()

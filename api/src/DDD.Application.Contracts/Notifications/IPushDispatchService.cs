@@ -18,4 +18,10 @@ public interface IPushDispatchService
     /// được mời. Mỗi người thay đổi trong một ví chỉ thành một thông báo mỗi lượt.
     /// </summary>
     Task NotifyWalletActivityAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Báo cho người có ngân sách vừa chạm mức gần hết hoặc vượt hạn mức, xét những người có
+    /// giao dịch đổi từ <paramref name="since"/>. Gọi trùng khoảng thời gian không báo lại.
+    /// </summary>
+    Task NotifyBudgetAlertsAsync(DateTime since, CancellationToken cancellationToken = default);
 }

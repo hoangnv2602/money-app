@@ -36,5 +36,12 @@ public interface IBudgetRepository
     /// </summary>
     Task<bool> TryAddAsync(Budget budget);
     Task UpdateAsync(Budget budget);
+
+    /// <summary>
+    /// Đổi mức đã cảnh báo, chỉ khi nó vẫn đang là <paramref name="from"/>. Trả false khi
+    /// một instance khác vừa đổi trước, để hai bên không cùng gửi một cảnh báo.
+    /// </summary>
+    Task<bool> TrySetAlertedLevelAsync(Guid id, BudgetAlertLevel from, BudgetAlertLevel to);
+
     Task DeleteAsync(Guid id);
 }

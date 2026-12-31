@@ -8,6 +8,7 @@ void main() {
 
     expect(route('shared_wallet'), '/transactions?walletId=abc-1');
     expect(route('wallet_invitation'), '/wallet-invitations');
+    expect(route('budget'), '/budgets');
     expect(route('reminder'), '/reminders');
     expect(route('loại chưa biết'), isNull);
   });

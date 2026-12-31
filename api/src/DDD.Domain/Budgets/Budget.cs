@@ -67,6 +67,20 @@ public class Budget : ISyncable
 
     public bool IsActive { get; set; } = true;
 
+    public const int NearLimitPercent = 80;
+
+    /// <summary>
+    /// Mức cao nhất đã báo cho người dùng trong kỳ này, để mỗi mức chỉ báo một lần. Đây là
+    /// dấu "đã báo", không phải tình trạng hiện tại: muốn biết đã tiêu bao nhiêu thì luôn
+    /// tính từ giao dịch.
+    /// </summary>
+    public BudgetAlertLevel AlertedLevel { get; set; }
+
+    public BudgetAlertLevel AlertLevelFor(decimal spent) =>
+        spent > Amount ? BudgetAlertLevel.Exceeded
+        : spent * 100 >= Amount * NearLimitPercent ? BudgetAlertLevel.NearLimit
+        : BudgetAlertLevel.None;
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
 

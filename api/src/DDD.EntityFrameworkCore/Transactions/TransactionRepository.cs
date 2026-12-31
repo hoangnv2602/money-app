@@ -186,6 +186,19 @@ public class TransactionRepository : ITransactionRepository
         return query;
     }
 
+    public async Task<IReadOnlyList<Guid>> GetOwnersWithChangesSinceAsync(DateTime since)
+    {
+        var now = DateTime.UtcNow;
+
+        // Bỏ query filter: xoá một khoản chi cũng làm số đã tiêu đổi.
+        return await _context.Transactions
+            .IgnoreQueryFilters()
+            .Where(t => t.UpdatedAt > since || (t.TransactionDate > since && t.TransactionDate <= now))
+            .Select(t => t.Wallet!.CustomerId)
+            .Distinct()
+            .ToListAsync();
+    }
+
     public async Task<Transaction?> GetByRecurringRuleOccurrenceAsync(Guid recurringRuleId, DateTime occurrence)
     {
         // Bỏ query filter: một kỳ đã sinh rồi bị người dùng xoá thì cũng không được sinh lại.

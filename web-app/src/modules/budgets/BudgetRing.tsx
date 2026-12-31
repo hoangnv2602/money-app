@@ -1,4 +1,5 @@
 import { CalendarDays } from "lucide-react"
+import { EditButton } from "@/shared/components/FormDialog"
 import { Card } from "@/shared/components/states"
 import { formatMoney } from "@/shared/utils/money"
 import { dayKey } from "@/shared/utils/month"
@@ -16,7 +17,7 @@ function daysLeft(budget: Budget) {
 }
 
 /** Thẻ vòng tròn của màn Ngân sách bên app, dành cho ngân sách tổng. */
-export function BudgetRing({ budget }: { budget: Budget }) {
+export function BudgetRing({ budget, onEdit }: { budget: Budget; onEdit: () => void }) {
   const over = budget.remainingAmount < 0
   const days = daysLeft(budget)
   const share = Math.min(1, Math.max(0, budget.usagePercent / 100))
@@ -44,7 +45,10 @@ export function BudgetRing({ budget }: { budget: Budget }) {
           </div>
         </div>
         <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
           <h3 className="text-sm text-muted">{[budget.name, budget.walletName].filter(Boolean).join(" • ")}</h3>
+          <span className="-mt-2 -mr-2"><EditButton label={`Sửa ngân sách ${budget.name}`} onClick={onEdit} /></span>
+          </div>
           <p className="mb-2 text-xl font-bold wrap-anywhere">{formatMoney(budget.amount, budget.currency)}</p>
           <dl className="flex flex-col gap-1 text-sm">
             <div className="flex flex-wrap justify-between gap-x-3">

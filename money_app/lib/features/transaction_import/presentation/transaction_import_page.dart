@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/plan/plan_limits.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -197,6 +198,13 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
   Future<Map<String, Category>> _createCategories(ImportPlan plan, AppLocalizations l10n) async {
     final missing = plan.categoryGroups.where((g) => g.category == null).toList();
     if (missing.isEmpty) return const {};
+
+    // Báo trước khi tạo cái nào, để không dừng giữa chừng. Người dùng chọn danh mục có sẵn ở bước
+    // xem trước là nhập được.
+    final blocked = missing.where((g) => g.isOutgoing).toList();
+    if (blocked.isNotEmpty && !(await sl<PlanLimitsStore>().refresh()).canCreateExpenseCategory) {
+      throw AppException(l10n.importNeedsPremiumCategory(blocked.map((g) => g.newName).join(', ')));
+    }
 
     final groups = await sl<CategoryRepository>().getCategoryGroups();
     final created = <String, Category>{};

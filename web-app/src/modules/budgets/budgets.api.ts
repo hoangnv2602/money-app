@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { http } from "@/shared/lib/http"
 import { withQuery } from "@/shared/lib/query"
+import { useWrite } from "@/shared/lib/useWrite"
 import { currentMonth, monthKey, type Month } from "@/shared/utils/month"
 
 export interface Budget {
@@ -38,3 +39,21 @@ export function useBudgets(month: Month) {
     queryFn: () => http.get<Budget[]>(withQuery("/budgets", { date })),
   })
 }
+
+export interface CreateBudgetInput {
+  id: string
+  name: string
+  categoryId?: string
+  currency: string
+  amount: number
+  periodType: number
+  referenceDate?: string
+  startDate?: string
+  endDate?: string
+  isRecurring: boolean
+}
+
+export const useCreateBudget = () => useWrite((input: CreateBudgetInput) => http.post<Budget>("/budgets", input))
+export const useUpdateBudget = () =>
+  useWrite(({ id, input }: { id: string; input: { amount: number; isRecurring: boolean } }) => http.put<Budget>(`/budgets/${id}`, input))
+export const useDeleteBudget = (id: string) => useWrite<void, unknown>(() => http.delete(`/budgets/${id}`))

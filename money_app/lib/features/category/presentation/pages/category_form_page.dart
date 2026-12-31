@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/plan/plan_limits.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -87,13 +88,21 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
     ];
   }
 
+  late PlanLimits _limits = sl<PlanLimitsStore>().current;
+
+  /// Danh mục cũ vẫn sửa được, gói miễn phí chỉ không tạo thêm được danh mục chi.
+  bool get _needsPremium => !_isEditing && _type == 2 && !_limits.canCreateExpenseCategory;
+
   bool get _canSave =>
-      _nameController.text.trim().isNotEmpty && (_isEditing || _group != null);
+      !_needsPremium && _nameController.text.trim().isNotEmpty && (_isEditing || _group != null);
 
   @override
   void initState() {
     super.initState();
-    if (!_isEditing) _loadGroups();
+    if (!_isEditing) {
+      _loadGroups();
+      _loadLimits();
+    }
     _loadCategories();
   }
 
@@ -117,6 +126,11 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
       // Danh mục cha là phần tuỳ chọn, thiếu nó vẫn tạo được danh mục.
       AppLog.error('Không tải được danh mục cha: ${AppException.from(e).message}');
     }
+  }
+
+  Future<void> _loadLimits() async {
+    final limits = await sl<PlanLimitsStore>().refresh();
+    if (mounted) setState(() => _limits = limits);
   }
 
   Future<void> _loadGroups() async {
@@ -281,6 +295,10 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
                 _selectOnlyGroup();
               }),
             ),
+            const SizedBox(height: 16),
+          ],
+          if (_needsPremium) ...[
+            FormErrorBox(l10n.freePlanCategoryLimit),
             const SizedBox(height: 16),
           ],
           FormCard(

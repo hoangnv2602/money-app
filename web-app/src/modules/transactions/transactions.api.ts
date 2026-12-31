@@ -1,13 +1,11 @@
 "use client"
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { http } from "@/shared/lib/http"
 import { withQuery } from "@/shared/lib/query"
+import { isDebt, TransactionType } from "@/shared/lib/transactionType"
+import { useWrite } from "@/shared/lib/useWrite"
 import { monthRange, type Month } from "@/shared/utils/month"
-
-export const TransactionType = {
-  Income: 1, Expense: 2, Debt: 3, TransferOut: 4, TransferIn: 5, DebtOut: 6, AdjustmentIncrease: 7, AdjustmentDecrease: 8,
-} as const
 
 export interface Transaction {
   id: string
@@ -52,12 +50,6 @@ export interface TransactionInput {
   counterparty: string
 }
 
-export const isDebt = (type: number) => type === TransactionType.Debt || type === TransactionType.DebtOut
-
-export const isIncoming = (type: number) =>
-  type === TransactionType.Income || type === TransactionType.Debt ||
-  type === TransactionType.TransferIn || type === TransactionType.AdjustmentIncrease
-
 export function titleOf(tx: Transaction): string {
   if (tx.isTransfer) return tx.transactionType === TransactionType.TransferOut ? "Chuyển tiền" : "Nhận tiền"
   if (tx.isAdjustment) return "Điều chỉnh số dư"
@@ -97,25 +89,25 @@ export const useTotals = (month: Month, walletId: string | null) =>
     queryFn: () => http.get<TransactionTotals>(withQuery("/transactions/totals", { ...monthRange(month), walletId })),
   })
 
-/** Một giao dịch làm đổi số dư, tổng, ngân sách và báo cáo, nên nạp lại tất cả thay vì liệt kê thiếu. */
-function useRefreshAll() {
-  const client = useQueryClient()
-  return () => client.invalidateQueries()
+/** `newId` sinh một lần cho mỗi lần mở form: bấm Lưu lại sau khi mạng chập chờn không ra hai khoản. */
+export const useSaveTransaction = () =>
+  useWrite(({ id, newId, input }: { id?: string; newId: string; input: TransactionInput }) =>
+    id ? http.put<Transaction>(`/transactions/${id}`, input) : http.post<Transaction>("/transactions", { id: newId, ...input }),
+  )
+
+export const useDeleteTransaction = (id: string) => useWrite<void, unknown>(() => http.delete(`/transactions/${id}`))
+
+export interface TransferInput {
+  /** Hai mã sinh sẵn, để gửi lại không thành hai lần chuyển. */
+  outgoingId: string
+  incomingId: string
+  fromWalletId: string
+  toWalletId: string
+  amount: number
+  /** Chỉ gửi khi hai ví khác loại tiền. */
+  receivedAmount?: number
+  transactionDate: string
+  note?: string
 }
 
-export function useSaveTransaction() {
-  const refresh = useRefreshAll()
-  return useMutation({
-    // `newId` sinh một lần cho mỗi lần mở form: bấm Lưu lại sau khi mạng chập chờn không ra hai khoản.
-    mutationFn: ({ id, newId, input }: { id?: string; newId: string; input: TransactionInput }) =>
-      id
-        ? http.put<Transaction>(`/transactions/${id}`, input)
-        : http.post<Transaction>("/transactions", { id: newId, ...input }),
-    onSuccess: refresh,
-  })
-}
-
-export function useDeleteTransaction() {
-  const refresh = useRefreshAll()
-  return useMutation({ mutationFn: (id: string) => http.delete(`/transactions/${id}`), onSuccess: refresh })
-}
+export const useCreateTransfer = () => useWrite((input: TransferInput) => http.post("/transactions/transfer", input))

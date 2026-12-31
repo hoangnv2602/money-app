@@ -35,7 +35,11 @@ Loại tiền của giao dịch nằm ở **ví**, không có trong `Transaction
 - **Refresh token dùng một lần.** Hai lời gọi (kể cả ở hai tab) cùng gửi một token là lời gọi sau mất phiên,
   nên `refresh()` khoá bằng `navigator.locks`. Đừng gọi `/auth/refresh` ở chỗ khác.
 - **Bộ lọc nằm trên địa chỉ trang** (`useUrlFilters`), để tải lại và nút Back ra đúng thứ đang xem.
-- **Ghi xong thì làm mới mọi query**, vì một giao dịch đổi cả số dư, ngân sách lẫn báo cáo.
+- **Ghi xong thì làm mới mọi query** (`useWrite`), vì một giao dịch đổi cả số dư, ngân sách lẫn báo cáo.
+- Form trong hộp thoại dùng `FormDialog` + `FormLayout` + `DeleteButton`. Id bản ghi mới sinh một lần lúc mở form, để bấm Lưu
+  lại khi mạng chập chờn không ra hai bản. Câu hỏi xoá phải nói đúng thứ sẽ mất: xoá ví là API xoá luôn giao dịch trong ví.
+- Hạn mức gói lấy từ `usePlanLimits`, chỉ để báo sớm trong form; API mới là chỗ chặn thật.
+- Ngày của kỳ ngân sách gửi bằng 0 giờ UTC, vì server cắt ngày theo UTC. Ngày giao dịch thì gửi mốc giờ thật.
 - Ô số tiền: phím chấm với VND là ngăn hàng nghìn, với tiền khác là phần lẻ. Xem `parseAmountInput`.
 - Màu lấy từ `styles/globals.css`, khớp `AppTheme` của app. Thẻ dùng `Card` (bóng nhẹ, không viền), mục có tiêu đề nằm ngoài thẻ dùng `Section`. Icon danh mục khớp `category_icons.dart`.
 - Chữ hiển thị bằng tiếng Việt. Lỗi hiện nguyên `error.message` của API.

@@ -2,12 +2,13 @@
 
 import { ArrowLeftRight, Scale } from "lucide-react"
 import { CategoryIcon } from "@/modules/categories"
+import { isIncoming } from "@/shared/lib/transactionType"
 import { cn } from "@/shared/utils/cn"
 import { formatSigned } from "@/shared/utils/money"
 import { dayKey } from "@/shared/utils/month"
 import { useWallets } from "@/modules/wallets"
 import { useTransactionDialog } from "./TransactionDialog"
-import { isIncoming, subtitleOf, titleOf, type Transaction } from "./transactions.api"
+import { subtitleOf, titleOf, type Transaction } from "./transactions.api"
 
 const weekday = new Intl.DateTimeFormat("vi-VN", { weekday: "long" })
 

@@ -212,7 +212,7 @@
   "@deleteWalletTitle": {
     "placeholders": {"name": {"type": "String"}}
   },
-  "deleteWalletMessage": "Giao dịch đã ghi trong ví này vẫn được giữ lại, chỉ riêng ví bị xoá khỏi danh sách.",
+  "deleteWalletMessage": "Mọi giao dịch trong ví này cũng bị xoá theo và không khôi phục được. Khoản đã chuyển sang ví khác vẫn còn ở ví kia.",
   "delete": "Xoá",
 
   "addWalletTitle": "Thêm Ví",
@@ -266,7 +266,6 @@
   "goalStatusCompleted": "Hoàn thành",
   "goalStatusOverdue": "Quá hạn",
   "goalStatusInProgress": "Đang thực hiện",
-  "deleteGoalMessage": "Ví này sẽ bị xoá khỏi danh sách. Giao dịch đã ghi trong ví vẫn được giữ lại.",
 
   "editWallet": "Sửa ví",
   "addWalletTypeTitle": "Thêm {type}",
@@ -607,6 +606,15 @@
     "placeholders": {"used": {"type": "int"}, "max": {"type": "int"}}
   },
   "deviceQuotaFullMessage": "Đã đủ hạn mức. Đăng nhập thêm máy mới thì phải đăng xuất một máy.",
+  "freePlanWalletLimit": "Gói miễn phí tạo được tối đa {max} ví. Cần gói Premium để tạo thêm.",
+  "@freePlanWalletLimit": {
+    "placeholders": {"max": {"type": "int"}}
+  },
+  "freePlanCategoryLimit": "Gói miễn phí không tự tạo được danh mục chi. Bạn vẫn dùng được các danh mục có sẵn.",
+  "importNeedsPremiumCategory": "Gói miễn phí không tự tạo được danh mục chi. Hãy chọn danh mục có sẵn cho: {names}.",
+  "@importNeedsPremiumCategory": {
+    "placeholders": {"names": {"type": "String"}}
+  },
   "deviceQuotaDependsOnPlan": "Số thiết bị tối đa phụ thuộc gói đăng ký của bạn.",
   "deviceCalculationTitle": "Cách tính thiết bị",
   "deviceCalculationExplanation": "Mỗi máy được tính một lần, kể cả khi bạn đăng nhập lại nhiều lần trên chính máy đó. Đăng xuất sẽ nhả lại chỗ ngay. Cài lại app được tính là một máy mới.",

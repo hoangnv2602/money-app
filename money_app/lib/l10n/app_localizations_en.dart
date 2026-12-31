@@ -498,7 +498,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteWalletMessage =>
-      'Transactions recorded in this wallet are kept; only the wallet itself is removed from the list.';
+      'All transactions in this wallet are deleted with it and cannot be restored. Transfers already sent to other wallets stay there.';
 
   @override
   String get delete => 'Delete';
@@ -624,10 +624,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalStatusInProgress => 'In progress';
-
-  @override
-  String get deleteGoalMessage =>
-      'This wallet will be removed from the list. Transactions already recorded in it are kept.';
 
   @override
   String get editWallet => 'Edit wallet';
@@ -1313,6 +1309,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deviceQuotaFullMessage =>
       'You\'ve reached the limit. Log out a device before adding a new one.';
+
+  @override
+  String freePlanWalletLimit(int max) {
+    return 'The free plan allows up to $max wallets. You need Premium to add more.';
+  }
+
+  @override
+  String get freePlanCategoryLimit =>
+      'The free plan cannot create expense categories. You can still use the built-in ones.';
+
+  @override
+  String importNeedsPremiumCategory(String names) {
+    return 'The free plan cannot create expense categories. Choose a built-in category for: $names.';
+  }
 
   @override
   String get deviceQuotaDependsOnPlan =>

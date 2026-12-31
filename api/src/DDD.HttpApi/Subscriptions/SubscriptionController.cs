@@ -10,10 +10,12 @@ namespace DDD.Subscriptions;
 public class SubscriptionController : BaseApiController
 {
     private readonly ISubscriptionService _subscriptionService;
+    private readonly IPlanLimitService _planLimits;
 
-    public SubscriptionController(ISubscriptionService subscriptionService)
+    public SubscriptionController(ISubscriptionService subscriptionService, IPlanLimitService planLimits)
     {
         _subscriptionService = subscriptionService;
+        _planLimits = planLimits;
     }
 
     [HttpGet("plans")]
@@ -104,6 +106,11 @@ public class SubscriptionController : BaseApiController
         if (subscription == null) return NoContent();
         return Ok(subscription);
     }
+
+    /// <summary>Hạn mức đang áp dụng cho người đang đăng nhập.</summary>
+    [HttpGet("limits")]
+    public async Task<ActionResult<PlanLimitsDto>> GetMyLimits() =>
+        Ok(await _planLimits.GetAsync(CurrentCustomerId));
 
     /// <summary>Đăng ký gói cho chính mình. Loại gói lấy từ chính gói được chọn.</summary>
     [HttpPost("me")]

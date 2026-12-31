@@ -2,20 +2,26 @@
 
 import { useQuery } from "@tanstack/react-query"
 import { http } from "@/shared/lib/http"
+import { useWrite } from "@/shared/lib/useWrite"
+
+export const WalletType = { Cash: 1, Bank: 2, EWallet: 3, Savings: 4 } as const
 
 export interface Wallet {
   id: string
   customerId: string
   name: string
   balance: number
+  initialBalance: number
   currency: string
   color: string
   walletType: number
   bankName?: string | null
+  note?: string | null
   isDefault: boolean
   isActive: boolean
   excludeFromTotal: boolean
   targetAmount?: number | null
+  targetDate?: string | null
   progressPercent?: number | null
   remainingAmount?: number | null
   daysLeft?: number | null
@@ -37,3 +43,31 @@ export const useWallets = () =>
 
 export const useWalletSummary = () =>
   useQuery({ queryKey: ["wallets", "summary"], queryFn: () => http.get<WalletSummary>("/wallets/summary") })
+
+export const useCurrencies = () =>
+  useQuery({ queryKey: ["currencies"], queryFn: () => http.get<{ code: string; name: string }[]>("/currencies"), staleTime: Infinity })
+
+/** Trường nào thiếu nghĩa là không đổi. */
+export interface UpdateWalletInput {
+  name?: string
+  bankName?: string
+  note?: string
+  initialBalance?: number
+  excludeFromTotal?: boolean
+  /** 0 là bỏ mục tiêu. */
+  targetAmount?: number
+  targetDate?: string
+}
+
+export interface CreateWalletInput extends UpdateWalletInput {
+  id: string
+  name: string
+  currency: string
+  color: string
+  walletType: number
+}
+
+export const useCreateWallet = () => useWrite((input: CreateWalletInput) => http.post<Wallet>("/wallets", input))
+export const useUpdateWallet = () =>
+  useWrite(({ id, input }: { id: string; input: UpdateWalletInput }) => http.put<Wallet>(`/wallets/${id}`, input))
+export const useDeleteWallet = (id: string) => useWrite<void, unknown>(() => http.delete(`/wallets/${id}`))

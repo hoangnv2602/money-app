@@ -3,10 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
+import '../../../../core/widgets/form_save_bar.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../subscription/domain/entities/subscription_categories.dart';
 import '../../../subscription/domain/repositories/subscription_repository.dart';
 import '../../domain/entities/wallet.dart';
+import '../../domain/wallet_quota.dart';
 import '../cubit/wallet_cubit.dart';
 import 'wallet_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -36,10 +38,20 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
   /// Liên kết ngân hàng chưa mở bán nên ẩn đi, chỉ ai đã được cấp gói mới thấy.
   bool _bankAvailable = false;
 
+  int? _reachedLimit;
+
   @override
   void initState() {
     super.initState();
     _checkBankLinking();
+    _checkLimit();
+  }
+
+  Future<void> _checkLimit() async {
+    await for (final limit in watchWalletLimit()) {
+      if (!mounted) return;
+      setState(() => _reachedLimit = limit);
+    }
   }
 
   /// Kiểm tra thẳng qua repository thay vì đọc trạng thái đã tải sẵn của một
@@ -84,6 +96,7 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
               l10n.chooseWalletType,
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
             ),
+            if (_reachedLimit case final limit?) FormErrorBox(l10n.freePlanWalletLimit(limit)),
             const SizedBox(height: 16),
             Expanded(
               child: ListView(
@@ -142,6 +155,8 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
       context: context,
       builder: (_) => WalletFormPage(walletType: type),
     );
+    // Vừa tạo xong ví cuối cùng của hạn mức thì màn này phải khoá lại ngay.
+    if (mounted) await _checkLimit();
   }
 
   Widget _buildWalletTypeCard({
@@ -154,7 +169,7 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
     final isSelected = _selectedType == type;
 
     return GestureDetector(
-      onTap: () => _onSelectType(type),
+      onTap: _reachedLimit == null ? () => _onSelectType(type) : null,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         height: 96,

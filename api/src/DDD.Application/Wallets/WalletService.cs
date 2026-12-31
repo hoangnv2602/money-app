@@ -1,4 +1,5 @@
 using DDD.Common;
+using DDD.Subscriptions;
 using DDD.Transactions;
 using DDD.WalletShares;
 
@@ -9,17 +10,20 @@ public class WalletService : IWalletService
     private readonly IWalletRepository _walletRepository;
     private readonly ITransactionRepository _transactionRepository;
     private readonly IWalletShareRepository _shareRepository;
+    private readonly IPlanLimitService _planLimits;
     private readonly ResourceGuard _guard;
 
     public WalletService(
         IWalletRepository walletRepository,
         ITransactionRepository transactionRepository,
         IWalletShareRepository shareRepository,
+        IPlanLimitService planLimits,
         ResourceGuard guard)
     {
         _walletRepository = walletRepository;
         _transactionRepository = transactionRepository;
         _shareRepository = shareRepository;
+        _planLimits = planLimits;
         _guard = guard;
     }
 
@@ -117,6 +121,9 @@ public class WalletService : IWalletService
                 return MapWalletToDto(existing, net);
             }
         }
+
+        // Sau bước nhận lại lệnh gửi trùng: gửi lại ví thứ hai đã tạo xong không phải là tạo ví thứ ba.
+        if (!_guard.IsAdmin) await _planLimits.EnsureCanAddWalletAsync(customerId);
 
         var wallet = new Wallet
         {

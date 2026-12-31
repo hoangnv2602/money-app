@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money_app/core/plan/plan_limits.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/core/errors/app_exception.dart';
 import 'package:money_app/core/utils/category_icons.dart';
@@ -13,6 +14,8 @@ import 'package:money_app/features/category/presentation/pages/category_form_pag
 import 'package:money_app/features/category/presentation/pages/category_list_page.dart';
 import 'package:money_app/features/category/presentation/pages/category_picker_page.dart';
 import 'package:money_app/l10n/app_localizations.dart';
+
+import 'support/fake_plan_limits.dart';
 
 Category _category(String id, {bool isSystem = false, bool isActive = true}) => Category(
       id: id,
@@ -60,11 +63,14 @@ class _FakeRepository implements CategoryRepository {
 }
 
 void main() {
+  late FakePlanLimits limits;
   late _FakeRepository repository;
 
   setUp(() {
     repository = _FakeRepository();
     sl.registerSingleton<CategoryRepository>(repository);
+    limits = FakePlanLimits.premium();
+    sl.registerSingleton<PlanLimitsStore>(limits);
     sl.registerFactory<CategoryCubit>(() => CategoryCubit(repository));
   });
 
@@ -118,6 +124,25 @@ void main() {
     expect(request.name, 'Thú cưng');
     expect(request.transactionType, 2);
     expect(request.categoryGroupId, 'g-chi', reason: 'nhóm chỉ có khoản thu không hợp');
+  });
+
+  testWidgets('gói miễn phí: không tạo được danh mục chi, vẫn tạo được danh mục thu', (tester) async {
+    limits.current = PlanLimits.free;
+    await pump(tester, const CategoryFormPage());
+
+    await tester.enterText(find.byType(TextField), 'Thú cưng');
+    await tester.pump();
+    expect(find.textContaining('Gói miễn phí'), findsOneWidget);
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(repository.created, isEmpty);
+
+    await tester.tap(find.text('Khoản thu'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Gói miễn phí'), findsNothing);
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(repository.created.single.transactionType, 1);
   });
 
   testWidgets('chỉ danh mục tự tạo mới có menu sửa/xoá', (tester) async {

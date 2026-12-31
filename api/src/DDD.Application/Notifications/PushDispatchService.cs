@@ -1,8 +1,10 @@
 using DDD.Abstractions.Infrastructure;
+using DDD.Budgets;
 using DDD.Customers;
 using DDD.Devices;
 using DDD.RecurringRules;
 using DDD.Reminders;
+using DDD.Transactions;
 using DDD.WalletShares;
 using Microsoft.Extensions.Logging;
 
@@ -15,6 +17,8 @@ public class PushDispatchService : IPushDispatchService
     private readonly ICustomerDeviceRepository _deviceRepository;
     private readonly IWalletShareRepository _shareRepository;
     private readonly ICustomerRepository _customerRepository;
+    private readonly IBudgetRepository _budgetRepository;
+    private readonly ITransactionRepository _transactionRepository;
     private readonly WalletActivityQueue _walletActivity;
     private readonly IPushNotificationService _pushNotificationService;
     private readonly ILogger<PushDispatchService> _logger;
@@ -25,6 +29,8 @@ public class PushDispatchService : IPushDispatchService
         ICustomerDeviceRepository deviceRepository,
         IWalletShareRepository shareRepository,
         ICustomerRepository customerRepository,
+        IBudgetRepository budgetRepository,
+        ITransactionRepository transactionRepository,
         WalletActivityQueue walletActivity,
         IPushNotificationService pushNotificationService,
         ILogger<PushDispatchService> logger)
@@ -34,6 +40,8 @@ public class PushDispatchService : IPushDispatchService
         _deviceRepository = deviceRepository;
         _shareRepository = shareRepository;
         _customerRepository = customerRepository;
+        _budgetRepository = budgetRepository;
+        _transactionRepository = transactionRepository;
         _walletActivity = walletActivity;
         _pushNotificationService = pushNotificationService;
         _logger = logger;
@@ -94,19 +102,61 @@ public class PushDispatchService : IPushDispatchService
         foreach (var shareId in _walletActivity.TakeShares().Distinct())
         {
             cancellationToken.ThrowIfCancellationRequested();
-            await ContinueOnErrorAsync(() => NotifyShareAsync(shareId, cancellationToken));
+            await ContinueOnErrorAsync(() => NotifyShareAsync(shareId, cancellationToken), "ví dùng chung");
         }
 
         foreach (var group in _walletActivity.TakeActivities().GroupBy(a => (a.WalletId, a.ActorId)))
         {
             cancellationToken.ThrowIfCancellationRequested();
             await ContinueOnErrorAsync(
-                () => NotifyTransactionsAsync(group.Key.WalletId, group.Key.ActorId, group, cancellationToken));
+                () => NotifyTransactionsAsync(group.Key.WalletId, group.Key.ActorId, group, cancellationToken),
+                "ví dùng chung");
         }
     }
 
-    /// <summary>Đã lấy khỏi hàng chờ là không còn lần sau, nên một ví hỏng không được kéo theo ví khác.</summary>
-    private async Task ContinueOnErrorAsync(Func<Task> notify)
+    public async Task NotifyBudgetAlertsAsync(DateTime since, CancellationToken cancellationToken = default)
+    {
+        foreach (var customerId in await _transactionRepository.GetOwnersWithChangesSinceAsync(since))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await ContinueOnErrorAsync(() => NotifyBudgetsAsync(customerId, cancellationToken), "ngân sách");
+        }
+    }
+
+    private async Task NotifyBudgetsAsync(Guid customerId, CancellationToken cancellationToken)
+    {
+        // Chỉ kỳ đang diễn ra: sửa một khoản của tháng trước thì không còn gì để cảnh báo.
+        var budgets = (await _budgetRepository.GetActiveForDateAsync(customerId, DateTime.UtcNow.Date))
+            .Where(b => b.IsActive)
+            .ToList();
+        if (budgets.Count == 0) return;
+
+        var spentByBudget = await _transactionRepository.GetSpentAmountsAsync(budgets);
+
+        foreach (var budget in budgets)
+        {
+            var spent = spentByBudget.GetValueOrDefault(budget.Id);
+            var level = budget.AlertLevelFor(spent);
+            var alerted = budget.AlertedLevel;
+            if (level == alerted) continue;
+
+            // Đánh dấu trước rồi mới gửi: hỏng giữa chừng thì mất một cảnh báo, còn hơn mỗi
+            // phút báo lại một lần. Mức tụt xuống (xoá bớt khoản chi) cũng ghi lại, để lần
+            // chạm sau còn báo.
+            if (!await _budgetRepository.TrySetAlertedLevelAsync(budget.Id, alerted, level)) continue;
+            if (level < alerted) continue;
+
+            await SendToCustomerAsync(
+                customerId,
+                BudgetAlertMessage.Title(budget),
+                BudgetAlertMessage.Body(budget, spent),
+                new Dictionary<string, string> { ["type"] = "budget", ["relatedId"] = budget.Id.ToString() },
+                cancellationToken);
+        }
+    }
+
+    /// <summary>Một ví hay một người hỏng không được kéo theo những người còn lại trong lượt này.</summary>
+    private async Task ContinueOnErrorAsync(Func<Task> notify, string subject)
     {
         try
         {
@@ -114,7 +164,7 @@ public class PushDispatchService : IPushDispatchService
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogError(ex, "Không báo được một thay đổi ở ví dùng chung.");
+            _logger.LogError(ex, "Không báo được một thay đổi ở {Subject}.", subject);
         }
     }
 

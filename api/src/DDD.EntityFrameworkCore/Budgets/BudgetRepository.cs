@@ -103,6 +103,13 @@ public class BudgetRepository : IBudgetRepository
         await _context.SaveChangesAsync();
     }
 
+    // Không đi qua SaveChanges để UpdatedAt giữ nguyên: dấu này là việc riêng của server, đóng
+    // dấu thì mọi máy lại tải ngân sách về dù không có gì đổi.
+    public async Task<bool> TrySetAlertedLevelAsync(Guid id, BudgetAlertLevel from, BudgetAlertLevel to) =>
+        await _context.Budgets
+            .Where(b => b.Id == id && b.AlertedLevel == from)
+            .ExecuteUpdateAsync(s => s.SetProperty(b => b.AlertedLevel, to)) > 0;
+
     public async Task DeleteAsync(Guid id)
     {
         var budget = await _context.Budgets.FirstOrDefaultAsync(b => b.Id == id);

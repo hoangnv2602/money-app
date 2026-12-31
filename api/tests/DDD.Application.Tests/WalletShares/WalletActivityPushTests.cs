@@ -53,7 +53,8 @@ public class WalletActivityPushTests
 
     private Task FlushAsync() => new PushDispatchService(
         Substitute.For<IReminderRepository>(), Substitute.For<IRecurringRuleRepository>(), _devices,
-        _shares, _customers, _queue, _push, NullLogger<PushDispatchService>.Instance)
+        _shares, _customers, Substitute.For<DDD.Budgets.IBudgetRepository>(),
+        Substitute.For<DDD.Transactions.ITransactionRepository>(), _queue, _push, NullLogger<PushDispatchService>.Instance)
         .NotifyWalletActivityAsync();
 
     private void Act(

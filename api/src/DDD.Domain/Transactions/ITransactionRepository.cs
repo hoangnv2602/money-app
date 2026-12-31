@@ -91,6 +91,12 @@ public interface ITransactionRepository
     Task<IEnumerable<Transaction>> GetRecentByCustomerAsync(
         Guid customerId, int take, Guid? walletId = null);
 
+    /// <summary>
+    /// Chủ của những ví có giao dịch vừa ghi, sửa, xoá, hoặc ghi trước mà nay mới tới ngày,
+    /// tính từ <paramref name="since"/> — tức những người có số đã tiêu có thể vừa đổi.
+    /// </summary>
+    Task<IReadOnlyList<Guid>> GetOwnersWithChangesSinceAsync(DateTime since);
+
     Task<Transaction> AddAsync(Transaction transaction);
 
     /// <summary>Ghi cả hai vế của một lần chuyển tiền trong cùng một transaction DB.</summary>

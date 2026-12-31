@@ -396,4 +396,23 @@ public class BudgetServiceTests
 
         await _budgets.DidNotReceive().TryAddAsync(Arg.Any<Budget>());
     }
+
+    [Fact]
+    public async Task Đổi_hạn_mức_thì_mức_đã_cảnh_báo_tính_lại_còn_đổi_tên_thì_giữ_nguyên()
+    {
+        var budget = new Budget
+        {
+            CustomerId = CustomerId, Name = "Ăn uống", Amount = 1000, AlertedLevel = BudgetAlertLevel.Exceeded,
+            StartDate = MonthStart, EndDate = MonthEnd
+        };
+        _budgets.GetByIdAsync(budget.Id).Returns(budget);
+        _transactions.GetSpentAmountAsync(default, default, default, default, default, default!)
+            .ReturnsForAnyArgs(1100m);
+
+        await CreateService().UpdateAsync(budget.Id, new UpdateBudgetRequest { Name = "Ăn" });
+        Assert.Equal(BudgetAlertLevel.Exceeded, budget.AlertedLevel);
+
+        await CreateService().UpdateAsync(budget.Id, new UpdateBudgetRequest { Amount = 5000 });
+        Assert.Equal(BudgetAlertLevel.None, budget.AlertedLevel);
+    }
 }

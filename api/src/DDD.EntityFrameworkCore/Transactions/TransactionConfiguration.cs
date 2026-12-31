@@ -44,6 +44,10 @@ public class TransactionConfiguration : IEntityTypeConfiguration<Transaction>
         builder.HasIndex(e => new { e.WalletId, e.TransactionDate });
         builder.HasIndex(e => e.TransferGroupId);
 
+        // Job nền hỏi mỗi phút "có gì vừa đổi, có gì vừa tới ngày" trên mọi ví cùng lúc.
+        builder.HasIndex(e => e.UpdatedAt);
+        builder.HasIndex(e => e.TransactionDate);
+
         // Chốt chặn idempotent cho job sinh giao dịch định kỳ: mỗi quy tắc chỉ sinh được
         // một giao dịch cho mỗi mốc thời gian, nên job chạy lại (retry, hai instance)
         // không nhân đôi tiền. Chỉ áp cho dòng do quy tắc sinh ra.

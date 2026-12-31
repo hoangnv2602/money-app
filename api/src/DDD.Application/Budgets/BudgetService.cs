@@ -128,10 +128,12 @@ public class BudgetService : IBudgetService
             IsActive = true
         };
 
-        await _budgetRepository.AddAsync(budget);
-
         var spent = await _transactionRepository.GetSpentAmountAsync(
             customerId, budget.WalletId, budget.CategoryId, budget.StartDate, budget.EndDate, currency);
+
+        // Người dùng đang nhìn thẳng vào con số này lúc đặt hạn mức, báo lại thì thừa.
+        budget.AlertedLevel = budget.AlertLevelFor(spent);
+        await _budgetRepository.AddAsync(budget);
 
         return MapBudgetToDto(budget, spent);
     }
@@ -154,12 +156,16 @@ public class BudgetService : IBudgetService
         if (request.IsActive.HasValue) budget.IsActive = request.IsActive.Value;
         if (request.IsRecurring.HasValue) budget.IsRecurring = request.IsRecurring.Value;
 
-        budget.UpdatedAt = DateTime.UtcNow;
-        await _budgetRepository.UpdateAsync(budget);
-
         var spent = await _transactionRepository.GetSpentAmountAsync(
             budget.CustomerId, budget.WalletId, budget.CategoryId,
             budget.StartDate, budget.EndDate, budget.Currency);
+
+        // Hạn mức mới thì mức đã báo cũng phải theo: nâng hạn mức mà giữ dấu cũ là lần chạm
+        // 80% kế tiếp im lặng.
+        if (request.Amount.HasValue) budget.AlertedLevel = budget.AlertLevelFor(spent);
+
+        budget.UpdatedAt = DateTime.UtcNow;
+        await _budgetRepository.UpdateAsync(budget);
 
         return MapBudgetToDto(budget, spent);
     }

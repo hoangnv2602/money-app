@@ -6,7 +6,7 @@ namespace DDD.HttpApi.Host.BackgroundJobs;
 
 /// <summary>
 /// Mỗi phút: sinh giao dịch cho RecurringRule đã đến hạn, sinh kỳ kế tiếp cho ngân sách
-/// lặp lại đã hết kỳ, quét Reminder đến hạn và RecurringRule sắp chạy, và thay đổi ở ví dùng chung, để gửi push qua
+/// lặp lại đã hết kỳ, quét Reminder đến hạn và RecurringRule sắp chạy, và thay đổi ở ví dùng chung và ngân sách sắp hết, để gửi push qua
 /// <see cref="IPushDispatchService"/>. Đây là
 /// <see cref="BackgroundService"/> chuẩn của .NET chứ không phải Hangfire/Quartz — dự án
 /// chưa cài scheduler nào, và với tần suất mỗi phút thì PeriodicTimer là đủ, không cần
@@ -16,8 +16,14 @@ public class PushNotificationSchedulerService : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromMinutes(1);
 
+    /// <summary>Giao dịch đóng dấu giờ trước khi ghi xong, nên lùi lại một chút để không sót.</summary>
+    private static readonly TimeSpan BudgetCheckOverlap = TimeSpan.FromMinutes(1);
+
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<PushNotificationSchedulerService> _logger;
+
+    /// <summary>Vừa khởi động thì xét lại một giờ, bù cho lúc server tắt để triển khai.</summary>
+    private DateTime _budgetsCheckedAt = DateTime.UtcNow.AddHours(-1);
 
     public PushNotificationSchedulerService(
         IServiceScopeFactory scopeFactory,
@@ -91,6 +97,17 @@ public class PushNotificationSchedulerService : BackgroundService
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogError(ex, "Lỗi khi gửi push cho thay đổi ở ví dùng chung.");
+        }
+
+        try
+        {
+            var startedAt = DateTime.UtcNow;
+            await dispatchService.NotifyBudgetAlertsAsync(_budgetsCheckedAt - BudgetCheckOverlap, stoppingToken);
+            _budgetsCheckedAt = startedAt;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Lỗi khi gửi push cảnh báo ngân sách.");
         }
     }
 }

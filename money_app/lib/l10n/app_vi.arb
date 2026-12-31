@@ -1176,5 +1176,6 @@
   "exportOfflineNote": "Đang không có mạng, file chỉ gồm dữ liệu đã có trong máy.",
   "exportAction": "Xuất file",
   "exportFailed": "Chưa xuất được file: {message}",
-  "@exportFailed": {"placeholders": {"message": {"type": "String"}}}
+  "@exportFailed": {"placeholders": {"message": {"type": "String"}}},
+  "widgetAdd": "Ghi giao dịch"
 }

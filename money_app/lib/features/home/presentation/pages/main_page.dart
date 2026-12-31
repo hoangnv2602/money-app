@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../wallet_share/presentation/cubit/wallet_invitation_cubit.dart';
 import '../../../../core/plan/plan_limits.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/home_screen_widget/home_screen_widget.dart';
 import '../../../../core/push/push_notification_service.dart';
 import '../../../../core/settings/month_start_cubit.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -95,7 +96,7 @@ class _MainPageState extends State<MainPage> {
     _syncInBackground();
     _prepareOfflineUse();
     sl<WalletInvitationCubit>().start();
-    _lifecycle = AppLifecycleListener(onResume: _onResume, onHide: _stopPolling);
+    _lifecycle = AppLifecycleListener(onResume: _onResume, onHide: _onHide);
     _startPolling();
 
     _monthStartSub = sl<MonthStartCubit>().stream.listen((_) {
@@ -139,6 +140,7 @@ class _MainPageState extends State<MainPage> {
 
     // Có dữ liệu mới về thì nạp lại những gì đang hiện; không thì để yên cho khỏi nháy.
     if (outcome.changedAnything || newDay) {
+      sl<HomeScreenWidget>().refresh();
       final home = _homeCubit.load();
       await _walletCubit.loadWallets();
       if (_firstSync) await home;
@@ -193,6 +195,12 @@ class _MainPageState extends State<MainPage> {
   /// thông báo. Chỉ hỏi khi app đang hiện để khỏi tốn pin.
   void _startPolling() {
     _poll ??= Timer.periodic(const Duration(minutes: 1), (_) => _syncInBackground());
+  }
+
+  /// Rời app là lúc màn hình chính hiện ra, và mọi thứ vừa ghi hay vừa đổi trong Cài Đặt đều đã xong.
+  void _onHide() {
+    _stopPolling();
+    sl<HomeScreenWidget>().refresh();
   }
 
   void _stopPolling() {

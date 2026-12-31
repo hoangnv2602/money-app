@@ -1,0 +1,2 @@
+// Lấy số phiên bản của app: App Store từ chối nếu widget khác phiên bản với app chứa nó.
+#include? "../Flutter/Generated.xcconfig"

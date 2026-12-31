@@ -2988,4 +2988,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String exportFailed(String message) {
     return 'Could not export: $message';
   }
+
+  @override
+  String get widgetAdd => 'Add transaction';
 }

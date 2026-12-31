@@ -286,6 +286,15 @@ Thêm giao dịch điền sẵn (`AddTransactionSheet(bill: ...)`). `RecurringTr
 `TransactionCsvExporter.rows` là bảng chung cho cả CSV lẫn Excel (`XlsxWriter`). `ExportPage` lấy cả sổ một lần rồi lọc tại máy bằng
 `ExportFilter`.
 
+## Widget màn hình chính
+
+`core/home_screen_widget/` tính sẵn rồi ghi **chữ** xuống cho hệ điều hành; phần native (`MonthWidgetProvider.kt`,
+`ios/MonthWidget/`) chỉ vẽ, không tính tiền. Đổi tên khoá thì phải sửa cả ba nơi. Bật khoá app thì số tiền bị che, đăng xuất
+thì xoá trắng: widget nằm ngoài màn khoá nên ai cầm máy cũng thấy.
+
+Trên iOS, địa chỉ mở app phải có `?homeWidget`, thiếu nó thì plugin bỏ qua lượt bấm. App và widget dùng chung App Group
+`group.com.supperapp.moneyApp`; đổi bundle id thì đổi cả nhóm này.
+
 ## Khoá app
 
 `features/app_lock/`. Lớp che (`AppLockGate`) nằm **trên** Navigator, gắn ở `builder` của `MaterialApp`, nên

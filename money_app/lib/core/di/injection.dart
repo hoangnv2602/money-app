@@ -88,7 +88,9 @@ import '../sync/dao/sync_dao.dart';
 import '../sync/services/connectivity_service.dart';
 import '../sync/services/sync_logger.dart';
 import '../finance/finance_local_datasource.dart';
+import '../../l10n/app_localizations.dart';
 import '../finance/finance_service.dart';
+import '../home_screen_widget/home_screen_widget.dart';
 import '../../features/budget/data/datasources/budget_local_datasource.dart';
 import '../../features/category/data/datasources/category_local_datasource.dart';
 import '../sync/sync_api.dart';
@@ -252,12 +254,14 @@ Future<void> initializeDependencies() async {
           await sl<AppLockCubit>().disable();
           await sl<PlanLimitsStore>().clear();
           await sl<TravelModeCubit>().stop();
+          await sl<HomeScreenWidget>().clear();
         },
       ),
       cache: sl<RecordCache>(),
       onSessionEnded: () async {
         await sl<ReminderNotificationScheduler>().cancelAll();
         await sl<AppLockCubit>().disable();
+        await sl<HomeScreenWidget>().clear();
       },
     ),
   );
@@ -268,6 +272,15 @@ Future<void> initializeDependencies() async {
   );
   sl.registerLazySingleton<FinanceService>(
     () => FinanceService(sl<FinanceLocalDataSource>(), sl<AppDatabase>()),
+  );
+
+  sl.registerLazySingleton<HomeScreenWidget>(
+    () => HomeScreenWidget(
+      sl<FinanceService>(),
+      NativeWidgetStore(),
+      isLocked: () => sl<AppLockCubit>().state.enabled,
+      l10n: () => lookupAppLocalizations(sl<LocaleCubit>().state),
+    ),
   );
 
   sl.registerLazySingleton<SyncApi>(() => SyncApiImpl(sl<ApiService>()));

@@ -30,6 +30,9 @@
 	<string>Chọn ảnh hoá đơn trong thư viện để đính kèm giao dịch.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Dùng Face ID để mở khoá app thay cho mã PIN.</string>
+	<!-- Bấm widget mở app bằng địa chỉ moneyapp://, Flutter không được coi đó là một route. -->
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

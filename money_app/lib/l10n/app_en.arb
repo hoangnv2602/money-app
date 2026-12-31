@@ -976,5 +976,6 @@
   "exportOfflineNote": "You are offline, so the file only has data already on this device.",
   "exportAction": "Export",
   "exportFailed": "Could not export: {message}",
-  "@exportFailed": {"placeholders": {"message": {"type": "String"}}}
+  "@exportFailed": {"placeholders": {"message": {"type": "String"}}},
+  "widgetAdd": "Add transaction"
 }

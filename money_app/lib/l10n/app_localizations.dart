@@ -5227,6 +5227,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa xuất được file: {message}'**
   String exportFailed(String message);
+
+  /// No description provided for @widgetAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi giao dịch'**
+  String get widgetAdd;
 }
 
 class _AppLocalizationsDelegate

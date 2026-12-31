@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'app.dart';
 import 'core/di/injection.dart';
+import 'core/home_screen_widget/home_screen_widget.dart';
 import 'core/push/push_notification_service.dart';
 import 'features/app_lock/presentation/cubit/app_lock_cubit.dart';
 
@@ -28,6 +29,9 @@ Future<void> main() async {
   await PushNotificationService.instance.initialize();
 
   await sl<AppLockCubit>().load();
+
+  await HomeScreenWidget.listenForTaps(
+      (route) => PushNotificationService.instance.pendingRoute.value = route);
 
   runApp(const MoneyApp());
 }

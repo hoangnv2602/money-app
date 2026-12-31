@@ -2968,4 +2968,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String exportFailed(String message) {
     return 'Chưa xuất được file: $message';
   }
+
+  @override
+  String get widgetAdd => 'Ghi giao dịch';
 }

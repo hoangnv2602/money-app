@@ -46,9 +46,9 @@ class PushNotificationService {
   /// phiên, chen vào lúc đó là màn được mở đứng một mình, bấm quay lại thì thoát app.
   final ValueNotifier<String?> pendingRoute = ValueNotifier(null);
 
-  /// Tăng mỗi khi có push về ví dùng chung lúc app đang mở: màn chính kéo dữ liệu về ngay,
-  /// không thì thông báo nói một đằng còn danh sách bên dưới vẫn như cũ.
-  final ValueNotifier<int> sharedWalletTick = ValueNotifier(0);
+  /// Tăng mỗi khi có push báo dữ liệu vừa đổi ở máy khác lúc app đang mở: màn chính kéo về
+  /// ngay, không thì thông báo nói một đằng còn danh sách bên dưới vẫn như cũ.
+  final ValueNotifier<int> remoteChangeTick = ValueNotifier(0);
 
   Future<void> initialize() async {
     if (_initialized) return;
@@ -151,8 +151,8 @@ class PushNotificationService {
   }
 
   Future<void> _showLocalNotification(RemoteMessage message) async {
-    if (const {'shared_wallet', 'wallet_invitation'}.contains(message.data['type'])) {
-      sharedWalletTick.value++;
+    if (const {'shared_wallet', 'wallet_invitation', 'own_activity'}.contains(message.data['type'])) {
+      remoteChangeTick.value++;
     }
 
     final notification = message.notification;
@@ -202,6 +202,7 @@ class PushNotificationService {
         'recurring_rule' => '/recurring',
         'budget' => '/budgets',
         'wallet_invitation' => '/wallet-invitations',
+        'own_activity' => '/transactions',
         'shared_wallet' => Uri(
             path: '/transactions',
             queryParameters: {'walletId': data['relatedId'].toString()},

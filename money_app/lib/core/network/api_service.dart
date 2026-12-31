@@ -12,9 +12,15 @@ class ApiService {
   ApiService({
     required Dio dio,
     FlutterSecureStorage? secureStorage,
+    Future<String> Function()? deviceId,
   })  : _dio = dio,
         _secureStorage = secureStorage ?? const FlutterSecureStorage() {
     _dio.interceptors.add(InterceptorsWrapper(
+      // Server cần biết máy nào vừa ghi để chỉ báo cho các máy còn lại.
+      onRequest: (options, handler) async {
+        if (deviceId != null) options.headers['X-Device-Id'] = await deviceId();
+        handler.next(options);
+      },
       onResponse: _unwrapEnvelope,
       onError: _refreshOnUnauthorized,
     ));

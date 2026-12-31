@@ -9,6 +9,10 @@
 /// gửi giờ địa phương là API nổ `DbUpdateException` ngay khi lưu. Đã xảy ra thật ở màn
 /// chuyển tiền, nơi ngày lấy thẳng từ `DateTime.now()`.
 class CreateTransferRequest {
+  /// Id hai vế, sinh tại máy. Gửi lại cùng id thì server trả lại cặp cũ, không chuyển hai lần.
+  final String? outgoingId;
+  final String? incomingId;
+
   final String fromWalletId;
   final String toWalletId;
 
@@ -24,6 +28,8 @@ class CreateTransferRequest {
   final String? note;
 
   const CreateTransferRequest({
+    this.outgoingId,
+    this.incomingId,
     required this.fromWalletId,
     required this.toWalletId,
     required this.amount,
@@ -33,7 +39,21 @@ class CreateTransferRequest {
     this.note,
   });
 
+  CreateTransferRequest withIds(String outgoing, String incoming) => CreateTransferRequest(
+        outgoingId: outgoing,
+        incomingId: incoming,
+        fromWalletId: fromWalletId,
+        toWalletId: toWalletId,
+        amount: amount,
+        receivedAmount: receivedAmount,
+        transactionDate: transactionDate,
+        description: description,
+        note: note,
+      );
+
   Map<String, dynamic> toJson() => {
+        if (outgoingId != null) 'outgoingId': outgoingId,
+        if (incomingId != null) 'incomingId': incomingId,
         'fromWalletId': fromWalletId,
         'toWalletId': toWalletId,
         'amount': amount,

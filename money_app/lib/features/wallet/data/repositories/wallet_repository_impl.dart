@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:uuid/uuid.dart';
 
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/sync/dao/sync_dao.dart';
+import '../../../../core/sync/offline_writer.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/requests/create_wallet_request.dart';
 import '../../domain/requests/update_wallet_request.dart';
@@ -22,6 +24,8 @@ class WalletRepositoryImpl implements WalletRepository {
   final Future<void> Function()? onQueued;
 
   final Uuid _uuid = const Uuid();
+
+  late final OfflineWriter _writer = OfflineWriter(outbox, () async => onQueued?.call());
 
   WalletRepositoryImpl({
     required this.remoteDataSource,
@@ -130,11 +134,25 @@ class WalletRepositoryImpl implements WalletRepository {
   }
 
   @override
-  Future<Wallet> updateWallet(String id, UpdateWalletRequest request) async {
-    final updated = await remoteDataSource.updateWallet(id, request);
-    await localDataSource.saveWallet(updated);
-    return updated;
-  }
+  Future<Wallet> updateWallet(String id, UpdateWalletRequest request) => _writer.write(
+        entityType: 'wallet',
+        entityId: id,
+        action: SyncActionType.update,
+        payload: request.toJson(),
+        online: () async {
+          final updated = await remoteDataSource.updateWallet(id, request);
+          await localDataSource.saveWallet(updated);
+          return updated;
+        },
+        offline: () async {
+          final current = await localDataSource.getWallet(id);
+          if (current == null) throw const AppException('Không tìm thấy ví trên máy này.');
+
+          final updated = request.applyTo(current);
+          await localDataSource.saveWallet(updated, isSynced: false);
+          return (await _withComputedBalance([updated])).first;
+        },
+      );
 
   @override
   Future<void> deleteWallet(String id) async {

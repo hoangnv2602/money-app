@@ -260,6 +260,12 @@ public class TransactionService : ITransactionService
         await _guard.EnsureWalletAsync(request.FromWalletId);
         await _guard.EnsureWalletAsync(request.ToWalletId);
 
+        if (request.OutgoingId.HasValue != request.IncomingId.HasValue
+            || (request.OutgoingId.HasValue && request.OutgoingId == request.IncomingId))
+            throw new ArgumentException("Hai vế chuyển tiền phải có hai mã khác nhau.");
+
+        if (await FindSentTransferAsync(request) is { } sent) return sent;
+
         EnsureAmountPositive(request.Amount);
         EnsureTextFits(request.Description, request.Note);
         EnsureHasTimeZone(request.TransactionDate, "Ngày giao dịch");
@@ -277,7 +283,8 @@ public class TransactionService : ITransactionService
             throw new ArgumentException(
                 $"Hai ví khác loại tiền ({from.Currency} và {to.Currency}), phải truyền receivedAmount đã quy đổi.");
 
-        var groupId = Guid.NewGuid();
+        // App cũng lấy id vế đi làm mã nhóm, nên cặp ghi lúc mất mạng khớp sẵn với bản ở đây.
+        var groupId = request.OutgoingId ?? Guid.NewGuid();
 
         // Mỗi vế mang nhãn theo chiều tiền, không nhét tên hai ví vào đây: ví bên kia đã
         // nằm ở CounterWalletName, và client hiện nó ở dòng phụ. Ghép cả hai tên vào
@@ -291,6 +298,7 @@ public class TransactionService : ITransactionService
 
         var outgoing = new Transaction
         {
+            Id = request.OutgoingId ?? Guid.NewGuid(),
             WalletId = from.Id,
             CounterWalletId = to.Id,
             TransferGroupId = groupId,
@@ -303,6 +311,7 @@ public class TransactionService : ITransactionService
 
         var incoming = new Transaction
         {
+            Id = request.IncomingId ?? Guid.NewGuid(),
             WalletId = to.Id,
             CounterWalletId = from.Id,
             TransferGroupId = groupId,
@@ -330,6 +339,28 @@ public class TransactionService : ITransactionService
         };
     }
 
+    private async Task<TransferDto?> FindSentTransferAsync(CreateTransferRequest request)
+    {
+        if (request.OutgoingId is not { } outgoingId || request.IncomingId is not { } incomingId) return null;
+
+        var outgoing = await _transactionRepository.GetByIdAsync(outgoingId);
+        var incoming = await _transactionRepository.GetByIdAsync(incomingId);
+        if (outgoing is null && incoming is null) return null;
+
+        if (outgoing?.TransferGroupId is not { } groupId || incoming?.TransferGroupId != groupId)
+            throw new ArgumentException("Mã giao dịch chuyển tiền đã được dùng.");
+
+        await _guard.EnsureWalletAsync(outgoing.WalletId);
+        await _guard.EnsureWalletAsync(incoming.WalletId);
+
+        return new TransferDto
+        {
+            TransferGroupId = groupId,
+            Outgoing = await MapAsync(outgoing),
+            Incoming = await MapAsync(incoming)
+        };
+    }
+
     public async Task<TransactionDto> UpdateAsync(Guid id, UpdateTransactionRequest request)
     {
         var transaction = await _transactionRepository.GetByIdAsync(id)
@@ -344,7 +375,7 @@ public class TransactionService : ITransactionService
 
         // Chụp lại trước khi sửa: người ở ví cũ phải thấy khoản của họ mất đi, không phải khoản mới.
         var before = _guard.ViewerId is { } editorId
-            ? WalletActivity.Of(transaction, editorId, WalletActivityKind.Deleted)
+            ? WalletActivity.Of(transaction, editorId, WalletActivityKind.Deleted, _guard.ViewerDeviceId)
             : null;
 
         if (request.WalletId.HasValue && request.WalletId.Value != wallet.Id)
@@ -433,7 +464,8 @@ public class TransactionService : ITransactionService
         if (transaction is { TransferGroupId: not null, CounterWalletId: { } counterWalletId }
             && _guard.ViewerId is { } viewerId)
         {
-            _walletActivity.Enqueue(WalletActivity.Of(transaction, viewerId, WalletActivityKind.Deleted) with
+            _walletActivity.Enqueue(WalletActivity.Of(
+                transaction, viewerId, WalletActivityKind.Deleted, _guard.ViewerDeviceId) with
             {
                 WalletId = counterWalletId,
                 // Hai ví khác loại tiền thì số tiền vế kia khác, mà ở đây chỉ cầm vế này.
@@ -446,7 +478,7 @@ public class TransactionService : ITransactionService
     private void QueueNotice(Transaction transaction, WalletActivityKind kind)
     {
         if (_guard.ViewerId is { } actorId)
-            _walletActivity.Enqueue(WalletActivity.Of(transaction, actorId, kind));
+            _walletActivity.Enqueue(WalletActivity.Of(transaction, actorId, kind, _guard.ViewerDeviceId));
     }
 
     /// <summary>

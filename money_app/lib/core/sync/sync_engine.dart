@@ -168,7 +168,7 @@ class SyncEngine {
         if (_isRejected(status) && _canRevert(item)) {
           AppLog.info('Server từ chối ${item.actionType.name} ${item.entityType}: $e');
           await _syncDao.markAsDeleted(item.id);
-          await _revertRow(item);
+          await _revertRow(item, missing: status == 404);
           gaveUp++;
           continue;
         }
@@ -200,6 +200,7 @@ class SyncEngine {
   _PushRequest? _requestFor(SyncQueueEntry item) {
     final path = switch (item.entityType) {
       'transaction' => '/transactions',
+      'transfer' => '/transactions/transfer',
       'wallet' => '/wallets',
       'budget' => '/budgets',
       'category' => '/categories',
@@ -231,7 +232,9 @@ class SyncEngine {
   /// nhất của thứ người dùng đã gõ, giữ lại và thử tiếp.
   static bool _canRevert(SyncQueueEntry item) =>
       item.actionType != SyncActionType.create &&
-      const {'category', 'reminder', 'recurring'}.contains(item.entityType);
+      (const {'category', 'reminder', 'recurring'}.contains(item.entityType) ||
+          (item.actionType == SyncActionType.update &&
+              const {'wallet', 'budget'}.contains(item.entityType)));
 
   /// Chủ ví vừa gỡ quyền ghi, trong khi máy này còn thao tác chưa gửi. Gửi lại bao nhiêu
   /// lần cũng vậy, mà để đó thì nó chặn mọi thao tác xếp sau.
@@ -244,7 +247,18 @@ class SyncEngine {
     await _syncDao.clearSyncMetadata(_cursorKey);
   }
 
-  Future<void> _revertRow(SyncQueueEntry item) async {
+  Future<void> _revertRow(SyncQueueEntry item, {required bool missing}) async {
+    if (item.entityType case 'wallet' || 'budget') {
+      if (missing) {
+        // Máy khác đã xoá, mà bia mộ có thể đã về và bị bỏ qua vì dòng này chưa đồng bộ.
+        await _deleteRow(item);
+        return;
+      }
+      await _markRowSynced(item);
+      await _syncDao.clearSyncMetadata(_cursorKey);
+      return;
+    }
+
     if (item.entityType == 'category') {
       await (_database.update(_database.categoriesTable)
             ..where((t) => t.categoryId.equals(item.entityId)))
@@ -259,6 +273,19 @@ class SyncEngine {
       isSynced: Value(true),
       isDeleted: Value(false),
     ));
+  }
+
+  Future<void> _deleteRow(SyncQueueEntry item) async {
+    await _syncDao.dropQueued(item.entityType, [item.entityId]);
+    if (item.entityType == 'wallet') {
+      await (_database.delete(_database.walletsTable)
+            ..where((t) => t.walletId.equals(item.entityId)))
+          .go();
+    } else {
+      await (_database.delete(_database.budgetsTable)
+            ..where((t) => t.budgetId.equals(item.entityId)))
+          .go();
+    }
   }
 
   Future<void> _updateCached(SyncQueueEntry item, CachedRecordsTableCompanion change) =>
@@ -276,6 +303,11 @@ class SyncEngine {
       case 'transaction':
         await (_database.update(_database.transactionsTable)
               ..where((t) => t.transactionId.equals(item.entityId)))
+            .write(const TransactionsTableCompanion(isSynced: Value(true)));
+      case 'transfer':
+        // Mã nhóm là id vế đi, nên một điều kiện là đủ cả cặp.
+        await (_database.update(_database.transactionsTable)
+              ..where((t) => t.transferGroupId.equals(item.entityId)))
             .write(const TransactionsTableCompanion(isSynced: Value(true)));
       case 'wallet':
         await (_database.update(_database.walletsTable)

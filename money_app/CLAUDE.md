@@ -156,7 +156,8 @@ Luật nào server kiểm được mà client cũng kiểm được thì **kiể
 Kiểm này đọc cache cục bộ nên vẫn sót trường hợp bản ghi do thiết bị khác tạo; đó là lý do vẫn cần
 một chỗ hiển thị lượt đồng bộ hỏng.
 
-Sửa thì khác: `updateBudget` gọi thẳng API nên form bắt được lỗi bình thường.
+Sửa ví, sửa ngân sách và chuyển tiền thì khác: chúng đi qua `OfflineWriter`, có mạng là gọi thẳng API nên
+form bắt được lỗi bình thường, chỉ mất mạng mới xếp hàng.
 
 ## Thiết bị đăng nhập
 
@@ -291,7 +292,14 @@ Giao dịch, ví và ngân sách đều ghi qua hàng đợi. Danh mục thì kh
 cấp sẵn.
 
 `MainPage` đồng bộ một lượt lúc vào app và mỗi khi mạng có lại (`ConnectivityService`),
-có cờ chặn hai lượt chạy chồng nhau.
+có cờ chặn hai lượt chạy chồng nhau. Lúc app đang hiện thì thêm một lượt mỗi phút, và một lượt ngay khi có
+push `own_activity` hoặc `shared_wallet`.
+
+`ApiService` gửi kèm header `X-Device-Id` ở mọi request: server dựa vào đó để báo cho **các máy khác** của cùng
+người dùng mà không báo lại chính máy vừa ghi.
+
+Chuyển tiền lúc mất mạng nằm trong hàng đợi dưới tên `transfer`, với id hai vế sinh tại máy; mã nhóm chính là
+id vế đi, ở cả app lẫn `TransactionService.CreateTransferAsync`.
 
 ## Cache và làm mới
 

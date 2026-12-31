@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:uuid/uuid.dart';
 
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/sync/dao/sync_dao.dart';
+import '../../../../core/sync/offline_writer.dart';
 import '../../domain/entities/budget.dart';
 import '../../domain/entities/budget_period_calculator.dart';
 import '../../domain/entities/budget_projection.dart';
@@ -27,6 +29,8 @@ class BudgetRepositoryImpl implements BudgetRepository {
   final Future<void> Function()? onQueued;
 
   final Uuid _uuid = const Uuid();
+
+  late final OfflineWriter _writer = OfflineWriter(_outbox, () async => onQueued?.call());
 
   BudgetRepositoryImpl(
     this._remoteDataSource,
@@ -177,11 +181,25 @@ class BudgetRepositoryImpl implements BudgetRepository {
   }
 
   @override
-  Future<Budget> updateBudget(String id, UpdateBudgetRequest request) async {
-    final budget = await _remoteDataSource.updateBudget(id, request);
-    await _localDataSource.saveBudgets([budget]);
-    return budget;
-  }
+  Future<Budget> updateBudget(String id, UpdateBudgetRequest request) => _writer.write(
+        entityType: 'budget',
+        entityId: id,
+        action: SyncActionType.update,
+        payload: request.toJson(),
+        online: () async {
+          final budget = await _remoteDataSource.updateBudget(id, request);
+          await _localDataSource.saveBudgets([budget]);
+          return budget;
+        },
+        offline: () async {
+          final current = await _localDataSource.getBudget(id);
+          if (current == null) throw const AppException('Không tìm thấy ngân sách trên máy này.');
+
+          final updated = request.applyTo(current);
+          await _localDataSource.saveBudgets([updated], isSynced: false);
+          return (await _withSpent([updated])).first;
+        },
+      );
 
   @override
   Future<void> deleteBudget(String id) async {

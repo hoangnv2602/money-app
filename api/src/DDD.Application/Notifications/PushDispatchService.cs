@@ -5,6 +5,7 @@ using DDD.Devices;
 using DDD.RecurringRules;
 using DDD.Reminders;
 using DDD.Transactions;
+using DDD.Wallets;
 using DDD.WalletShares;
 using Microsoft.Extensions.Logging;
 
@@ -19,6 +20,7 @@ public class PushDispatchService : IPushDispatchService
     private readonly ICustomerRepository _customerRepository;
     private readonly IBudgetRepository _budgetRepository;
     private readonly ITransactionRepository _transactionRepository;
+    private readonly IWalletRepository _walletRepository;
     private readonly WalletActivityQueue _walletActivity;
     private readonly IPushNotificationService _pushNotificationService;
     private readonly ILogger<PushDispatchService> _logger;
@@ -31,6 +33,7 @@ public class PushDispatchService : IPushDispatchService
         ICustomerRepository customerRepository,
         IBudgetRepository budgetRepository,
         ITransactionRepository transactionRepository,
+        IWalletRepository walletRepository,
         WalletActivityQueue walletActivity,
         IPushNotificationService pushNotificationService,
         ILogger<PushDispatchService> logger)
@@ -42,6 +45,7 @@ public class PushDispatchService : IPushDispatchService
         _customerRepository = customerRepository;
         _budgetRepository = budgetRepository;
         _transactionRepository = transactionRepository;
+        _walletRepository = walletRepository;
         _walletActivity = walletActivity;
         _pushNotificationService = pushNotificationService;
         _logger = logger;
@@ -105,12 +109,25 @@ public class PushDispatchService : IPushDispatchService
             await ContinueOnErrorAsync(() => NotifyShareAsync(shareId, cancellationToken), "ví dùng chung");
         }
 
-        foreach (var group in _walletActivity.TakeActivities().GroupBy(a => (a.WalletId, a.ActorId)))
+        var activities = _walletActivity.TakeActivities();
+
+        foreach (var group in activities.GroupBy(a => (a.WalletId, a.ActorId)))
         {
             cancellationToken.ThrowIfCancellationRequested();
             await ContinueOnErrorAsync(
                 () => NotifyTransactionsAsync(group.Key.WalletId, group.Key.ActorId, group, cancellationToken),
                 "ví dùng chung");
+        }
+
+        // Không biết máy nào ghi thì không báo: báo nhầm cho chính máy đó còn phiền hơn.
+        foreach (var group in activities
+                     .Where(a => a.ActorDeviceId != null)
+                     .GroupBy(a => (a.ActorId, DeviceId: a.ActorDeviceId!)))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await ContinueOnErrorAsync(
+                () => NotifyOwnDevicesAsync(group.Key.ActorId, group.Key.DeviceId, group, cancellationToken),
+                "các máy của cùng người dùng");
         }
     }
 
@@ -220,6 +237,33 @@ public class PushDispatchService : IPushDispatchService
             await SendToCustomerAsync(recipient, wallet.Name, body, WalletData(walletId), cancellationToken);
     }
 
+    /// <summary>Báo các máy khác của chính người vừa ghi, để máy đang mở kéo dữ liệu về ngay.</summary>
+    private async Task NotifyOwnDevicesAsync(
+        Guid customerId, string deviceId, IEnumerable<WalletActivity> activities, CancellationToken cancellationToken)
+    {
+        var devices = (await _deviceRepository.GetActiveByCustomerIdAsync(customerId)).ToList();
+        var others = devices.Where(d => d.DeviceId != deviceId).ToList();
+        if (others.Count == 0) return;
+
+        // Người ghi thấy cả hai ví, nên hai vế là một lần chuyển, không phải một khoản thu hay chi.
+        var changes = activities.Select(a => a.IsTransfer ? a with { SignedAmount = null } : a).ToList();
+        var wallet = await _walletRepository.GetByIdAsync(changes[^1].WalletId);
+        if (wallet is null) return;
+
+        var body = WalletActivityMessage.Build("Bạn", wallet.Currency, changes);
+        if (body is null) return;
+
+        var name = devices.FirstOrDefault(d => d.DeviceId == deviceId)?.DeviceName;
+
+        await SendToDevicesAsync(
+            customerId,
+            others,
+            string.IsNullOrWhiteSpace(name) ? "Cập nhật từ máy khác" : $"Cập nhật từ {name}",
+            body,
+            new Dictionary<string, string> { ["type"] = "own_activity" },
+            cancellationToken);
+    }
+
     private static Dictionary<string, string> WalletData(Guid walletId) =>
         new() { ["type"] = "shared_wallet", ["relatedId"] = walletId.ToString() };
 
@@ -229,8 +273,19 @@ public class PushDispatchService : IPushDispatchService
         string body,
         IDictionary<string, string> data,
         CancellationToken cancellationToken)
+        => await SendToDevicesAsync(
+            customerId,
+            await _deviceRepository.GetActiveByCustomerIdAsync(customerId),
+            title, body, data, cancellationToken);
+
+    private async Task SendToDevicesAsync(
+        Guid customerId,
+        IEnumerable<CustomerDevice> devices,
+        string title,
+        string body,
+        IDictionary<string, string> data,
+        CancellationToken cancellationToken)
     {
-        var devices = await _deviceRepository.GetActiveByCustomerIdAsync(customerId);
         var tokens = devices
             .Where(d => !string.IsNullOrWhiteSpace(d.FcmToken))
             .Select(d => d.FcmToken!)

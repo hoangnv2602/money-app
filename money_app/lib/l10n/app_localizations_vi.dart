@@ -362,6 +362,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get expenseDetailTitle => 'Chi tiết khoản chi';
 
   @override
+  String get incomeDetailTitle => 'Chi tiết khoản thu';
+
+  @override
+  String reportExcludedNote(int count) {
+    return 'Số dư không gồm $count ví đã loại khỏi tổng. Thu chi vẫn tính đủ mọi ví.';
+  }
+
+  @override
   String get incomeShortLabel => 'Khoản thu';
 
   @override

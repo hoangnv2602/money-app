@@ -363,6 +363,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expenseDetailTitle => 'Expense details';
 
   @override
+  String get incomeDetailTitle => 'Income details';
+
+  @override
+  String reportExcludedNote(int count) {
+    return 'Balance leaves out $count wallet(s) excluded from the total. Income and expenses still cover every wallet.';
+  }
+
+  @override
   String get incomeShortLabel => 'Income';
 
   @override

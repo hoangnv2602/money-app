@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../transaction/domain/entities/transaction.dart';
+import '../../../transaction/presentation/pages/transaction_detail_page.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../cubit/home_cubit.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -96,7 +97,7 @@ class RecentTransactions extends StatelessWidget {
                               for (final (index, tx) in transactions.take(5).indexed) ...[
                                 if (index > 0)
                                   Divider(height: 1, color: AppTheme.subtleColor),
-                                _buildTransactionItem(tx, dateFormat, currencyOf(tx)),
+                                _buildTransactionItem(context, tx, dateFormat, currencyOf(tx)),
                               ],
                             ],
                           )
@@ -121,6 +122,7 @@ class RecentTransactions extends StatelessWidget {
   }
 
   Widget _buildTransactionItem(
+    BuildContext context,
     Transaction tx,
     DateFormat dateFormat,
     String currency,
@@ -134,60 +136,75 @@ class RecentTransactions extends StatelessWidget {
             : categoryIcon(tx.categoryIcon);
     final color = _parseColor(tx.categoryColor, tx.isTransfer);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _openDetail(context, tx),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: color, size: 20),
             ),
-            child: Icon(icon, color: color, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  tx.title,
-                  style: TextStyle(
-                    color: AppTheme.textPrimary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tx.title,
+                    style: TextStyle(
+                      color: AppTheme.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  // Ngày của giao dịch, không phải ngày bản ghi được tạo.
-                  [
-                    if (tx.subtitle != null) tx.subtitle!,
-                    dateFormat.format(tx.transactionDate),
-                    if (tx.walletName != null) tx.walletName!,
-                  ].join(' • '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: AppTheme.textSecondary,
-                    fontSize: 12,
+                  const SizedBox(height: 2),
+                  Text(
+                    // Ngày của giao dịch, không phải ngày bản ghi được tạo.
+                    [
+                      if (tx.subtitle != null) tx.subtitle!,
+                      dateFormat.format(tx.transactionDate),
+                      if (tx.walletName != null) tx.walletName!,
+                    ].join(' • '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppTheme.textSecondary,
+                      fontSize: 12,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          MoneyText(
-            maxShare: 0.45,
-            AppMoneyFormat.signed(tx.amount, currency, positive: !tx.type.isOutgoing),
-            style: TextStyle(
-              color: _amountColor(tx),
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
+            MoneyText(
+              maxShare: 0.45,
+              AppMoneyFormat.signed(tx.amount, currency, positive: !tx.type.isOutgoing),
+              style: TextStyle(
+                color: _amountColor(tx),
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _openDetail(BuildContext context, Transaction tx) {
+    final home = context.read<HomeCubit>();
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TransactionDetailPage(transaction: tx, onChanged: home.refresh),
       ),
     );
   }

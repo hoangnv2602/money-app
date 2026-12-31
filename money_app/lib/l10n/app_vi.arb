@@ -157,6 +157,11 @@
   "viewDetailsAction": "Xem chi tiết",
   "netIncomeDetailTitle": "Chi tiết thu nhập ròng",
   "expenseDetailTitle": "Chi tiết khoản chi",
+  "incomeDetailTitle": "Chi tiết khoản thu",
+  "reportExcludedNote": "Số dư không gồm {count} ví đã loại khỏi tổng. Thu chi vẫn tính đủ mọi ví.",
+  "@reportExcludedNote": {
+    "placeholders": {"count": {"type": "int"}}
+  },
   "incomeShortLabel": "Khoản thu",
   "expenseShortLabel": "Khoản chi",
   "reportByGroupLabel": "Báo cáo theo nhóm",

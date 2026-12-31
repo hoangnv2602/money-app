@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -18,6 +19,9 @@ import 'package:money_app/features/auth/domain/repositories/auth_repository.dart
 import 'package:money_app/features/budget/domain/repositories/budget_repository.dart';
 import 'package:money_app/features/category/domain/entities/category.dart';
 import 'package:money_app/features/category/domain/repositories/category_repository.dart';
+import 'package:money_app/features/home/domain/entities/home_overview.dart';
+import 'package:money_app/features/home/domain/repositories/home_repository.dart';
+import 'package:money_app/features/home/presentation/cubit/home_cubit.dart';
 import 'package:money_app/features/transaction/domain/entities/transaction.dart';
 import 'package:money_app/features/transaction/domain/repositories/transaction_repository.dart';
 import 'package:money_app/features/transaction/presentation/cubit/transaction_cubit.dart';
@@ -148,6 +152,21 @@ class _Transactions implements TransactionRepository {
       const [];
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Home implements HomeRepository {
+  double balance = 500000;
+
+  @override
+  Future<HomeOverview> getOverview({int? month, int? year}) async => HomeOverview(
+        month: 8,
+        year: 2026,
+        currency: 'VND',
+        totalIncome: 0,
+        totalExpense: 0,
+        netAmount: 0,
+        balances: [CurrencyTotal(currency: 'VND', total: balance, walletCount: 1)],
+      );
 }
 
 class _Budgets implements BudgetRepository {
@@ -349,7 +368,9 @@ void main() {
   });
 
   testWidgets('ví được chia sẻ nằm riêng một nhóm, kèm tên chủ ví', (tester) async {
-    await open(tester, const WalletOverviewPage(totalBalance: 500000));
+    final home = HomeCubit(_Home());
+    addTearDown(home.close);
+    await open(tester, WalletOverviewPage(homeCubit: home));
 
     expect(find.text('VÍ ĐƯỢC CHIA SẺ VỚI BẠN'), findsOneWidget);
     expect(find.text('Của Lan'), findsNWidgets(2));
@@ -365,6 +386,29 @@ void main() {
     await tester.tap(find.text('Sửa'));
     await tester.pumpAndSettle();
     expect(find.byType(Switch), findsOneWidget);
+  });
+
+  testWidgets('Tổng cộng đổi theo khi ví đổi lúc màn đang mở, chưa có số thì không hiện 0 đ',
+      (tester) async {
+    final changes = StreamController<void>.broadcast();
+    final repository = _Home();
+    final home = HomeCubit(repository, localChanges: changes.stream);
+    addTearDown(home.close);
+    addTearDown(changes.close);
+
+    await open(tester, WalletOverviewPage(homeCubit: home));
+    expect(find.text('—'), findsOneWidget);
+
+    await home.load();
+    await tester.pumpAndSettle();
+    expect(find.text('—'), findsNothing);
+    expect(find.textContaining('500.000'), findsNWidgets(2), reason: 'dòng tổng và dòng ví');
+
+    repository.balance = 200000;
+    changes.add(null);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('200.000'), findsOneWidget);
   });
 
   testWidgets('chi tiết ví người khác chỉ có nút rời, không sửa hay xoá được', (tester) async {

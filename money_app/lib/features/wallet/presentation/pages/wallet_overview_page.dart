@@ -5,7 +5,7 @@ import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
-import '../../../home/domain/entities/home_overview.dart';
+import '../../../home/presentation/cubit/home_cubit.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/requests/update_wallet_request.dart';
 import '../cubit/wallet_cubit.dart';
@@ -18,39 +18,31 @@ import '../../../../core/widgets/money_text.dart';
 /// ở trang chủ. Dùng theme sáng mặc định của app — bản màu tối sẽ làm riêng khi app có
 /// chế độ dark mode thật sự, không gắn cứng ở đây trước.
 ///
-/// [totalBalance] và [otherBalances] lấy thẳng từ [HomeCubit] (đã tính đúng theo loại
-/// tiền và tôn trọng ví bị loại khỏi tổng) thay vì tự cộng lại ở đây — cộng lại là lặp
-/// đúng lỗi mà `TransactionTotalsDto` đã né: cộng nhầm hai loại tiền với nhau.
+/// Tổng đọc thẳng từ [HomeCubit] (đã tính đúng theo loại tiền và tôn trọng ví bị loại
+/// khỏi tổng) thay vì tự cộng lại ở đây — cộng lại là lặp đúng lỗi mà
+/// `TransactionTotalsDto` đã né: cộng nhầm hai loại tiền với nhau.
+///
+/// Nhận cả cubit chứ không nhận con số: nhận số thì sửa ví ngay trong màn này xong,
+/// tổng vẫn đứng ở giá trị lúc mở.
 class WalletOverviewPage extends StatelessWidget {
-  final double totalBalance;
-  final List<CurrencyTotal> otherBalances;
+  final HomeCubit homeCubit;
 
-  const WalletOverviewPage({
-    super.key,
-    required this.totalBalance,
-    this.otherBalances = const [],
-  });
+  const WalletOverviewPage({super.key, required this.homeCubit});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<WalletCubit>()..loadWallets(),
-      child: _WalletOverviewContent(
-        totalBalance: totalBalance,
-        otherBalances: otherBalances,
-      ),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: homeCubit),
+        BlocProvider(create: (_) => sl<WalletCubit>()..loadWallets()),
+      ],
+      child: const _WalletOverviewContent(),
     );
   }
 }
 
 class _WalletOverviewContent extends StatefulWidget {
-  final double totalBalance;
-  final List<CurrencyTotal> otherBalances;
-
-  const _WalletOverviewContent({
-    required this.totalBalance,
-    required this.otherBalances,
-  });
+  const _WalletOverviewContent();
 
   @override
   State<_WalletOverviewContent> createState() => _WalletOverviewContentState();
@@ -68,6 +60,13 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
   static Color get _actionGreen => AppTheme.successColor;
 
   bool _editMode = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final home = context.read<HomeCubit>();
+    if (home.state is HomeError) home.load();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +88,9 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                     children: [
-                      _buildTotalCard(l10n),
+                      BlocBuilder<HomeCubit, HomeState>(
+                        builder: (context, home) => _buildTotalCard(l10n, home),
+                      ),
                       const SizedBox(height: 24),
                       _buildSectionLabel(l10n.countedTowardTotal),
                       const SizedBox(height: 8),
@@ -164,7 +165,10 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
     );
   }
 
-  Widget _buildTotalCard(AppLocalizations l10n) {
+  Widget _buildTotalCard(AppLocalizations l10n, HomeState home) {
+    final overview = home is HomeLoaded ? home.overview : null;
+    final otherBalances = overview?.otherBalances ?? const [];
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -191,16 +195,19 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
                 ),
                 const SizedBox(height: 2),
                 MoneyText(
-                  AppMoneyFormat.currency(widget.totalBalance, 'VND'),
+                  // Chưa có số thì không hiện 0 đ, người dùng sẽ tưởng mất tiền.
+                  overview == null
+                      ? '—'
+                      : AppMoneyFormat.currency(overview.primaryBalance, 'VND'),
                   style: TextStyle(color: _textSecondary, fontSize: 14),
                 ),
                 // Ví ngoại tệ không quy đổi được nên hiện thành dòng riêng, cùng cách
                 // BalanceCard làm ở trang chủ.
-                if (widget.otherBalances.isNotEmpty)
+                if (otherBalances.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
-                      widget.otherBalances
+                      otherBalances
                           .map((b) => AppMoneyFormat.currency(b.total, b.currency))
                           .join('  •  '),
                       style: TextStyle(color: _textSecondary, fontSize: 13),

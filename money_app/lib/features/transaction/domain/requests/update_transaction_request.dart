@@ -17,6 +17,8 @@ class UpdateTransactionRequest {
   final double? amount;
   final int? transactionType;
   final DateTime? transactionDate;
+
+  /// Chuỗi rỗng = xoá ghi chú.
   final String? note;
 
   /// Chuỗi rỗng = xoá tên.

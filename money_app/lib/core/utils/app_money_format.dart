@@ -27,6 +27,10 @@ class AppMoneyFormat {
     return '$body $unit';
   }
 
+  /// Số trung bình. Tiền đồng không có phần lẻ, mà phép chia thì gần như luôn ra số lẻ.
+  static String average(double amount, String currencyCode) =>
+      currency(currencyCode == 'VND' ? amount.roundToDouble() : amount, currencyCode);
+
   /// Không kèm đơn vị tiền — dùng cho ô nhập số, gợi ý số tiền, tổng không cần nói rõ
   /// loại tiền ngay tại chỗ hiển thị.
   static String decimal(double amount) {

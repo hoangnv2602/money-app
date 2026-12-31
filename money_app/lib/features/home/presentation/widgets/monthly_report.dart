@@ -7,6 +7,7 @@ import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
 import '../pages/report_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import 'top_spending.dart';
 import '../../../../core/widgets/money_text.dart';
 
 /// Tổng thu/chi của tháng, lấy từ `/transactions/overview` (gộp mọi ví).
@@ -17,7 +18,9 @@ class MonthlyReport extends StatelessWidget {
   void _openReport(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const ReportPage()),
+      MaterialPageRoute(
+        builder: (_) => ReportPage(initialPeriodIndex: homePeriodIndex(context)),
+      ),
     );
   }
 

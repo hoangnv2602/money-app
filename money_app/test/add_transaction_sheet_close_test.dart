@@ -366,4 +366,58 @@ void main() {
     expect(find.byType(NoteEditorPage), findsOneWidget);
     expect(find.text('Đã ghi'), findsOneWidget);
   });
+
+  testWidgets('sửa giao dịch, xoá trắng ghi chú rồi lưu thì ghi chú mất thật', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final existing = Transaction(
+      id: 't-1',
+      walletId: 'w-1',
+      categoryId: 'c-1',
+      description: 'Ăn uống',
+      amount: 50000,
+      type: TransactionType.expense,
+      transactionDate: DateTime(2026, 8, 16, 12),
+      note: 'Ghi chú cũ',
+      createdAt: DateTime(2026, 8, 16, 12),
+    );
+    await TransactionLocalDataSourceImpl(db).saveTransaction(existing);
+
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              builder: (_) => Scaffold(body: AddTransactionSheet(existing: existing)),
+            ),
+          ),
+          child: const Text('mở'),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('mở'));
+    await tester.pumpAndSettle();
+
+    if (find.text('XONG').evaluate().isNotEmpty) {
+      await tester.tap(find.text('XONG'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('Ghi chú cũ'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, '');
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AddTransactionSheet), findsNothing);
+    final queued = (await db.select(db.syncQueue).get()).single;
+    expect(queued.payload, contains('"note":""'));
+    expect((await db.select(db.transactionsTable).get()).single.note, isNull);
+  });
 }

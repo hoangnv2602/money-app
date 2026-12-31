@@ -7,7 +7,6 @@ import '../../../../core/utils/category_icons.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../../wallet/presentation/pages/wallet_overview_page.dart';
 import '../../../wallet/domain/entities/wallet.dart';
-import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
@@ -164,7 +163,7 @@ class _BalanceCardState extends State<BalanceCard> {
                   // Luôn hiện, kể cả khi thẻ đã đủ chỗ cho mọi ví — đây là lối vào duy
                   // nhất của màn "Ví Của Tôi" đầy đủ (thêm/sửa/ẩn ví) từ trang chủ.
                   GestureDetector(
-                    onTap: () => _openWalletOverview(context, totalBalance, otherBalances),
+                    onTap: () => _openWalletOverview(context),
                     child: Text(
                       l10n.viewAllCount(wallets.length),
                       style: TextStyle(
@@ -200,7 +199,7 @@ class _BalanceCardState extends State<BalanceCard> {
                         if (index > 0) const SizedBox(width: 12),
                         _buildWalletCard(
                           wallet,
-                          () => _openWalletOverview(context, totalBalance, otherBalances),
+                          () => _openWalletOverview(context),
                         ),
                       ],
                     ],
@@ -287,21 +286,12 @@ class _BalanceCardState extends State<BalanceCard> {
   String _formatBalance(Wallet wallet) =>
       AppMoneyFormat.currency(wallet.balance, wallet.currency);
 
-  /// Màn hình đầy đủ thay cho bottomsheet trước đây — dùng lại đúng tổng đã tính ở
-  /// trang chủ (theo loại tiền, đã trừ ví bị loại khỏi tổng) thay vì cộng lại ở đó.
-  void _openWalletOverview(
-    BuildContext context,
-    double totalBalance,
-    List<CurrencyTotal> otherBalances,
-  ) {
+  /// Màn hình đầy đủ thay cho bottomsheet trước đây.
+  void _openWalletOverview(BuildContext context) {
+    final homeCubit = context.read<HomeCubit>();
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => WalletOverviewPage(
-          totalBalance: totalBalance,
-          otherBalances: otherBalances,
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => WalletOverviewPage(homeCubit: homeCubit)),
     );
   }
 

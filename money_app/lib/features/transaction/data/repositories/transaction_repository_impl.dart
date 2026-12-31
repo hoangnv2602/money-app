@@ -291,6 +291,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
         : TransactionTypeExtension.fromValue(request.transactionType!);
     final counterparty = request.counterparty ?? current?.counterparty;
     final dueDate = request.dueDate ?? current?.dueDate;
+    final note = request.note ?? current?.note;
 
     final updated = Transaction(
       id: id,
@@ -301,7 +302,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
       type: type,
       transactionDate:
           request.transactionDate ?? current?.transactionDate ?? DateTime.now(),
-      note: request.note,
+      note: (note?.isEmpty ?? true) ? null : note,
       counterparty: type.isDebt && (counterparty?.isNotEmpty ?? false) ? counterparty : null,
       dueDate: type.isDebt && dueDate != UpdateTransactionRequest.clearDueDate ? dueDate : null,
       createdByName: current?.createdByName,
@@ -323,7 +324,8 @@ class TransactionRepositoryImpl implements TransactionRepository {
         amount: updated.amount,
         transactionType: updated.type.value,
         transactionDate: updated.transactionDate.toUtc(),
-        note: updated.note,
+        // Máy chưa có bản ghi thì không biết ghi chú cũ, gửi rỗng là xoá nhầm của server.
+        note: note ?? (current == null ? null : ''),
         counterparty: updated.counterparty ?? '',
         dueDate: updated.dueDate ?? UpdateTransactionRequest.clearDueDate,
       ).toJson(),

@@ -992,7 +992,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     final description =
         _selectedCategory?.name ??
         AppLocalizations.of(context)!.navTransactionSingular;
-    final note = _notesController.text.isEmpty ? null : _notesController.text;
+    final note = _notesController.text;
 
     final navigator = Navigator.of(context);
 
@@ -1009,6 +1009,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
             amount: amount,
             transactionType: transactionType,
             transactionDate: _selectedDate,
+            // Gửi cả khi rỗng: null nghĩa là "không đổi", ghi chú cũ sẽ còn nguyên.
             note: note,
             counterparty: _isDebt ? _person : '',
             dueDate: (_isDebt ? _dueDate : null) ?? UpdateTransactionRequest.clearDueDate,
@@ -1023,7 +1024,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
             amount: amount,
             transactionType: transactionType,
             transactionDate: _selectedDate,
-            note: note,
+            note: note.isEmpty ? null : note,
             counterparty: _isDebt && _person.isNotEmpty ? _person : null,
             dueDate: _isDebt ? _dueDate : null,
           ),

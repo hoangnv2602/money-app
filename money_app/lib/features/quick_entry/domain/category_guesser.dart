@@ -1,6 +1,6 @@
 import '../../category/domain/entities/category.dart';
 import '../../transaction/domain/entities/transaction.dart';
-import 'vietnamese_text.dart';
+import '../../../core/utils/vietnamese_text.dart';
 
 /// Đoán danh mục từ câu ghi nhanh. Không chắc thì trả null để người dùng tự chọn.
 class CategoryGuesser {

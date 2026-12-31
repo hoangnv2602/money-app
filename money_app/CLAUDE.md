@@ -243,6 +243,16 @@ mỗi lượt đồng bộ.
 có sẵn bằng **tên** (`CategoryGuesser._keywords`, và "Thu nợ"/"Trả nợ" ở sổ nợ), nên đổi tên danh mục hệ
 thống bên `api/` thì phải đổi theo ở đây, không thì nó thôi đoán mà không báo gì.
 
+## Nhập từ file
+
+`features/transaction_import/`: `TableReader` (CSV/xlsx thành bảng) → `ImportTable` (đoán cột) →
+`ImportRowParser` (từng dòng) → `ImportPlan` (ví, danh mục, trùng). Bốn bước đều là hàm thuần.
+
+- Đổi tên cột hay nhãn loại giao dịch trong `TransactionCsvExporter` thì sửa cả `ImportField` và
+  `_typeOf`: file app xuất ra phải nhập lại được mà không sinh thêm giao dịch.
+- Chuyển ví trong file được ghi thành **điều chỉnh số dư**, vì hai vế phải do server ghép.
+- Ghi nhiều bản ghi một lượt thì dùng `SyncDao.queueNew` trong một database transaction.
+
 ## Khoá app
 
 `features/app_lock/`. Lớp che (`AppLockGate`) nằm **trên** Navigator, gắn ở `builder` của `MaterialApp`, nên

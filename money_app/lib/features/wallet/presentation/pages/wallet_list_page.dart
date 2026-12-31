@@ -21,6 +21,7 @@ import '../../../home/presentation/cubit/home_cubit.dart';
 import '../../../subscription/presentation/cubit/subscription_cubit.dart';
 import '../../../transaction/domain/repositories/transaction_repository.dart';
 import '../../../transaction/domain/services/transaction_csv_exporter.dart';
+import '../../../transaction_import/presentation/transaction_import_page.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/repositories/wallet_repository.dart';
 import '../../../../core/finance/finance_calculator.dart';
@@ -192,6 +193,12 @@ class _WalletListPageContent extends StatelessWidget {
                     iconColor: Colors.green,
                     label: l10n.exportCsv,
                     onTap: () => _exportCsv(context),
+                  ),
+                  _buildMenuItem(
+                    icon: Icons.file_upload_outlined,
+                    iconColor: Colors.teal,
+                    label: l10n.importFile,
+                    onTap: () => _push(context, const TransactionImportPage()),
                   ),
                 ]),
                 _buildMenuGroup(l10n.accountGroupSecurity, [

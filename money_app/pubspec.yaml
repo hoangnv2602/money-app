@@ -62,6 +62,9 @@ dependencies:
   crypto: ^3.0.8
   local_auth_android: ^2.4.0
   local_auth_darwin: ^2.2.0
+  file_selector: ^1.1.0
+  archive: ^4.8.3
+  xml: ^7.0.1
 
 dev_dependencies:
   flutter_test:

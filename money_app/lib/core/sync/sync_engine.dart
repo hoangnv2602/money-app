@@ -103,9 +103,26 @@ class SyncEngine {
   Future<void> _running = Future.value();
   Future<(int, int)>? _waiting;
 
+  static const int _batchSize = 200;
+
+  /// Nhập từ file xếp hàng nghìn thao tác một lúc, nên gửi tới khi hết chứ không dừng ở lô
+  /// đầu: phần còn lại sẽ nằm chờ tới lần mở app sau.
   Future<(int, int)> _push() async {
     await _syncDao.resetInterrupted();
-    final pending = await _syncDao.getPendingItems(limit: 200);
+
+    var done = 0;
+    var gaveUp = 0;
+    while (true) {
+      final batch = await _pushBatch();
+      done += batch.done;
+      gaveUp += batch.gaveUp;
+      if (!batch.hasMore) return (done, gaveUp);
+    }
+  }
+
+  Future<({int done, int gaveUp, bool hasMore})> _pushBatch() async {
+    final pending = await _syncDao.getPendingItems(limit: _batchSize);
+    var interrupted = false;
 
     // Thứ tự là quan trọng: "tạo giao dịch" phải tới server trước "sửa giao dịch đó".
     // getPendingItems sắp theo độ ưu tiên trước nên phải tự sắp lại theo thứ tự xếp hàng.
@@ -166,11 +183,17 @@ class SyncEngine {
 
         // Mạng hỏng thì những thao tác sau cũng hỏng; dừng lại để khỏi đốt pin và
         // để giữ nguyên thứ tự cho lần sau.
+        interrupted = true;
         break;
       }
     }
 
-    return (done, gaveUp);
+    return (
+      done: done,
+      gaveUp: gaveUp,
+      // Cả lô không gửi được cái nào thì lô sau lấy ra vẫn đúng những cái đó.
+      hasMore: !interrupted && done > 0 && pending.length == _batchSize,
+    );
   }
 
   /// Ánh xạ một thao tác trong hàng đợi thành lời gọi HTTP.

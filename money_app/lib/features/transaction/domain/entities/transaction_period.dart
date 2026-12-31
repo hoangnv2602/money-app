@@ -7,6 +7,8 @@ library;
 
 import 'package:flutter/material.dart' show DateTimeRange;
 
+import '../../../../core/settings/month_start_cubit.dart';
+
 enum PeriodMode { day, week, month, quarter, year, custom, all }
 
 /// Chỉ số kỳ đếm lùi về quá khứ:
@@ -184,7 +186,7 @@ class TransactionPeriod {
             value.month,
             value.day - ((value.weekday - firstWeekday + 7) % 7),
           ),
-        PeriodMode.month => DateTime(value.year, value.month),
+        PeriodMode.month => MonthStart.of(value),
         PeriodMode.quarter => DateTime(value.year, ((value.month - 1) ~/ 3) * 3 + 1),
         PeriodMode.year => DateTime(value.year),
         // Không bao giờ thật sự tới đây (range()/count() chặn từ trước), chỉ để switch
@@ -197,7 +199,7 @@ class TransactionPeriod {
   static DateTime _shift(PeriodMode mode, DateTime start, int units) => switch (mode) {
         PeriodMode.day => DateTime(start.year, start.month, start.day + units),
         PeriodMode.week => DateTime(start.year, start.month, start.day + units * 7),
-        PeriodMode.month => DateTime(start.year, start.month + units),
+        PeriodMode.month => DateTime(start.year, start.month + units, start.day),
         PeriodMode.quarter => DateTime(start.year, start.month + units * 3),
         PeriodMode.year => DateTime(start.year + units),
         PeriodMode.custom || PeriodMode.all => start,
@@ -222,8 +224,11 @@ class TransactionPeriod {
     return '${_dayMonth(start)} - ${_dayMonth(end)}';
   }
 
-  static String _monthLabel(DateTime start) =>
-      '${_two(start.month)}/${start.year}';
+  static String _monthLabel(DateTime start) {
+    if (start.day == 1) return '${_two(start.month)}/${start.year}';
+    // "11/2026" mà gồm cả nửa đầu tháng 12 thì phải nói rõ từ ngày nào tới ngày nào.
+    return '${_dayMonth(start)} - ${_dayMonth(DateTime(start.year, start.month + 1, start.day - 1))}';
+  }
 
   static String _quarterLabel(DateTime start) =>
       'Q${(start.month - 1) ~/ 3 + 1}/${start.year}';

@@ -35,6 +35,13 @@ public class BudgetDto
 
     public Guid? CategoryId { get; set; }
     public string? CategoryName { get; set; }
+
+    /// <summary>Các danh mục khác cùng nằm trong hạn mức, ngoài <see cref="CategoryId"/>.</summary>
+    public List<Guid> ExtraCategoryIds { get; set; } = [];
+
+    /// <summary>Tính mọi danh mục chưa có ngân sách riêng cùng kỳ.</summary>
+    public bool IsRemaining { get; set; }
+
     public bool IsActive { get; set; }
     public DateTime CreatedAt { get; set; }
 }

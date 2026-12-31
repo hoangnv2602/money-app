@@ -163,7 +163,14 @@ void main() {
     );
   });
 
+  Set<String> idsOf(Map<String, dynamic> budget) =>
+      {?budget['categoryId'] as String?, ...(budget['extraCategoryIds'] as List).cast<String>()};
+
   test('số đã tiêu của từng ngân sách khớp với API', () {
+    final all = (snapshot['budgets'] as List).cast<Map<String, dynamic>>();
+    expect(all.where((b) => b['isRemaining'] == true && (b['spentAmount'] as num) > 0), isNotEmpty);
+    expect(all.where((b) => idsOf(b).length > 1), isNotEmpty);
+
     final parents = categoryParents();
     final budgeted = {for (final b in snapshot['budgets'] as List) (b as Map)['categoryId']};
     expect(
@@ -184,7 +191,13 @@ void main() {
         // mức, nên chạy test ở thời điểm khác sẽ ra số khác.
         now: capturedAt,
         walletId: b['walletId'] as String?,
-        categoryId: b['categoryId'] as String?,
+        categoryIds: idsOf(b),
+        exceptCategoryIds: {
+          if (b['isRemaining'] == true)
+            for (final other in (snapshot['budgets'] as List).cast<Map<String, dynamic>>())
+              if (['walletId', 'currency', 'startDate', 'endDate'].every((k) => other[k] == b[k]))
+                ...idsOf(other),
+        },
         categoryParents: parents,
       );
 

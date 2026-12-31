@@ -23,9 +23,10 @@ class BudgetProjection {
   static Iterable<Budget> _project(List<Budget> all, DateTime from, DateTime to) sync* {
     // Chỉ kỳ muộn nhất của mỗi chuỗi mới sinh tiếp được. Người dùng tắt "Lặp lại" ở kỳ
     // mới nhất là chuỗi dừng, dù các kỳ cũ vẫn còn mang cờ lặp lại.
-    final latest = <(String?, String?, String, BudgetPeriodType), Budget>{};
+    final latest = <(String, String?, String, BudgetPeriodType), Budget>{};
     for (final b in all) {
-      final key = (b.categoryId, b.walletId, b.currency, b.periodType);
+      final scope = b.isRemaining ? 'remaining' : (b.categoryIds.toList()..sort()).join(',');
+      final key = (scope, b.walletId, b.currency, b.periodType);
       final current = latest[key];
       if (current == null || b.endDate.isAfter(current.endDate)) latest[key] = b;
     }
@@ -35,12 +36,8 @@ class BudgetProjection {
 
       var (start, end) = _next(source.periodType, source.startDate, source.endDate);
       for (var i = 0; i < _maxSteps && !start.isAfter(to); i++) {
-        final candidate = _copy(source, start, end);
-        final taken = all.any((b) =>
-            b.categoryId == source.categoryId &&
-            b.walletId == source.walletId &&
-            b.currency == source.currency &&
-            b.overlaps(start, end));
+        final candidate = source.projectedTo(start, end);
+        final taken = all.any((b) => b.sharesScopeWith(source) && b.overlaps(start, end));
 
         if (!taken && candidate.overlaps(from, to)) yield candidate;
         (start, end) = _next(source.periodType, start, end);
@@ -55,24 +52,11 @@ class BudgetProjection {
       final span = CalendarDate.daysBetween(start, end);
       return (nextStart, DateTime(nextStart.year, nextStart.month, nextStart.day + span));
     }
-    return BudgetPeriodCalculator.compute(type, referenceDate: nextStart);
+    // Tháng giữ ngày bắt đầu của chính ngân sách, dù người dùng đã đổi cài đặt sau khi tạo.
+    return BudgetPeriodCalculator.compute(
+      type,
+      referenceDate: nextStart,
+      monthStartDay: nextStart.day,
+    );
   }
-
-  static Budget _copy(Budget source, DateTime start, DateTime end) => Budget(
-        id: source.id,
-        walletId: source.walletId,
-        walletName: source.walletName,
-        name: source.name,
-        currency: source.currency,
-        amount: source.amount,
-        spentAmount: 0,
-        periodType: source.periodType,
-        startDate: start,
-        endDate: end,
-        isRecurring: true,
-        categoryId: source.categoryId,
-        categoryName: source.categoryName,
-        createdAt: source.createdAt,
-        projectedFrom: source,
-      );
 }

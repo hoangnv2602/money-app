@@ -76,7 +76,7 @@ public class BudgetServiceTests
     public async Task Create_rejects_a_budget_whose_period_overlaps_an_existing_one()
     {
         var categoryId = Guid.NewGuid();
-        _budgets.FindOverlappingAsync(CustomerId, categoryId, null, "VND", MonthStart, MonthEnd)
+        _budgets.FindOverlappingAsync(Arg.Is<Budget>(b => b.CategoryId == categoryId && b.Currency == "VND"), MonthStart, MonthEnd)
             .Returns(new Budget { Id = Guid.NewGuid(), StartDate = MonthStart, EndDate = MonthEnd });
 
         var request = MonthlyRequest("Ăn uống", 1_000_000, categoryId: categoryId, currency: "VND");
@@ -154,7 +154,7 @@ public class BudgetServiceTests
             StartDate = MonthStart,
             EndDate = MonthEnd,
         });
-        _transactions.GetSpentAmountAsync(CustomerId, null, categoryId, MonthStart, MonthEnd, "VND")
+        _transactions.GetSpentAmountAsync(Arg.Is<Budget>(b => b.CategoryId == categoryId))
             .Returns(2_000_000m);
 
         var budget = await CreateService().GetByIdAsync(budgetId);
@@ -178,7 +178,7 @@ public class BudgetServiceTests
             StartDate = MonthStart,
             EndDate = MonthEnd,
         });
-        _transactions.GetSpentAmountAsync(CustomerId, null, null, MonthStart, MonthEnd, "VND").Returns(1_500_000m);
+        _transactions.GetSpentAmountAsync(Arg.Is<Budget>(b => b.Id == budgetId)).Returns(1_500_000m);
 
         var budget = await CreateService().GetByIdAsync(budgetId);
 
@@ -204,16 +204,12 @@ public class BudgetServiceTests
             StartDate = MonthStart,
             EndDate = MonthEnd,
         });
-        _transactions.GetSpentAmountAsync(CustomerId, null, null, MonthStart, MonthEnd, "USD").Returns(40m);
+        _transactions.GetSpentAmountAsync(Arg.Is<Budget>(b => b.Currency == "USD")).Returns(40m);
 
         var budget = await CreateService().GetByIdAsync(budgetId);
 
         Assert.Equal("USD", budget!.Currency);
         Assert.Equal(40m, budget.SpentAmount);
-        await _transactions.Received(1).GetSpentAmountAsync(
-            CustomerId, null, null, MonthStart, MonthEnd, "USD");
-        await _transactions.DidNotReceive().GetSpentAmountAsync(
-            CustomerId, null, null, MonthStart, MonthEnd, "VND");
     }
 
     /// <summary>Không truyền currency thì lấy theo ví được bó vào ngân sách.</summary>
@@ -406,7 +402,7 @@ public class BudgetServiceTests
             StartDate = MonthStart, EndDate = MonthEnd
         };
         _budgets.GetByIdAsync(budget.Id).Returns(budget);
-        _transactions.GetSpentAmountAsync(default, default, default, default, default, default!)
+        _transactions.GetSpentAmountAsync(default!)
             .ReturnsForAnyArgs(1100m);
 
         await CreateService().UpdateAsync(budget.Id, new UpdateBudgetRequest { Name = "Ăn" });
@@ -414,5 +410,80 @@ public class BudgetServiceTests
 
         await CreateService().UpdateAsync(budget.Id, new UpdateBudgetRequest { Amount = 5000 });
         Assert.Equal(BudgetAlertLevel.None, budget.AlertedLevel);
+    }
+
+    [Fact]
+    public async Task Nhiều_danh_mục_chung_một_hạn_mức_và_kỳ_sau_vẫn_giữ_đủ()
+    {
+        var (food, coffee) = (Guid.NewGuid(), Guid.NewGuid());
+        Budget? saved = null;
+        await _budgets.AddAsync(Arg.Do<Budget>(b => saved = b));
+
+        var request = MonthlyRequest("Ăn uống, Cà phê", 5_000_000, categoryId: food, currency: "VND");
+        request.ExtraCategoryIds = [coffee, food];
+        request.IsRecurring = true;
+        await CreateService().CreateAsync(request);
+
+        Assert.Equal([food, coffee], saved!.CategoryIds);
+
+        Budget? next = null;
+        _budgets.GetDueForRecurrenceAsync(default).ReturnsForAnyArgs([saved]);
+        await _budgets.TryAddAsync(Arg.Do<Budget>(b => next ??= b));
+        await CreateService().ProcessRecurringBudgetsInternalAsync();
+
+        Assert.Equal([food, coffee], next!.CategoryIds);
+    }
+
+    [Fact]
+    public async Task Ngân_sách_còn_lại_không_đi_kèm_danh_mục()
+    {
+        var request = MonthlyRequest("Còn lại", 1_000_000, categoryId: Guid.NewGuid(), currency: "VND");
+        request.IsRemaining = true;
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateAsync(request));
+    }
+
+    [Theory]
+    [InlineData(10, 7, 25, 8, 24)]
+    [InlineData(25, 8, 25, 9, 24)]
+    public async Task Tháng_bắt_đầu_từ_ngày_nhận_lương(int day, int startMonth, int startDay, int endMonth, int endDay)
+    {
+        var request = MonthlyRequest("Tổng", 1_000_000, currency: "VND");
+        request.MonthStartDay = 25;
+        request.ReferenceDate = new DateTime(2026, 8, day, 0, 0, 0, DateTimeKind.Utc);
+
+        var budget = await CreateService().CreateAsync(request);
+
+        Assert.Equal((startMonth, startDay), (budget.StartDate.Month, budget.StartDate.Day));
+        Assert.Equal((endMonth, endDay), (budget.EndDate.Month, budget.EndDate.Day));
+        var (start, end) = new Budget { StartDate = budget.StartDate, EndDate = budget.EndDate }.CalculateNextPeriod();
+        Assert.Equal(budget.EndDate.AddDays(1), start);
+        Assert.Equal(start.AddMonths(1).AddDays(-1), end);
+    }
+
+    [Fact]
+    public async Task Ngày_bắt_đầu_tháng_mà_tháng_2_không_có_thì_từ_chối()
+    {
+        var request = MonthlyRequest("Tổng", 1_000_000, currency: "VND");
+        request.MonthStartDay = 29;
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateAsync(request));
+    }
+
+    [Fact]
+    public void Hai_ngân_sách_trùng_khi_có_chung_một_danh_mục()
+    {
+        var (food, coffee, travel) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        Budget Of(params Guid[] ids) => new()
+        {
+            CategoryId = ids.Length > 0 ? ids[0] : null, ExtraCategoryIds = ids.Skip(1).ToList()
+        };
+
+        Assert.True(Of(food, coffee).SharesScopeWith(Of(coffee)));
+        Assert.False(Of(food, coffee).SharesScopeWith(Of(travel)));
+        Assert.True(Of().SharesScopeWith(Of()));
+        Assert.False(Of().SharesScopeWith(Of(food)));
+        Assert.False(Of().SharesScopeWith(new Budget { IsRemaining = true }));
+        Assert.False(Of(food).SharesScopeWith(new Budget { CategoryId = food, Currency = "USD" }));
     }
 }

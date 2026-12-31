@@ -11,7 +11,7 @@ import { Button } from "@/shared/ui/button"
 import { BudgetDialog } from "./BudgetDialog"
 import { BudgetRing } from "./BudgetRing"
 import { BudgetRow } from "./BudgetRow"
-import { useBudgets, type Budget } from "./budgets.api"
+import { budgetName, isOverall, useBudgets, type Budget } from "./budgets.api"
 
 export function BudgetsPage() {
   const { month, set } = useUrlFilters()
@@ -39,8 +39,8 @@ export function BudgetsPage() {
             )
           }
           // Ngân sách tổng gồm mọi danh mục nên đứng riêng, không lẫn vào danh sách để khỏi bị cộng thêm.
-          const overall = budgets.filter((budget) => !budget.categoryId)
-          const byCategory = budgets.filter((budget) => budget.categoryId)
+          const overall = budgets.filter(isOverall)
+          const byCategory = budgets.filter((budget) => !isOverall(budget))
 
           return (
             <div className="flex flex-col gap-6">
@@ -60,14 +60,15 @@ export function BudgetsPage() {
                         <div className="min-w-0 flex-1">
                           <BudgetRow budget={budget} category={categories?.find((c) => c.id === budget.categoryId)} />
                         </div>
-                        <EditButton label={`Sửa ngân sách ${budget.categoryName ?? budget.name}`} onClick={() => setEditing({ budget })} />
+                        <EditButton label={`Sửa ngân sách ${budgetName(budget)}`} onClick={() => setEditing({ budget })} />
                       </li>
                     ))}
                   </ul>
                 </Card>
               )}
               <p className="text-xs text-muted">
-                Ngân sách của danh mục cha tính cả khoản chi ở danh mục con. Khoản ghi trước cho những ngày tới chưa tính.
+                Ngân sách của danh mục cha tính cả khoản chi ở danh mục con. Ngân sách “các danh mục còn lại” chỉ tính danh mục
+                chưa có ngân sách riêng trong cùng kỳ. Khoản ghi trước cho những ngày tới chưa tính.
               </p>
             </div>
           )

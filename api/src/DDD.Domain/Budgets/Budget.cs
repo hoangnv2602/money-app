@@ -65,9 +65,31 @@ public class Budget : ISyncable
     public Guid? CategoryId { get; set; }
     public Category? Category { get; set; }
 
+    /// <summary>Các danh mục khác cùng nằm trong hạn mức này, ngoài <see cref="CategoryId"/>.</summary>
+    public List<Guid> ExtraCategoryIds { get; set; } = [];
+
+    /// <summary>
+    /// Ngân sách "các danh mục còn lại": mọi khoản chi thuộc danh mục chưa có ngân sách nào
+    /// cùng ví, cùng loại tiền và cùng kỳ. Danh sách đó tính lúc đọc chứ không lưu, vì thêm hay
+    /// xoá một ngân sách khác là nó đổi.
+    /// </summary>
+    public bool IsRemaining { get; set; }
+
+    [NotMapped]
+    public IEnumerable<Guid> CategoryIds =>
+        CategoryId is { } first ? ExtraCategoryIds.Prepend(first) : ExtraCategoryIds;
+
+    /// <summary>
+    /// Hai ngân sách cùng ví, cùng loại tiền có cùng tính một danh mục không. Danh mục cha và
+    /// con không coi là trùng: đặt riêng cho "Ăn sáng" trong "Ăn uống" là hợp lệ.
+    /// </summary>
+    public bool SharesScopeWith(Budget other) =>
+        WalletId == other.WalletId && Currency == other.Currency && IsRemaining == other.IsRemaining
+        && (CategoryId == null ? other.CategoryId == null : CategoryIds.Intersect(other.CategoryIds).Any());
+
     public bool IsActive { get; set; } = true;
 
-    public const int NearLimitPercent = 80;
+    public const int NearLimitPercent = 75;
 
     /// <summary>
     /// Mức cao nhất đã báo cho người dùng trong kỳ này, để mỗi mức chỉ báo một lần. Đây là

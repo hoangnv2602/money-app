@@ -16,10 +16,14 @@ import '../../../../l10n/app_localizations.dart';
 /// Là một màn hình đầy đủ chứ không phải bottom sheet: người dùng có tới mười lăm danh
 /// mục chia làm nhiều nhóm, nhét vào nửa màn hình thì phải cuộn trong một khung chật.
 ///
-/// Trả về [Category] đã chọn, hoặc null nếu người dùng quay lại.
+/// Trả về [Category] đã chọn, hoặc null nếu người dùng quay lại. Mở với [selectedMany] thì
+/// chọn được nhiều danh mục và trả về `List<Category>`.
 class CategoryPickerPage extends StatefulWidget {
   final List<Category> categories;
   final Category? selected;
+
+  /// Khác null = chế độ chọn nhiều, với các danh mục đang chọn sẵn.
+  final List<Category>? selectedMany;
 
   /// Tab mở sẵn: 0 = khoản chi, 1 = khoản thu, 2 = vay/nợ.
   final int initialTab;
@@ -36,6 +40,7 @@ class CategoryPickerPage extends StatefulWidget {
     super.key,
     required this.categories,
     this.selected,
+    this.selectedMany,
     this.initialTab = 0,
     this.showTypeTabs = true,
     this.allowCreate = true,
@@ -56,6 +61,23 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
   ];
 
   late int _tab;
+
+  bool get _isMulti => widget.selectedMany != null;
+  late final Map<String, Category> _picked = {
+    for (final c in widget.selectedMany ?? const <Category>[]) c.id: c,
+  };
+
+  /// Danh mục vừa tạo ngay trong màn này.
+  final List<Category> _created = [];
+
+  /// Chọn danh mục cha là đã gồm mọi danh mục con, nên bỏ các con đang chọn.
+  void _toggle(Category category) => setState(() {
+        if (_picked.remove(category.id) != null) return;
+        _picked
+          ..removeWhere((_, c) => c.parentCategoryId == category.id)
+          ..[category.id] = category;
+      });
+
   String _keyword = '';
 
   @override
@@ -100,7 +122,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
   List<Category> get _visible {
     final keyword = _keyword.trim().toLowerCase();
 
-    return widget.categories.where((c) {
+    return [...widget.categories, ..._created].where((c) {
       if (!_tabTypeGroups[_tab].contains(c.type)) return false;
       // Báo cáo vẫn phải xem được danh mục đang ẩn, vì lịch sử của nó còn đó.
       if (!c.isActive && widget.allowCreate && c.id != widget.selected?.id) return false;
@@ -197,6 +219,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
             ),
           ),
           _buildSearch(l10n),
+          if (_isMulti) _buildDone(l10n),
         ],
       ),
     );
@@ -213,8 +236,41 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
         ),
       ),
     );
-    if (created != null && mounted) Navigator.pop(context, created);
+    if (created == null || !mounted) return;
+    if (!_isMulti) {
+      Navigator.pop(context, created);
+      return;
+    }
+    _created.add(created);
+    _toggle(created);
   }
+
+  Widget _buildDone(AppLocalizations l10n) => Container(
+        color: AppTheme.cardColor,
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton(
+              onPressed: _picked.isEmpty
+                  ? null
+                  : () => Navigator.pop(context, _picked.values.toList()),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primaryColor,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: Text(
+                l10n.doneWithCount(_picked.length),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        ),
+      );
 
   Widget _buildTabs(AppLocalizations l10n) {
     final tabLabels = [l10n.tabExpense, l10n.tabIncome, l10n.tabDebt];
@@ -326,9 +382,17 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
 
   Widget _buildRow(Category category, {bool isChild = false}) {
     final size = isChild ? 28.0 : 40.0;
+    final parent = _picked[category.parentCategoryId];
+    final isPicked = _isMulti
+        ? _picked.containsKey(category.id)
+        : category.id == widget.selected?.id;
 
     return InkWell(
-      onTap: () => Navigator.pop(context, category),
+      onTap: !_isMulti
+          ? () => Navigator.pop(context, category)
+          : parent != null
+              ? null
+              : () => _toggle(category),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 64),
         child: Padding(
@@ -338,13 +402,29 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
               CategoryAvatar(category: category, size: size),
               const SizedBox(width: _textStart - _iconEnd),
               Expanded(
-                child: Text(
-                  category.name,
-                  style: TextStyle(fontSize: 16, color: AppTheme.textPrimary),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      category.name,
+                      style: TextStyle(fontSize: 16, color: AppTheme.textPrimary),
+                    ),
+                    if (parent != null)
+                      Text(
+                        AppLocalizations.of(context)!.includedInParent(parent.name),
+                        style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                      ),
+                  ],
                 ),
               ),
-              if (category.id == widget.selected?.id)
-                Icon(Icons.check_circle, color: AppTheme.primaryColor, size: 22),
+              if (isPicked || parent != null)
+                Icon(
+                  Icons.check_circle,
+                  color: AppTheme.primaryColor.withValues(alpha: isPicked ? 1 : 0.4),
+                  size: 22,
+                )
+              else if (_isMulti)
+                Icon(Icons.radio_button_unchecked, color: AppTheme.textSecondary, size: 22),
             ],
           ),
         ),

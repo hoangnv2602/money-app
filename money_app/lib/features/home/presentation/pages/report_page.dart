@@ -44,6 +44,9 @@ class _PeriodData {
   final DateTime? periodStart;
   final DateTime? periodEnd;
 
+  /// Thu/chi theo người ghi, khoá null là chính mình.
+  final Map<String?, Totals> members;
+
   /// Vài kỳ liên tiếp kết thúc ở kỳ này; rỗng khi cách chia kỳ không có "kỳ trước".
   final List<({String label, double income, double expense})> trend;
 
@@ -58,6 +61,7 @@ class _PeriodData {
     required this.periodStart,
     required this.periodEnd,
     required this.trend,
+    required this.members,
   });
 }
 
@@ -309,6 +313,12 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
       periodStart: period.start,
       periodEnd: period.end,
       trend: await _fetchTrend(periodIndex, now),
+      members: await service.memberTotals(
+        currency: _currency,
+        walletId: _selectedWalletId,
+        start: period.start,
+        end: period.end,
+      ),
     );
   }
 
@@ -556,6 +566,11 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
                 const SizedBox(height: 16),
                 _buildGroupReportCard(l10n, data, periodIndex),
                 const SizedBox(height: 16),
+                // Chỉ mình mình ghi thì thẻ này không nói thêm được gì.
+                if (data.members.keys.any((name) => name != null)) ...[
+                  _buildMembersCard(l10n, data),
+                  const SizedBox(height: 16),
+                ],
                 _buildDebtCard(l10n, data, periodIndex),
               ],
             ),
@@ -1024,6 +1039,100 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
               expenseRatio,
               AppTheme.errorColor,
             ),
+          ],
+          ?_buildAverage(l10n, data),
+        ],
+      ),
+    );
+  }
+
+  /// Trung bình vài tháng liền trước, để biết tháng này nhiều hay ít hơn thường lệ. Tháng
+  /// chưa dùng app (trống ở đầu dãy) không tính, không thì trung bình bị kéo xuống.
+  Widget? _buildAverage(AppLocalizations l10n, _PeriodData data) {
+    if (_mode != PeriodMode.month || data.trend.length < 4) return null;
+
+    final before = data.trend
+        .sublist(data.trend.length - 4, data.trend.length - 1)
+        .skipWhile((m) => m.income == 0 && m.expense == 0)
+        .toList();
+    if (before.isEmpty) return null;
+
+    String average(double Function(({String label, double income, double expense})) of) =>
+        AppMoneyFormat.average(
+          before.fold<double>(0, (sum, m) => sum + of(m)) / before.length,
+          _currency,
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Divider(height: 24),
+        Text(
+          before.length == 1
+              ? l10n.averageOfPreviousMonth
+              : l10n.averageOfPreviousMonths(before.length),
+          style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+        ),
+        const SizedBox(height: 8),
+        MoneyRow(
+          label: l10n.incomeShortLabel,
+          amount: average((m) => m.income),
+          color: AppTheme.successColor,
+        ),
+        const SizedBox(height: 4),
+        MoneyRow(
+          label: l10n.expenseShortLabel,
+          amount: average((m) => m.expense),
+          color: AppTheme.errorColor,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMembersCard(AppLocalizations l10n, _PeriodData data) {
+    final members = data.members.entries.toList()
+      ..sort((a, b) => b.value.expense.compareTo(a.value.expense));
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppTheme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.byMemberTitle,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.textPrimary,
+            ),
+          ),
+          for (final MapEntry(key: name, value: totals) in members) ...[
+            const SizedBox(height: 12),
+            Text(
+              name ?? l10n.byMemberMe,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textPrimary,
+              ),
+            ),
+            for (final (label, amount, color) in [
+              (l10n.expenseShortLabel, totals.expense, AppTheme.errorColor),
+              (l10n.incomeShortLabel, totals.income, AppTheme.successColor),
+            ])
+              if (amount != 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: MoneyRow(
+                    label: label,
+                    amount: AppMoneyFormat.currency(Money.fromStorage(amount), _currency),
+                    color: color,
+                  ),
+                ),
           ],
         ],
       ),

@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231141855_TransactionPhotos";
+    public override string LastMigrationId => "20261231145545_BudgetCategorySets";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -229,6 +229,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("EndDate")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<List<Guid>>("ExtraCategoryIds")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid[]")
+                    .HasDefaultValueSql("'{}'::uuid[]");
+
                 b.Property<bool>("HasRecurredForward")
                     .HasColumnType("boolean");
 
@@ -236,6 +242,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("boolean");
 
                 b.Property<bool>("IsRecurring")
+                    .HasColumnType("boolean");
+
+                b.Property<bool>("IsRemaining")
                     .HasColumnType("boolean");
 
                 b.Property<string>("Name")
@@ -265,7 +274,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("IsRecurring", "HasRecurredForward", "IsActive", "EndDate");
 
-                var index = b.HasIndex("CustomerId", "CategoryId", "WalletId", "Currency", "StartDate")
+                var index = b.HasIndex("CustomerId", "CategoryId", "IsRemaining", "WalletId", "Currency", "StartDate")
                     .IsUnique()
                     .HasFilter("\"DeletedAt\" IS NULL");
 

@@ -51,19 +51,18 @@ public class BudgetRepository : IBudgetRepository
             .ToListAsync();
     }
 
-    public async Task<Budget?> FindOverlappingAsync(
-        Guid customerId, Guid? categoryId, Guid? walletId, string currency, DateTime startDate, DateTime endDate)
+    public async Task<Budget?> FindOverlappingAsync(Budget scope, DateTime startDate, DateTime endDate)
     {
-        // Cùng danh mục nhưng khác loại tiền là hai ngân sách hợp lệ (hạn mức VND và
-        // hạn mức USD) nên vẫn phải khớp Currency. Trùng lấp nghĩa là kỳ mới bắt đầu
-        // trước khi kỳ cũ kết thúc và kết thúc sau khi kỳ cũ bắt đầu.
-        return await _context.Budgets.FirstOrDefaultAsync(b =>
-            b.CustomerId == customerId
-            && b.CategoryId == categoryId
-            && b.WalletId == walletId
-            && b.Currency == currency
-            && b.StartDate <= endDate
-            && b.EndDate >= startDate);
+        // Trùng lấp nghĩa là kỳ mới bắt đầu trước khi kỳ cũ kết thúc và kết thúc sau khi kỳ cũ
+        // bắt đầu. Phần danh mục so tại máy: provider không dịch được phép giao trên cột mảng.
+        var candidates = await _context.Budgets
+            .Where(b => b.CustomerId == scope.CustomerId
+                && b.Id != scope.Id
+                && b.StartDate <= endDate
+                && b.EndDate >= startDate)
+            .ToListAsync();
+
+        return candidates.FirstOrDefault(scope.SharesScopeWith);
     }
 
     public async Task<IEnumerable<Budget>> GetDueForRecurrenceAsync(DateTime horizon)

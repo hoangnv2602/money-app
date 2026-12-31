@@ -19,6 +19,7 @@ public class BudgetConfiguration : IEntityTypeConfiguration<Budget>
         builder.Property(e => e.Name).IsRequired().HasMaxLength(100);
         builder.Property(e => e.Currency).IsRequired().HasMaxLength(3);
         builder.Property(e => e.Amount).HasColumnType("decimal(18,2)");
+        builder.Property(e => e.ExtraCategoryIds).HasDefaultValueSql("'{}'::uuid[]");
 
         builder.HasOne(e => e.Customer)
             .WithMany()
@@ -42,7 +43,7 @@ public class BudgetConfiguration : IEntityTypeConfiguration<Budget>
         // hai lượt chạy song song cùng sinh một kỳ, tức cùng phạm vi và cùng ngày bắt đầu.
         // CategoryId/WalletId null là giá trị có nghĩa ("tổng", "mọi ví") nên null phải
         // được coi là bằng nhau.
-        builder.HasIndex(e => new { e.CustomerId, e.CategoryId, e.WalletId, e.Currency, e.StartDate })
+        builder.HasIndex(e => new { e.CustomerId, e.CategoryId, e.IsRemaining, e.WalletId, e.Currency, e.StartDate })
             .IsUnique()
             .AreNullsDistinct(false)
             .HasFilter("\"DeletedAt\" IS NULL");

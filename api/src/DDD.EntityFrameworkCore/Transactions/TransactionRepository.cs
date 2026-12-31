@@ -139,11 +139,46 @@ public class TransactionRepository : ITransactionRepository
         return rows.ToDictionary(r => r.WalletId, r => r.Net);
     }
 
-    public async Task<decimal> GetSpentAmountAsync(
-        Guid customerId, Guid? walletId, Guid? categoryId, DateTime startDate, DateTime endDate, string currency)
+    public async Task<decimal> GetSpentAmountAsync(Budget budget)
     {
-        return await SpentQuery(customerId, walletId, categoryId, startDate, endDate, currency)
-            .SumAsync(t => (decimal?)t.Amount) ?? 0m;
+        var query = SpentQuery(budget);
+
+        if (budget.IsRemaining)
+        {
+            var covered = await BudgetedCategoryIdsAsync(budget);
+            query = query.Where(t => t.CategoryId == null
+                || (!covered.Contains(t.CategoryId.Value)
+                    && (t.Category!.ParentCategoryId == null
+                        || !covered.Contains(t.Category.ParentCategoryId.Value))));
+        }
+        else if (budget.CategoryId.HasValue)
+        {
+            // Ngân sách của danh mục cha bao trùm cả các danh mục con (tối đa hai cấp).
+            var ids = budget.CategoryIds.ToList();
+            query = query.Where(t => ids.Contains(t.CategoryId!.Value)
+                || ids.Contains(t.Category!.ParentCategoryId!.Value));
+        }
+
+        return await query.SumAsync(t => (decimal?)t.Amount) ?? 0m;
+    }
+
+    /// <summary>
+    /// Danh mục đã có ngân sách riêng cùng phạm vi, cùng kỳ. So đúng hai mốc ngày: ngân sách
+    /// tuần của "Cà phê" không làm "Cà phê" biến khỏi phần còn lại của cả tháng.
+    /// </summary>
+    private async Task<List<Guid>> BudgetedCategoryIdsAsync(Budget budget)
+    {
+        var siblings = await _context.Budgets
+            .AsNoTracking()
+            .Where(b => b.CustomerId == budget.CustomerId
+                && b.WalletId == budget.WalletId
+                && b.Currency == budget.Currency
+                && b.StartDate == budget.StartDate
+                && b.EndDate == budget.EndDate
+                && b.CategoryId != null)
+            .ToListAsync();
+
+        return siblings.SelectMany(b => b.CategoryIds).Distinct().ToList();
     }
 
     public async Task<IReadOnlyDictionary<Guid, decimal>> GetSpentAmountsAsync(IEnumerable<Budget> budgets)
@@ -154,17 +189,12 @@ public class TransactionRepository : ITransactionRepository
         var result = new Dictionary<Guid, decimal>();
 
         foreach (var budget in budgets)
-        {
-            result[budget.Id] = await GetSpentAmountAsync(
-                budget.CustomerId, budget.WalletId, budget.CategoryId,
-                budget.StartDate, budget.EndDate, budget.Currency);
-        }
+            result[budget.Id] = await GetSpentAmountAsync(budget);
 
         return result;
     }
 
-    private IQueryable<Transaction> SpentQuery(
-        Guid customerId, Guid? walletId, Guid? categoryId, DateTime startDate, DateTime endDate, string currency)
+    private IQueryable<Transaction> SpentQuery(Budget budget)
     {
         // Chỉ tính khoản chi thật: chuyển tiền giữa hai ví của cùng người dùng không phải chi tiêu.
         // Lọc theo loại tiền của ví — hạn mức tính bằng VND không được cộng khoản chi bằng USD.
@@ -172,26 +202,19 @@ public class TransactionRepository : ITransactionRepository
         // EndDate là mốc 00:00 của ngày cuối kỳ (bao gồm) nên phải so sánh "< ngày kế
         // tiếp", không thì bỏ sót giao dịch ghi sau nửa đêm của chính ngày cuối kỳ.
         var now = DateTime.UtcNow;
-        var exclusiveEnd = endDate.Date.AddDays(1);
+        var start = budget.StartDate.Date;
+        var exclusiveEnd = budget.EndDate.Date.AddDays(1);
 
         var query = _context.Transactions
             .Where(t => t.TransactionType == TransactionType.Expense
                 && !t.ExcludeFromReport
-                && t.Wallet!.CustomerId == customerId
-                && t.Wallet.Currency == currency
-                && t.TransactionDate >= startDate.Date
+                && t.Wallet!.CustomerId == budget.CustomerId
+                && t.Wallet.Currency == budget.Currency
+                && t.TransactionDate >= start
                 && t.TransactionDate < exclusiveEnd
                 && t.TransactionDate <= now);
 
-        if (walletId.HasValue)
-            query = query.Where(t => t.WalletId == walletId.Value);
-
-        if (categoryId.HasValue)
-            // Ngân sách của danh mục cha bao trùm cả các danh mục con (tối đa hai cấp).
-            query = query.Where(t => t.CategoryId == categoryId.Value
-                || t.Category!.ParentCategoryId == categoryId.Value);
-
-        return query;
+        return budget.WalletId is { } walletId ? query.Where(t => t.WalletId == walletId) : query;
     }
 
     public async Task<IReadOnlyList<Guid>> GetOwnersWithChangesSinceAsync(DateTime since)

@@ -216,6 +216,8 @@ public class SyncService : ISyncService
         Name = b.Name,
         WalletId = b.WalletId,
         CategoryId = b.CategoryId,
+        ExtraCategoryIds = b.ExtraCategoryIds,
+        IsRemaining = b.IsRemaining,
         Amount = b.Amount,
         Currency = b.Currency,
         PeriodType = (int)b.PeriodType,

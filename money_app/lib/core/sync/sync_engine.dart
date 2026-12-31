@@ -745,6 +745,8 @@ class SyncEngine {
       name: data['name'] as String,
       walletId: Value(data['walletId'] as String?),
       categoryId: Value(data['categoryId'] as String?),
+      extraCategoryIds: Value((data['extraCategoryIds'] as List?)?.join(',') ?? ''),
+      isRemaining: Value(data['isRemaining'] as bool? ?? false),
       amount: Money.toStorage((data['amount'] as num).toDouble()),
       currency: Value(data['currency'] as String? ?? 'VND'),
       periodType: Value(data['periodType'] as int? ?? BudgetPeriodType.month.value),

@@ -116,26 +116,7 @@ public class CategoryRepository : ICategoryRepository
                     .SetProperty(r => r.CategoryId, to)
                     .SetProperty(r => r.Description, r => r.Description == oldName ? newName : r.Description));
 
-            // Danh mục đích đã có ngân sách trong khoảng đó thì giữ của nó: hai ngân sách cho
-            // cùng một danh mục cùng kỳ là thứ BudgetService không cho tạo.
-            await _context.Budgets
-                .Where(b => b.CategoryId == from && _context.Budgets.Any(other =>
-                    other.CategoryId == to &&
-                    other.CustomerId == b.CustomerId &&
-                    other.WalletId == b.WalletId &&
-                    other.Currency == b.Currency &&
-                    other.StartDate <= b.EndDate &&
-                    other.EndDate >= b.StartDate))
-                .ExecuteUpdateAsync(set => set
-                    .SetProperty(b => b.DeletedAt, now)
-                    .SetProperty(b => b.UpdatedAt, now));
-
-            await _context.Budgets
-                .Where(b => b.CategoryId == from)
-                .ExecuteUpdateAsync(set => set
-                    .SetProperty(b => b.CategoryId, to)
-                    .SetProperty(b => b.Name, b => b.Name == oldName ? newName : b.Name)
-                    .SetProperty(b => b.UpdatedAt, now));
+            await MergeBudgetsAsync(source, target, now);
 
             await _context.Categories
                 .Where(c => c.ParentCategoryId == from)
@@ -154,6 +135,45 @@ public class CategoryRepository : ICategoryRepository
 
             await transaction.CommitAsync();
         });
+    }
+
+    private async Task MergeBudgetsAsync(Category source, Category target, DateTime now)
+    {
+        var (from, to) = (source.Id, target.Id);
+        var affected = await _context.Budgets
+            .FromSql($"""SELECT * FROM "Budgets" WHERE "CategoryId" = {from} OR {from} = ANY("ExtraCategoryIds")""")
+            .AsNoTracking()
+            .ToListAsync();
+
+        foreach (var budget in affected)
+        {
+            var ids = budget.CategoryIds.Select(id => id == from ? to : id).Distinct().ToList();
+            budget.CategoryId = ids[0];
+            budget.ExtraCategoryIds = ids.Skip(1).ToList();
+
+            // Đọc lại từng lượt: ngân sách vừa đổi ở vòng trước cũng có thể trùng với cái này.
+            var others = await _context.Budgets
+                .AsNoTracking()
+                .Where(b => b.CustomerId == budget.CustomerId
+                    && b.Id != budget.Id
+                    && b.StartDate <= budget.EndDate
+                    && b.EndDate >= budget.StartDate)
+                .ToListAsync();
+
+            // Danh mục đích đã có ngân sách trong khoảng đó thì giữ của nó: hai ngân sách cho
+            // cùng một danh mục cùng kỳ là thứ BudgetService không cho tạo.
+            var clashes = others.Any(budget.SharesScopeWith);
+            var name = budget.Name == source.Name ? target.Name : budget.Name;
+
+            await _context.Budgets
+                .Where(b => b.Id == budget.Id)
+                .ExecuteUpdateAsync(set => set
+                    .SetProperty(b => b.CategoryId, b => clashes ? b.CategoryId : ids[0])
+                    .SetProperty(b => b.ExtraCategoryIds, b => clashes ? b.ExtraCategoryIds : budget.ExtraCategoryIds)
+                    .SetProperty(b => b.Name, name)
+                    .SetProperty(b => b.DeletedAt, clashes ? (DateTime?)now : null)
+                    .SetProperty(b => b.UpdatedAt, now));
+        }
     }
 
     /// <summary>
@@ -189,7 +209,9 @@ public class CategoryRepository : ICategoryRepository
     public async Task<bool> IsInUseAsync(Guid categoryId)
     {
         return await _context.Transactions.AnyAsync(t => t.CategoryId == categoryId)
-            || await _context.Budgets.AnyAsync(b => b.CategoryId == categoryId)
+            || await _context.Budgets
+                .FromSql($"""SELECT * FROM "Budgets" WHERE "CategoryId" = {categoryId} OR {categoryId} = ANY("ExtraCategoryIds")""")
+                .AnyAsync()
             || await _context.RecurringRules.AnyAsync(r => r.CategoryId == categoryId);
     }
 

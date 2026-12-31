@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/settings/month_start_cubit.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_log.dart';
@@ -17,6 +18,7 @@ import '../../domain/entities/budget_period_type.dart';
 import '../../domain/repositories/budget_repository.dart';
 import '../../domain/requests/create_budget_request.dart';
 import '../../domain/requests/update_budget_request.dart';
+import '../budget_label.dart';
 import '../cubit/budget_cubit.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../transaction/presentation/widgets/amount_field.dart';
@@ -36,6 +38,8 @@ class BudgetFormArgs {
 
   const BudgetFormArgs({this.budget, this.month, this.year});
 }
+
+enum _Scope { total, categories, remaining }
 
 class BudgetFormPage extends StatefulWidget {
   final BudgetFormArgs args;
@@ -57,8 +61,12 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
   /// [isEditing], mà [isEditing] lại đọc `widget` — chưa sẵn sàng lúc khởi tạo field.
   late bool _amountKeypadOpen;
 
-  Category? _selectedCategory;
+  late _Scope _scope;
+  List<Category> _selected = const [];
   bool _saving = false;
+
+  /// Vì sao chưa lưu được, hiện ngay trên nút Lưu.
+  String? _error;
 
   late BudgetPeriodType _periodType;
 
@@ -86,6 +94,13 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     _budgetCubit = sl<BudgetCubit>();
     _amountKeypadOpen = !isEditing;
 
+    final editing = _editing;
+    _scope = editing == null || editing.isOverall
+        ? _Scope.total
+        : editing.isRemaining
+        ? _Scope.remaining
+        : _Scope.categories;
+
     if (_editing != null) {
       _periodType = _editing!.periodType;
       _isRecurring = _editing!.isRecurring;
@@ -98,11 +113,11 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
       _amountExpression =
           amount == amount.roundToDouble() ? amount.toInt().toString() : amount.toString();
     } else {
-      final now = DateTime.now();
+      final now = MonthStart.of(DateTime.now());
       final month = widget.args.month ?? now.month;
       final year = widget.args.year ?? now.year;
       _periodType = BudgetPeriodType.month;
-      _referenceDate = DateTime(year, month, 15);
+      _referenceDate = DateTime(year, month, MonthStart.day);
     }
 
     _loadCategories();
@@ -116,6 +131,12 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
 
       setState(() {
         _categories = categories.where((c) => c.type == 2).toList();
+        final ids = _editing?.categoryIds ?? const {};
+        if (ids.isNotEmpty) {
+          _selected = [
+            for (final id in ids) ?_categories.where((c) => c.id == id).firstOrNull,
+          ];
+        }
         _loadingCategories = false;
       });
     } catch (_) {
@@ -132,6 +153,8 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
 
   /// Kỳ đang chọn — dùng để xem trước, kiểm trùng và gửi lên server.
   (DateTime, DateTime)? get _period {
+    if (_editing case final b?) return (b.startDate, b.endDate);
+
     if (_periodType == BudgetPeriodType.custom) {
       if (!_customPeriodChosen) return null;
       return BudgetPeriodCalculator.compute(
@@ -144,11 +167,14 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     return BudgetPeriodCalculator.compute(_periodType, referenceDate: _referenceDate);
   }
 
-  /// Tên danh mục đang chọn. Khi sửa thì lấy thẳng từ ngân sách: danh mục có thể đã bị
-  /// đổi loại hoặc xoá, và dù vậy vẫn phải hiện đúng cái tên người dùng đang thấy.
-  String _categoryLabel(AppLocalizations l10n) {
-    if (isEditing) return _editing!.categoryName ?? _editing!.name;
-    return _selectedCategory?.name ?? l10n.overallTotal;
+  String _scopeLabel(AppLocalizations l10n) {
+    if (_editing case final b?) return budgetLabel(l10n, b, {for (final c in _categories) c.id: c});
+
+    return switch (_scope) {
+      _Scope.total => l10n.overallTotal,
+      _Scope.remaining => l10n.remainingCategories,
+      _Scope.categories => categoryNamesLabel(l10n, [for (final c in _selected) c.name]),
+    };
   }
 
   String _periodTypeLabel(AppLocalizations l10n, BudgetPeriodType type) => switch (type) {
@@ -192,7 +218,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
                   children: [
                     FormCard(children: [
                       _buildCategoryField(l10n),
-                      ?_buildChildrenHint(l10n),
+                      ?_buildScopeHint(l10n),
                       const FormDivider(),
                       _buildAmountField(l10n),
                       const FormDivider(),
@@ -210,6 +236,15 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
                       _LockedFieldsNote(l10n: l10n),
                     ],
 
+                    if (_error case final message?)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
+                        child: Text(
+                          message,
+                          style: TextStyle(color: AppTheme.errorColor, height: 1.4),
+                        ),
+                      ),
+
                     const SizedBox(height: 16),
                     _ExplainerCard(l10n: l10n),
                     const SizedBox(height: 80),
@@ -223,11 +258,11 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
             if (_amountKeypadOpen)
               AmountKeypad(
                 expression: _amountExpression,
-                currency: _editing?.currency ?? 'VND',
+                currency: _currency,
                 onChanged: (value) => setState(() => _amountExpression = value),
                 onDone: () => setState(() {
                   _amountExpression =
-                      AmountKeypad.resolve(_amountExpression, currency: _editing?.currency ?? 'VND');
+                      AmountKeypad.resolve(_amountExpression, currency: _currency);
                   _amountKeypadOpen = false;
                 }),
               ),
@@ -238,57 +273,42 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
   }
 
   /// Đặt hạn mức cho "Ăn uống" rồi thấy "Ăn trưa" cũng trừ vào thì phải biết vì sao.
-  Widget? _buildChildrenHint(AppLocalizations l10n) {
-    final categoryId = _editing?.categoryId ?? _selectedCategory?.id;
-    if (categoryId == null) return null;
-
-    final names = [
+  Widget? _buildScopeHint(AppLocalizations l10n) {
+    final ids = {for (final c in _selected) c.id};
+    final children = [
       for (final c in _categories)
-        if (c.parentCategoryId == categoryId) c.name,
+        if (ids.contains(c.parentCategoryId)) c.name,
     ];
-    if (names.isEmpty) return null;
+    final text = _scope == _Scope.remaining
+        ? l10n.budgetScopeRemainingHelp
+        : children.isEmpty
+        ? null
+        : l10n.budgetIncludesChildren(children.join(', '));
+    if (text == null) return null;
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(68, 0, 16, 12),
       child: Text(
-        l10n.budgetIncludesChildren(names.join(', ')),
+        text,
         style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
       ),
     );
   }
 
   Widget _buildCategoryField(AppLocalizations l10n) {
-    final color = _selectedCategory != null
-        ? parseCategoryColor(_selectedCategory!.color)
-        : AppTheme.primaryColor;
+    final first = _selected.firstOrNull;
 
     return Opacity(
       // Sửa thì không đổi được danh mục: UpdateBudgetRequest bên api/ chỉ nhận
       // name/amount/isActive/isRecurring.
       opacity: isEditing ? 0.6 : 1,
       child: FormFieldRow(
-        icon: _selectedCategory != null ? categoryIcon(_selectedCategory!.icon) : Icons.category_outlined,
-        iconColor: color,
+        icon: first != null ? categoryIcon(first.icon) : Icons.category_outlined,
+        iconColor: first != null ? parseCategoryColor(first.color) : AppTheme.primaryColor,
         label: l10n.category,
-        value: _categoryLabel(l10n),
-        valueColor: (isEditing || _selectedCategory != null) ? null : AppTheme.textSecondary,
-        onTap: isEditing ? null : _showCategoryPicker,
-        trailing: isEditing || _selectedCategory == null
-            ? null
-            // "Tổng cộng" (bỏ chọn danh mục) không nằm trong màn chọn — xoá thẳng ở đây,
-            // giống cách các trường tuỳ chọn khác trong app cho xoá bằng dấu X cạnh mũi tên.
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GestureDetector(
-                    onTap: () => setState(() => _selectedCategory = null),
-                    child: Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
-                  ),
-                  const SizedBox(width: 8),
-                  Icon(Icons.chevron_right, color: AppTheme.textSecondary),
-                ],
-              ),
+        value: _scopeLabel(l10n),
+        onTap: isEditing ? null : () => _pickScope(l10n),
       ),
     );
   }
@@ -297,7 +317,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     return AmountField(
       label: l10n.amount,
       expression: _amountExpression,
-      currency: _editing?.currency ?? 'VND',
+      currency: _currency,
       isOpen: _amountKeypadOpen,
       onTap: () => setState(() => _amountKeypadOpen = true),
       onClear: () => setState(() => _amountExpression = ''),
@@ -523,30 +543,76 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     );
   }
 
-  /// Dùng chung đúng một màn chọn danh mục với form thêm giao dịch/giao dịch định kỳ.
-  ///
-  /// Ngân sách chỉ có nghĩa với danh mục chi tiêu ([_loadCategories] đã lọc sẵn type
-  /// 2), nên ẩn thanh tab — hiện đủ ba tab Thu nhập/Vay nợ chỉ khiến chọn nhầm loại
-  /// không hợp lệ cho ngân sách. "Tổng cộng" (bỏ chọn danh mục) không nằm trong màn
-  /// chọn này, xem nút xoá cạnh mũi tên ở [_buildCategoryField].
-  Future<void> _showCategoryPicker() async {
+  Future<void> _pickScope(AppLocalizations l10n) async {
     if (_loadingCategories) return;
 
-    final picked = await Navigator.push<Category>(
+    final picked = await showModalBottomSheet<_Scope>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+              child: Text(l10n.budgetScopeTitle,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            ),
+            for (final (scope, title, help) in [
+              (_Scope.total, l10n.overallTotal, l10n.budgetScopeTotalHelp),
+              (_Scope.categories, l10n.chooseCategory, l10n.budgetScopeCategoriesHelp),
+              (_Scope.remaining, l10n.remainingCategories, l10n.budgetScopeRemainingHelp),
+            ])
+              ListTile(
+                title: Text(title),
+                subtitle: Text(help, style: TextStyle(color: AppTheme.textSecondary)),
+                trailing: scope == _scope
+                    ? Icon(Icons.check, color: AppTheme.primaryColor)
+                    : null,
+                onTap: () => Navigator.pop(ctx, scope),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+
+    if (picked == _Scope.categories) {
+      await _pickCategories();
+      return;
+    }
+    setState(() {
+      _scope = picked;
+      _selected = const [];
+      _error = null;
+    });
+  }
+
+  /// Ngân sách chỉ có nghĩa với danh mục chi tiêu ([_loadCategories] đã lọc sẵn), nên ẩn
+  /// thanh tab.
+  Future<void> _pickCategories() async {
+    final picked = await Navigator.push<List<Category>>(
       context,
       MaterialPageRoute(
         builder: (_) => CategoryPickerPage(
           categories: _categories,
-          selected: _selectedCategory,
+          selectedMany: _selected,
           showTypeTabs: false,
         ),
       ),
     );
+    if (picked == null || !mounted) return;
 
-    if (picked == null) return;
     setState(() {
-      if (!_categories.any((c) => c.id == picked.id)) _categories = [..._categories, picked];
-      _selectedCategory = picked;
+      final known = {for (final c in _categories) c.id};
+      _categories = [..._categories, ...picked.where((c) => !known.contains(c.id))];
+      _scope = _Scope.categories;
+      _selected = picked;
+      _error = null;
     });
   }
 
@@ -557,40 +623,71 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
   /// SQLite rồi trả về ngay, nên lỗi 400 của server rơi vào lượt đồng bộ sau và người
   /// dùng không bao giờ thấy. Không kiểm thì bản ghi cục bộ tồn tại mãi mà server không
   /// có, và người dùng tưởng đã tạo xong.
-  Future<String?> _duplicateMessage() async {
+  Future<String?> _duplicateMessage(CreateBudgetRequest request) async {
     final l10n = AppLocalizations.of(context)!;
     final period = _period;
     if (period == null) return null;
     final (start, end) = period;
 
+    final wanted = Budget(
+      id: '',
+      name: request.name,
+      currency: _currency,
+      amount: request.amount,
+      spentAmount: 0,
+      periodType: request.periodType,
+      startDate: start,
+      endDate: end,
+      categoryId: request.categoryId,
+      extraCategoryIds: request.extraCategoryIds,
+      isRemaining: request.isRemaining,
+      createdAt: start,
+    );
+
     // Toàn bộ ngân sách chứ không lọc theo một mốc: kỳ tuần/quý/năm/tuỳ chỉnh có thể
     // trùng lấp với một kỳ tháng đã có mà không rơi đúng vào ngày 15 (mốc lọc trước đây).
-    final existing = await sl<BudgetRepository>().getBudgets();
-
-    final clash = existing
-        .where((b) => b.categoryId == _selectedCategory?.id && b.overlaps(start, end))
+    final clash = (await sl<BudgetRepository>().getBudgets())
+        .where((b) => b.sharesScopeWith(wanted) && b.overlaps(start, end))
         .firstOrNull;
     if (clash == null) return null;
 
-    final range = '${AppDateFormat.date(clash.startDate)} - ${AppDateFormat.date(clash.endDate)}';
-
-    return _selectedCategory == null
-        ? l10n.duplicateBudgetTotalMessage(range)
-        : l10n.duplicateBudgetCategoryMessage(range, _selectedCategory!.name);
+    return l10n.duplicateBudgetMessage(
+      budgetLabel(l10n, clash, {for (final c in _categories) c.id: c}),
+      '${AppDateFormat.date(clash.startDate)} - ${AppDateFormat.date(clash.endDate)}',
+    );
   }
+
+  String get _currency => _editing?.currency ?? 'VND';
 
   Future<void> _onSave() async {
     final navigator = Navigator.of(context);
-    final overallTotalLabel = AppLocalizations.of(context)!.overallTotal;
-    setState(() => _saving = true);
+    // Không gửi walletId: ngân sách áp dụng cho mọi ví của người dùng.
+    final request = CreateBudgetRequest(
+      name: _scopeLabel(AppLocalizations.of(context)!),
+      amount: _amount,
+      categoryId: _selected.firstOrNull?.id,
+      extraCategoryIds: [for (final c in _selected.skip(1)) c.id],
+      isRemaining: _scope == _Scope.remaining,
+      periodType: _periodType,
+      referenceDate: _periodType == BudgetPeriodType.custom ? null : _referenceDate,
+      startDate: _customStart,
+      endDate: _customEnd,
+      isRecurring: _isRecurring,
+    );
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
 
     try {
       if (!isEditing) {
-        final duplicate = await _duplicateMessage();
+        final duplicate = await _duplicateMessage(request);
         if (duplicate != null) {
           if (!mounted) return;
-          setState(() => _saving = false);
-          AppLog.error(duplicate);
+          setState(() {
+            _saving = false;
+            _error = duplicate;
+          });
           return;
         }
       }
@@ -601,18 +698,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
           UpdateBudgetRequest(amount: _amount, isRecurring: _isRecurring),
         );
       } else {
-        // categoryId là Guid dạng chuỗi; bỏ trống nghĩa là ngân sách tổng cho cả kỳ.
-        // Không gửi walletId: ngân sách áp dụng cho mọi ví của người dùng.
-        await _budgetCubit.createBudget(CreateBudgetRequest(
-          name: _selectedCategory?.name ?? overallTotalLabel,
-          amount: _amount,
-          categoryId: _selectedCategory?.id,
-          periodType: _periodType,
-          referenceDate: _periodType == BudgetPeriodType.custom ? null : _referenceDate,
-          startDate: _customStart,
-          endDate: _customEnd,
-          isRecurring: _isRecurring,
-        ));
+        await _budgetCubit.createBudget(request);
       }
 
       if (!mounted) return;
@@ -623,8 +709,10 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
 
       // Giữ nguyên form để sửa rồi thử lại — lỗi hay gặp nhất là đã có ngân sách chồng
       // kỳ cho cùng danh mục, và người dùng chỉ cần đổi kỳ là xong.
-      setState(() => _saving = false);
-      AppLog.error('Không lưu được: ${AppException.from(e).message}');
+      setState(() {
+        _saving = false;
+        _error = AppException.from(e).message;
+      });
     }
   }
 

@@ -107,7 +107,7 @@ void main() {
       // Chạm vào database để Drift thực sự chạy migration.
       final transactions = await db.select(db.transactionsTable).get();
 
-      expect(db.schemaVersion, 16);
+      expect(db.schemaVersion, 17);
 
       // Bảng cache được dựng lại nên rỗng — đúng như migration mô tả.
       expect(transactions, isEmpty);
@@ -887,6 +887,34 @@ void main() {
     expect(transaction.isSynced, isFalse);
     expect(transaction.photoIds, isEmpty);
     expect(await db.select(db.photosTable).get(), isEmpty);
+    await db.close();
+  });
+
+  test('nâng từ v16: ngân sách tạo lúc mất mạng còn nguyên', () async {
+    final current = AppDatabase.forTesting(NativeDatabase(file));
+    await current.into(current.budgetsTable).insert(BudgetsTableCompanion.insert(
+          budgetId: 'b-1',
+          name: 'Ăn uống',
+          categoryId: const Value('an'),
+          amount: 5000,
+          startDate: DateTime(2026, 12, 1),
+          endDate: DateTime(2026, 12, 31),
+          isSynced: const Value(false),
+        ));
+    await current.close();
+
+    sqlite3.open(file.path)
+      ..execute('ALTER TABLE budgets_table DROP COLUMN extra_category_ids')
+      ..execute('ALTER TABLE budgets_table DROP COLUMN is_remaining')
+      ..execute('PRAGMA user_version = 16')
+      // ignore: deprecated_member_use — bản sqlite3 đang dùng chưa có close().
+      ..dispose();
+
+    final db = AppDatabase.forTesting(NativeDatabase(file));
+    final budget = await db.select(db.budgetsTable).getSingle();
+    expect((budget.categoryId, budget.amount, budget.isSynced), ('an', 5000, false));
+    expect(budget.extraCategoryIds, isEmpty);
+    expect(budget.isRemaining, isFalse);
     await db.close();
   });
 }

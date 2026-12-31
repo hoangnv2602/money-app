@@ -57,12 +57,12 @@ public class BudgetAlertTests
     [Fact]
     public async Task Mỗi_mức_chỉ_báo_một_lần()
     {
-        await SpendAsync(3_999_999);
+        await SpendAsync(3_749_999);
         Assert.Empty(_sent);
 
-        await SpendAsync(4_000_000);
+        await SpendAsync(3_750_000);
         await SpendAsync(4_250_000);
-        Assert.Equal(["Ngân sách Ăn uống: Đã dùng 80%, còn 1.000.000 đ đến hết ngày 31/12."], _sent);
+        Assert.Equal(["Ngân sách Ăn uống: Đã dùng 75%, còn 1.250.000 đ đến hết ngày 31/12."], _sent);
 
         await SpendAsync(5_120_000);
         await SpendAsync(6_000_000);

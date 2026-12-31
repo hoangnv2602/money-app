@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/settings/month_start_cubit.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/utils/app_money_format.dart';
@@ -232,7 +233,7 @@ class TopSpending extends StatelessWidget {
 /// mở đúng kỳ đang xem trên trang chi tiết.
 int homePeriodIndex(BuildContext context) {
   final cubit = context.read<HomeCubit>();
-  final now = DateTime.now();
+  final now = MonthStart.of(DateTime.now());
   final back = (now.year - cubit.year) * 12 + (now.month - cubit.month);
 
   return TransactionPeriod.current + back;

@@ -15,6 +15,8 @@ abstract class BudgetRepository {
   /// (xem [Budget.isProjected]).
   Future<List<Budget>> getBudgetsInRange(DateTime from, DateTime to);
 
+  /// Ngân sách đã kết thúc trước [today], mới nhất đứng đầu.
+  Future<List<Budget>> getFinishedBudgets(DateTime today);
   Future<Budget> getBudget(String id);
   Future<Budget> createBudget(CreateBudgetRequest request);
   Future<Budget> updateBudget(String id, UpdateBudgetRequest request);

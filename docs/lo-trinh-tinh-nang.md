@@ -12,11 +12,8 @@
 - **Đợt 2:** thẻ tín dụng (hạn mức, ngày sao kê, ngày trả nợ, báo trước 5 ngày), lưu trữ và sắp xếp ví, gộp danh mục,
   bật/tắt danh mục theo từng ví, sắp danh mục theo tên hoặc tần suất
 - **Đợt 3:** ảnh đính kèm, tìm nâng cao, xem theo lịch, số dư cuối ngày, xem theo danh mục, sao chép có chọn ngày
-
-## Đợt 4: ngân sách và báo cáo
-
-- Ngân sách nhiều danh mục, ngân sách "các danh mục còn lại", danh sách đã kết thúc, báo khi đạt 75%
-- Ngày bắt đầu tháng tuỳ chọn, trung bình 3 tháng, báo cáo theo thành viên của ví chung
+- **Đợt 4:** ngân sách nhiều danh mục, ngân sách "các danh mục còn lại", danh sách đã kết thúc, báo khi đạt 75%, ngày bắt đầu
+  tháng tuỳ chọn, trung bình 3 tháng, báo cáo theo người ghi của ví chung
 
 ## Đợt 5: tiện ích
 

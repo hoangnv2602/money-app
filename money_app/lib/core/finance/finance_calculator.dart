@@ -76,6 +76,9 @@ class TxnRow {
 
   final String? eventId;
 
+  /// Người khác ghi vào ví dùng chung; null = chính người đang dùng app.
+  final String? createdByName;
+
   /// Loại tiền của ví chứa giao dịch này.
   final String currency;
 
@@ -95,6 +98,7 @@ class TxnRow {
     this.dueDate,
     this.excludeFromReport = false,
     this.eventId,
+    this.createdByName,
     required this.currency,
     this.isDeleted = false,
     this.isShared = false,
@@ -248,6 +252,26 @@ class FinanceCalculator {
       excludedExpense: excludedExpense,
       count: count,
     );
+  }
+
+  /// Thu/chi của từng người ghi trong ví dùng chung, khoá null là chính mình. Cộng mọi người
+  /// lại thì bằng đúng [totals] của cùng phạm vi.
+  static Map<String?, Totals> memberTotals({
+    required Iterable<TxnRow> rows,
+    required String currency,
+    String? walletId,
+    DateTime? start,
+    DateTime? end,
+  }) {
+    final byMember = <String?, List<TxnRow>>{};
+    for (final row in rows) {
+      byMember.putIfAbsent(row.createdByName, () => []).add(row);
+    }
+
+    return {
+      for (final MapEntry(:key, :value) in byMember.entries)
+        key: totals(rows: value, currency: currency, walletId: walletId, start: start, end: end),
+    }..removeWhere((_, t) => t.income == 0 && t.expense == 0);
   }
 
   /// Tổng thu (hoặc chi) gộp theo danh mục, dùng cho biểu đồ tròn của màn báo cáo.
@@ -455,7 +479,8 @@ class FinanceCalculator {
   /// - lọc theo loại tiền của ngân sách — hạn mức VND không được cộng khoản chi USD.
   ///
   /// Ngân sách của danh mục cha gồm cả khoản chi ở các danh mục con; [categoryParents] là
-  /// id danh mục con → id cha.
+  /// id danh mục con → id cha. [categoryIds] rỗng = mọi danh mục; [exceptCategoryIds] là những
+  /// danh mục đã có ngân sách riêng, dùng cho ngân sách "các danh mục còn lại".
   static int spent({
     required Iterable<TxnRow> rows,
     required DateTime startDate,
@@ -463,9 +488,13 @@ class FinanceCalculator {
     required String currency,
     required DateTime now,
     String? walletId,
-    String? categoryId,
+    Set<String> categoryIds = const {},
+    Set<String> exceptCategoryIds = const {},
     Map<String, String> categoryParents = const {},
   }) {
+    bool isIn(Set<String> ids, TxnRow row) =>
+        ids.contains(row.categoryId) || ids.contains(categoryParents[row.categoryId]);
+
     var total = 0;
     // So sánh theo NGÀY lịch tại múi giờ của máy (giống cách [row.date]/[startDate]/
     // [endDate] đã tự nhiên là DateTime cục bộ khi đọc ra từ Drift) — không dựng
@@ -482,11 +511,8 @@ class FinanceCalculator {
       if (day.isBefore(start) || day.isAfter(end)) continue;
       if (row.date.isAfter(now)) continue;
       if (_isOutside(row, walletId)) continue;
-      if (categoryId != null &&
-          row.categoryId != categoryId &&
-          categoryParents[row.categoryId] != categoryId) {
-        continue;
-      }
+      if (categoryIds.isNotEmpty && !isIn(categoryIds, row)) continue;
+      if (isIn(exceptCategoryIds, row)) continue;
 
       total += row.amount;
     }

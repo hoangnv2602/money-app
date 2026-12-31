@@ -1,4 +1,5 @@
 import '../../../../core/utils/calendar_date.dart';
+import '../../../../core/settings/month_start_cubit.dart';
 import '../entities/budget_period_type.dart';
 
 /// Trùng với `CreateBudgetRequest` bên api/src/DDD.Application.Contracts/Budgets/.
@@ -19,7 +20,16 @@ class CreateBudgetRequest {
   /// Bỏ trống = ngân sách tổng, không bó theo danh mục.
   final String? categoryId;
 
+  /// Các danh mục khác cùng chung hạn mức với [categoryId].
+  final List<String> extraCategoryIds;
+
+  /// Ngân sách cho mọi danh mục chưa có ngân sách riêng; khi đó không chọn danh mục nào.
+  final bool isRemaining;
+
   final BudgetPeriodType periodType;
+
+  /// Ngày bắt đầu tháng người dùng đặt ở Cài Đặt; server cần để căn kỳ tháng giống máy.
+  final int monthStartDay;
 
   /// Mốc ngày để server tự căn về đầu/cuối kỳ chứa ngày này — bắt buộc với mọi loại kỳ
   /// trừ [BudgetPeriodType.custom]. Server tự tính StartDate/EndDate, không nhận hai
@@ -33,19 +43,39 @@ class CreateBudgetRequest {
   /// Hết kỳ này thì server tự tạo kỳ kế tiếp cùng độ dài, cùng hạn mức.
   final bool isRecurring;
 
-  const CreateBudgetRequest({
+  CreateBudgetRequest({
     this.id,
     this.walletId,
     required this.name,
     this.currency,
     required this.amount,
     this.categoryId,
+    this.extraCategoryIds = const [],
+    this.isRemaining = false,
     required this.periodType,
     this.referenceDate,
     this.startDate,
     this.endDate,
     this.isRecurring = false,
-  });
+    int? monthStartDay,
+  }) : monthStartDay = monthStartDay ?? MonthStart.day;
+
+  CreateBudgetRequest withId(String id) => CreateBudgetRequest(
+        id: id,
+        walletId: walletId,
+        name: name,
+        currency: currency,
+        amount: amount,
+        categoryId: categoryId,
+        extraCategoryIds: extraCategoryIds,
+        isRemaining: isRemaining,
+        periodType: periodType,
+        monthStartDay: monthStartDay,
+        referenceDate: referenceDate,
+        startDate: startDate,
+        endDate: endDate,
+        isRecurring: isRecurring,
+      );
 
   Map<String, dynamic> toJson() => {
         if (id != null) 'id': id,
@@ -54,7 +84,10 @@ class CreateBudgetRequest {
         if (currency != null) 'currency': currency,
         'amount': amount,
         if (categoryId != null) 'categoryId': categoryId,
+        if (extraCategoryIds.isNotEmpty) 'extraCategoryIds': extraCategoryIds,
+        if (isRemaining) 'isRemaining': true,
         'periodType': periodType.value,
+        'monthStartDay': monthStartDay,
         if (referenceDate != null) 'referenceDate': CalendarDate.toWire(referenceDate!),
         if (startDate != null) 'startDate': CalendarDate.toWire(startDate!),
         if (endDate != null) 'endDate': CalendarDate.toWire(endDate!),

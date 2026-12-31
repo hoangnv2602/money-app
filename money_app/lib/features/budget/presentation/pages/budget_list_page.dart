@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/settings/month_start_cubit.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/utils/app_percent.dart';
 import '../../../../core/utils/category_icons.dart';
@@ -17,7 +19,9 @@ import '../../domain/entities/budget_overview.dart';
 import '../../domain/entities/budget_period_type.dart';
 import '../widgets/budget_progress_row.dart';
 import '../cubit/budget_cubit.dart';
+import '../budget_label.dart';
 import 'budget_form_page.dart';
+import 'finished_budgets_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
 
@@ -130,6 +134,16 @@ class _BudgetListPageState extends State<BudgetListPage> {
               ),
           ],
         ),
+        MenuOption(
+          icon: Icons.history,
+          label: l10n.finishedBudgets,
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              builder: (_) => FinishedBudgetsPage(categories: _categories),
+            ),
+          ),
+        ),
         MenuOption(icon: Icons.refresh, label: l10n.reload, onTap: _loadBudgets),
       ];
 
@@ -159,13 +173,23 @@ class _BudgetListPageState extends State<BudgetListPage> {
                 icon: Icon(Icons.chevron_left, color: AppTheme.textSecondary),
                 tooltip: l10n.previousMonth,
               ),
-              Text(
-                l10n.monthSlashYear(month, year),
-                style: TextStyle(
-                  color: AppTheme.textPrimary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
+              Column(
+                children: [
+                  Text(
+                    l10n.monthSlashYear(month, year),
+                    style: TextStyle(
+                      color: AppTheme.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (MonthStart.day != 1)
+                    Text(
+                      '${AppDateFormat.date(DateTime(year, month, MonthStart.day))} - '
+                      '${AppDateFormat.date(DateTime(year, month + 1, MonthStart.day - 1))}',
+                      style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                    ),
+                ],
               ),
               IconButton(
                 onPressed: () => _budgetCubit.shiftMonth(1),
@@ -258,9 +282,8 @@ class _BudgetListPageState extends State<BudgetListPage> {
   /// Ngày đại diện cho tháng đang xem: hôm nay nếu là tháng này, không thì ngày đầu tháng.
   DateTime _anchor(BudgetLoaded state) {
     final now = DateTime.now();
-    return state.month == now.month && state.year == now.year
-        ? now
-        : DateTime(state.year, state.month, 1);
+    final start = DateTime(state.year, state.month, MonthStart.day);
+    return start == MonthStart.of(now) ? now : start;
   }
 
   Widget _buildBudgetContent(AppLocalizations l10n, BudgetLoaded state) {
@@ -571,8 +594,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
       onLongPress: budget.isProjected ? null : () => _confirmDelete(budget),
       child: BudgetProgressRow(
         budget: budget,
-        // Tên danh mục là thứ người dùng nhận ra; tên ngân sách chỉ là nhãn tự đặt.
-        name: category?.name ?? budget.categoryName ?? budget.name,
+        name: budgetLabel(AppLocalizations.of(context)!, budget, _categories),
         icon: category == null ? Icons.pie_chart : categoryIcon(category.icon),
         color: category == null
             ? AppTheme.primaryColor
@@ -588,7 +610,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.deleteBudgetTitle),
-        content: Text(l10n.deleteBudgetConfirmMessage(budget.categoryName ?? budget.name)),
+        content: Text(l10n.deleteBudgetConfirmMessage(budgetLabel(l10n, budget, _categories))),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(

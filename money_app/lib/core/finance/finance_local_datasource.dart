@@ -62,6 +62,7 @@ class FinanceLocalDataSourceImpl implements FinanceLocalDataSource {
           dueDate: row.readTable(txn).dueDate,
           excludeFromReport: row.readTable(txn).excludeFromReport,
           eventId: row.readTable(txn).eventId,
+          createdByName: row.readTable(txn).createdByName,
           currency: row.readTable(wallet).currency,
           isShared: row.readTable(wallet).sharePermission != null,
         ),

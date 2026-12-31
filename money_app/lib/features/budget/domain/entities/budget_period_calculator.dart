@@ -1,3 +1,4 @@
+import '../../../../core/settings/month_start_cubit.dart';
 import 'budget_period_type.dart';
 
 /// Tính StartDate/EndDate của một kỳ ngân sách tại máy — bản sao rút gọn của
@@ -19,6 +20,7 @@ class BudgetPeriodCalculator {
     DateTime? referenceDate,
     DateTime? startDate,
     DateTime? endDate,
+    int? monthStartDay,
   }) {
     if (periodType == BudgetPeriodType.custom) {
       final start = startDate!;
@@ -53,9 +55,12 @@ class BudgetPeriodCalculator {
 
       case BudgetPeriodType.month:
       case BudgetPeriodType.custom:
-        final start = DateTime(reference.year, reference.month, 1);
-        final end = DateTime(reference.year, reference.month + 1, 0);
-        return (start, end);
+        final day = monthStartDay ?? MonthStart.day;
+        final month = reference.day < day ? reference.month - 1 : reference.month;
+        return (
+          DateTime(reference.year, month, day),
+          DateTime(reference.year, month + 1, day - 1),
+        );
     }
   }
 
@@ -72,7 +77,7 @@ class BudgetPeriodCalculator {
         return DateTime(reference.year + delta, reference.month, 15);
       case BudgetPeriodType.month:
       case BudgetPeriodType.custom:
-        return DateTime(reference.year, reference.month + delta, 15);
+        return DateTime(reference.year, reference.month + delta, MonthStart.day);
     }
   }
 }

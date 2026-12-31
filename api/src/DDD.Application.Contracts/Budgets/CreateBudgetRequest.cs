@@ -25,6 +25,12 @@ public class CreateBudgetRequest
     /// <summary>Bỏ trống = ngân sách tổng, không bó theo danh mục.</summary>
     public Guid? CategoryId { get; set; }
 
+    /// <summary>Thêm danh mục vào cùng hạn mức, ngoài <see cref="CategoryId"/>.</summary>
+    public List<Guid>? ExtraCategoryIds { get; set; }
+
+    /// <summary>Ngân sách cho mọi danh mục chưa có ngân sách riêng cùng kỳ. Không đi kèm danh mục.</summary>
+    public bool IsRemaining { get; set; }
+
     /// <summary><see cref="BudgetPeriodType"/> dạng int.</summary>
     public int PeriodType { get; set; } = (int)BudgetPeriodType.Month;
 
@@ -35,6 +41,9 @@ public class CreateBudgetRequest
     /// loại kỳ theo lịch, tránh lệch múi giờ hoặc độ dài tháng do client tự tính sai.
     /// </summary>
     public DateTime? ReferenceDate { get; set; }
+
+    /// <summary>Ngày bắt đầu tháng (1-28), chỉ dùng cho kỳ tháng: nhận lương ngày 25 thì tháng là 25 tới 24.</summary>
+    public int MonthStartDay { get; set; } = 1;
 
     /// <summary>Chỉ dùng khi PeriodType = Custom — người dùng tự chọn khoảng ngày.</summary>
     public DateTime? StartDate { get; set; }

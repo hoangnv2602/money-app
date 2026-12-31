@@ -13,22 +13,11 @@ class UpdateBudgetRequest {
 
   const UpdateBudgetRequest({this.name, this.amount, this.isActive, this.isRecurring});
 
-  Budget applyTo(Budget budget) => Budget(
-        id: budget.id,
-        walletId: budget.walletId,
-        walletName: budget.walletName,
-        name: name ?? budget.name,
-        currency: budget.currency,
-        amount: amount ?? budget.amount,
-        spentAmount: budget.spentAmount,
-        periodType: budget.periodType,
-        startDate: budget.startDate,
-        endDate: budget.endDate,
-        isRecurring: isRecurring ?? budget.isRecurring,
-        categoryId: budget.categoryId,
-        categoryName: budget.categoryName,
-        isActive: isActive ?? budget.isActive,
-        createdAt: budget.createdAt,
+  Budget applyTo(Budget budget) => budget.edited(
+        name: name,
+        amount: amount,
+        isActive: isActive,
+        isRecurring: isRecurring,
       );
 
   Map<String, dynamic> toJson() => {

@@ -57,13 +57,11 @@ public interface ITransactionRepository
     Task<IReadOnlyDictionary<Guid, decimal>> GetNetAmountByWalletIdsAsync(IEnumerable<Guid> walletIds);
 
     /// <summary>
-    /// Tổng đã chi trong khoảng [<paramref name="startDate"/>, <paramref name="endDate"/>],
-    /// dùng để tính mức tiêu của ngân sách. Bỏ qua hai vế chuyển tiền vì chúng không phải
-    /// chi tiêu thật, và chỉ cộng giao dịch của ví cùng <paramref name="currency"/> —
-    /// cộng 40 USD vào hạn mức VND là số vô nghĩa.
+    /// Tổng đã chi trong kỳ của ngân sách. Bỏ qua hai vế chuyển tiền vì chúng không phải chi
+    /// tiêu thật, và chỉ cộng giao dịch của ví cùng loại tiền — cộng 40 USD vào hạn mức VND
+    /// là số vô nghĩa.
     /// </summary>
-    Task<decimal> GetSpentAmountAsync(
-        Guid customerId, Guid? walletId, Guid? categoryId, DateTime startDate, DateTime endDate, string currency);
+    Task<decimal> GetSpentAmountAsync(Budget budget);
 
     /// <summary>Tổng đã chi của mọi ngân sách theo đúng kỳ riêng của từng cái, trả về theo BudgetId.</summary>
     Task<IReadOnlyDictionary<Guid, decimal>> GetSpentAmountsAsync(IEnumerable<Budget> budgets);

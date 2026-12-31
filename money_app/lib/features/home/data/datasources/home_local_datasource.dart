@@ -1,4 +1,6 @@
 import '../../../../core/finance/finance_service.dart';
+import '../../../../core/settings/month_start_cubit.dart';
+import '../../../../core/utils/calendar_date.dart';
 import '../../../../core/utils/money.dart';
 import '../../../category/data/datasources/category_local_datasource.dart';
 import '../../../transaction/data/datasources/transaction_local_datasource.dart';
@@ -34,13 +36,14 @@ class HomeLocalDataSource {
     if (wallets.isEmpty) return null;
 
     final now = _clock().toLocal();
-    final start = DateTime(year ?? now.year, month ?? now.month);
+    final current = MonthStart.of(now);
+    final start = DateTime(year ?? current.year, month ?? current.month, MonthStart.day);
     final currency = await _finance.resolveCurrency(null);
 
     // Khoản ghi trước cho những ngày tới chưa tính là đã thu/đã chi.
     final monthEnd = _lastSecondOf(start);
     final end = monthEnd.isAfter(now) ? now : monthEnd;
-    final previousStart = DateTime(start.year, start.month - 1);
+    final previousStart = DateTime(start.year, start.month - 1, start.day);
 
     final sums = await _finance.totals(currency: currency, start: start, end: end);
     final previous = await _finance.totals(
@@ -72,7 +75,7 @@ class HomeLocalDataSource {
       ..sort((a, b) => b.value.compareTo(a.value));
 
     final elapsedDays =
-        start.year == now.year && start.month == now.month ? now.day : monthEnd.day;
+        CalendarDate.daysBetween(start, start == current ? now : monthEnd) + 1;
 
     final balances = await _finance.allWalletBalances();
     final active = wallets.where((w) => w.isActive).toList();
@@ -114,5 +117,5 @@ class HomeLocalDataSource {
   }
 
   static DateTime _lastSecondOf(DateTime monthStart) =>
-      DateTime(monthStart.year, monthStart.month + 1).subtract(const Duration(seconds: 1));
+      DateTime(monthStart.year, monthStart.month + 1, monthStart.day).subtract(const Duration(seconds: 1));
 }

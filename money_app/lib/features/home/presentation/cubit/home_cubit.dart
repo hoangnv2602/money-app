@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import '../../../../core/cubit/safe_cubit.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/settings/month_start_cubit.dart';
 import '../../domain/entities/home_overview.dart';
 import '../../domain/repositories/home_repository.dart';
 
@@ -14,8 +15,8 @@ part 'home_state.dart';
 class HomeCubit extends SafeCubit<HomeState> {
   final HomeRepository _repository;
 
-  int _month = DateTime.now().month;
-  int _year = DateTime.now().year;
+  int _month = MonthStart.of(DateTime.now()).month;
+  int _year = MonthStart.of(DateTime.now()).year;
 
   StreamSubscription<void>? _localChangesSub;
   Timer? _localChangesDebounce;

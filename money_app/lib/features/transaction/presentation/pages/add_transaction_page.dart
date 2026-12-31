@@ -25,6 +25,7 @@ import '../../../../core/utils/app_money_format.dart';
 import '../../../budget/domain/entities/budget.dart';
 import '../../../budget/domain/entities/budget_overview.dart';
 import '../../../budget/domain/repositories/budget_repository.dart';
+import '../../../budget/presentation/budget_label.dart';
 import '../widgets/amount_field.dart';
 import '../../../category/presentation/widgets/category_avatar.dart';
 import '../widgets/amount_keypad.dart';
@@ -912,9 +913,11 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     );
   }
 
-  String _budgetName(Budget budget) =>
-      _categories.where((c) => c.id == budget.categoryId).firstOrNull?.name ??
-      budget.name;
+  String _budgetName(Budget budget) => budgetLabel(
+    AppLocalizations.of(context)!,
+    budget,
+    {for (final c in _categories) c.id: c},
+  );
 
   double _alreadyCountedIn(Budget budget) {
     final existing = widget.existing;

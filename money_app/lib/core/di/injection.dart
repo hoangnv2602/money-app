@@ -12,6 +12,7 @@ import '../locale/locale_cubit.dart';
 import '../push/push_notification_service.dart';
 import '../settings/theme_mode_cubit.dart';
 import '../settings/overview_display_mode_cubit.dart';
+import '../settings/month_start_cubit.dart';
 import '../settings/week_start_cubit.dart';
 import '../settings/money_format_cubit.dart';
 import '../settings/date_format_cubit.dart';
@@ -112,6 +113,7 @@ Future<void> initializeDependencies() async {
   sl.registerSingleton<LocaleCubit>(LocaleCubit(sl<SharedPreferences>()));
   sl.registerSingleton<ThemeModeCubit>(ThemeModeCubit(sl<SharedPreferences>()));
   sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
+  sl.registerSingleton<MonthStartCubit>(MonthStartCubit(sl<SharedPreferences>()));
   sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
   sl.registerSingleton<DateFormatCubit>(DateFormatCubit(sl<SharedPreferences>()));
   sl.registerSingleton<OverviewDisplayModeCubit>(

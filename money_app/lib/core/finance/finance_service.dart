@@ -7,6 +7,16 @@ import 'balance_history.dart';
 import 'finance_calculator.dart';
 import 'finance_local_datasource.dart';
 
+typedef SpentReader =
+    double Function({
+      required DateTime startDate,
+      required DateTime endDate,
+      required String currency,
+      String? walletId,
+      Set<String> categoryIds,
+      Set<String> exceptCategoryIds,
+    });
+
 /// Trả lời các câu hỏi về tiền bằng dữ liệu trong máy.
 ///
 /// Đây là nơi duy nhất màn hình nên hỏi "tháng này tiêu bao nhiêu", "ví này còn bao
@@ -203,6 +213,20 @@ class FinanceService {
     );
   }
 
+  /// Thu/chi của từng người ghi — xem [FinanceCalculator.memberTotals].
+  Future<Map<String?, Totals>> memberTotals({
+    required String currency,
+    String? walletId,
+    DateTime? start,
+    DateTime? end,
+  }) async => FinanceCalculator.memberTotals(
+    rows: await _local.getRows(),
+    currency: currency,
+    walletId: walletId,
+    start: start,
+    end: end,
+  );
+
   /// Tổng đúng một loại giao dịch — xem [FinanceCalculator.totalByType].
   Future<double> totalByType({
     required int type,
@@ -225,27 +249,31 @@ class FinanceService {
     );
   }
 
-  /// Số đã tiêu của một ngân sách trong kỳ [startDate]..[endDate].
-  Future<double> spent({
-    required DateTime startDate,
-    required DateTime endDate,
-    required String currency,
-    String? walletId,
-    String? categoryId,
-    DateTime? now,
-  }) async {
+  /// Hàm tính số đã tiêu của từng ngân sách, đọc bảng giao dịch đúng một lần cho cả danh sách:
+  /// ngân sách tuần lặp lại để lại hàng trăm kỳ cũ.
+  Future<SpentReader> spentReader() async {
     final rows = await _local.getRows();
+    final parents = await _local.getCategoryParents();
+    final now = _clock();
 
-    return Money.fromStorage(
+    return ({
+      required startDate,
+      required endDate,
+      required currency,
+      walletId,
+      categoryIds = const {},
+      exceptCategoryIds = const {},
+    }) => Money.fromStorage(
       FinanceCalculator.spent(
         rows: rows,
         startDate: startDate,
         endDate: endDate,
         currency: currency,
-        now: now ?? _clock(),
+        now: now,
         walletId: walletId,
-        categoryId: categoryId,
-        categoryParents: await _local.getCategoryParents(),
+        categoryIds: categoryIds,
+        exceptCategoryIds: exceptCategoryIds,
+        categoryParents: parents,
       ),
     );
   }

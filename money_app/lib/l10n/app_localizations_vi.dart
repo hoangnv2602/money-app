@@ -2747,4 +2747,69 @@ class AppLocalizationsVi extends AppLocalizations {
   String photoCounter(int index, int total) {
     return 'Ảnh $index/$total';
   }
+
+  @override
+  String get budgetScopeTitle => 'Ngân sách áp dụng cho';
+
+  @override
+  String get budgetScopeTotalHelp => 'Mọi khoản chi trong kỳ';
+
+  @override
+  String get budgetScopeCategoriesHelp =>
+      'Một hoặc nhiều danh mục dùng chung một hạn mức';
+
+  @override
+  String get remainingCategories => 'Các danh mục còn lại';
+
+  @override
+  String get budgetScopeRemainingHelp =>
+      'Mọi khoản chi ở danh mục chưa có ngân sách riêng trong cùng kỳ';
+
+  @override
+  String doneWithCount(int count) {
+    return 'Xong ($count)';
+  }
+
+  @override
+  String includedInParent(String parent) {
+    return 'Đã gồm trong $parent';
+  }
+
+  @override
+  String duplicateBudgetMessage(String name, String range) {
+    return 'Đã có ngân sách \"$name\" cho kỳ $range. Hãy sửa ngân sách đó hoặc chọn danh mục, kỳ khác.';
+  }
+
+  @override
+  String namesAndMore(String names, int count) {
+    return '$names và $count danh mục khác';
+  }
+
+  @override
+  String get finishedBudgets => 'Ngân sách đã kết thúc';
+
+  @override
+  String get noFinishedBudgets =>
+      'Chưa có ngân sách nào kết thúc. Ngân sách hết kỳ sẽ nằm ở đây để xem lại.';
+
+  @override
+  String get firstDayOfMonthLabel => 'Ngày bắt đầu tháng';
+
+  @override
+  String get firstDayOfMonthHelp =>
+      'Chọn ngày nhận lương để \"tháng này\" tính từ ngày đó tới trước ngày đó của tháng sau. Áp dụng cho tổng quan, sổ giao dịch, báo cáo và ngân sách tạo mới trên máy này. Ngân sách đã có giữ nguyên kỳ.';
+
+  @override
+  String averageOfPreviousMonths(int count) {
+    return 'Trung bình $count tháng trước';
+  }
+
+  @override
+  String get averageOfPreviousMonth => 'Tháng trước';
+
+  @override
+  String get byMemberTitle => 'Theo người ghi';
+
+  @override
+  String get byMemberMe => 'Bạn';
 }

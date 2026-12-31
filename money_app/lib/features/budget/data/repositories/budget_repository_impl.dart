@@ -6,6 +6,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/sync/dao/sync_dao.dart';
 import '../../../../core/sync/offline_writer.dart';
+import '../../../../core/utils/calendar_date.dart';
 import '../../domain/entities/budget.dart';
 import '../../domain/entities/budget_period_calculator.dart';
 import '../../domain/entities/budget_projection.dart';
@@ -77,24 +78,54 @@ class BudgetRepositoryImpl implements BudgetRepository {
     return _withSpent(BudgetProjection.inRange(all, from, to));
   }
 
-  Future<List<Budget>> _withSpent(List<Budget> budgets) async {
-    final result = <Budget>[];
-    final parents = await _financeService.categoryParents();
-
-    for (final budget in budgets) {
-      final spent = await _financeService.spent(
-        startDate: budget.startDate,
-        endDate: budget.endDate,
-        currency: budget.currency,
-        walletId: budget.walletId,
-        categoryId: budget.categoryId,
-      );
-
-      result.add(budget.withSpent(spent, parentCategoryId: parents[budget.categoryId]));
-    }
-
-    return result;
+  @override
+  Future<List<Budget>> getFinishedBudgets(DateTime today) async {
+    final all = await _localDataSource.getBudgets();
+    return _withSpent(
+      all.where((b) => CalendarDate.daysBetween(b.endDate, today) > 0).toList()
+        ..sort((a, b) => b.endDate.compareTo(a.endDate)),
+    );
   }
+
+  /// [all] là nơi tìm ngân sách anh em của ngân sách "còn lại"; bỏ trống khi [budgets] đã đủ.
+  Future<List<Budget>> _withSpent(List<Budget> budgets, {List<Budget>? all}) async {
+    final parents = await _financeService.categoryParents();
+    final spent = await _financeService.spentReader();
+
+    return [
+      for (final budget in budgets)
+        () {
+          final elsewhere = budget.isRemaining
+              ? _budgetedElsewhere(budget, all ?? budgets)
+              : const <String>{};
+          return budget.withSpent(
+            spent(
+              startDate: budget.startDate,
+              endDate: budget.endDate,
+              currency: budget.currency,
+              walletId: budget.walletId,
+              categoryIds: budget.categoryIds,
+              exceptCategoryIds: elsewhere,
+            ),
+            categoryParents: {
+              for (final id in budget.categoryIds) id: ?parents[id],
+            },
+            budgetedElsewhere: elsewhere,
+          );
+        }(),
+    ];
+  }
+
+  /// Trùng với `TransactionRepository.BudgetedCategoryIdsAsync` bên api/: chỉ kể ngân sách có
+  /// đúng hai mốc ngày này.
+  static Set<String> _budgetedElsewhere(Budget budget, List<Budget> all) => {
+        for (final b in all)
+          if (b.walletId == budget.walletId &&
+              b.currency == budget.currency &&
+              CalendarDate.daysBetween(b.startDate, budget.startDate) == 0 &&
+              CalendarDate.daysBetween(b.endDate, budget.endDate) == 0)
+            ...b.categoryIds,
+      };
 
   Future<void> _refresh({String? walletId}) async {
     final budgets = await _remoteDataSource.getBudgets(walletId: walletId);
@@ -106,12 +137,12 @@ class BudgetRepositoryImpl implements BudgetRepository {
     try {
       final budget = await _remoteDataSource.getBudget(id);
       await _localDataSource.saveBudgets([budget]);
-      return (await _withSpent([budget])).first;
+      return (await _withSpent([budget], all: await _localDataSource.getBudgets())).first;
     } catch (e) {
       final cached = await _localDataSource.getBudget(id);
       if (cached == null) rethrow;
 
-      return (await _withSpent([cached])).first;
+      return (await _withSpent([cached], all: await _localDataSource.getBudgets())).first;
     }
   }
 
@@ -119,21 +150,7 @@ class BudgetRepositoryImpl implements BudgetRepository {
   Future<Budget> createBudget(CreateBudgetRequest request) async {
     // Id sinh tại máy: ngân sách phải tồn tại đầy đủ trong SQLite trước khi server
     // biết tới nó, và gửi lại cùng id thì server trả về chính bản ghi đó.
-    final withId = request.id != null
-        ? request
-        : CreateBudgetRequest(
-            id: _uuid.v4(),
-            walletId: request.walletId,
-            name: request.name,
-            currency: request.currency,
-            amount: request.amount,
-            categoryId: request.categoryId,
-            periodType: request.periodType,
-            referenceDate: request.referenceDate,
-            startDate: request.startDate,
-            endDate: request.endDate,
-            isRecurring: request.isRecurring,
-          );
+    final withId = request.id != null ? request : request.withId(_uuid.v4());
 
     // Ngân sách tạo lúc offline phải có sẵn StartDate/EndDate để hiện ngay trên máy —
     // server mới là nơi căn kỳ theo lịch (referenceDate) một cách chính thức, nên ở
@@ -143,6 +160,7 @@ class BudgetRepositoryImpl implements BudgetRepository {
       referenceDate: withId.referenceDate,
       startDate: withId.startDate,
       endDate: withId.endDate,
+      monthStartDay: withId.monthStartDay,
     );
 
     final budget = Budget(
@@ -157,6 +175,8 @@ class BudgetRepositoryImpl implements BudgetRepository {
       endDate: end,
       isRecurring: withId.isRecurring,
       categoryId: withId.categoryId,
+      extraCategoryIds: withId.extraCategoryIds,
+      isRemaining: withId.isRemaining,
       createdAt: DateTime.now(),
     );
 
@@ -198,7 +218,7 @@ class BudgetRepositoryImpl implements BudgetRepository {
 
           final updated = request.applyTo(current);
           await _localDataSource.saveBudgets([updated], isSynced: false);
-          return (await _withSpent([updated])).first;
+          return (await _withSpent([updated], all: await _localDataSource.getBudgets())).first;
         },
       );
 

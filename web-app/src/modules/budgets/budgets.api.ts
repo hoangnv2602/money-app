@@ -22,7 +22,17 @@ export interface Budget {
   isRecurring: boolean
   categoryId?: string | null
   categoryName?: string | null
+  /** Các danh mục khác cùng chung hạn mức. */
+  extraCategoryIds?: string[]
+  /** Ngân sách cho mọi danh mục chưa có ngân sách riêng trong cùng kỳ. */
+  isRemaining?: boolean
 }
+
+/** Tên cho người dùng nhận ra: một danh mục thì gọi theo danh mục, còn lại theo tên ngân sách. */
+export const budgetName = (budget: Budget) =>
+  budget.extraCategoryIds?.length ? budget.name : (budget.categoryName ?? budget.name)
+
+export const isOverall = (budget: Budget) => !budget.categoryId && !budget.isRemaining
 
 /**
  * Ngân sách đang chạy trong tháng. Tháng này thì lấy theo hôm nay để ngân sách tuần ra đúng
@@ -44,6 +54,8 @@ export interface CreateBudgetInput {
   id: string
   name: string
   categoryId?: string
+  extraCategoryIds?: string[]
+  isRemaining?: boolean
   currency: string
   amount: number
   periodType: number

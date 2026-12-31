@@ -38,7 +38,7 @@ class AppDatabase extends _$AppDatabase {
   /// mục riêng của chủ ví.
   /// v16: ảnh đính kèm của giao dịch.
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   // For testing
   AppDatabase.forTesting(super.e);
@@ -270,6 +270,15 @@ class AppDatabase extends _$AppDatabase {
           }
           if (!await _hasTable('photos_table')) await m.createTable(photosTable);
         }
+
+        if (from < 17 && await _hasTable('budgets_table')) {
+          for (final (name, column) in [
+            ('extra_category_ids', budgetsTable.extraCategoryIds),
+            ('is_remaining', budgetsTable.isRemaining),
+          ]) {
+            if (!await _hasColumn('budgets_table', name)) await m.addColumn(budgetsTable, column);
+          }
+        }
       },
     );
   }
@@ -452,8 +461,13 @@ class BudgetsTable extends Table with _SyncColumns {
   /// Null = ngân sách áp dụng cho mọi ví.
   TextColumn get walletId => text().nullable()();
 
-  /// Null = áp cho mọi danh mục.
+  /// Null = áp cho mọi danh mục, hoặc cho các danh mục còn lại nếu [isRemaining].
   TextColumn get categoryId => text().nullable()();
+
+  /// Các danh mục khác cùng chung hạn mức, cách nhau dấu phẩy.
+  TextColumn get extraCategoryIds => text().withDefault(const Constant(''))();
+
+  BoolColumn get isRemaining => boolean().withDefault(const Constant(false))();
 
   /// Hạn mức, số nguyên phần trăm đơn vị — xem [Money].
   ///

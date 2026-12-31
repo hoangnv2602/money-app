@@ -526,13 +526,15 @@ public class DemoDataSeeder
             new()
             {
                 Id = new Guid("d0000000-0000-0000-0000-0000000000d7"), CustomerId = CustomerId,
-                CategoryId = EntertainCategoryId, Name = "Giải trí", Currency = "VND", Amount = 800_000m,
+                // Hai danh mục chung một hạn mức.
+                CategoryId = EntertainCategoryId, ExtraCategoryIds = [KidsCategoryId], Name = "Giải trí, Con cái",
+                Currency = "VND", Amount = 3_300_000m,
                 PeriodType = BudgetPeriodType.Month, StartDate = thisMonth, EndDate = thisMonthEnd, CreatedAt = now
             },
             new()
             {
                 Id = new Guid("d0000000-0000-0000-0000-0000000000d8"), CustomerId = CustomerId,
-                CategoryId = KidsCategoryId, Name = "Con cái", Currency = "VND", Amount = 2_500_000m,
+                IsRemaining = true, Name = "Các danh mục còn lại", Currency = "VND", Amount = 6_000_000m,
                 PeriodType = BudgetPeriodType.Month, StartDate = thisMonth, EndDate = thisMonthEnd, CreatedAt = now
             },
             // Ngân sách của tháng trước: màn hình đổi tháng phải có gì để hiện. Đã sinh kỳ

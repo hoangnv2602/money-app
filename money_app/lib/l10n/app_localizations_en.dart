@@ -2767,4 +2767,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String photoCounter(int index, int total) {
     return 'Photo $index/$total';
   }
+
+  @override
+  String get budgetScopeTitle => 'Budget covers';
+
+  @override
+  String get budgetScopeTotalHelp => 'All spending in the period';
+
+  @override
+  String get budgetScopeCategoriesHelp =>
+      'One or more categories sharing one limit';
+
+  @override
+  String get remainingCategories => 'Remaining categories';
+
+  @override
+  String get budgetScopeRemainingHelp =>
+      'Spending in categories without their own budget for the same period';
+
+  @override
+  String doneWithCount(int count) {
+    return 'Done ($count)';
+  }
+
+  @override
+  String includedInParent(String parent) {
+    return 'Included in $parent';
+  }
+
+  @override
+  String duplicateBudgetMessage(String name, String range) {
+    return 'Budget \"$name\" already exists for $range. Edit it, or choose other categories or another period.';
+  }
+
+  @override
+  String namesAndMore(String names, int count) {
+    return '$names and $count more';
+  }
+
+  @override
+  String get finishedBudgets => 'Finished budgets';
+
+  @override
+  String get noFinishedBudgets =>
+      'No finished budgets yet. Budgets appear here once their period ends.';
+
+  @override
+  String get firstDayOfMonthLabel => 'First day of the month';
+
+  @override
+  String get firstDayOfMonthHelp =>
+      'Pick your payday so that \"this month\" runs from that day to the day before it next month. Applies to the overview, transactions, reports and new budgets on this device. Existing budgets keep their period.';
+
+  @override
+  String averageOfPreviousMonths(int count) {
+    return 'Average of the previous $count months';
+  }
+
+  @override
+  String get averageOfPreviousMonth => 'Previous month';
+
+  @override
+  String get byMemberTitle => 'By member';
+
+  @override
+  String get byMemberMe => 'You';
 }

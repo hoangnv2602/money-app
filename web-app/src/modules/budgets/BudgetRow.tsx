@@ -1,7 +1,7 @@
 import { CategoryIcon, type Category } from "@/modules/categories"
 import { ProgressBar } from "@/shared/components/states"
 import { formatMoney } from "@/shared/utils/money"
-import type { Budget } from "./budgets.api"
+import { budgetName, type Budget } from "./budgets.api"
 
 const day = (text: string) => {
   const [, month, date] = text.slice(0, 10).split("-")
@@ -11,8 +11,8 @@ const day = (text: string) => {
 export function BudgetRow({ budget, category }: { budget: Budget; category?: Category }) {
   const over = budget.remainingAmount < 0
   // Màu nền thanh, sáng hơn màu chữ cùng nghĩa: chữ cần tương phản, thanh thì không.
-  const color = over ? "#ef4444" : budget.usagePercent >= 80 ? "#f59e0b" : "#22c55e"
-  const name = budget.categoryName ?? budget.name
+  const color = over ? "#ef4444" : budget.usagePercent >= 75 ? "#f59e0b" : "#22c55e"
+  const name = budgetName(budget)
 
   return (
     <div className="flex gap-3">

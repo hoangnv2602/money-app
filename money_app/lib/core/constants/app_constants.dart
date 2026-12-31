@@ -63,6 +63,7 @@ class StorageKeys {
 
   /// Ngày đầu tuần ('monday'/'sunday'); vắng mặt = Thứ 2 (mặc định của app).
   static const String firstWeekday = 'first_weekday';
+  static const String monthStartDay = 'month_start_day';
 
   /// Kiểu phân cách nghìn/thập phân khi hiển thị số tiền; vắng mặt = kiểu chấm
   /// (VD: 1.000.000,50). Tên hằng giữ nguyên dù enum đã đổi tên, để không mất giá trị

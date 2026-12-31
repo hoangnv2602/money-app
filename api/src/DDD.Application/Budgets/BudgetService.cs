@@ -20,6 +20,11 @@ public class BudgetService : IBudgetService
     /// </summary>
     private const int MaxCatchUpOccurrences = 60;
 
+    /// <summary>Tháng nào cũng có ngày này; từ 29 trở đi thì tháng 2 không có.</summary>
+    private const int MaxMonthStartDay = 28;
+
+    private const int MaxCategories = 50;
+
     private readonly IBudgetRepository _budgetRepository;
     private readonly ITransactionRepository _transactionRepository;
     private readonly IWalletRepository _walletRepository;
@@ -69,9 +74,7 @@ public class BudgetService : IBudgetService
 
         _guard.EnsureCustomer(budget.CustomerId);
 
-        var spent = await _transactionRepository.GetSpentAmountAsync(
-            budget.CustomerId, budget.WalletId, budget.CategoryId,
-            budget.StartDate, budget.EndDate, budget.Currency);
+        var spent = await _transactionRepository.GetSpentAmountAsync(budget);
 
         return MapBudgetToDto(budget, spent);
     }
@@ -95,22 +98,14 @@ public class BudgetService : IBudgetService
             if (existing != null)
             {
                 _guard.EnsureCustomer(existing.CustomerId);
-                return MapBudgetToDto(existing, await _transactionRepository.GetSpentAmountAsync(
-                    existing.CustomerId, existing.WalletId, existing.CategoryId,
-                    existing.StartDate, existing.EndDate, existing.Currency));
+                return MapBudgetToDto(existing, await _transactionRepository.GetSpentAmountAsync(existing));
             }
         }
 
         var (periodType, startDate, endDate) = ResolvePeriod(request);
         var currency = await ResolveCurrencyAsync(customerId, request.WalletId, request.Currency);
 
-        // Báo lỗi rõ ràng thay vì để hai ngân sách âm thầm chồng kỳ lên nhau.
-        var overlap = await _budgetRepository.FindOverlappingAsync(
-            customerId, request.CategoryId, request.WalletId, currency, startDate, endDate);
-
-        if (overlap != null)
-            throw new InvalidOperationException(
-                $"Đã có ngân sách {currency} cho danh mục này trong khoảng {overlap.StartDate:dd/MM/yyyy} - {overlap.EndDate:dd/MM/yyyy}.");
+        var categoryIds = ResolveCategories(request);
 
         var budget = new Budget
         {
@@ -124,12 +119,20 @@ public class BudgetService : IBudgetService
             StartDate = startDate,
             EndDate = endDate,
             IsRecurring = request.IsRecurring,
-            CategoryId = request.CategoryId,
+            CategoryId = categoryIds.Count > 0 ? categoryIds[0] : null,
+            ExtraCategoryIds = categoryIds.Skip(1).ToList(),
+            IsRemaining = request.IsRemaining,
             IsActive = true
         };
 
-        var spent = await _transactionRepository.GetSpentAmountAsync(
-            customerId, budget.WalletId, budget.CategoryId, budget.StartDate, budget.EndDate, currency);
+        // Báo lỗi rõ ràng thay vì để hai ngân sách âm thầm chồng kỳ lên nhau.
+        var overlap = await _budgetRepository.FindOverlappingAsync(budget, startDate, endDate);
+        if (overlap != null)
+            throw new InvalidOperationException(
+                $"Đã có ngân sách \"{overlap.Name}\" ({currency}) trùng danh mục trong khoảng "
+                + $"{overlap.StartDate:dd/MM/yyyy} - {overlap.EndDate:dd/MM/yyyy}.");
+
+        var spent = await _transactionRepository.GetSpentAmountAsync(budget);
 
         // Người dùng đang nhìn thẳng vào con số này lúc đặt hạn mức, báo lại thì thừa.
         budget.AlertedLevel = budget.AlertLevelFor(spent);
@@ -156,12 +159,10 @@ public class BudgetService : IBudgetService
         if (request.IsActive.HasValue) budget.IsActive = request.IsActive.Value;
         if (request.IsRecurring.HasValue) budget.IsRecurring = request.IsRecurring.Value;
 
-        var spent = await _transactionRepository.GetSpentAmountAsync(
-            budget.CustomerId, budget.WalletId, budget.CategoryId,
-            budget.StartDate, budget.EndDate, budget.Currency);
+        var spent = await _transactionRepository.GetSpentAmountAsync(budget);
 
         // Hạn mức mới thì mức đã báo cũng phải theo: nâng hạn mức mà giữ dấu cũ là lần chạm
-        // 80% kế tiếp im lặng.
+        // ngưỡng kế tiếp im lặng.
         if (request.Amount.HasValue) budget.AlertedLevel = budget.AlertLevelFor(spent);
 
         budget.UpdatedAt = DateTime.UtcNow;
@@ -206,9 +207,7 @@ public class BudgetService : IBudgetService
                 var (nextStart, nextEnd) = current.CalculateNextPeriod();
 
                 // Job chạy trùng hoặc chạy lại sau lỗi giữa chừng có thể đã tạo kỳ này rồi.
-                var existing = await _budgetRepository.FindOverlappingAsync(
-                    current.CustomerId, current.CategoryId, current.WalletId, current.Currency,
-                    nextStart, nextEnd);
+                var existing = await _budgetRepository.FindOverlappingAsync(current, nextStart, nextEnd);
 
                 Budget next;
                 if (existing != null)
@@ -229,6 +228,8 @@ public class BudgetService : IBudgetService
                         EndDate = nextEnd,
                         IsRecurring = current.IsRecurring,
                         CategoryId = current.CategoryId,
+                        ExtraCategoryIds = [.. current.ExtraCategoryIds],
+                        IsRemaining = current.IsRemaining,
                         IsActive = true
                     };
 
@@ -272,6 +273,21 @@ public class BudgetService : IBudgetService
         return defaultWallet?.Currency ?? FallbackCurrency;
     }
 
+    private static List<Guid> ResolveCategories(CreateBudgetRequest request)
+    {
+        var ids = (request.CategoryId is { } first ? [first] : Array.Empty<Guid>())
+            .Concat(request.ExtraCategoryIds ?? [])
+            .Distinct()
+            .ToList();
+
+        if (request.IsRemaining && ids.Count > 0)
+            throw new ArgumentException("Ngân sách cho các danh mục còn lại thì không chọn danh mục.");
+        if (ids.Count > MaxCategories)
+            throw new ArgumentException($"Một ngân sách gồm được tối đa {MaxCategories} danh mục.");
+
+        return ids;
+    }
+
     /// <summary>
     /// Tính StartDate/EndDate của ngân sách mới. Kỳ theo lịch (tuần/tháng/quý/năm) thì
     /// server tự căn về đúng ranh giới chứa <c>ReferenceDate</c> — không nhận StartDate/
@@ -309,7 +325,7 @@ public class BudgetService : IBudgetService
             BudgetPeriodType.Week => WeekRange(reference),
             BudgetPeriodType.Quarter => QuarterRange(reference),
             BudgetPeriodType.Year => YearRange(reference),
-            _ => MonthRange(reference),
+            _ => MonthRange(reference, request.MonthStartDay),
         };
 
         return (type, start2, end2);
@@ -324,9 +340,13 @@ public class BudgetService : IBudgetService
         return (start, start.AddDays(6));
     }
 
-    private static (DateTime, DateTime) MonthRange(DateTime reference)
+    private static (DateTime, DateTime) MonthRange(DateTime reference, int startDay)
     {
-        var start = new DateTime(reference.Year, reference.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        if (startDay is < 1 or > MaxMonthStartDay)
+            throw new ArgumentException($"Ngày bắt đầu tháng phải từ 1 đến {MaxMonthStartDay}.");
+
+        var start = new DateTime(reference.Year, reference.Month, startDay, 0, 0, 0, DateTimeKind.Utc);
+        if (reference.Day < startDay) start = start.AddMonths(-1);
         return (start, start.AddMonths(1).AddDays(-1));
     }
 
@@ -374,6 +394,8 @@ public class BudgetService : IBudgetService
             IsRecurring = budget.IsRecurring,
             CategoryId = budget.CategoryId,
             CategoryName = budget.Category?.Name,
+            ExtraCategoryIds = budget.ExtraCategoryIds,
+            IsRemaining = budget.IsRemaining,
             IsActive = budget.IsActive,
             CreatedAt = budget.CreatedAt
         };

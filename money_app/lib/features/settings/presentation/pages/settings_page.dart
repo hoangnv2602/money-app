@@ -8,6 +8,7 @@ import '../../../../core/settings/date_format_cubit.dart';
 import '../../../../core/settings/money_format_cubit.dart';
 import '../../../../core/settings/overview_display_mode_cubit.dart';
 import '../../../../core/settings/theme_mode_cubit.dart';
+import '../../../../core/settings/month_start_cubit.dart';
 import '../../../../core/settings/week_start_cubit.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
@@ -84,6 +85,19 @@ class SettingsPage extends StatelessWidget {
                             ? l10n.weekdayMonday
                             : l10n.weekdaySunday,
                         onTap: () => _pickWeekStart(context, day),
+                      );
+                    },
+                  ),
+                  _buildDivider(),
+                  BlocBuilder<MonthStartCubit, int>(
+                    bloc: sl<MonthStartCubit>(),
+                    builder: (context, day) {
+                      return _buildMenuItem(
+                        icon: Icons.event_outlined,
+                        iconColor: Colors.pink,
+                        label: l10n.firstDayOfMonthLabel,
+                        trailing: l10n.dayNumber(day),
+                        onTap: () => _pickMonthStart(context, day),
                       );
                     },
                   ),
@@ -326,6 +340,70 @@ class SettingsPage extends StatelessWidget {
       ),
     );
   }
+
+  Future<void> _pickMonthStart(BuildContext context, int current) async {
+    final l10n = AppLocalizations.of(context)!;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _sheetTitle(l10n.firstDayOfMonthLabel),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Text(
+                  l10n.firstDayOfMonthHelp,
+                  style: TextStyle(fontSize: 13, height: 1.4, color: AppTheme.textSecondary),
+                ),
+              ),
+              GridView.count(
+                crossAxisCount: 7,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                mainAxisSpacing: 6,
+                crossAxisSpacing: 6,
+                children: [
+                  for (var day = 1; day <= MonthStart.max; day++)
+                    _dayCell(day, selected: day == current, onTap: () {
+                      sl<MonthStartCubit>().setDay(day);
+                      Navigator.pop(ctx);
+                    }),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _dayCell(int day, {required bool selected, required VoidCallback onTap}) => Material(
+        color: selected ? AppTheme.primaryColor : AppTheme.subtleColor,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          child: Center(
+            child: Text(
+              '$day',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected ? Colors.white : AppTheme.textPrimary,
+              ),
+            ),
+          ),
+        ),
+      );
 
   String _dateSample(AppDatePattern pattern) =>
       DateFormat(pattern.pattern).format(_sampleDate);

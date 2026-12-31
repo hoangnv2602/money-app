@@ -4867,6 +4867,108 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ảnh {index}/{total}'**
   String photoCounter(int index, int total);
+
+  /// No description provided for @budgetScopeTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách áp dụng cho'**
+  String get budgetScopeTitle;
+
+  /// No description provided for @budgetScopeTotalHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi khoản chi trong kỳ'**
+  String get budgetScopeTotalHelp;
+
+  /// No description provided for @budgetScopeCategoriesHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Một hoặc nhiều danh mục dùng chung một hạn mức'**
+  String get budgetScopeCategoriesHelp;
+
+  /// No description provided for @remainingCategories.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các danh mục còn lại'**
+  String get remainingCategories;
+
+  /// No description provided for @budgetScopeRemainingHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi khoản chi ở danh mục chưa có ngân sách riêng trong cùng kỳ'**
+  String get budgetScopeRemainingHelp;
+
+  /// No description provided for @doneWithCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xong ({count})'**
+  String doneWithCount(int count);
+
+  /// No description provided for @includedInParent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gồm trong {parent}'**
+  String includedInParent(String parent);
+
+  /// No description provided for @duplicateBudgetMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có ngân sách \"{name}\" cho kỳ {range}. Hãy sửa ngân sách đó hoặc chọn danh mục, kỳ khác.'**
+  String duplicateBudgetMessage(String name, String range);
+
+  /// No description provided for @namesAndMore.
+  ///
+  /// In vi, this message translates to:
+  /// **'{names} và {count} danh mục khác'**
+  String namesAndMore(String names, int count);
+
+  /// No description provided for @finishedBudgets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách đã kết thúc'**
+  String get finishedBudgets;
+
+  /// No description provided for @noFinishedBudgets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có ngân sách nào kết thúc. Ngân sách hết kỳ sẽ nằm ở đây để xem lại.'**
+  String get noFinishedBudgets;
+
+  /// No description provided for @firstDayOfMonthLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày bắt đầu tháng'**
+  String get firstDayOfMonthLabel;
+
+  /// No description provided for @firstDayOfMonthHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ngày nhận lương để \"tháng này\" tính từ ngày đó tới trước ngày đó của tháng sau. Áp dụng cho tổng quan, sổ giao dịch, báo cáo và ngân sách tạo mới trên máy này. Ngân sách đã có giữ nguyên kỳ.'**
+  String get firstDayOfMonthHelp;
+
+  /// No description provided for @averageOfPreviousMonths.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trung bình {count} tháng trước'**
+  String averageOfPreviousMonths(int count);
+
+  /// No description provided for @averageOfPreviousMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng trước'**
+  String get averageOfPreviousMonth;
+
+  /// No description provided for @byMemberTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo người ghi'**
+  String get byMemberTitle;
+
+  /// No description provided for @byMemberMe.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn'**
+  String get byMemberMe;
 }
 
 class _AppLocalizationsDelegate

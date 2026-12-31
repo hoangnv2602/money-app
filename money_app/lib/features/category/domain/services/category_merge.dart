@@ -27,8 +27,10 @@ class CategoryMerge {
     required List<Budget> budgets,
   }) {
     final real = budgets.where((b) => b.projectedFrom == null);
-    final kept = real.where((b) => b.categoryId == target.id).toList();
-    final moving = real.where((b) => b.categoryId == source.id).toList();
+    final kept = real
+        .where((b) => b.categoryIds.contains(target.id) && !b.categoryIds.contains(source.id))
+        .toList();
+    final moving = real.where((b) => b.categoryIds.contains(source.id)).toList();
     final dropped = moving
         .where((b) => kept.any((k) =>
             k.walletId == b.walletId &&

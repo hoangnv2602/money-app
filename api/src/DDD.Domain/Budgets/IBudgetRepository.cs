@@ -15,12 +15,12 @@ public interface IBudgetRepository
     Task<IEnumerable<Budget>> GetActiveForDateAsync(Guid customerId, DateTime date, Guid? walletId = null);
 
     /// <summary>
-    /// Tìm một ngân sách cùng phạm vi (danh mục, ví, loại tiền) có kỳ trùng lấp với
+    /// Tìm một ngân sách khác trùng phạm vi với <paramref name="scope"/> (xem
+    /// <see cref="Budget.SharesScopeWith"/>) và có kỳ trùng lấp với
     /// [<paramref name="startDate"/>, <paramref name="endDate"/>] — dùng để báo lỗi rõ
     /// ràng trước khi tạo, thay vì cho phép hai ngân sách chồng kỳ lên nhau.
     /// </summary>
-    Task<Budget?> FindOverlappingAsync(
-        Guid customerId, Guid? categoryId, Guid? walletId, string currency, DateTime startDate, DateTime endDate);
+    Task<Budget?> FindOverlappingAsync(Budget scope, DateTime startDate, DateTime endDate);
 
     /// <summary>
     /// Ngân sách lặp lại có kỳ kết thúc trước <paramref name="horizon"/> nhưng chưa sinh

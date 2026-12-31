@@ -70,6 +70,10 @@ phải có dòng giải thích (`totalExcludedIncome/Expense`).
 **Ngân sách danh mục cha tính cả khoản chi ở danh mục con**, ở cả `SpentQuery` bên API lẫn
 `FinanceCalculator.spent` bên app. Vì vậy không cộng hạn mức của ngân sách cha với ngân sách con.
 
+**Một ngân sách có thể gồm nhiều danh mục** (`CategoryId` + `ExtraCategoryIds`), hoặc "các danh mục còn lại"
+(`IsRemaining`): mọi khoản chi trừ danh mục có ngân sách riêng cùng ví, cùng tiền, **cùng hai mốc ngày**. `CategoryId` null
+chưa chắc là ngân sách tổng, phải xem cả `IsRemaining`. Trùng phạm vi thì hỏi `SharesScopeWith`, đừng tự so `CategoryId`.
+
 **Sổ nợ cũng không lưu số còn nợ.** Khoản vay/nợ chỉ ghi thêm `Counterparty` và `DueDate`; ai nợ ai bao
 nhiêu tính từ các giao dịch cùng tên, cùng loại tiền (`FinanceCalculator.debts` bên app).
 

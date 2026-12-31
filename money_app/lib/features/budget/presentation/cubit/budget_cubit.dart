@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import '../../../../core/cubit/safe_cubit.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/settings/month_start_cubit.dart';
 import '../../domain/entities/budget.dart';
 import '../../domain/repositories/budget_repository.dart';
 import '../../domain/requests/create_budget_request.dart';
@@ -13,8 +14,8 @@ part 'budget_state.dart';
 class BudgetCubit extends SafeCubit<BudgetState> {
   final BudgetRepository _repository;
 
-  int _month = DateTime.now().month;
-  int _year = DateTime.now().year;
+  int _month = MonthStart.of(DateTime.now()).month;
+  int _year = MonthStart.of(DateTime.now()).year;
 
   StreamSubscription<void>? _localChangesSub;
   Timer? _localChangesDebounce;
@@ -58,8 +59,8 @@ class BudgetCubit extends SafeCubit<BudgetState> {
       // Cả tháng chứ không lấy một ngày làm mốc: kỳ tuần hoặc tuỳ chỉnh có thể nằm trọn
       // trong tháng mà không chứa ngày 15, lọc theo mốc là chúng biến mất.
       final budgets = await _repository.getBudgetsInRange(
-        DateTime(_year, _month, 1),
-        DateTime(_year, _month + 1, 0),
+        DateTime(_year, _month, MonthStart.day),
+        DateTime(_year, _month + 1, MonthStart.day - 1),
       );
       emit(BudgetLoaded(budgets: budgets, month: _month, year: _year));
     } catch (e) {

@@ -269,6 +269,12 @@ Phí chuyển tiền là một khoản chi riêng, ghi sau khi chuyển xong; s�
 - Chuyển ví trong file được ghi thành **điều chỉnh số dư**, vì hai vế phải do server ghép.
 - Ghi nhiều bản ghi một lượt thì dùng `SyncDao.queueNew` trong một database transaction.
 
+## Ngày bắt đầu tháng
+
+Người dùng chọn được ngày 1-28 ở Cài Đặt, lưu theo **máy**. Đừng tự viết `DateTime(năm, tháng)` để ra "tháng này": gọi
+`MonthStart.of(ngày)`, `TransactionPeriod` hoặc `BudgetPeriodCalculator`. Khác ngày 1 thì Tổng quan tính tại máy vì server chỉ
+biết tháng theo lịch. Ngân sách đã tạo giữ nguyên kỳ của nó. Bản web chưa có cài đặt này.
+
 ## Khoá app
 
 `features/app_lock/`. Lớp che (`AppLockGate`) nằm **trên** Navigator, gắn ở `builder` của `MaterialApp`, nên

@@ -7,6 +7,7 @@ import '../../../wallet_share/presentation/cubit/wallet_invitation_cubit.dart';
 import '../../../../core/plan/plan_limits.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/push/push_notification_service.dart';
+import '../../../../core/settings/month_start_cubit.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
@@ -67,6 +68,7 @@ class _MainPageState extends State<MainPage> {
 
   StreamSubscription<bool>? _connectionSub;
   late final AppLifecycleListener _lifecycle;
+  StreamSubscription<int>? _monthStartSub;
   Timer? _poll;
 
   /// Chặn hai lượt đồng bộ chạy chồng nhau: vào app đúng lúc mạng vừa có lại thì cả hai
@@ -93,6 +95,12 @@ class _MainPageState extends State<MainPage> {
     sl<WalletInvitationCubit>().start();
     _lifecycle = AppLifecycleListener(onResume: _onResume, onHide: _stopPolling);
     _startPolling();
+
+    _monthStartSub = sl<MonthStartCubit>().stream.listen((_) {
+      final month = MonthStart.of(DateTime.now());
+      _homeCubit.load(month: month.month, year: month.year);
+      setState(() {});
+    });
 
     _remoteChangeTick.addListener(_onResume);
     _pendingRoute.addListener(_openPendingRoute);
@@ -197,6 +205,7 @@ class _MainPageState extends State<MainPage> {
     _remoteChangeTick.removeListener(_onResume);
     _pendingRoute.removeListener(_openPendingRoute);
     _connectionSub?.cancel();
+    _monthStartSub?.cancel();
     _homeCubit.close();
     _walletCubit.close();
     _transactionCubit.close();
@@ -225,6 +234,8 @@ class _MainPageState extends State<MainPage> {
       child: Scaffold(
         body: SafeArea(
           child: IndexedStack(
+            // Mọi tab đều nhớ kỳ đang xem; đổi ngày bắt đầu tháng thì dựng lại hết từ đầu.
+            key: ValueKey(MonthStart.day),
             index: _currentIndex,
             children: [
               _buildHomeTab(),

@@ -15,6 +15,7 @@ import 'package:money_app/features/budget/domain/requests/update_budget_request.
 import 'package:money_app/features/budget/presentation/cubit/budget_cubit.dart';
 import 'package:money_app/features/budget/presentation/pages/budget_form_page.dart';
 import 'package:money_app/features/budget/presentation/pages/budget_list_page.dart';
+import 'package:money_app/features/budget/presentation/pages/finished_budgets_page.dart';
 import 'package:money_app/features/category/domain/entities/category.dart';
 import 'package:money_app/features/category/domain/entities/category_group.dart';
 import 'package:money_app/features/category/domain/requests/create_category_request.dart';
@@ -111,6 +112,74 @@ void main() {
     await tester.pump();
   }
 
+  Future<void> pickScope(WidgetTester tester, String scope) async {
+    await tester.tap(find.text('Tổng cộng').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(scope).last);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> pickCategories(WidgetTester tester, List<String> names) async {
+    await pickScope(tester, 'Chọn danh mục');
+    for (final name in names) {
+      await tester.tap(find.text(name).last);
+      await tester.pump();
+    }
+    await tester.tap(find.textContaining('Xong ('));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('chọn cha thì con đang chọn gộp vào cha, không đếm hai lần', (tester) async {
+    await pumpForm(tester, const BudgetFormArgs(month: 8, year: 2026));
+    await pickScope(tester, 'Chọn danh mục');
+    await tester.tap(find.text('Đi chợ'));
+    await tester.pump();
+    await tester.tap(find.text('Ăn uống'));
+    await tester.pump();
+
+    expect(find.text('Xong (1)'), findsOneWidget);
+    expect(find.text('Đã gồm trong Ăn uống'), findsOneWidget);
+    await tester.tap(find.text('Đi chợ'));
+    await tester.pump();
+    expect(find.text('Xong (1)'), findsOneWidget);
+  });
+
+  testWidgets('ngân sách cho các danh mục còn lại', (tester) async {
+    await pumpForm(tester, const BudgetFormArgs(month: 8, year: 2026));
+    await pickScope(tester, 'Các danh mục còn lại');
+    await enterAmount(tester, '500000');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+
+    final request = budgets.created.single;
+    expect(request.isRemaining, isTrue);
+    expect(request.categoryId, isNull);
+    expect(request.name, 'Các danh mục còn lại');
+  });
+
+  testWidgets('trùng thì nói lý do ngay trên form', (tester) async {
+    budgets.existing = [_budgetOverlappingAugust2026()];
+    await pumpForm(tester, const BudgetFormArgs(month: 8, year: 2026));
+    await enterAmount(tester, '500000');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(budgets.created, isEmpty);
+    expect(find.textContaining('Đã có ngân sách "Tổng cộng" cho kỳ'), findsOneWidget);
+  });
+
+  testWidgets('trang đã kết thúc gom theo tháng', (tester) async {
+    budgets.existing = [_existingBudget()];
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: const FinishedBudgetsPage(categories: {}),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Ăn uống'), findsOneWidget);
+    expect(find.textContaining('7/2026'), findsOneWidget);
+  });
+
   testWidgets('tạo mới: dùng tháng đang xem ở danh sách, không phải tháng hiện tại',
       (tester) async {
     await pumpForm(tester, const BudgetFormArgs(month: 9, year: 2027));
@@ -179,10 +248,7 @@ void main() {
     await pumpForm(tester, const BudgetFormArgs());
     expect(find.textContaining('Tính cả'), findsNothing);
 
-    await tester.tap(find.text('Tổng cộng'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Ăn uống'));
-    await tester.pumpAndSettle();
+    await pickCategories(tester, ['Ăn uống']);
     expect(find.text('Tính cả khoản chi ở danh mục con: Đi chợ'), findsOneWidget);
   });
 
@@ -244,10 +310,7 @@ void main() {
 
     // Danh sách trả về của repository không phụ thuộc kỳ trong fake này, nên chỉ cần
     // đổi nhóm là hết trùng — đúng luật "một nhóm một ngân sách một kỳ".
-    await tester.tap(find.text('Tổng cộng').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Ăn uống').last);
-    await tester.pumpAndSettle();
+    await pickCategories(tester, ['Ăn uống']);
 
     await enterAmount(tester, '500000');
     await tester.tap(find.text('Lưu'));
@@ -315,6 +378,9 @@ class _FakeBudgetRepository implements BudgetRepository {
 
   @override
   Future<List<Budget>> getBudgetsInRange(DateTime from, DateTime to) async => existing;
+
+  @override
+  Future<List<Budget>> getFinishedBudgets(DateTime today) async => existing;
 
   @override
   Future<Budget> getBudget(String id) async => throw UnimplementedError();

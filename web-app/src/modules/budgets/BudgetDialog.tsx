@@ -12,11 +12,11 @@ import { AmountField } from "@/shared/components/AmountField"
 import { DeleteButton, FormDialog, FormLayout, Toggle } from "@/shared/components/FormDialog"
 import { useSessionUser } from "@/shared/lib/session"
 import { TransactionType } from "@/shared/lib/transactionType"
-import { Field, Input, Select } from "@/shared/ui/field"
+import { Field, Input } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
 import { currentMonth, dayKey, monthKey, type Month } from "@/shared/utils/month"
 import { periodLabel, PeriodType, shiftPeriod } from "@/shared/utils/period"
-import { useCreateBudget, useDeleteBudget, useUpdateBudget, type Budget } from "./budgets.api"
+import { useCreateBudget, useDeleteBudget, useUpdateBudget, budgetName, type Budget } from "./budgets.api"
 
 const TYPES = [
   { value: String(PeriodType.Week), label: "Tuần" },
@@ -25,11 +25,27 @@ const TYPES = [
   { value: String(PeriodType.Year), label: "Năm" },
   { value: String(PeriodType.Custom), label: "Tuỳ chỉnh" },
 ]
+const SCOPES = [
+  { value: "total", label: "Tổng cộng" },
+  { value: "categories", label: "Danh mục" },
+  { value: "remaining", label: "Còn lại" },
+]
+const SCOPE_HINTS: Record<string, string> = {
+  total: "Mọi khoản chi trong kỳ.",
+  categories: "Chọn một hoặc nhiều danh mục dùng chung hạn mức này.",
+  remaining: "Mọi khoản chi ở danh mục chưa có ngân sách riêng trong cùng kỳ.",
+}
+/** Server chỉ nhận tên dài tối đa 100 ký tự. */
+const joinNames = (names: string[]) => {
+  const all = names.join(", ")
+  return all.length <= 100 ? all : `${all.slice(0, 99)}…`
+}
 const isCustom = (type: string) => type === String(PeriodType.Custom)
 
 const schema = z
   .object({
-    categoryId: z.string(),
+    scope: z.string(),
+    categoryIds: z.array(z.string()),
     amount: z.string().refine((value) => Number(value) > 0, "Nhập hạn mức lớn hơn 0."),
     type: z.string(),
     /** Một ngày bất kỳ trong kỳ đang chọn. */
@@ -37,6 +53,10 @@ const schema = z
     start: z.string(),
     end: z.string(),
     isRecurring: z.boolean(),
+  })
+  .refine((form) => form.scope !== "categories" || form.categoryIds.length > 0, {
+    path: ["categoryIds"],
+    message: "Chọn ít nhất một danh mục.",
   })
   .refine((form) => !isCustom(form.type) || !!form.start, { path: ["start"], message: "Chọn ngày bắt đầu." })
   .refine((form) => !isCustom(form.type) || (!!form.end && form.end >= form.start), {
@@ -72,7 +92,8 @@ export function BudgetDialog({ existing, month, onClose }: { existing?: Budget; 
   const { control, register, handleSubmit, setValue, formState } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      categoryId: existing?.categoryId ?? "",
+      scope: "total",
+      categoryIds: existing?.categoryId ? [existing.categoryId, ...(existing.extraCategoryIds ?? [])] : [],
       amount: existing ? String(existing.amount) : "",
       type: String(existing?.periodType ?? PeriodType.Month),
       reference: monthKey(month) === monthKey(currentMonth()) ? dayKey(new Date()) : `${monthKey(month)}-15`,
@@ -82,13 +103,16 @@ export function BudgetDialog({ existing, month, onClose }: { existing?: Budget; 
     },
   })
   const { errors, isDirty } = formState
-  const [categoryId, type, reference] = useWatch({ control, name: ["categoryId", "type", "reference"] })
+  const [scope, categoryIds, type, reference] = useWatch({ control, name: ["scope", "categoryIds", "type", "reference"] })
 
   // Chỉ đặt hạn mức cho khoản chi, và không lấy danh mục riêng của người chia sẻ ví cho mình.
   const usable = categories.filter(
     (c) => c.transactionType === TransactionType.Expense && c.isActive && (c.isSystem || c.customerId === user?.id),
   )
-  const children = categories.filter((c) => !!categoryId && c.parentCategoryId === categoryId).map((c) => c.name)
+  const picking = scope === "categories"
+  const children = categories
+    .filter((c) => (existing || picking) && !!c.parentCategoryId && categoryIds.includes(c.parentCategoryId))
+    .map((c) => c.name)
 
   const done = {
     onSuccess: () => {
@@ -103,11 +127,19 @@ export function BudgetDialog({ existing, month, onClose }: { existing?: Budget; 
       return
     }
     const custom = isCustom(form.type)
+    // Đã chọn danh mục cha thì danh mục con nằm sẵn trong đó.
+    const chosen = picking
+      ? usable.filter((c) => form.categoryIds.includes(c.id) && !form.categoryIds.includes(c.parentCategoryId ?? ""))
+      : []
+    const [first, ...rest] = chosen
+    const isRemaining = form.scope === "remaining"
     create.mutate(
       {
         id: newId,
-        name: usable.find((c) => c.id === form.categoryId)?.name ?? "Tổng cộng",
-        categoryId: form.categoryId || undefined,
+        name: isRemaining ? "Các danh mục còn lại" : joinNames(chosen.map((c) => c.name)) || "Tổng cộng",
+        categoryId: first?.id,
+        extraCategoryIds: rest.map((c) => c.id),
+        isRemaining,
         currency,
         amount: Number(form.amount),
         periodType: Number(form.type),
@@ -128,7 +160,7 @@ export function BudgetDialog({ existing, month, onClose }: { existing?: Budget; 
   }
 
   return (
-    <FormDialog title={existing ? `Sửa ngân sách ${existing.categoryName ?? existing.name}` : "Thêm ngân sách"} onClose={onClose}>
+    <FormDialog title={existing ? `Sửa ngân sách ${budgetName(existing)}` : "Thêm ngân sách"} onClose={onClose}>
       <FormLayout
         onSubmit={submit}
         error={save.error ?? walletsError}
@@ -138,18 +170,27 @@ export function BudgetDialog({ existing, month, onClose }: { existing?: Budget; 
         extra={existing && <DeleteBudget budget={existing} onDone={onClose} />}
       >
         {!existing && (
-          <Field label="Danh mục">
-            {(props) => (
-              <Select {...props} {...register("categoryId", { onChange: clearError })}>
-                <option value="">Tổng cộng (mọi khoản chi)</option>
+          <div className="flex flex-col gap-2">
+            <Segmented label="Áp dụng cho" options={SCOPES} value={scope} field={register("scope", { onChange: clearError })} />
+            <p className="text-xs text-muted">{SCOPE_HINTS[scope]}</p>
+            {picking && (
+              <fieldset className="max-h-56 overflow-y-auto rounded-xl border p-2">
+                <legend className="sr-only">Danh mục</legend>
                 {categoryOptions(usable).map((option) => (
-                  <option key={option.id} value={option.id}>
+                  <label key={option.id} className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm hover:bg-subtle">
+                    <input
+                      type="checkbox"
+                      value={option.id}
+                      className="size-4 accent-primary"
+                      {...register("categoryIds", { onChange: clearError })}
+                    />
                     {option.label}
-                  </option>
+                  </label>
                 ))}
-              </Select>
+              </fieldset>
             )}
-          </Field>
+            {errors.categoryIds && <p className="text-xs text-expense">{errors.categoryIds.message}</p>}
+          </div>
         )}
         {children.length > 0 && <p className="text-xs text-muted">Tính cả khoản chi ở danh mục con: {children.join(", ")}</p>}
 

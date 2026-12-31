@@ -79,6 +79,8 @@ class BudgetLocalDataSourceImpl implements BudgetLocalDataSource {
       endDate: row.endDate,
       isRecurring: row.isRecurring,
       categoryId: row.categoryId,
+      extraCategoryIds: row.extraCategoryIds.split(',').where((id) => id.isNotEmpty).toList(),
+      isRemaining: row.isRemaining,
       isActive: row.isActive,
       createdAt: row.createdAt,
     );
@@ -90,6 +92,8 @@ class BudgetLocalDataSourceImpl implements BudgetLocalDataSource {
       name: budget.name,
       walletId: Value(budget.walletId),
       categoryId: Value(budget.categoryId),
+      extraCategoryIds: Value(budget.extraCategoryIds.join(',')),
+      isRemaining: Value(budget.isRemaining),
       amount: Money.toStorage(budget.amount),
       currency: Value(budget.currency),
       periodType: Value(budget.periodType.value),

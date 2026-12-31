@@ -18,6 +18,9 @@ abstract class FinanceLocalDataSource {
   /// Số dư ban đầu của từng ví, theo id ví.
   Future<Map<String, int>> getInitialBalances();
 
+  /// Id danh mục con → id danh mục cha.
+  Future<Map<String, String>> getCategoryParents();
+
   /// Ngày của giao dịch cũ nhất; null khi chưa có giao dịch nào.
   ///
   /// Sổ giao dịch dùng mốc này để biết cần bao nhiêu tab tháng — dựng sẵn ba năm rồi
@@ -70,6 +73,15 @@ class FinanceLocalDataSourceImpl implements FinanceLocalDataSource {
     )..where((tbl) => tbl.isDeleted.equals(false))).get();
 
     return {for (final row in rows) row.walletId: row.initialBalance};
+  }
+
+  @override
+  Future<Map<String, String>> getCategoryParents() async {
+    final rows = await (_database.select(_database.categoriesTable)
+          ..where((c) => c.isDeleted.equals(false) & c.parentCategoryId.isNotNull()))
+        .get();
+
+    return {for (final row in rows) row.categoryId: row.parentCategoryId!};
   }
 
   @override

@@ -218,9 +218,13 @@ class FinanceService {
         now: now ?? _clock(),
         walletId: walletId,
         categoryId: categoryId,
+        categoryParents: await _local.getCategoryParents(),
       ),
     );
   }
+
+  /// Id danh mục con → id danh mục cha.
+  Future<Map<String, String>> categoryParents() => _local.getCategoryParents();
 
   /// Còn nợ nhau bao nhiêu với từng người — xem [FinanceCalculator.debts].
   Future<List<DebtBalance>> debts() async =>

@@ -402,6 +402,9 @@ class FinanceCalculator {
   /// - chỉ tính [TxnType.expense], chuyển tiền không phải chi tiêu;
   /// - cắt ở [now] — khoản ghi cho ngày mai chưa tiêu nên chưa trừ vào hạn mức;
   /// - lọc theo loại tiền của ngân sách — hạn mức VND không được cộng khoản chi USD.
+  ///
+  /// Ngân sách của danh mục cha gồm cả khoản chi ở các danh mục con; [categoryParents] là
+  /// id danh mục con → id cha.
   static int spent({
     required Iterable<TxnRow> rows,
     required DateTime startDate,
@@ -410,6 +413,7 @@ class FinanceCalculator {
     required DateTime now,
     String? walletId,
     String? categoryId,
+    Map<String, String> categoryParents = const {},
   }) {
     var total = 0;
     // So sánh theo NGÀY lịch tại múi giờ của máy (giống cách [row.date]/[startDate]/
@@ -427,7 +431,11 @@ class FinanceCalculator {
       if (day.isBefore(start) || day.isAfter(end)) continue;
       if (row.date.isAfter(now)) continue;
       if (_isOutside(row, walletId)) continue;
-      if (categoryId != null && row.categoryId != categoryId) continue;
+      if (categoryId != null &&
+          row.categoryId != categoryId &&
+          categoryParents[row.categoryId] != categoryId) {
+        continue;
+      }
 
       total += row.amount;
     }

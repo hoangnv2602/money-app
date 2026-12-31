@@ -340,6 +340,12 @@ void main() {
   test(
     'mất mạng vẫn có ngân sách, số đã tiêu bằng đúng số API từng trả',
     () async {
+      // Ngân sách danh mục cha gồm cả danh mục con, nên máy phải biết cây danh mục.
+      await CategoryLocalDataSourceImpl(db).saveCategories([
+        for (final c in snapshot['categories'] as List)
+          Category.fromJson(c as Map<String, dynamic>),
+      ]);
+
       final result = await budgets.getBudgets();
 
       expect(result, hasLength((snapshot['budgets'] as List).length));

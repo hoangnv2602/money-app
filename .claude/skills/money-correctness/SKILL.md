@@ -7,7 +7,7 @@ description: Rà các lỗi tính tiền âm thầm của app này — cộng nh
 
 Lỗi tiền ở app này **không làm crash** — nó chỉ ra một con số sai trông có vẻ hợp lý. Người dùng là
 người phát hiện, và đó là kiểu lỗi tệ nhất. Trước khi viết xong bất kỳ query nào cộng tiền, soát đủ
-năm mục dưới đây.
+sáu mục dưới đây.
 
 ## 1. Lọc theo loại tiền
 
@@ -42,6 +42,12 @@ Số dư ví thì dùng `BalanceSign()` của từng loại, đừng tự đoán
 
 `Số dư ví = InitialBalance + tổng phát sinh tới hết hôm nay`. Không tạo cột `Balance` cập nhật dần — nó sẽ lệch ngay
 lần sửa hoặc xoá giao dịch đầu tiên. Tiến độ mục tiêu tiết kiệm cũng lấy từ số dư ví theo đúng lý do này.
+
+## 6. Ngân sách danh mục cha gồm cả danh mục con
+
+"Đã chi" của ngân sách "Ăn uống" tính cả khoản ghi vào "Ăn trưa", "Đi chợ". Hệ quả: ngân sách cha và
+ngân sách con **không được cộng hạn mức với nhau** (`BudgetOverview.summable`), không thì một khoản chi
+bị đếm hai lần. Báo cáo theo danh mục thì vẫn tách riêng từng danh mục.
 
 ## Cách kiểm chứng
 

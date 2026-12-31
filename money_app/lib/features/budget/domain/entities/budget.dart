@@ -35,6 +35,10 @@ class Budget extends Equatable {
 
   final String? categoryId;
   final String? categoryName;
+
+  /// Danh mục cha của [categoryId]. Điền tại máy lúc đọc, không đi qua API: cần để không
+  /// cộng ngân sách con với ngân sách cha vốn đã gồm nó.
+  final String? parentCategoryId;
   final bool isActive;
   final DateTime createdAt;
 
@@ -58,13 +62,14 @@ class Budget extends Equatable {
     this.isRecurring = false,
     this.categoryId,
     this.categoryName,
+    this.parentCategoryId,
     this.isActive = true,
     required this.createdAt,
     this.projectedFrom,
   });
 
   /// Thay số đã tiêu bằng số tính tại máy; hai số dẫn xuất theo nó cũng tính lại.
-  Budget withSpent(double spent) => Budget(
+  Budget withSpent(double spent, {String? parentCategoryId}) => Budget(
     id: id,
     walletId: walletId,
     walletName: walletName,
@@ -80,6 +85,7 @@ class Budget extends Equatable {
     isRecurring: isRecurring,
     categoryId: categoryId,
     categoryName: categoryName,
+    parentCategoryId: parentCategoryId,
     isActive: isActive,
     createdAt: createdAt,
     projectedFrom: projectedFrom,
@@ -166,6 +172,7 @@ class Budget extends Equatable {
     isRecurring,
     categoryId,
     categoryName,
+    parentCategoryId,
     isActive,
     createdAt,
     projectedFrom,

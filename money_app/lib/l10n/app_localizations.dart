@@ -3068,6 +3068,12 @@ abstract class AppLocalizations {
   /// **'Ghi trước: số dư chỉ thay đổi khi tới ngày này.'**
   String get futureTransactionHint;
 
+  /// No description provided for @budgetIncludesChildren.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính cả khoản chi ở danh mục con: {names}'**
+  String budgetIncludesChildren(String names);
+
   /// No description provided for @addCategory.
   ///
   /// In vi, this message translates to:

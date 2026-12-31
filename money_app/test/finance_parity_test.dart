@@ -124,6 +124,17 @@ void main() {
   });
 
   test('số đã tiêu của từng ngân sách khớp với API', () {
+    final parents = <String, String>{
+      for (final c in (snapshot['categories'] as List).cast<Map<String, dynamic>>())
+        if (c['parentCategoryId'] != null) c['id'] as String: c['parentCategoryId'] as String,
+    };
+    final budgeted = {for (final b in snapshot['budgets'] as List) (b as Map)['categoryId']};
+    expect(
+      rows.any((r) => r.type == TxnType.expense && budgeted.contains(parents[r.categoryId])),
+      isTrue,
+      reason: 'dữ liệu demo phải có khoản chi ở danh mục con của một ngân sách',
+    );
+
     for (final budget in snapshot['budgets'] as List) {
       final b = budget as Map<String, dynamic>;
 
@@ -137,6 +148,7 @@ void main() {
         now: capturedAt,
         walletId: b['walletId'] as String?,
         categoryId: b['categoryId'] as String?,
+        categoryParents: parents,
       );
 
       expect(

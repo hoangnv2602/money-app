@@ -34,12 +34,23 @@ class BudgetOverview {
   /// Những ngân sách được phép cộng hạn mức với nhau.
   ///
   /// Ngân sách tổng đã bao trùm mọi danh mục: cộng nó với ngân sách từng danh mục là đếm
-  /// cùng một khoản chi hai lần. Có ngân sách tổng thì chỉ lấy nó.
+  /// cùng một khoản chi hai lần. Có ngân sách tổng thì chỉ lấy nó. Ngân sách của danh mục
+  /// cha cũng bao trùm ngân sách danh mục con theo đúng cách đó.
   static List<Budget> summable(Iterable<Budget> budgets) {
     final list = budgets.toList();
     final overall =
         list.where((b) => b.categoryId == null && b.walletId == null).toList();
-    return overall.isEmpty ? list : overall;
+    if (overall.isNotEmpty) return overall;
+
+    return [
+      for (final b in list)
+        if (!list.any((parent) =>
+            parent.categoryId != null &&
+            parent.categoryId == b.parentCategoryId &&
+            parent.currency == b.currency &&
+            (parent.walletId == null || parent.walletId == b.walletId)))
+          b,
+    ];
   }
 
   /// Nhóm ngân sách cùng loại kỳ đang chứa [anchor] — phần được tóm tắt ở thẻ vòng tròn.
@@ -95,23 +106,32 @@ class BudgetOverview {
       return a.compareTo(b);
     });
 
-  /// Ngân sách sẽ bị trừ bởi một khoản chi. Ưu tiên ngân sách của đúng danh mục, không có
-  /// thì rơi về ngân sách tổng.
+  /// Ngân sách sát nhất bị trừ bởi một khoản chi: của đúng danh mục, rồi tới danh mục cha,
+  /// rồi tới ngân sách tổng.
   static Budget? affectedBy(
     Iterable<Budget> budgets, {
     required String categoryId,
+    String? parentCategoryId,
     required String walletId,
     required String currency,
     required DateTime date,
   }) {
+    int distance(Budget b) => b.categoryId == categoryId
+        ? 0
+        : b.categoryId == null
+            ? 2
+            : 1;
+
     final candidates = budgets
         .where((b) =>
             b.currency == currency &&
             (b.walletId == null || b.walletId == walletId) &&
-            (b.categoryId == null || b.categoryId == categoryId) &&
+            (b.categoryId == null ||
+                b.categoryId == categoryId ||
+                b.categoryId == parentCategoryId) &&
             b.coversDate(date))
         .toList()
-      ..sort((a, b) => (a.categoryId == null ? 1 : 0) - (b.categoryId == null ? 1 : 0));
+      ..sort((a, b) => distance(a) - distance(b));
     return candidates.firstOrNull;
   }
 }

@@ -1,6 +1,6 @@
 {
   "_comment": "Chụp từ API thật với tài khoản demo. Dùng để đối chiếu bản tính phía client.",
-  "_capturedAt": "2026-12-31T07:35:10Z",
+  "_capturedAt": "2026-12-31T08:34:03Z",
   "_capturedAtNote": "spentAmount của ngân sách phụ thuộc thời điểm chụp (giao dịch tương lai chưa tính), nên bản tính client phải dùng đúng mốc này.",
   "wallets": [
     {
@@ -17,7 +17,7 @@
       "isDefault": true,
       "isActive": true,
       "excludeFromTotal": false,
-      "createdAt": "2026-06-30T07:34:59.382995Z",
+      "createdAt": "2026-06-30T08:34:00.989255Z",
       "targetAmount": null,
       "targetDate": null,
       "remainingAmount": null,
@@ -43,9 +43,9 @@
       "isDefault": false,
       "isActive": true,
       "excludeFromTotal": true,
-      "createdAt": "2026-04-30T07:34:59.382995Z",
+      "createdAt": "2026-04-30T08:34:00.989255Z",
       "targetAmount": 20000000.0,
-      "targetDate": "2026-12-19T07:34:59.382995Z",
+      "targetDate": "2026-12-19T08:34:00.989255Z",
       "remainingAmount": 14444000.0,
       "progressPercent": 27.78,
       "daysLeft": -12,
@@ -69,7 +69,7 @@
       "isDefault": false,
       "isActive": true,
       "excludeFromTotal": false,
-      "createdAt": "2026-07-31T07:34:59.382995Z",
+      "createdAt": "2026-07-31T08:34:00.989255Z",
       "targetAmount": null,
       "targetDate": null,
       "remainingAmount": null,
@@ -95,9 +95,9 @@
       "isDefault": false,
       "isActive": true,
       "excludeFromTotal": true,
-      "createdAt": "2026-06-30T07:34:59.382995Z",
+      "createdAt": "2026-06-30T08:34:00.989255Z",
       "targetAmount": 60000000.0,
-      "targetDate": "2027-06-30T07:34:59.382995Z",
+      "targetDate": "2027-06-30T08:34:00.989255Z",
       "remainingAmount": 25000000.0,
       "progressPercent": 58.33,
       "daysLeft": 181,
@@ -121,9 +121,9 @@
       "isDefault": false,
       "isActive": true,
       "excludeFromTotal": true,
-      "createdAt": "2026-08-31T07:34:59.382995Z",
+      "createdAt": "2026-08-31T08:34:00.989255Z",
       "targetAmount": 100000000.0,
-      "targetDate": "2028-02-29T07:34:59.382995Z",
+      "targetDate": "2028-02-29T08:34:00.989255Z",
       "remainingAmount": 82000000.0,
       "progressPercent": 18.0,
       "daysLeft": 425,
@@ -147,7 +147,7 @@
       "isDefault": false,
       "isActive": true,
       "excludeFromTotal": false,
-      "createdAt": "2026-06-30T07:34:59.382995Z",
+      "createdAt": "2026-06-30T08:34:00.989255Z",
       "targetAmount": null,
       "targetDate": null,
       "remainingAmount": null,
@@ -173,7 +173,7 @@
       "isDefault": false,
       "isActive": true,
       "excludeFromTotal": false,
-      "createdAt": "2026-09-30T07:34:59.382995Z",
+      "createdAt": "2026-09-30T08:34:00.989255Z",
       "targetAmount": null,
       "targetDate": null,
       "remainingAmount": null,
@@ -188,7 +188,7 @@
   ],
   "transactions": [
     {
-      "id": "fe2ec2f1-14e5-42cb-b464-794c3395473e",
+      "id": "08025a1f-7347-44a4-bc11-5fcb5be9a43d",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c4",
@@ -199,7 +199,7 @@
       "amount": 2500000.0,
       "transactionType": 2,
       "transactionTypeName": "Chi tiêu",
-      "transactionDate": "2027-01-10T07:34:59.382995Z",
+      "transactionDate": "2027-01-10T08:34:00.989255Z",
       "note": "Đặt cọc chuyến du lịch",
       "counterparty": null,
       "dueDate": null,
@@ -210,10 +210,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "257d0a9e-fd05-46db-b27e-bab582cdaacb",
+      "id": "cd5c97d0-26c4-4b6d-b497-5785f4971b05",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c2",
@@ -235,10 +235,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "7e98268d-31cd-4242-9b74-0a86cd5c6ff7",
+      "id": "b33659fa-433f-41de-a458-5e024f8955b5",
       "walletId": "d0000000-0000-0000-0000-0000000000a3",
       "walletName": "Momo",
       "categoryId": "d0000000-0000-0000-0000-0000000000c9",
@@ -249,7 +249,7 @@
       "amount": 299000.0,
       "transactionType": 2,
       "transactionTypeName": "Chi tiêu",
-      "transactionDate": "2027-01-03T07:34:59.382995Z",
+      "transactionDate": "2027-01-03T08:34:00.989255Z",
       "note": "Gia hạn gói cước",
       "counterparty": null,
       "dueDate": null,
@@ -260,10 +260,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "2f4786df-172b-4d21-8e99-61b2c8401493",
+      "id": "1224cfcf-d360-4611-b076-dcd4edecf810",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000df",
@@ -285,10 +285,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "c0f6b423-1de5-4929-a56f-15d2cbbaa9c5",
+      "id": "75f5dfa2-894e-438c-a656-bc91c8abfe1c",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000dd",
@@ -310,10 +310,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "334f4aa8-90ea-4e5b-ab64-b1285087b4e4",
+      "id": "2599ee7c-4876-4eef-9d37-187bf60e3a45",
       "walletId": "d0000000-0000-0000-0000-0000000000a1",
       "walletName": "Tiền mặt",
       "categoryId": "d0000000-0000-0000-0000-0000000000cc",
@@ -335,10 +335,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "3cf29444-3f6b-4560-976a-e7980407bda9",
+      "id": "0d3209de-deec-4c0c-956b-7b0c3e1b5263",
       "walletId": "d0000000-0000-0000-0000-0000000000a1",
       "walletName": "Tiền mặt",
       "categoryId": "d0000000-0000-0000-0000-0000000000c7",
@@ -360,10 +360,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "ed703688-2fd6-433b-8fc7-feec96d0f5fc",
+      "id": "abf946d9-d9ad-4276-bb30-246f0c89211d",
       "walletId": "d0000000-0000-0000-0000-0000000000a3",
       "walletName": "Momo",
       "categoryId": "d0000000-0000-0000-0000-0000000000ca",
@@ -385,10 +385,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "f92a1b78-20da-4836-83be-5ef08244bc51",
+      "id": "9e07663e-446e-4fb4-9a6a-50a706b5f5e8",
       "walletId": "d0000000-0000-0000-0000-0000000000a1",
       "walletName": "Tiền mặt",
       "categoryId": "d0000000-0000-0000-0000-0000000000c1",
@@ -410,10 +410,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "025cf7a5-3184-4930-a6e4-5abe78a4227c",
+      "id": "0d6796d8-76d3-4b15-a696-568238e6e884",
       "walletId": "d0000000-0000-0000-0000-0000000000a1",
       "walletName": "Tiền mặt",
       "categoryId": "d0000000-0000-0000-0000-0000000000c1",
@@ -435,10 +435,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "71ea4944-a372-412b-89d9-7c439aa57596",
+      "id": "e85a6aba-0375-4762-8dab-a8f68b407af3",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c4",
@@ -460,35 +460,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "b0c816c1-2607-436d-9dd3-6d0915f93b6f",
-      "walletId": "d0000000-0000-0000-0000-0000000000a3",
-      "walletName": "Momo",
-      "categoryId": "d0000000-0000-0000-0000-0000000000cb",
-      "categoryName": "Giải trí",
-      "categoryIcon": "movie",
-      "categoryColor": "#EC4899",
-      "description": "Giải trí",
-      "amount": 240000.0,
-      "transactionType": 2,
-      "transactionTypeName": "Chi tiêu",
-      "transactionDate": "2026-12-10T00:00:00Z",
-      "note": "Vé xem phim",
-      "counterparty": null,
-      "dueDate": null,
-      "transferGroupId": null,
-      "counterWalletId": null,
-      "counterWalletName": null,
-      "isTransfer": false,
-      "isAdjustment": false,
-      "isRecurring": false,
-      "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
-    },
-    {
-      "id": "ede9f025-a271-4bc6-bd33-54adf972a9b8",
+      "id": "fba5f0d7-7ed5-4570-be1d-b0a3e19e31d5",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000ce",
@@ -510,22 +485,22 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "c04a3ab6-455d-4e36-8898-1c90227174dd",
+      "id": "d0fa09ab-0381-4324-9eda-f3212e205822",
       "walletId": "d0000000-0000-0000-0000-0000000000a3",
       "walletName": "Momo",
-      "categoryId": "d0000000-0000-0000-0000-0000000000c3",
-      "categoryName": "Di chuyển",
-      "categoryIcon": "directions_car",
-      "categoryColor": "#0EA5E9",
-      "description": "Di chuyển",
-      "amount": 320000.0,
+      "categoryId": "d0000000-0000-0000-0000-0000000000cb",
+      "categoryName": "Giải trí",
+      "categoryIcon": "movie",
+      "categoryColor": "#EC4899",
+      "description": "Giải trí",
+      "amount": 240000.0,
       "transactionType": 2,
       "transactionTypeName": "Chi tiêu",
-      "transactionDate": "2026-12-09T00:00:00Z",
-      "note": "Grab đi làm",
+      "transactionDate": "2026-12-10T00:00:00Z",
+      "note": "Vé xem phim",
       "counterparty": null,
       "dueDate": null,
       "transferGroupId": null,
@@ -535,10 +510,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "b0164641-2c4e-4c2b-ac33-36cfb7f73e5d",
+      "id": "4543bee3-1fc6-45e3-9340-51e3f7726301",
       "walletId": "d0000000-0000-0000-0000-0000000000a5",
       "walletName": "Ví USD",
       "categoryId": "d0000000-0000-0000-0000-0000000000ce",
@@ -560,10 +535,35 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "c87ef573-55bf-495d-a49e-b2446eaa62bb",
+      "id": "5df2ab49-9a52-42ac-bdd0-b609e23501ee",
+      "walletId": "d0000000-0000-0000-0000-0000000000a3",
+      "walletName": "Momo",
+      "categoryId": "d0000000-0000-0000-0000-0000000000c3",
+      "categoryName": "Di chuyển",
+      "categoryIcon": "directions_car",
+      "categoryColor": "#0EA5E9",
+      "description": "Di chuyển",
+      "amount": 320000.0,
+      "transactionType": 2,
+      "transactionTypeName": "Chi tiêu",
+      "transactionDate": "2026-12-09T00:00:00Z",
+      "note": "Grab đi làm",
+      "counterparty": null,
+      "dueDate": null,
+      "transferGroupId": null,
+      "counterWalletId": null,
+      "counterWalletName": null,
+      "isTransfer": false,
+      "isAdjustment": false,
+      "isRecurring": false,
+      "createdByName": null,
+      "createdAt": "2026-12-31T08:34:00.989255Z"
+    },
+    {
+      "id": "33896bd2-0035-4646-b08d-74701b749d41",
       "walletId": "d0000000-0000-0000-0000-0000000000a3",
       "walletName": "Momo",
       "categoryId": "d0000000-0000-0000-0000-0000000000c1",
@@ -585,10 +585,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "05006baa-2ab8-4edc-9ef3-4be1b6e89c78",
+      "id": "02f0d424-9681-4b2d-a982-24aa3b3ddbc3",
       "walletId": "d0000000-0000-0000-0000-0000000000a1",
       "walletName": "Tiền mặt",
       "categoryId": "d0000000-0000-0000-0000-0000000000c8",
@@ -610,10 +610,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "35bbff66-aa86-4677-b655-53772eb939be",
+      "id": "5668570a-bc07-4f09-86cb-5f91e7821a4d",
       "walletId": "d0000000-0000-0000-0000-0000000000a3",
       "walletName": "Momo",
       "categoryId": "d0000000-0000-0000-0000-0000000000c9",
@@ -635,35 +635,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "1ec225e9-10b1-47a3-88e8-cd7cdfc7eda7",
-      "walletId": "d0000000-0000-0000-0000-0000000000a1",
-      "walletName": "Tiền mặt",
-      "categoryId": "d0000000-0000-0000-0000-0000000000c1",
-      "categoryName": "Ăn uống",
-      "categoryIcon": "restaurant",
-      "categoryColor": "#F97316",
-      "description": "Ăn uống",
-      "amount": 1200000.0,
-      "transactionType": 2,
-      "transactionTypeName": "Chi tiêu",
-      "transactionDate": "2026-12-06T00:00:00Z",
-      "note": "Đi chợ đầu tháng",
-      "counterparty": null,
-      "dueDate": null,
-      "transferGroupId": null,
-      "counterWalletId": null,
-      "counterWalletName": null,
-      "isTransfer": false,
-      "isAdjustment": false,
-      "isRecurring": false,
-      "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
-    },
-    {
-      "id": "0828dc6f-6aaf-43fb-8c81-0e921bd2b0a4",
+      "id": "e96bc43d-bead-4762-be7a-84c8784fdeb1",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c9",
@@ -685,10 +660,35 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "45fa567f-03b6-44d8-a309-f3ff9cf6733b",
+      "id": "fb376540-0652-456f-8105-03f5742f60ff",
+      "walletId": "d0000000-0000-0000-0000-0000000000a1",
+      "walletName": "Tiền mặt",
+      "categoryId": "d0000000-0000-0000-0000-0000000000db",
+      "categoryName": "Đi chợ",
+      "categoryIcon": "shopping_cart",
+      "categoryColor": "#FDBA74",
+      "description": "Đi chợ",
+      "amount": 1200000.0,
+      "transactionType": 2,
+      "transactionTypeName": "Chi tiêu",
+      "transactionDate": "2026-12-06T00:00:00Z",
+      "note": "Đi chợ đầu tháng",
+      "counterparty": null,
+      "dueDate": null,
+      "transferGroupId": null,
+      "counterWalletId": null,
+      "counterWalletName": null,
+      "isTransfer": false,
+      "isAdjustment": false,
+      "isRecurring": false,
+      "createdByName": null,
+      "createdAt": "2026-12-31T08:34:00.989255Z"
+    },
+    {
+      "id": "0d3879cb-dc50-4e2f-b17c-4a103d0507fa",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c2",
@@ -710,57 +710,7 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
-    },
-    {
-      "id": "e2d826ef-fc98-4f20-a0d0-5ecf4eefe59f",
-      "walletId": "d0000000-0000-0000-0000-0000000000a5",
-      "walletName": "Ví USD",
-      "categoryId": "d0000000-0000-0000-0000-0000000000c4",
-      "categoryName": "Mua sắm",
-      "categoryIcon": "shopping_bag",
-      "categoryColor": "#8B5CF6",
-      "description": "Mua sắm",
-      "amount": 40.0,
-      "transactionType": 2,
-      "transactionTypeName": "Chi tiêu",
-      "transactionDate": "2026-12-04T00:00:00Z",
-      "note": "Mua sách nước ngoài",
-      "counterparty": null,
-      "dueDate": null,
-      "transferGroupId": null,
-      "counterWalletId": null,
-      "counterWalletName": null,
-      "isTransfer": false,
-      "isAdjustment": false,
-      "isRecurring": false,
-      "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
-    },
-    {
-      "id": "d0000000-0000-0000-0000-0000000000f5",
-      "walletId": "d0000000-0000-0000-0000-0000000000a2",
-      "walletName": "Vietcombank",
-      "categoryId": null,
-      "categoryName": null,
-      "categoryIcon": null,
-      "categoryColor": null,
-      "description": "Chuyển tiền đi",
-      "amount": 5000000.0,
-      "transactionType": 4,
-      "transactionTypeName": "Chuyển đi",
-      "transactionDate": "2026-12-04T00:00:00Z",
-      "note": null,
-      "counterparty": null,
-      "dueDate": null,
-      "transferGroupId": "d0000000-0000-0000-0000-0000000000f4",
-      "counterWalletId": "d0000000-0000-0000-0000-0000000000a4",
-      "counterWalletName": "Mua xe máy",
-      "isTransfer": true,
-      "isAdjustment": false,
-      "isRecurring": false,
-      "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
       "id": "d0000000-0000-0000-0000-0000000000f6",
@@ -785,49 +735,24 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "d0000000-0000-0000-0000-0000000000f3",
-      "walletId": "d0000000-0000-0000-0000-0000000000a1",
-      "walletName": "Tiền mặt",
-      "categoryId": null,
-      "categoryName": null,
-      "categoryIcon": null,
-      "categoryColor": null,
-      "description": "Nhận tiền chuyển",
-      "amount": 3000000.0,
-      "transactionType": 5,
-      "transactionTypeName": "Nhận về",
-      "transactionDate": "2026-12-03T00:00:00Z",
-      "note": null,
+      "id": "57641684-cc42-4e49-82a5-29c3ae7eadfa",
+      "walletId": "d0000000-0000-0000-0000-0000000000a5",
+      "walletName": "Ví USD",
+      "categoryId": "d0000000-0000-0000-0000-0000000000c4",
+      "categoryName": "Mua sắm",
+      "categoryIcon": "shopping_bag",
+      "categoryColor": "#8B5CF6",
+      "description": "Mua sắm",
+      "amount": 40.0,
+      "transactionType": 2,
+      "transactionTypeName": "Chi tiêu",
+      "transactionDate": "2026-12-04T00:00:00Z",
+      "note": "Mua sách nước ngoài",
       "counterparty": null,
       "dueDate": null,
-      "transferGroupId": "d0000000-0000-0000-0000-0000000000f1",
-      "counterWalletId": "d0000000-0000-0000-0000-0000000000a2",
-      "counterWalletName": "Vietcombank",
-      "isTransfer": true,
-      "isAdjustment": false,
-      "isRecurring": false,
-      "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
-    },
-    {
-      "id": "d968aac1-0bfe-4626-86b9-5ce99d39e883",
-      "walletId": "d0000000-0000-0000-0000-0000000000a2",
-      "walletName": "Vietcombank",
-      "categoryId": "d0000000-0000-0000-0000-0000000000de",
-      "categoryName": "Cho vay",
-      "categoryIcon": "lend",
-      "categoryColor": "#F97316",
-      "description": "Cho vay",
-      "amount": 1500000.0,
-      "transactionType": 6,
-      "transactionTypeName": "Vay/Nợ",
-      "transactionDate": "2026-12-03T00:00:00Z",
-      "note": "Cho mượn đóng học phí",
-      "counterparty": "Lan",
-      "dueDate": "2026-12-25T00:00:00Z",
       "transferGroupId": null,
       "counterWalletId": null,
       "counterWalletName": null,
@@ -835,7 +760,32 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000f5",
+      "walletId": "d0000000-0000-0000-0000-0000000000a2",
+      "walletName": "Vietcombank",
+      "categoryId": null,
+      "categoryName": null,
+      "categoryIcon": null,
+      "categoryColor": null,
+      "description": "Chuyển tiền đi",
+      "amount": 5000000.0,
+      "transactionType": 4,
+      "transactionTypeName": "Chuyển đi",
+      "transactionDate": "2026-12-04T00:00:00Z",
+      "note": null,
+      "counterparty": null,
+      "dueDate": null,
+      "transferGroupId": "d0000000-0000-0000-0000-0000000000f4",
+      "counterWalletId": "d0000000-0000-0000-0000-0000000000a4",
+      "counterWalletName": "Mua xe máy",
+      "isTransfer": true,
+      "isAdjustment": false,
+      "isRecurring": false,
+      "createdByName": null,
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
       "id": "d0000000-0000-0000-0000-0000000000f2",
@@ -860,10 +810,60 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "2ca4e078-6d3a-4da4-bbb6-49d30aade536",
+      "id": "d0000000-0000-0000-0000-0000000000f3",
+      "walletId": "d0000000-0000-0000-0000-0000000000a1",
+      "walletName": "Tiền mặt",
+      "categoryId": null,
+      "categoryName": null,
+      "categoryIcon": null,
+      "categoryColor": null,
+      "description": "Nhận tiền chuyển",
+      "amount": 3000000.0,
+      "transactionType": 5,
+      "transactionTypeName": "Nhận về",
+      "transactionDate": "2026-12-03T00:00:00Z",
+      "note": null,
+      "counterparty": null,
+      "dueDate": null,
+      "transferGroupId": "d0000000-0000-0000-0000-0000000000f1",
+      "counterWalletId": "d0000000-0000-0000-0000-0000000000a2",
+      "counterWalletName": "Vietcombank",
+      "isTransfer": true,
+      "isAdjustment": false,
+      "isRecurring": false,
+      "createdByName": null,
+      "createdAt": "2026-12-31T08:34:00.989255Z"
+    },
+    {
+      "id": "2a4670b9-9b90-4759-962d-2d377c6f985b",
+      "walletId": "d0000000-0000-0000-0000-0000000000a2",
+      "walletName": "Vietcombank",
+      "categoryId": "d0000000-0000-0000-0000-0000000000de",
+      "categoryName": "Cho vay",
+      "categoryIcon": "lend",
+      "categoryColor": "#F97316",
+      "description": "Cho vay",
+      "amount": 1500000.0,
+      "transactionType": 6,
+      "transactionTypeName": "Vay/Nợ",
+      "transactionDate": "2026-12-03T00:00:00Z",
+      "note": "Cho mượn đóng học phí",
+      "counterparty": "Lan",
+      "dueDate": "2026-12-25T00:00:00Z",
+      "transferGroupId": null,
+      "counterWalletId": null,
+      "counterWalletName": null,
+      "isTransfer": false,
+      "isAdjustment": false,
+      "isRecurring": false,
+      "createdByName": null,
+      "createdAt": "2026-12-31T08:34:00.989255Z"
+    },
+    {
+      "id": "6cd0e910-eac9-42f0-8a3e-133bc3ff234d",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c6",
@@ -885,10 +885,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "0eff6e76-ad0c-45be-b502-acdb411ee7d0",
+      "id": "a57f5d0d-e592-4507-a543-d2d1ce1f017f",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c5",
@@ -910,10 +910,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "a381a254-5de3-4a5c-924e-e5ae142d5e44",
+      "id": "081fb54f-5c2d-4c8e-a1fc-f65e5a3fb28f",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000cd",
@@ -935,10 +935,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "29a65fcd-438d-4254-8eba-1d9ecd49c9b8",
+      "id": "9c39f17d-7678-4805-bd98-e0f3516db5cc",
       "walletId": "d0000000-0000-0000-0000-0000000000a1",
       "walletName": "Tiền mặt",
       "categoryId": "d0000000-0000-0000-0000-0000000000cc",
@@ -960,10 +960,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "3fe55392-9d00-4fd2-b2d3-2e8720ce7f14",
+      "id": "d1dfa493-3971-41ff-b705-01db46db14c7",
       "walletId": "d0000000-0000-0000-0000-0000000000a3",
       "walletName": "Momo",
       "categoryId": "d0000000-0000-0000-0000-0000000000cb",
@@ -985,10 +985,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "e4a2098f-edc8-459e-a8aa-9f0d93bc6d4b",
+      "id": "7cb0355a-aea2-4bdc-b411-3c780472ae48",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000ce",
@@ -1010,10 +1010,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "da2ab953-212b-4ac1-b21f-c8a573600040",
+      "id": "da0a7b9e-6671-4644-b1c5-5c36dce8571c",
       "walletId": "d0000000-0000-0000-0000-0000000000a3",
       "walletName": "Momo",
       "categoryId": "d0000000-0000-0000-0000-0000000000c3",
@@ -1035,10 +1035,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "1af87e2f-f096-49f2-9a92-7f9b9136fb06",
+      "id": "679da3fd-60d7-49b8-9078-263da27734b2",
       "walletId": "d0000000-0000-0000-0000-0000000000a5",
       "walletName": "Ví USD",
       "categoryId": "d0000000-0000-0000-0000-0000000000cf",
@@ -1060,10 +1060,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "72403a94-b91e-400b-b237-2a82a6e80600",
+      "id": "a2919b43-1806-43c1-bf82-2408e0adf989",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000ca",
@@ -1085,10 +1085,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "47257be0-032a-422d-87de-3e1abe55cc60",
+      "id": "3b981eaa-42a3-4d8a-acc3-4bc2179e0830",
       "walletId": "d0000000-0000-0000-0000-0000000000a1",
       "walletName": "Tiền mặt",
       "categoryId": "d0000000-0000-0000-0000-0000000000c1",
@@ -1110,10 +1110,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "37e82f31-085f-476a-b49d-f552c53dfd2d",
+      "id": "df7e5f0b-7fdb-463d-9b55-f535829d023c",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c9",
@@ -1135,10 +1135,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "988948cb-4eb1-40a8-b467-6731771e1232",
+      "id": "5336ab52-2d2c-4739-a4b0-d54deb1bdb3c",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c9",
@@ -1160,10 +1160,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "7accae71-b4d7-4420-9e9e-edf0ca4d5558",
+      "id": "d3f2198f-5fb2-49f4-9f02-e3b4818fdfd5",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c2",
@@ -1185,10 +1185,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "d0e4d1e9-b97b-42f9-8824-8154a00b040b",
+      "id": "13526177-3a88-47bc-b8c0-d797d78fc2fc",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000cf",
@@ -1210,10 +1210,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "4092ca3b-f1e3-4b9d-9be3-361b34d2badb",
+      "id": "fd740001-a3c4-40c4-8b3e-903f3900da36",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c5",
@@ -1235,10 +1235,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "b8925874-ca5f-4cc1-9d57-e9a0ec2b6db5",
+      "id": "f692ee89-0f2e-4472-a576-445e7bc97138",
       "walletId": "d0000000-0000-0000-0000-0000000000a1",
       "walletName": "Tiền mặt",
       "categoryId": "d0000000-0000-0000-0000-0000000000c8",
@@ -1260,10 +1260,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "06c2930c-4fde-4152-b3fa-29a5d9ca188d",
+      "id": "f13637d8-8285-44a6-a39c-6b8035e81710",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000cc",
@@ -1285,10 +1285,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "47824752-bfe6-4934-b4d1-852c5e186aed",
+      "id": "bc04d9ff-2711-46d6-8bb4-49952f91cc6a",
       "walletId": "d0000000-0000-0000-0000-0000000000a3",
       "walletName": "Momo",
       "categoryId": "d0000000-0000-0000-0000-0000000000cb",
@@ -1310,10 +1310,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "61443bce-b19a-4c81-aa7a-918cb9d8ddef",
+      "id": "17ec9733-60af-482d-990b-8ad6fde927e5",
       "walletId": "d0000000-0000-0000-0000-0000000000a1",
       "walletName": "Tiền mặt",
       "categoryId": "d0000000-0000-0000-0000-0000000000c1",
@@ -1335,10 +1335,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "ea123c70-ac07-4e2f-be49-17e1c66738e7",
+      "id": "7ced4a33-443e-4e52-a283-27900b0d5795",
       "walletId": "d0000000-0000-0000-0000-0000000000a3",
       "walletName": "Momo",
       "categoryId": "d0000000-0000-0000-0000-0000000000c3",
@@ -1360,10 +1360,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "beb1b507-85ab-478b-b722-ef6e691c4c38",
+      "id": "5877de5c-f09c-43d6-9371-bf9cabe71c60",
       "walletId": "d0000000-0000-0000-0000-0000000000a1",
       "walletName": "Tiền mặt",
       "categoryId": "d0000000-0000-0000-0000-0000000000c1",
@@ -1385,10 +1385,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "d59590ae-e2fa-4f62-a6a6-7f5f9decc15e",
+      "id": "6afd0cc0-c004-451f-98b1-8e909e68f7d2",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c9",
@@ -1410,10 +1410,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "2beb6515-ec0e-4dd0-9ec9-c0b45933fb9f",
+      "id": "d1a27be6-9053-4b06-9d5e-de6dc2dcd0f0",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c2",
@@ -1435,10 +1435,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "71b655a3-c626-45ee-b7f6-8ce34a07ded1",
+      "id": "3263d202-8deb-4ff3-b172-971010ec104e",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c5",
@@ -1460,10 +1460,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "22643316-5cb3-464a-b426-6e6f308995ce",
+      "id": "db8e02aa-be2b-42b3-b329-88eccf1b501b",
       "walletId": "d0000000-0000-0000-0000-0000000000a1",
       "walletName": "Tiền mặt",
       "categoryId": "d0000000-0000-0000-0000-0000000000c8",
@@ -1485,10 +1485,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "eccbec9c-76c9-46fc-a800-775b3053fd8f",
+      "id": "9540ba2d-6c14-4d07-829e-73fae3f7b966",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000cc",
@@ -1510,10 +1510,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "0176b0d5-5e7f-49d9-a0a6-4fc7e17133f6",
+      "id": "e3758890-1d67-492a-8ddf-80037fbc3b2d",
       "walletId": "d0000000-0000-0000-0000-0000000000a3",
       "walletName": "Momo",
       "categoryId": "d0000000-0000-0000-0000-0000000000cb",
@@ -1535,10 +1535,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "ef5d75d0-2af3-4ad9-835d-6838a4444f3a",
+      "id": "6988f073-b1cc-4bf1-8223-e161977410c7",
       "walletId": "d0000000-0000-0000-0000-0000000000a1",
       "walletName": "Tiền mặt",
       "categoryId": "d0000000-0000-0000-0000-0000000000c1",
@@ -1560,10 +1560,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "3e04fc6f-ff01-45ca-ad2a-38daa89f3852",
+      "id": "c74c5e89-4cc0-4adf-a3b4-c72c70d4a4a0",
       "walletId": "d0000000-0000-0000-0000-0000000000a3",
       "walletName": "Momo",
       "categoryId": "d0000000-0000-0000-0000-0000000000c3",
@@ -1585,10 +1585,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "0406d970-0b92-440e-a42f-367dda61540c",
+      "id": "02f13962-8f69-49a9-b628-a542af84384a",
       "walletId": "d0000000-0000-0000-0000-0000000000a1",
       "walletName": "Tiền mặt",
       "categoryId": "d0000000-0000-0000-0000-0000000000c1",
@@ -1610,10 +1610,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "09bd2aa1-6001-44d0-ac66-33a1774f8fa0",
+      "id": "14749644-4ba8-4674-a1da-4d5da0475f4a",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c9",
@@ -1635,10 +1635,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "8a38a10a-35d2-4a0c-add9-244df0228cac",
+      "id": "87fe08ef-dcd8-4ad1-8479-5eac1ab6cc22",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c2",
@@ -1660,10 +1660,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "1d5a869e-fab6-4a3d-b70d-7c303823d393",
+      "id": "eee03c33-95b5-4b8b-926c-e7d483f259cc",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c5",
@@ -1685,10 +1685,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "6e7e7450-85e2-4238-8aa3-384e1289e803",
+      "id": "3cdb9b29-02b3-4e31-abf6-8489fcdcd9c8",
       "walletId": "d0000000-0000-0000-0000-0000000000a1",
       "walletName": "Tiền mặt",
       "categoryId": "d0000000-0000-0000-0000-0000000000c8",
@@ -1710,10 +1710,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "0a2e3d15-93b9-448b-96ce-df80d96bcdc1",
+      "id": "65eed9c8-e81f-4c8a-bdb5-f90a625c67e5",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000cc",
@@ -1735,10 +1735,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "8516e6ed-123b-497f-9629-26a046ff266e",
+      "id": "1028c6e1-8fb6-41fc-b7c4-2e47f522e762",
       "walletId": "d0000000-0000-0000-0000-0000000000a3",
       "walletName": "Momo",
       "categoryId": "d0000000-0000-0000-0000-0000000000cb",
@@ -1760,10 +1760,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "62b59ccc-85d0-44e8-8346-88d463b43d1d",
+      "id": "4d645672-a9d9-446c-9384-50fdc17e4b20",
       "walletId": "d0000000-0000-0000-0000-0000000000a1",
       "walletName": "Tiền mặt",
       "categoryId": "d0000000-0000-0000-0000-0000000000c1",
@@ -1785,10 +1785,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "fcbd278f-b367-4451-a692-8c87a14b296b",
+      "id": "851ce935-af14-4f38-934c-9a4208c1ffac",
       "walletId": "d0000000-0000-0000-0000-0000000000a3",
       "walletName": "Momo",
       "categoryId": "d0000000-0000-0000-0000-0000000000c3",
@@ -1810,10 +1810,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "da7c73ed-2d9f-4860-8391-8f96ed52b598",
+      "id": "19077fa0-bf9d-4a5c-9a03-8749685dbb51",
       "walletId": "d0000000-0000-0000-0000-0000000000a1",
       "walletName": "Tiền mặt",
       "categoryId": "d0000000-0000-0000-0000-0000000000c1",
@@ -1835,10 +1835,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "0bf09331-bc55-4986-8cf4-0ee8227cb90a",
+      "id": "d0739954-e17e-4e1d-bb89-278f42fb45f0",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c9",
@@ -1860,10 +1860,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "db836d15-e4f1-4de5-971f-14604e240c1b",
+      "id": "f4a746d7-5e1a-4901-96b5-da8bea4ad7d6",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c2",
@@ -1885,10 +1885,10 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
-      "id": "ee9d685d-8419-4c42-a453-e6ee89de64a5",
+      "id": "76d0d4e0-04aa-4532-a99b-1349277bfa91",
       "walletId": "d0000000-0000-0000-0000-0000000000a2",
       "walletName": "Vietcombank",
       "categoryId": "d0000000-0000-0000-0000-0000000000c5",
@@ -1910,12 +1910,12 @@
       "isAdjustment": false,
       "isRecurring": false,
       "createdByName": null,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     }
   ],
   "budgets": [
     {
-      "id": "3620a44f-d0c8-46dd-8723-db1595e4edf8",
+      "id": "7e9ae6ac-5643-4126-ae7d-49f2a6d006d3",
       "customerId": "d0000000-0000-0000-0000-000000000001",
       "walletId": null,
       "walletName": null,
@@ -1933,7 +1933,7 @@
       "categoryId": "d0000000-0000-0000-0000-0000000000c1",
       "categoryName": "Ăn uống",
       "isActive": true,
-      "createdAt": "2026-12-31T07:35:00.95453Z"
+      "createdAt": "2026-12-31T08:34:02.814146Z"
     },
     {
       "id": "d0000000-0000-0000-0000-0000000000da",
@@ -1954,7 +1954,7 @@
       "categoryId": "d0000000-0000-0000-0000-0000000000c8",
       "categoryName": "Cà phê",
       "isActive": true,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
       "id": "d0000000-0000-0000-0000-0000000000d1",
@@ -1975,7 +1975,7 @@
       "categoryId": "d0000000-0000-0000-0000-0000000000c1",
       "categoryName": "Ăn uống",
       "isActive": true,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
       "id": "d0000000-0000-0000-0000-0000000000d5",
@@ -1996,7 +1996,7 @@
       "categoryId": null,
       "categoryName": null,
       "isActive": true,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
       "id": "d0000000-0000-0000-0000-0000000000d3",
@@ -2017,7 +2017,7 @@
       "categoryId": "d0000000-0000-0000-0000-0000000000c4",
       "categoryName": "Mua sắm",
       "isActive": true,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
       "id": "d0000000-0000-0000-0000-0000000000d8",
@@ -2038,7 +2038,7 @@
       "categoryId": "d0000000-0000-0000-0000-0000000000cc",
       "categoryName": "Con cái",
       "isActive": true,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
       "id": "d0000000-0000-0000-0000-0000000000d7",
@@ -2059,7 +2059,7 @@
       "categoryId": "d0000000-0000-0000-0000-0000000000cb",
       "categoryName": "Giải trí",
       "isActive": true,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
       "id": "d0000000-0000-0000-0000-0000000000d6",
@@ -2080,7 +2080,7 @@
       "categoryId": "d0000000-0000-0000-0000-0000000000c9",
       "categoryName": "Hoá đơn & Tiện ích",
       "isActive": true,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
       "id": "d0000000-0000-0000-0000-0000000000d4",
@@ -2101,7 +2101,7 @@
       "categoryId": null,
       "categoryName": null,
       "isActive": true,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
       "id": "d0000000-0000-0000-0000-0000000000d2",
@@ -2122,7 +2122,7 @@
       "categoryId": "d0000000-0000-0000-0000-0000000000c3",
       "categoryName": "Di chuyển",
       "isActive": true,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
     },
     {
       "id": "d0000000-0000-0000-0000-0000000000d9",
@@ -2143,7 +2143,324 @@
       "categoryId": "d0000000-0000-0000-0000-0000000000c1",
       "categoryName": "Ăn uống",
       "isActive": true,
-      "createdAt": "2026-12-31T07:34:59.382995Z"
+      "createdAt": "2026-12-31T08:34:00.989255Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": "d0000000-0000-0000-0000-0000000000c1",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Ăn uống",
+      "color": "#F97316",
+      "icon": "restaurant",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b1",
+      "categoryGroupName": "Chi tiêu thiết yếu",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 2,
+      "isActive": true,
+      "sortOrder": 1
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000c2",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Nhà cửa",
+      "color": "#EF4444",
+      "icon": "home",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b1",
+      "categoryGroupName": "Chi tiêu thiết yếu",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 2,
+      "isActive": true,
+      "sortOrder": 2
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000c3",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Di chuyển",
+      "color": "#0EA5E9",
+      "icon": "directions_car",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b1",
+      "categoryGroupName": "Chi tiêu thiết yếu",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 2,
+      "isActive": true,
+      "sortOrder": 3
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000c4",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Mua sắm",
+      "color": "#8B5CF6",
+      "icon": "shopping_bag",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b2",
+      "categoryGroupName": "Chi tiêu cá nhân",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 2,
+      "isActive": true,
+      "sortOrder": 4
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000c5",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Lương",
+      "color": "#22C55E",
+      "icon": "work",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b3",
+      "categoryGroupName": "Thu nhập",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 1,
+      "isActive": true,
+      "sortOrder": 5
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000c6",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Thưởng",
+      "color": "#14B8A6",
+      "icon": "star",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b3",
+      "categoryGroupName": "Thu nhập",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 1,
+      "isActive": true,
+      "sortOrder": 6
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000c7",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Vay mượn",
+      "color": "#F59E0B",
+      "icon": "handshake",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b2",
+      "categoryGroupName": "Chi tiêu cá nhân",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 3,
+      "isActive": true,
+      "sortOrder": 7
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000c9",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Hoá đơn & Tiện ích",
+      "color": "#64748B",
+      "icon": "receipt",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b1",
+      "categoryGroupName": "Chi tiêu thiết yếu",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 2,
+      "isActive": true,
+      "sortOrder": 8
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000ca",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Sức khoẻ",
+      "color": "#10B981",
+      "icon": "local_hospital",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b1",
+      "categoryGroupName": "Chi tiêu thiết yếu",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 2,
+      "isActive": true,
+      "sortOrder": 9
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000cb",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Giải trí",
+      "color": "#EC4899",
+      "icon": "movie",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b2",
+      "categoryGroupName": "Chi tiêu cá nhân",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 2,
+      "isActive": true,
+      "sortOrder": 10
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000cc",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Con cái",
+      "color": "#F472B6",
+      "icon": "child_care",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b1",
+      "categoryGroupName": "Chi tiêu thiết yếu",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 2,
+      "isActive": true,
+      "sortOrder": 11
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000cd",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Giáo dục",
+      "color": "#6366F1",
+      "icon": "school",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b2",
+      "categoryGroupName": "Chi tiêu cá nhân",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 2,
+      "isActive": true,
+      "sortOrder": 12
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000ce",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Đầu tư",
+      "color": "#0891B2",
+      "icon": "trending_up",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b2",
+      "categoryGroupName": "Chi tiêu cá nhân",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 2,
+      "isActive": true,
+      "sortOrder": 13
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000cf",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Thu nhập khác",
+      "color": "#84CC16",
+      "icon": "payments",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b3",
+      "categoryGroupName": "Thu nhập",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 1,
+      "isActive": true,
+      "sortOrder": 14
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000da",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Ăn sáng",
+      "color": "#FB923C",
+      "icon": "free_breakfast",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b1",
+      "categoryGroupName": "Chi tiêu thiết yếu",
+      "parentCategoryId": "d0000000-0000-0000-0000-0000000000c1",
+      "parentCategoryName": "Ăn uống",
+      "transactionType": 2,
+      "isActive": true,
+      "sortOrder": 15
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000c8",
+      "customerId": "d0000000-0000-0000-0000-000000000001",
+      "isSystem": false,
+      "name": "Cà phê",
+      "color": "#A855F7",
+      "icon": "coffee",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b2",
+      "categoryGroupName": "Chi tiêu cá nhân",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 2,
+      "isActive": true,
+      "sortOrder": 15
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000db",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Đi chợ",
+      "color": "#FDBA74",
+      "icon": "shopping_cart",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b1",
+      "categoryGroupName": "Chi tiêu thiết yếu",
+      "parentCategoryId": "d0000000-0000-0000-0000-0000000000c1",
+      "parentCategoryName": "Ăn uống",
+      "transactionType": 2,
+      "isActive": true,
+      "sortOrder": 16
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000dc",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Đi vay",
+      "color": "#F59E0B",
+      "icon": "borrow",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b4",
+      "categoryGroupName": "Vay/Nợ",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 3,
+      "isActive": true,
+      "sortOrder": 17
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000df",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Thu nợ",
+      "color": "#FBBF24",
+      "icon": "collect",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b4",
+      "categoryGroupName": "Vay/Nợ",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 3,
+      "isActive": true,
+      "sortOrder": 18
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000dd",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Trả nợ",
+      "color": "#EF4444",
+      "icon": "repay",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b4",
+      "categoryGroupName": "Vay/Nợ",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 6,
+      "isActive": true,
+      "sortOrder": 19
+    },
+    {
+      "id": "d0000000-0000-0000-0000-0000000000de",
+      "customerId": null,
+      "isSystem": true,
+      "name": "Cho vay",
+      "color": "#F97316",
+      "icon": "lend",
+      "categoryGroupId": "d0000000-0000-0000-0000-0000000000b4",
+      "categoryGroupName": "Vay/Nợ",
+      "parentCategoryId": null,
+      "parentCategoryName": null,
+      "transactionType": 6,
+      "isActive": true,
+      "sortOrder": 20
     }
   ],
   "totals": {

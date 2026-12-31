@@ -748,6 +748,8 @@
   "missingWallet": "Chưa chọn tài khoản",
   "missingDebtPerson": "Chưa nhập tên người vay/cho vay",
   "futureTransactionHint": "Ghi trước: số dư chỉ thay đổi khi tới ngày này.",
+  "budgetIncludesChildren": "Tính cả khoản chi ở danh mục con: {names}",
+  "@budgetIncludesChildren": {"placeholders": {"names": {"type": "String"}}},
   "addCategory": "Thêm danh mục",
   "editCategory": "Sửa danh mục",
   "categoryNameHint": "Tên danh mục",

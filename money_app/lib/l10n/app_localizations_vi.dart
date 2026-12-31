@@ -1693,6 +1693,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Ghi trước: số dư chỉ thay đổi khi tới ngày này.';
 
   @override
+  String budgetIncludesChildren(String names) {
+    return 'Tính cả khoản chi ở danh mục con: $names';
+  }
+
+  @override
   String get addCategory => 'Thêm danh mục';
 
   @override

@@ -548,6 +548,8 @@
   "missingWallet": "Choose an account",
   "missingDebtPerson": "Enter the borrower/lender name",
   "futureTransactionHint": "Scheduled: the balance changes only on this date.",
+  "budgetIncludesChildren": "Includes spending in subcategories: {names}",
+  "@budgetIncludesChildren": {"placeholders": {"names": {"type": "String"}}},
   "addCategory": "Add category",
   "editCategory": "Edit category",
   "categoryNameHint": "Category name",

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../wallet/domain/services/wallet_categories.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -502,7 +503,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
       context,
       MaterialPageRoute(
         builder: (_) => CategoryPickerPage(
-          categories: _categories,
+          categories: _categories.usableIn(_wallet, keep: _category?.id),
           selected: _category,
           initialTab: tabByType[_transactionType] ?? 0,
         ),

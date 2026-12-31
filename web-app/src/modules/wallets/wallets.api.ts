@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { http } from "@/shared/lib/http"
 import { useWrite } from "@/shared/lib/useWrite"
 
-export const WalletType = { Cash: 1, Bank: 2, EWallet: 3, Savings: 4 } as const
+export const WalletType = { Cash: 1, Bank: 2, EWallet: 3, Savings: 4, Credit: 5 } as const
 
 export interface Wallet {
   id: string
@@ -25,6 +25,15 @@ export interface Wallet {
   progressPercent?: number | null
   remainingAmount?: number | null
   daysLeft?: number | null
+  /** Ba trường của thẻ tín dụng. Số đang nợ là phần âm của `balance`. */
+  creditLimit?: number | null
+  statementDay?: number | null
+  paymentDueDay?: number | null
+  availableCredit?: number | null
+  /** Hạn trả gần nhất, dạng `2026-12-10`. */
+  nextDueDate?: string | null
+  /** Danh mục không dùng ở ví này. */
+  hiddenCategoryIds: string[]
   /** Có giá trị nghĩa là ví của người khác chia sẻ: 1 chỉ xem, 2 được ghi. */
   sharePermission?: number | null
   ownerName?: string | null
@@ -57,6 +66,11 @@ export interface UpdateWalletInput {
   /** 0 là bỏ mục tiêu. */
   targetAmount?: number
   targetDate?: string
+  creditLimit?: number
+  /** 0 là bỏ. */
+  statementDay?: number
+  paymentDueDay?: number
+  isActive?: boolean
 }
 
 export interface CreateWalletInput extends UpdateWalletInput {

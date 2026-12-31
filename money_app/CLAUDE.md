@@ -316,6 +316,18 @@ người dùng mà không báo lại chính máy vừa ghi.
 Chuyển tiền lúc mất mạng nằm trong hàng đợi dưới tên `transfer`, với id hai vế sinh tại máy; mã nhóm chính là
 id vế đi, ở cả app lẫn `TransactionService.CreateTransferAsync`.
 
+## Danh mục theo ví và gộp danh mục
+
+Màn nào cho chọn danh mục thì lọc qua `usableIn(wallet, keep: ...)`; `keep` là danh mục giao dịch đang sửa, thiếu nó thì
+mở giao dịch cũ ra là mất danh mục.
+
+Gộp danh mục cần có mạng: server chuyển giao dịch, ngân sách và danh mục con trong một transaction. Trước đó app đẩy hết
+hàng đợi lên; còn bản ghi chưa gửi nhắc tới danh mục nguồn thì không cho gộp, vì gửi sau sẽ trỏ vào danh mục đã xoá.
+
+`WalletLoaded.wallets` không có ví đã lưu trữ (nằm ở `archivedWallets`). Tra tên ví của giao dịch cũ thì dùng `allWallets`.
+
+Thêm cột vào `wallets_table` thì phải thêm cả vào `newColumns` của bước v3→v4 trong `app_database.dart`.
+
 ## Cache và làm mới
 
 `TransactionCubit` cache theo khoá (ví + khoảng thời gian) để đổi tab không gọi lại API. Khi đổi dữ

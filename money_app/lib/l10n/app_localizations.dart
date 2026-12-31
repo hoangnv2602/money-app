@@ -4387,6 +4387,264 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Gợi ý: {name}'**
   String suggestedCategory(String name);
+
+  /// No description provided for @walletTypeCredit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thẻ tín dụng'**
+  String get walletTypeCredit;
+
+  /// No description provided for @walletTypeCreditSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo dõi hạn mức, số nợ và ngày trả'**
+  String get walletTypeCreditSubtitle;
+
+  /// No description provided for @creditLimit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn mức'**
+  String get creditLimit;
+
+  /// No description provided for @creditOwed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang nợ'**
+  String get creditOwed;
+
+  /// No description provided for @creditOwedAtStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số nợ ban đầu'**
+  String get creditOwedAtStart;
+
+  /// No description provided for @creditOwedHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số nợ của kỳ sao kê gần nhất. Mỗi khoản chi bằng thẻ làm số nợ tăng lên, chuyển tiền từ ví khác vào thẻ là trả nợ.'**
+  String get creditOwedHelp;
+
+  /// No description provided for @creditAvailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn dùng được'**
+  String get creditAvailable;
+
+  /// No description provided for @statementDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày sao kê'**
+  String get statementDay;
+
+  /// No description provided for @paymentDueDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày trả nợ'**
+  String get paymentDueDay;
+
+  /// No description provided for @dayOfEveryMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày {day} hằng tháng'**
+  String dayOfEveryMonth(int day);
+
+  /// No description provided for @dayOfMonthNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng không có ngày này thì tính vào ngày cuối tháng.'**
+  String get dayOfMonthNote;
+
+  /// No description provided for @creditDueWhen.
+  ///
+  /// In vi, this message translates to:
+  /// **'{days, plural, =0{hôm nay} =1{ngày mai} other{sau {days} ngày}}'**
+  String creditDueWhen(int days);
+
+  /// No description provided for @creditDueTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}: hạn trả {when}'**
+  String creditDueTitle(String name, String when);
+
+  /// No description provided for @creditOwedAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang nợ {amount}'**
+  String creditOwedAmount(String amount);
+
+  /// No description provided for @nextDueDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn trả tới'**
+  String get nextDueDate;
+
+  /// No description provided for @payCredit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả nợ thẻ'**
+  String get payCredit;
+
+  /// No description provided for @archived.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu trữ'**
+  String get archived;
+
+  /// No description provided for @archiveWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu trữ ví'**
+  String get archiveWallet;
+
+  /// No description provided for @unarchiveWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng lại ví'**
+  String get unarchiveWallet;
+
+  /// No description provided for @archiveWalletTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu trữ ví {name}?'**
+  String archiveWalletTitle(String name);
+
+  /// No description provided for @archiveWalletMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví sẽ không còn trong danh sách chọn khi ghi giao dịch và không tính vào tổng số dư. Giao dịch cũ vẫn giữ nguyên trong sổ và báo cáo.\n\nGiao dịch định kỳ của ví này sẽ tắt. Khi dùng lại ví, bạn phải tự bật lại chúng.'**
+  String get archiveWalletMessage;
+
+  /// No description provided for @archivedWalletNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví này đã lưu trữ nên không ghi thêm giao dịch được.'**
+  String get archivedWalletNote;
+
+  /// No description provided for @walletEditHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kéo biểu tượng bên trái để đổi thứ tự. Tắt công tắc để không tính ví vào tổng.'**
+  String get walletEditHint;
+
+  /// No description provided for @walletCategories.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục của ví'**
+  String get walletCategories;
+
+  /// No description provided for @walletCategoriesAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng mọi danh mục'**
+  String get walletCategoriesAll;
+
+  /// No description provided for @walletCategoriesOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tắt {count} danh mục'**
+  String walletCategoriesOff(int count);
+
+  /// No description provided for @walletCategoriesHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục đã tắt không hiện ra khi ghi giao dịch vào ví này. Giao dịch cũ và báo cáo không thay đổi.'**
+  String get walletCategoriesHelp;
+
+  /// No description provided for @turnAllOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật tất cả'**
+  String get turnAllOn;
+
+  /// No description provided for @turnAllOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt tất cả'**
+  String get turnAllOff;
+
+  /// No description provided for @categoryWallets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng ở ví nào'**
+  String get categoryWallets;
+
+  /// No description provided for @categoryWalletsHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt ở ví nào thì danh mục không hiện ra khi ghi giao dịch vào ví đó. Giao dịch cũ và báo cáo không thay đổi.'**
+  String get categoryWalletsHelp;
+
+  /// No description provided for @mergeCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gộp vào danh mục khác'**
+  String get mergeCategory;
+
+  /// No description provided for @mergeAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gộp'**
+  String get mergeAction;
+
+  /// No description provided for @mergeCategoryTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gộp {source} vào {target}?'**
+  String mergeCategoryTitle(String source, String target);
+
+  /// No description provided for @mergeMovesTransactions.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} giao dịch chuyển sang {target}.'**
+  String mergeMovesTransactions(int count, String target);
+
+  /// No description provided for @mergeMovesChildren.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} danh mục con chuyển sang {target}.'**
+  String mergeMovesChildren(int count, String target);
+
+  /// No description provided for @mergeMovesBudgets.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} ngân sách chuyển sang {target}.'**
+  String mergeMovesBudgets(int count, String target);
+
+  /// No description provided for @mergeDropsBudgets.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} ngân sách bị bỏ vì {target} đã có ngân sách trong kỳ đó.'**
+  String mergeDropsBudgets(int count, String target);
+
+  /// No description provided for @mergeFinalNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục {source} sẽ bị xoá. Không hoàn tác được.'**
+  String mergeFinalNote(String source);
+
+  /// No description provided for @noMergeTarget.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có danh mục cùng loại nào để gộp vào.'**
+  String get noMergeTarget;
+
+  /// No description provided for @sortCategories.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp xếp'**
+  String get sortCategories;
+
+  /// No description provided for @sortByName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo tên'**
+  String get sortByName;
+
+  /// No description provided for @sortByFrequency.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hay dùng nhất'**
+  String get sortByFrequency;
 }
 
 class _AppLocalizationsDelegate

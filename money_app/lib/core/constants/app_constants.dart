@@ -52,6 +52,9 @@ class StorageKeys {
   /// Hạn mức của gói đang dùng, lấy từ server lần gần nhất.
   static const String planLimits = 'plan_limits';
 
+  /// Cách xếp danh mục trong màn chọn ('frequency'); vắng mặt = theo tên.
+  static const String categorySort = 'category_sort';
+
   /// Mã ngôn ngữ người dùng tự chọn ('vi'/'en'); vắng mặt = theo hệ điều hành.
   static const String languageCode = 'language_code';
 

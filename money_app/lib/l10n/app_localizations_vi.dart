@@ -2452,4 +2452,171 @@ class AppLocalizationsVi extends AppLocalizations {
   String suggestedCategory(String name) {
     return 'Gợi ý: $name';
   }
+
+  @override
+  String get walletTypeCredit => 'Thẻ tín dụng';
+
+  @override
+  String get walletTypeCreditSubtitle => 'Theo dõi hạn mức, số nợ và ngày trả';
+
+  @override
+  String get creditLimit => 'Hạn mức';
+
+  @override
+  String get creditOwed => 'Đang nợ';
+
+  @override
+  String get creditOwedAtStart => 'Số nợ ban đầu';
+
+  @override
+  String get creditOwedHelp =>
+      'Nhập số nợ của kỳ sao kê gần nhất. Mỗi khoản chi bằng thẻ làm số nợ tăng lên, chuyển tiền từ ví khác vào thẻ là trả nợ.';
+
+  @override
+  String get creditAvailable => 'Còn dùng được';
+
+  @override
+  String get statementDay => 'Ngày sao kê';
+
+  @override
+  String get paymentDueDay => 'Ngày trả nợ';
+
+  @override
+  String dayOfEveryMonth(int day) {
+    return 'Ngày $day hằng tháng';
+  }
+
+  @override
+  String get dayOfMonthNote =>
+      'Tháng không có ngày này thì tính vào ngày cuối tháng.';
+
+  @override
+  String creditDueWhen(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'sau $days ngày',
+      one: 'ngày mai',
+      zero: 'hôm nay',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String creditDueTitle(String name, String when) {
+    return '$name: hạn trả $when';
+  }
+
+  @override
+  String creditOwedAmount(String amount) {
+    return 'Đang nợ $amount';
+  }
+
+  @override
+  String get nextDueDate => 'Hạn trả tới';
+
+  @override
+  String get payCredit => 'Trả nợ thẻ';
+
+  @override
+  String get archived => 'Đã lưu trữ';
+
+  @override
+  String get archiveWallet => 'Lưu trữ ví';
+
+  @override
+  String get unarchiveWallet => 'Dùng lại ví';
+
+  @override
+  String archiveWalletTitle(String name) {
+    return 'Lưu trữ ví $name?';
+  }
+
+  @override
+  String get archiveWalletMessage =>
+      'Ví sẽ không còn trong danh sách chọn khi ghi giao dịch và không tính vào tổng số dư. Giao dịch cũ vẫn giữ nguyên trong sổ và báo cáo.\n\nGiao dịch định kỳ của ví này sẽ tắt. Khi dùng lại ví, bạn phải tự bật lại chúng.';
+
+  @override
+  String get archivedWalletNote =>
+      'Ví này đã lưu trữ nên không ghi thêm giao dịch được.';
+
+  @override
+  String get walletEditHint =>
+      'Kéo biểu tượng bên trái để đổi thứ tự. Tắt công tắc để không tính ví vào tổng.';
+
+  @override
+  String get walletCategories => 'Danh mục của ví';
+
+  @override
+  String get walletCategoriesAll => 'Dùng mọi danh mục';
+
+  @override
+  String walletCategoriesOff(int count) {
+    return 'Đã tắt $count danh mục';
+  }
+
+  @override
+  String get walletCategoriesHelp =>
+      'Danh mục đã tắt không hiện ra khi ghi giao dịch vào ví này. Giao dịch cũ và báo cáo không thay đổi.';
+
+  @override
+  String get turnAllOn => 'Bật tất cả';
+
+  @override
+  String get turnAllOff => 'Tắt tất cả';
+
+  @override
+  String get categoryWallets => 'Dùng ở ví nào';
+
+  @override
+  String get categoryWalletsHelp =>
+      'Tắt ở ví nào thì danh mục không hiện ra khi ghi giao dịch vào ví đó. Giao dịch cũ và báo cáo không thay đổi.';
+
+  @override
+  String get mergeCategory => 'Gộp vào danh mục khác';
+
+  @override
+  String get mergeAction => 'Gộp';
+
+  @override
+  String mergeCategoryTitle(String source, String target) {
+    return 'Gộp $source vào $target?';
+  }
+
+  @override
+  String mergeMovesTransactions(int count, String target) {
+    return '$count giao dịch chuyển sang $target.';
+  }
+
+  @override
+  String mergeMovesChildren(int count, String target) {
+    return '$count danh mục con chuyển sang $target.';
+  }
+
+  @override
+  String mergeMovesBudgets(int count, String target) {
+    return '$count ngân sách chuyển sang $target.';
+  }
+
+  @override
+  String mergeDropsBudgets(int count, String target) {
+    return '$count ngân sách bị bỏ vì $target đã có ngân sách trong kỳ đó.';
+  }
+
+  @override
+  String mergeFinalNote(String source) {
+    return 'Danh mục $source sẽ bị xoá. Không hoàn tác được.';
+  }
+
+  @override
+  String get noMergeTarget => 'Chưa có danh mục cùng loại nào để gộp vào.';
+
+  @override
+  String get sortCategories => 'Sắp xếp';
+
+  @override
+  String get sortByName => 'Theo tên';
+
+  @override
+  String get sortByFrequency => 'Hay dùng nhất';
 }

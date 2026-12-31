@@ -31,4 +31,10 @@ public class WalletSyncDto
     public decimal? TargetAmount { get; set; }
 
     public DateTime? TargetDate { get; set; }
+
+    public decimal? CreditLimit { get; set; }
+    public int? StatementDay { get; set; }
+    public int? PaymentDueDay { get; set; }
+    public int? SortOrder { get; set; }
+    public List<Guid> HiddenCategoryIds { get; set; } = [];
 }

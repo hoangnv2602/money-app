@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money_app/features/budget/domain/entities/budget.dart';
+import 'package:money_app/features/budget/domain/repositories/budget_repository.dart';
+import 'package:money_app/features/transaction/domain/entities/transaction.dart';
+import 'package:money_app/features/transaction/domain/repositories/transaction_repository.dart';
 import 'package:money_app/core/plan/plan_limits.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/core/errors/app_exception.dart';
@@ -16,6 +20,7 @@ import 'package:money_app/features/category/presentation/pages/category_picker_p
 import 'package:money_app/l10n/app_localizations.dart';
 
 import 'support/fake_plan_limits.dart';
+import 'support/category_sort.dart';
 
 Category _category(String id, {bool isSystem = false, bool isActive = true}) => Category(
       id: id,
@@ -33,6 +38,7 @@ class _FakeRepository implements CategoryRepository {
   final List<CreateCategoryRequest> created = [];
   final Map<String, UpdateCategoryRequest> updated = {};
   Object? deleteFailure;
+  final List<String> merged = [];
 
   @override
   Future<List<Category>> getCategories({bool forceRefresh = false}) async => categories;
@@ -56,17 +62,49 @@ class _FakeRepository implements CategoryRepository {
   }
 
   @override
+  Future<void> mergeCategory(String id, String targetId) async {
+    merged.add('$id > $targetId');
+    categories = categories.where((c) => c.id != id).toList();
+  }
+
+  @override
   Future<void> deleteCategory(String id) async {
     if (deleteFailure case final f?) throw f;
     categories = categories.where((c) => c.id != id).toList();
   }
 }
 
+class _Transactions implements TransactionRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => invocation.memberName == #getTransactions
+      ? Future.value([
+          Transaction(
+            id: 't',
+            walletId: 'w',
+            categoryId: 'Của tôi',
+            description: '',
+            amount: 1,
+            type: TransactionType.expense,
+            transactionDate: DateTime(2026),
+            createdAt: DateTime(2026),
+          ),
+        ])
+      : super.noSuchMethod(invocation);
+}
+
+class _Budgets implements BudgetRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => invocation.memberName == #getBudgets
+      ? Future.value(<Budget>[])
+      : super.noSuchMethod(invocation);
+}
+
 void main() {
   late FakePlanLimits limits;
   late _FakeRepository repository;
 
-  setUp(() {
+  setUp(() async {
+    await registerCategorySort();
     repository = _FakeRepository();
     sl.registerSingleton<CategoryRepository>(repository);
     limits = FakePlanLimits.premium();
@@ -145,11 +183,43 @@ void main() {
     expect(repository.created.single.transactionType, 1);
   });
 
-  testWidgets('chỉ danh mục tự tạo mới có menu sửa/xoá', (tester) async {
+  testWidgets('danh mục có sẵn chỉ chọn được ví dùng nó, không sửa hay xoá được', (tester) async {
     await pump(tester, const CategoryListPage());
 
     expect(find.text('Có sẵn'), findsNWidgets(2), reason: 'tiêu đề mục và tên danh mục');
-    expect(rowMenu, findsOneWidget);
+    expect(rowMenu, findsNWidgets(2));
+
+    await tester.tap(rowMenu.last);
+    await tester.pumpAndSettle();
+    expect(find.text('Dùng ở ví nào'), findsOneWidget);
+    for (final action in ['Sửa', 'Xoá', 'Gộp vào danh mục khác', 'Ẩn']) {
+      expect(find.text(action), findsNothing);
+    }
+  });
+
+  testWidgets('gộp: nói trước số giao dịch sẽ chuyển, huỷ thì không làm gì', (tester) async {
+    sl.registerSingleton<TransactionRepository>(_Transactions());
+    sl.registerSingleton<BudgetRepository>(_Budgets());
+    await pump(tester, const CategoryListPage());
+
+    Future<void> choose(String answer) async {
+      await tester.tap(rowMenu.first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Gộp vào danh mục khác'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Có sẵn'));
+      await tester.pumpAndSettle();
+      expect(find.text('Gộp Của tôi vào Có sẵn?'), findsOneWidget);
+      expect(find.textContaining('1 giao dịch chuyển sang Có sẵn.'), findsOneWidget);
+      await tester.tap(find.text(answer));
+      await tester.pumpAndSettle();
+    }
+
+    await choose('Huỷ');
+    expect(repository.merged, isEmpty);
+    await choose('Gộp');
+    expect(repository.merged, ['Của tôi > Có sẵn']);
+    expect(find.text('Của tôi'), findsNothing);
   });
 
   testWidgets('xoá không được vì đang dùng thì mời ẩn đi', (tester) async {
@@ -157,7 +227,7 @@ void main() {
         const AppException('Danh mục đang được dùng', code: 'INVALID_OPERATION');
     await pump(tester, const CategoryListPage());
 
-    await tester.tap(rowMenu);
+    await tester.tap(rowMenu.first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Xoá'));
     await tester.pumpAndSettle();

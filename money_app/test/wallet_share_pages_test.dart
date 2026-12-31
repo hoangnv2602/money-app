@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:money_app/features/category/domain/services/category_sort.dart';
 import 'package:money_app/core/database/app_database.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/core/errors/app_exception.dart';
@@ -205,6 +206,7 @@ void main() {
       ..registerSingleton<FinanceService>(FinanceService(FinanceLocalDataSourceImpl(db), db))
       ..registerFactory<WalletCubit>(() => WalletCubit(_Wallets()))
       ..registerFactory<TransactionCubit>(() => TransactionCubit(_Transactions()))
+      ..registerSingleton<CategorySortStore>(CategorySortStore(prefs))
       ..registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(prefs))
       ..registerSingleton<WeekStartCubit>(WeekStartCubit(prefs))
       ..registerSingleton<DateFormatCubit>(DateFormatCubit(prefs));

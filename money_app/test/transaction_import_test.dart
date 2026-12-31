@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money_app/features/category/domain/services/category_sort.dart';
 import 'package:money_app/core/plan/plan_limits.dart';
 import 'package:money_app/core/database/app_database.dart';
 import 'package:money_app/core/di/injection.dart';
@@ -366,6 +367,7 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       imports = _Imports();
       categories = _Categories();
+      sl.registerSingleton<CategorySortStore>(CategorySortStore(prefs));
       sl.registerSingleton<DateFormatCubit>(DateFormatCubit(prefs));
       sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(prefs));
       sl.registerSingleton<WalletRepository>(_Wallets());

@@ -109,6 +109,12 @@ public class WalletService : IWalletService
         if (request.TargetDate.HasValue)
             EnsureHasTimeZone(request.TargetDate.Value, "Ngày kết thúc mục tiêu");
 
+        var isCredit = request.WalletType == (int)WalletType.Credit;
+        if (isCredit && request.CreditLimit is null)
+            throw new ArgumentException("Ví tín dụng phải có hạn mức.");
+
+        EnsureCreditFits(request.CreditLimit, request.StatementDay, request.PaymentDueDay);
+
         // Gửi lại thao tác đã thành công thì trả lại bản ghi cũ, không tạo ví thứ hai.
         if (request.Id.HasValue)
         {
@@ -140,7 +146,12 @@ public class WalletService : IWalletService
             ExcludeFromTotal = request.ExcludeFromTotal,
             TargetAmount = request.TargetAmount is > 0 ? request.TargetAmount : null,
             TargetDate = request.TargetDate,
-            IsActive = true
+            CreditLimit = isCredit ? request.CreditLimit : null,
+            StatementDay = isCredit ? DayOrNull(request.StatementDay) : null,
+            PaymentDueDay = isCredit ? DayOrNull(request.PaymentDueDay) : null,
+            SortOrder = request.SortOrder,
+            HiddenCategoryIds = Distinct(request.HiddenCategoryIds),
+            IsActive = request.IsActive ?? true
         };
 
         await _walletRepository.AddAsync(wallet);
@@ -164,7 +175,10 @@ public class WalletService : IWalletService
         if (request.Note != null) wallet.Note = request.Note;
         if (request.InitialBalance.HasValue) wallet.InitialBalance = request.InitialBalance.Value;
         if (request.IsDefault.HasValue) wallet.IsDefault = request.IsDefault.Value;
+        var archiving = request.IsActive == false && wallet.IsActive;
         if (request.IsActive.HasValue) wallet.IsActive = request.IsActive.Value;
+        // Ví mặc định được điền sẵn vào giao dịch mới, mà ví đã lưu trữ thì không ghi thêm nữa.
+        if (!wallet.IsActive) wallet.IsDefault = false;
         if (request.ExcludeFromTotal.HasValue) wallet.ExcludeFromTotal = request.ExcludeFromTotal.Value;
 
         if (request.TargetAmount.HasValue)
@@ -195,8 +209,20 @@ public class WalletService : IWalletService
             }
         }
 
+        if (wallet.WalletType == WalletType.Credit)
+        {
+            EnsureCreditFits(request.CreditLimit, request.StatementDay, request.PaymentDueDay);
+            if (request.CreditLimit.HasValue) wallet.CreditLimit = request.CreditLimit;
+            if (request.StatementDay.HasValue) wallet.StatementDay = DayOrNull(request.StatementDay);
+            if (request.PaymentDueDay.HasValue) wallet.PaymentDueDay = DayOrNull(request.PaymentDueDay);
+        }
+
+        if (request.SortOrder.HasValue) wallet.SortOrder = request.SortOrder;
+        if (request.HiddenCategoryIds != null) wallet.HiddenCategoryIds = Distinct(request.HiddenCategoryIds);
+
         wallet.UpdatedAt = DateTime.UtcNow;
         await _walletRepository.UpdateAsync(wallet);
+        if (archiving) await _walletRepository.DisableRecurringRulesAsync(id);
 
         var net = await _transactionRepository.GetNetAmountByWalletIdAsync(id);
         return MapWalletToDto(wallet, net);
@@ -209,6 +235,25 @@ public class WalletService : IWalletService
     }
 
     private const int MaxNoteLength = 500;
+
+    private const int MaxHiddenCategories = 1000;
+
+    private static void EnsureCreditFits(decimal? limit, int? statementDay, int? dueDay)
+    {
+        if (limit <= 0) throw new ArgumentException("Hạn mức tín dụng phải lớn hơn 0.");
+        if (statementDay is < 0 or > 31) throw new ArgumentException("Ngày sao kê phải từ 1 đến 31.");
+        if (dueDay is < 0 or > 31) throw new ArgumentException("Ngày đến hạn phải từ 1 đến 31.");
+    }
+
+    private static int? DayOrNull(int? day) => day is > 0 ? day : null;
+
+    private static List<Guid> Distinct(List<Guid>? ids)
+    {
+        var distinct = (ids ?? []).Distinct().ToList();
+        if (distinct.Count > MaxHiddenCategories)
+            throw new ArgumentException("Danh sách danh mục bị tắt quá dài.");
+        return distinct;
+    }
 
     /// <summary>
     /// Kiểm ở đây thay vì để Postgres chặn: lỗi cột quá dài (22001) không nói được
@@ -239,6 +284,7 @@ public class WalletService : IWalletService
         var dto = MapWalletToDto(wallet, netAmount);
         dto.IsDefault = false;
         dto.ExcludeFromTotal = true;
+        dto.SortOrder = null;
         dto.SharePermission = (int)share.Permission;
         dto.OwnerName = wallet.Customer?.FullName;
         return dto;
@@ -265,7 +311,16 @@ public class WalletService : IWalletService
             ExcludeFromTotal = wallet.ExcludeFromTotal,
             CreatedAt = wallet.CreatedAt,
             TargetAmount = wallet.TargetAmount,
-            TargetDate = wallet.TargetDate
+            TargetDate = wallet.TargetDate,
+            CreditLimit = wallet.CreditLimit,
+            StatementDay = wallet.StatementDay,
+            PaymentDueDay = wallet.PaymentDueDay,
+            AvailableCredit = wallet.CreditLimit + balance,
+            NextDueDate = wallet.PaymentDueDay is { } dueDay
+                ? CreditCycle.NextDueDate(VietnamDay.Today(DateTime.UtcNow), dueDay)
+                : null,
+            SortOrder = wallet.SortOrder,
+            HiddenCategoryIds = wallet.HiddenCategoryIds
         };
 
         if (wallet.TargetAmount is { } target && target > 0)

@@ -1,9 +1,9 @@
-import { Banknote, Landmark, PiggyBank, WalletMinimal } from "lucide-react"
+import { Banknote, CreditCard, Landmark, PiggyBank, WalletMinimal } from "lucide-react"
 import { cn } from "@/shared/utils/cn"
 import type { Wallet } from "./wallets.api"
 
-/** Theo thứ tự của `WalletType`, đánh số từ 1: tiền mặt, ngân hàng, ví điện tử, tiết kiệm. */
-const icons = [Banknote, Landmark, WalletMinimal, PiggyBank]
+/** Theo thứ tự của `WalletType`, đánh số từ 1: tiền mặt, ngân hàng, ví điện tử, tiết kiệm, thẻ tín dụng. */
+const icons = [Banknote, Landmark, WalletMinimal, PiggyBank, CreditCard]
 
 /** `solid` là icon tròn nền đặc ở màn Ví của app; mặc định là ô vuông nền nhạt ở trang chủ. */
 export function WalletIcon({ wallet, solid = false }: { wallet: Wallet; solid?: boolean }) {

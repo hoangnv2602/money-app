@@ -232,6 +232,36 @@ public class CategoryService : ICategoryService
         await _categoryRepository.DeleteAsync(id);
     }
 
+    public async Task<CategoryDto> MergeCategoryAsync(Guid id, MergeCategoryRequest request)
+    {
+        var source = await _categoryRepository.GetByIdAsync(id)
+            ?? throw new KeyNotFoundException("Không tìm thấy danh mục cần gộp.");
+
+        EnsureCanModify(source);
+
+        if (request.TargetCategoryId == id)
+            throw new ArgumentException("Hãy chọn một danh mục khác để gộp vào.");
+
+        var target = await _categoryRepository.GetByIdAsync(request.TargetCategoryId);
+        if (target == null || !CanRead(target))
+            throw new ArgumentException("Không tìm thấy danh mục để gộp vào.");
+
+        // Danh mục hệ thống là của mọi người, gộp vào danh mục riêng thì giao dịch của người
+        // khác trỏ sang một danh mục họ không thấy.
+        if (source.IsSystem && !target.IsSystem)
+            throw new ArgumentException("Danh mục hệ thống chỉ gộp được vào danh mục hệ thống khác.");
+
+        if (target.TransactionType != source.TransactionType)
+            throw new ArgumentException("Chỉ gộp được hai danh mục cùng loại thu/chi.");
+
+        if (target.ParentCategoryId != null && await _categoryRepository.HasChildrenAsync(id))
+            throw new ArgumentException(
+                "Danh mục này có danh mục con nên chỉ gộp được vào danh mục cấp cao nhất.");
+
+        await _categoryRepository.MergeAsync(source, target);
+        return MapCategoryToDto(target);
+    }
+
     /// <summary>
     /// Kiểm danh mục cha hợp lệ: tồn tại, người gọi thấy được, cùng nhóm, cùng loại
     /// thu/chi, và bản thân nó chưa có cha (tối đa 2 cấp).

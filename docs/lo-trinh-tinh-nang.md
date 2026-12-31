@@ -9,12 +9,8 @@
 - Ngân sách theo kỳ, tự lặp, cảnh báo; sổ nợ; giao dịch định kỳ; nhắc nhở
 - Báo cáo theo kỳ, theo nhóm; xuất CSV; nhập từ CSV/Excel; khoá app
 - **Đợt 1:** sự kiện, chế độ du lịch, không tính vào báo cáo, phí chuyển tiền, gợi ý danh mục
-
-## Đợt 2: ví và danh mục
-
-- Ví tín dụng: hạn mức, ngày sao kê, ngày đến hạn, báo trước 5 ngày
-- Lưu trữ ví, sắp xếp thứ tự ví
-- Gộp danh mục, bật/tắt danh mục theo từng ví, sắp danh mục theo tên hoặc tần suất
+- **Đợt 2:** thẻ tín dụng (hạn mức, ngày sao kê, ngày trả nợ, báo trước 5 ngày), lưu trữ và sắp xếp ví, gộp danh mục,
+  bật/tắt danh mục theo từng ví, sắp danh mục theo tên hoặc tần suất
 
 ## Đợt 3: giao dịch
 

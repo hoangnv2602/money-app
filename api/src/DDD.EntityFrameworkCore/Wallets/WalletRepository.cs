@@ -27,7 +27,9 @@ public class WalletRepository : IWalletRepository
     {
         return await _context.Wallets
             .Where(w => w.CustomerId == customerId)
-            .OrderByDescending(w => w.IsDefault)
+            .OrderBy(w => w.SortOrder == null)
+            .ThenBy(w => w.SortOrder)
+            .ThenByDescending(w => w.IsDefault)
             .ThenBy(w => w.Name)
             .ToListAsync();
     }
@@ -66,12 +68,27 @@ public class WalletRepository : IWalletRepository
             .Where(t => t.WalletId == id)
             .ExecuteUpdateAsync(setters => setters.SetProperty(t => t.DeletedAt, now));
 
-        // Tắt quy tắc định kỳ của ví: để nguyên thì job nền vẫn sinh giao dịch vào ví đã xoá.
-        await _context.RecurringRules
+        // Để nguyên thì job nền vẫn sinh giao dịch vào ví đã xoá.
+        await DisableRecurringRulesAsync(id);
+
+        await _context.SaveChangesAsync();
+    }
+
+    public Task DisableRecurringRulesAsync(Guid id) =>
+        _context.RecurringRules
             .IgnoreQueryFilters()
             .Where(r => r.WalletId == id)
             .ExecuteUpdateAsync(setters => setters.SetProperty(r => r.IsActive, false));
 
-        await _context.SaveChangesAsync();
-    }
+    public async Task<IReadOnlyList<Wallet>> GetCreditWalletsWithDueDayAsync() =>
+        await _context.Wallets
+            .AsNoTracking()
+            .Where(w => w.WalletType == WalletType.Credit && w.IsActive && w.PaymentDueDay != null)
+            .ToListAsync();
+
+    public async Task<bool> TryMarkCreditDueNotifiedAsync(Guid id, DateOnly dueDate) =>
+        // Không đóng dấu UpdatedAt: máy của người dùng không cần tải lại ví vì chuyện này.
+        await _context.Wallets
+            .Where(w => w.Id == id && w.CreditDueNotifiedFor != dueDate)
+            .ExecuteUpdateAsync(set => set.SetProperty(w => w.CreditDueNotifiedFor, dueDate)) > 0;
 }

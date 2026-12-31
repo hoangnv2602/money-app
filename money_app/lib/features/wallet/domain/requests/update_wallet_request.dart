@@ -28,6 +28,17 @@ class UpdateWalletRequest {
   /// .NET không biểu diễn được và ném lỗi phân tích cú pháp.
   final DateTime? targetDate;
 
+  final double? creditLimit;
+
+  /// Null là không đổi, `0` là bỏ.
+  final int? statementDay;
+  final int? paymentDueDay;
+
+  final int? sortOrder;
+
+  /// Thay cả danh sách. Null là không đổi, rỗng là dùng lại mọi danh mục.
+  final List<String>? hiddenCategoryIds;
+
   /// Giá trị "xoá hạn" cho [targetDate] — xem doc của trường đó.
   static final DateTime clearTargetDate = DateTime.utc(1, 1, 1);
 
@@ -42,6 +53,11 @@ class UpdateWalletRequest {
     this.excludeFromTotal,
     this.targetAmount,
     this.targetDate,
+    this.creditLimit,
+    this.statementDay,
+    this.paymentDueDay,
+    this.sortOrder,
+    this.hiddenCategoryIds,
   });
 
   /// Ví sau khi sửa, theo đúng cách `WalletService.UpdateAsync` bên api/ hiểu các giá trị "xoá".
@@ -56,7 +72,7 @@ class UpdateWalletRequest {
         walletType: wallet.walletType,
         bankName: bankName ?? wallet.bankName,
         note: note ?? wallet.note,
-        isDefault: isDefault ?? wallet.isDefault,
+        isDefault: (isActive ?? wallet.isActive) && (isDefault ?? wallet.isDefault),
         isActive: isActive ?? wallet.isActive,
         excludeFromTotal: excludeFromTotal ?? wallet.excludeFromTotal,
         createdAt: wallet.createdAt,
@@ -64,6 +80,11 @@ class UpdateWalletRequest {
         targetDate: targetDate == clearTargetDate ? null : targetDate ?? wallet.targetDate,
         sharePermission: wallet.sharePermission,
         ownerName: wallet.ownerName,
+        creditLimit: creditLimit ?? wallet.creditLimit,
+        statementDay: statementDay == 0 ? null : statementDay ?? wallet.statementDay,
+        paymentDueDay: paymentDueDay == 0 ? null : paymentDueDay ?? wallet.paymentDueDay,
+        sortOrder: sortOrder ?? wallet.sortOrder,
+        hiddenCategoryIds: hiddenCategoryIds ?? wallet.hiddenCategoryIds,
       );
 
   Map<String, dynamic> toJson() => {
@@ -77,5 +98,10 @@ class UpdateWalletRequest {
         if (excludeFromTotal != null) 'excludeFromTotal': excludeFromTotal,
         if (targetAmount != null) 'targetAmount': targetAmount,
         if (targetDate != null) 'targetDate': targetDate!.toUtc().toIso8601String(),
+        if (creditLimit != null) 'creditLimit': creditLimit,
+        if (statementDay != null) 'statementDay': statementDay,
+        if (paymentDueDay != null) 'paymentDueDay': paymentDueDay,
+        if (sortOrder != null) 'sortOrder': sortOrder,
+        if (hiddenCategoryIds != null) 'hiddenCategoryIds': hiddenCategoryIds,
       };
 }

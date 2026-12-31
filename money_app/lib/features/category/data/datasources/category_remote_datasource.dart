@@ -11,6 +11,7 @@ abstract class CategoryRemoteDataSource {
   Future<Category> createCategory(CreateCategoryRequest request);
   Future<Category> updateCategory(String id, UpdateCategoryRequest request);
   Future<void> deleteCategory(String id);
+  Future<void> mergeCategory(String id, String targetId);
 }
 
 /// Implementation using ApiService
@@ -51,5 +52,10 @@ class CategoryRemoteDataSourceImpl implements CategoryRemoteDataSource {
   @override
   Future<void> deleteCategory(String id) async {
     await _apiService.delete('/categories/$id');
+  }
+
+  @override
+  Future<void> mergeCategory(String id, String targetId) async {
+    await _apiService.post('/categories/$id/merge', data: {'targetCategoryId': targetId});
   }
 }

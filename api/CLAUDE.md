@@ -202,3 +202,8 @@ Service nào ghi, sửa, xoá giao dịch thì **sau khi lưu xong** phải xế
 người dùng chung ví không được báo. Đừng gửi push thẳng trong request: người dùng phải chờ Firebase, và
 máy vừa có mạng lại đẩy lên 30 giao dịch thì người kia nhận 30 thông báo. Job nền gom theo (ví, người
 làm) mỗi phút. Người nhận lấy **lúc gửi**, nên ai vừa bị gỡ khỏi ví thì không nhận nữa.
+
+## Cột mảng `uuid[]`
+
+EF không dịch được `HiddenCategoryIds.Contains(id)` trên cột mảng của Postgres, và test dùng repository giả không bắt
+được: nó chỉ nổ lúc chạy. Dùng SQL thô với toán tử `&&` như `CategoryRepository.ShowMergedCategoryAsync`.

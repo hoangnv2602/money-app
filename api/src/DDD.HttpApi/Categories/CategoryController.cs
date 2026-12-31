@@ -141,6 +141,13 @@ public class CategoryController : ControllerBase
         }
     }
 
+    /// <summary>Gộp danh mục này vào danh mục khác; không hoàn tác được.</summary>
+    [HttpPost("{id:guid}/merge")]
+    [RequirePermission(PermissionDefinitions.Categories.Delete)]
+    [AllowCustomer]
+    public async Task<ActionResult<CategoryDto>> MergeCategory(Guid id, [FromBody] MergeCategoryRequest request) =>
+        Ok(await _categoryService.MergeCategoryAsync(id, request));
+
     [HttpDelete("{id:guid}")]
 
 

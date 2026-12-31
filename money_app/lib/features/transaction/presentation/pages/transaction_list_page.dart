@@ -1301,7 +1301,7 @@ class _TransactionListPageState extends State<TransactionListPage>
     final walletState = _walletCubit.state;
     if (walletState is! WalletLoaded) return null;
 
-    final others = walletState.wallets
+    final others = walletState.ownWallets
         .map((w) => w.currency)
         .where((c) => c != unit)
         .toSet();
@@ -1407,7 +1407,8 @@ class _TransactionListPageState extends State<TransactionListPage>
   Widget _buildBalanceSection(AppLocalizations l10n) {
     return BlocBuilder<WalletCubit, WalletState>(
       builder: (context, state) {
-        final wallets = state is WalletLoaded ? state.wallets : <Wallet>[];
+        // Gồm cả ví đã lưu trữ: danh sách bên dưới và số dư cuối kỳ cũng gồm chúng.
+        final wallets = state is WalletLoaded ? state.ownWallets : <Wallet>[];
         final everyWallet = state is WalletLoaded ? state.allWallets : <Wallet>[];
         _dropSelectionIfWalletGone(everyWallet);
 
@@ -2050,11 +2051,14 @@ class _TransactionListPageState extends State<TransactionListPage>
         decoration: BoxDecoration(
             color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10)),
-        child: Icon(_walletIcon(wallet.walletType), color: color, size: 20),
+        child: Icon(walletTypeIcon(wallet.walletType), color: color, size: 20),
       ),
       title: Text(wallet.name, style: const TextStyle(fontWeight: FontWeight.w500)),
       subtitle: Text(
-        walletSubtitle(AppLocalizations.of(context)!, wallet),
+        [
+          walletSubtitle(AppLocalizations.of(context)!, wallet),
+          if (!wallet.isActive) AppLocalizations.of(context)!.archived,
+        ].join(' • '),
         style: TextStyle(
           color: wallet.balance < 0 ? Colors.red : AppTheme.textSecondary,
         ),
@@ -2067,10 +2071,4 @@ class _TransactionListPageState extends State<TransactionListPage>
     );
   }
 
-  IconData _walletIcon(int walletType) => switch (walletType) {
-        2 => Icons.account_balance,
-        3 => Icons.account_balance_wallet,
-        4 => Icons.savings_outlined,
-        _ => Icons.payments_outlined,
-      };
 }

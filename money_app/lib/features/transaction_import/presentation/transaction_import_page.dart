@@ -325,7 +325,11 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
       .join(', ');
 
   Future<void> _pickWallet(String name, Wallet current) async {
-    final picked = await showWalletPicker(context: context, wallets: _wallets, selected: current);
+    final picked = await showWalletPicker(
+      context: context,
+      wallets: _wallets.where((w) => w.isActive || w.id == current.id).toList(),
+      selected: current,
+    );
     if (picked == null || !mounted) return;
     setState(() {
       _walletChoices[name] = picked;

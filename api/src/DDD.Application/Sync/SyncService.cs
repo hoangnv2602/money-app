@@ -167,6 +167,12 @@ public class SyncService : ISyncService
         CreatedAt = w.CreatedAt,
         TargetAmount = w.TargetAmount,
         TargetDate = w.TargetDate,
+        CreditLimit = w.CreditLimit,
+        StatementDay = w.StatementDay,
+        PaymentDueDay = w.PaymentDueDay,
+        // Thứ tự là của chủ ví, người được chia sẻ có danh sách ví khác.
+        SortOrder = w.CustomerId == viewerId ? w.SortOrder : null,
+        HiddenCategoryIds = w.HiddenCategoryIds,
     };
 
     private static TransactionSyncDto MapTransaction(Transaction t, string? createdByName) => new()

@@ -1,5 +1,6 @@
 using DDD.Abstractions.Infrastructure;
 using DDD.Budgets;
+using DDD.Common;
 using DDD.Customers;
 using DDD.Devices;
 using DDD.RecurringRules;
@@ -130,6 +131,46 @@ public class PushDispatchService : IPushDispatchService
                 "các máy của cùng người dùng");
         }
     }
+
+    public async Task NotifyCreditDueAsync(DateTime now, CancellationToken cancellationToken = default)
+    {
+        var today = VietnamDay.Today(now);
+
+        // Vừa qua nửa đêm là tới ngày báo, nhưng không ai muốn điện thoại kêu lúc đó.
+        if (VietnamDay.Local(now).Hour < EarliestHour) return;
+
+        var due = (await _walletRepository.GetCreditWalletsWithDueDayAsync())
+            .Select(w => (Wallet: w, Date: CreditCycle.NextDueDate(today, w.PaymentDueDay!.Value)))
+            .Where(x => x.Date.DayNumber - today.DayNumber <= CreditCycle.NoticeDays
+                && x.Wallet.CreditDueNotifiedFor != x.Date)
+            .ToList();
+        if (due.Count == 0) return;
+
+        var net = await _transactionRepository.GetNetAmountByWalletIdsAsync(due.Select(x => x.Wallet.Id));
+
+        foreach (var (wallet, date) in due)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var owed = -(wallet.InitialBalance + net.GetValueOrDefault(wallet.Id));
+            if (owed <= 0) continue;
+
+            await ContinueOnErrorAsync(async () =>
+            {
+                // Đánh dấu trước rồi mới gửi, cùng lý do với cảnh báo ngân sách.
+                if (!await _walletRepository.TryMarkCreditDueNotifiedAsync(wallet.Id, date)) return;
+
+                await SendToCustomerAsync(
+                    wallet.CustomerId,
+                    $"{wallet.Name} sắp tới hạn trả",
+                    $"Hạn trả {date:dd/MM/yyyy}, đang nợ {PushMoney.Format(owed, wallet.Currency)}.",
+                    new Dictionary<string, string> { ["type"] = "credit_due", ["relatedId"] = wallet.Id.ToString() },
+                    cancellationToken);
+            }, "thẻ tín dụng");
+        }
+    }
+
+    private const int EarliestHour = 8;
 
     public async Task NotifyBudgetAlertsAsync(DateTime since, CancellationToken cancellationToken = default)
     {

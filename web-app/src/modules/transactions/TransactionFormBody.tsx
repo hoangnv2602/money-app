@@ -64,7 +64,9 @@ export function TransactionFormBody({
 
   const fits = (category: Category, inTab: Tab, inWallet?: Wallet) =>
     // Ví của ai thì dùng danh mục riêng của người đó: chủ ví không có danh mục riêng của mình.
-    tabOf(category.transactionType) === inTab && (category.isSystem || category.customerId === inWallet?.customerId)
+    tabOf(category.transactionType) === inTab && (category.isSystem || category.customerId === inWallet?.customerId) &&
+    // Danh mục đã tắt ở ví này; giao dịch cũ thì vẫn giữ được danh mục của nó.
+    (category.id === existing?.categoryId || !inWallet?.hiddenCategoryIds.includes(category.id))
 
   const options = useMemo(
     () =>

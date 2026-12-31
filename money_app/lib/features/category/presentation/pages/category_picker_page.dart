@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_log.dart';
+import '../../../../core/widgets/option_menu.dart';
+import '../../../transaction/domain/repositories/transaction_repository.dart';
 import '../../domain/entities/category.dart';
+import '../../domain/services/category_sort.dart';
 import '../widgets/category_avatar.dart';
 import 'category_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -57,7 +62,40 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
   void initState() {
     super.initState();
     _tab = widget.initialTab;
+    _sort = _sortStore.read();
+    if (_sort == CategorySort.frequency) _loadUsage();
   }
+
+  final _sortStore = sl<CategorySortStore>();
+  late CategorySort _sort;
+
+  /// Null khi chưa đếm xong hoặc đếm hỏng: lúc đó cứ xếp theo tên.
+  CategoryUsage? _usage;
+
+  void _setSort(CategorySort sort) {
+    setState(() => _sort = sort);
+    _sortStore.write(sort);
+    if (sort == CategorySort.frequency && _usage == null) _loadUsage();
+  }
+
+  /// Chỉ tính một năm gần đây: thói quen cũ hơn không còn đúng nữa.
+  Future<void> _loadUsage() async {
+    try {
+      final now = DateTime.now();
+      final history = await sl<TransactionRepository>().getTransactions(
+        startDate: DateTime(now.year - 1, now.month, now.day),
+        pageSize: 1000000,
+      );
+      if (mounted) setState(() => _usage = CategoryUsage.of(history, widget.categories));
+    } catch (e) {
+      AppLog.error('Không đếm được danh mục hay dùng', e);
+    }
+  }
+
+  List<Category> _sorted(List<Category> categories, {required bool byFamily}) =>
+      _sort == CategorySort.frequency
+          ? _usage?.sort(categories, byFamily: byFamily) ?? categories
+          : categories;
 
   List<Category> get _visible {
     final keyword = _keyword.trim().toLowerCase();
@@ -84,15 +122,17 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
     final ids = {for (final c in visible) c.id};
 
     return [
-      for (final parent in visible)
-        if (!ids.contains(parent.parentCategoryId))
-          (
-            parent: parent,
-            children: [
-              for (final c in visible)
-                if (c.parentCategoryId == parent.id) c,
-            ],
+      for (final parent in _sorted(
+        visible.where((c) => !ids.contains(c.parentCategoryId)).toList(),
+        byFamily: true,
+      ))
+        (
+          parent: parent,
+          children: _sorted(
+            visible.where((c) => c.parentCategoryId == parent.id).toList(),
+            byFamily: false,
           ),
+        ),
     ];
   }
 
@@ -121,6 +161,27 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
           ),
         ),
         centerTitle: true,
+        actions: [
+          OptionMenuButton(
+            options: () => [
+              MenuOption.choices(
+                icon: Icons.sort,
+                label: l10n.sortCategories,
+                choices: [
+                  for (final (sort, label) in [
+                    (CategorySort.name, l10n.sortByName),
+                    (CategorySort.frequency, l10n.sortByFrequency),
+                  ])
+                    MenuChoice(
+                      label: label,
+                      selected: sort == _sort,
+                      onTap: () => _setSort(sort),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
       body: Column(
         children: [

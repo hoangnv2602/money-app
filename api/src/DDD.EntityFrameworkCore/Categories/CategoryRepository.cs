@@ -87,6 +87,105 @@ public class CategoryRepository : ICategoryRepository
         }
     }
 
+    public Task MergeAsync(Category source, Category target)
+    {
+        var (from, to, group) = (source.Id, target.Id, target.CategoryGroupId);
+        var (oldName, newName) = (source.Name, target.Name);
+        var strategy = _context.Database.CreateExecutionStrategy();
+
+        return strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
+            // ExecuteUpdate không tự đóng dấu UpdatedAt, thiếu nó thì máy của người dùng không
+            // biết giao dịch đã đổi danh mục.
+            var now = DateTime.UtcNow;
+
+            await _context.Transactions
+                .Where(t => t.CategoryId == from)
+                .ExecuteUpdateAsync(set => set
+                    .SetProperty(t => t.CategoryId, to)
+                    // Client ghi tên danh mục vào Description; để nguyên thì tên đã xoá còn hiện ra.
+                    .SetProperty(t => t.Description, t => t.Description == oldName ? newName : t.Description)
+                    .SetProperty(t => t.UpdatedAt, now));
+
+            await _context.RecurringRules
+                .IgnoreQueryFilters()
+                .Where(r => r.CategoryId == from)
+                .ExecuteUpdateAsync(set => set
+                    .SetProperty(r => r.CategoryId, to)
+                    .SetProperty(r => r.Description, r => r.Description == oldName ? newName : r.Description));
+
+            // Danh mục đích đã có ngân sách trong khoảng đó thì giữ của nó: hai ngân sách cho
+            // cùng một danh mục cùng kỳ là thứ BudgetService không cho tạo.
+            await _context.Budgets
+                .Where(b => b.CategoryId == from && _context.Budgets.Any(other =>
+                    other.CategoryId == to &&
+                    other.CustomerId == b.CustomerId &&
+                    other.WalletId == b.WalletId &&
+                    other.Currency == b.Currency &&
+                    other.StartDate <= b.EndDate &&
+                    other.EndDate >= b.StartDate))
+                .ExecuteUpdateAsync(set => set
+                    .SetProperty(b => b.DeletedAt, now)
+                    .SetProperty(b => b.UpdatedAt, now));
+
+            await _context.Budgets
+                .Where(b => b.CategoryId == from)
+                .ExecuteUpdateAsync(set => set
+                    .SetProperty(b => b.CategoryId, to)
+                    .SetProperty(b => b.Name, b => b.Name == oldName ? newName : b.Name)
+                    .SetProperty(b => b.UpdatedAt, now));
+
+            await _context.Categories
+                .Where(c => c.ParentCategoryId == from)
+                .ExecuteUpdateAsync(set => set
+                    .SetProperty(c => c.ParentCategoryId, to)
+                    .SetProperty(c => c.CategoryGroupId, group)
+                    .SetProperty(c => c.UpdatedAt, now));
+
+            await ShowMergedCategoryAsync(from, target, now);
+
+            await _context.Categories
+                .Where(c => c.Id == from)
+                .ExecuteUpdateAsync(set => set
+                    .SetProperty(c => c.DeletedAt, now)
+                    .SetProperty(c => c.UpdatedAt, now));
+
+            await transaction.CommitAsync();
+        });
+    }
+
+    /// <summary>
+    /// Ví nào đang dùng một trong hai danh mục thì sau khi gộp phải thấy danh mục đích, kèm cha
+    /// của nó — không thì giao dịch vừa chuyển sang nằm ở danh mục không chọn lại được.
+    /// </summary>
+    private async Task ShowMergedCategoryAsync(Guid from, Category target, DateTime now)
+    {
+        // SQL viết tay: provider không dịch được Contains trên cột mảng uuid.
+        Guid[] merged = [from, target.Id];
+        var wallets = await _context.Wallets
+            .FromSql($"""SELECT * FROM "Wallets" WHERE "HiddenCategoryIds" && {merged}""")
+            .AsNoTracking()
+            .Select(w => new { w.Id, w.HiddenCategoryIds })
+            .ToListAsync();
+
+        foreach (var wallet in wallets)
+        {
+            var hidden = wallet.HiddenCategoryIds;
+            var stillHidden = hidden.Contains(from) && hidden.Contains(target.Id);
+            var updated = hidden
+                .Where(id => id != from && (stillHidden || (id != target.Id && id != target.ParentCategoryId)))
+                .ToList();
+
+            await _context.Wallets
+                .Where(w => w.Id == wallet.Id)
+                .ExecuteUpdateAsync(set => set
+                    .SetProperty(w => w.HiddenCategoryIds, updated)
+                    .SetProperty(w => w.UpdatedAt, now));
+        }
+    }
+
     public async Task<bool> IsInUseAsync(Guid categoryId)
     {
         return await _context.Transactions.AnyAsync(t => t.CategoryId == categoryId)

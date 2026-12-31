@@ -8,13 +8,18 @@ import '../../../../core/utils/app_log.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../../core/widgets/option_menu.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../budget/domain/repositories/budget_repository.dart';
+import '../../../transaction/domain/repositories/transaction_repository.dart';
 import '../../domain/entities/category.dart';
+import '../../domain/services/category_merge.dart';
 import '../cubit/category_cubit.dart';
 import 'category_form_page.dart';
+import 'category_picker_page.dart';
+import 'category_wallets_page.dart';
 
-enum _CategoryAction { edit, toggleActive, delete }
+enum _CategoryAction { edit, wallets, merge, toggleActive, delete }
 
-/// Danh mục của người dùng: thêm, sửa, ẩn, xoá. Danh mục có sẵn chỉ để xem.
+/// Danh mục của người dùng: thêm, sửa, gộp, ẩn, xoá. Danh mục có sẵn chỉ chọn được ví dùng nó.
 class CategoryListPage extends StatefulWidget {
   const CategoryListPage({super.key});
 
@@ -58,11 +63,90 @@ class _CategoryListPageState extends State<CategoryListPage> {
     switch (action) {
       case _CategoryAction.edit:
         await _openForm(category);
+      case _CategoryAction.wallets:
+        await _openWallets(category);
+      case _CategoryAction.merge:
+        await _merge(category);
       case _CategoryAction.toggleActive:
         await _setActive(category, !category.isActive);
       case _CategoryAction.delete:
         await _delete(category);
     }
+  }
+
+  List<Category> get _all => switch (_cubit.state) {
+        CategoryLoaded(:final categories) => categories,
+        _ => const [],
+      };
+
+  Future<void> _openWallets(Category category) => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => CategoryWalletsPage(category: category, categories: _all),
+        ),
+      );
+
+  Future<void> _merge(Category source) async {
+    final l10n = AppLocalizations.of(context)!;
+    final all = _all;
+    final targets = CategoryMerge.targetsFor(source, all);
+    if (targets.isEmpty) return _showProblem(l10n.noMergeTarget);
+
+    final target = await Navigator.push<Category>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CategoryPickerPage(
+          categories: targets,
+          initialTab: source.type == 1 ? 1 : 0,
+          showTypeTabs: false,
+          allowCreate: false,
+        ),
+      ),
+    );
+    if (target == null || !mounted) return;
+
+    try {
+      final merge = CategoryMerge.preview(
+        source: source,
+        target: target,
+        categories: all,
+        transactions: await sl<TransactionRepository>().getTransactions(pageSize: 1000000),
+        budgets: await sl<BudgetRepository>().getBudgets(),
+      );
+      if (!mounted || !await _confirmMerge(source, target, merge)) return;
+
+      await _cubit.mergeCategory(source.id, target.id);
+      AppLog.info('Đã gộp ${source.name} vào ${target.name}.');
+    } catch (e) {
+      await _showProblem(AppException.from(e).message);
+    }
+  }
+
+  Future<bool> _confirmMerge(Category source, Category target, CategoryMerge merge) async {
+    final l10n = AppLocalizations.of(context)!;
+    final name = target.name;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.mergeCategoryTitle(source.name, name)),
+        content: Text([
+          l10n.mergeMovesTransactions(merge.transactions, name),
+          if (merge.children > 0) l10n.mergeMovesChildren(merge.children, name),
+          if (merge.budgetsMoved > 0) l10n.mergeMovesBudgets(merge.budgetsMoved, name),
+          if (merge.budgetsDropped > 0) l10n.mergeDropsBudgets(merge.budgetsDropped, name),
+          l10n.mergeFinalNote(source.name),
+        ].join('\n\n')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.mergeAction, style: const TextStyle(color: AppTheme.errorColor)),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
   }
 
   Future<void> _setActive(Category category, bool isActive) async {
@@ -261,7 +345,7 @@ class _CategoryListPageState extends State<CategoryListPage> {
       opacity: category.isActive ? 1 : 0.5,
       child: ListTile(
         contentPadding: const EdgeInsets.only(left: 16, right: 4),
-        onTap: category.isSystem ? null : () => _openForm(category),
+        onTap: () => category.isSystem ? _openWallets(category) : _openForm(category),
         leading: Container(
           width: 36,
           height: 36,
@@ -281,26 +365,29 @@ class _CategoryListPageState extends State<CategoryListPage> {
               : l10n.categoryHidden,
           style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
         ),
-        trailing: category.isSystem
-            ? null
-            : PopupMenuButton<_CategoryAction>(
-                icon: Icon(Icons.more_vert, color: AppTheme.textSecondary),
-                onSelected: (action) => _onAction(category, action),
-                itemBuilder: (_) => [
-                  PopupMenuItem(value: _CategoryAction.edit, child: Text(l10n.edit)),
-                  PopupMenuItem(
-                    value: _CategoryAction.toggleActive,
-                    child: Text(category.isActive ? l10n.hideCategory : l10n.showCategory),
-                  ),
-                  PopupMenuItem(
-                    value: _CategoryAction.delete,
-                    child: Text(
-                      l10n.delete,
-                      style: const TextStyle(color: AppTheme.errorColor),
-                    ),
-                  ),
-                ],
+        trailing: PopupMenuButton<_CategoryAction>(
+          icon: Icon(Icons.more_vert, color: AppTheme.textSecondary),
+          onSelected: (action) => _onAction(category, action),
+          itemBuilder: (_) => [
+            if (!category.isSystem)
+              PopupMenuItem(value: _CategoryAction.edit, child: Text(l10n.edit)),
+            PopupMenuItem(value: _CategoryAction.wallets, child: Text(l10n.categoryWallets)),
+            if (!category.isSystem) ...[
+              PopupMenuItem(value: _CategoryAction.merge, child: Text(l10n.mergeCategory)),
+              PopupMenuItem(
+                value: _CategoryAction.toggleActive,
+                child: Text(category.isActive ? l10n.hideCategory : l10n.showCategory),
               ),
+              PopupMenuItem(
+                value: _CategoryAction.delete,
+                child: Text(
+                  l10n.delete,
+                  style: const TextStyle(color: AppTheme.errorColor),
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

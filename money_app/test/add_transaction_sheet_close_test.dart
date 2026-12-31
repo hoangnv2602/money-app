@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:money_app/features/category/domain/services/category_sort.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -84,6 +85,9 @@ class _FakeWalletRepository implements WalletRepository {
 
 class _FakeCategoryRepository implements CategoryRepository {
   @override
+  Future<void> mergeCategory(String id, String targetId) => throw UnimplementedError();
+
+  @override
   Future<List<Category>> getCategories({bool forceRefresh = false}) async => const [
         Category(id: 'c-1', name: 'Ăn uống', icon: 'restaurant', color: '#FF6B6B', type: 2),
         Category(id: 'c-2', name: 'Cho vay', icon: 'lend', color: '#F97316', type: 6),
@@ -137,6 +141,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     sl.registerSingletonAsync<SharedPreferences>(SharedPreferences.getInstance);
     await sl.isReady<SharedPreferences>();
+    sl.registerSingleton<CategorySortStore>(CategorySortStore(sl<SharedPreferences>()));
     sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
     sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
     sl.registerSingleton<DateFormatCubit>(DateFormatCubit(sl<SharedPreferences>()));

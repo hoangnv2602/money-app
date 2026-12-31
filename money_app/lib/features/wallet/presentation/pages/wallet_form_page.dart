@@ -8,6 +8,7 @@ import '../../domain/entities/wallet.dart';
 import '../../domain/requests/create_wallet_request.dart';
 import '../../domain/requests/update_wallet_request.dart';
 import '../../domain/wallet_quota.dart';
+import '../widgets/day_of_month_picker.dart';
 import '../cubit/wallet_cubit.dart';
 import '../../../transaction/presentation/widgets/amount_field.dart';
 import '../../../transaction/presentation/widgets/amount_keypad.dart';
@@ -62,11 +63,11 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   final _bankController = TextEditingController();
   final _noteController = TextEditingController();
 
-  /// Biểu thức đang gõ cho từng ô tiền — xem [AmountKeypad.expression].
-  String _balanceExpression = '';
-  String _goalExpression = '';
+  /// Biểu thức đang gõ cho từng ô tiền ('balance', 'goal', 'limit') — xem
+  /// [AmountKeypad.expression].
+  final _expressions = {'balance': '', 'goal': '', 'limit': ''};
 
-  /// Ô tiền nào đang mở bàn phím: 'balance', 'goal', hoặc null nếu chưa mở ô nào.
+  /// Ô tiền nào đang mở bàn phím, null nếu chưa mở ô nào.
   /// Chỉ một bàn phím hiện tại một thời điểm, giống một bàn phím hệ thống chuyển ô.
   String? _openAmountField;
 
@@ -76,11 +77,15 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   /// Null = không đặt hạn — khớp đúng cách mục tiêu tiết kiệm dùng trước đây.
   DateTime? _endDate;
 
+  int? _statementDay;
+  int? _paymentDueDay;
+
   bool _saving = false;
 
   int? _reachedLimit;
   WalletType get _type => widget.walletType;
   bool get _isEditing => widget.wallet != null;
+  bool get _isCredit => _type == WalletType.credit;
 
   @override
   void initState() {
@@ -93,10 +98,17 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
       _noteController.text = wallet.note ?? '';
       _selectedCurrency = wallet.currency;
       _excludeFromTotal = wallet.excludeFromTotal;
-      _balanceExpression = wallet.initialBalance == 0 ? '' : wallet.initialBalance.toStringAsFixed(0);
-      _goalExpression = wallet.targetAmount == null || wallet.targetAmount == 0
-          ? ''
-          : wallet.targetAmount!.toStringAsFixed(0);
+      // Thẻ tín dụng lưu số nợ thành số dư âm, còn trên form người dùng gõ số nợ.
+      final initial = _isCredit ? -wallet.initialBalance : wallet.initialBalance;
+      _expressions['balance'] = initial == 0 ? '' : AmountKeypad.plain(initial);
+      for (final (field, value) in [
+        ('goal', wallet.targetAmount),
+        ('limit', wallet.creditLimit),
+      ]) {
+        if (value != null && value != 0) _expressions[field] = AmountKeypad.plain(value);
+      }
+      _statementDay = wallet.statementDay;
+      _paymentDueDay = wallet.paymentDueDay;
       _endDate = wallet.targetDate;
     }
   }
@@ -130,13 +142,20 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
     }
   }
 
-  bool get _canSave => !_saving && _reachedLimit == null && _nameController.text.isNotEmpty;
+  bool get _canSave =>
+      !_saving &&
+      _reachedLimit == null &&
+      _nameController.text.isNotEmpty &&
+      (!_isCredit || _amountOf('limit') > 0);
+
+  double _amountOf(String field) => AmountKeypad.evaluate(_expressions[field]!);
 
   String _typeDisplayName(AppLocalizations l10n, WalletType type) => switch (type) {
         WalletType.cash => l10n.walletTypeCash,
         WalletType.bank => l10n.walletTypeBank,
         WalletType.eWallet => l10n.walletTypeEWallet,
         WalletType.savings => l10n.walletTypeSavings,
+        WalletType.credit => l10n.walletTypeCredit,
       };
 
   @override
@@ -196,10 +215,43 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
                       // AmountField tự vẽ nhãn bên trong ô, không cần nhãn riêng phía
                       // trên như các trường khác — giống cách trình bày ở màn Thêm
                       // giao dịch.
+                      if (_isCredit) ...[
+                        _buildAmountBox(label: l10n.creditLimit, field: 'limit'),
+                        const FormDivider(),
+                      ],
                       _buildAmountBox(
-                        label: _type == WalletType.eWallet ? l10n.currentAmount : l10n.initialBalance,
+                        label: switch (_type) {
+                          WalletType.eWallet => l10n.currentAmount,
+                          WalletType.credit => l10n.creditOwedAtStart,
+                          _ => l10n.initialBalance,
+                        },
                         field: 'balance',
                       ),
+                      if (_isCredit) ...[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                          child: Text(
+                            l10n.creditOwedHelp,
+                            style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                          ),
+                        ),
+                        const FormDivider(),
+                        _buildDayRow(
+                          l10n,
+                          icon: Icons.receipt_long_outlined,
+                          label: l10n.statementDay,
+                          day: _statementDay,
+                          onPicked: (day) => _statementDay = day,
+                        ),
+                        const FormDivider(),
+                        _buildDayRow(
+                          l10n,
+                          icon: Icons.event_outlined,
+                          label: l10n.paymentDueDay,
+                          day: _paymentDueDay,
+                          onPicked: (day) => _paymentDueDay = day,
+                        ),
+                      ],
                       if (_type == WalletType.bank) ...[
                         const FormDivider(),
                         FormFieldRow(
@@ -297,6 +349,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
       WalletType.bank => Icons.account_balance_outlined,
       WalletType.eWallet => Icons.smartphone_outlined,
       WalletType.savings => Icons.savings_outlined,
+      WalletType.credit => Icons.credit_card,
     };
   }
 
@@ -308,58 +361,71 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
       WalletType.bank => const Color(0xFF14B8A6),
       WalletType.eWallet => const Color(0xFFEC4899),
       WalletType.savings => const Color(0xFFEF4444),
+      WalletType.credit => const Color(0xFF6366F1),
     };
   }
 
   Widget _buildAmountBox({required String label, required String field}) {
-    final isBalance = field == 'balance';
-    final expression = isBalance ? _balanceExpression : _goalExpression;
-    final isOpen = _openAmountField == field;
-
     return AmountField(
       label: label,
-      expression: expression,
+      expression: _expressions[field]!,
       currency: _selectedCurrency,
-      isOpen: isOpen,
+      isOpen: _openAmountField == field,
       onTap: () => setState(() => _openAmountField = field),
       onClear: () => setState(() {
-        if (isBalance) {
-          _balanceExpression = '';
-        } else {
-          _goalExpression = '';
-        }
+        _expressions[field] = '';
         _openAmountField = field;
       }),
     );
   }
 
   Widget _buildAmountKeypad() {
-    final isBalance = _openAmountField == 'balance';
-    final expression = isBalance ? _balanceExpression : _goalExpression;
+    final field = _openAmountField!;
 
     return AmountKeypad(
-      expression: expression,
+      expression: _expressions[field]!,
       currency: _selectedCurrency,
-      onChanged: (value) => setState(() {
-        if (isBalance) {
-          _balanceExpression = value;
-        } else {
-          _goalExpression = value;
-        }
-      }),
+      onChanged: (value) => setState(() => _expressions[field] = value),
       onDone: () => setState(() {
         // Rút gọn phép tính thành kết quả cuối, giữ nguyên biểu thức thì người dùng
         // không biết cuối cùng mình ghi bao nhiêu.
-        final resolved = AmountKeypad.resolve(expression, currency: _selectedCurrency);
-        if (isBalance) {
-          _balanceExpression = resolved;
-        } else {
-          _goalExpression = resolved;
-        }
+        _expressions[field] =
+            AmountKeypad.resolve(_expressions[field]!, currency: _selectedCurrency);
         _openAmountField = null;
       }),
     );
   }
+
+  Widget _buildDayRow(
+    AppLocalizations l10n, {
+    required IconData icon,
+    required String label,
+    required int? day,
+    required ValueChanged<int?> onPicked,
+  }) =>
+      FormFieldRow(
+        icon: icon,
+        label: label,
+        value: day == null ? l10n.notSetYet : l10n.dayOfEveryMonth(day),
+        valueColor: day == null ? AppTheme.textSecondary : null,
+        onTap: () async {
+          final picked = await showDayOfMonthPicker(context, title: label, selected: day);
+          if (picked != null) setState(() => onPicked(picked));
+        },
+        trailing: day == null
+            ? null
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GestureDetector(
+                    onTap: () => setState(() => onPicked(null)),
+                    child: Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+                ],
+              ),
+      );
 
   /// Đổi đơn vị tiền tệ sau khi ví đã có giao dịch sẽ làm số dư sai lệch — sửa ví thì
   /// chỉ hiện để biết, không cho bấm đổi.
@@ -536,8 +602,8 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   }
 
   Future<void> _onSave() async {
-    final balance = AmountKeypad.evaluate(_balanceExpression);
-    final target = _type == WalletType.savings ? AmountKeypad.evaluate(_goalExpression) : 0.0;
+    final balance = _isCredit ? -_amountOf('balance') : _amountOf('balance');
+    final target = _type == WalletType.savings ? _amountOf('goal') : 0.0;
 
     setState(() => _saving = true);
     final cubit = context.read<WalletCubit>();
@@ -560,6 +626,9 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
           targetDate: _type == WalletType.savings
               ? (_endDate ?? UpdateWalletRequest.clearTargetDate)
               : null,
+          creditLimit: _isCredit ? _amountOf('limit') : null,
+          statementDay: _isCredit ? _statementDay ?? 0 : null,
+          paymentDueDay: _isCredit ? _paymentDueDay ?? 0 : null,
         ),
       );
     } else {
@@ -574,6 +643,9 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
         excludeFromTotal: _excludeFromTotal,
         targetAmount: target > 0 ? target : null,
         targetDate: _endDate,
+        creditLimit: _isCredit ? _amountOf('limit') : null,
+        statementDay: _statementDay,
+        paymentDueDay: _paymentDueDay,
       ));
     }
 
@@ -610,6 +682,8 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
         return '#EC4899';
       case WalletType.savings:
         return '#EF4444';
+      case WalletType.credit:
+        return '#6366F1';
     }
   }
 }

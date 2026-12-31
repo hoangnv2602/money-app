@@ -22,7 +22,10 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
   @override
   Future<List<Wallet>> getWallets({String? customerId}) async {
     final query = _database.select(_database.walletsTable)
-      ..orderBy([(tbl) => OrderingTerm.desc(tbl.createdAt)]);
+      ..orderBy([
+        (tbl) => OrderingTerm.asc(tbl.sortOrder, nulls: NullsOrder.last),
+        (tbl) => OrderingTerm.desc(tbl.createdAt),
+      ]);
 
     if (customerId != null) {
       query.where((tbl) => tbl.customerId.equals(customerId));
@@ -96,6 +99,12 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
       targetDate: row.targetDate,
       sharePermission: row.sharePermission,
       ownerName: row.ownerName,
+      creditLimit: row.creditLimit == null ? null : Money.fromStorage(row.creditLimit!),
+      statementDay: row.statementDay,
+      paymentDueDay: row.paymentDueDay,
+      sortOrder: row.sortOrder,
+      hiddenCategoryIds:
+          row.hiddenCategoryIds.isEmpty ? const [] : row.hiddenCategoryIds.split(','),
     );
   }
 
@@ -123,6 +132,13 @@ class WalletLocalDataSourceImpl implements WalletLocalDataSource {
       targetDate: Value(wallet.targetDate),
       sharePermission: Value(wallet.sharePermission),
       ownerName: Value(wallet.ownerName),
+      creditLimit: Value(
+        wallet.creditLimit == null ? null : Money.toStorage(wallet.creditLimit!),
+      ),
+      statementDay: Value(wallet.statementDay),
+      paymentDueDay: Value(wallet.paymentDueDay),
+      sortOrder: Value(wallet.sortOrder),
+      hiddenCategoryIds: Value(wallet.hiddenCategoryIds.join(',')),
       isSynced: Value(isSynced),
     );
   }

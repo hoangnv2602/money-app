@@ -110,6 +110,11 @@ class _Categories implements CategoryRemoteDataSource {
       Category.fromJson(s.call('PUT', '/categories/$id', r.toJson()));
   @override
   Future<void> deleteCategory(String id) async => s.call('DELETE', '/categories/$id');
+  @override
+  Future<void> mergeCategory(String id, String targetId) async {
+    s._guard();
+    s.log.add('MERGE $id $targetId');
+  }
 }
 
 class _Recurring implements RecurringTransactionRemoteDataSource {
@@ -153,11 +158,13 @@ void main() {
   late ReminderRepositoryImpl reminders;
   late CategoryRepositoryImpl categories;
   late RecurringTransactionRepositoryImpl recurring;
+  late int synced;
 
   setUp(() async {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     dao = SyncDao(db);
     server = _Server();
+    synced = 0;
     engine = SyncEngine(db, dao, server);
     final cache = RecordCache(db, dao);
     final writer = OfflineWriter(dao, engine.pushPending);
@@ -169,7 +176,8 @@ void main() {
       writer,
       cache,
     );
-    categories = CategoryRepositoryImpl(_Categories(server), categoryLocal, writer, cache);
+    categories = CategoryRepositoryImpl(
+        _Categories(server), categoryLocal, writer, cache, () async => synced++);
     recurring = RecurringTransactionRepositoryImpl(
       _Recurring(server),
       WalletLocalDataSourceImpl(db),
@@ -197,6 +205,32 @@ void main() {
     categoryGroupId: 'g-1',
     transactionType: 2,
   );
+
+  test('gộp danh mục: còn giao dịch chưa gửi thì chặn, gửi được rồi mới gộp', () async {
+    Future<void> queue(String id, String categoryId) => dao.queueForSync(
+          entityType: 'transaction',
+          entityId: id,
+          actionType: SyncActionType.create,
+          payload: {'id': id, 'categoryId': categoryId},
+        );
+
+    server.online = false;
+    await queue('tx-1', 'nguon');
+    await expectLater(categories.mergeCategory('nguon', 'dich'), throwsA(isA<AppException>()));
+
+    server.online = true;
+    await categories.mergeCategory('nguon', 'dich');
+    expect(server.log, ['POST transactions', 'MERGE nguon dich']);
+    expect(synced, 1);
+
+    // Thao tác hỏng không liên quan thì không được chặn mãi.
+    server.reject = const AppException('Dữ liệu không hợp lệ', statusCode: 400);
+    await queue('tx-2', 'khac');
+    await engine.pushPending();
+    server.reject = null;
+    await categories.mergeCategory('nguon', 'dich');
+    expect(server.log.last, 'MERGE nguon dich');
+  });
 
   test('có mạng thì ghi thẳng, không để lại gì trong hàng đợi', () async {
     await reminders.createReminder(reminder('Tiền nhà'));

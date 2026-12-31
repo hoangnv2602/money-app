@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money_app/features/category/domain/services/category_sort.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:money_app/core/di/injection.dart';
@@ -36,6 +37,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     sl.registerSingletonAsync<SharedPreferences>(SharedPreferences.getInstance);
     await sl.isReady<SharedPreferences>();
+    sl.registerSingleton<CategorySortStore>(CategorySortStore(sl<SharedPreferences>()));
     sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
     sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
     sl.registerSingleton<DateFormatCubit>(DateFormatCubit(sl<SharedPreferences>()));
@@ -337,6 +339,9 @@ class _FakeBudgetRepository implements BudgetRepository {
 }
 
 class _FakeCategoryRepository implements CategoryRepository {
+  @override
+  Future<void> mergeCategory(String id, String targetId) => throw UnimplementedError();
+
   @override
   Future<List<Category>> getCategories({bool forceRefresh = false}) async => const [
         Category(id: 'cat-1', name: 'Ăn uống', icon: 'restaurant', color: '#EF4444', type: 2),

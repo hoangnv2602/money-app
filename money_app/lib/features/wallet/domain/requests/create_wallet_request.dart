@@ -21,6 +21,11 @@ class CreateWalletRequest {
   final double? targetAmount;
   final DateTime? targetDate;
 
+  /// Ba trường của thẻ tín dụng; hạn mức là bắt buộc với loại ví đó.
+  final double? creditLimit;
+  final int? statementDay;
+  final int? paymentDueDay;
+
   const CreateWalletRequest({
     this.id,
     required this.name,
@@ -34,7 +39,28 @@ class CreateWalletRequest {
     this.excludeFromTotal = false,
     this.targetAmount,
     this.targetDate,
+    this.creditLimit,
+    this.statementDay,
+    this.paymentDueDay,
   });
+
+  CreateWalletRequest withId(String id) => CreateWalletRequest(
+        id: id,
+        name: name,
+        walletType: walletType,
+        currency: currency,
+        color: color,
+        bankName: bankName,
+        note: note,
+        initialBalance: initialBalance,
+        isDefault: isDefault,
+        excludeFromTotal: excludeFromTotal,
+        targetAmount: targetAmount,
+        targetDate: targetDate,
+        creditLimit: creditLimit,
+        statementDay: statementDay,
+        paymentDueDay: paymentDueDay,
+      );
 
   Map<String, dynamic> toJson() => {
         if (id != null) 'id': id,
@@ -49,5 +75,8 @@ class CreateWalletRequest {
         'excludeFromTotal': excludeFromTotal,
         if (targetAmount != null) 'targetAmount': targetAmount,
         if (targetDate != null) 'targetDate': targetDate!.toUtc().toIso8601String(),
+        if (creditLimit != null) 'creditLimit': creditLimit,
+        if (statementDay != null) 'statementDay': statementDay,
+        if (paymentDueDay != null) 'paymentDueDay': paymentDueDay,
       };
 }

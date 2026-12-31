@@ -10,4 +10,8 @@ abstract class CategoryRepository {
   Future<Category> createCategory(CreateCategoryRequest request);
   Future<Category> updateCategory(String id, UpdateCategoryRequest request);
   Future<void> deleteCategory(String id);
+
+  /// Chuyển mọi thứ của [id] sang [targetId] rồi xoá [id]. Không hoàn tác được và chỉ làm được
+  /// khi có mạng: giao dịch ở máy khác cũng phải chuyển theo trong cùng một lượt.
+  Future<void> mergeCategory(String id, String targetId);
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../wallet/domain/services/wallet_categories.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/di/injection.dart';
@@ -31,7 +32,10 @@ class TransferPage extends StatefulWidget {
   /// Ví nguồn chọn sẵn khi mở từ chi tiết một ví cụ thể — null thì người dùng tự chọn.
   final String? fromWalletId;
 
-  const TransferPage({super.key, this.fromWalletId});
+  /// Ví nhận chọn sẵn, khi mở để trả nợ thẻ.
+  final String? toWalletId;
+
+  const TransferPage({super.key, this.fromWalletId, this.toWalletId});
 
   @override
   State<TransferPage> createState() => _TransferPageState();
@@ -142,6 +146,15 @@ class _TransferPageState extends State<TransferPage> {
               if (match.isNotEmpty) {
                 WidgetsBinding.instance.addPostFrameCallback((_) {
                   if (mounted && _fromWallet == null) setState(() => _fromWallet = match.first);
+                });
+              }
+            }
+
+            if (_toWallet == null && widget.toWalletId != null) {
+              final match = wallets.where((w) => w.id == widget.toWalletId).firstOrNull;
+              if (match != null) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted && _toWallet == null) setState(() => _toWallet = match);
                 });
               }
             }
@@ -384,7 +397,7 @@ class _TransferPageState extends State<TransferPage> {
       context,
       MaterialPageRoute(
         builder: (_) => CategoryPickerPage(
-          categories: _expenseCategories,
+          categories: _expenseCategories.usableIn(_fromWallet, keep: _feeCategory?.id),
           selected: _feeCategory,
           showTypeTabs: false,
           allowCreate: false,

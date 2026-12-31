@@ -22,10 +22,15 @@ class CategoryCubit extends SafeCubit<CategoryState> {
     }
   }
 
-  /// Hai thao tác dưới không tự bắt lỗi: người gọi cần biết vì sao hỏng để hỏi tiếp
+  /// Các thao tác dưới không tự bắt lỗi: người gọi cần biết vì sao hỏng để hỏi tiếp
   /// ("đang được dùng, ẩn đi nhé?"), chuyển thành state lỗi là mất cả danh sách.
   Future<void> setActive(String id, bool isActive) async {
     await _repository.updateCategory(id, UpdateCategoryRequest(isActive: isActive));
+    await loadCategories();
+  }
+
+  Future<void> mergeCategory(String id, String targetId) async {
+    await _repository.mergeCategory(id, targetId);
     await loadCategories();
   }
 

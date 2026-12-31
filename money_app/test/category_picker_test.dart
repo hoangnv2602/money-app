@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/core/utils/category_icons.dart';
 import 'package:money_app/features/category/domain/entities/category.dart';
 import 'package:money_app/features/category/presentation/pages/category_picker_page.dart';
 import 'package:money_app/features/category/presentation/widgets/category_avatar.dart';
+import 'support/category_sort.dart';
 
 void main() {
+  setUp(registerCategorySort);
+  tearDown(() => sl.reset());
+
   const categories = [
     Category(
       id: 'c-1',

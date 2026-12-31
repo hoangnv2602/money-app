@@ -24,4 +24,7 @@ public interface IPushDispatchService
     /// giao dịch đổi từ <paramref name="since"/>. Gọi trùng khoảng thời gian không báo lại.
     /// </summary>
     Task NotifyBudgetAlertsAsync(DateTime since, CancellationToken cancellationToken = default);
+
+    /// <summary>Báo thẻ tín dụng còn nợ sắp tới hạn trả, mỗi kỳ hạn một lần.</summary>
+    Task NotifyCreditDueAsync(DateTime now, CancellationToken cancellationToken = default);
 }

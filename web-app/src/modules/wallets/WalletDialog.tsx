@@ -19,6 +19,7 @@ const TYPES = [
   { value: String(WalletType.Bank), label: "Ngân hàng", color: "#14B8A6" },
   { value: String(WalletType.EWallet), label: "Ví điện tử", color: "#EC4899" },
   { value: String(WalletType.Savings), label: "Tiết kiệm", color: "#EF4444" },
+  { value: String(WalletType.Credit), label: "Thẻ tín dụng", color: "#6366F1" },
 ]
 
 const BANKS = ["Vietcombank", "BIDV", "VietinBank", "ACB", "MB Bank", "TPBank", "Sacombank", "Shinhan Bank", "VPBank", "OCB"]
@@ -36,12 +37,22 @@ const schema = z
     targetAmount: z.string(),
     targetDate: z.string(),
     note: z.string().max(500, "Ghi chú tối đa 500 ký tự."),
+    creditLimit: z.string(),
+    statementDay: z.string(),
+    paymentDueDay: z.string(),
     excludeFromTotal: z.boolean(),
+    archived: z.boolean(),
+  })
+  .refine((form) => form.type !== String(WalletType.Credit) || Number(form.creditLimit) > 0, {
+    path: ["creditLimit"],
+    message: "Nhập hạn mức của thẻ.",
   })
   .refine((form) => form.type !== String(WalletType.Savings) || !form.targetDate || Number(form.targetAmount) > 0, {
     path: ["targetAmount"],
     message: "Có ngày kết thúc thì phải có số tiền mục tiêu.",
   })
+
+const DAYS = Array.from({ length: 31 }, (_, index) => String(index + 1))
 
 const amountText = (value?: number | null) => (value ? String(value) : "")
 
@@ -75,17 +86,23 @@ export function WalletDialog({ existing, onClose }: { existing?: Wallet; onClose
       type: String(existing?.walletType ?? WalletType.Cash),
       name: existing?.name ?? "",
       currency: existing?.currency ?? "VND",
-      initialBalance: amountText(existing?.initialBalance),
+      // Thẻ tín dụng lưu số nợ thành số dư âm, còn trên form người dùng gõ số nợ.
+      initialBalance: amountText(existing && existing.walletType === WalletType.Credit ? -existing.initialBalance : existing?.initialBalance),
       bankName: existing?.bankName ?? "",
       targetAmount: amountText(existing?.targetAmount),
       targetDate: existing?.targetDate?.slice(0, 10) ?? "",
       note: existing?.note ?? "",
+      creditLimit: amountText(existing?.creditLimit),
+      statementDay: String(existing?.statementDay ?? 0),
+      paymentDueDay: String(existing?.paymentDueDay ?? 0),
       excludeFromTotal: existing?.excludeFromTotal ?? false,
+      archived: existing ? !existing.isActive : false,
     },
   })
   const { errors, isDirty, dirtyFields } = formState
   const [type, currency] = useWatch({ control, name: ["type", "currency"] })
   const savings = type === String(WalletType.Savings)
+  const credit = type === String(WalletType.Credit)
 
   const done = {
     onSuccess: () => {
@@ -100,7 +117,11 @@ export function WalletDialog({ existing, onClose }: { existing?: Wallet; onClose
       bankName: form.type === String(WalletType.Bank) ? form.bankName.trim() : undefined,
       note: form.note.trim(),
       excludeFromTotal: form.excludeFromTotal,
+      creditLimit: credit ? Number(form.creditLimit) : undefined,
+      statementDay: credit ? Number(form.statementDay) : undefined,
+      paymentDueDay: credit ? Number(form.paymentDueDay) : undefined,
     }
+    const initialBalance = Number(form.initialBalance) * (credit ? -1 : 1)
     if (existing) {
       update.mutate(
         {
@@ -108,7 +129,8 @@ export function WalletDialog({ existing, onClose }: { existing?: Wallet; onClose
           input: {
             ...common,
             // Không động vào thì không gửi: số dư ban đầu có thể âm mà ô này không gõ được dấu trừ.
-            initialBalance: dirtyFields.initialBalance ? Number(form.initialBalance) : undefined,
+            initialBalance: dirtyFields.initialBalance ? initialBalance : undefined,
+            isActive: dirtyFields.archived ? !form.archived : undefined,
             targetAmount: savings ? Number(form.targetAmount) : undefined,
             targetDate: savings ? (form.targetDate ? `${form.targetDate}T00:00:00Z` : NO_TARGET_DATE) : undefined,
           },
@@ -124,7 +146,7 @@ export function WalletDialog({ existing, onClose }: { existing?: Wallet; onClose
         walletType: Number(form.type),
         currency: form.currency,
         color: TYPES.find((item) => item.value === form.type)?.color ?? TYPES[0].color,
-        initialBalance: Number(form.initialBalance),
+        initialBalance,
         targetAmount: savings && Number(form.targetAmount) > 0 ? Number(form.targetAmount) : undefined,
         targetDate: savings && form.targetDate ? `${form.targetDate}T00:00:00Z` : undefined,
       },
@@ -147,7 +169,7 @@ export function WalletDialog({ existing, onClose }: { existing?: Wallet; onClose
           {(props) => <Input {...props} autoFocus {...register("name")} />}
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <AmountField control={control} name="initialBalance" label="Số dư ban đầu" currency={currency} />
+          <AmountField control={control} name="initialBalance" label={credit ? "Số nợ ban đầu" : "Số dư ban đầu"} currency={currency} />
           <Field label="Đơn vị tiền tệ">
             {(props) => (
               // Đổi loại tiền của ví đã có giao dịch là sai hết số dư.
@@ -176,6 +198,30 @@ export function WalletDialog({ existing, onClose }: { existing?: Wallet; onClose
             )}
           </Field>
         )}
+        {credit && (
+          <>
+            <AmountField control={control} name="creditLimit" label="Hạn mức" currency={currency} error={errors.creditLimit?.message} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              {([["statementDay", "Ngày sao kê"], ["paymentDueDay", "Ngày trả nợ"]] as const).map(([name, label]) => (
+                <Field key={name} label={label}>
+                  {(props) => (
+                    <Select {...props} {...register(name)}>
+                      <option value="0">Chưa đặt</option>
+                      {DAYS.map((day) => (
+                        <option key={day} value={day}>
+                          Ngày {day} hằng tháng
+                        </option>
+                      ))}
+                    </Select>
+                  )}
+                </Field>
+              ))}
+            </div>
+            <p className="text-xs text-muted">
+              Mỗi khoản chi bằng thẻ làm số nợ tăng lên, chuyển tiền từ ví khác vào thẻ là trả nợ.
+            </p>
+          </>
+        )}
         {savings && (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -189,6 +235,13 @@ export function WalletDialog({ existing, onClose }: { existing?: Wallet; onClose
           {(props) => <Input {...props} {...register("note")} />}
         </Field>
         <Toggle label="Không tính vào tổng" hint="Loại trừ ví này khỏi tổng số dư" {...register("excludeFromTotal")} />
+        {existing && (
+          <Toggle
+            label="Lưu trữ ví"
+            hint="Không ghi thêm giao dịch và không tính vào tổng, giao dịch cũ vẫn giữ. Giao dịch định kỳ của ví sẽ tắt."
+            {...register("archived")}
+          />
+        )}
       </FormLayout>
     </FormDialog>
   )

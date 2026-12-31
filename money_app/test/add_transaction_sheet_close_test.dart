@@ -37,6 +37,7 @@ import 'package:money_app/features/transaction/domain/requests/create_transfer_r
 import 'package:money_app/features/transaction/domain/requests/update_transaction_request.dart';
 import 'package:money_app/features/wallet/domain/requests/create_wallet_request.dart';
 import 'package:money_app/features/wallet/domain/requests/update_wallet_request.dart';
+import 'support/no_photos.dart';
 
 class _EmptyRemote implements TransactionRemoteDataSource {
   @override
@@ -117,6 +118,7 @@ void main() {
   setUpAll(() => initializeDateFormatting('vi'));
 
   setUp(() async {
+    registerNoPhotos();
     db = AppDatabase.forTesting(NativeDatabase.memory());
 
     await db.into(db.walletsTable).insert(WalletsTableCompanion.insert(

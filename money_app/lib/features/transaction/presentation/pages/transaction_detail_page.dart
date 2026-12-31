@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -8,7 +10,11 @@ import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../event/domain/repositories/event_repository.dart';
 import '../../domain/entities/transaction.dart';
+import '../../../wallet/domain/repositories/wallet_repository.dart';
+import '../../domain/repositories/transaction_photo_repository.dart';
 import '../../domain/repositories/transaction_repository.dart';
+import '../widgets/duplicate_sheet.dart';
+import '../widgets/photo_widgets.dart';
 import 'add_transaction_page.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -47,6 +53,16 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
     _transaction = widget.transaction;
     _loadCurrencies();
     _loadEventName();
+    _loadPhotos();
+  }
+
+  List<Future<Uint8List>> _photos = const [];
+
+  Future<void> _loadPhotos() async {
+    final repository = sl<TransactionPhotoRepository>();
+    final ids = await repository.idsOf(_transaction.id);
+    if (!mounted || ids.isEmpty) return;
+    setState(() => _photos = [for (final id in ids) repository.load(_transaction.id, id)]);
   }
 
   /// Giao dịch không mang loại tiền, phải hỏi ví của nó. Trống thì chưa gắn đơn vị.
@@ -199,6 +215,11 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
             const SizedBox(height: 12),
             _buildInfoRow(Icons.luggage_outlined, name),
           ],
+          if (_photos.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            PhotoStrip(photos: _photos),
+            const SizedBox(height: 4),
+          ],
           if (_transaction.excludeFromReport) ...[
             const SizedBox(height: 12),
             _buildInfoRow(
@@ -330,6 +351,68 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
   }
 
   Future<void> _openDuplicate() async {
+    final wallets = await sl<WalletRepository>().getWallets();
+    if (!mounted) return;
+
+    // Ví đã lưu trữ hoặc chỉ được xem thì không ghi thêm vào đó được: mở form để chọn ví khác.
+    final wallet = wallets.where((w) => w.id == _transaction.walletId).firstOrNull;
+    if (wallet == null || !wallet.isActive || !wallet.canWrite || _transaction.isAdjustment) {
+      return _duplicateInForm();
+    }
+
+    final result = await showDuplicateSheet(
+      context,
+      source: _transaction,
+      currency: wallet.currency,
+    );
+    if (!mounted) return;
+
+    switch (result) {
+      case null:
+        return;
+      case DuplicateEdit():
+        return _duplicateInForm();
+      case DuplicateSaved(:final transaction):
+        await widget.onChanged?.call();
+        if (mounted) await _offerToView(transaction);
+    }
+  }
+
+  Future<void> _offerToView(Transaction created) async {
+    final l10n = AppLocalizations.of(context)!;
+    final navigator = Navigator.of(context);
+
+    final view = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.duplicateDone),
+        content: Text(l10n.duplicateDoneOn(AppDateFormat.date(created.transactionDate))),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.close),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.viewAction),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (view != true) return navigator.pop(true);
+
+    await navigator.pushReplacement(
+      MaterialPageRoute<bool>(
+        builder: (_) => TransactionDetailPage(
+          transaction: _transaction.copiedAs(created),
+          onChanged: widget.onChanged,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _duplicateInForm() async {
     final saved = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,

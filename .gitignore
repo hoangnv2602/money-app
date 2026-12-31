@@ -36,6 +36,9 @@ project.assets.json
 packages/
 !api/**/Migrations/
 
+# Ảnh đính kèm của người dùng khi chạy ở máy
+api/src/DDD.HttpApi.Host/App_Data/
+
 # Local secrets — không bao giờ commit
 appsettings.*.local.json
 secrets.json

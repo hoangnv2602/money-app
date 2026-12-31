@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../database/app_database.dart';
 import '../utils/money.dart';
 import 'debt_balance.dart';
+import 'balance_history.dart';
 import 'finance_calculator.dart';
 import 'finance_local_datasource.dart';
 
@@ -155,6 +156,30 @@ class FinanceService {
         );
 
     return (Money.fromStorage(opening), Money.fromStorage(closing));
+  }
+
+  /// Số dư cuối từng ngày, cùng phạm vi ví với [periodBalance].
+  Future<BalanceHistory> balanceHistory({required String currency, String? walletId}) async {
+    final wallets = await (_database.select(_database.walletsTable)
+          ..where((w) => w.isDeleted.equals(false) & w.currency.equals(currency)))
+        .get();
+    final counted = wallets.where(
+      (w) => walletId == null ? w.sharePermission == null : w.walletId == walletId,
+    );
+    final ids = {for (final wallet in counted) wallet.walletId};
+
+    final netByDay = <DateTime, int>{};
+    for (final row in await _local.getRows()) {
+      if (row.isDeleted || !ids.contains(row.walletId)) continue;
+      final date = row.date.toLocal();
+      final day = DateTime(date.year, date.month, date.day);
+      netByDay[day] = (netByDay[day] ?? 0) + TxnType.balanceSign(row.type) * row.amount;
+    }
+
+    return BalanceHistory.of(
+      counted.fold(0, (sum, wallet) => sum + wallet.initialBalance),
+      netByDay,
+    );
   }
 
   /// Tổng thu (hoặc chi) gộp theo danh mục — xem [FinanceCalculator.categoryBreakdown].

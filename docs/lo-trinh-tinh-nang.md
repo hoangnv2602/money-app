@@ -11,12 +11,7 @@
 - **Đợt 1:** sự kiện, chế độ du lịch, không tính vào báo cáo, phí chuyển tiền, gợi ý danh mục
 - **Đợt 2:** thẻ tín dụng (hạn mức, ngày sao kê, ngày trả nợ, báo trước 5 ngày), lưu trữ và sắp xếp ví, gộp danh mục,
   bật/tắt danh mục theo từng ví, sắp danh mục theo tên hoặc tần suất
-
-## Đợt 3: giao dịch
-
-- Ảnh đính kèm (cần chỗ lưu ảnh)
-- Tìm nâng cao: ví, khoảng tiền, danh mục, ngày
-- Xem dạng lịch, số dư cuối mỗi ngày, xem theo danh mục, sao chép có chọn ngày
+- **Đợt 3:** ảnh đính kèm, tìm nâng cao, xem theo lịch, số dư cuối ngày, xem theo danh mục, sao chép có chọn ngày
 
 ## Đợt 4: ngân sách và báo cáo
 

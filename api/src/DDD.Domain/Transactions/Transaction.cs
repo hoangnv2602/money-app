@@ -70,6 +70,9 @@ public class Transaction : ISyncable
     public Guid? EventId { get; set; }
     public Event? Event { get; set; }
 
+    /// <summary>Id các ảnh đính kèm; file nằm ở <c>IPhotoStorage</c>.</summary>
+    public List<Guid> PhotoIds { get; set; } = [];
+
     public Guid? RecurringRuleId { get; set; }
     public RecurringRule? RecurringRule { get; set; }
 

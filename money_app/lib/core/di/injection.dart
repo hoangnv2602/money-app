@@ -65,6 +65,8 @@ import '../../features/subscription/data/datasources/subscription_remote_datasou
 import '../../features/subscription/data/repositories/subscription_repository_impl.dart';
 import '../../features/subscription/domain/repositories/subscription_repository.dart';
 import '../../features/subscription/presentation/cubit/subscription_cubit.dart';
+import '../../features/transaction/data/repositories/transaction_photo_repository_impl.dart';
+import '../../features/transaction/domain/repositories/transaction_photo_repository.dart';
 import '../../features/transaction_import/data/transaction_import_repository_impl.dart';
 import '../../features/transaction_import/domain/transaction_import_repository.dart';
 import '../../features/transaction/data/datasources/transaction_local_datasource.dart';
@@ -269,6 +271,15 @@ Future<void> initializeDependencies() async {
   sl.registerLazySingleton<SyncApi>(() => SyncApiImpl(sl<ApiService>()));
   sl.registerLazySingleton<SyncEngine>(
     () => SyncEngine(sl<AppDatabase>(), sl<SyncDao>(), sl<SyncApi>()),
+  );
+
+  sl.registerLazySingleton<TransactionPhotoRepository>(
+    () => TransactionPhotoRepositoryImpl(
+      sl<AppDatabase>(),
+      sl<SyncDao>(),
+      sl<SyncApi>(),
+      onQueued: () => sl<SyncEngine>().pushPending(),
+    ),
   );
 
   sl.registerLazySingleton<RecordCache>(() => RecordCache(sl<AppDatabase>(), sl<SyncDao>()));

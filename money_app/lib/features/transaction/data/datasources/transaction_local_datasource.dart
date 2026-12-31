@@ -96,6 +96,7 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
   @override
   Future<void> deleteTransaction(String id) async {
     final group = (await getTransaction(id))?.transferGroupId;
+    await (_database.delete(_database.photosTable)..where((p) => p.transactionId.equals(id))).go();
     await (_database.delete(_database.transactionsTable)
           ..where((tbl) => group == null
               ? tbl.transactionId.equals(id)

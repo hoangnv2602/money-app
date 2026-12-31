@@ -63,6 +63,7 @@ import 'package:money_app/features/wallet/presentation/pages/wallet_form_page.da
 import 'package:money_app/features/wallet/presentation/pages/wallet_overview_page.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/no_photos.dart';
 
 /// Số trăm tỷ trên máy hẹp nhất. Trước đây nhiều màn xếp số cạnh nhau hoặc để số tiền
 /// không giới hạn bề rộng, số lớn là tràn hàng, xuống dòng hoặc bị cắt thành "123.45…".
@@ -248,6 +249,7 @@ void main() {
 
   setUp(() async {
     await sl.reset();
+    registerNoPhotos();
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(prefs));

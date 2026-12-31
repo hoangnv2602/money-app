@@ -13,6 +13,7 @@ part 'app_database.g.dart';
     CategoriesTable,
     BudgetsTable,
     CachedRecordsTable,
+    PhotosTable,
     SyncQueue,
     SyncHistory,
     SyncMetadata,
@@ -35,8 +36,9 @@ class AppDatabase extends _$AppDatabase {
   /// v11: bản sao nhắc nhở, giao dịch định kỳ, nhóm danh mục để dùng lúc không có mạng.
   /// v12: ví người khác chia sẻ cho mình — quyền, tên chủ ví, người ghi giao dịch, và danh
   /// mục riêng của chủ ví.
+  /// v16: ảnh đính kèm của giao dịch.
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   // For testing
   AppDatabase.forTesting(super.e);
@@ -260,6 +262,14 @@ class AppDatabase extends _$AppDatabase {
             if (!await _hasColumn('wallets_table', name)) await m.addColumn(walletsTable, column);
           }
         }
+
+        if (from < 16) {
+          if (await _hasTable('transactions_table') &&
+              !await _hasColumn('transactions_table', 'photo_ids')) {
+            await m.addColumn(transactionsTable, transactionsTable.photoIds);
+          }
+          if (!await _hasTable('photos_table')) await m.createTable(photosTable);
+        }
       },
     );
   }
@@ -303,6 +313,8 @@ mixin _SyncColumns on Table {
 }
 
 /// Transactions table
+List<String> splitPhotoIds(String stored) => stored.isEmpty ? const [] : stored.split(',');
+
 class TransactionsTable extends Table with _SyncColumns {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get transactionId => text().unique()();
@@ -330,6 +342,9 @@ class TransactionsTable extends Table with _SyncColumns {
   /// Không tính vào báo cáo, ngân sách và tổng thu/chi; số dư ví vẫn tính.
   BoolColumn get excludeFromReport => boolean().withDefault(const Constant(false))();
   TextColumn get eventId => text().nullable()();
+
+  /// Id các ảnh server đang giữ, cách nhau bằng dấu phẩy. Ảnh chưa gửi nằm ở [PhotosTable].
+  TextColumn get photoIds => text().withDefault(const Constant(''))();
   BoolColumn get isRecurring => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().nullable()();

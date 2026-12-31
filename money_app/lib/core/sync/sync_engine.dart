@@ -132,6 +132,14 @@ class SyncEngine {
     var gaveUp = 0;
 
     for (final item in pending) {
+      if (item.entityType == 'photo' &&
+          item.actionType == SyncActionType.create &&
+          await _photoBytes(item) == null) {
+        // Giao dịch đã bị xoá tại máy, ảnh đi theo rồi.
+        await _syncDao.markAsDeleted(item.id);
+        continue;
+      }
+
       final request = _requestFor(item);
 
       if (request == null) {
@@ -143,7 +151,11 @@ class SyncEngine {
 
       try {
         await _syncDao.markAsSyncing(item.id);
-        await _api.push(request.method, request.path, request.payload);
+        if (await _photoBytes(item) case final bytes? when item.actionType == SyncActionType.create) {
+          await _api.uploadPhoto(_transactionOf(item), item.entityId, bytes);
+        } else {
+          await _api.push(request.method, request.path, request.payload);
+        }
         await _syncDao.markAsSynced(item.id, lastSyncedAt: DateTime.now());
         await _markRowSynced(item);
         done++;
@@ -161,6 +173,17 @@ class SyncEngine {
         if (status == 403 && item.entityType == 'transaction') {
           AppLog.error('Server từ chối giao dịch', e);
           await _dropForbiddenTransaction(item);
+          gaveUp++;
+          continue;
+        }
+
+        if (item.entityType == 'photo' &&
+            _isRejected(status) &&
+            // Giao dịch còn đang kẹt thì server chưa biết nó, không phải vì ảnh hỏng.
+            !await _syncDao.hasQueued('transaction', _transactionOf(item))) {
+          AppLog.error('Server từ chối ảnh đính kèm', e);
+          await _syncDao.markAsDeleted(item.id);
+          await _revertPhoto(item);
           gaveUp++;
           continue;
         }
@@ -199,6 +222,7 @@ class SyncEngine {
   /// Ánh xạ một thao tác trong hàng đợi thành lời gọi HTTP.
   _PushRequest? _requestFor(SyncQueueEntry item) {
     final path = switch (item.entityType) {
+      'photo' => '/transactions/${_transactionOf(item)}/photos',
       'transaction' => '/transactions',
       'transfer' => '/transactions/transfer',
       'wallet' => '/wallets',
@@ -223,6 +247,71 @@ class SyncEngine {
         _PushRequest('PUT', '$path/${item.entityId}', payload),
       SyncActionType.delete => _PushRequest('DELETE', '$path/${item.entityId}', null),
     };
+  }
+
+  static String _transactionOf(SyncQueueEntry item) =>
+      item.payloadAsMap['transactionId'] as String;
+
+  Future<Uint8List?> _photoBytes(SyncQueueEntry item) async {
+    if (item.entityType != 'photo') return null;
+    final photo = await (_database.select(_database.photosTable)
+          ..where((p) => p.photoId.equals(item.entityId)))
+        .getSingleOrNull();
+    return photo?.bytes;
+  }
+
+  Future<void> _revertPhoto(SyncQueueEntry item) async {
+    final table = _database.photosTable;
+    if (item.actionType == SyncActionType.create) {
+      await (_database.delete(table)..where((p) => p.photoId.equals(item.entityId))).go();
+    } else {
+      await (_database.update(table)..where((p) => p.photoId.equals(item.entityId)))
+          .write(const PhotosTableCompanion(isDeleted: Value(false)));
+    }
+  }
+
+  /// Ghi luôn vào giao dịch, không chờ lượt kéo về: giữa hai lượt ảnh vẫn phải hiện đúng.
+  Future<void> _markPhotoSynced(SyncQueueEntry item) => _database.transaction(() async {
+        final photos = _database.photosTable;
+        final transactions = _database.transactionsTable;
+        final transaction = await (_database.select(transactions)
+              ..where((t) => t.transactionId.equals(_transactionOf(item))))
+            .getSingleOrNull();
+        final ids = splitPhotoIds(transaction?.photoIds ?? '').toSet();
+
+        if (item.actionType == SyncActionType.create) {
+          ids.add(item.entityId);
+          await (_database.update(photos)..where((p) => p.photoId.equals(item.entityId)))
+              .write(const PhotosTableCompanion(isUploaded: Value(true)));
+        } else {
+          ids.remove(item.entityId);
+          await (_database.delete(photos)..where((p) => p.photoId.equals(item.entityId))).go();
+        }
+        await (_database.update(transactions)
+              ..where((t) => t.transactionId.equals(_transactionOf(item))))
+            .write(TransactionsTableCompanion(photoIds: Value(ids.join(','))));
+      });
+
+  /// Số ảnh đã tải về được giữ lại để xem lúc mất mạng.
+  static const int _cachedPhotoLimit = 100;
+
+  /// Bỏ ảnh của giao dịch không còn trong máy và những ảnh xem đã lâu. Ảnh chưa gửi của giao
+  /// dịch còn sống thì không bao giờ động tới.
+  Future<void> _prunePhotos() async {
+    final photos = _database.photosTable;
+    final transactions = _database.transactionsTable;
+    final alive = _database.selectOnly(transactions)..addColumns([transactions.transactionId]);
+    await (_database.delete(photos)..where((p) => p.transactionId.isNotInQuery(alive))).go();
+
+    final kept = _database.selectOnly(photos)
+      ..addColumns([photos.photoId])
+      ..where(photos.isUploaded.equals(true))
+      ..orderBy([OrderingTerm.desc(photos.cachedAt)])
+      ..limit(_cachedPhotoLimit);
+    await (_database.delete(photos)
+          ..where((p) =>
+              p.isUploaded.equals(true) & p.isDeleted.equals(false) & p.photoId.isNotInQuery(kept)))
+        .go();
   }
 
   /// Server đã trả lời và không nhận; gửi lại y nguyên thì vẫn bị từ chối.
@@ -296,6 +385,8 @@ class SyncEngine {
           .write(change);
 
   Future<void> _markRowSynced(SyncQueueEntry item) async {
+    if (item.entityType == 'photo') return _markPhotoSynced(item);
+
     // Còn thao tác khác của bản ghi này đang chờ: đánh dấu xong lúc này là lượt kéo về
     // ghi đè mất nó.
     if (await _syncDao.hasQueued(item.entityType, item.entityId)) return;
@@ -380,6 +471,7 @@ class SyncEngine {
       since = next;
     }
 
+    await _prunePhotos();
     return applied;
   }
 
@@ -624,6 +716,7 @@ class SyncEngine {
       createdByName: Value(data['createdByName'] as String?),
       excludeFromReport: Value(data['excludeFromReport'] as bool? ?? false),
       eventId: Value(data['eventId'] as String?),
+      photoIds: Value((data['photoIds'] as List<dynamic>? ?? const []).join(',')),
       isRecurring: Value(data['isRecurring'] as bool? ?? false),
       createdAt: Value(DateTime.parse(data['createdAt'] as String)),
       remoteUpdatedAt: Value(item.updatedAt),

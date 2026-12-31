@@ -1,6 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../wallet_share/presentation/pages/wallet_share_page.dart';
 import '../../../wallet_share/presentation/widgets/leave_wallet.dart';
@@ -10,7 +11,12 @@ import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/entities/transaction_period.dart';
+import '../../domain/entities/transaction_group.dart';
+import '../../domain/entities/transaction_search_filter.dart';
 import '../../domain/entities/transaction_type_filter.dart';
+import '../widgets/transaction_day_card.dart';
+import 'transaction_calendar_page.dart';
+import 'transaction_search_page.dart';
 import '../../../../core/widgets/active_filter_tag.dart';
 import '../../../../core/widgets/option_menu.dart';
 import '../../../../core/widgets/app_date_picker.dart';
@@ -22,7 +28,9 @@ import 'balance_adjustment_page.dart';
 import 'transfer_page.dart';
 import '../../../wallet/presentation/pages/wallet_form_page.dart';
 import '../../../../core/widgets/wallet_picker.dart';
+import '../../../../core/finance/balance_history.dart';
 import '../../../../core/finance/finance_service.dart';
+import '../../../../core/utils/money.dart';
 import '../../../../core/settings/overview_display_mode_cubit.dart';
 import '../../../../core/settings/week_start_cubit.dart';
 import '../../../../core/sync/sync_engine.dart';
@@ -104,6 +112,12 @@ class _TransactionListPageState extends State<TransactionListPage>
 
   TransactionTypeFilter _typeFilter = TransactionTypeFilter.all;
 
+  /// Gom danh sách theo danh mục thay vì theo ngày.
+  bool _byCategory = false;
+
+  ({String? walletId, String currency, BalanceHistory history})? _balances;
+  StreamSubscription<void>? _balanceChanges;
+
   /// Ví, kỳ và số giao dịch đã có ở lần tự tải thêm gần nhất — xem [_loadRestForFilter].
   (String?, DateTime?, int)? _autoLoadedAt;
 
@@ -175,6 +189,8 @@ class _TransactionListPageState extends State<TransactionListPage>
 
     _loadTransactions(refreshWallets: true);
     _syncPeriodCount();
+    _loadBalances();
+    _balanceChanges = sl<FinanceService>().watchChanges().listen((_) => _loadBalances());
   }
 
   TabController _newTabController() {
@@ -256,6 +272,7 @@ class _TransactionListPageState extends State<TransactionListPage>
   void dispose() {
     widget.reloadSignal?.removeListener(_onReloadSignal);
     widget.searchSignal?.removeListener(_onSearchSignal);
+    _balanceChanges?.cancel();
     _disposeTabController(_periodTabController);
     _searchController.dispose();
     for (final controller in _scrollControllers.values) {
@@ -395,6 +412,7 @@ class _TransactionListPageState extends State<TransactionListPage>
     _rebuildTabs(_periodCount);
 
     _lastWallet.write(walletId);
+    _loadBalances();
     _loadTransactions(refreshWallets: true);
   }
 
@@ -604,8 +622,39 @@ class _TransactionListPageState extends State<TransactionListPage>
           ),
         ),
         const SizedBox(width: 4),
+        _buildCircleButton(Icons.tune, _openAdvancedSearch, tooltip: l10n.advancedSearch),
+        const SizedBox(width: 4),
         _buildCircleButton(Icons.close, _closeSearch, tooltip: l10n.closeSearchTooltip),
       ],
+    );
+  }
+
+  Future<void> _openAdvancedSearch() async {
+    final state = _walletCubit.state;
+    final wallets = state is WalletLoaded ? state.allWallets : const <Wallet>[];
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => TransactionSearchPage(
+          wallets: wallets,
+          initialWallet: wallets.where((w) => w.id == _selectedWalletId).firstOrNull,
+          initialKeyword: _keyword,
+        ),
+      ),
+    );
+    if (mounted) _closeSearch();
+  }
+
+  void _openCalendar() {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => TransactionCalendarPage(
+          walletId: _selectedWalletId,
+          initialMonth: _rangeOf(_periodIndex).start ?? DateTime.now(),
+        ),
+      ),
     );
   }
 
@@ -659,6 +708,34 @@ class _TransactionListPageState extends State<TransactionListPage>
               onTap: () => _setTypeFilter(filter),
             ),
         ],
+      ),
+      MenuOption.choices(
+        icon: Icons.view_agenda_outlined,
+        label: l10n.viewMode,
+        choices: [
+          for (final (byCategory, label) in [
+            (false, l10n.viewByTransaction),
+            (true, l10n.viewByCategory),
+          ])
+            MenuChoice(
+              label: label,
+              selected: byCategory == _byCategory,
+              onTap: () => setState(() {
+                _byCategory = byCategory;
+                _autoLoadedAt = null;
+              }),
+            ),
+        ],
+      ),
+      MenuOption(
+        icon: Icons.event_note_outlined,
+        label: l10n.viewCalendar,
+        onTap: _openCalendar,
+      ),
+      MenuOption(
+        icon: Icons.manage_search,
+        label: l10n.advancedSearch,
+        onTap: _openAdvancedSearch,
       ),
       MenuOption(
         icon: Icons.grid_view_outlined,
@@ -1328,33 +1405,19 @@ class _TransactionListPageState extends State<TransactionListPage>
     );
   }
 
-  /// Lọc theo từ khoá: tên giao dịch, ghi chú, danh mục và ví.
-  ///
-  /// Bốn trường này là tất cả những gì hiện trên một dòng giao dịch — người dùng gõ
-  /// lại thứ họ vừa nhìn thấy, nên tìm ở đâu khác cũng vô ích.
   List<Transaction> _filter(List<Transaction> transactions) {
-    final keyword = _keyword.trim().toLowerCase();
-    final ofType = _typeFilter == TransactionTypeFilter.all
-        ? transactions
-        : transactions.where(_typeFilter.matches).toList();
-    if (keyword.isEmpty) return ofType;
-
-    bool has(String? value) => value?.toLowerCase().contains(keyword) ?? false;
-
-    return ofType
-        .where((tx) =>
-            has(tx.description) ||
-            has(tx.note) ||
-            has(tx.categoryName) ||
-            has(tx.walletName))
-        .toList();
+    return [
+      for (final tx in transactions)
+        if (_typeFilter.matches(tx) && TransactionSearchFilter.matchesKeyword(tx, _keyword)) tx,
+    ];
   }
 
   /// Lọc theo loại chạy trên phần đã tải. Danh sách sau khi lọc có thể ngắn tới mức không
   /// cuộn được, mà không cuộn thì trang sau không bao giờ được tải — người dùng thấy
   /// "không có khoản vay nào" trong khi nó nằm ở trang hai. Nên đang lọc thì tải hết kỳ.
   void _loadRestForFilter(int period, TransactionLoaded state) {
-    if (_typeFilter == TransactionTypeFilter.all || period != _periodIndex) return;
+    // Xem theo danh mục cũng cần đủ kỳ: tổng của một danh mục mà thiếu trang sau là số sai.
+    if ((_typeFilter == TransactionTypeFilter.all && !_byCategory) || period != _periodIndex) return;
     if (!state.hasMore || state.isLoadingMore) return;
 
     // Lần tải trước không thêm được gì nghĩa là nó hỏng; thử lại ngay là vòng lặp vô tận.
@@ -1614,12 +1677,7 @@ class _TransactionListPageState extends State<TransactionListPage>
     TransactionLoaded data,
     List<Transaction> transactions,
   ) {
-    // Group by date
-    final grouped = <DateTime, List<Transaction>>{};
-    for (final tx in transactions) {
-      final date = DateTime(tx.transactionDate.year, tx.transactionDate.month, tx.transactionDate.day);
-      grouped.putIfAbsent(date, () => []).add(tx);
-    }
+    if (_byCategory) return _buildCategoryList(period, data, transactions);
 
     // Kỳ đã qua: mới nhất lên đầu, vì thứ vừa xảy ra là thứ người dùng quan tâm.
     // Kỳ tương lai thì ngược lại: khoản sắp phải trả trước, khoản còn xa xuống dưới.
@@ -1627,13 +1685,12 @@ class _TransactionListPageState extends State<TransactionListPage>
     // khoảng đã trôi qua, phải xếp mới nhất lên đầu như mọi kỳ cũ khác.
     final upcomingFirst = period == _kFuture && _periodMode != PeriodMode.custom;
 
-    final sortedDates = grouped.keys.toList()
-      ..sort((a, b) => upcomingFirst ? a.compareTo(b) : b.compareTo(a));
-
+    var days = groupByDay(transactions);
     if (upcomingFirst) {
+      days = days.reversed.toList();
       // Trong cùng một ngày cũng phải theo chiều đó; danh sách gốc đang xếp giảm dần.
-      for (final day in grouped.values) {
-        day.sort((a, b) => a.transactionDate.compareTo(b.transactionDate));
+      for (final (_, items) in days) {
+        items.sort((a, b) => a.transactionDate.compareTo(b.transactionDate));
       }
     }
 
@@ -1641,179 +1698,86 @@ class _TransactionListPageState extends State<TransactionListPage>
       controller: _scrollControllerFor(period),
       padding: const EdgeInsets.all(16),
       // Thêm một ô cuối để hiện vòng quay khi đang tải trang tiếp theo.
-      itemCount: sortedDates.length + 1,
+      itemCount: days.length + 1,
       itemBuilder: (context, index) {
-        if (index == sortedDates.length) return _buildListFooter(data);
+        if (index == days.length) return _buildListFooter(data);
 
-        final date = sortedDates[index];
-        final dayTransactions = grouped[date]!;
-
-        return Container(
-          margin: const EdgeInsets.only(bottom: 16),
-          decoration: BoxDecoration(
-            color: AppTheme.cardColor,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      date.day.toString(),
-                      style: TextStyle(
-                        color: AppTheme.textPrimary,
-                        fontSize: 36,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(width: 5),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _getVietnameseWeekday(date),
-                            style: TextStyle(
-                              color: AppTheme.textSecondary,
-                              fontSize: 12,
-                            ),
-                          ),
-                          Text(
-                            _getMonthYear(date),
-                            style: TextStyle(
-                              color: AppTheme.textSecondary,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        for (final MapEntry(key: currency, value: total)
-                            in _dayTotals(dayTransactions, data.currency).entries)
-                          MoneyText(
-                            maxShare: 0.5,
-                            _signedMoney(total.abs(), currency, positive: total >= 0),
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: total >= 0 ? Colors.green : Colors.red,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              ...dayTransactions.asMap().entries.map((entry) {
-                final tx = entry.value;
-                final isLast = entry.key == dayTransactions.length - 1;
-                final isOutgoing = tx.type.isOutgoing;
-                final color = tx.categoryColor != null
-                    ? _parseColor(tx.categoryColor!)
-                    : _getTypeColor(tx.type);
-
-                return InkWell(
-                  onTap: () =>
-                      _selecting ? _toggleSelected(tx) : _openDetail(tx),
-                  child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(
-                    border: isLast
-                        ? null
-                        : Border(
-                            bottom: BorderSide(color: AppTheme.subtleColor),
-                          ),
-                  ),
-                  child: Row(
-                    children: [
-                      if (_selecting) ...[
-                        Icon(
-                          !tx.canEdit
-                              ? Icons.lock_outline
-                              : _selectedIds.contains(tx.id)
-                                  ? Icons.check_circle
-                                  : Icons.circle_outlined,
-                          size: 22,
-                          color: _selectedIds.contains(tx.id)
-                              ? AppTheme.primaryColor
-                              : AppTheme.textSecondary,
-                        ),
-                        const SizedBox(width: 10),
-                      ],
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(
-                          tx.isTransfer
-                              ? Icons.swap_horiz
-                              : tx.isAdjustment
-                                  ? Icons.tune
-                                  : categoryIcon(tx.categoryIcon),
-                          color: color,
-                          size: 18,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Tên danh mục là dòng chính; ghi chú xuống dòng nhỏ bên dưới.
-                            Text(
-                              tx.title,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.textPrimary,
-                              ),
-                            ),
-                            if (_subtitleOf(tx) case final sub?) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                sub,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: AppTheme.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      MoneyText(
-                        maxShare: 0.45,
-                        _signedMoney(tx.amount, _currencyOf(tx, data.currency),
-                            positive: !isOutgoing),
-                        style: TextStyle(
-                          color: tx.isTransfer || tx.isAdjustment || tx.excludeFromReport
-                              ? AppTheme.textSecondary
-                              : (isOutgoing ? Colors.red : Colors.green),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  ),
-                );
-              }),
-            ],
-          ),
+        final (date, items) = days[index];
+        return TransactionDayCard(
+          date: date,
+          transactions: items,
+          currencyOf: (tx) => _currencyOf(tx, data.currency),
+          subtitleOf: _subtitleOf,
+          leadingOf: _selecting ? _buildCheckbox : null,
+          endBalance: _endBalanceOf(date),
+          onTap: (tx) => _selecting ? _toggleSelected(tx) : _openDetail(tx),
         );
       },
     );
+  }
+
+  Widget _buildCategoryList(
+    int period,
+    TransactionLoaded data,
+    List<Transaction> transactions,
+  ) {
+    final groups = TransactionGroup.byCategory(
+      transactions,
+      (tx) => _currencyOf(tx, data.currency),
+    );
+
+    return ListView.builder(
+      controller: _scrollControllerFor(period),
+      padding: const EdgeInsets.all(16),
+      itemCount: groups.length + 1,
+      itemBuilder: (context, index) => index == groups.length
+          ? _buildListFooter(data)
+          : TransactionCategoryCard(
+              group: groups[index],
+              subtitleOf: _subtitleOf,
+              leadingOf: _selecting ? _buildCheckbox : null,
+              onTap: (tx) => _selecting ? _toggleSelected(tx) : _openDetail(tx),
+            ),
+    );
+  }
+
+  Widget _buildCheckbox(Transaction tx) {
+    final selected = _selectedIds.contains(tx.id);
+    return Icon(
+      !tx.canEdit
+          ? Icons.lock_outline
+          : selected
+              ? Icons.check_circle
+              : Icons.circle_outlined,
+      size: 22,
+      color: selected ? AppTheme.primaryColor : AppTheme.textSecondary,
+    );
+  }
+
+  /// Ngày chưa tới thì không có số dư: khoản ghi trước chưa làm tiền rời khỏi ví. Đang lọc thì
+  /// cũng thôi, vì các dòng còn lại không giải thích được số dư đó.
+  String? _endBalanceOf(DateTime day) {
+    final balances = _balances;
+    if (balances == null ||
+        balances.walletId != _selectedWalletId ||
+        _typeFilter != TransactionTypeFilter.all ||
+        _keyword.trim().isNotEmpty ||
+        day.isAfter(DateTime.now())) {
+      return null;
+    }
+    return AppMoneyFormat.currency(
+      Money.fromStorage(balances.history.endOf(day)),
+      balances.currency,
+    );
+  }
+
+  Future<void> _loadBalances() async {
+    final walletId = _selectedWalletId;
+    final finance = sl<FinanceService>();
+    final currency = await finance.resolveCurrency(walletId);
+    final history = await finance.balanceHistory(currency: currency, walletId: walletId);
+    if (!mounted || walletId != _selectedWalletId) return;
+    setState(() => _balances = (walletId: walletId, currency: currency, history: history));
   }
 
   /// Chân danh sách: vòng quay khi đang tải thêm, hoặc câu tổng kết khi đã hết.
@@ -1921,55 +1885,12 @@ class _TransactionListPageState extends State<TransactionListPage>
     );
   }
 
-  String _getVietnameseWeekday(DateTime date) =>
-      DateFormat.EEEE(Localizations.localeOf(context).languageCode).format(date);
-
-  String _getMonthYear(DateTime date) {
-    final locale = Localizations.localeOf(context).languageCode;
-    if (locale != 'vi') return DateFormat.yMMMM(locale).format(date);
-
-    const months = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
-    return '${months[date.month - 1]} ${date.year}';
-  }
-
   /// Bản ghi giao dịch không mang loại tiền, phải tra theo ví của nó.
   String _currencyOf(Transaction tx, String fallback) {
     final state = _walletCubit.state;
     if (state is! WalletLoaded) return fallback;
 
     return state.allWallets.where((w) => w.id == tx.walletId).firstOrNull?.currency ?? fallback;
-  }
-
-  /// Tổng phát sinh trong ngày, tách theo loại tiền — cộng 40 USD với 65.000 đ là số vô
-  /// nghĩa. Vay/nợ và hai vế chuyển tiền cũng làm đổi số dư ví nên vẫn được tính; khi xem
-  /// gộp mọi ví thì hai vế chuyển tiền tự triệt tiêu nhau.
-  Map<String, double> _dayTotals(List<Transaction> transactions, String fallback) =>
-      netByCurrency(transactions, (tx) => _currencyOf(tx, fallback));
-
-  Color _getTypeColor(TransactionType type) {
-    switch (type) {
-      case TransactionType.income:
-        return Colors.green;
-      case TransactionType.expense:
-        return Colors.red;
-      case TransactionType.debt:
-      case TransactionType.debtOut:
-        return Colors.orange;
-      case TransactionType.transferOut:
-      case TransactionType.transferIn:
-        return Colors.blueGrey;
-      case TransactionType.adjustmentIncrease:
-      case TransactionType.adjustmentDecrease:
-        return Colors.purple;
-    }
-  }
-
-  Color _parseColor(String hex) {
-    try {
-      return Color(int.parse(hex.replaceFirst('#', '0xFF')));
-    } catch (_) {
-      return AppTheme.primaryColor;
-    }
   }
 
   void _showWalletSelector(BuildContext context) {
@@ -2041,7 +1962,7 @@ class _TransactionListPageState extends State<TransactionListPage>
   }
 
   Widget _buildWalletItem(Wallet wallet, BuildContext sheetContext) {
-    final color = _parseColor(wallet.color);
+    final color = parseCategoryColor(wallet.color);
     final isSelected = wallet.id == _selectedWalletId;
 
     return ListTile(

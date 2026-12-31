@@ -25,6 +25,7 @@ export interface Transaction {
   isTransfer: boolean
   isAdjustment: boolean
   createdByName?: string | null
+  photoIds: string[]
 }
 
 export interface TransactionTotals {

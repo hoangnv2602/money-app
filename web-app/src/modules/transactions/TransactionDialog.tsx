@@ -9,6 +9,7 @@ import { isIncoming } from "@/shared/lib/transactionType"
 import { formatSigned } from "@/shared/utils/money"
 import { DeleteTransaction } from "./DeleteTransaction"
 import { TransactionFormBody } from "./TransactionFormBody"
+import { TransactionPhotos } from "./TransactionPhotos"
 import { subtitleOf, titleOf, type Transaction } from "./transactions.api"
 
 interface DialogApi {
@@ -37,6 +38,7 @@ function Detail({ tx, wallet, onDone }: { tx: Transaction; wallet: Wallet; onDon
         <p className="text-2xl font-bold">{formatSigned(tx.amount, wallet.currency, isIncoming(tx.transactionType))}</p>
         <p>{subtitleOf(tx)}</p>
         <p className="text-muted">{dateFormat.format(new Date(tx.transactionDate))}</p>
+        <TransactionPhotos tx={tx} />
         <p className="mt-2 text-xs text-muted">
           {!changeable
             ? "Bạn chỉ xem được giao dịch này."

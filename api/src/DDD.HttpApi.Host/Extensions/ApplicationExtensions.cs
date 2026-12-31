@@ -51,6 +51,7 @@ public static class ApplicationExtensions
         services.AddScoped<ISyncService, SyncService>();
         services.AddScoped<IPaymentService, PaymentService>();
         services.AddScoped<ITransactionService, TransactionService>();
+        services.AddScoped<ITransactionPhotoService, TransactionPhotoService>();
         services.AddScoped<IPermissionService, PermissionService>();
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<IAdminUserService, AdminUserService>();

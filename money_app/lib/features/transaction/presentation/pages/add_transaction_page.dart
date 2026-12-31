@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../wallet/domain/services/wallet_categories.dart';
 import '../../../../core/utils/app_date_format.dart';
@@ -26,7 +29,9 @@ import '../widgets/amount_field.dart';
 import '../../../category/presentation/widgets/category_avatar.dart';
 import '../widgets/amount_keypad.dart';
 import '../../domain/entities/transaction.dart';
+import '../../domain/repositories/transaction_photo_repository.dart';
 import '../../domain/repositories/transaction_repository.dart';
+import '../widgets/photo_widgets.dart';
 import '../../domain/services/category_suggester.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/utils/app_log.dart';
@@ -99,6 +104,10 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   Event? _event;
   bool _eventTouched = false;
 
+  /// Ảnh đang có trên form. [id] null = vừa chọn, chưa lưu.
+  List<({String? id, Future<Uint8List> bytes})> _photos = const [];
+  final List<String> _removedPhotoIds = [];
+
   /// Mở sẵn khi có gì đó trong phần này, để không lưu một thứ người dùng không thấy.
   bool _showDetails = false;
 
@@ -115,6 +124,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   late Object _initialInput;
   String? _initialCategoryId;
   bool _walletPicked = false;
+
+  /// Giữ nguyên qua các lần bấm Lưu: lần đầu hỏng giữa chừng thì lần sau không thành khoản thứ hai.
+  final String _newId = const Uuid().v4();
 
   /// Đang gửi lên server; chặn bấm Lưu hai lần thành hai giao dịch.
   bool _saving = false;
@@ -139,6 +151,47 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     _loadBudgets();
     _loadEvents();
     _loadHistory();
+    _loadPhotos();
+  }
+
+  Future<void> _loadPhotos() async {
+    final id = widget.existing?.id;
+    if (id == null) return;
+
+    final repository = sl<TransactionPhotoRepository>();
+    final ids = await repository.idsOf(id);
+    if (!mounted || ids.isEmpty) return;
+    setState(() {
+      _photos = [for (final photo in ids) (id: photo, bytes: repository.load(id, photo)), ..._photos];
+      _showDetails = true;
+    });
+  }
+
+  Future<void> _addPhotos() async {
+    final picked = await pickPhotos(
+      context,
+      limit: TransactionPhotoRepository.maxPhotos - _photos.length,
+    );
+    if (picked.isEmpty || !mounted) return;
+    setState(() => _photos = [
+          ..._photos,
+          for (final bytes in picked) (id: null, bytes: Future.value(bytes)),
+        ]);
+  }
+
+  void _removePhoto(int index) => setState(() {
+        if (_photos[index].id case final id?) _removedPhotoIds.add(id);
+        _photos = [..._photos]..removeAt(index);
+      });
+
+  Future<void> _savePhotos(String transactionId) async {
+    final repository = sl<TransactionPhotoRepository>();
+    for (final id in _removedPhotoIds) {
+      await repository.remove(transactionId, id);
+    }
+    for (final photo in _photos.where((p) => p.id == null)) {
+      await repository.add(transactionId, await photo.bytes);
+    }
   }
 
   Future<void> _loadHistory() async {
@@ -276,7 +329,10 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     _eventTouched,
   );
 
+  bool get _photosChanged => _removedPhotoIds.isNotEmpty || _photos.any((p) => p.id == null);
+
   bool get _hasUnsavedInput =>
+      _photosChanged ||
       _walletPicked ||
       _input != _initialInput ||
       _selectedCategory?.id != _initialCategoryId;
@@ -910,6 +966,43 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     final event = _usableEvent;
 
     return [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const LeadingIconChip(icon: Icons.photo_outlined),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.photos,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    l10n.photosHelp(TransactionPhotoRepository.maxPhotos),
+                    style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                  ),
+                  const SizedBox(height: 12),
+                  PhotoStrip(
+                    photos: [for (final photo in _photos) photo.bytes],
+                    onRemove: _removePhoto,
+                    onAdd: _photos.length < TransactionPhotoRepository.maxPhotos
+                        ? _addPhotos
+                        : null,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
       if (!(_selectedWallet?.isShared ?? false))
         FormFieldRow(
           icon: Icons.luggage_outlined,
@@ -1305,6 +1398,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
     setState(() => _saving = true);
 
+    // Sinh ở đây chứ không để repository sinh: ảnh cần biết mình thuộc giao dịch nào.
+    final transactionId = widget.existing?.id ?? _newId;
+
     try {
       if (_isEditing) {
         await _transactionCubit.updateTransaction(
@@ -1329,6 +1425,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       } else {
         await _transactionCubit.addTransaction(
           CreateTransactionRequest(
+            id: transactionId,
             walletId: _selectedWallet!.id,
             categoryId: _selectedCategory!.id,
             description: description,
@@ -1343,6 +1440,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           ),
         );
       }
+      if (_photosChanged) await _savePhotos(transactionId);
       if (!mounted) return;
 
       AppLog.info(_isEditing ? 'Đã cập nhật' : 'Đã lưu giao dịch');

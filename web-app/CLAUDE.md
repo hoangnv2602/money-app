@@ -43,3 +43,6 @@ Loại tiền của giao dịch nằm ở **ví**, không có trong `Transaction
 - Ô số tiền: phím chấm với VND là ngăn hàng nghìn, với tiền khác là phần lẻ. Xem `parseAmountInput`.
 - Màu lấy từ `styles/globals.css`, khớp `AppTheme` của app. Thẻ dùng `Card` (bóng nhẹ, không viền), mục có tiêu đề nằm ngoài thẻ dùng `Section`. Icon danh mục khớp `category_icons.dart`.
 - Chữ hiển thị bằng tiếng Việt. Lỗi hiện nguyên `error.message` của API.
+
+Ảnh của giao dịch cần kèm token nên tải qua `http.getBlob`, không đặt thẳng địa chỉ API vào `<img>`. Web chỉ xem; thêm và bỏ
+ảnh làm trên app.

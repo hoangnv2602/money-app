@@ -25,11 +25,13 @@ kiệm, xem mục "Ba quy tắc về tiền" — giao dịch, ngân sách, nhắ
 
 ## Giao kèo giữa API và client
 
-**Mọi response đều bọc trong một lớp vỏ.** Không route nào trả thẳng payload:
+**Mọi response đều bọc trong một lớp vỏ:**
 
 ```json
 { "success": true, "data": { ... }, "error": null, "meta": null }
 ```
+
+Ngoại lệ duy nhất là ảnh đính kèm của giao dịch: gửi và nhận thẳng nội dung ảnh.
 
 Danh sách có phân trang thì `data` là mảng và `meta` giữ thông tin trang. Client tự bóc lớp vỏ này
 (`ApiService` bên Flutter làm sẵn) — đừng bóc lại lần nữa ở tầng repository.

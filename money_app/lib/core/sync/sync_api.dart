@@ -1,3 +1,7 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+
 import '../network/api_service.dart';
 
 /// Một bản ghi trong gói thay đổi server gửi xuống.
@@ -107,6 +111,9 @@ abstract class SyncApi {
   /// [path] và [payload] lấy nguyên từ hàng đợi, nên khi thêm loại bản ghi mới chỉ phải
   /// sửa chỗ xếp hàng chứ không phải sửa ở đây.
   Future<void> push(String method, String path, Map<String, dynamic>? payload);
+
+  Future<void> uploadPhoto(String transactionId, String photoId, Uint8List bytes);
+  Future<Uint8List> downloadPhoto(String transactionId, String photoId);
 }
 
 class SyncApiImpl implements SyncApi {
@@ -124,6 +131,23 @@ class SyncApiImpl implements SyncApi {
     );
 
     return SyncChanges.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> uploadPhoto(String transactionId, String photoId, Uint8List bytes) =>
+      _apiService.put(
+        '/transactions/$transactionId/photos/$photoId',
+        data: bytes,
+        options: Options(contentType: 'application/octet-stream'),
+      );
+
+  @override
+  Future<Uint8List> downloadPhoto(String transactionId, String photoId) async {
+    final response = await _apiService.get(
+      '/transactions/$transactionId/photos/$photoId',
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return Uint8List.fromList(response.data as List<int>);
   }
 
   @override

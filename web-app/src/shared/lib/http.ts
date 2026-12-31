@@ -85,7 +85,7 @@ async function refresh(usedToken: string): Promise<boolean> {
   return navigator.locks ? navigator.locks.request("session-refresh", run) : run()
 }
 
-async function request(path: string, options: Options = {}): Promise<Envelope | null> {
+async function requestRaw(path: string, options: Options = {}): Promise<Response> {
   const usedToken = getSession()?.accessToken
   let response = await send(path, options)
 
@@ -93,19 +93,23 @@ async function request(path: string, options: Options = {}): Promise<Envelope | 
     response = await send(path, options)
   }
 
-  const envelope = await readEnvelope(response)
   if (!response.ok) {
+    const envelope = await readEnvelope(response)
     throw new ApiError(
       envelope?.error?.message ?? `Có lỗi xảy ra (mã ${response.status}). Vui lòng thử lại.`,
       response.status,
       envelope?.error,
     )
   }
-  return envelope
+  return response
 }
+
+const request = async (path: string, options?: Options) => readEnvelope(await requestRaw(path, options))
 
 export const http = {
   get: async <T>(path: string) => (await request(path))?.data as T,
+  /** Ảnh trả thẳng nội dung, không có lớp vỏ. */
+  getBlob: async (path: string) => (await requestRaw(path)).blob(),
   getPaged: async <T>(path: string): Promise<Paged<T>> => {
     const envelope = await request(path)
     return {

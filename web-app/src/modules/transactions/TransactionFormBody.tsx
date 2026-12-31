@@ -13,6 +13,7 @@ import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
 import { dayKey, withDay } from "@/shared/utils/month"
 import { DeleteTransaction } from "./DeleteTransaction"
+import { TransactionPhotos } from "./TransactionPhotos"
 import { transactionSchema, type Tab, type TransactionForm } from "./transaction.schema"
 import { useSaveTransaction, type Transaction } from "./transactions.api"
 
@@ -177,6 +178,7 @@ export function TransactionFormBody({
         )}
 
         <Field label="Ghi chú">{(props) => <Input {...props} {...register("note")} />}</Field>
+        {existing && <TransactionPhotos tx={existing} />}
     </FormLayout>
   )
 }

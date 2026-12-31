@@ -29,6 +29,13 @@ import 'package:money_app/features/wallet/domain/requests/create_wallet_request.
 
 /// Server giả: đếm lời gọi, và bật/tắt được để giả lập mất mạng.
 class _FakeServer implements SyncApi {
+  @override
+  Future<void> uploadPhoto(String transactionId, String photoId, Uint8List bytes) =>
+      throw UnimplementedError();
+  @override
+  Future<Uint8List> downloadPhoto(String transactionId, String photoId) =>
+      throw UnimplementedError();
+
   bool online = false;
 
   final List<String> received = [];

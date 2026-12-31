@@ -15,6 +15,7 @@ public class TransactionSyncDto
     public DateTime? DueDate { get; set; }
     public bool ExcludeFromReport { get; set; }
     public Guid? EventId { get; set; }
+    public IReadOnlyList<Guid> PhotoIds { get; set; } = [];
     public Guid? TransferGroupId { get; set; }
     public Guid? CounterWalletId { get; set; }
     public bool IsRecurring { get; set; }

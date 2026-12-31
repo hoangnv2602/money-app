@@ -1,0 +1,369 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_money_format.dart';
+import '../../../../core/utils/category_icons.dart';
+import '../../../../core/widgets/money_text.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../domain/entities/transaction.dart';
+import '../../domain/entities/transaction_group.dart';
+
+/// Một ngày trong danh sách giao dịch. Dùng chung cho sổ giao dịch, kết quả tìm kiếm, lịch và
+/// danh sách mở từ báo cáo: cùng một loại dữ liệu thì chỉ có một cách đọc.
+class TransactionDayCard extends StatelessWidget {
+  final DateTime date;
+  final List<Transaction> transactions;
+  final String Function(Transaction) currencyOf;
+  final String? Function(Transaction) subtitleOf;
+  final ValueChanged<Transaction> onTap;
+
+  /// Ô chọn đứng trước mỗi dòng, chỉ có khi đang chọn nhiều.
+  final Widget Function(Transaction)? leadingOf;
+
+  /// Số dư cuối ngày, đã kèm đơn vị.
+  final String? endBalance;
+
+  const TransactionDayCard({
+    super.key,
+    required this.date,
+    required this.transactions,
+    required this.currencyOf,
+    required this.subtitleOf,
+    required this.onTap,
+    this.leadingOf,
+    this.endBalance,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final language = Localizations.localeOf(context).languageCode;
+    final secondary = TextStyle(color: AppTheme.textSecondary, fontSize: 12);
+
+    return _Card(
+      header: Column(
+        children: [
+          Row(
+            children: [
+              Text(
+                date.day.toString(),
+                style: TextStyle(
+                  color: AppTheme.textPrimary,
+                  fontSize: 36,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(DateFormat.EEEE(language).format(date), style: secondary),
+                    Text(
+                      language == 'vi'
+                          ? 'Tháng ${date.month} ${date.year}'
+                          : DateFormat.yMMMM(language).format(date),
+                      style: secondary,
+                    ),
+                  ],
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  // Tách theo loại tiền: cộng 40 USD với 65.000 đ là số vô nghĩa.
+                  for (final MapEntry(key: currency, value: total)
+                      in netByCurrency(transactions, currencyOf).entries)
+                    _NetText(total, currency),
+                ],
+              ),
+            ],
+          ),
+          if (endBalance case final balance?)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(AppLocalizations.of(context)!.endOfDayBalance, style: secondary),
+                  ),
+                  MoneyText(balance, maxShare: 0.6, style: secondary),
+                ],
+              ),
+            ),
+        ],
+      ),
+      rows: [
+        for (final tx in transactions)
+          TransactionRow(
+            transaction: tx,
+            currency: currencyOf(tx),
+            subtitle: subtitleOf(tx),
+            leading: leadingOf?.call(tx),
+            onTap: () => onTap(tx),
+          ),
+      ],
+    );
+  }
+}
+
+/// Một danh mục khi xem sổ giao dịch theo danh mục.
+class TransactionCategoryCard extends StatelessWidget {
+  final TransactionGroup group;
+  final String? Function(Transaction) subtitleOf;
+  final ValueChanged<Transaction> onTap;
+  final Widget Function(Transaction)? leadingOf;
+
+  const TransactionCategoryCard({
+    super.key,
+    required this.group,
+    required this.subtitleOf,
+    required this.onTap,
+    this.leadingOf,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final first = group.transactions.first;
+
+    return _Card(
+      header: Row(
+        children: [
+          _TypeIcon(first),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  first.title,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                Text(
+                  AppLocalizations.of(context)!.transactionCount(group.transactions.length),
+                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          _NetText(
+            group.net,
+            group.currency,
+            neutral: first.isTransfer || first.isAdjustment,
+          ),
+        ],
+      ),
+      rows: [
+        for (final tx in group.transactions)
+          TransactionRow(
+            transaction: tx,
+            currency: group.currency,
+            title: DateFormat('EEEE, d/M/y', Localizations.localeOf(context).languageCode)
+                .format(tx.transactionDate),
+            showIcon: false,
+            subtitle: subtitleOf(tx),
+            leading: leadingOf?.call(tx),
+            onTap: () => onTap(tx),
+          ),
+      ],
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  final Widget header;
+  final List<Widget> rows;
+
+  const _Card({required this.header, required this.rows});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: AppTheme.cardColor,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Padding(padding: const EdgeInsets.all(12), child: header),
+          for (final (index, row) in rows.indexed)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: index == rows.length - 1
+                    ? null
+                    : Border(bottom: BorderSide(color: AppTheme.subtleColor)),
+              ),
+              child: row,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NetText extends StatelessWidget {
+  final double amount;
+  final String currency;
+
+  /// Chuyển ví và điều chỉnh số dư không phải thu cũng không phải chi.
+  final bool neutral;
+
+  const _NetText(this.amount, this.currency, {this.neutral = false});
+
+  @override
+  Widget build(BuildContext context) => MoneyText(
+        AppMoneyFormat.signed(amount.abs(), currency, positive: amount >= 0),
+        maxShare: 0.5,
+        style: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: neutral
+              ? AppTheme.textSecondary
+              : (amount >= 0 ? Colors.green : Colors.red),
+        ),
+      );
+}
+
+class _TypeIcon extends StatelessWidget {
+  final Transaction transaction;
+
+  const _TypeIcon(this.transaction);
+
+  static Color _colorOf(Transaction tx) {
+    if (tx.categoryColor case final hex?) return parseCategoryColor(hex);
+
+    return switch (tx.type) {
+      TransactionType.income => Colors.green,
+      TransactionType.expense => Colors.red,
+      TransactionType.debt || TransactionType.debtOut => Colors.orange,
+      TransactionType.transferOut || TransactionType.transferIn => Colors.blueGrey,
+      TransactionType.adjustmentIncrease || TransactionType.adjustmentDecrease => Colors.purple,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _colorOf(transaction);
+
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Icon(
+        transaction.isTransfer
+            ? Icons.swap_horiz
+            : transaction.isAdjustment
+                ? Icons.tune
+                : categoryIcon(transaction.categoryIcon),
+        color: color,
+        size: 18,
+      ),
+    );
+  }
+}
+
+class TransactionRow extends StatelessWidget {
+  final Transaction transaction;
+  final String currency;
+
+  /// Null = tên danh mục.
+  final String? title;
+  final String? subtitle;
+  final bool showIcon;
+  final Widget? leading;
+  final VoidCallback onTap;
+
+  const TransactionRow({
+    super.key,
+    required this.transaction,
+    required this.currency,
+    this.title,
+    this.subtitle,
+    this.showIcon = true,
+    this.leading,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final tx = transaction;
+    final isOutgoing = tx.type.isOutgoing;
+
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            if (leading case final leading?) ...[leading, const SizedBox(width: 10)],
+            if (showIcon) ...[_TypeIcon(tx), const SizedBox(width: 12)],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title ?? tx.title,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  if (subtitle case final text?) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            MoneyText(
+              AppMoneyFormat.signed(tx.amount, currency, positive: !isOutgoing),
+              maxShare: 0.45,
+              style: TextStyle(
+                // Khoản đứng ngoài thu chi để màu trung tính.
+                color: tx.isTransfer || tx.isAdjustment || tx.excludeFromReport
+                    ? AppTheme.textSecondary
+                    : (isOutgoing ? Colors.red : Colors.green),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Dòng nhỏ dưới tên: ghi chú, tên ví khi đang xem gộp, người ghi trong ví dùng chung.
+String? transactionSubtitle(AppLocalizations l10n, Transaction tx, {required bool showWallet}) {
+  final parts = [
+    ?tx.subtitle,
+    if (showWallet) ?tx.walletName,
+    if (tx.createdByName case final name?) l10n.recordedBy(name),
+  ];
+  return parts.isEmpty ? null : parts.join(' • ');
+}
+
+/// Gom theo ngày, mới nhất lên đầu.
+List<(DateTime, List<Transaction>)> groupByDay(Iterable<Transaction> transactions) {
+  final groups = <DateTime, List<Transaction>>{};
+  for (final tx in transactions) {
+    groups.putIfAbsent(DateUtils.dateOnly(tx.transactionDate), () => []).add(tx);
+  }
+  return [for (final MapEntry(:key, :value) in groups.entries) (key, value)]
+    ..sort((a, b) => b.$1.compareTo(a.$1));
+}

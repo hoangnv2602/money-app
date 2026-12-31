@@ -30,6 +30,9 @@ public class TransactionDto
     public bool ExcludeFromReport { get; set; }
     public Guid? EventId { get; set; }
 
+    /// <summary>Ảnh đính kèm, tải ở <c>/api/transactions/{id}/photos/{photoId}</c>.</summary>
+    public IReadOnlyList<Guid> PhotoIds { get; set; } = [];
+
     /// <summary>Có giá trị ở cả hai vế của một lần chuyển tiền.</summary>
     public Guid? TransferGroupId { get; set; }
     public Guid? CounterWalletId { get; set; }

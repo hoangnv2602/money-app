@@ -36,6 +36,7 @@ import 'package:money_app/features/wallet/domain/repositories/wallet_repository.
 import 'package:money_app/features/wallet/presentation/cubit/wallet_cubit.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/no_photos.dart';
 
 final _now = DateTime.now();
 
@@ -111,6 +112,7 @@ void main() {
 
   setUp(() async {
     await sl.reset();
+    registerNoPhotos();
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     db = AppDatabase.forTesting(NativeDatabase.memory());

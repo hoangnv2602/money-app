@@ -33,6 +33,7 @@ import 'package:money_app/features/transaction/domain/requests/create_transfer_r
 import 'package:money_app/features/transaction/domain/requests/update_transaction_request.dart';
 import 'package:money_app/features/wallet/domain/requests/create_wallet_request.dart';
 import 'package:money_app/features/wallet/domain/requests/update_wallet_request.dart';
+import 'support/no_photos.dart';
 
 class _OfflineRemote implements TransactionRemoteDataSource {
   @override
@@ -119,6 +120,7 @@ void main() {
   setUpAll(() => initializeDateFormatting('vi'));
 
   setUp(() async {
+    registerNoPhotos();
     db = AppDatabase.forTesting(NativeDatabase.memory());
     dao = SyncDao(db);
 
@@ -206,6 +208,31 @@ void main() {
     expect(find.text('Sửa'), findsOneWidget);
     expect(find.text('Sao chép'), findsOneWidget);
     expect(find.text('Xoá giao dịch'), findsOneWidget);
+  });
+
+  testWidgets('sao chép: lùi một ngày, lưu, rồi xem khoản vừa ghi', (tester) async {
+    sl.registerSingleton<WalletRepository>(_FakeWalletRepository());
+    await pumpDetail(tester);
+
+    await tester.tap(find.text('Sao chép'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Ngày trước'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sao chép'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Đã sao chép giao dịch'), findsOneWidget);
+    final rows = await db.select(db.transactionsTable).get();
+    expect(rows, hasLength(2));
+    final copy = rows.singleWhere((row) => row.transactionId != 'tx-1');
+    final original = rows.singleWhere((row) => row.transactionId == 'tx-1');
+    expect(DateUtils.isSameDay(copy.transactionDate, DateUtils.addDaysToDate(DateTime.now(), -1)), isTrue);
+    expect((copy.amount, copy.categoryId, copy.walletId, copy.note),
+        (original.amount, original.categoryId, original.walletId, original.note));
+
+    await tester.tap(find.text('Xem'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cà phê với khách'), findsOneWidget);
   });
 
   testWidgets('bấm Xoá phải hỏi lại trước, huỷ thì không xoá gì', (tester) async {

@@ -110,6 +110,17 @@ public static class InfrastructureExtensions
         services.AddSingleton(emailOptions);
         services.AddSingleton<IEmailService, EmailService>();
 
+        var storageOptions = new StorageOptions();
+        configuration.GetSection(StorageOptions.SectionName).Bind(storageOptions);
+
+        if (string.IsNullOrWhiteSpace(storageOptions.PhotoPath))
+            throw new InvalidOperationException(
+                "Chưa cấu hình Storage:PhotoPath, thư mục giữ ảnh đính kèm (xem api/README.md).");
+
+        storageOptions.PhotoPath = Path.Combine(environment.ContentRootPath, storageOptions.PhotoPath);
+        services.AddSingleton(storageOptions);
+        services.AddSingleton<IPhotoStorage, LocalPhotoStorage>();
+
         var firebaseOptions = new FirebaseOptions();
         configuration.GetSection(FirebaseOptions.SectionName).Bind(firebaseOptions);
         services.AddSingleton(firebaseOptions);

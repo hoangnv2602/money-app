@@ -2640,4 +2640,131 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sortByFrequency => 'Most used';
+
+  @override
+  String transactionCount(int count) {
+    return '$count transactions';
+  }
+
+  @override
+  String get endOfDayBalance => 'End-of-day balance';
+
+  @override
+  String get viewMode => 'View as';
+
+  @override
+  String get viewByTransaction => 'By transaction';
+
+  @override
+  String get viewByCategory => 'By category';
+
+  @override
+  String get viewCalendar => 'Calendar';
+
+  @override
+  String get calendarTitle => 'Transaction calendar';
+
+  @override
+  String get calendarDayEmpty => 'No transactions on this day.';
+
+  @override
+  String calendarCurrencyNote(String currency) {
+    return 'Day cells only show $currency. Tap a day to see every transaction.';
+  }
+
+  @override
+  String get advancedSearch => 'Advanced search';
+
+  @override
+  String get searchResults => 'Search results';
+
+  @override
+  String get searchResetFilters => 'Reset';
+
+  @override
+  String get allCategoriesOption => 'All categories';
+
+  @override
+  String get amountFrom => 'Amount from';
+
+  @override
+  String get amountTo => 'Amount to';
+
+  @override
+  String get anyDate => 'Any';
+
+  @override
+  String get amountRangeInvalid =>
+      'The lower amount must not exceed the upper amount.';
+
+  @override
+  String get searchNothingFound =>
+      'No matching transactions. Try fewer conditions.';
+
+  @override
+  String get searchTotalsNote =>
+      'Money in and out exclude transfers, balance adjustments and transactions left out of reports.';
+
+  @override
+  String get duplicateTitle => 'Duplicate transaction';
+
+  @override
+  String get duplicateNotCopied => 'Photos and due date are not copied.';
+
+  @override
+  String get duplicateEditFirst => 'Edit before saving';
+
+  @override
+  String get duplicateDone => 'Transaction duplicated';
+
+  @override
+  String duplicateDoneOn(String date) {
+    return 'The new transaction is dated $date.';
+  }
+
+  @override
+  String get viewAction => 'View';
+
+  @override
+  String get previousDay => 'Previous day';
+
+  @override
+  String get nextDay => 'Next day';
+
+  @override
+  String get photos => 'Photos';
+
+  @override
+  String photosHelp(int max) {
+    return 'Receipts, invoices... up to $max photos.';
+  }
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get takePhoto => 'Take a photo';
+
+  @override
+  String get chooseFromLibrary => 'Choose from library';
+
+  @override
+  String get photoOpenFailed =>
+      'Could not open the camera or library. Check the app\'s permissions in your device settings.';
+
+  @override
+  String photoUnsupported(int size) {
+    return 'This photo can\'t be used. Choose a JPG, PNG or WebP under $size MB.';
+  }
+
+  @override
+  String get photoLoadFailed => 'Photo not loaded';
+
+  @override
+  String photoCounter(int index, int total) {
+    return 'Photo $index/$total';
+  }
 }

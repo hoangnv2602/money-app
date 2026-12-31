@@ -4645,6 +4645,228 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Hay dùng nhất'**
   String get sortByFrequency;
+
+  /// No description provided for @transactionCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} giao dịch'**
+  String transactionCount(int count);
+
+  /// No description provided for @endOfDayBalance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư cuối ngày'**
+  String get endOfDayBalance;
+
+  /// No description provided for @viewMode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách hiển thị'**
+  String get viewMode;
+
+  /// No description provided for @viewByTransaction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo giao dịch'**
+  String get viewByTransaction;
+
+  /// No description provided for @viewByCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo danh mục'**
+  String get viewByCategory;
+
+  /// No description provided for @viewCalendar.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem theo lịch'**
+  String get viewCalendar;
+
+  /// No description provided for @calendarTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch giao dịch'**
+  String get calendarTitle;
+
+  /// No description provided for @calendarDayEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có giao dịch trong ngày này.'**
+  String get calendarDayEmpty;
+
+  /// No description provided for @calendarCurrencyNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ô ngày chỉ hiện số bằng {currency}. Bấm vào ngày để xem đủ các khoản.'**
+  String calendarCurrencyNote(String currency);
+
+  /// No description provided for @advancedSearch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm kiếm nâng cao'**
+  String get advancedSearch;
+
+  /// No description provided for @searchResults.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả tìm kiếm'**
+  String get searchResults;
+
+  /// No description provided for @searchResetFilters.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá điều kiện'**
+  String get searchResetFilters;
+
+  /// No description provided for @allCategoriesOption.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả danh mục'**
+  String get allCategoriesOption;
+
+  /// No description provided for @amountFrom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền từ'**
+  String get amountFrom;
+
+  /// No description provided for @amountTo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền đến'**
+  String get amountTo;
+
+  /// No description provided for @anyDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bất kỳ'**
+  String get anyDate;
+
+  /// No description provided for @amountRangeInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền từ phải nhỏ hơn hoặc bằng số tiền đến.'**
+  String get amountRangeInvalid;
+
+  /// No description provided for @searchNothingFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có giao dịch nào khớp. Thử bỏ bớt điều kiện.'**
+  String get searchNothingFound;
+
+  /// No description provided for @searchTotalsNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền vào và tiền ra không gồm chuyển ví, điều chỉnh số dư và khoản không tính vào báo cáo.'**
+  String get searchTotalsNote;
+
+  /// No description provided for @duplicateTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép giao dịch'**
+  String get duplicateTitle;
+
+  /// No description provided for @duplicateNotCopied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh đính kèm và hạn trả không được sao chép.'**
+  String get duplicateNotCopied;
+
+  /// No description provided for @duplicateEditFirst.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa trước khi lưu'**
+  String get duplicateEditFirst;
+
+  /// No description provided for @duplicateDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép giao dịch'**
+  String get duplicateDone;
+
+  /// No description provided for @duplicateDoneOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản mới được ghi vào {date}.'**
+  String duplicateDoneOn(String date);
+
+  /// No description provided for @viewAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem'**
+  String get viewAction;
+
+  /// No description provided for @previousDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày trước'**
+  String get previousDay;
+
+  /// No description provided for @nextDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày sau'**
+  String get nextDay;
+
+  /// No description provided for @photos.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh'**
+  String get photos;
+
+  /// No description provided for @photosHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoá đơn, biên lai... tối đa {max} ảnh.'**
+  String photosHelp(int max);
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm ảnh'**
+  String get addPhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ ảnh'**
+  String get removePhoto;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp ảnh'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromLibrary.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn từ thư viện'**
+  String get chooseFromLibrary;
+
+  /// No description provided for @photoOpenFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được máy ảnh hoặc thư viện ảnh. Kiểm tra quyền của app trong cài đặt máy.'**
+  String get photoOpenFailed;
+
+  /// No description provided for @photoUnsupported.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh này không dùng được. Hãy chọn ảnh JPG, PNG hoặc WebP nhẹ hơn {size} MB.'**
+  String photoUnsupported(int size);
+
+  /// No description provided for @photoLoadFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được ảnh'**
+  String get photoLoadFailed;
+
+  /// No description provided for @photoCounter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh {index}/{total}'**
+  String photoCounter(int index, int total);
 }
 
 class _AppLocalizationsDelegate

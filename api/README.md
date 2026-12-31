@@ -63,6 +63,7 @@ môi trường, thiếu là app không khởi động được (báo lỗi rõ r
 | `Email__Username`, `Email__Password` | Tài khoản SMTP |
 | `Email__FromAddress` | Địa chỉ gửi, thuộc tên miền đã xác thực SPF/DKIM với nhà cung cấp mail |
 | `JWT__ResetPasswordUrl` | Trang đặt lại mật khẩu của web-admin, bắt buộc `https` |
+| `Storage__PhotoPath` | Thư mục giữ ảnh đính kèm giao dịch. Phải là ổ đĩa còn lại sau khi triển khai bản mới, và phải sao lưu cùng DB. Chạy nhiều instance thì các instance phải dùng chung thư mục này |
 | `Redis__ConnectionString` | Chỉ đặt khi chạy nhiều instance; để trống thì SignalR dùng in-memory |
 | `Cors__AllowedOrigins__0` | Origin của web-admin |
 
@@ -74,6 +75,7 @@ export Email__SmtpHost="smtp.example.com"
 export Email__Username="..."
 export Email__Password="..."
 export Email__FromAddress="no-reply@example.com"
+export Storage__PhotoPath="/var/lib/supperapp/photos"
 export JWT__ResetPasswordUrl="https://admin.example.com/reset-password"
 ```
 

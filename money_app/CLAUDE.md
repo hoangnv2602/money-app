@@ -333,3 +333,18 @@ Thêm cột vào `wallets_table` thì phải thêm cả vào `newColumns` của 
 `TransactionCubit` cache theo khoá (ví + khoảng thời gian) để đổi tab không gọi lại API. Khi đổi dữ
 liệu (thêm/sửa/xoá giao dịch) phải `_invalidateCache()`, và mọi response về muộn phải kiểm khoá còn
 khớp với trạng thái hiện tại trước khi `emit` — không thì tab A hiện dữ liệu của tab B.
+
+## Ảnh đính kèm
+
+`photos_table` giữ ảnh trong SQLite, nên đính kèm được lúc mất mạng; `transactions_table.photo_ids` là danh sách server biết.
+Muốn biết giao dịch có ảnh nào thì gọi `TransactionPhotoRepository.idsOf`, đừng đọc thẳng cột đó: nó thiếu ảnh chưa gửi và còn
+ảnh vừa bỏ. Vì vậy `Transaction` cũng không có trường ảnh.
+
+Ảnh vào hàng đợi sau giao dịch của nó. Ảnh đã gửi thì máy chỉ giữ 100 ảnh gần nhất, ảnh cũ hơn tải lại khi mở.
+
+Thêm plugin có bản web mà lúc chạy báo `MissingPluginException` thì xoá `.dart_tool/flutter_build` rồi build lại.
+
+## Sổ giao dịch, lịch và tìm kiếm
+
+Ba màn dùng chung `TransactionDayCard`. Số dư cuối ngày (`FinanceService.balanceHistory`) phải khớp `periodBalance`, và ẩn đi khi
+đang lọc: danh sách lúc đó không còn giải thích được con số.

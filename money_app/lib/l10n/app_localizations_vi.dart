@@ -2619,4 +2619,132 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sortByFrequency => 'Hay dùng nhất';
+
+  @override
+  String transactionCount(int count) {
+    return '$count giao dịch';
+  }
+
+  @override
+  String get endOfDayBalance => 'Số dư cuối ngày';
+
+  @override
+  String get viewMode => 'Cách hiển thị';
+
+  @override
+  String get viewByTransaction => 'Theo giao dịch';
+
+  @override
+  String get viewByCategory => 'Theo danh mục';
+
+  @override
+  String get viewCalendar => 'Xem theo lịch';
+
+  @override
+  String get calendarTitle => 'Lịch giao dịch';
+
+  @override
+  String get calendarDayEmpty => 'Không có giao dịch trong ngày này.';
+
+  @override
+  String calendarCurrencyNote(String currency) {
+    return 'Ô ngày chỉ hiện số bằng $currency. Bấm vào ngày để xem đủ các khoản.';
+  }
+
+  @override
+  String get advancedSearch => 'Tìm kiếm nâng cao';
+
+  @override
+  String get searchResults => 'Kết quả tìm kiếm';
+
+  @override
+  String get searchResetFilters => 'Xoá điều kiện';
+
+  @override
+  String get allCategoriesOption => 'Tất cả danh mục';
+
+  @override
+  String get amountFrom => 'Số tiền từ';
+
+  @override
+  String get amountTo => 'Số tiền đến';
+
+  @override
+  String get anyDate => 'Bất kỳ';
+
+  @override
+  String get amountRangeInvalid =>
+      'Số tiền từ phải nhỏ hơn hoặc bằng số tiền đến.';
+
+  @override
+  String get searchNothingFound =>
+      'Không có giao dịch nào khớp. Thử bỏ bớt điều kiện.';
+
+  @override
+  String get searchTotalsNote =>
+      'Tiền vào và tiền ra không gồm chuyển ví, điều chỉnh số dư và khoản không tính vào báo cáo.';
+
+  @override
+  String get duplicateTitle => 'Sao chép giao dịch';
+
+  @override
+  String get duplicateNotCopied =>
+      'Ảnh đính kèm và hạn trả không được sao chép.';
+
+  @override
+  String get duplicateEditFirst => 'Sửa trước khi lưu';
+
+  @override
+  String get duplicateDone => 'Đã sao chép giao dịch';
+
+  @override
+  String duplicateDoneOn(String date) {
+    return 'Khoản mới được ghi vào $date.';
+  }
+
+  @override
+  String get viewAction => 'Xem';
+
+  @override
+  String get previousDay => 'Ngày trước';
+
+  @override
+  String get nextDay => 'Ngày sau';
+
+  @override
+  String get photos => 'Ảnh';
+
+  @override
+  String photosHelp(int max) {
+    return 'Hoá đơn, biên lai... tối đa $max ảnh.';
+  }
+
+  @override
+  String get addPhoto => 'Thêm ảnh';
+
+  @override
+  String get removePhoto => 'Bỏ ảnh';
+
+  @override
+  String get takePhoto => 'Chụp ảnh';
+
+  @override
+  String get chooseFromLibrary => 'Chọn từ thư viện';
+
+  @override
+  String get photoOpenFailed =>
+      'Không mở được máy ảnh hoặc thư viện ảnh. Kiểm tra quyền của app trong cài đặt máy.';
+
+  @override
+  String photoUnsupported(int size) {
+    return 'Ảnh này không dùng được. Hãy chọn ảnh JPG, PNG hoặc WebP nhẹ hơn $size MB.';
+  }
+
+  @override
+  String get photoLoadFailed => 'Chưa tải được ảnh';
+
+  @override
+  String photoCounter(int index, int total) {
+    return 'Ảnh $index/$total';
+  }
 }

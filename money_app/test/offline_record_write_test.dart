@@ -32,6 +32,13 @@ const _offline = AppException('Không kết nối được tới máy chủ.', i
 
 /// Server giả, giữ dữ liệu theo đường dẫn. Cả gọi thẳng lẫn hàng đợi đều đi qua đây.
 class _Server implements SyncApi {
+  @override
+  Future<void> uploadPhoto(String transactionId, String photoId, Uint8List bytes) =>
+      throw UnimplementedError();
+  @override
+  Future<Uint8List> downloadPhoto(String transactionId, String photoId) =>
+      throw UnimplementedError();
+
   bool online = true;
   AppException? reject;
   final List<String> log = [];

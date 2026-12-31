@@ -374,7 +374,7 @@ public class TransactionService : ITransactionService
         var transaction = await _transactionRepository.GetByIdAsync(id)
             ?? throw new KeyNotFoundException("Transaction not found");
 
-        var wallet = await RequireEditableAsync(transaction);
+        var wallet = await _guard.RequireEditableTransactionAsync(transaction);
 
         // Sửa lẻ một vế chuyển tiền sẽ làm hai vế lệch nhau. Muốn đổi thì xoá rồi tạo lại.
         if (transaction.TransferGroupId.HasValue)
@@ -428,21 +428,6 @@ public class TransactionService : ITransactionService
         return await MapAsync(transaction);
     }
 
-    /// <summary>
-    /// Chủ ví sửa được mọi giao dịch trong ví của mình. Người được chia sẻ chỉ động vào
-    /// giao dịch do chính họ ghi, không sửa được sổ sách của người khác.
-    /// </summary>
-    private async Task<Wallet> RequireEditableAsync(Transaction transaction)
-    {
-        var wallet = await _guard.RequireWritableWalletAsync(transaction.WalletId);
-
-        if (!_guard.Owns(wallet)
-            && (transaction.CreatedByCustomerId ?? wallet.CustomerId) != _guard.ViewerId)
-            throw new ForbiddenAccessException("Bạn chỉ sửa, xoá được giao dịch do chính mình ghi.");
-
-        return wallet;
-    }
-
     private async Task MoveToWalletAsync(Transaction transaction, Wallet from, Guid toWalletId)
     {
         var to = await _guard.RequireWritableWalletAsync(toWalletId);
@@ -463,7 +448,7 @@ public class TransactionService : ITransactionService
         var transaction = await _transactionRepository.GetByIdAsync(id)
             ?? throw new KeyNotFoundException("Transaction not found");
 
-        await RequireEditableAsync(transaction);
+        await _guard.RequireEditableTransactionAsync(transaction);
 
         // Với giao dịch chuyển tiền, repository xoá luôn vế đối ứng. Vế kia nằm ở ví khác
         // nhưng cùng chủ, và quyền sở hữu đã được kiểm ở trên qua ví này: chỉ chủ ví tạo
@@ -675,6 +660,7 @@ public class TransactionService : ITransactionService
             DueDate = t.DueDate,
             ExcludeFromReport = t.ExcludeFromReport,
             EventId = t.EventId,
+            PhotoIds = t.PhotoIds,
             TransferGroupId = t.TransferGroupId,
             CounterWalletId = t.CounterWalletId,
             CounterWalletName = t.CounterWallet?.Name,

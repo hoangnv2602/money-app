@@ -2,6 +2,7 @@ using DDD.Abstractions;
 using DDD.AdminUsers;
 using DDD.Customers;
 using DDD.Exceptions;
+using DDD.Transactions;
 using DDD.Wallets;
 using DDD.WalletShares;
 
@@ -96,6 +97,20 @@ public class ResourceGuard
             WalletSharePermission.View => throw new ForbiddenAccessException("Bạn chỉ được xem ví này."),
             _ => throw new ForbiddenAccessException()
         };
+    }
+
+    /// <summary>
+    /// Chủ ví sửa được mọi giao dịch trong ví của mình. Người được chia sẻ chỉ động vào
+    /// giao dịch do chính họ ghi, không sửa được sổ sách của người khác.
+    /// </summary>
+    public async Task<Wallet> RequireEditableTransactionAsync(Transaction transaction)
+    {
+        var wallet = await RequireWritableWalletAsync(transaction.WalletId);
+
+        if (!Owns(wallet) && (transaction.CreatedByCustomerId ?? wallet.CustomerId) != ViewerId)
+            throw new ForbiddenAccessException("Bạn chỉ sửa, xoá được giao dịch do chính mình ghi.");
+
+        return wallet;
     }
 
     public bool Owns(Wallet wallet) => _currentUser.IsAdmin || wallet.CustomerId == _currentUser.CustomerId;

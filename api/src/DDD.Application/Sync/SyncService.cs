@@ -188,6 +188,7 @@ public class SyncService : ISyncService
         DueDate = t.DueDate,
         ExcludeFromReport = t.ExcludeFromReport,
         EventId = t.EventId,
+        PhotoIds = t.PhotoIds,
         TransferGroupId = t.TransferGroupId,
         CounterWalletId = t.CounterWalletId,
         IsRecurring = t.RecurringRuleId.HasValue,

@@ -381,7 +381,34 @@ public class TransactionRepository : ITransactionRepository
     public async Task UpdateAsync(Transaction transaction)
     {
         _context.Transactions.Update(transaction);
+
+        // Ảnh chỉ đổi qua AddPhotoAsync/RemovePhotoAsync; ghi lại mảng đã đọc lúc đầu là đè mất ảnh vừa gửi lên.
+        _context.Entry(transaction).Property(t => t.PhotoIds).IsModified = false;
         await _context.SaveChangesAsync();
+    }
+
+    // Sửa thẳng trên mảng ở DB chứ không đọc ra ghi lại: hai ảnh gửi lên cùng lúc thì ảnh sau đè mất ảnh trước.
+    public Task AddPhotoAsync(Guid id, Guid photoId) =>
+        _context.Database.ExecuteSqlAsync($"""
+            UPDATE "Transactions"
+            SET "PhotoIds" = array_append("PhotoIds", {photoId}), "UpdatedAt" = {DateTime.UtcNow}
+            WHERE "Id" = {id} AND NOT "PhotoIds" @> ARRAY[{photoId}]
+            """);
+
+    public Task RemovePhotoAsync(Guid id, Guid photoId) =>
+        _context.Database.ExecuteSqlAsync($"""
+            UPDATE "Transactions"
+            SET "PhotoIds" = array_remove("PhotoIds", {photoId}), "UpdatedAt" = {DateTime.UtcNow}
+            WHERE "Id" = {id}
+            """);
+
+    public async Task<IReadOnlyDictionary<Guid, List<Guid>>> GetPhotoIdsAsync(IEnumerable<Guid> transactionIds)
+    {
+        var ids = transactionIds.ToList();
+        return await _context.Transactions
+            .AsNoTracking()
+            .Where(t => ids.Contains(t.Id))
+            .ToDictionaryAsync(t => t.Id, t => t.PhotoIds);
     }
 
     public async Task DeleteAsync(Guid id)

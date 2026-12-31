@@ -207,3 +207,15 @@ làm) mỗi phút. Người nhận lấy **lúc gửi**, nên ai vừa bị gỡ
 
 EF không dịch được `HiddenCategoryIds.Contains(id)` trên cột mảng của Postgres, và test dùng repository giả không bắt
 được: nó chỉ nổ lúc chạy. Dùng SQL thô với toán tử `&&` như `CategoryRepository.ShowMergedCategoryAsync`.
+
+## Ảnh đính kèm
+
+Ảnh nằm trên đĩa ở `Storage:PhotoPath`, sau `IPhotoStorage`; database chỉ giữ `Transaction.PhotoIds`. Đổi sang dịch vụ lưu
+trữ thì viết một `IPhotoStorage` khác, app không phải sửa. Thư mục này phải bền và được sao lưu, thiếu cấu hình là không
+khởi động được.
+
+`/transactions/{id}/photos/{photoId}` gửi và nhận **thẳng nội dung ảnh, không có lớp vỏ**; lỗi thì vẫn có. Id ảnh do client
+sinh để gửi lại không thành hai ảnh.
+
+Thêm và bỏ ảnh bằng SQL (`array_append`/`array_remove`) và `UpdateAsync` không ghi cột `PhotoIds`: sửa giao dịch cùng lúc với
+thêm ảnh ở máy khác thì không đè mất ảnh. SQL thô không qua `SaveChanges` nên phải tự đóng dấu `UpdatedAt`.

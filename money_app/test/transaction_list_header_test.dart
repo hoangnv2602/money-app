@@ -19,6 +19,7 @@ import 'package:money_app/features/transaction/domain/entities/transaction_total
 import 'package:money_app/features/transaction/domain/repositories/transaction_repository.dart';
 import 'package:money_app/features/transaction/presentation/cubit/transaction_cubit.dart';
 import 'package:money_app/features/transaction/presentation/pages/transaction_list_page.dart';
+import 'package:money_app/features/transaction/presentation/widgets/transaction_day_card.dart';
 import 'package:money_app/features/wallet/domain/entities/wallet.dart';
 import 'package:money_app/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:money_app/features/wallet/presentation/cubit/wallet_cubit.dart';
@@ -337,7 +338,7 @@ void main() {
   });
 
   group('menu ba chấm', () {
-    testWidgets('bấm icon ba chấm hiện đủ chín mục', (tester) async {
+    testWidgets('bấm icon ba chấm hiện đủ các mục', (tester) async {
       await open(tester);
 
       await tester.tap(find.byIcon(Icons.more_vert));
@@ -347,6 +348,9 @@ void main() {
         'Chia sẻ ví',
         'Khoảng thời gian',
         'Loại giao dịch',
+        'Cách hiển thị',
+        'Xem theo lịch',
+        'Tìm kiếm nâng cao',
         'Xem theo nhóm',
         'Xoá nhiều giao dịch',
         'Chuyển tiền đến ví khác',
@@ -462,6 +466,54 @@ void main() {
 
       expect(find.text('Đã chọn 1'), findsOneWidget);
     });
+  });
+
+  Future<void> chooseMenu(WidgetTester tester, List<String> path) async {
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    for (final label in path) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+  }
+
+  testWidgets('xem theo danh mục thì mỗi danh mục một thẻ, đổi lại được', (tester) async {
+    await open(tester);
+    expect(find.byType(TransactionDayCard), findsWidgets);
+
+    await chooseMenu(tester, ['Cách hiển thị', 'Theo danh mục']);
+    expect(find.byType(TransactionDayCard), findsNothing);
+    expect(find.byType(TransactionCategoryCard), findsWidgets);
+
+    await chooseMenu(tester, ['Cách hiển thị', 'Theo giao dịch']);
+    expect(find.byType(TransactionCategoryCard), findsNothing);
+  });
+
+  testWidgets('số dư cuối ngày ẩn khi đang lọc', (tester) async {
+    await open(tester);
+    expect(find.text('Số dư cuối ngày'), findsWidgets);
+
+    await search(tester, 'bún');
+    expect(find.text('Số dư cuối ngày'), findsNothing);
+  });
+
+  testWidgets('tìm nâng cao: lọc theo loại trong toàn bộ lịch sử', (tester) async {
+    sl.registerLazySingleton<TransactionRepository>(_FakeTransactionRepository.new);
+    await open(tester);
+    await tester.tap(find.byIcon(Icons.search));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Tìm kiếm nâng cao'));
+    await tester.pumpAndSettle();
+    _FakeTransactionRepository.queried.clear();
+
+    await tester.tap(find.text('Thu nhập').first);
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Tìm kiếm'));
+    await tester.pumpAndSettle();
+
+    expect(_FakeTransactionRepository.queried.single, (start: null, end: null));
+    expect(find.text('1 giao dịch'), findsOneWidget);
+    expect(find.text('Lương'), findsOneWidget);
+    expect(find.text('Đi lại'), findsNothing);
   });
 
   testWidgets('tiền vào, tiền ra, chênh lệch mỗi số một dòng, số lớn không vỡ', (tester) async {

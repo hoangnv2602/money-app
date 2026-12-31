@@ -17,6 +17,7 @@ public class TransactionConfiguration : IEntityTypeConfiguration<Transaction>
         builder.Property(e => e.Amount).HasColumnType("decimal(18,2)");
         builder.Property(e => e.Note).HasMaxLength(500);
         builder.Property(e => e.TransactionType).HasConversion<int>();
+        builder.Property(e => e.PhotoIds).HasDefaultValueSql("'{}'::uuid[]");
 
         builder.HasOne(e => e.Wallet)
             .WithMany(w => w.Transactions)

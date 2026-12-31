@@ -24,6 +24,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Dùng máy ảnh để chụp hoá đơn đính kèm giao dịch.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Chọn ảnh hoá đơn trong thư viện để đính kèm giao dịch.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Dùng Face ID để mở khoá app thay cho mã PIN.</string>
 	<key>LSRequiresIPhoneOS</key>

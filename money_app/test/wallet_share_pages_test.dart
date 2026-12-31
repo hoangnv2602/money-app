@@ -43,6 +43,7 @@ import 'package:money_app/features/wallet_share/presentation/pages/wallet_invita
 import 'package:money_app/features/wallet_share/presentation/pages/wallet_share_page.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/no_photos.dart';
 
 const _notVerified = AppException('Hãy xác minh email.', code: 'EMAIL_NOT_VERIFIED');
 
@@ -191,6 +192,7 @@ void main() {
   });
 
   setUp(() async {
+    registerNoPhotos();
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final db = AppDatabase.forTesting(NativeDatabase.memory());

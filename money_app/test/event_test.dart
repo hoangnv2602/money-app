@@ -27,6 +27,13 @@ import 'package:money_app/features/transaction/domain/services/category_suggeste
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Server implements SyncApi, EventRemoteDataSource {
+  @override
+  Future<void> uploadPhoto(String transactionId, String photoId, Uint8List bytes) =>
+      throw UnimplementedError();
+  @override
+  Future<Uint8List> downloadPhoto(String transactionId, String photoId) =>
+      throw UnimplementedError();
+
   bool online = true;
   final pushed = <(String, String, Map<String, dynamic>?)>[];
   final events = <String, Event>{};

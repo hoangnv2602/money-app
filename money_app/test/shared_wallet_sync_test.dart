@@ -16,6 +16,13 @@ import 'package:money_app/features/wallet/data/datasources/wallet_local_datasour
 
 /// Server có một ví của mình, và ví của Lan mà mình có thể được chia sẻ hay không.
 class _Server implements SyncApi {
+  @override
+  Future<void> uploadPhoto(String transactionId, String photoId, Uint8List bytes) =>
+      throw UnimplementedError();
+  @override
+  Future<Uint8List> downloadPhoto(String transactionId, String photoId) =>
+      throw UnimplementedError();
+
   List<SharedWallet>? shared = const [];
   bool forbidWrites = false;
   final List<DateTime?> asked = [];

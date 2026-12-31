@@ -114,4 +114,12 @@ public interface ITransactionRepository
     /// để lại một nửa sẽ làm sai số dư của ví bên kia.
     /// </summary>
     Task DeleteAsync(Guid id);
+
+    /// <summary>Đóng dấu <c>UpdatedAt</c> để máy khác biết mà tải ảnh mới.</summary>
+    Task AddPhotoAsync(Guid id, Guid photoId);
+
+    Task RemovePhotoAsync(Guid id, Guid photoId);
+
+    /// <summary>Ảnh của những giao dịch còn sống trong danh sách đưa vào.</summary>
+    Task<IReadOnlyDictionary<Guid, List<Guid>>> GetPhotoIdsAsync(IEnumerable<Guid> transactionIds);
 }

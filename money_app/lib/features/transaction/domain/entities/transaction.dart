@@ -224,6 +224,26 @@ class Transaction extends Equatable {
     };
   }
 
+  /// [created] vừa ghi xong chỉ có id của ví và danh mục; tên, icon thì giống hệt bản gốc.
+  Transaction copiedAs(Transaction created) => Transaction(
+        id: created.id,
+        walletId: walletId,
+        walletName: walletName,
+        categoryId: categoryId,
+        categoryName: categoryName,
+        categoryIcon: categoryIcon,
+        categoryColor: categoryColor,
+        description: description,
+        amount: amount,
+        type: type,
+        transactionDate: created.transactionDate,
+        note: note,
+        counterparty: counterparty,
+        excludeFromReport: excludeFromReport,
+        eventId: created.eventId,
+        createdAt: created.createdAt,
+      );
+
   bool get isTransfer => type.isTransfer;
   bool get isAdjustment => type.isAdjustment;
 

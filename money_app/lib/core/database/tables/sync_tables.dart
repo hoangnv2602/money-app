@@ -1,5 +1,22 @@
 import 'package:drift/drift.dart';
 
+/// Ảnh đính kèm: bản chưa gửi lên, và bản đã tải về để xem lại lúc không có mạng.
+///
+/// Nằm chung trong SQLite chứ không ghi ra file, để bản web cũng chạy và đăng xuất là xoá cùng.
+class PhotosTable extends Table {
+  TextColumn get photoId => text()();
+  TextColumn get transactionId => text()();
+
+  /// Null khi xoá một ảnh chưa từng tải về máy này.
+  BlobColumn get bytes => blob().nullable()();
+  BoolColumn get isUploaded => boolean().withDefault(const Constant(false))();
+  BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get cachedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {photoId};
+}
+
 /// Sync queue table for offline-first synchronization
 class SyncQueue extends Table {
   IntColumn get id => integer().autoIncrement()();

@@ -153,6 +153,13 @@ class _Imports implements TransactionImportRepository {
 }
 
 class _Api implements SyncApi {
+  @override
+  Future<void> uploadPhoto(String transactionId, String photoId, Uint8List bytes) =>
+      throw UnimplementedError();
+  @override
+  Future<Uint8List> downloadPhoto(String transactionId, String photoId) =>
+      throw UnimplementedError();
+
   final calls = <String>[];
   bool offline = false;
 

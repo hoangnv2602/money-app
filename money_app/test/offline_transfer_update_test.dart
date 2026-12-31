@@ -33,6 +33,13 @@ class _Remote
 }
 
 class _Server implements SyncApi {
+  @override
+  Future<void> uploadPhoto(String transactionId, String photoId, Uint8List bytes) =>
+      throw UnimplementedError();
+  @override
+  Future<Uint8List> downloadPhoto(String transactionId, String photoId) =>
+      throw UnimplementedError();
+
   AppException? error = const AppException('Không có mạng', isOffline: true);
   final List<(String, Map<String, dynamic>?)> received = [];
 

@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, BellRing, Check, Trash2, User } from "lucide-react";
+import { Banknote, Bell, BellRing, Check, Trash2, User } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/shared/utils";
 import { useNotifications } from "@/shared/notifications";
@@ -59,11 +59,11 @@ export function NotificationBell({ className }: NotificationBellProps) {
         toast.success(latest.title, {
           description: latest.message,
           duration: 5000,
-          action: latest.userId
+          action: latest.href
             ? {
                 label: "Xem",
                 onClick: () => {
-                  router.push(`/customers?highlight=${latest.id}`);
+                  router.push(latest.href!);
                   setOpen(false);
                 },
               }
@@ -77,9 +77,8 @@ export function NotificationBell({ className }: NotificationBellProps) {
   const handleNotificationClick = (item: NotificationItem) => {
     markRead(item.id);
     setOpen(false);
-    if (item.type === "new_user_registered") {
-      router.push(`/customers`);
-    }
+    // Thông báo lưu từ bản cũ chưa có href, và khi đó chỉ có loại khách mới đăng ký.
+    router.push(item.href ?? "/customers");
   };
 
   return (
@@ -166,10 +165,10 @@ export function NotificationBell({ className }: NotificationBellProps) {
                           "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
                           item.type === "new_user_registered"
                             ? "bg-success/10 text-success"
-                            : "bg-muted text-muted-foreground"
+                            : "bg-warning/10 text-warning"
                         )}
                       >
-                        <User className="size-4" />
+                        {item.type === "transfer_reported" ? <Banknote className="size-4" /> : <User className="size-4" />}
                       </div>
                       <div className="flex-1 min-w-0">
                         <p

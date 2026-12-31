@@ -69,6 +69,7 @@ public class SubscriptionService : ISubscriptionService
             MaxDevices = request.MaxDevices
         };
 
+        EnsureSellable(plan);
         await _planRepository.AddAsync(plan);
         return MapPlanToDto(plan);
     }
@@ -85,20 +86,33 @@ public class SubscriptionService : ISubscriptionService
         if (request.PlanType != null) plan.PlanType = request.PlanType;
         if (request.Category != null) plan.Category = request.Category;
         if (request.Price.HasValue) plan.Price = request.Price.Value;
-        if (request.DiscountedPrice.HasValue) plan.DiscountedPrice = request.DiscountedPrice.Value;
+        if (request.DiscountedPrice.HasValue) plan.DiscountedPrice = request.DiscountedPrice == 0 ? null : request.DiscountedPrice;
         if (request.DurationDays.HasValue) plan.DurationDays = request.DurationDays.Value;
         if (request.IsActive.HasValue) plan.IsActive = request.IsActive.Value;
         if (request.SortOrder.HasValue) plan.SortOrder = request.SortOrder.Value;
         if (request.MaxDevices.HasValue) plan.MaxDevices = request.MaxDevices.Value;
 
+        EnsureSellable(plan);
         plan.UpdatedAt = DateTime.UtcNow;
         await _planRepository.UpdateAsync(plan);
         return MapPlanToDto(plan);
     }
 
+    private static void EnsureSellable(SubscriptionPlan plan)
+    {
+        if (plan.Price < 0) throw new ArgumentException("Giá gói không được âm.");
+        // Khách trả theo giá khuyến mãi: để cao hơn giá gốc thì hạ giá gốc mà khách vẫn bị thu giá cũ.
+        if (plan.DiscountedPrice is { } sale && (sale <= 0 || sale >= plan.Price))
+            throw new ArgumentException("Giá khuyến mãi phải lớn hơn 0 và thấp hơn giá gốc.");
+        if (plan.DurationDays < 1) throw new ArgumentException("Thời hạn gói phải từ 1 ngày.");
+        if (plan.MaxDevices is < 1 or > 50) throw new ArgumentException("Số thiết bị phải từ 1 đến 50.");
+    }
+
     public async Task DeletePlanAsync(Guid id)
     {
         _guard.EnsureAdmin();
+        if (await _planRepository.IsUsedAsync(id))
+            throw new InvalidOperationException("Gói này đã có người mua nên không xoá được. Hãy tắt gói để ngừng bán.");
         await _planRepository.DeleteAsync(id);
     }
 

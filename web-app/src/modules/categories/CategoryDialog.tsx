@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
+import Link from "next/link"
 import { useState } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
@@ -153,7 +154,7 @@ export function CategoryDialog({
             })}
           />
         )}
-        {blocked && <FormNotice>Gói miễn phí không tự tạo được danh mục chi. Bạn vẫn dùng được các danh mục có sẵn.</FormNotice>}
+        {blocked && <FormNotice>Gói miễn phí không tự tạo được danh mục chi. Bạn vẫn dùng được các danh mục có sẵn. <Link href="/premium" className="font-medium text-primary underline">Xem gói Premium</Link></FormNotice>}
         <div className="flex items-end gap-3">
           <CategoryIcon icon={icon} color={color} className="size-11" />
           <div className="flex-1">

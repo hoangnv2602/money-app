@@ -1,7 +1,8 @@
-import type { NotificationItem, NewUserRegisteredPayload } from "./notification.types";
+import type { NotificationItem, NewUserRegisteredPayload, ReportedTransfer } from "./notification.types";
 
 const STORAGE_KEY = "admin_notifications";
 const MAX_STORED = 50;
+const LAST_TRANSFER_KEY = "admin_last_transfer";
 
 /**
  * Snapshots are immutable: every mutation replaces `_items` instead of editing it
@@ -71,6 +72,7 @@ class NotificationStore {
       title: "New User Registered",
       message: `${payload.fullName} (${payload.email}) just signed up`,
       userId: payload.userId,
+      href: "/customers",
       read: false,
       createdAt: new Date(payload.createdAt),
       payload,
@@ -78,6 +80,32 @@ class NotificationStore {
 
     this._items = [item, ...this._items];
     this._unreadCount++;
+    this.persist();
+    this.notify();
+  }
+
+  /** Danh sách được hỏi lại định kỳ nên phải nhớ mốc đã báo, không thì mỗi phút báo lại một lần. */
+  addTransfers(orders: ReportedTransfer[]) {
+    const last = localStorage.getItem(LAST_TRANSFER_KEY) ?? "";
+    const fresh = orders
+      .filter((o): o is ReportedTransfer & { reportedAt: string } => !!o.reportedAt && Date.parse(o.reportedAt) > (Date.parse(last) || 0))
+      .sort((a, b) => Date.parse(b.reportedAt) - Date.parse(a.reportedAt));
+    if (fresh.length === 0) return;
+
+    localStorage.setItem(LAST_TRANSFER_KEY, fresh[0].reportedAt);
+    this._items = [
+      ...fresh.map((order): NotificationItem => ({
+        id: `transfer-${order.code}`,
+        type: "transfer_reported",
+        title: "Bank transfer to review",
+        message: `${order.customerName ?? "A customer"} reported ${order.amount.toLocaleString("vi-VN")} đ, code ${order.code}`,
+        href: "/payments",
+        read: false,
+        createdAt: new Date(order.reportedAt),
+      })),
+      ...this._items,
+    ];
+    this._unreadCount += fresh.length;
     this.persist();
     this.notify();
   }

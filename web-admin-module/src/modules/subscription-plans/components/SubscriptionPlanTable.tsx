@@ -61,12 +61,7 @@ export function SubscriptionPlanTable({
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
             <Star className="size-5 text-primary" />
           </div>
-          <div>
-            <p className="font-medium">{plan.name}</p>
-            {plan.isDefault && (
-              <Badge variant="secondary" className="text-xs mt-0.5">Default</Badge>
-            )}
-          </div>
+          <p className="font-medium">{plan.name}</p>
         </div>
       ),
     },
@@ -75,9 +70,12 @@ export function SubscriptionPlanTable({
       header: "Price",
       sortable: true,
       render: (plan: SubscriptionPlanDto) => (
-        <span className="font-semibold">
-          {formatPrice(plan.price)}
-        </span>
+        <div>
+          <p className="font-semibold">{formatPrice(plan.discountedPrice ?? plan.price)}</p>
+          {plan.discountedPrice != null && (
+            <p className="text-xs text-muted-foreground line-through">{formatPrice(plan.price)}</p>
+          )}
+        </div>
       ),
     },
     {
@@ -92,11 +90,11 @@ export function SubscriptionPlanTable({
       ),
     },
     {
-      key: "features",
-      header: "Features",
+      key: "maxDevices",
+      header: "Devices",
       sortable: true,
       render: (plan: SubscriptionPlanDto) => (
-        <span className="text-sm">{plan.features?.length || 0} features</span>
+        <span className="text-sm">{plan.maxDevices}</span>
       ),
     },
     {

@@ -1,6 +1,6 @@
 "use client"
 
-import { ChartPie, LayoutDashboard, LogOut, Moon, Plus, ReceiptText, Sun, Tags, WalletMinimal } from "lucide-react"
+import { ChartPie, Crown, LayoutDashboard, LogOut, Moon, Plus, ReceiptText, Sun, Tags, WalletMinimal } from "lucide-react"
 import { useTheme } from "next-themes"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
@@ -19,8 +19,11 @@ const NAV = [
   { href: "/wallets", label: "Ví", icon: WalletMinimal },
 ]
 
-/** Thanh dưới của màn hẹp chỉ đủ chỗ cho bốn mục, nên mục này nằm ở thanh trên. */
-const CATEGORIES = { href: "/categories", label: "Danh mục", icon: Tags }
+/** Thanh dưới của màn hẹp chỉ đủ chỗ cho bốn mục, nên các mục này nằm ở thanh trên. */
+const MORE = [
+  { href: "/categories", label: "Danh mục", icon: Tags },
+  { href: "/premium", label: "Gói Premium", icon: Crown },
+]
 
 function ThemeButton() {
   const { resolvedTheme, setTheme } = useTheme()
@@ -54,7 +57,7 @@ function Sidebar() {
         <Plus /> Thêm giao dịch
       </Button>
       <nav aria-label="Menu chính" className="flex flex-col gap-1">
-        {[...NAV, CATEGORIES].map(({ href, label, icon: Icon }) => {
+        {[...NAV, ...MORE].map(({ href, label, icon: Icon }) => {
           const active = pathname.startsWith(href)
           return (
             <Link
@@ -102,9 +105,11 @@ function MobileBars() {
       <header className="flex items-center justify-between border-b bg-card px-4 py-2 lg:hidden">
         <span className="font-bold text-primary">{APP_NAME}</span>
         <span className="flex items-center">
-          <Link href={CATEGORIES.href} aria-label={CATEGORIES.label} className="rounded-xl p-3 hover:bg-subtle">
-            <Tags className="size-4" />
-          </Link>
+          {MORE.map(({ href, label, icon: Icon }) => (
+            <Link key={href} href={href} aria-label={label} className="rounded-xl p-3 hover:bg-subtle">
+              <Icon className="size-4" />
+            </Link>
+          ))}
           <ThemeButton />
           <LogoutButton />
         </span>

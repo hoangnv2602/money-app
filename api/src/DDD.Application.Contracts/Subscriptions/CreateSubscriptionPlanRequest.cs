@@ -14,5 +14,5 @@ public class CreateSubscriptionPlanRequest
     public int SortOrder { get; set; } = 0;
 
     /// <summary>Số thiết bị được đăng nhập cùng lúc với gói này.</summary>
-    public int MaxDevices { get; set; } = 1;
+    public int MaxDevices { get; set; } = 5;
 }

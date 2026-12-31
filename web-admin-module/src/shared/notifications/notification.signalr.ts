@@ -64,6 +64,8 @@ class NotificationSignalRService {
       }
     );
 
+    this.connection.on("OnTransferReported", () => this.emit("transfer_reported", null));
+
     this.connection.on("ReceiveBroadcast", (message: string) => {
       console.info("[NotificationHub] ReceiveBroadcast", message);
       this.emit("broadcast", message);
@@ -102,6 +104,7 @@ class NotificationSignalRService {
   async stop(): Promise<void> {
     if (this.connection) {
       this.connection.off("OnNewUserRegistered");
+      this.connection.off("OnTransferReported");
       this.connection.off("ReceiveBroadcast");
       try {
         await this.connection.stop();

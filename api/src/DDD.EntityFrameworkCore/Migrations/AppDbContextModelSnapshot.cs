@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231032430_AddDebtCounterparty";
+    public override string LastMigrationId => "20261231101932_BankTransferPayments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -522,6 +522,89 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("CustomerDevices");
             });
 
+        modelBuilder.Entity("DDD.Payments.BankAccount", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("AccountName")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("AccountNumber")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)");
+
+                b.Property<string>("BankName")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<bool>("IsEnabled")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.ToTable("BankAccounts");
+            });
+
+        modelBuilder.Entity("DDD.Payments.TransferOrder", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<decimal>("Amount")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("CustomerId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime?>("ProcessedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("ProcessedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime?>("ReportedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("SubscriptionPlanId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Code")
+                    .IsUnique();
+
+                b.HasIndex("SubscriptionPlanId");
+
+                b.HasIndex("CustomerId", "CreatedAt");
+
+                b.HasIndex("Status", "CreatedAt");
+
+                b.ToTable("TransferOrders");
+            });
+
         modelBuilder.Entity("DDD.Permissions.Permission", b =>
             {
                 b.Property<Guid>("Id")
@@ -764,7 +847,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.ToTable("Subscriptions", t =>
                     {
-                        t.HasCheckConstraint("CK_Subscriptions_PaymentMethod", "\"PaymentMethod\" IN ('Stripe', 'IAP')");
+                        t.HasCheckConstraint("CK_Subscriptions_PaymentMethod", "\"PaymentMethod\" IN ('BankTransfer', 'AppStore', 'GooglePlay', 'Manual')");
 
                         t.HasCheckConstraint("CK_Subscriptions_Status", "\"Status\" IN ('Active', 'Expired', 'Cancelled')");
                     });
@@ -1127,6 +1210,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Customer");
+            });
+
+        modelBuilder.Entity("DDD.Payments.TransferOrder", b =>
+            {
+                b.HasOne("DDD.Customers.Customer", "Customer")
+                    .WithMany()
+                    .HasForeignKey("CustomerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("DDD.Subscriptions.SubscriptionPlan", "SubscriptionPlan")
+                    .WithMany()
+                    .HasForeignKey("SubscriptionPlanId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Customer");
+
+                b.Navigation("SubscriptionPlan");
             });
 
         modelBuilder.Entity("DDD.RecurringRules.RecurringRule", b =>

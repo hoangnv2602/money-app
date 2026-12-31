@@ -20,4 +20,10 @@ public interface INotificationService
     /// Broadcast new user registration event to all connected admin web clients.
     /// </summary>
     Task NotifyNewUserRegisteredAsync(NewUserRegisteredEvent @event);
+
+    /// <summary>
+    /// Báo có đơn chuyển khoản chờ đối chiếu. Không kèm nội dung vì mọi quản trị đang mở trang đều
+    /// nhận, kể cả người không có quyền xem thanh toán. Lỗi gửi được bỏ qua, không ném ra ngoài.
+    /// </summary>
+    Task NotifyTransferReportedAsync();
 }

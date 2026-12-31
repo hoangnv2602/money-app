@@ -10,4 +10,7 @@ public interface ISubscriptionPlanRepository
     Task<SubscriptionPlan> AddAsync(SubscriptionPlan plan);
     Task UpdateAsync(SubscriptionPlan plan);
     Task DeleteAsync(Guid id);
+
+    /// <summary>Đã có người mua hoặc đang đặt mua gói này.</summary>
+    Task<bool> IsUsedAsync(Guid id);
 }

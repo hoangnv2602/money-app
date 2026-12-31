@@ -6,6 +6,7 @@ using DDD.Common;
 using DDD.Currencies;
 using DDD.Customers;
 using DDD.Devices;
+using DDD.Payments;
 using DDD.Permissions;
 using DDD.RecurringRules;
 using DDD.Reminders;
@@ -35,6 +36,8 @@ public class AppDbContext : DbContext
     public DbSet<Reminder> Reminders { get; set; } = null!;
     public DbSet<SubscriptionPlan> SubscriptionPlans { get; set; } = null!;
     public DbSet<Subscription> Subscriptions { get; set; } = null!;
+    public DbSet<TransferOrder> TransferOrders { get; set; } = null!;
+    public DbSet<BankAccount> BankAccounts { get; set; } = null!;
     public DbSet<RefreshToken> RefreshTokens { get; set; } = null!;
     public DbSet<PasswordResetToken> PasswordResetTokens { get; set; } = null!;
     public DbSet<EmailVerificationCode> EmailVerificationCodes { get; set; } = null!;

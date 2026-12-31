@@ -5,6 +5,7 @@ import { createPortal } from "react-dom"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/shared/utils"
+import { usePendingTransfers } from "@/modules/payments/hooks"
 import { NAV_ITEMS } from "@/configs/constants"
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/shared/ui/sidebar"
 import { APP_NAME } from "@/configs/constants"
@@ -35,6 +36,7 @@ export function AppSidebar() {
   const hoverTimeoutRef = useRef<number | null>(null)
 
   const isCollapsed = state === "collapsed"
+  const badges: Record<string, number> = { "/payments": usePendingTransfers() }
 
   // Derived state adjusted during render instead of in an effect: syncing state
   // from props/state inside useEffect costs an extra render pass.
@@ -128,6 +130,10 @@ export function AppSidebar() {
                         <div className={cn("flex items-center gap-3 w-full", isCollapsed && "justify-center")}>
                           {Icon && <Icon className="h-5 w-5 shrink-0" />}
                           {!isCollapsed && <span className="flex-1">{item.title}</span>}
+                          {/* Nhóm đang gập thì con số bên trong bị khuất. */}
+                          {!isExpanded && item.children!.some((child) => badges[child.href] > 0) && (
+                            <span className="size-2 shrink-0 rounded-full bg-primary" />
+                          )}
                           {!isCollapsed && (
                             <ChevronDown
                               className={cn("h-4 w-4 transition-transform shrink-0", isExpanded && "rotate-180")}
@@ -186,6 +192,14 @@ export function AppSidebar() {
                               >
                                 <Link href={child.href} className="flex items-center gap-3 w-full">
                                   {child.title}
+                                  {badges[child.href] > 0 && (
+                                  <span
+                                    aria-label={`${badges[child.href]} transfers to review`}
+                                    className="ml-auto rounded-full bg-primary px-1.5 text-[11px] font-medium text-primary-foreground"
+                                  >
+                                    {badges[child.href]}
+                                  </span>
+                                  )}
                                 </Link>
                               </SidebarMenuButton>
                             </li>

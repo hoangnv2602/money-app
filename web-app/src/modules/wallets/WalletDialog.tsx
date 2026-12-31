@@ -1,6 +1,7 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import Link from "next/link"
 import { useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
@@ -140,7 +141,7 @@ export function WalletDialog({ existing, onClose }: { existing?: Wallet; onClose
         disabled={full || (!!existing && !isDirty)}
         extra={existing && <DeleteWallet wallet={existing} onDone={onClose} />}
       >
-        {full && <FormNotice>Gói miễn phí tạo được tối đa {max} ví. Cần gói Premium để tạo thêm.</FormNotice>}
+        {full && <FormNotice>Gói miễn phí tạo được tối đa {max} ví. Cần gói Premium để tạo thêm. <Link href="/premium" className="font-medium text-primary underline">Xem gói Premium</Link></FormNotice>}
         {!existing && <Segmented label="Loại ví" options={TYPES} value={type} field={register("type")} />}
         <Field label="Tên ví" error={errors.name?.message}>
           {(props) => <Input {...props} autoFocus {...register("name")} />}

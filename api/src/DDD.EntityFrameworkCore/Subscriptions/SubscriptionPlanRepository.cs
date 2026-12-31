@@ -50,6 +50,10 @@ public class SubscriptionPlanRepository : ISubscriptionPlanRepository
         await _context.SaveChangesAsync();
     }
 
+    public async Task<bool> IsUsedAsync(Guid id) =>
+        await _context.Subscriptions.AnyAsync(s => s.SubscriptionPlanId == id) ||
+        await _context.TransferOrders.AnyAsync(o => o.SubscriptionPlanId == id);
+
     public async Task DeleteAsync(Guid id)
     {
         var plan = await GetByIdAsync(id);

@@ -107,4 +107,46 @@ public class SubscriptionServiceTests
 
         await _subscriptions.Received(1).AddAsync(Arg.Is<Subscription>(s => s.CustomerId == _customerId));
     }
+
+    [Theory]
+    [InlineData(null, 390000)]
+    [InlineData(0, null)]
+    [InlineData(300000, 300000)]
+    public async Task Sua_goi_null_giu_khuyen_mai_con_0_thi_bo(int? sent, int? expected)
+    {
+        _currentUser.IsAdmin.Returns(true);
+        var plan = new SubscriptionPlan { Id = Guid.NewGuid(), DurationDays = 365, Price = 490_000, DiscountedPrice = 390_000, MaxDevices = 5 };
+        _plans.GetByIdAsync(plan.Id).Returns(plan);
+
+        var result = await CreateService().UpdatePlanAsync(plan.Id, new UpdateSubscriptionPlanRequest { DiscountedPrice = sent });
+
+        Assert.Equal((decimal?)expected, result.DiscountedPrice);
+    }
+
+    [Theory]
+    [InlineData(300000, null, null)]
+    [InlineData(null, 490000, null)]
+    [InlineData(null, -1, null)]
+    [InlineData(null, null, 0)]
+    public async Task Sua_goi_ra_gia_hoac_so_thiet_bi_vo_ly_thi_tu_choi(int? price, int? sale, int? devices)
+    {
+        _currentUser.IsAdmin.Returns(true);
+        var plan = new SubscriptionPlan { Id = Guid.NewGuid(), DurationDays = 365, Price = 490_000, DiscountedPrice = 390_000, MaxDevices = 5 };
+        _plans.GetByIdAsync(plan.Id).Returns(plan);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().UpdatePlanAsync(plan.Id,
+            new UpdateSubscriptionPlanRequest { Price = price, DiscountedPrice = sale, MaxDevices = devices }));
+        await _plans.DidNotReceive().UpdateAsync(Arg.Any<SubscriptionPlan>());
+    }
+
+    [Fact]
+    public async Task Goi_da_co_nguoi_mua_thi_khong_xoa_duoc()
+    {
+        _currentUser.IsAdmin.Returns(true);
+        var id = Guid.NewGuid();
+        _plans.IsUsedAsync(id).Returns(true);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => CreateService().DeletePlanAsync(id));
+        await _plans.DidNotReceive().DeleteAsync(id);
+    }
 }

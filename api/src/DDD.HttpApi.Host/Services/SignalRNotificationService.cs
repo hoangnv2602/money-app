@@ -46,4 +46,17 @@ public class SignalRNotificationService : INotificationService
             throw;
         }
     }
+
+    public async Task NotifyTransferReportedAsync()
+    {
+        try
+        {
+            await _hubContext.Clients.All.OnTransferReported();
+        }
+        catch (Exception ex)
+        {
+            // Đơn đã lưu rồi: báo hỏng thì trang quản trị vẫn thấy ở lượt hỏi lại sau.
+            _logger.LogError(ex, "Failed to broadcast TransferReported");
+        }
+    }
 }

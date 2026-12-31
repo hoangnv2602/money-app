@@ -1,6 +1,7 @@
 using DDD.Abstractions;
 using DDD.Common;
 using DDD.Exceptions;
+using DDD.Notifications;
 using DDD.Payments;
 using DDD.Subscriptions;
 using DDD.Wallets;
@@ -15,6 +16,8 @@ public class PaymentServiceTests
     private readonly ISubscriptionPlanRepository _plans = Substitute.For<ISubscriptionPlanRepository>();
     private readonly ISubscriptionRepository _subscriptions = Substitute.For<ISubscriptionRepository>();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
+
+    private readonly INotificationService _notifications = Substitute.For<INotificationService>();
 
     private readonly Guid _customerId = Guid.NewGuid();
     private readonly Guid _adminId = Guid.NewGuid();
@@ -34,7 +37,7 @@ public class PaymentServiceTests
     private PaymentService CreateService() => new(
         _payments, _plans, _subscriptions,
         new ResourceGuard(_currentUser, Substitute.For<IWalletRepository>(), Substitute.For<IWalletShareRepository>()),
-        _currentUser);
+        _currentUser, _notifications);
 
     private void SignedInAsAdmin()
     {
@@ -119,6 +122,20 @@ public class PaymentServiceTests
         var order = ExistingOrder(TransferOrderStatus.Pending);
         await Assert.ThrowsAsync<KeyNotFoundException>(
             () => CreateService().ReportTransferredAsync(Guid.NewGuid(), order.Id));
+    }
+
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 0)]
+    public async Task Bao_quan_tri_mot_lan_du_khach_bam_nhieu_lan(bool moved, int times)
+    {
+        var order = ExistingOrder(TransferOrderStatus.Pending);
+        _payments.TryMoveAsync(order.Id, Arg.Any<TransferOrderStatus[]>(), TransferOrderStatus.Reported, Arg.Any<DateTime>())
+            .Returns(moved);
+
+        await CreateService().ReportTransferredAsync(_customerId, order.Id);
+
+        await _notifications.Received(times).NotifyTransferReportedAsync();
     }
 
     [Fact]

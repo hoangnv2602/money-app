@@ -14,7 +14,7 @@ import { Button } from "@/shared/ui/button"
 import { applyLocalTable } from "@/shared/utils"
 import type { SortDirection } from "@/shared/components/DataTable"
 import type { SubscriptionPlanDto } from "@/modules/subscription-plans/types"
-import type { CreateSubscriptionPlanFormData, UpdateSubscriptionPlanFormData } from "@/modules/subscription-plans/schemas"
+import type { SubscriptionPlanFormData } from "@/modules/subscription-plans/schemas"
 
 export function SubscriptionPlansPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -69,14 +69,15 @@ export function SubscriptionPlansPage() {
     setDeleteDialogOpen(true)
   }
 
-  const handleSubmit = (data: CreateSubscriptionPlanFormData | UpdateSubscriptionPlanFormData) => {
+  const handleSubmit = (data: SubscriptionPlanFormData) => {
     if (selectedPlan) {
       updatePlan.mutate(
-        { id: selectedPlan.id, data },
+        // null nghĩa là "không đổi" với API, nên bỏ khuyến mãi phải gửi 0.
+        { id: selectedPlan.id, data: { ...data, discountedPrice: data.discountedPrice ?? 0 } },
         { onSuccess: () => setDialogOpen(false) }
       )
     } else {
-      createPlan.mutate(data as CreateSubscriptionPlanFormData, {
+      createPlan.mutate(data, {
         onSuccess: () => setDialogOpen(false),
       })
     }

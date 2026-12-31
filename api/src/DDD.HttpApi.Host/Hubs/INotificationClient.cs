@@ -13,6 +13,9 @@ public interface INotificationClient
     /// </summary>
     Task OnNewUserRegistered(NewUserRegisteredEvent @event);
 
+    /// <summary>Có đơn chuyển khoản mới chờ đối chiếu; client tự hỏi lại API.</summary>
+    Task OnTransferReported();
+
     /// <summary>
     /// General broadcast message received from an admin
     /// </summary>

@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using DDD.Abstractions;
 using DDD.Common;
+using DDD.Notifications;
 using DDD.Subscriptions;
 
 namespace DDD.Payments;
@@ -16,19 +17,22 @@ public class PaymentService : IPaymentService
     private readonly ISubscriptionRepository _subscriptions;
     private readonly ResourceGuard _guard;
     private readonly ICurrentUser _currentUser;
+    private readonly INotificationService _notifications;
 
     public PaymentService(
         IPaymentRepository payments,
         ISubscriptionPlanRepository plans,
         ISubscriptionRepository subscriptions,
         ResourceGuard guard,
-        ICurrentUser currentUser)
+        ICurrentUser currentUser,
+        INotificationService notifications)
     {
         _payments = payments;
         _plans = plans;
         _subscriptions = subscriptions;
         _guard = guard;
         _currentUser = currentUser;
+        _notifications = notifications;
     }
 
     public async Task<TransferInfoDto> GetTransferInfoAsync(Guid customerId)
@@ -86,8 +90,10 @@ public class PaymentService : IPaymentService
             throw new KeyNotFoundException("Không tìm thấy đơn.");
 
         // Bấm hai lần hoặc quản trị vừa xác nhận xong thì giữ nguyên trạng thái đang có.
-        await _payments.TryMoveAsync(
-            orderId, [TransferOrderStatus.Pending], TransferOrderStatus.Reported, DateTime.UtcNow);
+        if (await _payments.TryMoveAsync(
+                orderId, [TransferOrderStatus.Pending], TransferOrderStatus.Reported, DateTime.UtcNow))
+            await _notifications.NotifyTransferReportedAsync();
+
         return MapOrder((await _payments.GetOrderAsync(orderId))!);
     }
 

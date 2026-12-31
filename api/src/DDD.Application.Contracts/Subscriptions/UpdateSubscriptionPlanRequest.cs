@@ -7,6 +7,8 @@ public class UpdateSubscriptionPlanRequest
     public string? PlanType { get; set; }
     public string? Category { get; set; }
     public decimal? Price { get; set; }
+
+    /// <summary>Null là không đổi, 0 là bỏ khuyến mãi.</summary>
     public decimal? DiscountedPrice { get; set; }
     public int? DurationDays { get; set; }
     public bool? IsActive { get; set; }

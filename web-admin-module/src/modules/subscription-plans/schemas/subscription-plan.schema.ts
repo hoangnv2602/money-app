@@ -1,24 +1,19 @@
-import { z } from "zod";
+import { z } from "zod"
 
-export const createSubscriptionPlanSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  description: z.string().optional(),
-  price: z.number().min(0, "Price must be positive"),
-  durationDays: z.number().int().min(1, "Duration must be at least 1 day"),
-  features: z.array(z.string()).optional().default([]),
-  isActive: z.boolean().optional().default(true),
-  isDefault: z.boolean().optional().default(false),
-});
+export const subscriptionPlanSchema = z
+  .object({
+    name: z.string().trim().min(1, "Name is required"),
+    description: z.string(),
+    price: z.number("Price is required").min(0, "Price must be positive"),
+    /** Ô để trống là không khuyến mãi. */
+    discountedPrice: z.number().positive("Sale price must be greater than 0").nullable(),
+    durationDays: z.number("Duration is required").int().min(1, "Duration must be at least 1 day"),
+    maxDevices: z.number("Device limit is required").int().min(1, "At least 1 device").max(50, "At most 50 devices"),
+    isActive: z.boolean(),
+  })
+  .refine((plan) => plan.discountedPrice === null || plan.discountedPrice < plan.price, {
+    path: ["discountedPrice"],
+    message: "Sale price must be lower than the price",
+  })
 
-export const updateSubscriptionPlanSchema = z.object({
-  name: z.string().min(1).optional(),
-  description: z.string().optional(),
-  price: z.number().min(0).optional(),
-  durationDays: z.number().int().min(1).optional(),
-  features: z.array(z.string()).optional(),
-  isActive: z.boolean().optional(),
-  isDefault: z.boolean().optional(),
-});
-
-export type CreateSubscriptionPlanFormData = z.infer<typeof createSubscriptionPlanSchema>;
-export type UpdateSubscriptionPlanFormData = z.infer<typeof updateSubscriptionPlanSchema>;
+export type SubscriptionPlanFormData = z.infer<typeof subscriptionPlanSchema>

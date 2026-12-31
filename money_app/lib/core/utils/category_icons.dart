@@ -25,6 +25,8 @@ IconData categoryIcon(String? icon) {
     'repay' => Icons.call_made,
     'collect' => Icons.call_received,
     'coffee' => Icons.coffee_outlined,
+    'free_breakfast' => Icons.free_breakfast_outlined,
+    'shopping_cart' => Icons.shopping_cart_outlined,
     'handshake' => Icons.handshake_outlined,
     'star' => Icons.star_outline,
     'movie' => Icons.movie_outlined,

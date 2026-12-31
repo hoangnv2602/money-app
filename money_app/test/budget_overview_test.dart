@@ -2,8 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:money_app/features/budget/domain/entities/budget.dart';
 import 'package:money_app/features/budget/domain/entities/budget_overview.dart';
 import 'package:money_app/features/budget/domain/entities/budget_period_type.dart';
-import 'package:money_app/features/category/domain/entities/category.dart';
-import 'package:money_app/features/category/domain/services/frequent_categories.dart';
 import 'package:money_app/features/transaction/domain/entities/transaction.dart';
 import 'package:money_app/features/transaction/domain/entities/transaction_type_filter.dart';
 
@@ -155,27 +153,6 @@ void main() {
       expect(find([_budget()], currency: 'USD'), isNull);
       expect(find([_budget(walletId: 'vi-khac')]), isNull);
       expect(find([_budget()], date: DateTime(2026, 11, 30)), isNull);
-    });
-  });
-
-  group('danh mục hay dùng', () {
-    Category category(String id, [int type = 2]) =>
-        Category(id: id, name: id, icon: '', color: '#000000', type: type);
-    final all = [category('a'), category('b'), category('c'), category('luong', 1)];
-
-    List<String> pick(List<Transaction> history, {Set<int> types = const {2}}) =>
-        frequentCategories(categories: all, history: history, types: types, limit: 2)
-            .map((c) => c.id)
-            .toList();
-
-    test('xếp theo số lần dùng, hoà thì giữ thứ tự gốc', () {
-      expect(pick([_tx('c'), _tx('c'), _tx('b')]), ['c', 'b']);
-      expect(pick(const []), ['a', 'b']);
-    });
-
-    test('không lẫn danh mục của loại khác', () {
-      expect(pick([_tx('luong', TransactionType.income)]), ['a', 'b']);
-      expect(pick(const [], types: const {1}), ['luong']);
     });
   });
 

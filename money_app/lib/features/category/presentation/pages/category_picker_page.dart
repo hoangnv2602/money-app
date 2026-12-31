@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/category_icons.dart';
 import '../../domain/entities/category.dart';
+import '../widgets/category_avatar.dart';
 import 'category_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -68,30 +68,40 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
       if (!c.isActive && widget.allowCreate && c.id != widget.selected?.id) return false;
       if (keyword.isEmpty) return true;
 
-      // Tìm cả theo tên nhóm: gõ "ăn" phải ra được mọi danh mục trong nhóm Ăn uống.
+      // Tìm cả theo tên cha và tên nhóm: gõ "ăn uống" phải ra được "Đi chợ" nằm trong nó.
       return c.name.toLowerCase().contains(keyword) ||
+          (c.parentCategoryName?.toLowerCase().contains(keyword) ?? false) ||
           (c.groupName?.toLowerCase().contains(keyword) ?? false);
     }).toList();
   }
 
-  /// Gom theo nhóm, giữ nguyên thứ tự nhóm xuất hiện lần đầu.
-  Map<String, List<Category>> get _grouped {
-    final groups = <String, List<Category>>{};
+  /// Mỗi danh mục cha một thẻ, kèm các con của nó.
+  ///
+  /// Con mồ côi (cha bị lọc mất vì đang ẩn hoặc không khớp từ khoá) thì đứng riêng một thẻ —
+  /// không thì gõ đúng tên một danh mục con sẽ làm nó biến mất luôn.
+  List<({Category parent, List<Category> children})> get _families {
+    final visible = _visible;
+    final ids = {for (final c in visible) c.id};
 
-    for (final category in _visible) {
-      // Dữ liệu cache cũ chưa có tên nhóm; dồn vào một thẻ chung thay vì bỏ đi.
-      groups
-          .putIfAbsent(category.groupName ?? AppLocalizations.of(context)!.otherGroup, () => [])
-          .add(category);
-    }
-
-    return groups;
+    return [
+      for (final parent in visible)
+        if (!ids.contains(parent.parentCategoryId))
+          (
+            parent: parent,
+            children: [
+              for (final c in visible)
+                if (c.parentCategoryId == parent.id) c,
+            ],
+          ),
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final groups = _grouped;
+    final families = _families;
+    // Tab Vay/Nợ không có nút tạo: xem [CategoryFormPage].
+    final canCreate = widget.allowCreate && _tab != 2;
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
@@ -111,29 +121,19 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
           ),
         ),
         centerTitle: true,
-        actions: [
-          // Tab Vay/Nợ không có: xem [CategoryFormPage].
-          if (widget.allowCreate && _tab != 2)
-            IconButton(
-              icon: Icon(Icons.add, color: AppTheme.textPrimary),
-              tooltip: l10n.addCategory,
-              onPressed: _create,
-            ),
-        ],
       ),
       body: Column(
         children: [
           if (widget.showTypeTabs) _buildTabs(l10n),
           Expanded(
-            child: groups.isEmpty
-                ? _buildEmpty(l10n)
-                : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                    children: [
-                      for (final entry in groups.entries)
-                        _buildGroupCard(entry.key, entry.value),
-                    ],
-                  ),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              children: [
+                if (canCreate) _buildCreateButton(l10n),
+                if (families.isEmpty) _buildEmpty(l10n),
+                for (final family in families) _buildFamilyCard(family.parent, family.children),
+              ],
+            ),
           ),
           _buildSearch(l10n),
         ],
@@ -195,102 +195,97 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
     );
   }
 
-  Widget _buildGroupCard(String groupName, List<Category> items) {
-    final ordered = _orderedByHierarchy(items);
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
+  Widget _buildCreateButton(AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
         color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        borderRadius: BorderRadius.circular(28),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: _create,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(color: AppTheme.primaryColor, shape: BoxShape.circle),
+                  child: const Icon(Icons.add, color: Colors.white, size: 16),
+                ),
+                const SizedBox(width: 8),
                 Text(
-                  groupName,
+                  l10n.newCategory,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.textSecondary,
+                    color: AppTheme.primaryColor,
                   ),
                 ),
               ],
             ),
           ),
-          for (var i = 0; i < ordered.length; i++)
-            _buildRow(
-              ordered[i].category,
-              isChild: ordered[i].isChild,
-              isLast: i == ordered.length - 1,
-            ),
-        ],
+        ),
       ),
     );
   }
 
-  /// Xếp cha ngay trước các con của nó, để vẽ được cây 2 cấp bằng một danh sách phẳng
-  /// thay vì phải lồng widget theo cây thật.
-  ///
-  /// Con mồ côi (cha bị lọc mất vì tìm kiếm không khớp) thì coi như cấp cao nhất —
-  /// không thì gõ tìm đúng tên một danh mục con sẽ làm nó biến mất luôn.
-  List<({Category category, bool isChild})> _orderedByHierarchy(List<Category> items) {
-    final byId = {for (final c in items) c.id: c};
-    bool isVisibleParent(Category c) => c.parentCategoryId == null || !byId.containsKey(c.parentCategoryId);
-
-    final parents = items.where(isVisibleParent).toList();
-    final result = <({Category category, bool isChild})>[];
-
-    for (final parent in parents) {
-      result.add((category: parent, isChild: false));
-      for (final child in items.where((c) => c.parentCategoryId == parent.id)) {
-        result.add((category: child, isChild: true));
-      }
-    }
-
-    return result;
+  Widget _buildFamilyCard(Category parent, List<Category> children) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: AppTheme.cardColor,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            _buildRow(parent),
+            for (final child in children) ...[
+              Divider(height: 1, indent: _textStart, color: AppTheme.subtleColor),
+              CustomPaint(
+                painter: _BranchPainter(
+                  color: AppTheme.textSecondary.withValues(alpha: 0.45),
+                  isFirst: child == children.first,
+                  isLast: child == children.last,
+                ),
+                child: _buildRow(child, isChild: true),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 
-  Widget _buildRow(Category category, {required bool isLast, bool isChild = false}) {
-    final color = parseCategoryColor(category.color);
-    final isSelected = category.id == widget.selected?.id;
-    final size = isChild ? 32.0 : 40.0;
+  /// Tên cha và tên con thẳng hàng nhau; con chỉ khác ở biểu tượng nhỏ hơn và đường nối.
+  static const double _textStart = 72;
+  static const double _iconEnd = 56;
+
+  Widget _buildRow(Category category, {bool isChild = false}) {
+    final size = isChild ? 28.0 : 40.0;
 
     return InkWell(
       onTap: () => Navigator.pop(context, category),
-      child: Container(
-        padding: EdgeInsets.fromLTRB(isChild ? 40 : 16, 12, 16, 12),
-        decoration: BoxDecoration(
-          border: isLast
-              ? null
-              : Border(bottom: BorderSide(color: AppTheme.subtleColor)),
-        ),
-        child: Row(
-          children: [
-            // Con thụt lề + icon nhỏ hơn cha — đủ để phân biệt cấp mà không cần vẽ
-            // đường nối, vì tối đa chỉ có 2 cấp.
-            Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              child: Icon(categoryIcon(category.icon), color: Colors.white, size: isChild ? 16 : 20),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                category.name,
-                style: TextStyle(
-                  fontSize: isChild ? 15 : 16,
-                  color: isChild ? AppTheme.textSecondary : AppTheme.textPrimary,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 64),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(_iconEnd - size, 10, 16, 10),
+          child: Row(
+            children: [
+              CategoryAvatar(category: category, size: size),
+              const SizedBox(width: _textStart - _iconEnd),
+              Expanded(
+                child: Text(
+                  category.name,
+                  style: TextStyle(fontSize: 16, color: AppTheme.textPrimary),
                 ),
               ),
-            ),
-            if (isSelected)
-              Icon(Icons.check_circle, color: AppTheme.primaryColor, size: 22),
-          ],
+              if (category.id == widget.selected?.id)
+                Icon(Icons.check_circle, color: AppTheme.primaryColor, size: 22),
+            ],
+          ),
         ),
       ),
     );
@@ -314,6 +309,11 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
   /// Ô tìm kiếm đặt dưới cùng, trong tầm ngón cái — danh sách dài thì đây là cách nhanh
   /// nhất để tới đúng danh mục.
   Widget _buildSearch(AppLocalizations l10n) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(24),
+      borderSide: BorderSide.none,
+    );
+
     return Container(
       color: AppTheme.cardColor,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -327,13 +327,56 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
             filled: true,
             fillColor: AppTheme.subtleColor,
             contentPadding: EdgeInsets.zero,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(24),
-              borderSide: BorderSide.none,
-            ),
+            // Theme chung đặt riêng viền cho từng trạng thái nên phải đè đủ cả ba.
+            border: border,
+            enabledBorder: border,
+            focusedBorder: border,
           ),
         ),
       ),
     );
   }
+}
+
+/// Đường nối từ danh mục cha xuống từng danh mục con.
+class _BranchPainter extends CustomPainter {
+  static const double _x = 20;
+  static const double _iconStart = 28;
+  static const double _radius = 8;
+
+  /// Lấn lên dòng trên cho tới khi chạm biểu tượng cha, hoặc nối liền với nhánh trước.
+  static const double _reachUp = 22;
+
+  final Color color;
+  final bool isFirst;
+  final bool isLast;
+
+  const _BranchPainter({required this.color, required this.isFirst, required this.isLast});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final middle = size.height / 2;
+    final path = Path()
+      ..moveTo(_x, isFirst ? -_reachUp : -1)
+      ..lineTo(_x, middle - _radius)
+      ..quadraticBezierTo(_x, middle, _x + _radius, middle)
+      ..lineTo(_iconStart, middle);
+    if (!isLast) {
+      path
+        ..moveTo(_x, middle - _radius)
+        ..lineTo(_x, size.height);
+    }
+
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BranchPainter old) => 
+      old.color != color || old.isFirst != isFirst || old.isLast != isLast;
 }

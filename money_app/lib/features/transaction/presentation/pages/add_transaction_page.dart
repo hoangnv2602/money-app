@@ -17,10 +17,8 @@ import '../../../../core/utils/app_money_format.dart';
 import '../../../budget/domain/entities/budget.dart';
 import '../../../budget/domain/entities/budget_overview.dart';
 import '../../../budget/domain/repositories/budget_repository.dart';
-import '../../../category/domain/services/frequent_categories.dart';
-import '../../domain/repositories/transaction_repository.dart';
 import '../widgets/amount_field.dart';
-import '../widgets/quick_category_row.dart';
+import '../../../category/presentation/widgets/category_avatar.dart';
 import '../widgets/amount_keypad.dart';
 import '../../domain/entities/transaction.dart';
 import '../../../../core/widgets/app_date_picker.dart';
@@ -89,9 +87,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   bool _loadingCategories = true;
   String? _categoryError;
 
-  /// Giao dịch gần đây, chỉ để biết danh mục nào hay dùng.
-  List<Transaction> _history = const [];
-
   /// Ngân sách có kỳ chứa ngày đang chọn, cho dòng "còn lại sau khoản này".
   List<Budget> _budgets = const [];
 
@@ -114,21 +109,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
     _tabController.addListener(_onTabChanged);
     _loadCategories();
-    _loadHistory();
     _loadBudgets();
-  }
-
-  Future<void> _loadHistory() async {
-    try {
-      final now = DateTime.now();
-      final history = await sl<TransactionRepository>().getTransactions(
-        startDate: DateTime(now.year, now.month - 3, now.day),
-        pageSize: 300,
-      );
-      if (mounted) setState(() => _history = history);
-    } catch (_) {
-      // Chỉ là gợi ý: không có lịch sử thì hàng nút lấy các danh mục đầu danh sách.
-    }
   }
 
   Future<void> _loadBudgets() async {
@@ -369,8 +350,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                             // (_onSave đọc `_selectedCategory!.type`, không đọc tab).
                             if (!_isEditing) _buildTabBar(l10n),
                             _buildAmountInput(l10n),
-                            _buildCategorySection(l10n),
-                            const SizedBox(height: 4),
+                            _buildCategoryRow(l10n),
                             _buildWalletSelector(l10n),
                             _buildDatePicker(l10n),
                             if (_isDebt) ..._buildDebtFields(l10n),
@@ -546,44 +526,47 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     });
   }
 
-  /// Loại danh mục của tab đang chọn. Tab Vay/Nợ gồm cả hai chiều tiền (3 và 6).
-  Set<int> get _typesOfTab => switch (_selectedTabIndex) {
-    1 => const {1},
-    2 => const {3, 6},
-    _ => const {2},
-  };
+  Widget _buildCategoryRow(AppLocalizations l10n) {
+    final category = _selectedCategory;
 
-  Widget _buildCategorySection(AppLocalizations l10n) {
-    return Column(
-      children: [
-        // Nút "Khác" cũng mở màn này, nhưng khi danh mục chưa tải được thì hàng nút chỉ
-        // còn mỗi ô đó — dòng chữ nói rõ còn thiếu bước nào.
-        GestureDetector(
-          onTap: _showCategoryPicker,
-          behavior: HitTestBehavior.opaque,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Text(
-              _selectedCategory?.name ?? l10n.chooseCategory,
-              style: TextStyle(
-                fontSize: 12,
-                color: AppTheme.textSecondary,
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: _showCategoryPicker,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              if (category == null)
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: AppTheme.borderColor,
+                    shape: BoxShape.circle,
+                  ),
+                )
+              else
+                CategoryAvatar(category: category),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  category?.name ?? l10n.chooseCategory,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: category == null ? FontWeight.normal : FontWeight.w600,
+                    color: category == null ? AppTheme.textSecondary : AppTheme.textPrimary,
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+            ],
           ),
         ),
-        QuickCategoryRow(
-          categories: frequentCategories(
-            categories: _usableCategories,
-            history: _history,
-            types: _typesOfTab,
-          ),
-          selected: _selectedCategory,
-          onSelected: (category) =>
-              setState(() => _selectedCategory = category),
-          onMore: _showCategoryPicker,
-        ),
-      ],
+      ),
     );
   }
 

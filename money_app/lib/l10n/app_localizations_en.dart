@@ -1657,6 +1657,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'All data is removed immediately and can\'t be recovered.';
 
   @override
+  String get newCategory => 'New category';
+
+  @override
   String get addCategory => 'Add category';
 
   @override

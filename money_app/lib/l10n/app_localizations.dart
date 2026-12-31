@@ -2984,6 +2984,12 @@ abstract class AppLocalizations {
   /// **'Mọi dữ liệu sẽ mất ngay và không lấy lại được.'**
   String get deleteAccountConfirmMessage;
 
+  /// No description provided for @newCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục mới'**
+  String get newCategory;
+
   /// No description provided for @addCategory.
   ///
   /// In vi, this message translates to:

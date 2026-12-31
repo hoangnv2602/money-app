@@ -734,6 +734,7 @@
   "confirmWithGoogle": "Xác nhận bằng Google",
   "deleteAccountConfirmTitle": "Xoá tài khoản này?",
   "deleteAccountConfirmMessage": "Mọi dữ liệu sẽ mất ngay và không lấy lại được.",
+  "newCategory": "Danh mục mới",
   "addCategory": "Thêm danh mục",
   "editCategory": "Sửa danh mục",
   "categoryNameHint": "Tên danh mục",

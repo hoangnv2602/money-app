@@ -1650,6 +1650,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Mọi dữ liệu sẽ mất ngay và không lấy lại được.';
 
   @override
+  String get newCategory => 'Danh mục mới';
+
+  @override
   String get addCategory => 'Thêm danh mục';
 
   @override

@@ -429,7 +429,8 @@ void main() {
   group('ghi giao dịch', () {
     testWidgets('chỉ chọn được ví có quyền ghi, danh mục đổi theo chủ ví', (tester) async {
       await open(tester, const Scaffold(body: AddTransactionSheet()));
-      expect(find.text('Riêng của mình'), findsOneWidget);
+      await tester.tap(find.text('Chọn danh mục'));
+      await tester.pumpAndSettle();
       expect(find.text('Riêng của Lan'), findsNothing);
 
       await tester.tap(find.text('Riêng của mình'));
@@ -440,6 +441,10 @@ void main() {
       expect(find.text('Quỹ xem'), findsNothing);
 
       await tester.tap(find.text('Quỹ chung'));
+      await tester.pumpAndSettle();
+      expect(find.text('Riêng của mình'), findsNothing, reason: 'chủ ví không có danh mục này');
+
+      await tester.tap(find.text('Chọn danh mục'));
       await tester.pumpAndSettle();
       expect(find.text('Riêng của mình'), findsNothing);
       expect(find.text('Riêng của Lan'), findsOneWidget);

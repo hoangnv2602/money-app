@@ -171,6 +171,17 @@ void main() {
     expect(await editable(), {'lan-tieu': false, 'minh-ghi-ho': false});
   });
 
+  test('danh mục xếp theo chữ cái tiếng Việt, "Ă" đứng cùng "A" chứ không sau "Z"', () async {
+    final local = CategoryLocalDataSourceImpl(db);
+    await local.saveCategories([
+      for (final name in ['Sức khoẻ', 'Đầu tư', 'Con cái', 'Ăn uống'])
+        Category(id: name, name: name, icon: 'star', color: '#000000'),
+    ]);
+
+    expect((await local.getCategories()).map((c) => c.name),
+        ['Ăn uống', 'Con cái', 'Đầu tư', 'Sức khoẻ']);
+  });
+
   test('danh mục riêng của chủ ví không lẫn vào danh mục của mình', () async {
     server.shared = [_lan()];
     await sync();

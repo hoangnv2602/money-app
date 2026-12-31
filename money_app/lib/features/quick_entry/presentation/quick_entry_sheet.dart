@@ -21,7 +21,7 @@ import '../../wallet/domain/repositories/wallet_repository.dart';
 import '../domain/category_guesser.dart';
 import '../domain/quick_entry.dart';
 import '../domain/quick_entry_parser.dart';
-import '../domain/vietnamese_text.dart';
+import '../../../core/utils/vietnamese_text.dart';
 
 /// Kết quả khi đóng bảng ghi nhanh.
 sealed class QuickEntryResult {

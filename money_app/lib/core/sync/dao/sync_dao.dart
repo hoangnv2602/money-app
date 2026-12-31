@@ -156,11 +156,29 @@ class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
     ));
   }
 
+  /// Xếp nhiều thao tác một lượt cho những bản ghi chắc chắn chưa có thao tác cùng loại
+  /// trong hàng đợi. Xếp từng cái qua [queueForSync] thì mỗi cái dò lại cả bảng.
+  Future<void> queueNew(
+    String entityType,
+    SyncActionType actionType,
+    Map<String, Map<String, dynamic>> payloadById,
+  ) =>
+      batch((batch) => batch.insertAll(syncQueue, [
+            for (final MapEntry(key: id, value: payload) in payloadById.entries)
+              SyncQueueCompanion.insert(
+                entityType: entityType,
+                entityId: id,
+                actionType: actionType.name,
+                payload: jsonEncode(payload),
+                idempotencyKey: Value('${entityType}_${id}_${actionType.name}'),
+              ),
+          ]));
+
   /// Get all pending items ordered by priority
   Future<List<SyncQueueEntry>> getPendingItems({int limit = 50}) async {
     final results = await (select(syncQueue)
           ..where((tbl) => tbl.syncStatus.equals('pending') | tbl.syncStatus.equals('failed'))
-          ..orderBy([(tbl) => OrderingTerm.desc(tbl.priority), (tbl) => OrderingTerm.asc(tbl.createdAt)])
+          ..orderBy([(tbl) => OrderingTerm.desc(tbl.priority), (tbl) => OrderingTerm.asc(tbl.createdAt), (tbl) => OrderingTerm.asc(tbl.id)])
           ..limit(limit))
         .get();
 

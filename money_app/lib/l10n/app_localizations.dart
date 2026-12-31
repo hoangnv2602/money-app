@@ -3775,6 +3775,258 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ngày'**
   String get quickEntryDate;
+
+  /// No description provided for @importFile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập từ file CSV/Excel'**
+  String get importFile;
+
+  /// No description provided for @importIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển giao dịch từ app khác hoặc bảng tính vào đây.'**
+  String get importIntro;
+
+  /// No description provided for @importHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'File .xlsx hoặc .csv, cần có cột ngày và cột số tiền. Nếu có thêm cột danh mục, ví, ghi chú thì app cũng nhận.\n\nBạn xem trước toàn bộ rồi mới nhập, và có thể hoàn tác ngay sau đó.'**
+  String get importHelp;
+
+  /// No description provided for @importChooseFile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn file'**
+  String get importChooseFile;
+
+  /// No description provided for @importOtherFile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn file khác'**
+  String get importOtherFile;
+
+  /// No description provided for @importNeedWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn cần tạo ít nhất một ví trước khi nhập.'**
+  String get importNeedWallet;
+
+  /// No description provided for @importColumns.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cột trong file'**
+  String get importColumns;
+
+  /// No description provided for @importColumnsMissing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy cho biết cột nào là ngày và cột nào là số tiền.'**
+  String get importColumnsMissing;
+
+  /// No description provided for @importColumnNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có'**
+  String get importColumnNone;
+
+  /// No description provided for @importFieldDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày'**
+  String get importFieldDate;
+
+  /// No description provided for @importFieldAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền'**
+  String get importFieldAmount;
+
+  /// No description provided for @importFieldMoneyIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền vào'**
+  String get importFieldMoneyIn;
+
+  /// No description provided for @importFieldMoneyOut.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền ra'**
+  String get importFieldMoneyOut;
+
+  /// No description provided for @importFieldType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại (thu/chi)'**
+  String get importFieldType;
+
+  /// No description provided for @importFieldCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục'**
+  String get importFieldCategory;
+
+  /// No description provided for @importFieldWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví'**
+  String get importFieldWallet;
+
+  /// No description provided for @importFieldCurrency.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại tiền'**
+  String get importFieldCurrency;
+
+  /// No description provided for @importFieldNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú'**
+  String get importFieldNote;
+
+  /// No description provided for @importFieldPerson.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người vay/cho vay'**
+  String get importFieldPerson;
+
+  /// No description provided for @importFieldDueDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn trả'**
+  String get importFieldDueDate;
+
+  /// No description provided for @importWallets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập vào ví'**
+  String get importWallets;
+
+  /// No description provided for @importWalletUnnamed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả giao dịch'**
+  String get importWalletUnnamed;
+
+  /// No description provided for @importCategories.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục chưa có trong app'**
+  String get importCategories;
+
+  /// No description provided for @importCategoryUnnamed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không ghi danh mục'**
+  String get importCategoryUnnamed;
+
+  /// No description provided for @importKeepBalance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ nguyên số dư ví'**
+  String get importKeepBalance;
+
+  /// No description provided for @importKeepBalanceHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật khi số dư ví đang đúng với thực tế: app thêm một khoản điều chỉnh trước giao dịch đầu tiên để bù lại. Tắt khi ví mới, chưa có tiền.'**
+  String get importKeepBalanceHelp;
+
+  /// No description provided for @importBalanceAfter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư sau khi nhập'**
+  String get importBalanceAfter;
+
+  /// No description provided for @importSample.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem trước'**
+  String get importSample;
+
+  /// No description provided for @importNothing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có giao dịch nào mới để nhập.'**
+  String get importNothing;
+
+  /// No description provided for @importTransfersNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản chuyển ví được ghi thành điều chỉnh số dư, không tính là thu hay chi.'**
+  String get importTransfersNote;
+
+  /// No description provided for @importUndo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tác'**
+  String get importUndo;
+
+  /// No description provided for @importUndone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hoàn tác. Danh mục mới tạo vẫn được giữ lại.'**
+  String get importUndone;
+
+  /// No description provided for @importFinish.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xong'**
+  String get importFinish;
+
+  /// No description provided for @importNoGroup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được nhóm danh mục. Hãy kết nối mạng rồi thử lại.'**
+  String get importNoGroup;
+
+  /// No description provided for @importCategoryNew.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo mới \"{name}\"'**
+  String importCategoryNew(String name);
+
+  /// No description provided for @importCategoryDetail.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · {count} giao dịch'**
+  String importCategoryDetail(String name, int count);
+
+  /// No description provided for @importIssues.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} dòng không nhập được'**
+  String importIssues(int count);
+
+  /// No description provided for @importIssueLine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dòng {line}: {reason}'**
+  String importIssueLine(int line, String reason);
+
+  /// No description provided for @importDuplicates.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} giao dịch đã có trong app nên bỏ qua'**
+  String importDuplicates(int count);
+
+  /// No description provided for @importButton.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập {count} giao dịch'**
+  String importButton(int count);
+
+  /// No description provided for @importDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã nhập {count} giao dịch'**
+  String importDone(int count);
+
+  /// No description provided for @importRange.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} giao dịch, từ {from} đến {to}'**
+  String importRange(int count, String from, String to);
 }
 
 class _AppLocalizationsDelegate

@@ -2122,4 +2122,152 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickEntryDate => 'Date';
+
+  @override
+  String get importFile => 'Import from CSV/Excel';
+
+  @override
+  String get importIntro =>
+      'Bring transactions in from another app or a spreadsheet.';
+
+  @override
+  String get importHelp =>
+      'An .xlsx or .csv file with a date column and an amount column. Category, wallet and note columns are used too if present.\n\nYou review everything before importing, and can undo right after.';
+
+  @override
+  String get importChooseFile => 'Choose file';
+
+  @override
+  String get importOtherFile => 'Choose another file';
+
+  @override
+  String get importNeedWallet => 'Create at least one wallet before importing.';
+
+  @override
+  String get importColumns => 'Columns in the file';
+
+  @override
+  String get importColumnsMissing =>
+      'Tell the app which columns hold the date and the amount.';
+
+  @override
+  String get importColumnNone => 'None';
+
+  @override
+  String get importFieldDate => 'Date';
+
+  @override
+  String get importFieldAmount => 'Amount';
+
+  @override
+  String get importFieldMoneyIn => 'Money in';
+
+  @override
+  String get importFieldMoneyOut => 'Money out';
+
+  @override
+  String get importFieldType => 'Type (income/expense)';
+
+  @override
+  String get importFieldCategory => 'Category';
+
+  @override
+  String get importFieldWallet => 'Wallet';
+
+  @override
+  String get importFieldCurrency => 'Currency';
+
+  @override
+  String get importFieldNote => 'Note';
+
+  @override
+  String get importFieldPerson => 'Borrower/lender';
+
+  @override
+  String get importFieldDueDate => 'Due date';
+
+  @override
+  String get importWallets => 'Import into wallet';
+
+  @override
+  String get importWalletUnnamed => 'All transactions';
+
+  @override
+  String get importCategories => 'Categories not in the app yet';
+
+  @override
+  String get importCategoryUnnamed => 'No category given';
+
+  @override
+  String get importKeepBalance => 'Keep wallet balances';
+
+  @override
+  String get importKeepBalanceHelp =>
+      'Turn on if wallet balances are already right: the app adds one adjustment before the first transaction. Turn off for a new, empty wallet.';
+
+  @override
+  String get importBalanceAfter => 'Balance after import';
+
+  @override
+  String get importSample => 'Preview';
+
+  @override
+  String get importNothing => 'No new transactions to import.';
+
+  @override
+  String get importTransfersNote =>
+      'Transfers are saved as balance adjustments, not as income or expense.';
+
+  @override
+  String get importUndo => 'Undo';
+
+  @override
+  String get importUndone => 'Undone. Newly created categories are kept.';
+
+  @override
+  String get importFinish => 'Done';
+
+  @override
+  String get importNoGroup =>
+      'Category groups are not loaded yet. Connect to the internet and try again.';
+
+  @override
+  String importCategoryNew(String name) {
+    return 'Create \"$name\"';
+  }
+
+  @override
+  String importCategoryDetail(String name, int count) {
+    return '$name · $count transactions';
+  }
+
+  @override
+  String importIssues(int count) {
+    return '$count rows cannot be imported';
+  }
+
+  @override
+  String importIssueLine(int line, String reason) {
+    return 'Row $line: $reason';
+  }
+
+  @override
+  String importDuplicates(int count) {
+    return '$count transactions already in the app are skipped';
+  }
+
+  @override
+  String importButton(int count) {
+    return 'Import $count transactions';
+  }
+
+  @override
+  String importDone(int count) {
+    return 'Imported $count transactions';
+  }
+
+  @override
+  String importRange(int count, String from, String to) {
+    return '$count transactions, $from to $to';
+  }
 }

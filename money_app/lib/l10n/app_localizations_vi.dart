@@ -2103,4 +2103,152 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get quickEntryDate => 'Ngày';
+
+  @override
+  String get importFile => 'Nhập từ file CSV/Excel';
+
+  @override
+  String get importIntro =>
+      'Chuyển giao dịch từ app khác hoặc bảng tính vào đây.';
+
+  @override
+  String get importHelp =>
+      'File .xlsx hoặc .csv, cần có cột ngày và cột số tiền. Nếu có thêm cột danh mục, ví, ghi chú thì app cũng nhận.\n\nBạn xem trước toàn bộ rồi mới nhập, và có thể hoàn tác ngay sau đó.';
+
+  @override
+  String get importChooseFile => 'Chọn file';
+
+  @override
+  String get importOtherFile => 'Chọn file khác';
+
+  @override
+  String get importNeedWallet => 'Bạn cần tạo ít nhất một ví trước khi nhập.';
+
+  @override
+  String get importColumns => 'Cột trong file';
+
+  @override
+  String get importColumnsMissing =>
+      'Hãy cho biết cột nào là ngày và cột nào là số tiền.';
+
+  @override
+  String get importColumnNone => 'Không có';
+
+  @override
+  String get importFieldDate => 'Ngày';
+
+  @override
+  String get importFieldAmount => 'Số tiền';
+
+  @override
+  String get importFieldMoneyIn => 'Tiền vào';
+
+  @override
+  String get importFieldMoneyOut => 'Tiền ra';
+
+  @override
+  String get importFieldType => 'Loại (thu/chi)';
+
+  @override
+  String get importFieldCategory => 'Danh mục';
+
+  @override
+  String get importFieldWallet => 'Ví';
+
+  @override
+  String get importFieldCurrency => 'Loại tiền';
+
+  @override
+  String get importFieldNote => 'Ghi chú';
+
+  @override
+  String get importFieldPerson => 'Người vay/cho vay';
+
+  @override
+  String get importFieldDueDate => 'Hạn trả';
+
+  @override
+  String get importWallets => 'Nhập vào ví';
+
+  @override
+  String get importWalletUnnamed => 'Tất cả giao dịch';
+
+  @override
+  String get importCategories => 'Danh mục chưa có trong app';
+
+  @override
+  String get importCategoryUnnamed => 'Không ghi danh mục';
+
+  @override
+  String get importKeepBalance => 'Giữ nguyên số dư ví';
+
+  @override
+  String get importKeepBalanceHelp =>
+      'Bật khi số dư ví đang đúng với thực tế: app thêm một khoản điều chỉnh trước giao dịch đầu tiên để bù lại. Tắt khi ví mới, chưa có tiền.';
+
+  @override
+  String get importBalanceAfter => 'Số dư sau khi nhập';
+
+  @override
+  String get importSample => 'Xem trước';
+
+  @override
+  String get importNothing => 'Không có giao dịch nào mới để nhập.';
+
+  @override
+  String get importTransfersNote =>
+      'Khoản chuyển ví được ghi thành điều chỉnh số dư, không tính là thu hay chi.';
+
+  @override
+  String get importUndo => 'Hoàn tác';
+
+  @override
+  String get importUndone => 'Đã hoàn tác. Danh mục mới tạo vẫn được giữ lại.';
+
+  @override
+  String get importFinish => 'Xong';
+
+  @override
+  String get importNoGroup =>
+      'Chưa tải được nhóm danh mục. Hãy kết nối mạng rồi thử lại.';
+
+  @override
+  String importCategoryNew(String name) {
+    return 'Tạo mới \"$name\"';
+  }
+
+  @override
+  String importCategoryDetail(String name, int count) {
+    return '$name · $count giao dịch';
+  }
+
+  @override
+  String importIssues(int count) {
+    return '$count dòng không nhập được';
+  }
+
+  @override
+  String importIssueLine(int line, String reason) {
+    return 'Dòng $line: $reason';
+  }
+
+  @override
+  String importDuplicates(int count) {
+    return '$count giao dịch đã có trong app nên bỏ qua';
+  }
+
+  @override
+  String importButton(int count) {
+    return 'Nhập $count giao dịch';
+  }
+
+  @override
+  String importDone(int count) {
+    return 'Đã nhập $count giao dịch';
+  }
+
+  @override
+  String importRange(int count, String from, String to) {
+    return '$count giao dịch, từ $from đến $to';
+  }
 }

@@ -59,6 +59,8 @@ import '../../features/subscription/data/datasources/subscription_remote_datasou
 import '../../features/subscription/data/repositories/subscription_repository_impl.dart';
 import '../../features/subscription/domain/repositories/subscription_repository.dart';
 import '../../features/subscription/presentation/cubit/subscription_cubit.dart';
+import '../../features/transaction_import/data/transaction_import_repository_impl.dart';
+import '../../features/transaction_import/domain/transaction_import_repository.dart';
 import '../../features/transaction/data/datasources/transaction_local_datasource.dart';
 import '../../features/transaction/data/datasources/transaction_remote_datasource.dart';
 import '../../features/transaction/data/repositories/transaction_repository_impl.dart';
@@ -252,6 +254,15 @@ Future<void> initializeDependencies() async {
   sl.registerLazySingleton<RecordCache>(() => RecordCache(sl<AppDatabase>(), sl<SyncDao>()));
   sl.registerLazySingleton<OfflineWriter>(
     () => OfflineWriter(sl<SyncDao>(), () => sl<SyncEngine>().pushPending()),
+  );
+
+  sl.registerLazySingleton<TransactionImportRepository>(
+    () => TransactionImportRepositoryImpl(
+      database: sl<AppDatabase>(),
+      localDataSource: sl<TransactionLocalDataSource>(),
+      outbox: sl<SyncDao>(),
+      onQueued: () => sl<SyncEngine>().pushPending(),
+    ),
   );
 
   sl.registerLazySingleton<TransactionRepository>(

@@ -7,6 +7,9 @@ class CreateCategoryRequest {
   final String color;
   final String categoryGroupId;
 
+  /// Null = danh mục cấp cao nhất. Cha phải cùng nhóm, cùng loại và chưa có cha.
+  final String? parentCategoryId;
+
   /// 1 = thu nhập, 2 = chi tiêu.
   final int transactionType;
 
@@ -16,6 +19,7 @@ class CreateCategoryRequest {
     required this.icon,
     required this.color,
     required this.categoryGroupId,
+    this.parentCategoryId,
     required this.transactionType,
   });
 
@@ -25,6 +29,7 @@ class CreateCategoryRequest {
         icon: icon,
         color: color,
         categoryGroupId: categoryGroupId,
+        parentCategoryId: parentCategoryId,
         transactionType: transactionType,
       );
 
@@ -34,6 +39,7 @@ class CreateCategoryRequest {
         'icon': icon,
         'color': color,
         'categoryGroupId': categoryGroupId,
+        if (parentCategoryId != null) 'parentCategoryId': parentCategoryId,
         'transactionType': transactionType,
       };
 }

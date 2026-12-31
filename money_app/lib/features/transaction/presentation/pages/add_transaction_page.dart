@@ -90,6 +90,11 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   /// Ngân sách có kỳ chứa ngày đang chọn, cho dòng "còn lại sau khoản này".
   List<Budget> _budgets = const [];
 
+  /// Những gì đã có trên form lúc mở, để biết người dùng có nhập gì thêm không.
+  late Object _initialInput;
+  String? _initialCategoryId;
+  bool _walletPicked = false;
+
   /// Đang gửi lên server; chặn bấm Lưu hai lần thành hai giao dịch.
   bool _saving = false;
 
@@ -106,6 +111,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     } else {
       _selectedTabIndex = _tabController.index = widget.initialTab;
     }
+    _initialInput = _input;
 
     _tabController.addListener(_onTabChanged);
     _loadCategories();
@@ -132,6 +138,48 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   }
 
   bool get _isEditing => widget.existing != null;
+
+  Object get _input => (
+    _amountExpression,
+    _notesController.text,
+    _person,
+    _dueDate,
+    _selectedDate,
+  );
+
+  bool get _hasUnsavedInput =>
+      _walletPicked ||
+      _input != _initialInput ||
+      _selectedCategory?.id != _initialCategoryId;
+
+  Future<void> _confirmDiscard() async {
+    final l10n = AppLocalizations.of(context)!;
+    final navigator = Navigator.of(context);
+
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          _isEditing ? l10n.discardChangesTitle : l10n.discardTransactionTitle,
+        ),
+        content: Text(l10n.discardInputMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.keepEditing),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              l10n.discard,
+              style: const TextStyle(color: AppTheme.errorColor),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (discard == true && mounted) navigator.pop();
+  }
 
   /// Điền sẵn từ một giao dịch có sẵn.
   ///
@@ -174,7 +222,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   void _dropUnusableCategory() {
     final category = _selectedCategory;
     if (category == null || _selectedWallet == null) return;
-    if (!_usableCategories.any((c) => c.id == category.id)) _selectedCategory = null;
+    if (!_usableCategories.any((c) => c.id == category.id)) {
+      _selectedCategory = null;
+    }
   }
 
   /// Ví chọn được. Giao dịch trong ví dùng chung thì ở yên trong ví đó: chuyển nó sang ví
@@ -184,9 +234,14 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
     final existing = widget.existing;
     if (existing == null) {
-      return [...state.wallets, ...state.sharedWallets.where((w) => w.canWrite)];
+      return [
+        ...state.wallets,
+        ...state.sharedWallets.where((w) => w.canWrite),
+      ];
     }
-    final shared = state.sharedWallets.where((w) => w.id == existing.walletId).toList();
+    final shared = state.sharedWallets
+        .where((w) => w.id == existing.walletId)
+        .toList();
     return shared.isEmpty ? state.wallets : shared;
   }
 
@@ -206,6 +261,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           _selectedCategory = categories
               .where((c) => c.id == source!.categoryId)
               .firstOrNull;
+          _initialCategoryId = _selectedCategory?.id;
         }
         _dropUnusableCategory();
       });
@@ -237,15 +293,17 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     super.dispose();
   }
 
-  /// Danh mục lọc theo tab: 2 = chi tiêu, 1 = thu nhập, 3 = vay/nợ — khớp
-  /// TransactionType của API.
-  bool get _canSave {
-    final amount =
-        double.tryParse(_amountController.text.replaceAll(',', '')) ?? 0;
-    return !_saving &&
-        amount > 0 &&
-        _selectedWallet != null &&
-        _selectedCategory != null;
+  /// Việc đầu tiên còn thiếu để lưu được; null là đã đủ.
+  String? _missing(AppLocalizations l10n) {
+    final amount = double.tryParse(_amountController.text) ?? 0;
+
+    if (amount < 0) return l10n.missingPositiveAmount;
+    if (amount == 0) return l10n.missingAmount;
+    if (_selectedCategory == null) return l10n.missingCategory;
+    if (_selectedWallet == null) return l10n.missingWallet;
+    // Sổ nợ gom theo tên người: không có tên thì khoản này không hiện ở đó.
+    if (_isDebt && _person.trim().isEmpty) return l10n.missingDebtPerson;
+    return null;
   }
 
   @override
@@ -269,108 +327,117 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           // pop luôn cả trang bên dưới.
           //
           // Việc đóng sheet thuộc về _onSave: nó biết lưu thành công hay không.
-          return GestureDetector(
-            onTap: () => FocusScope.of(context).unfocus(),
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppTheme.cardColor,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: SafeArea(
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              // Chữ "Huỷ" thay cho dấu X: rõ nghĩa hơn, và cân với
-                              // nút "Lưu" ở cuối màn hình.
-                              // Bọc trong nút có nền: chữ trần lẫn vào tiêu đề, phải
-                              // nhìn kỹ mới biết chỗ nào bấm được.
-                              SizedBox(
-                                width: 72,
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: Material(
-                                    color: AppTheme.subtleColor,
-                                    borderRadius: BorderRadius.circular(20),
-                                    child: InkWell(
-                                      onTap: () => Navigator.pop(context),
+          return PopScope(
+            canPop: !_hasUnsavedInput,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop && !_saving) _confirmDiscard();
+            },
+            child: GestureDetector(
+              onTap: () => FocusScope.of(context).unfocus(),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppTheme.cardColor,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                ),
+                child: SafeArea(
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                // Chữ "Huỷ" thay cho dấu X: rõ nghĩa hơn, và cân với
+                                // nút "Lưu" ở cuối màn hình.
+                                // Bọc trong nút có nền: chữ trần lẫn vào tiêu đề, phải
+                                // nhìn kỹ mới biết chỗ nào bấm được.
+                                SizedBox(
+                                  width: 72,
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Material(
+                                      color: AppTheme.subtleColor,
                                       borderRadius: BorderRadius.circular(20),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                          vertical: 8,
-                                        ),
-                                        child: Text(
-                                          l10n.cancel,
-                                          style: TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w500,
-                                            color: AppTheme.textPrimary,
+                                      child: InkWell(
+                                        onTap: () =>
+                                            Navigator.maybePop(context),
+                                        borderRadius: BorderRadius.circular(20),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 8,
+                                          ),
+                                          child: Text(
+                                            l10n.cancel,
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w500,
+                                              color: AppTheme.textPrimary,
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
-                              Expanded(
-                                child: Text(
-                                  _isEditing
-                                      ? l10n.editTransaction
-                                      : l10n.addTransaction,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppTheme.textPrimary,
+                                Expanded(
+                                  child: Text(
+                                    _isEditing
+                                        ? l10n.editTransaction
+                                        : l10n.addTransaction,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppTheme.textPrimary,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 72),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Sửa giao dịch thì không cho đổi loại (thu/chi/vay-nợ)
-                            // qua tab ở đây nữa — chỉ đổi được bằng cách chọn lại
-                            // danh mục thuộc loại khác (xem _showCategoryPicker),
-                            // vì danh mục mới là nguồn xác định loại thật khi lưu
-                            // (_onSave đọc `_selectedCategory!.type`, không đọc tab).
-                            if (!_isEditing) _buildTabBar(l10n),
-                            _buildAmountInput(l10n),
-                            _buildCategoryRow(l10n),
-                            _buildWalletSelector(l10n),
-                            _buildDatePicker(l10n),
-                            if (_isDebt) ..._buildDebtFields(l10n),
-                            _buildNotesInput(l10n),
-                            ?_buildBudgetHint(l10n),
-                            const SizedBox(height: 24),
+                                const SizedBox(width: 72),
+                              ],
+                            ),
                           ],
                         ),
                       ),
-                    ),
-                    if (!_keypadOpen || !AmountKeypad.coversSaveBar(context))
-                      _buildSaveButton(),
-                    // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
-                    if (_keypadOpen)
-                      AmountKeypad(
-                        expression: _amountExpression,
-                        onChanged: _onAmountChanged,
-                        onDone: _onAmountDone,
+                      Expanded(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Sửa giao dịch thì không cho đổi loại (thu/chi/vay-nợ)
+                              // qua tab ở đây nữa — chỉ đổi được bằng cách chọn lại
+                              // danh mục thuộc loại khác (xem _showCategoryPicker),
+                              // vì danh mục mới là nguồn xác định loại thật khi lưu
+                              // (_onSave đọc `_selectedCategory!.type`, không đọc tab).
+                              if (!_isEditing) _buildTabBar(l10n),
+                              _buildAmountInput(l10n),
+                              _buildCategoryRow(l10n),
+                              _buildWalletSelector(l10n),
+                              _buildDatePicker(l10n),
+                              if (_isFuture) _buildFutureHint(l10n),
+                              if (_isDebt) ..._buildDebtFields(l10n),
+                              _buildNotesInput(l10n),
+                              ?_buildBudgetHint(l10n),
+                              const SizedBox(height: 24),
+                            ],
+                          ),
+                        ),
                       ),
-                  ],
+                      if (!_keypadOpen || !AmountKeypad.coversSaveBar(context))
+                        _buildSaveButton(),
+                      // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
+                      if (_keypadOpen)
+                        AmountKeypad(
+                          expression: _amountExpression,
+                          currency: _currency,
+                          onChanged: _onAmountChanged,
+                          onDone: _onAmountDone,
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -506,11 +573,12 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   /// Giữ nguyên "45,000+5,000" trên màn hình sau khi đã xong thì người dùng không biết
   /// cuối cùng mình ghi bao nhiêu.
   void _onAmountDone() {
-    final value = AmountKeypad.evaluate(_amountExpression);
-
     setState(() {
-      _amountExpression = value == 0 ? '' : AmountKeypad.plain(value, currency: _currency);
-      _amountController.text = AmountKeypad.plain(value, currency: _currency);
+      _amountExpression = AmountKeypad.resolve(
+        _amountExpression,
+        currency: _currency,
+      );
+      _amountController.text = _amountExpression;
       _keypadOpen = false;
     });
   }
@@ -520,9 +588,11 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   void _onAmountChanged(String expression) {
     setState(() {
       _amountExpression = expression;
-      // Giữ controller đồng bộ để phần lưu và _canSave không phải biết gì về bàn phím.
-      _amountController.text =
-          AmountKeypad.plain(AmountKeypad.evaluate(expression), currency: _currency);
+      // Giữ controller đồng bộ để phần lưu và _missing không phải biết gì về bàn phím.
+      _amountController.text = AmountKeypad.plain(
+        AmountKeypad.evaluate(expression),
+        currency: _currency,
+      );
     });
   }
 
@@ -556,8 +626,12 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 20,
-                    fontWeight: category == null ? FontWeight.normal : FontWeight.w600,
-                    color: category == null ? AppTheme.textSecondary : AppTheme.textPrimary,
+                    fontWeight: category == null
+                        ? FontWeight.normal
+                        : FontWeight.w600,
+                    color: category == null
+                        ? AppTheme.textSecondary
+                        : AppTheme.textPrimary,
                   ),
                 ),
               ),
@@ -736,7 +810,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                   isToday
                       ? '${l10n.todayShort}, ${AppDateFormat.dayMonth(_selectedDate)}'
                       : AppDateFormat.weekdayDate(
-                          _selectedDate, Localizations.localeOf(context).languageCode),
+                          _selectedDate,
+                          Localizations.localeOf(context).languageCode,
+                        ),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,
@@ -753,34 +829,47 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     );
   }
 
+  bool get _isFuture =>
+      DateUtils.dateOnly(_selectedDate).isAfter(DateTime.now());
+
+  Widget _buildFutureHint(AppLocalizations l10n) => Padding(
+    padding: const EdgeInsets.fromLTRB(68, 0, 16, 8),
+    child: Text(
+      l10n.futureTransactionHint,
+      style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+    ),
+  );
+
   bool get _isDebt => switch (_selectedCategory) {
-        final category? => TransactionTypeExtension.fromValue(category.type).isDebt,
-        null => _selectedTabIndex == AddTransactionPage.debtTab,
-      };
+    final category? => TransactionTypeExtension.fromValue(category.type).isDebt,
+    null => _selectedTabIndex == AddTransactionPage.debtTab,
+  };
 
   List<Widget> _buildDebtFields(AppLocalizations l10n) => [
-        FormFieldRow(
-          icon: Icons.person_outline,
-          label: l10n.debtPerson,
-          value: _person.isEmpty ? l10n.debtPersonHint : _person,
-          valueColor: _person.isEmpty ? AppTheme.textSecondary : null,
-          onTap: _pickPerson,
-        ),
-        FormFieldRow(
-          icon: Icons.event_outlined,
-          label: l10n.debtDueDate,
-          value: _dueDate == null ? l10n.debtNoDueDate : AppDateFormat.date(_dueDate!),
-          valueColor: _dueDate == null ? AppTheme.textSecondary : null,
-          onTap: _pickDueDate,
-          trailing: _dueDate == null
-              ? null
-              : IconButton(
-                  icon: Icon(Icons.close, color: AppTheme.textSecondary),
-                  tooltip: l10n.debtClearDueDate,
-                  onPressed: () => setState(() => _dueDate = null),
-                ),
-        ),
-      ];
+    FormFieldRow(
+      icon: Icons.person_outline,
+      label: l10n.debtPerson,
+      value: _person.isEmpty ? l10n.debtPersonHint : _person,
+      valueColor: _person.isEmpty ? AppTheme.textSecondary : null,
+      onTap: _pickPerson,
+    ),
+    FormFieldRow(
+      icon: Icons.event_outlined,
+      label: l10n.debtDueDate,
+      value: _dueDate == null
+          ? l10n.debtNoDueDate
+          : AppDateFormat.date(_dueDate!),
+      valueColor: _dueDate == null ? AppTheme.textSecondary : null,
+      onTap: _pickDueDate,
+      trailing: _dueDate == null
+          ? null
+          : IconButton(
+              icon: Icon(Icons.close, color: AppTheme.textSecondary),
+              tooltip: l10n.debtClearDueDate,
+              onPressed: () => setState(() => _dueDate = null),
+            ),
+    ),
+  ];
 
   Future<void> _pickPerson() async {
     final debts = await sl<FinanceService>().debts();
@@ -791,7 +880,10 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     final picked = await Navigator.push<String>(
       context,
       MaterialPageRoute(
-        builder: (_) => PersonPickerPage(initialName: _person, names: names.values.toList()),
+        builder: (_) => PersonPickerPage(
+          initialName: _person,
+          names: names.values.toList(),
+        ),
       ),
     );
     if (picked != null && mounted) setState(() => _person = picked);
@@ -828,6 +920,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     return Builder(
       builder: (context) {
         final l10n = AppLocalizations.of(context)!;
+        final missing = _missing(l10n);
+        final canSave = missing == null && !_saving;
 
         return Container(
           padding: const EdgeInsets.all(16),
@@ -846,9 +940,14 @@ class _AddTransactionPageState extends State<AddTransactionPage>
               width: double.infinity,
               height: 50,
               child: ElevatedButton(
-                onPressed: _canSave ? () => _onSave(context) : null,
+                onPressed: canSave ? () => _onSave(context) : null,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _canSave
+                  // Lề dọc mặc định không chừa đủ chỗ cho hai dòng chữ.
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  backgroundColor: canSave
                       ? AppTheme.primaryColor
                       : AppTheme.textSecondary.withValues(alpha: 0.3),
                   foregroundColor: Colors.white,
@@ -870,11 +969,24 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                           valueColor: AlwaysStoppedAnimation(Colors.white),
                         ),
                       )
-                    : Text(
-                        l10n.save,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                    : FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              l10n.save,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            if (missing != null)
+                              Text(
+                                missing,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                          ],
                         ),
                       ),
               ),
@@ -892,7 +1004,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       selected: _selectedWallet,
     );
 
-    if (picked != null) _selectWallet(picked);
+    if (picked == null) return;
+    if (picked.id != _selectedWallet?.id) _walletPicked = true;
+    _selectWallet(picked);
   }
 
   /// Mở màn chọn danh mục.
@@ -916,8 +1030,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           categories: isShared
               // Không có nút tạo mới thì màn chọn hiện cả danh mục đang ẩn.
               ? _usableCategories
-                  .where((c) => c.isActive || c.id == _selectedCategory?.id)
-                  .toList()
+                    .where((c) => c.isActive || c.id == _selectedCategory?.id)
+                    .toList()
               : _usableCategories,
           selected: _selectedCategory,
           initialTab: _selectedTabIndex,
@@ -928,6 +1042,21 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     );
 
     if (picked == null) return;
+
+    // Vừa tạo ngay trong màn chọn thì danh sách ở đây chưa có. Đọc lại thay vì nối vào
+    // cuối, để lần mở sau nó nằm đúng thứ tự và đúng dưới danh mục cha.
+    var categories = _categories;
+    if (!categories.any((c) => c.id == picked.id)) {
+      try {
+        categories = await sl<CategoryRepository>().getCategories();
+      } catch (_) {
+        // Không đọc lại được thì vẫn dùng danh mục vừa tạo.
+      }
+      if (!mounted) return;
+      if (!categories.any((c) => c.id == picked.id)) {
+        categories = [...categories, picked];
+      }
+    }
 
     // Người dùng có thể đổi tab (chi/thu/vay-nợ) ngay bên trong màn chọn danh mục rồi
     // chọn một danh mục khác loại — tab ở ngoài (segmented control + TabController)
@@ -941,8 +1070,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     };
 
     setState(() {
-      // Vừa tạo ngay trong màn chọn thì danh sách ở đây chưa có.
-      if (!_categories.any((c) => c.id == picked.id)) _categories = [..._categories, picked];
+      _categories = categories;
       _selectedCategory = picked;
       _selectedTabIndex = tabIndex;
     });
@@ -967,7 +1095,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     // Lấy thẳng từ danh mục đã chọn, không suy từ chỉ số tab: tab "Vay/Nợ" giờ gộp cả
     // hai chiều (đi vay/thu nợ = 3, trả nợ/cho vay = 6), suy từ tab sẽ không phân biệt
     // được chiều nào — sai dấu cộng/trừ số dư ví. `_selectedCategory` chắc chắn khác
-    // null ở đây vì đã là điều kiện của `_canSave`.
+    // null ở đây vì [_missing] đã kiểm.
     final transactionType = _selectedCategory!.type;
 
     // Tên giao dịch là tên danh mục, KHÔNG phải ghi chú. Trước đây nhét ghi chú vào
@@ -995,7 +1123,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
             // Gửi cả khi rỗng: null nghĩa là "không đổi", ghi chú cũ sẽ còn nguyên.
             note: note,
             counterparty: _isDebt ? _person : '',
-            dueDate: (_isDebt ? _dueDate : null) ?? UpdateTransactionRequest.clearDueDate,
+            dueDate:
+                (_isDebt ? _dueDate : null) ??
+                UpdateTransactionRequest.clearDueDate,
           ),
         );
       } else {

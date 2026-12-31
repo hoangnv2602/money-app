@@ -153,7 +153,8 @@ public class CategoryService : ICategoryService
             Color = request.Color,
             Icon = request.Icon,
             CategoryGroupId = request.CategoryGroupId,
-            ParentCategoryId = request.ParentCategoryId,
+            // App gộp lần tạo và lần sửa khi mất mạng, nên "bỏ cha" có thể tới ngay trong lệnh tạo.
+            ParentCategoryId = request.ParentCategoryId == Guid.Empty ? null : request.ParentCategoryId,
             TransactionType = type,
             SortOrder = request.SortOrder,
             IsActive = true

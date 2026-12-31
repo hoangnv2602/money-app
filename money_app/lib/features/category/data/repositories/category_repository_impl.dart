@@ -81,6 +81,10 @@ class CategoryRepositoryImpl implements CategoryRepository {
     }
   }
 
+  Future<Category?> _findLocal(String? id) async => id == null
+      ? null
+      : (await _localDataSource.getCategories()).where((c) => c.id == id).firstOrNull;
+
   @override
   Future<Category> createCategory(CreateCategoryRequest request) {
     final id = const Uuid().v4();
@@ -98,6 +102,7 @@ class CategoryRepositoryImpl implements CategoryRepository {
       },
       offline: () async {
         final group = await _cache.find(_groupCache, request.categoryGroupId);
+        final parent = await _findLocal(request.parentCategoryId);
         final category = Category(
           id: id,
           name: request.name,
@@ -105,6 +110,8 @@ class CategoryRepositoryImpl implements CategoryRepository {
           color: request.color,
           type: request.transactionType,
           groupName: group?['name'] as String?,
+          parentCategoryId: parent?.id,
+          parentCategoryName: parent?.name,
           isSystem: false,
         );
         await _localDataSource.saveUnsynced(category);
@@ -127,12 +134,15 @@ class CategoryRepositoryImpl implements CategoryRepository {
         offline: () async {
           final current =
               (await _localDataSource.getCategories()).firstWhere((c) => c.id == id);
-          final updated = current.copyWith(
+          final edited = current.copyWith(
             name: request.name,
             icon: request.icon,
             color: request.color,
             isActive: request.isActive,
           );
+          final updated = request.parentCategoryId == null
+              ? edited
+              : edited.withParent(await _findLocal(request.parentCategoryId));
           await _localDataSource.saveUnsynced(updated);
           return updated;
         },

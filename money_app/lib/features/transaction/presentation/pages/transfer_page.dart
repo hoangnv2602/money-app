@@ -266,8 +266,11 @@ class _TransferPageState extends State<TransferPage> {
     final isAmount = _openAmountField == 'amount';
     final expression = isAmount ? _amountExpression : _receivedExpression;
 
+    final currency = (isAmount ? _fromWallet : _toWallet)?.currency;
+
     return AmountKeypad(
       expression: expression,
+      currency: currency,
       onChanged: (value) => setState(() {
         if (isAmount) {
           _amountExpression = value;
@@ -278,11 +281,7 @@ class _TransferPageState extends State<TransferPage> {
       onDone: () => setState(() {
         // Rút gọn phép tính thành kết quả cuối, giữ nguyên biểu thức thì người dùng
         // không biết cuối cùng mình ghi bao nhiêu.
-        final value = AmountKeypad.evaluate(expression);
-        final resolved = value == 0 ? '' : AmountKeypad.plain(
-                value,
-                currency: (isAmount ? _fromWallet : _toWallet)?.currency,
-              );
+        final resolved = AmountKeypad.resolve(expression, currency: currency);
         if (isAmount) {
           _amountExpression = resolved;
         } else {

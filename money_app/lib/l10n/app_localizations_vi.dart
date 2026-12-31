@@ -1653,6 +1653,46 @@ class AppLocalizationsVi extends AppLocalizations {
   String get newCategory => 'Danh mục mới';
 
   @override
+  String get parentCategoryLabel => 'Danh mục cha';
+
+  @override
+  String get noParentCategory => 'Không có';
+
+  @override
+  String get discardTransactionTitle => 'Bỏ giao dịch này?';
+
+  @override
+  String get discardChangesTitle => 'Bỏ các thay đổi?';
+
+  @override
+  String get discardInputMessage => 'Những gì bạn vừa nhập sẽ mất.';
+
+  @override
+  String get keepEditing => 'Nhập tiếp';
+
+  @override
+  String get discard => 'Bỏ';
+
+  @override
+  String get missingAmount => 'Chưa nhập số tiền';
+
+  @override
+  String get missingPositiveAmount => 'Số tiền phải lớn hơn 0';
+
+  @override
+  String get missingCategory => 'Chưa chọn danh mục';
+
+  @override
+  String get missingWallet => 'Chưa chọn tài khoản';
+
+  @override
+  String get missingDebtPerson => 'Chưa nhập tên người vay/cho vay';
+
+  @override
+  String get futureTransactionHint =>
+      'Ghi trước: số dư chỉ thay đổi khi tới ngày này.';
+
+  @override
   String get addCategory => 'Thêm danh mục';
 
   @override

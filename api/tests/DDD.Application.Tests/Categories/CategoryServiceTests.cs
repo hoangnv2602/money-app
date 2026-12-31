@@ -392,4 +392,17 @@ public class CategoryServiceTests
         await Assert.ThrowsAsync<ForbiddenAccessException>(() => CreateService().CreateCategoryAsync(
             new CreateCategoryRequest { Id = id, Name = "Cà phê", TransactionType = 2 }));
     }
+
+    [Fact]
+    public async Task Creating_with_an_empty_guid_parent_creates_a_top_level_category()
+    {
+        SignedInAsCustomer();
+
+        await CreateService().CreateCategoryAsync(new CreateCategoryRequest
+        {
+            Name = "Cà phê", TransactionType = 2, ParentCategoryId = Guid.Empty
+        });
+
+        await _categories.Received(1).AddAsync(Arg.Is<Category>(c => c.ParentCategoryId == null));
+    }
 }

@@ -188,4 +188,60 @@ void main() {
 
     expect(picked?.name, 'Mới');
   });
+
+  group('danh mục cha', () {
+    Category child(String id, String parent) => Category(
+          id: id, name: id, icon: 'star', color: '#2563EB', groupName: 'Sinh hoạt', //
+          parentCategoryId: parent, parentCategoryName: parent, isSystem: false,
+        );
+
+    Future<void> tap(WidgetTester tester, Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('tạo danh mục con gửi kèm cha, danh mục con không được chọn làm cha', (tester) async {
+      repository.categories = [_category('Ăn uống', isSystem: true), child('Ăn sáng', 'Ăn uống')];
+      await pump(tester, const CategoryFormPage());
+
+      await tester.enterText(find.byType(TextField), 'Ăn trưa');
+      await tap(tester, find.text('Danh mục cha'));
+      expect(find.text('Ăn sáng'), findsNothing);
+      await tap(tester, find.text('Ăn uống'));
+      await tap(tester, find.text('Lưu'));
+
+      final request = repository.created.single;
+      expect(request.parentCategoryId, 'Ăn uống');
+      expect(request.categoryGroupId, 'g-chi');
+    });
+
+    testWidgets('sửa: không đụng tới cha thì không gửi', (tester) async {
+      final lunch = child('Ăn trưa', 'Ăn uống');
+      repository.categories = [_category('Ăn uống', isSystem: true), lunch];
+
+      await pump(tester, CategoryFormPage(existing: lunch));
+      await tap(tester, find.text('Lưu'));
+      expect(repository.updated['Ăn trưa']!.parentCategoryId, isNull);
+    });
+
+    testWidgets('sửa: bỏ cha thì gửi giá trị rỗng', (tester) async {
+      final lunch = child('Ăn trưa', 'Ăn uống');
+      repository.categories = [_category('Ăn uống', isSystem: true), lunch];
+
+      await pump(tester, CategoryFormPage(existing: lunch));
+      await tap(tester, find.text('Danh mục cha'));
+      await tap(tester, find.text('Không có'));
+      await tap(tester, find.text('Lưu'));
+      expect(repository.updated['Ăn trưa']!.parentCategoryId, UpdateCategoryRequest.noParent);
+    });
+
+    testWidgets('danh mục đang có con thì không chuyển vào danh mục khác', (tester) async {
+      final mine = _category('Của tôi');
+      repository.categories = [_category('Ăn uống', isSystem: true), mine, child('Con', 'Của tôi')];
+      await pump(tester, CategoryFormPage(existing: mine));
+
+      expect(find.text('Danh mục cha'), findsNothing);
+    });
+  });
 }

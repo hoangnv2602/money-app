@@ -151,10 +151,11 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
             if (_amountKeypadOpen)
               AmountKeypad(
                 expression: _amountExpression,
+                currency: _wallet?.currency,
                 onChanged: (value) => setState(() => _amountExpression = value),
                 onDone: () => setState(() {
-                  final value = AmountKeypad.evaluate(_amountExpression);
-                  _amountExpression = value == 0 ? '' : value.toStringAsFixed(0);
+                  _amountExpression =
+                      AmountKeypad.resolve(_amountExpression, currency: _wallet?.currency);
                   _amountKeypadOpen = false;
                 }),
               ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_log.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../../core/widgets/filter_chip_bar.dart';
 import '../../../../core/widgets/form_card.dart';
@@ -13,6 +14,7 @@ import '../../domain/entities/category_group.dart';
 import '../../domain/repositories/category_repository.dart';
 import '../../domain/requests/create_category_request.dart';
 import '../../domain/requests/update_category_request.dart';
+import '../widgets/category_avatar.dart';
 
 /// Tạo hoặc sửa một danh mục của riêng người dùng. Trả về [Category] vừa lưu.
 ///
@@ -51,6 +53,10 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
 
   List<CategoryGroup> _groups = const [];
   CategoryGroup? _group;
+
+  List<Category> _categories = const [];
+  Category? _parent;
+
   bool _saving = false;
   String? _error;
 
@@ -59,6 +65,28 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
   List<CategoryGroup> get _groupsOfType =>
       _groups.where((g) => g.types.contains(_type)).toList();
 
+  /// Danh mục nhận được danh mục này làm con. Chỉ hai cấp, nên danh mục đang có con thì
+  /// không chuyển vào trong danh mục khác được.
+  List<Category> get _parentOptions {
+    final existing = widget.existing;
+    if (existing != null && _categories.any((c) => c.parentCategoryId == existing.id)) {
+      return const [];
+    }
+
+    return [
+      for (final c in _categories)
+        if (c.type == _type &&
+            c.isParent &&
+            c.id != existing?.id &&
+            (c.isActive || c.id == _parent?.id) &&
+            // Con phải cùng nhóm với cha, mà nhóm thì không đổi được sau khi tạo.
+            (existing == null
+                ? _groupsOfType.any((g) => g.name == c.groupName)
+                : c.groupName == existing.groupName))
+          c,
+    ];
+  }
+
   bool get _canSave =>
       _nameController.text.trim().isNotEmpty && (_isEditing || _group != null);
 
@@ -66,12 +94,29 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
   void initState() {
     super.initState();
     if (!_isEditing) _loadGroups();
+    _loadCategories();
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadCategories() async {
+    try {
+      final categories = await sl<CategoryRepository>().getCategories();
+      if (!mounted) return;
+      setState(() {
+        _categories = categories.mine;
+        _parent = _categories
+            .where((c) => c.id == widget.existing?.parentCategoryId)
+            .firstOrNull;
+      });
+    } catch (e) {
+      // Danh mục cha là phần tuỳ chọn, thiếu nó vẫn tạo được danh mục.
+      AppLog.error('Không tải được danh mục cha: ${AppException.from(e).message}');
+    }
   }
 
   Future<void> _loadGroups() async {
@@ -91,6 +136,7 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
   void _selectOnlyGroup() {
     final options = _groupsOfType;
     _group = options.length == 1 ? options.single : null;
+    _parent = null;
   }
 
   Future<void> _save() async {
@@ -107,7 +153,12 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
       final saved = existing != null
           ? await repository.updateCategory(
               existing.id,
-              UpdateCategoryRequest(name: name, icon: _icon, color: _color),
+              UpdateCategoryRequest(
+                name: name,
+                icon: _icon,
+                color: _color,
+                parentCategoryId: _changedParentId(existing),
+              ),
             )
           : await repository.createCategory(
               CreateCategoryRequest(
@@ -115,6 +166,7 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
                 icon: _icon,
                 color: _color,
                 categoryGroupId: _group!.id,
+                parentCategoryId: _parent?.id,
                 transactionType: _type,
               ),
             );
@@ -126,6 +178,52 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
         _error = AppException.from(e).message;
       });
     }
+  }
+
+  String? _changedParentId(Category existing) {
+    // Danh sách chưa tải được thì không biết cha cũ là ai, đừng gỡ nhầm.
+    if (_categories.isEmpty || _parent?.id == existing.parentCategoryId) return null;
+    return _parent?.id ?? UpdateCategoryRequest.noParent;
+  }
+
+  Future<void> _pickParent() async {
+    final l10n = AppLocalizations.of(context)!;
+    final options = _parentOptions;
+
+    final picked = await showModalBottomSheet<({Category? parent})>(
+      context: context,
+      backgroundColor: AppTheme.cardColor,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final option in [null, ...options])
+                ListTile(
+                  leading: option == null
+                      ? Icon(Icons.block, size: 36, color: AppTheme.textSecondary)
+                      : CategoryAvatar(category: option, size: 36),
+                  title: Text(option?.name ?? l10n.noParentCategory),
+                  trailing: option?.id == _parent?.id
+                      ? Icon(Icons.check, color: AppTheme.primaryColor)
+                      : null,
+                  onTap: () => Navigator.pop(ctx, (parent: option)),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked == null) return;
+
+    setState(() {
+      _parent = picked.parent;
+      if (_parent case final parent? when !_isEditing) {
+        _group = _groupsOfType.firstWhere((g) => g.name == parent.groupName);
+      }
+    });
   }
 
   Future<void> _pickGroup() async {
@@ -157,7 +255,11 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
       ),
     );
 
-    if (picked != null) setState(() => _group = picked);
+    if (picked == null) return;
+    setState(() {
+      _group = picked;
+      if (_parent?.groupName != picked.name) _parent = null;
+    });
   }
 
   @override
@@ -219,6 +321,16 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
                   value: _group?.name ?? l10n.chooseCategoryGroup,
                   valueColor: _group == null ? AppTheme.textSecondary : null,
                   onTap: _pickGroup,
+                ),
+              ],
+              if (_parentOptions.isNotEmpty) ...[
+                const FormDivider(),
+                FormFieldRow(
+                  icon: Icons.account_tree_outlined,
+                  label: l10n.parentCategoryLabel,
+                  value: _parent?.name ?? l10n.noParentCategory,
+                  valueColor: _parent == null ? AppTheme.textSecondary : null,
+                  onTap: _pickParent,
                 ),
               ],
             ],

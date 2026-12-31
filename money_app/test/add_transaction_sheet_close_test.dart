@@ -86,6 +86,7 @@ class _FakeCategoryRepository implements CategoryRepository {
   @override
   Future<List<Category>> getCategories({bool forceRefresh = false}) async => const [
         Category(id: 'c-1', name: 'Ăn uống', icon: 'restaurant', color: '#FF6B6B', type: 2),
+        Category(id: 'c-2', name: 'Cho vay', icon: 'lend', color: '#F97316', type: 6),
       ];
   @override
   Future<List<CategoryGroup>> getCategoryGroups() async => throw UnimplementedError();
@@ -419,5 +420,101 @@ void main() {
     final queued = (await db.select(db.syncQueue).get()).single;
     expect(queued.payload, contains('"note":""'));
     expect((await db.select(db.transactionsTable).get()).single.note, isNull);
+  });
+
+  group('nhắc người dùng trong lúc nhập', () {
+    Future<void> open(WidgetTester tester) async {
+      // Máy thấp thì nút Lưu ẩn khi bàn phím mở, nên phải đặt cỡ màn ở View.
+      tester.view
+        ..physicalSize = const Size(420, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => const Scaffold(body: AddTransactionSheet()),
+              ),
+            ),
+            child: const Text('mở'),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('mở'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tap(WidgetTester tester, String text) async {
+      await tester.tap(find.text(text));
+      await tester.pumpAndSettle();
+    }
+
+    bool canSave(WidgetTester tester) =>
+        tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed != null;
+
+    testWidgets('nút Lưu nói còn thiếu gì, khoản nợ phải có tên người', (tester) async {
+      await open(tester);
+      expect(find.text('Chưa nhập số tiền'), findsOneWidget);
+
+      await tap(tester, '5');
+      expect(find.text('Chưa chọn danh mục'), findsOneWidget);
+
+      await tap(tester, 'Chọn danh mục');
+      await tap(tester, 'Vay/Nợ');
+      await tap(tester, 'Cho vay');
+      expect(find.text('Chưa nhập tên người vay/cho vay'), findsOneWidget);
+      expect(canSave(tester), isFalse);
+
+      await tap(tester, 'Cho vay');
+      await tap(tester, 'Khoản chi');
+      await tap(tester, 'Ăn uống');
+      expect(canSave(tester), isTrue, reason: 'khoản chi không cần tên người');
+    });
+
+    testWidgets('số tiền âm thì nói rõ phải lớn hơn 0', (tester) async {
+      await open(tester);
+      for (final key in ['5', '-', '8']) {
+        // Số vừa gõ cũng hiện ở ô tiền phía trên; phím nằm sau nó.
+        await tester.tap(find.text(key).last);
+        await tester.pump();
+      }
+      expect(find.text('Số tiền phải lớn hơn 0'), findsOneWidget);
+    });
+
+    testWidgets('ngày mai thì báo số dư chưa đổi, hôm nay thì không', (tester) async {
+      await open(tester);
+      await tap(tester, 'XONG');
+      expect(find.textContaining('Ghi trước'), findsNothing);
+
+      await tester.tap(find.byIcon(Icons.chevron_right).at(2));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Ghi trước'), findsOneWidget);
+    });
+
+    testWidgets('chưa nhập gì thì Huỷ đóng luôn', (tester) async {
+      await open(tester);
+      await tap(tester, 'Huỷ');
+      expect(find.byType(AddTransactionSheet), findsNothing);
+    });
+
+    testWidgets('đã nhập thì Huỷ và nút quay lại đều hỏi trước', (tester) async {
+      await open(tester);
+      await tap(tester, '5');
+
+      await tap(tester, 'Huỷ');
+      expect(find.text('Bỏ giao dịch này?'), findsOneWidget);
+      await tap(tester, 'Nhập tiếp');
+      expect(find.byType(AddTransactionSheet), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tap(tester, 'Bỏ');
+      expect(find.byType(AddTransactionSheet), findsNothing);
+    });
   });
 }

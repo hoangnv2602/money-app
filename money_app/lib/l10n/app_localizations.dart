@@ -2990,6 +2990,84 @@ abstract class AppLocalizations {
   /// **'Danh mục mới'**
   String get newCategory;
 
+  /// No description provided for @parentCategoryLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục cha'**
+  String get parentCategoryLabel;
+
+  /// No description provided for @noParentCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có'**
+  String get noParentCategory;
+
+  /// No description provided for @discardTransactionTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ giao dịch này?'**
+  String get discardTransactionTitle;
+
+  /// No description provided for @discardChangesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ các thay đổi?'**
+  String get discardChangesTitle;
+
+  /// No description provided for @discardInputMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Những gì bạn vừa nhập sẽ mất.'**
+  String get discardInputMessage;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tiếp'**
+  String get keepEditing;
+
+  /// No description provided for @discard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ'**
+  String get discard;
+
+  /// No description provided for @missingAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nhập số tiền'**
+  String get missingAmount;
+
+  /// No description provided for @missingPositiveAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền phải lớn hơn 0'**
+  String get missingPositiveAmount;
+
+  /// No description provided for @missingCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa chọn danh mục'**
+  String get missingCategory;
+
+  /// No description provided for @missingWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa chọn tài khoản'**
+  String get missingWallet;
+
+  /// No description provided for @missingDebtPerson.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nhập tên người vay/cho vay'**
+  String get missingDebtPerson;
+
+  /// No description provided for @futureTransactionHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi trước: số dư chỉ thay đổi khi tới ngày này.'**
+  String get futureTransactionHint;
+
   /// No description provided for @addCategory.
   ///
   /// In vi, this message translates to:

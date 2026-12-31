@@ -222,10 +222,11 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
             if (_amountKeypadOpen)
               AmountKeypad(
                 expression: _amountExpression,
+                currency: _editing?.currency ?? 'VND',
                 onChanged: (value) => setState(() => _amountExpression = value),
                 onDone: () => setState(() {
-                  final value = AmountKeypad.evaluate(_amountExpression);
-                  _amountExpression = value == 0 ? '' : value.toStringAsFixed(0);
+                  _amountExpression =
+                      AmountKeypad.resolve(_amountExpression, currency: _editing?.currency ?? 'VND');
                   _amountKeypadOpen = false;
                 }),
               ),

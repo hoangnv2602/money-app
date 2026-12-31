@@ -14,6 +14,8 @@ public class RecurringRuleService : IRecurringRuleService
     /// </summary>
     private const int MaxCatchUpOccurrences = 60;
 
+    private const int BillSoonDays = 7;
+
     private readonly IRecurringRuleRepository _ruleRepository;
     private readonly ITransactionRepository _transactionRepository;
     private readonly IWalletRepository _walletRepository;
@@ -43,6 +45,38 @@ public class RecurringRuleService : IRecurringRuleService
 
         var rules = await _ruleRepository.GetByCustomerIdAsync(customerId);
         return rules.Select(MapToDto).ToList();
+    }
+
+    public async Task<List<BillGroupDto>> GetMyBillsAsync()
+    {
+        var rules = await _ruleRepository.GetByCustomerIdAsync(_guard.RequireCustomerId());
+        var bills = rules.Where(r => r.IsBill).Select(MapToDto).OrderBy(b => b.NextRunDate).ToList();
+
+        string KeyOf(RecurringRuleDto bill) => bill switch
+        {
+            { IsActive: false } => "finished",
+            { DaysUntilNextRun: < 0 } => "overdue",
+            { DaysUntilNextRun: <= BillSoonDays } => "soon",
+            _ => "later"
+        };
+
+        var groups = bills.ToLookup(KeyOf);
+
+        return new[] { "overdue", "soon", "later", "finished" }
+            .Where(groups.Contains)
+            .Select(key => new BillGroupDto
+            {
+                Key = key,
+                Bills = groups[key].ToList(),
+                Totals = groups[key]
+                    .Where(b => b.IsActive)
+                    .GroupBy(b => b.WalletCurrency ?? string.Empty)
+                    .Select(g => new BillTotalDto { Currency = g.Key, Amount = g.Sum(b => b.Amount) })
+                    .OrderByDescending(t => t.Currency == "VND")
+                    .ThenBy(t => t.Currency)
+                    .ToList()
+            })
+            .ToList();
     }
 
     public async Task<RecurringRuleDto?> GetByIdAsync(Guid id)
@@ -300,6 +334,7 @@ public class RecurringRuleService : IRecurringRuleService
             Frequency = (int)rule.Frequency,
             FrequencyName = rule.Frequency.DisplayName(),
             NextRunDate = rule.NextRunDate,
+            DaysUntilNextRun = VietnamDay.Today(rule.NextRunDate).DayNumber - VietnamDay.Today(DateTime.UtcNow).DayNumber,
             LastRunDate = rule.LastRunDate,
             EndDate = rule.EndDate,
             IsActive = rule.IsActive,

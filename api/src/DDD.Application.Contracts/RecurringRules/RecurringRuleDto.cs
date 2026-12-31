@@ -27,6 +27,9 @@ public class RecurringRuleDto
 
     public DateTime NextRunDate { get; set; }
 
+    /// <summary>Số ngày từ hôm nay tới <see cref="NextRunDate"/> theo giờ Việt Nam, âm là đã quá hạn.</summary>
+    public int DaysUntilNextRun { get; set; }
+
     /// <summary>Lần cuối job sinh giao dịch cho quy tắc này.</summary>
     public DateTime? LastRunDate { get; set; }
 

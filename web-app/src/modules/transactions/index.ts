@@ -1,5 +1,8 @@
 export { TransactionList, TransactionRow } from "./TransactionList"
 export { TransactionDialogProvider, useTransactionDialog } from "./TransactionDialog"
 export { TransactionsPage } from "./TransactionsPage"
+export { CalendarPage } from "./CalendarPage"
+export { SearchPage } from "./SearchPage"
+export { SearchResults } from "./SearchResults"
 export type { Transaction } from "./transactions.api"
 export { TransferButton } from "./TransferButton"

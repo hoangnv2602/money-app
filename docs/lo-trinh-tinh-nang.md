@@ -17,6 +17,11 @@
 - **Đợt 5:** hoá đơn (nhắc trả, trả bằng một giao dịch, bỏ qua kỳ), xuất CSV/Excel theo ví, thời gian và loại,
   widget màn hình chính
 
+## Bản web
+
+Đã có thêm: sự kiện, hoá đơn, lịch giao dịch, tìm nâng cao. Chưa có: sổ nợ, mục tiêu, nhắc nhở, giao dịch định kỳ, chia sẻ ví,
+nhập và xuất file, chế độ du lịch, ngày bắt đầu tháng.
+
 ## Phải hỏi trước khi làm
 
 Cần dịch vụ ngoài hoặc tốn phí: quét hoá đơn, trợ lý AI, đọc thông báo ngân hàng, liên kết ngân hàng.

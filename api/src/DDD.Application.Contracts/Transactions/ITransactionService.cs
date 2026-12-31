@@ -26,6 +26,16 @@ public interface ITransactionService
     /// </summary>
     Task<TransactionOverviewDto> GetOverviewAsync(int month, int year, Guid? walletId = null);
 
+    /// <exception cref="ArgumentException">Khoảng tiền hoặc khoảng ngày bị ngược, loại không hợp lệ.</exception>
+    Task<PagedResult<TransactionDto>> SearchAsync(
+        SearchTransactionsRequest request, int page = 1, int pageSize = 50);
+
+    /// <summary>Tổng của toàn bộ kết quả tìm, tách theo loại tiền.</summary>
+    Task<TransactionSearchTotalsDto> GetSearchTotalsAsync(SearchTransactionsRequest request);
+
+    /// <summary>Thu chi từng ngày và số dư cuối ngày trong tháng. walletId null = gộp mọi ví của mình.</summary>
+    Task<TransactionCalendarDto> GetCalendarAsync(int month, int year, Guid? walletId = null);
+
     Task<TransactionDto?> GetByIdAsync(Guid id);
     Task<TransactionDto> CreateAsync(CreateTransactionRequest request);
 

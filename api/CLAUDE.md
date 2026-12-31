@@ -76,7 +76,7 @@ Thiếu `--no-launch-profile` thì `launchSettings.json` vẫn ép về `:5177` 
 "address already in use". Thiếu `ASPNETCORE_ENVIRONMENT=Development` thì app chết ngay lúc khởi động
 vì không có connection string. Đã mất thời gian vì cả hai, đừng lặp lại.
 
-## Năm cái bẫy đã mắc phải
+## Sáu cái bẫy đã mắc phải
 
 **Route `{id}` nuốt mất literal.** `[HttpGet("{id}")]` bắt luôn `/transactions/overview` và trả 400
 "The value 'overview' is not valid". Mọi route có tham số id phải viết `{id:guid}`.
@@ -95,6 +95,9 @@ file này thì `migrations add` lần sau sinh ra migration xoá sạch bảng r
 **Migration có thể âm thầm xoá index.** `dotnet ef migrations add` sinh diff từ *toàn bộ* configuration
 hiện tại; nếu một file configuration đang dở dang thì migration sẽ chứa lệnh drop ngoài ý muốn.
 **Luôn đọc file migration vừa sinh trước khi áp.**
+
+**`string.Normalize` không tách được dấu tiếng Việt.** Dự án bật `InvariantGlobalization` nên hàm đó trả lại nguyên chữ, không
+báo lỗi. Bỏ dấu thì dùng `VietnameseText.Fold`.
 
 ## Quy ước
 

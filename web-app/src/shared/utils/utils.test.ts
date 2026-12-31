@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { displayAmountInput, formatMoney, formatSigned, parseAmountInput, parsePastedAmount } from "./money.ts"
-import { monthKey, monthRange, parseMonth, shiftMonth, withDay } from "./month.ts"
+import { displayAmountInput, formatCompact, formatMoney, formatSigned, parseAmountInput, parsePastedAmount } from "./money.ts"
+import { dayEnd, dayStart, formatDay, monthDays, monthKey, monthRange, parseMonth, shiftMonth, withDay } from "./month.ts"
 import { periodLabel, periodRange, PeriodType, shiftPeriod } from "./period.ts"
 
 test("tiền ghi đúng đơn vị, không gắn đ cho ngoại tệ", () => {
@@ -57,4 +57,22 @@ test("kỳ ngân sách chia giống server", () => {
   assert.equal(shiftPeriod(PeriodType.Quarter, "2026-01-15", -1), "2025-10-01")
   assert.equal(periodLabel(PeriodType.Quarter, "2026-12-31"), "Quý 4/2026")
   assert.equal(periodLabel(PeriodType.Week, "2026-12-31"), "28/12 - 03/01/2027")
+})
+
+test("ô lịch viết tắt số tiền", () => {
+  assert.equal(formatCompact(1250000), "+1,3tr")
+  assert.equal(formatCompact(-290000), "-290k")
+  assert.equal(formatCompact(2e9), "+2tỷ")
+  assert.equal(formatCompact(-40.5), "-40,5")
+  assert.equal(formatCompact(0), "0")
+})
+
+test("lịch tháng bắt đầu từ thứ Hai, ngày cắt theo giờ Việt Nam", () => {
+  const { blanks, days } = monthDays({ year: 2026, month: 11 })
+  assert.equal(blanks, 6)
+  assert.deepEqual([days.length, days[0], days[29]], [30, "2026-11-01", "2026-11-30"])
+  assert.equal(monthDays({ year: 2028, month: 2 }).days.length, 29)
+  assert.equal(formatDay("2026-12-31"), "31/12/2026")
+  assert.equal(dayStart("2026-12-31"), "2026-12-30T17:00:00.000Z")
+  assert.equal(dayEnd("2026-12-31"), "2026-12-31T16:59:59.999Z")
 })

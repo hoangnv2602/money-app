@@ -4,6 +4,12 @@ public interface IEventRepository
 {
     Task<Event?> GetByIdAsync(Guid id);
     Task<IReadOnlyList<Event>> GetByCustomerIdAsync(Guid customerId);
+    /// <summary>
+    /// Phát sinh tới lúc này của mọi sự kiện của một người. Khoản không tính vào báo cáo vẫn có mặt:
+    /// người dùng mở sự kiện để biết dịp đó tốn bao nhiêu.
+    /// </summary>
+    Task<IReadOnlyList<EventFlowRow>> GetFlowsAsync(Guid customerId);
+
     Task AddAsync(Event entity);
     Task UpdateAsync(Event entity);
 

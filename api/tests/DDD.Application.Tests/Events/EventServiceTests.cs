@@ -2,6 +2,7 @@ using DDD.Abstractions;
 using DDD.Common;
 using DDD.Events;
 using DDD.Exceptions;
+using DDD.Transactions;
 using DDD.Wallets;
 using DDD.WalletShares;
 using NSubstitute;
@@ -98,5 +99,22 @@ public class EventServiceTests
         Assert.Null(dto.EndDate);
         Assert.Null(dto.WalletId);
         Assert.Equal("Đà Nẵng", dto.Name);
+    }
+
+    [Fact]
+    public async Task Tổng_của_sự_kiện_tách_theo_loại_tiền()
+    {
+        var trip = Guid.NewGuid();
+        _events.GetFlowsAsync(CustomerId).Returns([
+            new EventFlowRow(trip, "USD", TransactionType.Expense, 65),
+            new EventFlowRow(trip, "VND", TransactionType.Expense, 100),
+            new EventFlowRow(trip, "VND", TransactionType.Debt, 20)
+        ]);
+
+        var totals = Assert.Single(await CreateService().GetTotalsAsync());
+
+        Assert.Equal(trip, totals.EventId);
+        Assert.Equal([("VND", 20m, 100m), ("USD", 0m, 65m)],
+            totals.Totals.Select(t => (t.Currency, t.Income, t.Expense)));
     }
 }

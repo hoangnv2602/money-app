@@ -30,6 +30,11 @@ public class RecurringRuleController : BaseApiController
         return Ok(await _recurringRuleService.GetByCustomerIdAsync(CurrentCustomerId));
     }
 
+    /// <summary>Hoá đơn của mình, chia nhóm theo hạn trả kèm tổng từng nhóm.</summary>
+    [HttpGet("bills")]
+    public async Task<ActionResult<List<BillGroupDto>>> GetMyBills() =>
+        Ok(await _recurringRuleService.GetMyBillsAsync());
+
     /// <summary>Quy tắc của một khách hàng bất kỳ — dành cho web admin.</summary>
     [HttpGet("customer/{customerId:guid}")]
     public async Task<ActionResult<List<RecurringRuleDto>>> GetByCustomerId(Guid customerId)

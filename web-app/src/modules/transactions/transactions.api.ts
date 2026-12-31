@@ -21,6 +21,7 @@ export interface Transaction {
   transactionDate: string
   note?: string | null
   counterparty?: string | null
+  eventId?: string | null
   counterWalletName?: string | null
   isTransfer: boolean
   isAdjustment: boolean
@@ -51,6 +52,21 @@ export interface TransactionInput {
   transactionDate: string
   note: string
   counterparty: string
+  /** Bỏ trống = không đổi. */
+  eventId?: string
+  /** Hoá đơn được trả bằng khoản này, kèm hạn của kỳ được trả. */
+  billId?: string
+  billDueDate?: string
+}
+
+/** Phần của một hoá đơn mà form giao dịch cần để điền sẵn. */
+export interface BillToPay {
+  id: string
+  walletId: string
+  categoryId: string
+  description: string
+  amount: number
+  nextRunDate: string
 }
 
 export function titleOf(tx: Transaction): string {

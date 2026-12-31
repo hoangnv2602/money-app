@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { z } from "zod"
 import { AmountField } from "@/shared/components/AmountField"
 import { DeleteButton, FormDialog, FormLayout, FormNotice, Toggle } from "@/shared/components/FormDialog"
+import { NO_DATE } from "@/shared/lib/clearValues"
 import { usePlanLimits } from "@/shared/lib/planLimits"
 import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
@@ -23,9 +24,6 @@ const TYPES = [
 ]
 
 const BANKS = ["Vietcombank", "BIDV", "VietinBank", "ACB", "MB Bank", "TPBank", "Sacombank", "Shinhan Bank", "VPBank", "OCB"]
-
-/** `null` nghĩa là không đổi, nên API dùng mốc này để hiểu là bỏ hạn. */
-const NO_TARGET_DATE = "0001-01-01T00:00:00Z"
 
 const schema = z
   .object({
@@ -132,7 +130,7 @@ export function WalletDialog({ existing, onClose }: { existing?: Wallet; onClose
             initialBalance: dirtyFields.initialBalance ? initialBalance : undefined,
             isActive: dirtyFields.archived ? !form.archived : undefined,
             targetAmount: savings ? Number(form.targetAmount) : undefined,
-            targetDate: savings ? (form.targetDate ? `${form.targetDate}T00:00:00Z` : NO_TARGET_DATE) : undefined,
+            targetDate: savings ? (form.targetDate ? `${form.targetDate}T00:00:00Z` : NO_DATE) : undefined,
           },
         },
         done,

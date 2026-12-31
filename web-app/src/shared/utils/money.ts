@@ -44,3 +44,12 @@ export function displayAmountInput(raw: string): string {
   const grouped = whole.replace(/\B(?=(\d{3})+$)/g, ".")
   return fraction === undefined ? grouped : `${grouped},${fraction}`
 }
+
+const compact = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 })
+
+/** Ô lịch chỉ rộng cỡ ngón tay nên viết tắt: "+1,2tr". Giống `compactAmount` bên app. */
+export function formatCompact(amount: number): string {
+  const value = Math.abs(amount)
+  const [scaled, unit] = value >= 1e9 ? [value / 1e9, "tỷ"] : value >= 1e6 ? [value / 1e6, "tr"] : value >= 1e3 ? [value / 1e3, "k"] : [value, ""]
+  return `${amount === 0 ? "" : amount > 0 ? "+" : "-"}${compact.format(scaled)}${unit}`
+}

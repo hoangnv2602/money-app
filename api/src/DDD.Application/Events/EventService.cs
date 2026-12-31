@@ -1,4 +1,5 @@
 using DDD.Common;
+using DDD.Transactions;
 
 namespace DDD.Events;
 
@@ -17,6 +18,16 @@ public class EventService : IEventService
 
     public async Task<List<EventDto>> GetMineAsync() =>
         (await _events.GetByCustomerIdAsync(_guard.RequireCustomerId())).Select(Map).ToList();
+
+    public async Task<List<EventTotalsDto>> GetTotalsAsync() =>
+        (await _events.GetFlowsAsync(_guard.RequireCustomerId()))
+            .GroupBy(f => f.EventId)
+            .Select(g => new EventTotalsDto
+            {
+                EventId = g.Key,
+                Totals = CurrencyTotals.Of(g.Select(f => (f.Currency, f.Type, f.Amount)))
+            })
+            .ToList();
 
     public async Task<EventDto?> GetByIdAsync(Guid id)
     {

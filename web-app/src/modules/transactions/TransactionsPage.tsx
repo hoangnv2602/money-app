@@ -1,6 +1,7 @@
 "use client"
 
-import { ArrowDownLeft, ArrowUpRight } from "lucide-react"
+import { ArrowDownLeft, ArrowUpRight, CalendarDays, Search } from "lucide-react"
+import Link from "next/link"
 import type { ReactNode } from "react"
 import { useWallets } from "@/modules/wallets"
 import { MonthNav, useUrlFilters } from "@/shared/components/MonthNav"
@@ -9,10 +10,12 @@ import { Card, CardTitle, Empty, QueryView } from "@/shared/components/states"
 import { Button } from "@/shared/ui/button"
 import { Select } from "@/shared/ui/field"
 import { formatMoney, formatSigned } from "@/shared/utils/money"
+import { monthKey } from "@/shared/utils/month"
+import { Pager } from "./Pager"
 import { useTransactionDialog } from "./TransactionDialog"
 import { TransactionList } from "./TransactionList"
 import { TransferButton } from "./TransferButton"
-import { PAGE_SIZE, useTotals, useTransactions, type TransactionTotals } from "./transactions.api"
+import { useTotals, useTransactions, type TransactionTotals } from "./transactions.api"
 
 const Line = ({ label, value, tone, icon }: { label: string; value: string; tone?: string; icon?: ReactNode }) => (
   <div className="flex flex-wrap justify-between gap-x-3 text-sm">
@@ -22,6 +25,12 @@ const Line = ({ label, value, tone, icon }: { label: string; value: string; tone
     </dt>
     <dd className={`font-bold ${tone ?? ""}`}>{value}</dd>
   </div>
+)
+
+const IconLink = ({ href, label, children }: { href: string; label: string; children: ReactNode }) => (
+  <Link href={href} aria-label={label} title={label} className="grid size-11 place-items-center rounded-xl bg-card shadow-card hover:bg-subtle">
+    {children}
+  </Link>
 )
 
 /** Chuyển ví và điều chỉnh không phải thu chi, nhưng danh sách có hiện nên phần tổng phải giải thích được. */
@@ -79,6 +88,12 @@ export function TransactionsPage() {
             </option>
           ))}
         </Select>
+        <IconLink href={`/transactions/search${walletId ? `?walletId=${walletId}` : ""}`} label="Tìm giao dịch">
+          <Search className="size-4" />
+        </IconLink>
+        <IconLink href={`/transactions/calendar?month=${monthKey(month)}${walletId ? `&walletId=${walletId}` : ""}`} label="Xem theo lịch">
+          <CalendarDays className="size-4" />
+        </IconLink>
         <TransferButton fromWalletId={walletId} />
         <MonthNav month={month} onChange={(key) => set({ month: key, page: null })} />
       </PageHeader>
@@ -96,19 +111,7 @@ export function TransactionsPage() {
               ) : (
                 <>
                   <TransactionList items={items} />
-                  {total > PAGE_SIZE && (
-                    <nav aria-label="Phân trang" className="mt-4 flex items-center justify-between text-sm">
-                      <Button variant="outline" disabled={page <= 1} onClick={() => set({ page: String(page - 1) })}>
-                        Mới hơn
-                      </Button>
-                      <span className="text-muted">
-                        Trang {page}/{Math.ceil(total / PAGE_SIZE)}
-                      </span>
-                      <Button variant="outline" disabled={page * PAGE_SIZE >= total} onClick={() => set({ page: String(page + 1) })}>
-                        Cũ hơn
-                      </Button>
-                    </nav>
-                  )}
+                  <Pager page={page} total={total} onChange={(next) => set({ page: String(next) })} />
                 </>
               )
             }

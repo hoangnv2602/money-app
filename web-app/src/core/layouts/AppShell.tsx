@@ -1,6 +1,6 @@
 "use client"
 
-import { ChartPie, Crown, LayoutDashboard, LogOut, Moon, Plus, ReceiptText, Sun, Tags, WalletMinimal } from "lucide-react"
+import { CalendarClock, ChartPie, Crown, LayoutDashboard, LogOut, Luggage, Moon, Plus, ReceiptText, Sun, Tags, WalletMinimal } from "lucide-react"
 import { useTheme } from "next-themes"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
@@ -21,6 +21,8 @@ const NAV = [
 
 /** Thanh dưới của màn hẹp chỉ đủ chỗ cho bốn mục, nên các mục này nằm ở thanh trên. */
 const MORE = [
+  { href: "/bills", label: "Hoá đơn", icon: CalendarClock },
+  { href: "/events", label: "Sự kiện", icon: Luggage },
   { href: "/categories", label: "Danh mục", icon: Tags },
   { href: "/premium", label: "Gói Premium", icon: Crown },
 ]
@@ -106,7 +108,7 @@ function MobileBars() {
         <span className="font-bold text-primary">{APP_NAME}</span>
         <span className="flex items-center">
           {MORE.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} aria-label={label} className="rounded-xl p-3 hover:bg-subtle">
+            <Link key={href} href={href} aria-label={label} className="rounded-xl p-2.5 hover:bg-subtle">
               <Icon className="size-4" />
             </Link>
           ))}

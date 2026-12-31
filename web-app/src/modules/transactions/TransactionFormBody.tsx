@@ -5,9 +5,11 @@ import { useMemo, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { categoryOptions, type Category } from "@/modules/categories"
-import { canWrite, type Wallet } from "@/modules/wallets"
+import { isFinished, useEvents } from "@/modules/events"
+import { canWrite, isShared, type Wallet } from "@/modules/wallets"
 import { AmountField } from "@/shared/components/AmountField"
 import { FormLayout } from "@/shared/components/FormDialog"
+import { NO_ID } from "@/shared/lib/clearValues"
 import { isDebt, TransactionType } from "@/shared/lib/transactionType"
 import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
@@ -15,7 +17,7 @@ import { dayKey, withDay } from "@/shared/utils/month"
 import { DeleteTransaction } from "./DeleteTransaction"
 import { TransactionPhotos } from "./TransactionPhotos"
 import { transactionSchema, type Tab, type TransactionForm } from "./transaction.schema"
-import { useSaveTransaction, type Transaction } from "./transactions.api"
+import { useSaveTransaction, type BillToPay, type Transaction } from "./transactions.api"
 
 const TABS: { value: Tab; label: string }[] = [
   { value: "expense", label: "Khoản chi" },
@@ -27,12 +29,14 @@ const tabOf = (type: number): Tab => (type === TransactionType.Income ? "income"
 
 export function TransactionFormBody({
   existing,
+  bill,
   wallets,
   categories,
   defaultWalletId,
   onDone,
 }: {
   existing?: Transaction
+  bill?: BillToPay
   wallets: Wallet[]
   categories: Category[]
   defaultWalletId?: string | null
@@ -41,7 +45,7 @@ export function TransactionFormBody({
   // Ví đang ẩn vẫn phải có mặt khi sửa giao dịch của chính nó, không thì ô chọn ví ra trống.
   const usable = wallets.filter((w) => canWrite(w) && (w.isActive || w.id === existing?.walletId))
   const initialWallet =
-    usable.find((w) => w.id === (existing?.walletId ?? defaultWalletId)) ?? usable.find((w) => w.isDefault) ?? usable[0]
+    usable.find((w) => w.id === (existing?.walletId ?? bill?.walletId ?? defaultWalletId)) ?? usable.find((w) => w.isDefault) ?? usable[0]
 
   const save = useSaveTransaction()
   const [newId] = useState(() => crypto.randomUUID())
@@ -51,17 +55,28 @@ export function TransactionFormBody({
     resolver: zodResolver(transactionSchema),
     defaultValues: {
       tab: tabOf(existing?.transactionType ?? TransactionType.Expense),
-      amount: existing ? String(existing.amount) : "",
-      categoryId: existing?.categoryId ?? "",
+      amount: String(existing?.amount ?? bill?.amount ?? ""),
+      categoryId: existing?.categoryId ?? bill?.categoryId ?? "",
       walletId: initialWallet?.id ?? "",
       date: dayKey(openedAt),
-      note: existing?.note ?? "",
+      note: existing?.note ?? bill?.description ?? "",
       counterparty: existing?.counterparty ?? "",
+      eventId: existing?.eventId ?? "",
     },
   })
   const { errors, isDirty } = formState
-  const [tab, walletId, date, categoryId] = useWatch({ control, name: ["tab", "walletId", "date", "categoryId"] })
+  const [tab, walletId, date, categoryId, eventId] = useWatch({ control, name: ["tab", "walletId", "date", "categoryId", "eventId"] })
   const wallet = wallets.find((w) => w.id === walletId)
+
+  const { data: events } = useEvents()
+  const eventsIn = (inWallet?: Wallet) =>
+    // Sự kiện là của chủ ví: ghi vào ví người khác chia sẻ thì server bỏ qua nó.
+    inWallet && !isShared(inWallet)
+      ? (events ?? []).filter(
+          (event) => event.id === existing?.eventId || (!isFinished(event) && (!event.walletId || event.walletId === inWallet.id)),
+        )
+      : []
+  const eventOptions = eventsIn(wallet)
 
   const fits = (category: Category, inTab: Tab, inWallet?: Wallet) =>
     // Ví của ai thì dùng danh mục riêng của người đó: chủ ví không có danh mục riêng của mình.
@@ -82,6 +97,11 @@ export function TransactionFormBody({
     if (current && !fits(current, nextTab, nextWallet)) setValue("categoryId", "")
   }
 
+  const changeWallet = (next?: Wallet) => {
+    dropUnfitCategory(tab, next)
+    if (eventId && events && !eventsIn(next).some((event) => event.id === eventId)) setValue("eventId", "", { shouldDirty: true })
+  }
+
   const submit = handleSubmit((form) => {
     const category = categories.find((c) => c.id === form.categoryId)
     if (!category) return
@@ -100,11 +120,14 @@ export function TransactionFormBody({
           transactionDate: withDay(form.date, openedAt).toISOString(),
           note: form.note.trim(),
           counterparty: form.tab === "debt" ? form.counterparty.trim() : "",
+          eventId: form.eventId === (existing?.eventId ?? "") ? undefined : form.eventId || NO_ID,
+          billId: bill?.id,
+          billDueDate: bill?.nextRunDate,
         },
       },
       {
         onSuccess: () => {
-          toast.success(existing ? "Đã lưu thay đổi." : "Đã thêm giao dịch.")
+          toast.success(existing ? "Đã lưu thay đổi." : bill ? "Đã trả hoá đơn." : "Đã thêm giao dịch.")
           onDone()
         },
       },
@@ -157,7 +180,7 @@ export function TransactionFormBody({
               <Select
                 {...props}
                 {...register("walletId", {
-                  onChange: (event) => dropUnfitCategory(tab, wallets.find((w) => w.id === event.target.value)),
+                  onChange: (event) => changeWallet(wallets.find((w) => w.id === event.target.value)),
                 })}
               >
                 {usable.map((item) => (
@@ -175,6 +198,21 @@ export function TransactionFormBody({
         </div>
         {date > dayKey(new Date()) && (
           <p className="text-xs text-warning">Ngày này chưa tới, nên khoản này chưa tính vào số dư và ngân sách.</p>
+        )}
+
+        {eventOptions.length > 0 && (
+          <Field label="Sự kiện">
+            {(props) => (
+              <Select {...props} {...register("eventId")}>
+                <option value="">Không thuộc sự kiện nào</option>
+                {eventOptions.map((event) => (
+                  <option key={event.id} value={event.id}>
+                    {event.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
         )}
 
         <Field label="Ghi chú">{(props) => <Input {...props} {...register("note")} />}</Field>

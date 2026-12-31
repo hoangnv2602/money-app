@@ -10,6 +10,7 @@ export const transactionSchema = z
     date: z.string().min(1, "Chọn ngày."),
     note: z.string(),
     counterparty: z.string(),
+    eventId: z.string(),
   })
   // Sổ nợ gom theo tên người: không có tên thì khoản này không hiện ở đó.
   .refine((form) => form.tab !== "debt" || form.counterparty.trim() !== "", {

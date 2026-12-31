@@ -10,7 +10,7 @@ using DDD.WalletShares;
 
 namespace DDD.Transactions;
 
-public class TransactionService : ITransactionService
+public partial class TransactionService : ITransactionService
 {
     private const int TopSpendingCount = 5;
     private const int RecentTransactionCount = 10;

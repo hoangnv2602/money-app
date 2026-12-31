@@ -1,0 +1,8 @@
+import type { Metadata } from "next"
+import { BillsPage } from "@/modules/bills"
+
+export const metadata: Metadata = { title: "Hoá đơn" }
+
+export default function Page() {
+  return <BillsPage />
+}

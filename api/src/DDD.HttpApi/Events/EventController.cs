@@ -18,6 +18,9 @@ public class EventController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<List<EventDto>>> GetMine() => Ok(await _events.GetMineAsync());
 
+    [HttpGet("totals")]
+    public async Task<ActionResult<List<EventTotalsDto>>> GetTotals() => Ok(await _events.GetTotalsAsync());
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<EventDto>> GetById(Guid id)
     {

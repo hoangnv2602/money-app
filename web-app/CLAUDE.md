@@ -44,5 +44,10 @@ Loại tiền của giao dịch nằm ở **ví**, không có trong `Transaction
 - Màu lấy từ `styles/globals.css`, khớp `AppTheme` của app. Thẻ dùng `Card` (bóng nhẹ, không viền), mục có tiêu đề nằm ngoài thẻ dùng `Section`. Icon danh mục khớp `category_icons.dart`.
 - Chữ hiển thị bằng tiếng Việt. Lỗi hiện nguyên `error.message` của API.
 
+- Hộp thoại xoá phải nằm **ngoài** phần dựng từ danh sách: xoá xong là mọi query tải lại, hộp thoại nằm trong đó sẽ mất
+  trước khi `onSuccess` kịp chạy (xem `EventPage`).
+- Lịch gom ngày theo giờ Việt Nam ở server, nên danh sách của một ngày cắt bằng `dayStart`/`dayEnd`.
+- Module sự kiện không import module giao dịch, vì form giao dịch đã cần danh sách sự kiện. Trang chi tiết ghép hai bên ở `app/`.
+
 Ảnh của giao dịch cần kèm token nên tải qua `http.getBlob`, không đặt thẳng địa chỉ API vào `<img>`. Web chỉ xem; thêm và bỏ
 ảnh làm trên app.

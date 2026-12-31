@@ -100,6 +100,20 @@ public interface ITransactionRepository
     /// </summary>
     Task<IReadOnlyList<Guid>> GetOwnersWithChangesSinceAsync(DateTime since);
 
+    /// <summary>Mới nhất trước.</summary>
+    Task<(IEnumerable<Transaction> items, int total)> SearchAsync(
+        TransactionSearchFilter filter, int page, int pageSize);
+
+    /// <summary>Tổng của toàn bộ kết quả tìm, không chỉ trang đang xem.</summary>
+    Task<IReadOnlyList<CashFlowRow>> GetSearchTotalsAsync(TransactionSearchFilter filter);
+
+    /// <summary>Phát sinh từng ngày theo giờ Việt Nam, từ <paramref name="from"/> tới trước <paramref name="before"/>.</summary>
+    Task<IReadOnlyList<DailyFlowRow>> GetDailyFlowAsync(
+        Guid customerId, Guid? walletId, DateTime from, DateTime before);
+
+    /// <summary>Tổng phát sinh trước một mốc, chưa gồm số dư ban đầu của ví.</summary>
+    Task<decimal> GetNetBeforeAsync(Guid customerId, Guid? walletId, string currency, DateTime before);
+
     Task<Transaction> AddAsync(Transaction transaction);
 
     /// <summary>Ghi cả hai vế của một lần chuyển tiền trong cùng một transaction DB.</summary>

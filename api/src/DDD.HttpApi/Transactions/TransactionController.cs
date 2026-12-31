@@ -83,6 +83,24 @@ public class TransactionController : ControllerBase
             month ?? now.Month, year ?? now.Year, walletId));
     }
 
+    /// <summary>Tìm trong toàn bộ lịch sử theo nhiều điều kiện.</summary>
+    [HttpGet("search")]
+    public async Task<ActionResult<PagedResult<TransactionDto>>> Search(
+        [FromQuery] SearchTransactionsRequest request,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 50) =>
+        Ok(await _transactionService.SearchAsync(request, page, pageSize));
+
+    [HttpGet("search/totals")]
+    public async Task<ActionResult<TransactionSearchTotalsDto>> GetSearchTotals(
+        [FromQuery] SearchTransactionsRequest request) =>
+        Ok(await _transactionService.GetSearchTotalsAsync(request));
+
+    [HttpGet("calendar")]
+    public async Task<ActionResult<TransactionCalendarDto>> GetCalendar(
+        [FromQuery] int month, [FromQuery] int year, [FromQuery] Guid? walletId) =>
+        Ok(await _transactionService.GetCalendarAsync(month, year, walletId));
+
     [HttpGet("{id:guid}")]
     [RequirePermission(PermissionDefinitions.Transactions.View)]
     [AllowCustomer]

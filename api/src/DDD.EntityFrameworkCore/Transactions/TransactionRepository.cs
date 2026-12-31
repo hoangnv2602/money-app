@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DDD.Transactions;
 
-public class TransactionRepository : ITransactionRepository
+public partial class TransactionRepository : ITransactionRepository
 {
     private const int MaxPageSize = 100;
 

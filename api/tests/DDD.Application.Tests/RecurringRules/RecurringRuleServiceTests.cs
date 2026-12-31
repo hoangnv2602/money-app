@@ -159,4 +159,32 @@ public class RecurringRuleServiceTests
         Assert.False(rule.IsActive);
         await _rules.Received(1).UpdateAsync(rule);
     }
+
+    [Fact]
+    public async Task Hoá_đơn_chia_nhóm_theo_hạn_và_tổng_không_trộn_loại_tiền()
+    {
+        _currentUser.IsAuthenticated.Returns(true);
+        _currentUser.CustomerId.Returns(CustomerId);
+        var today = DateTime.UtcNow;
+
+        RecurringRule Bill(int days, string currency = "VND", bool active = true)
+        {
+            var rule = DueRule(today.AddDays(days));
+            rule.IsBill = true;
+            rule.IsActive = active;
+            rule.Wallet = new Wallet { Currency = currency };
+            return rule;
+        }
+
+        RecurringRule[] rules =
+            [Bill(30), Bill(7), Bill(0, "USD"), Bill(-1), Bill(-1, active: false), DueRule(today)];
+        _rules.GetByCustomerIdAsync(CustomerId).Returns(rules);
+
+        var groups = await CreateService().GetMyBillsAsync();
+
+        Assert.Equal(["overdue", "soon", "later", "finished"], groups.Select(g => g.Key));
+        Assert.Equal([0, 7], groups[1].Bills.Select(b => b.DaysUntilNextRun));
+        Assert.Equal([("VND", 3_000_000m), ("USD", 3_000_000m)], groups[1].Totals.Select(t => (t.Currency, t.Amount)));
+        Assert.Empty(groups[3].Totals);
+    }
 }

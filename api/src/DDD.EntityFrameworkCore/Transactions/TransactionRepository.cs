@@ -1,3 +1,4 @@
+using DDD.Common;
 using DDD.Budgets;
 using DDD.Categories;
 using DDD.EntityFrameworkCore;
@@ -100,9 +101,11 @@ public class TransactionRepository : ITransactionRepository
 
     public async Task<decimal> GetNetAmountByWalletIdAsync(Guid walletId)
     {
+        var tomorrow = VietnamDay.StartOfTomorrowUtc(DateTime.UtcNow);
+
         // Cộng bằng SQL. Dấu suy từ TransactionType để khớp với TransactionTypeExtensions.BalanceSign.
         return await _context.Transactions
-            .Where(t => t.WalletId == walletId)
+            .Where(t => t.WalletId == walletId && t.TransactionDate < tomorrow)
             .SumAsync(t => (decimal?)(
                 t.TransactionType == TransactionType.Expense || t.TransactionType == TransactionType.TransferOut
                     || t.TransactionType == TransactionType.DebtOut
@@ -116,8 +119,10 @@ public class TransactionRepository : ITransactionRepository
         var ids = walletIds.Distinct().ToList();
         if (ids.Count == 0) return new Dictionary<Guid, decimal>();
 
+        var tomorrow = VietnamDay.StartOfTomorrowUtc(DateTime.UtcNow);
+
         var rows = await _context.Transactions
-            .Where(t => ids.Contains(t.WalletId))
+            .Where(t => ids.Contains(t.WalletId) && t.TransactionDate < tomorrow)
             .GroupBy(t => t.WalletId)
             .Select(g => new
             {
@@ -289,7 +294,9 @@ public class TransactionRepository : ITransactionRepository
         // Gom theo CategoryId trước rồi mới join sang Categories: gộp thẳng cột của bảng
         // liên kết vào khoá GroupBy thì EF không dịch được sang SQL.
         var totals = await MonthQuery(customerId, month, year, currency, walletId)
-            .Where(t => t.TransactionType == TransactionType.Expense && t.CategoryId != null)
+            .Where(t => (t.TransactionType == TransactionType.Expense
+                    || t.TransactionType == TransactionType.DebtOut)
+                && t.CategoryId != null)
             .GroupBy(t => t.CategoryId!.Value)
             .Select(g => new { CategoryId = g.Key, Amount = g.Sum(t => t.Amount) })
             .OrderByDescending(x => x.Amount)
@@ -323,7 +330,8 @@ public class TransactionRepository : ITransactionRepository
     }
 
     /// <summary>
-    /// Giao dịch thu/chi của một người dùng trong tháng, giới hạn theo loại tiền.
+    /// Giao dịch thu/chi của một người dùng trong tháng, giới hạn theo loại tiền. Vay/nợ
+    /// có tính, như <see cref="SumIncoming"/>: bỏ ra thì tổng quan lệch với báo cáo.
     ///
     /// Bỏ giao dịch có ngày nằm ở tương lai: báo cáo nói "đã thu / đã chi" nên khoản đặt
     /// trước cho tuần sau chưa được tính vào, dù nó vẫn nằm trong tháng này.
@@ -341,7 +349,9 @@ public class TransactionRepository : ITransactionRepository
                 && t.TransactionDate.Year == year
                 && t.TransactionDate <= now
                 && (t.TransactionType == TransactionType.Income
-                    || t.TransactionType == TransactionType.Expense));
+                    || t.TransactionType == TransactionType.Debt
+                    || t.TransactionType == TransactionType.Expense
+                    || t.TransactionType == TransactionType.DebtOut));
     }
 
     public async Task<Transaction> AddAsync(Transaction transaction)

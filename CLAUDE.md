@@ -55,7 +55,8 @@ lại số dư/tổng đã lưu; quy tắc "không cộng hai loại tiền" ở
 **Giao dịch tương lai không tính vào "đã chi".** Người dùng ghi trước giao dịch của tháng sau là
 chuyện thường. Mọi query tính số đã tiêu phải có `TransactionDate <= now`.
 
-**Số dư ví = `InitialBalance` + tổng phát sinh.** Không có cột `Balance` để cập nhật dần — cột như
+**Số dư ví = `InitialBalance` + tổng phát sinh tới hết hôm nay** (giờ Việt Nam ở API, giờ máy ở app).
+Khoản ghi trước cho ngày sau chưa trừ: từng trừ luôn, và "Tổng số dư" lệch 8.799.000 đ so với báo cáo. Không có cột `Balance` để cập nhật dần — cột như
 vậy sẽ lệch với giao dịch ngay lần sửa/xoá đầu tiên. Mục tiêu tiết kiệm cũng lấy tiến độ từ số dư ví
 theo đúng lý do đó.
 

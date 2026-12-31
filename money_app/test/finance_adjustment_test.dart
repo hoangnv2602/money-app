@@ -24,9 +24,22 @@ void main() {
         row(TxnType.adjustmentIncrease, 500000),
         row(TxnType.adjustmentDecrease, 200000),
       ],
+      upTo: DateTime(2026, 8, 2),
     );
 
     expect(balance, 1000000 + 500000 - 200000);
+  });
+
+  test('khoản ghi trước cho ngày sau chưa làm số dư đổi', () {
+    int balanceOn(DateTime upTo) => FinanceCalculator.walletBalance(
+          walletId: walletId,
+          initialBalance: 1000000,
+          rows: [row(TxnType.expense, 300000)],
+          upTo: upTo,
+        );
+
+    expect(balanceOn(DateTime(2026, 7, 31, 23, 59, 59)), 1000000);
+    expect(balanceOn(DateTime(2026, 8, 1, 23, 59, 59)), 700000);
   });
 
   test('không tính vào thu/chi dù có làm đổi số dư', () {

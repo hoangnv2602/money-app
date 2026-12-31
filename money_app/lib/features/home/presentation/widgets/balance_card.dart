@@ -64,9 +64,12 @@ class _BalanceCardState extends State<BalanceCard> {
                       children: [
                         Flexible(
                           child: MoneyText(
-                            _isBalanceVisible
-                                ? AppMoneyFormat.currency(totalBalance, 'VND')
-                                : '●●●●●●●●',
+                            // Chưa có số thì không hiện "0 đ": trông như mất hết tiền.
+                            overview == null
+                                ? '…'
+                                : _isBalanceVisible
+                                    ? AppMoneyFormat.currency(totalBalance, 'VND')
+                                    : '●●●●●●●●',
                             style: TextStyle(
                               color: AppTheme.textPrimary,
                               fontSize: 26,

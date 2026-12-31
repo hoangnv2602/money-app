@@ -1,5 +1,5 @@
-import '../../../../core/finance/finance_calculator.dart';
 import '../../../../core/finance/finance_service.dart';
+import '../../../../core/utils/money.dart';
 import '../../../category/data/datasources/category_local_datasource.dart';
 import '../../../transaction/data/datasources/transaction_local_datasource.dart';
 import '../../../transaction/domain/entities/transaction.dart';
@@ -42,13 +42,12 @@ class HomeLocalDataSource {
     final end = monthEnd.isAfter(now) ? now : monthEnd;
     final previousStart = DateTime(start.year, start.month - 1);
 
-    Future<double> sum(int type, DateTime from, DateTime to) =>
-        _finance.totalByType(type: type, currency: currency, start: from, end: to);
-
-    final income = await sum(TxnType.income, start, end);
-    final expense = await sum(TxnType.expense, start, end);
-    final previousExpense =
-        await sum(TxnType.expense, previousStart, _lastSecondOf(previousStart));
+    final sums = await _finance.totals(currency: currency, start: start, end: end);
+    final previous = await _finance.totals(
+        currency: currency, start: previousStart, end: _lastSecondOf(previousStart));
+    final income = Money.fromStorage(sums.income);
+    final expense = Money.fromStorage(sums.expense);
+    final previousExpense = Money.fromStorage(previous.expense);
 
     final categories = {for (final c in await _categories.getCategories()) c.id: c};
     final currencies = await _finance.walletCurrencies();
@@ -58,7 +57,7 @@ class HomeLocalDataSource {
     for (final tx in past) {
       final categoryId = tx.categoryId;
       if (categoryId == null ||
-          tx.type != TransactionType.expense ||
+          (tx.type != TransactionType.expense && tx.type != TransactionType.debtOut) ||
           currencies[tx.walletId] != currency ||
           tx.transactionDate.isBefore(start) ||
           tx.transactionDate.isAfter(end)) {

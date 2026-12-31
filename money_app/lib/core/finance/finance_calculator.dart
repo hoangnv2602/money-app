@@ -155,6 +155,8 @@ class FinanceCalculator {
 
   /// Số dư ví = số dư ban đầu + tổng phát sinh.
   ///
+  /// [upTo] chặn khoản ghi trước: tiền nhà tháng sau chưa làm tiền rời khỏi ví hôm nay.
+  ///
   /// Không có cột số dư lưu sẵn: cột như vậy lệch ngay lần đầu người dùng sửa hoặc xoá
   /// một giao dịch. Chuyển tiền **có** tính ở đây (khác với thu/chi) vì nó thật sự làm
   /// tiền rời khỏi ví này sang ví kia.
@@ -162,11 +164,12 @@ class FinanceCalculator {
     required String walletId,
     required int initialBalance,
     required Iterable<TxnRow> rows,
+    required DateTime upTo,
   }) {
     var balance = initialBalance;
 
     for (final row in rows) {
-      if (row.isDeleted || row.walletId != walletId) continue;
+      if (row.isDeleted || row.walletId != walletId || row.date.isAfter(upTo)) continue;
       balance += TxnType.balanceSign(row.type) * row.amount;
     }
 

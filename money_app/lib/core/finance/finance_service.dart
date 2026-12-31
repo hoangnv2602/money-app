@@ -26,6 +26,13 @@ class FinanceService {
 
   Stream<void> watchChanges() => _local.watchChanges();
 
+  /// Mốc tính số dư: hết ngày hôm nay theo giờ máy, cùng ranh giới với `TransactionPeriod`
+  /// nên số dư khớp "Số dư cuối kỳ" của kỳ đang diễn ra.
+  DateTime get endOfToday {
+    final now = _clock().toLocal();
+    return DateTime(now.year, now.month, now.day + 1).subtract(const Duration(seconds: 1));
+  }
+
   /// Ngày của giao dịch cũ nhất; null khi chưa có giao dịch nào.
   Future<DateTime?> earliestTransactionDate() =>
       _local.earliestTransactionDate();
@@ -40,6 +47,7 @@ class FinanceService {
         walletId: walletId,
         initialBalance: initial,
         rows: rows,
+        upTo: endOfToday,
       ),
     );
   }
@@ -57,6 +65,7 @@ class FinanceService {
             walletId: entry.key,
             initialBalance: entry.value,
             rows: rows,
+            upTo: endOfToday,
           ),
         ),
     };

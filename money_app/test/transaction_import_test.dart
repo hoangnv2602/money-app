@@ -244,6 +244,13 @@ void main() {
     expect(plan.balanceChanges, {'w1': -1300000, 'w2': -500});
   });
 
+  test('khoản ngày tương lai trong file chưa làm đổi số dư hôm nay', () {
+    final plan = _plan('Ngày;Số tiền;Ví\n1/2/2026;-5000;tien mat\n1/2/2099;-8000;tien mat');
+
+    expect(plan.transactions, hasLength(2));
+    expect(plan.balanceChanges, {'w1': -500000});
+  });
+
   test('file app tự xuất thì nhập lại không sinh thêm gì, thiếu thì bù đúng phần thiếu', () {
     final history = [
       _transaction(TransactionType.expense, 35000, category: 'Ăn uống', note: 'Cà phê, bánh'),

@@ -31,10 +31,14 @@ class ImportPlan {
     required this.categoryGroups,
   });
 
-  /// Số dư từng ví thay đổi bao nhiêu, theo đơn vị lưu trữ.
+  /// Số dư từng ví hôm nay thay đổi bao nhiêu, theo đơn vị lưu trữ. Khoản ghi trước cho ngày
+  /// sau chưa đổi số dư, bù luôn cho nó là hôm nay lệch.
   Map<String, int> get balanceChanges {
+    final now = DateTime.now();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
     final changes = <String, int>{};
     for (final t in transactions) {
+      if (!t.row.date.isBefore(tomorrow)) continue;
       final amount = Money.toStorage(t.row.amount);
       changes[t.walletId] = (changes[t.walletId] ?? 0) + (t.type.isOutgoing ? -amount : amount);
     }

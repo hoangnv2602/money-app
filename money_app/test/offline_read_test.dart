@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/native.dart';
+import 'package:flutter/material.dart' show DateUtils;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money_app/core/database/app_database.dart';
 import 'package:money_app/core/sync/offline_writer.dart';
@@ -365,7 +366,12 @@ void main() {
 
   test('ghi thêm một khoản chi là ngân sách trừ theo ngay', () async {
     final before = (await budgets.getBudgets()).firstWhere(
-      (b) => b.currency == 'VND' && b.categoryId != null,
+      (b) =>
+          b.currency == 'VND' &&
+          b.categoryId != null &&
+          // Bộ mẫu có cả ngân sách của kỳ trước và kỳ sau; khoản chi hôm nay không rơi vào đó.
+          !b.startDate.isAfter(capturedAt) &&
+          !b.endDate.isBefore(DateUtils.dateOnly(capturedAt.toLocal())),
     );
 
     await TransactionLocalDataSourceImpl(db).saveTransaction(

@@ -439,9 +439,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get quickActions => 'Thao tác nhanh';
 
   @override
-  String get jotDown => 'Ghi chép';
-
-  @override
   String get goals => 'Mục tiêu';
 
   @override
@@ -765,21 +762,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get category => 'Danh mục';
-
-  @override
-  String get collapse => 'Thu gọn';
-
-  @override
-  String get addMoreDetails => 'Thêm chi tiết';
-
-  @override
-  String get participants => 'Người tham gia';
-
-  @override
-  String get location => 'Địa điểm';
-
-  @override
-  String get tags => 'Gắn thẻ';
 
   @override
   String get allWallets => 'Tất cả ví';
@@ -1771,10 +1753,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Các gói dưới đây đang được hoàn thiện, hiện chưa đăng ký được. Mọi tính năng của bản miễn phí vẫn dùng bình thường.';
 
   @override
-  String get bankWalletComingSoonMessage =>
-      'Liên kết ngân hàng đang được hoàn thiện. Trong lúc chờ, bạn có thể tạo ví điện tử hoặc ví tiền mặt, đặt tên theo ngân hàng và tự ghi giao dịch.';
-
-  @override
   String get transactionTypeLabel => 'Loại giao dịch';
 
   @override
@@ -2013,4 +1991,116 @@ class AppLocalizationsVi extends AppLocalizations {
   String pinDigitsEntered(int count, int total) {
     return 'Đã nhập $count trên $total số';
   }
+
+  @override
+  String get debtBook => 'Sổ nợ';
+
+  @override
+  String get addDebt => 'Ghi khoản vay/nợ';
+
+  @override
+  String get debtOwedToMe => 'Người khác nợ mình';
+
+  @override
+  String get debtIOwe => 'Mình nợ người khác';
+
+  @override
+  String get debtSettled => 'Đã trả xong';
+
+  @override
+  String get debtTheyOweMe => 'Còn nợ mình';
+
+  @override
+  String get debtIOweThem => 'Mình còn nợ';
+
+  @override
+  String get debtCollect => 'Ghi thu nợ';
+
+  @override
+  String get debtRepay => 'Ghi trả nợ';
+
+  @override
+  String get debtSetReminder => 'Đặt nhắc';
+
+  @override
+  String get debtPerson => 'Người vay/cho vay';
+
+  @override
+  String get debtPersonHint => 'Nhập tên';
+
+  @override
+  String get debtDueDate => 'Hạn trả';
+
+  @override
+  String get debtNoDueDate => 'Không đặt hạn';
+
+  @override
+  String get debtClearDueDate => 'Bỏ hạn trả';
+
+  @override
+  String get debtDueToday => 'Hạn trả hôm nay';
+
+  @override
+  String get debtUnnamed => 'Chưa ghi tên';
+
+  @override
+  String get debtUnnamedHint => 'Thêm tên để khoản này được tính vào sổ nợ';
+
+  @override
+  String get debtNotCountedYet => 'chưa tới ngày, chưa tính';
+
+  @override
+  String get debtPersonEmpty => 'Không còn khoản nào ở đây.';
+
+  @override
+  String get debtBookEmpty =>
+      'Chưa có khoản vay nợ nào. Ghi một khoản cho vay hoặc đi vay kèm tên người, app sẽ theo dõi còn lại bao nhiêu.';
+
+  @override
+  String get debtBookExplain =>
+      'Số còn nợ được tính từ các giao dịch Vay/Nợ có ghi tên. Khi trả bớt, ghi thêm khoản thu nợ hoặc trả nợ cùng tên. Tiền lãi thì ghi thành khoản thu hoặc chi riêng.';
+
+  @override
+  String debtDueOn(String date) {
+    return 'Hạn trả $date';
+  }
+
+  @override
+  String debtOverdue(int days) {
+    return 'Quá hạn $days ngày';
+  }
+
+  @override
+  String debtUnnamedCount(int count) {
+    return '$count khoản chưa ghi tên người';
+  }
+
+  @override
+  String debtRemindCollect(String name, String amount) {
+    return 'Thu nợ $name: $amount';
+  }
+
+  @override
+  String debtRemindRepay(String name, String amount) {
+    return 'Trả nợ $name: $amount';
+  }
+
+  @override
+  String get quickEntry => 'Ghi nhanh';
+
+  @override
+  String get quickEntryHint => 'Ví dụ: cà phê 35k';
+
+  @override
+  String get quickEntryExamples =>
+      'Gõ một câu có số tiền, app tự chọn danh mục:\n• ăn trưa 45k hôm qua\n• đổ xăng 80k tiền mặt\n• cho Lan vay 1tr5';
+
+  @override
+  String get quickEntryNoAmount => 'Chưa thấy số tiền';
+
+  @override
+  String get quickEntryEditMore => 'Sửa thêm';
+
+  @override
+  String get quickEntryDate => 'Ngày';
 }

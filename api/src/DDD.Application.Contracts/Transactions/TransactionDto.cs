@@ -22,6 +22,10 @@ public class TransactionDto
     public DateTime TransactionDate { get; set; }
     public string? Note { get; set; }
 
+    /// <summary>Người vay hoặc cho vay; chỉ có ở khoản vay/nợ.</summary>
+    public string? Counterparty { get; set; }
+    public DateTime? DueDate { get; set; }
+
     /// <summary>Có giá trị ở cả hai vế của một lần chuyển tiền.</summary>
     public Guid? TransferGroupId { get; set; }
     public Guid? CounterWalletId { get; set; }

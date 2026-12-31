@@ -4,17 +4,18 @@ import '../../../../l10n/app_localizations.dart';
 
 /// Lối tắt tới những màn hình không nằm sẵn ở thanh dưới hay nút cộng.
 ///
-/// Cố ý **không** lặp lại ví hay ngân sách: hai thứ đó đã là tab riêng, đặt thêm ở đây
+/// Ô đầu là ghi nhanh bằng một câu chứ không phải form thêm giao dịch: form đã có nút cộng
+/// ở thanh dưới. Cũng cố ý **không** lặp lại ví hay ngân sách: hai thứ đó đã là tab riêng, đặt thêm ở đây
 /// chỉ tổ chiếm chỗ của những màn hình đang bị chôn trong menu Tài khoản.
 class QuickActions extends StatelessWidget {
-  final VoidCallback onAddTransaction;
+  final VoidCallback onQuickEntry;
   final VoidCallback onGoals;
   final VoidCallback onReminders;
   final VoidCallback onSubscription;
 
   const QuickActions({
     super.key,
-    required this.onAddTransaction,
+    required this.onQuickEntry,
     required this.onGoals,
     required this.onReminders,
     required this.onSubscription,
@@ -36,10 +37,10 @@ class QuickActions extends StatelessWidget {
           children: [
             Expanded(
               child: _buildActionButton(
-                icon: Icons.add_circle_outline,
-                label: l10n.jotDown,
+                icon: Icons.bolt_outlined,
+                label: l10n.quickEntry,
                 color: AppTheme.primaryColor,
-                onTap: onAddTransaction,
+                onTap: onQuickEntry,
               ),
             ),
             const SizedBox(width: 12),

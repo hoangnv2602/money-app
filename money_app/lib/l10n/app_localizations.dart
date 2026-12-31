@@ -878,12 +878,6 @@ abstract class AppLocalizations {
   /// **'Thao tác nhanh'**
   String get quickActions;
 
-  /// No description provided for @jotDown.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ghi chép'**
-  String get jotDown;
-
   /// No description provided for @goals.
   ///
   /// In vi, this message translates to:
@@ -1471,36 +1465,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Danh mục'**
   String get category;
-
-  /// No description provided for @collapse.
-  ///
-  /// In vi, this message translates to:
-  /// **'Thu gọn'**
-  String get collapse;
-
-  /// No description provided for @addMoreDetails.
-  ///
-  /// In vi, this message translates to:
-  /// **'Thêm chi tiết'**
-  String get addMoreDetails;
-
-  /// No description provided for @participants.
-  ///
-  /// In vi, this message translates to:
-  /// **'Người tham gia'**
-  String get participants;
-
-  /// No description provided for @location.
-  ///
-  /// In vi, this message translates to:
-  /// **'Địa điểm'**
-  String get location;
-
-  /// No description provided for @tags.
-  ///
-  /// In vi, this message translates to:
-  /// **'Gắn thẻ'**
-  String get tags;
 
   /// No description provided for @allWallets.
   ///
@@ -3206,12 +3170,6 @@ abstract class AppLocalizations {
   /// **'Các gói dưới đây đang được hoàn thiện, hiện chưa đăng ký được. Mọi tính năng của bản miễn phí vẫn dùng bình thường.'**
   String get plansComingSoonMessage;
 
-  /// No description provided for @bankWalletComingSoonMessage.
-  ///
-  /// In vi, this message translates to:
-  /// **'Liên kết ngân hàng đang được hoàn thiện. Trong lúc chờ, bạn có thể tạo ví điện tử hoặc ví tiền mặt, đặt tên theo ngân hàng và tự ghi giao dịch.'**
-  String get bankWalletComingSoonMessage;
-
   /// No description provided for @transactionTypeLabel.
   ///
   /// In vi, this message translates to:
@@ -3619,6 +3577,204 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã nhập {count} trên {total} số'**
   String pinDigitsEntered(int count, int total);
+
+  /// No description provided for @debtBook.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sổ nợ'**
+  String get debtBook;
+
+  /// No description provided for @addDebt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi khoản vay/nợ'**
+  String get addDebt;
+
+  /// No description provided for @debtOwedToMe.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người khác nợ mình'**
+  String get debtOwedToMe;
+
+  /// No description provided for @debtIOwe.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mình nợ người khác'**
+  String get debtIOwe;
+
+  /// No description provided for @debtSettled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã trả xong'**
+  String get debtSettled;
+
+  /// No description provided for @debtTheyOweMe.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn nợ mình'**
+  String get debtTheyOweMe;
+
+  /// No description provided for @debtIOweThem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mình còn nợ'**
+  String get debtIOweThem;
+
+  /// No description provided for @debtCollect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi thu nợ'**
+  String get debtCollect;
+
+  /// No description provided for @debtRepay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi trả nợ'**
+  String get debtRepay;
+
+  /// No description provided for @debtSetReminder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt nhắc'**
+  String get debtSetReminder;
+
+  /// No description provided for @debtPerson.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người vay/cho vay'**
+  String get debtPerson;
+
+  /// No description provided for @debtPersonHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên'**
+  String get debtPersonHint;
+
+  /// No description provided for @debtDueDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn trả'**
+  String get debtDueDate;
+
+  /// No description provided for @debtNoDueDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đặt hạn'**
+  String get debtNoDueDate;
+
+  /// No description provided for @debtClearDueDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ hạn trả'**
+  String get debtClearDueDate;
+
+  /// No description provided for @debtDueToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn trả hôm nay'**
+  String get debtDueToday;
+
+  /// No description provided for @debtUnnamed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa ghi tên'**
+  String get debtUnnamed;
+
+  /// No description provided for @debtUnnamedHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm tên để khoản này được tính vào sổ nợ'**
+  String get debtUnnamedHint;
+
+  /// No description provided for @debtNotCountedYet.
+  ///
+  /// In vi, this message translates to:
+  /// **'chưa tới ngày, chưa tính'**
+  String get debtNotCountedYet;
+
+  /// No description provided for @debtPersonEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không còn khoản nào ở đây.'**
+  String get debtPersonEmpty;
+
+  /// No description provided for @debtBookEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có khoản vay nợ nào. Ghi một khoản cho vay hoặc đi vay kèm tên người, app sẽ theo dõi còn lại bao nhiêu.'**
+  String get debtBookEmpty;
+
+  /// No description provided for @debtBookExplain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số còn nợ được tính từ các giao dịch Vay/Nợ có ghi tên. Khi trả bớt, ghi thêm khoản thu nợ hoặc trả nợ cùng tên. Tiền lãi thì ghi thành khoản thu hoặc chi riêng.'**
+  String get debtBookExplain;
+
+  /// No description provided for @debtDueOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn trả {date}'**
+  String debtDueOn(String date);
+
+  /// No description provided for @debtOverdue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá hạn {days} ngày'**
+  String debtOverdue(int days);
+
+  /// No description provided for @debtUnnamedCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} khoản chưa ghi tên người'**
+  String debtUnnamedCount(int count);
+
+  /// No description provided for @debtRemindCollect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu nợ {name}: {amount}'**
+  String debtRemindCollect(String name, String amount);
+
+  /// No description provided for @debtRemindRepay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả nợ {name}: {amount}'**
+  String debtRemindRepay(String name, String amount);
+
+  /// No description provided for @quickEntry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi nhanh'**
+  String get quickEntry;
+
+  /// No description provided for @quickEntryHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: cà phê 35k'**
+  String get quickEntryHint;
+
+  /// No description provided for @quickEntryExamples.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gõ một câu có số tiền, app tự chọn danh mục:\n• ăn trưa 45k hôm qua\n• đổ xăng 80k tiền mặt\n• cho Lan vay 1tr5'**
+  String get quickEntryExamples;
+
+  /// No description provided for @quickEntryNoAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa thấy số tiền'**
+  String get quickEntryNoAmount;
+
+  /// No description provided for @quickEntryEditMore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa thêm'**
+  String get quickEntryEditMore;
+
+  /// No description provided for @quickEntryDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày'**
+  String get quickEntryDate;
 }
 
 class _AppLocalizationsDelegate

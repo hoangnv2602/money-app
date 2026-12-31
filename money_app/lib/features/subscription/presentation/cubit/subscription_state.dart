@@ -17,22 +17,18 @@ class SubscriptionLoaded extends SubscriptionState {
   /// Gói đang mở bán, để màn hình nâng cấp hiển thị cho người dùng chọn.
   final List<SubscriptionPlanOption> plans;
 
-  /// Gói Liên kết ngân hàng — chỉ có giá trị ở trang Nâng cấp gói chung (category App,
-  /// điểm vào mặc định), để gộp hiển thị cùng gói App thay vì người dùng chỉ thấy được
-  /// nó khi đi vòng qua màn thêm ví ngân hàng. Rỗng ở màn Liên kết ngân hàng riêng vì
-  /// lúc đó BankLinking đã là [subscription]/[plans] chính, gộp lại sẽ trùng.
+  /// Gói Liên kết ngân hàng đang có, chỉ ở trang Nâng cấp gói chung (category App). Màn
+  /// nạp riêng BankLinking thì nó đã là [subscription], gộp lại sẽ trùng.
   final Subscription? bankLinkingSubscription;
-  final List<SubscriptionPlanOption> bankLinkingPlans;
 
   const SubscriptionLoaded(
     this.subscription, {
     this.plans = const [],
     this.bankLinkingSubscription,
-    this.bankLinkingPlans = const [],
   });
 
   @override
-  List<Object?> get props => [subscription, plans, bankLinkingSubscription, bankLinkingPlans];
+  List<Object?> get props => [subscription, plans, bankLinkingSubscription];
 }
 
 class SubscriptionError extends SubscriptionState {

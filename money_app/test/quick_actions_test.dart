@@ -16,7 +16,7 @@ void main() {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Scaffold(
         body: QuickActions(
-          onAddTransaction: () => tapped.add('ghi-chep'),
+          onQuickEntry: () => tapped.add('ghi-nhanh'),
           onGoals: () => tapped.add('muc-tieu'),
           onReminders: () => tapped.add('nhac-nho'),
           onSubscription: () => tapped.add('goi-pro'),
@@ -29,12 +29,12 @@ void main() {
     final tapped = <String>[];
     await pumpActions(tester, tapped);
 
-    for (final label in ['Ghi chép', 'Mục tiêu', 'Nhắc nhở', 'Gói Pro']) {
+    for (final label in ['Ghi nhanh', 'Mục tiêu', 'Nhắc nhở', 'Gói Pro']) {
       await tester.tap(find.text(label));
       await tester.pump();
     }
 
-    expect(tapped, ['ghi-chep', 'muc-tieu', 'nhac-nho', 'goi-pro']);
+    expect(tapped, ['ghi-nhanh', 'muc-tieu', 'nhac-nho', 'goi-pro']);
   });
 
   testWidgets('nhãn viết tiếng Việt', (tester) async {

@@ -164,6 +164,8 @@ class TransactionRepositoryImpl implements TransactionRepository {
             transactionType: request.transactionType,
             transactionDate: request.transactionDate,
             note: request.note,
+            counterparty: request.counterparty,
+            dueDate: request.dueDate,
           );
 
     final transaction = Transaction(
@@ -175,6 +177,8 @@ class TransactionRepositoryImpl implements TransactionRepository {
       type: TransactionTypeExtension.fromValue(withId.transactionType),
       transactionDate: withId.transactionDate,
       note: withId.note,
+      counterparty: withId.counterparty,
+      dueDate: withId.dueDate,
       createdAt: DateTime.now(),
     );
 
@@ -226,18 +230,24 @@ class TransactionRepositoryImpl implements TransactionRepository {
   ) async {
     final current = await localDataSource.getTransaction(id);
 
+    final type = request.transactionType == null
+        ? (current?.type ?? TransactionType.expense)
+        : TransactionTypeExtension.fromValue(request.transactionType!);
+    final counterparty = request.counterparty ?? current?.counterparty;
+    final dueDate = request.dueDate ?? current?.dueDate;
+
     final updated = Transaction(
       id: id,
       walletId: request.walletId ?? current?.walletId ?? '',
       categoryId: request.categoryId ?? current?.categoryId,
       description: request.description ?? current?.description ?? '',
       amount: request.amount ?? current?.amount ?? 0,
-      type: request.transactionType == null
-          ? (current?.type ?? TransactionType.expense)
-          : TransactionTypeExtension.fromValue(request.transactionType!),
+      type: type,
       transactionDate:
           request.transactionDate ?? current?.transactionDate ?? DateTime.now(),
       note: request.note,
+      counterparty: type.isDebt && (counterparty?.isNotEmpty ?? false) ? counterparty : null,
+      dueDate: type.isDebt && dueDate != UpdateTransactionRequest.clearDueDate ? dueDate : null,
       createdByName: current?.createdByName,
       createdAt: current?.createdAt ?? DateTime.now(),
     );
@@ -258,6 +268,8 @@ class TransactionRepositoryImpl implements TransactionRepository {
         transactionType: updated.type.value,
         transactionDate: updated.transactionDate.toUtc(),
         note: updated.note,
+        counterparty: updated.counterparty ?? '',
+        dueDate: updated.dueDate ?? UpdateTransactionRequest.clearDueDate,
       ).toJson(),
     );
 

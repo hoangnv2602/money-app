@@ -9,4 +9,10 @@ public class UpdateTransactionRequest
     public int? TransactionType { get; set; }
     public DateTime? TransactionDate { get; set; }
     public string? Note { get; set; }
+
+    /// <summary>Null = không đổi, chuỗi rỗng = xoá tên.</summary>
+    public string? Counterparty { get; set; }
+
+    /// <summary>Null = không đổi, <see cref="DateTime.MinValue"/> = bỏ hạn trả.</summary>
+    public DateTime? DueDate { get; set; }
 }

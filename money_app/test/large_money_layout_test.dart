@@ -184,8 +184,8 @@ class _Budgets implements BudgetRepository {
             'usagePercent': spent / _bigger * 100,
             'currency': 'VND',
             'periodType': 2,
-            'startDate': DateTime(_now.year, _now.month).toIso8601String(),
-            'endDate': DateTime(_now.year, _now.month + 1, 0).toIso8601String(),
+            'startDate': DateTime.utc(_now.year, _now.month).toIso8601String(),
+            'endDate': DateTime.utc(_now.year, _now.month + 1, 0).toIso8601String(),
             'isActive': true,
             'createdAt': _now.toIso8601String(),
           });

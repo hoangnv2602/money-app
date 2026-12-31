@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/repositories/transaction_repository.dart';
@@ -162,6 +163,13 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
           if (_transaction.subtitle != null) ...[
             const SizedBox(height: 12),
             _buildInfoRow(Icons.notes, _transaction.subtitle!),
+          ],
+          if (_transaction.dueDate case final due?) ...[
+            const SizedBox(height: 12),
+            _buildInfoRow(
+              Icons.event_outlined,
+              AppLocalizations.of(context)!.debtDueOn(AppDateFormat.date(due)),
+            ),
           ],
           if (_transaction.createdByName case final name?) ...[
             const SizedBox(height: 12),

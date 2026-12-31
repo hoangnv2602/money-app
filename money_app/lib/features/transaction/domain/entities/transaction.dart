@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/utils/calendar_date.dart';
+
 /// Khớp với TransactionType phía API. transferOut/transferIn là hai vế của một lần
 /// chuyển tiền giữa hai ví — bị loại khỏi mọi thống kê thu/chi. adjustmentIncrease/
 /// adjustmentDecrease tương tự vậy — điều chỉnh số dư cho khớp thực tế, không phải thu
@@ -99,6 +101,9 @@ extension TransactionTypeExtension on TransactionType {
           false,
       };
 
+  /// Đi vay, thu nợ, trả nợ, cho vay: những loại có người ở đầu bên kia.
+  bool get isDebt => this == TransactionType.debt || this == TransactionType.debtOut;
+
   /// Điều chỉnh số dư — không phải thu nhập/chi tiêu thật, chỉ để số dư khớp thực tế.
   bool get isAdjustment =>
       this == TransactionType.adjustmentIncrease ||
@@ -122,6 +127,12 @@ class Transaction extends Equatable {
   final TransactionType type;
   final DateTime transactionDate;
   final String? note;
+
+  /// Người vay hoặc cho vay, chỉ có ở khoản vay/nợ.
+  final String? counterparty;
+
+  /// Ngày hẹn trả (ngày lịch).
+  final DateTime? dueDate;
   final bool isRecurring;
 
   /// Ghép hai vế của cùng một lần chuyển tiền.
@@ -153,6 +164,8 @@ class Transaction extends Equatable {
     required this.type,
     required this.transactionDate,
     this.note,
+    this.counterparty,
+    this.dueDate,
     this.isRecurring = false,
     this.transferGroupId,
     this.counterWalletId,
@@ -176,6 +189,11 @@ class Transaction extends Equatable {
       type: TransactionTypeExtension.fromValue(json['transactionType'] as int),
       transactionDate: DateTime.parse(json['transactionDate'] as String),
       note: json['note'] as String?,
+      counterparty: json['counterparty'] as String?,
+      dueDate: switch (json['dueDate']) {
+        final String date => CalendarDate.parse(date),
+        _ => null,
+      },
       isRecurring: json['isRecurring'] as bool? ?? false,
       transferGroupId: json['transferGroupId'] as String?,
       counterWalletId: json['counterWalletId'] as String?,
@@ -244,9 +262,12 @@ class Transaction extends Equatable {
     }
 
     final text = (note?.trim().isNotEmpty ?? false) ? note!.trim() : description.trim();
-    if (text.isEmpty || text == title) return null;
+    final parts = [
+      if (type.isDebt) ?counterparty,
+      if (text.isNotEmpty && text != title) text,
+    ];
 
-    return text;
+    return parts.isEmpty ? null : parts.join(' • ');
   }
 
   @override
@@ -263,6 +284,8 @@ class Transaction extends Equatable {
         type,
         transactionDate,
         note,
+        counterparty,
+        dueDate,
         isRecurring,
         transferGroupId,
         counterWalletId,

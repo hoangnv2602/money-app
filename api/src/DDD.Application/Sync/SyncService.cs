@@ -178,6 +178,8 @@ public class SyncService : ISyncService
         TransactionType = (int)t.TransactionType,
         TransactionDate = t.TransactionDate,
         Note = t.Note,
+        Counterparty = t.Counterparty,
+        DueDate = t.DueDate,
         TransferGroupId = t.TransferGroupId,
         CounterWalletId = t.CounterWalletId,
         IsRecurring = t.RecurringRuleId.HasValue,

@@ -245,6 +245,7 @@ public class TransactionService : ITransactionService
             Note = request.Note,
             CreatedByCustomerId = _guard.ViewerId
         };
+        ApplyDebtInfo(transaction, request.Counterparty, request.DueDate);
 
         await _transactionRepository.AddAsync(transaction);
         QueueNotice(transaction, WalletActivityKind.Created);
@@ -373,6 +374,7 @@ public class TransactionService : ITransactionService
         }
         if (request.TransactionDate.HasValue) transaction.TransactionDate = request.TransactionDate.Value;
         if (request.Note != null) transaction.Note = request.Note;
+        ApplyDebtInfo(transaction, request.Counterparty, request.DueDate);
 
         transaction.UpdatedAt = DateTime.UtcNow;
 
@@ -473,6 +475,40 @@ public class TransactionService : ITransactionService
             throw new ForbiddenAccessException("Chỉ chủ ví mới điều chỉnh được số dư.");
     }
 
+    /// <summary>
+    /// Đổi một khoản cho vay thành khoản chi thì tên và hạn trả phải mất theo. Bỏ qua chứ không
+    /// báo lỗi: app ghi trước gửi sau, báo lỗi ở đây là hàng đợi của họ kẹt lại.
+    /// </summary>
+    private static void ApplyDebtInfo(Transaction transaction, string? counterparty, DateTime? dueDate)
+    {
+        if (!transaction.TransactionType.IsDebt())
+        {
+            transaction.Counterparty = null;
+            transaction.DueDate = null;
+            return;
+        }
+
+        if (counterparty != null)
+        {
+            var name = counterparty.Trim();
+            if (name.Length > MaxCounterpartyLength)
+                throw new ArgumentException($"Tên người vay/cho vay không được dài quá {MaxCounterpartyLength} ký tự.");
+
+            transaction.Counterparty = name.Length == 0 ? null : name;
+        }
+
+        if (dueDate is not { } due) return;
+
+        if (due == DateTime.MinValue)
+        {
+            transaction.DueDate = null;
+            return;
+        }
+
+        EnsureHasTimeZone(due, "Hạn trả");
+        transaction.DueDate = due;
+    }
+
     private static void EnsureAmountPositive(decimal amount)
     {
         if (amount <= 0)
@@ -497,6 +533,7 @@ public class TransactionService : ITransactionService
     /// <summary>Giới hạn của cột trong DB, xem TransactionConfiguration.</summary>
     private const int MaxDescriptionLength = 255;
     private const int MaxNoteLength = 500;
+    private const int MaxCounterpartyLength = 100;
 
     /// <summary>
     /// Kiểm độ dài trước khi xuống DB. Để Postgres tự chặn thì lỗi về là 22001, và người
@@ -578,6 +615,8 @@ public class TransactionService : ITransactionService
             TransactionTypeName = t.TransactionType.DisplayName(),
             TransactionDate = t.TransactionDate,
             Note = t.Note,
+            Counterparty = t.Counterparty,
+            DueDate = t.DueDate,
             TransferGroupId = t.TransferGroupId,
             CounterWalletId = t.CounterWalletId,
             CounterWalletName = t.CounterWallet?.Name,

@@ -29,7 +29,7 @@ void main() {
   test('có BOM và dòng tiêu đề tiếng Việt', () {
     final csv = TransactionCsvExporter.build([], {});
 
-    expect(csv, startsWith('﻿Ngày,Ví,Loại giao dịch,Danh mục,Số tiền,Đơn vị tiền,Ghi chú'));
+    expect(csv, startsWith('﻿Ngày,Ví,Loại giao dịch,Danh mục,Số tiền,Đơn vị tiền,Ghi chú,Người vay/cho vay,Hạn trả'));
   });
 
   test('chi tiêu ra số âm, thu nhập ra số dương — khớp chiều số dư ví', () {

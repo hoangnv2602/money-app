@@ -36,7 +36,7 @@ class AppDatabase extends _$AppDatabase {
   /// v12: ví người khác chia sẻ cho mình — quyền, tên chủ ví, người ghi giao dịch, và danh
   /// mục riêng của chủ ví.
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   // For testing
   AppDatabase.forTesting(super.e);
@@ -225,6 +225,13 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(categoriesTable, categoriesTable.ownerId);
           }
         }
+
+        if (from < 13 &&
+            await _hasTable('transactions_table') &&
+            !await _hasColumn('transactions_table', 'counterparty')) {
+          await m.addColumn(transactionsTable, transactionsTable.counterparty);
+          await m.addColumn(transactionsTable, transactionsTable.dueDate);
+        }
       },
     );
   }
@@ -284,6 +291,10 @@ class TransactionsTable extends Table with _SyncColumns {
   TextColumn get note => text().nullable()();
   TextColumn get transferGroupId => text().nullable()();
   TextColumn get counterWalletId => text().nullable()();
+
+  /// Người vay hoặc cho vay và ngày hẹn trả, chỉ có ở khoản vay/nợ.
+  TextColumn get counterparty => text().nullable()();
+  DateTimeColumn get dueDate => dateTime().nullable()();
 
   /// Tên người ghi trong ví dùng chung; null = chính mình ghi.
   TextColumn get createdByName => text().nullable()();

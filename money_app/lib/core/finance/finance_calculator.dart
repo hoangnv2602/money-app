@@ -13,6 +13,8 @@
 /// Sửa bất cứ quy tắc nào ở đây thì phải sửa cả bên API và chạy lại bộ test đối chiếu.
 library;
 
+import 'debt_balance.dart';
+
 /// Loại giao dịch, giữ đúng số của `DDD.Domain.Entities.TransactionType`.
 class TxnType {
   const TxnType._();
@@ -65,6 +67,10 @@ class TxnRow {
   final int type;
   final DateTime date;
 
+  /// Người vay hoặc cho vay, và ngày hẹn trả. Chỉ có ở khoản vay/nợ.
+  final String? counterparty;
+  final DateTime? dueDate;
+
   /// Loại tiền của ví chứa giao dịch này.
   final String currency;
 
@@ -80,6 +86,8 @@ class TxnRow {
     required this.amount,
     required this.type,
     required this.date,
+    this.counterparty,
+    this.dueDate,
     required this.currency,
     this.isDeleted = false,
     this.isShared = false,
@@ -313,6 +321,77 @@ class FinanceCalculator {
 
     return delta;
   }
+
+  static bool _isOwnDebt(TxnRow row, DateTime now) =>
+      !row.isDeleted &&
+      !row.isShared &&
+      (row.type == TxnType.debt || row.type == TxnType.debtOut) &&
+      !row.date.isAfter(now);
+
+  /// Còn nợ nhau bao nhiêu với từng người, tách riêng từng loại tiền.
+  ///
+  /// Chỉ cần chiều tiền chứ không cần biết "cho vay" hay "trả nợ": đưa cho họ nhiều hơn
+  /// nhận về thì họ nợ mình, và ngược lại. Khoản ghi trước cho ngày sau chưa xảy ra nên
+  /// chưa tính.
+  static List<DebtBalance> debts({required Iterable<TxnRow> rows, required DateTime now}) {
+    final groups = <(String, String), List<TxnRow>>{};
+    for (final row in rows) {
+      final name = DebtBalance.keyOf(row.counterparty ?? '');
+      if (name.isEmpty || !_isOwnDebt(row, now)) continue;
+      groups.putIfAbsent((name, row.currency), () => []).add(row);
+    }
+
+    final result = <DebtBalance>[];
+    for (final group in groups.values) {
+      group.sort((a, b) => a.date.compareTo(b.date));
+      final net = group.fold(0, (sum, r) => sum - TxnType.balanceSign(r.type) * r.amount);
+
+      result.add(DebtBalance(
+        // Cách viết của lần ghi gần nhất.
+        name: group.last.counterparty!.trim(),
+        currency: group.last.currency,
+        net: net,
+        walletId: group.last.walletId,
+        dueDate: _nearestDue(group, net),
+      ));
+    }
+
+    // Khoản có hạn gần nhất lên đầu, rồi tới số tiền lớn.
+    return result
+      ..sort((a, b) => switch ((a.dueDate, b.dueDate)) {
+            (final x?, final y?) => x.compareTo(y),
+            (_?, null) => -1,
+            (null, _?) => 1,
+            _ => b.net.abs().compareTo(a.net.abs()),
+          });
+  }
+
+  /// Khoản cũ được trả trước: đã trả đủ khoản tháng 1 thì hạn của nó không còn nghĩa nữa.
+  static DateTime? _nearestDue(List<TxnRow> group, int net) {
+    if (net == 0) return null;
+
+    final direction = net > 0 ? TxnType.debtOut : TxnType.debt;
+    var paid = group
+        .where((r) => r.type != direction)
+        .fold(0, (sum, r) => sum + r.amount);
+
+    DateTime? nearest;
+    for (final row in group.where((r) => r.type == direction)) {
+      if (paid >= row.amount) {
+        paid -= row.amount;
+        continue;
+      }
+      paid = 0;
+      final due = row.dueDate;
+      if (due != null && (nearest == null || due.isBefore(nearest))) nearest = due;
+    }
+    return nearest;
+  }
+
+  /// Khoản vay/nợ chưa ghi tên người, nên không nằm trong [debts].
+  static int unnamedDebtCount({required Iterable<TxnRow> rows, required DateTime now}) => rows
+      .where((r) => _isOwnDebt(r, now) && (r.counterparty ?? '').trim().isEmpty)
+      .length;
 
   /// Số đã tiêu của một ngân sách trong kỳ [startDate]..[endDate] (bao gồm cả hai đầu).
   ///

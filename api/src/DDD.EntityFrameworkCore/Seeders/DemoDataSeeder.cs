@@ -371,9 +371,10 @@ public class DemoDataSeeder
         list.Add(Tx(thisMonth.AddDays(11), CashWalletId, FoodCategoryId, 188_000m, TransactionType.Expense, now, "Cà thẻ: mắm nha trang 584"));
         list.Add(Tx(thisMonth.AddDays(12), CashWalletId, FoodCategoryId, 680_000m, TransactionType.Expense, now, "Ăn tối gia đình"));
         list.Add(Tx(thisMonth.AddDays(13), EWalletId, HealthCategoryId, 350_000m, TransactionType.Expense, now, "Mua thuốc"));
-        list.Add(Tx(thisMonth.AddDays(14), CashWalletId, BorrowCategoryId, 2_000_000m, TransactionType.Debt, now, "Mượn bạn tiền mặt"));
-        list.Add(Tx(thisMonth.AddDays(16), BankWalletId, RepayDebtCategoryId, 1_000_000m, TransactionType.DebtOut, now, "Trả góp bạn"));
-        list.Add(Tx(thisMonth.AddDays(17), BankWalletId, CollectDebtCategoryId, 500_000m, TransactionType.Debt, now, "Bạn trả lại tiền"));
+        list.Add(Tx(thisMonth.AddDays(14), CashWalletId, BorrowCategoryId, 2_000_000m, TransactionType.Debt, now, "Mượn tiền mặt", "Minh", thisMonth.AddMonths(1).AddDays(9)));
+        list.Add(Tx(thisMonth.AddDays(16), BankWalletId, RepayDebtCategoryId, 1_000_000m, TransactionType.DebtOut, now, "Trả bớt", "Minh"));
+        list.Add(Tx(thisMonth.AddDays(17), BankWalletId, CollectDebtCategoryId, 500_000m, TransactionType.Debt, now, "Trả lại một phần", "Lan"));
+        list.Add(Tx(thisMonth.AddDays(2), BankWalletId, LendMoneyCategoryId, 1_500_000m, TransactionType.DebtOut, now, "Cho mượn đóng học phí", "Lan", thisMonth.AddDays(24)));
         list.Add(Tx(thisMonth.AddDays(15), CashWalletId, KidsCategoryId, 290_000m, TransactionType.Expense, now, "Đồ chơi cho con"));
         list.Add(Tx(thisMonth.AddDays(9), EWalletId, EntertainCategoryId, 240_000m, TransactionType.Expense, now, "Vé xem phim"));
 
@@ -413,12 +414,15 @@ public class DemoDataSeeder
     /// </summary>
     private static Transaction Tx(
         DateTime date, Guid walletId, Guid categoryId,
-        decimal amount, TransactionType type, DateTime now, string note) => new()
+        decimal amount, TransactionType type, DateTime now, string note,
+        string? counterparty = null, DateTime? dueDate = null) => new()
         {
             WalletId = walletId,
             CategoryId = categoryId,
             Description = CategoryNames[categoryId],
             Note = note,
+            Counterparty = counterparty,
+            DueDate = dueDate,
             Amount = amount,
             TransactionType = type,
             TransactionDate = date,

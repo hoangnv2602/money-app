@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_log.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../subscription/domain/entities/subscription_categories.dart';
 import '../../../subscription/domain/repositories/subscription_repository.dart';
-import '../../../../core/widgets/coming_soon_badge.dart';
 import '../../domain/entities/wallet.dart';
 import '../cubit/wallet_cubit.dart';
 import 'wallet_form_page.dart';
@@ -33,8 +33,28 @@ class _AddWalletPageContent extends StatefulWidget {
 class _AddWalletPageContentState extends State<_AddWalletPageContent> {
   WalletType? _selectedType;
 
-  /// Đang chờ kết quả kiểm tra thanh toán — chặn bấm thêm lần trong lúc chờ mạng.
-  bool _checkingPayment = false;
+  /// Liên kết ngân hàng chưa mở bán nên ẩn đi, chỉ ai đã được cấp gói mới thấy.
+  bool _bankAvailable = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkBankLinking();
+  }
+
+  /// Kiểm tra thẳng qua repository thay vì đọc trạng thái đã tải sẵn của một
+  /// [SubscriptionCubit]: gói có thể vừa được admin cấp, đọc cache cũ sẽ
+  /// giấu nhầm với người đang có gói.
+  Future<void> _checkBankLinking() async {
+    try {
+      final subscription = await sl<SubscriptionRepository>()
+          .getSubscription(category: SubscriptionCategories.bankLinking);
+      if (mounted && (subscription?.isActive ?? false)) setState(() => _bankAvailable = true);
+    } catch (e) {
+      // Mất mạng thì vẫn tạo được các loại ví khác, không cần báo lỗi ở đây.
+      AppLog.info('Chưa kiểm tra được gói liên kết ngân hàng: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,14 +96,16 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
                     color: const Color(0xFF22C55E),
                   ),
                   const SizedBox(height: 12),
-                  _buildWalletTypeCard(
-                    type: WalletType.bank,
-                    title: l10n.walletTypeBank,
-                    subtitle: l10n.walletTypeBankSubtitle,
-                    icon: Icons.link,
-                    color: const Color(0xFF14B8A6),
-                  ),
-                  const SizedBox(height: 12),
+                  if (_bankAvailable) ...[
+                    _buildWalletTypeCard(
+                      type: WalletType.bank,
+                      title: l10n.walletTypeBank,
+                      subtitle: l10n.walletTypeBankSubtitle,
+                      icon: Icons.link,
+                      color: const Color(0xFF14B8A6),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   _buildWalletTypeCard(
                     type: WalletType.eWallet,
                     title: l10n.walletTypeEWallet,
@@ -108,33 +130,9 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
     );
   }
 
-  /// Ví ngân hàng là ví liên kết, chưa mở bán: chỉ ai đã được cấp gói mới vào được.
-  ///
-  /// Kiểm tra thẳng qua repository thay vì đọc trạng thái đã tải sẵn của một
-  /// [SubscriptionCubit]: gói có thể vừa được admin cấp, đọc cache cũ sẽ
-  /// chặn nhầm người đang có gói.
   Future<void> _onSelectType(WalletType type) async {
-    if (type != WalletType.bank) {
-      setState(() => _selectedType = type);
-      await _openWalletForm(type);
-      return;
-    }
-
-    if (_checkingPayment) return;
-    setState(() => _checkingPayment = true);
-
-    final subscription = await sl<SubscriptionRepository>()
-        .getSubscription(category: SubscriptionCategories.bankLinking);
-
-    if (!mounted) return;
-    setState(() => _checkingPayment = false);
-
-    if (subscription?.isActive ?? false) {
-      setState(() => _selectedType = type);
-      await _openWalletForm(type);
-    } else {
-      _showComingSoonDialog();
-    }
+    setState(() => _selectedType = type);
+    await _openWalletForm(type);
   }
 
   /// Mở tiếp sheet form ví, chồng lên trên sheet chọn loại này — giống cách
@@ -146,24 +144,6 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
     );
   }
 
-  void _showComingSoonDialog() {
-    final l10n = AppLocalizations.of(context)!;
-
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.comingSoon),
-        content: Text(l10n.bankWalletComingSoonMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(l10n.close),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildWalletTypeCard({
     required WalletType type,
     required String title,
@@ -172,10 +152,9 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
     required Color color,
   }) {
     final isSelected = _selectedType == type;
-    final isChecking = _checkingPayment && type == WalletType.bank;
 
     return GestureDetector(
-      onTap: isChecking ? null : () => _onSelectType(type),
+      onTap: () => _onSelectType(type),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         height: 96,
@@ -248,22 +227,10 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    if (type == WalletType.bank) ...[
-                      const ComingSoonBadge(),
-                      const SizedBox(width: 8),
-                    ],
-                    // Ví ngân hàng: đổi thành vòng xoay trong lúc chờ kiểm tra thanh
-                    // toán, không thì bấm vào không thấy phản hồi gì suốt lúc chờ mạng.
-                    isChecking
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Icon(
-                            Icons.chevron_right,
-                            color: isSelected ? color : AppTheme.textSecondary.withValues(alpha: 0.5),
-                          ),
+                    Icon(
+                      Icons.chevron_right,
+                      color: isSelected ? color : AppTheme.textSecondary.withValues(alpha: 0.5),
+                    ),
                   ],
                 ),
               ),

@@ -27,7 +27,7 @@ void main() {
   HomeRepositoryImpl repository([AppException? error]) => HomeRepositoryImpl(
         _Failing(error ?? const AppException('Mất mạng', isOffline: true)),
         HomeLocalDataSource(
-          FinanceService(FinanceLocalDataSourceImpl(db), db),
+          FinanceService(FinanceLocalDataSourceImpl(db), db, clock: () => now),
           WalletLocalDataSourceImpl(db),
           TransactionLocalDataSourceImpl(db),
           CategoryLocalDataSourceImpl(db),
@@ -77,14 +77,14 @@ void main() {
     final result = await repository().getOverview();
 
     expect((result.month, result.currency), (8, 'VND'));
-    expect((result.totalIncome, result.totalExpense), (1000, 300));
+    expect((result.totalIncome, result.totalExpense), (1000, 370));
     expect(result.previousMonthExpense, 200);
-    expect(result.averageDailyExpense, 15);
-    expect(result.topSpending.single.amount, 300);
+    expect(result.averageDailyExpense, 370 / 20);
+    expect(result.topSpending.single.amount, 370);
     expect(result.topSpending.single.percent, 100);
     expect(result.recentTransactions, hasLength(5));
     expect(result.recentTransactions.first.categoryName, 'Ăn uống');
-    expect(result.balances.map((b) => (b.currency, b.total)), [('USD', -40), ('VND', -70 + 1000 - 300 - 500 - 200)]);
+    expect(result.balances.map((b) => (b.currency, b.total)), [('USD', -40), ('VND', -70 + 1000 - 300 - 200)]);
     expect(result.excludedWalletCount, 1);
   });
 

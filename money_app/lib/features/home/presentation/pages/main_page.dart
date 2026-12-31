@@ -69,6 +69,14 @@ class _MainPageState extends State<MainPage> {
   /// nguồn cùng kích hoạt, và hàng đợi sẽ bị gửi trùng.
   bool _syncing = false;
 
+  /// Máy này chưa từng tải dữ liệu của tài khoản: các bảng còn trống nên mọi thẻ sẽ hiện 0 đ
+  /// và "Chưa có ví nào", người dùng tưởng mất dữ liệu. Hiện vòng quay tới khi tải xong.
+  bool _firstSync = false;
+
+  /// Ngày đang hiển thị — số dư tính tới hết hôm nay nên sang ngày mới phải tính lại, dù
+  /// không có giao dịch nào đổi.
+  DateTime _shownDay = DateUtils.dateOnly(DateTime.now());
+
   @override
   void initState() {
     super.initState();
@@ -104,14 +112,25 @@ class _MainPageState extends State<MainPage> {
     if (_syncing) return;
     _syncing = true;
 
-    final outcome = await sl<SyncEngine>().syncNow();
+    final engine = sl<SyncEngine>();
+    if (await engine.cursor == null && mounted) setState(() => _firstSync = true);
+
+    final outcome = await engine.syncNow();
     _syncing = false;
+    if (!mounted) return;
+
+    final today = DateUtils.dateOnly(DateTime.now());
+    final newDay = today != _shownDay;
+    _shownDay = today;
 
     // Có dữ liệu mới về thì nạp lại những gì đang hiện; không thì để yên cho khỏi nháy.
-    if (!mounted || !outcome.changedAnything) return;
+    if (outcome.changedAnything || newDay) {
+      final home = _homeCubit.load();
+      await _walletCubit.loadWallets();
+      if (_firstSync) await home;
+    }
 
-    _homeCubit.load();
-    _walletCubit.loadWallets();
+    if (mounted && _firstSync) setState(() => _firstSync = false);
   }
 
   /// Tải nhắc nhở một lượt để máy đặt lịch báo: nhắc nhở có thể vừa tạo ở máy khác, hoặc
@@ -518,6 +537,8 @@ class _MainPageState extends State<MainPage> {
               ],
             );
           }
+
+          if (_firstSync) return const Center(child: CircularProgressIndicator());
 
           return SingleChildScrollView(
             // Luôn cuộn được để kéo-làm-mới hoạt động cả khi nội dung ngắn.

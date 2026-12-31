@@ -45,10 +45,13 @@ public interface ITransactionRepository
         int page = 1,
         int pageSize = 50);
 
-    /// <summary>Tổng phát sinh của ví — chưa gồm số dư ban đầu của ví.</summary>
+    /// <summary>
+    /// Tổng phát sinh của ví tới hết hôm nay — chưa gồm số dư ban đầu của ví. Khoản ghi trước
+    /// cho ngày sau chưa làm tiền rời khỏi ví.
+    /// </summary>
     Task<decimal> GetNetAmountByWalletIdAsync(Guid walletId);
 
-    /// <summary>Tổng phát sinh của nhiều ví cùng lúc, tránh N+1 khi liệt kê ví.</summary>
+    /// <summary>Như <see cref="GetNetAmountByWalletIdAsync"/> cho nhiều ví cùng lúc, tránh N+1.</summary>
     Task<IReadOnlyDictionary<Guid, decimal>> GetNetAmountByWalletIdsAsync(IEnumerable<Guid> walletIds);
 
     /// <summary>
@@ -70,7 +73,7 @@ public interface ITransactionRepository
     Task<Transaction?> GetByRecurringRuleOccurrenceAsync(Guid recurringRuleId, DateTime occurrence);
 
     /// <summary>
-    /// Tổng thu và tổng chi trong tháng của mọi ví cùng loại tiền. Hai vế chuyển tiền
+    /// Tổng thu và tổng chi trong tháng của mọi ví cùng loại tiền, gồm cả vay/nợ. Hai vế chuyển tiền
     /// bị loại vì chúng chỉ dịch chuyển tiền trong nội bộ người dùng.
     /// </summary>
     Task<(decimal income, decimal expense)> GetMonthlyTotalsAsync(

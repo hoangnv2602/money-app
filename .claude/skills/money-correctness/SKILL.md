@@ -40,7 +40,7 @@ Số dư ví thì dùng `BalanceSign()` của từng loại, đừng tự đoán
 
 ## 5. Số dư là số tính ra, không phải số lưu sẵn
 
-`Số dư ví = InitialBalance + tổng phát sinh`. Không tạo cột `Balance` cập nhật dần — nó sẽ lệch ngay
+`Số dư ví = InitialBalance + tổng phát sinh tới hết hôm nay`. Không tạo cột `Balance` cập nhật dần — nó sẽ lệch ngay
 lần sửa hoặc xoá giao dịch đầu tiên. Tiến độ mục tiêu tiết kiệm cũng lấy từ số dư ví theo đúng lý do này.
 
 ## Cách kiểm chứng

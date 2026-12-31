@@ -183,6 +183,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
         currency: currency,
         walletId: walletId,
         countedOnly: true,
+        end: sl<FinanceService>().endOfToday,
       )).$2;
 
   TabController _newTabController() {

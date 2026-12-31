@@ -121,6 +121,9 @@ void main() {
 
     final local = TransactionLocalDataSourceImpl(db);
     await local.saveTransaction(transaction);
+    await db.into(db.walletsTable).insert(
+        WalletsTableCompanion.insert(walletId: 'w-1', name: 'Tiền mặt'));
+    sl.registerSingleton<FinanceService>(FinanceService(FinanceLocalDataSourceImpl(db), db));
 
     final repository = TransactionRepositoryImpl(
       remoteDataSource: _OfflineRemote(),
@@ -166,10 +169,32 @@ void main() {
     await pumpDetail(tester);
 
     expect(find.text('Cà phê'), findsOneWidget);
-    expect(find.text('25.000'), findsOneWidget);
+    expect(find.text('-25.000 đ'), findsOneWidget);
     expect(find.text('Tiền mặt'), findsOneWidget);
     expect(find.text('Cà phê với khách'), findsOneWidget);
     expect(find.textContaining('tháng 7 2026'), findsOneWidget);
+  });
+
+  testWidgets('trả nợ là tiền ra: dấu trừ, màu đỏ', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: TransactionDetailPage(
+        transaction: Transaction(
+          id: 'tx-3',
+          walletId: 'w-1',
+          description: 'Trả nợ',
+          amount: 1000000,
+          type: TransactionType.debtOut,
+          transactionDate: DateTime(2026, 8, 3),
+          createdAt: DateTime(2026, 8, 3),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<Text>(find.text('-1.000.000 đ')).style?.color, Colors.red);
   });
 
   testWidgets('có đủ ba hành động: Sửa, Sao chép, Xoá', (tester) async {

@@ -20,11 +20,17 @@ void main() {
   late Map<String, Map<String, dynamic>> walletsById;
   late DateTime capturedAt;
 
+  /// Hết ngày chụp theo giờ Việt Nam — mốc API dùng để tính số dư (`VietnamDay`).
+  late DateTime endOfCapturedDay;
+
   setUpAll(() {
     final file = File('test/fixtures/api_snapshot.json');
     snapshot = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
 
     capturedAt = DateTime.parse(snapshot['_capturedAt'] as String).toUtc();
+    final day = capturedAt.add(const Duration(hours: 7));
+    endOfCapturedDay =
+        DateTime.utc(day.year, day.month, day.day + 1).subtract(const Duration(hours: 7, seconds: 1));
 
     walletsById = {
       for (final w in snapshot['wallets'] as List)
@@ -53,6 +59,7 @@ void main() {
         walletId: w['id'] as String,
         initialBalance: Money.toStorage((w['initialBalance'] as num).toDouble()),
         rows: rows,
+        upTo: endOfCapturedDay,
       );
 
       expect(
@@ -154,6 +161,7 @@ void main() {
         walletId: walletId,
         initialBalance: Money.toStorage((wallet['initialBalance'] as num).toDouble()),
         rows: rows,
+        upTo: endOfCapturedDay,
       );
 
       final targetAmount = Money.toStorage((g['targetAmount'] as num).toDouble());
@@ -283,9 +291,9 @@ void main() {
       );
       expect(
         FinanceCalculator.walletBalance(
-            walletId: first.walletId, initialBalance: 0, rows: withDeleted),
+            walletId: first.walletId, initialBalance: 0, rows: withDeleted, upTo: endOfCapturedDay),
         FinanceCalculator.walletBalance(
-            walletId: first.walletId, initialBalance: 0, rows: rows),
+            walletId: first.walletId, initialBalance: 0, rows: rows, upTo: endOfCapturedDay),
       );
     });
   });

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/finance/finance_service.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_date_format.dart';
@@ -43,11 +44,16 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
   void initState() {
     super.initState();
     _transaction = widget.transaction;
+    _loadCurrencies();
   }
 
-  bool get _isOutgoing =>
-      _transaction.type == TransactionType.expense ||
-      _transaction.type == TransactionType.transferOut;
+  /// Giao dịch không mang loại tiền, phải hỏi ví của nó. Trống thì chưa gắn đơn vị.
+  Map<String, String> _currencies = const {};
+
+  Future<void> _loadCurrencies() async {
+    final currencies = await sl<FinanceService>().walletCurrencies();
+    if (mounted) setState(() => _currencies = currencies);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +100,12 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
   }
 
   Widget _buildSummaryCard() {
-    final amount = AppMoneyFormat.decimal(_transaction.amount);
+    final isOutgoing = _transaction.type.isOutgoing;
+    final amount = AppMoneyFormat.signed(
+      _transaction.amount,
+      _currencies[_transaction.walletId] ?? '',
+      positive: !isOutgoing,
+    );
     final dateFormat =
         DateFormat('EEEE, d MMMM y', Localizations.localeOf(context).languageCode);
 
@@ -140,10 +151,10 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
             style: TextStyle(
               fontSize: 34,
               fontWeight: FontWeight.bold,
-              // Chuyển tiền để màu trung tính: nó không phải khoản thu hay chi.
-              color: _transaction.isTransfer
+              // Chuyển tiền và điều chỉnh số dư để màu trung tính: không phải khoản thu hay chi.
+              color: _transaction.isTransfer || _transaction.isAdjustment
                   ? AppTheme.textPrimary
-                  : (_isOutgoing ? Colors.red : Colors.green),
+                  : (isOutgoing ? Colors.red : Colors.green),
             ),
           ),
           const SizedBox(height: 16),

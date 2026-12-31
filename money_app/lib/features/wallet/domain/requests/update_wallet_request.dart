@@ -1,3 +1,5 @@
+import '../entities/wallet.dart';
+
 /// Trùng với `UpdateWalletRequest` bên api/src/DDD.Application.Contracts/Wallets/.
 ///
 /// Trường nào null là "không đổi" — nên `toJson` bỏ hẳn khoá đó khỏi payload.
@@ -41,6 +43,28 @@ class UpdateWalletRequest {
     this.targetAmount,
     this.targetDate,
   });
+
+  /// Ví sau khi sửa, theo đúng cách `WalletService.UpdateAsync` bên api/ hiểu các giá trị "xoá".
+  Wallet applyTo(Wallet wallet) => Wallet(
+        id: wallet.id,
+        customerId: wallet.customerId,
+        name: name ?? wallet.name,
+        balance: wallet.balance,
+        initialBalance: initialBalance ?? wallet.initialBalance,
+        currency: wallet.currency,
+        color: color ?? wallet.color,
+        walletType: wallet.walletType,
+        bankName: bankName ?? wallet.bankName,
+        note: note ?? wallet.note,
+        isDefault: isDefault ?? wallet.isDefault,
+        isActive: isActive ?? wallet.isActive,
+        excludeFromTotal: excludeFromTotal ?? wallet.excludeFromTotal,
+        createdAt: wallet.createdAt,
+        targetAmount: targetAmount == 0 ? null : targetAmount ?? wallet.targetAmount,
+        targetDate: targetDate == clearTargetDate ? null : targetDate ?? wallet.targetDate,
+        sharePermission: wallet.sharePermission,
+        ownerName: wallet.ownerName,
+      );
 
   Map<String, dynamic> toJson() => {
         if (name != null) 'name': name,

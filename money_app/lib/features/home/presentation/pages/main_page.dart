@@ -63,6 +63,7 @@ class _MainPageState extends State<MainPage> {
 
   StreamSubscription<bool>? _connectionSub;
   late final AppLifecycleListener _lifecycle;
+  Timer? _poll;
 
   /// Chặn hai lượt đồng bộ chạy chồng nhau: vào app đúng lúc mạng vừa có lại thì cả hai
   /// nguồn cùng kích hoạt, và hàng đợi sẽ bị gửi trùng.
@@ -78,9 +79,10 @@ class _MainPageState extends State<MainPage> {
     _syncInBackground();
     _prepareOfflineUse();
     sl<WalletInvitationCubit>().start();
-    _lifecycle = AppLifecycleListener(onResume: _onResume);
+    _lifecycle = AppLifecycleListener(onResume: _onResume, onHide: _stopPolling);
+    _startPolling();
 
-    _sharedWalletTick.addListener(_onResume);
+    _remoteChangeTick.addListener(_onResume);
     _pendingRoute.addListener(_openPendingRoute);
     WidgetsBinding.instance.addPostFrameCallback((_) => _openPendingRoute());
 
@@ -133,7 +135,7 @@ class _MainPageState extends State<MainPage> {
 
   ValueNotifier<String?> get _pendingRoute => PushNotificationService.instance.pendingRoute;
 
-  ValueNotifier<int> get _sharedWalletTick => PushNotificationService.instance.sharedWalletTick;
+  ValueNotifier<int> get _remoteChangeTick => PushNotificationService.instance.remoteChangeTick;
 
   void _openPendingRoute() {
     final route = _pendingRoute.value;
@@ -146,14 +148,27 @@ class _MainPageState extends State<MainPage> {
   /// Mở lại app từ nền: người dùng chung ví có thể vừa ghi gì đó, và lời mời có thể vừa tới
   /// — nhất là khi người dùng vừa đọc email mời xong rồi quay lại đây.
   void _onResume() {
+    _startPolling();
     _syncInBackground();
     sl<WalletInvitationCubit>().load();
   }
 
+  /// Máy khác vừa ghi thì push báo ngay, nhưng web không có push và người dùng có thể đã tắt
+  /// thông báo. Chỉ hỏi khi app đang hiện để khỏi tốn pin.
+  void _startPolling() {
+    _poll ??= Timer.periodic(const Duration(minutes: 1), (_) => _syncInBackground());
+  }
+
+  void _stopPolling() {
+    _poll?.cancel();
+    _poll = null;
+  }
+
   @override
   void dispose() {
+    _stopPolling();
     _lifecycle.dispose();
-    _sharedWalletTick.removeListener(_onResume);
+    _remoteChangeTick.removeListener(_onResume);
     _pendingRoute.removeListener(_openPendingRoute);
     _connectionSub?.cancel();
     _homeCubit.close();

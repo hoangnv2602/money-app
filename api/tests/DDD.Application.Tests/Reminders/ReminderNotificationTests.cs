@@ -38,6 +38,7 @@ public class ReminderNotificationTests
             Substitute.For<DDD.Customers.ICustomerRepository>(),
             Substitute.For<DDD.Budgets.IBudgetRepository>(),
             Substitute.For<DDD.Transactions.ITransactionRepository>(),
+            Substitute.For<DDD.Wallets.IWalletRepository>(),
             new WalletActivityQueue(),
             Substitute.For<IPushNotificationService>(),
             NullLogger<PushDispatchService>.Instance);

@@ -22,4 +22,10 @@ public interface ICurrentUser
     string? Role { get; }
 
     bool IsAdmin { get; }
+
+    /// <summary>
+    /// Id máy đang gọi, do app tự khai trong header. Chỉ dùng để khỏi báo lại cho chính máy
+    /// vừa ghi; không được dùng để cấp quyền vì ai cũng khai được.
+    /// </summary>
+    string? DeviceId { get; }
 }

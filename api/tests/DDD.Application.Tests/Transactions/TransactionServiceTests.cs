@@ -234,6 +234,50 @@ public class TransactionServiceTests
     }
 
     [Fact]
+    public async Task Transfer_keeps_client_ids_and_resending_does_not_move_money_twice()
+    {
+        var stored = new Dictionary<Guid, Transaction>();
+        _transactions.GetByIdAsync(Arg.Any<Guid>()).Returns(c => stored.GetValueOrDefault(c.Arg<Guid>()));
+        _transactions.When(t => t.AddTransferAsync(Arg.Any<Transaction>(), Arg.Any<Transaction>())).Do(c =>
+        {
+            foreach (var leg in c.Args().Cast<Transaction>()) stored.Add(leg.Id, leg);
+        });
+        _currentUser.DeviceId.Returns("may-a");
+        var request = new CreateTransferRequest
+        {
+            OutgoingId = Guid.NewGuid(), IncomingId = Guid.NewGuid(),
+            FromWalletId = ArrangeWallet(CustomerId), ToWalletId = ArrangeWallet(CustomerId),
+            Amount = 1000, TransactionDate = DateTime.UtcNow
+        };
+
+        var first = await CreateService().CreateTransferAsync(request);
+        var second = await CreateService().CreateTransferAsync(request);
+
+        Assert.Equal((request.OutgoingId, request.IncomingId, request.OutgoingId),
+            (first.Outgoing.Id, first.Incoming.Id, first.TransferGroupId));
+        Assert.Equal((first.Outgoing.Id, first.Incoming.Id), (second.Outgoing.Id, second.Incoming.Id));
+        await _transactions.Received(1).AddTransferAsync(Arg.Any<Transaction>(), Arg.Any<Transaction>());
+        var notices = _activity.TakeActivities();
+        Assert.Equal(2, notices.Count);
+        Assert.All(notices, n => Assert.True(n is { ActorDeviceId: "may-a", IsTransfer: true }));
+    }
+
+    [Fact]
+    public async Task Transfer_refuses_only_one_client_id_or_ids_already_used_by_something_else()
+    {
+        var request = new CreateTransferRequest
+        {
+            OutgoingId = Guid.NewGuid(), Amount = 1000, TransactionDate = DateTime.UtcNow,
+            FromWalletId = ArrangeWallet(CustomerId), ToWalletId = ArrangeWallet(CustomerId)
+        };
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateTransferAsync(request));
+
+        request.IncomingId = Guid.NewGuid();
+        _transactions.GetByIdAsync(request.OutgoingId.Value).Returns(new Transaction { Id = request.OutgoingId.Value });
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateTransferAsync(request));
+    }
+
+    [Fact]
     public async Task Transfer_refuses_a_wallet_owned_by_someone_else()
     {
         var from = ArrangeWallet(CustomerId);

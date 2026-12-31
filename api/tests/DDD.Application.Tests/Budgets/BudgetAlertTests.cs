@@ -50,7 +50,7 @@ public class BudgetAlertTests
         await new PushDispatchService(
             Substitute.For<IReminderRepository>(), Substitute.For<IRecurringRuleRepository>(), _devices,
             Substitute.For<IWalletShareRepository>(), Substitute.For<ICustomerRepository>(),
-            _budgets, _transactions, new WalletActivityQueue(), _push,
+            _budgets, _transactions, Substitute.For<DDD.Wallets.IWalletRepository>(), new WalletActivityQueue(), _push,
             NullLogger<PushDispatchService>.Instance).NotifyBudgetAlertsAsync(DateTime.UtcNow);
     }
 

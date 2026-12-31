@@ -37,6 +37,9 @@ public class ResourceGuard
     /// <summary>Người đang xem; null với admin.</summary>
     public Guid? ViewerId => _currentUser.CustomerId;
 
+    /// <summary>Máy đang gọi; null khi app cũ chưa gửi.</summary>
+    public string? ViewerDeviceId => _currentUser.DeviceId;
+
     public bool IsAdmin => _currentUser.IsAdmin;
 
     /// <summary>

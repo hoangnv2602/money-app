@@ -133,7 +133,11 @@ Future<void> initializeDependencies() async {
 
   // ========== Core Services ==========
   sl.registerSingleton<ApiService>(
-    ApiService(dio: sl<Dio>(), secureStorage: sl<FlutterSecureStorage>()),
+    ApiService(
+      dio: sl<Dio>(),
+      secureStorage: sl<FlutterSecureStorage>(),
+      deviceId: () => sl<DeviceIdentity>().deviceId(),
+    ),
   );
   sl.registerLazySingleton<ExchangeRateService>(() => ExchangeRateService(sl<ApiService>()));
 

@@ -13,7 +13,9 @@ abstract class TransactionLocalDataSource {
   Future<Transaction?> getTransaction(String id);
   /// [isSynced] false = bản ghi do người dùng tạo tại máy, chưa đẩy lên được.
   Future<void> saveTransaction(Transaction transaction, {bool isSynced = true});
-  Future<void> saveTransactions(List<Transaction> transactions);
+  Future<void> saveTransactions(List<Transaction> transactions, {bool isSynced = true});
+
+  /// Xoá một vế chuyển tiền là xoá cả cặp, như server: giữ lại một vế thì ví bên kia sai số dư.
   Future<void> deleteTransaction(String id);
   Future<void> clearTransactions();
 }
@@ -84,16 +86,20 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
   }
 
   @override
-  Future<void> saveTransactions(List<Transaction> transactions) async {
-    for (final transaction in transactions) {
-      await saveTransaction(transaction);
-    }
-  }
+  Future<void> saveTransactions(List<Transaction> transactions, {bool isSynced = true}) =>
+      _database.transaction(() async {
+        for (final transaction in transactions) {
+          await saveTransaction(transaction, isSynced: isSynced);
+        }
+      });
 
   @override
   Future<void> deleteTransaction(String id) async {
+    final group = (await getTransaction(id))?.transferGroupId;
     await (_database.delete(_database.transactionsTable)
-          ..where((tbl) => tbl.transactionId.equals(id)))
+          ..where((tbl) => group == null
+              ? tbl.transactionId.equals(id)
+              : tbl.transferGroupId.equals(group)))
         .go();
   }
 

@@ -3,6 +3,15 @@ namespace DDD.Transactions;
 /// <summary>Chuyển tiền giữa hai ví của cùng một người dùng.</summary>
 public class CreateTransferRequest
 {
+    /// <summary>
+    /// Id hai vế do client sinh khi ghi lúc mất mạng: gửi lại cùng id thì nhận lại đúng cặp cũ
+    /// chứ không chuyển lần thứ hai. Phải có cả hai hoặc không có cái nào.
+    /// </summary>
+    public Guid? OutgoingId { get; set; }
+
+    /// <inheritdoc cref="OutgoingId"/>
+    public Guid? IncomingId { get; set; }
+
     public Guid FromWalletId { get; set; }
     public Guid ToWalletId { get; set; }
 

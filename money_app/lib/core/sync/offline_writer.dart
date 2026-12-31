@@ -3,8 +3,8 @@ import 'dao/sync_dao.dart';
 
 /// Ghi thẳng lên server khi có mạng, và chỉ xếp hàng khi không tới được server.
 ///
-/// Khác giao dịch và ví (luôn xếp hàng): danh mục, nhắc nhở, định kỳ có những thao tác bị
-/// server từ chối là chuyện thường ("danh mục đang được dùng"). Xếp hàng cả lúc có mạng
+/// Khác tạo/xoá giao dịch, ví và ngân sách (luôn xếp hàng): danh mục, nhắc nhở, định kỳ,
+/// chuyển tiền, sửa ví và sửa ngân sách có thể bị server từ chối ("danh mục đang được dùng"). Xếp hàng cả lúc có mạng
 /// thì người dùng tưởng đã xong, còn lời từ chối thì không ai thấy.
 class OfflineWriter {
   final SyncDao _outbox;

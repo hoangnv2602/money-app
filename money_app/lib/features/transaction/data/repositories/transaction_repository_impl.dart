@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/sync/dao/sync_dao.dart';
+import '../../../../core/sync/offline_writer.dart';
 import '../../../../core/utils/money.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/requests/create_transaction_request.dart';
@@ -29,6 +30,8 @@ class TransactionRepositoryImpl implements TransactionRepository {
   final Future<void> Function()? onQueued;
 
   final Uuid _uuid = const Uuid();
+
+  late final OfflineWriter _writer = OfflineWriter(outbox, () async => onQueued?.call());
 
   TransactionRepositoryImpl({
     required this.remoteDataSource,
@@ -206,17 +209,70 @@ class TransactionRepositoryImpl implements TransactionRepository {
     }
   }
 
-  /// Chuyển tiền đi thẳng API (cần server ghi hai vế trong một lần), nhưng kết quả
-  /// **phải** được lưu xuống máy ngay.
-  ///
-  /// Mọi thao tác khác ghi vào SQLite trước rồi mới đồng bộ, nên màn hình thấy kết quả
-  /// tức thì. Riêng chuyển tiền trước đây chỉ gọi API: đọc lại là đọc SQLite, chưa có
-  /// hai vế mới, nên khoản vừa chuyển không hiện ra và số dư ví cũng chưa đổi — phải
-  /// chờ lượt đồng bộ hoặc tự kéo làm mới.
+  /// Có mạng thì gọi thẳng để lời từ chối hiện ngay trên form; mất mạng thì ghi hai vế tại
+  /// máy rồi xếp hàng. Kết quả luôn lưu xuống máy, vì màn hình chỉ đọc SQLite.
   @override
-  Future<void> createTransfer(CreateTransferRequest request) async {
-    final legs = await remoteDataSource.createTransfer(request);
-    await localDataSource.saveTransactions(legs);
+  Future<void> createTransfer(CreateTransferRequest request) {
+    final withIds = request.withIds(
+      request.outgoingId ?? _uuid.v4(),
+      request.incomingId ?? _uuid.v4(),
+    );
+
+    return _writer.write<void>(
+      entityType: 'transfer',
+      entityId: withIds.outgoingId!,
+      action: SyncActionType.create,
+      payload: withIds.toJson(),
+      online: () async =>
+          localDataSource.saveTransactions(await remoteDataSource.createTransfer(withIds)),
+      offline: () => localDataSource.saveTransactions(_transferLegs(withIds), isSynced: false),
+    );
+  }
+
+  /// Giống `TransactionService.CreateTransferAsync` bên api/, kể cả nhãn mặc định và việc lấy
+  /// id vế đi làm mã nhóm.
+  static List<Transaction> _transferLegs(CreateTransferRequest request) {
+    final description = request.description?.trim() ?? '';
+
+    Transaction leg({
+      required String id,
+      required String walletId,
+      required String counterWalletId,
+      required double amount,
+      required TransactionType type,
+      required String label,
+    }) =>
+        Transaction(
+          id: id,
+          walletId: walletId,
+          counterWalletId: counterWalletId,
+          transferGroupId: request.outgoingId,
+          description: description.isEmpty ? label : request.description!,
+          amount: amount,
+          type: type,
+          transactionDate: request.transactionDate,
+          note: request.note,
+          createdAt: DateTime.now(),
+        );
+
+    return [
+      leg(
+        id: request.outgoingId!,
+        walletId: request.fromWalletId,
+        counterWalletId: request.toWalletId,
+        amount: request.amount,
+        type: TransactionType.transferOut,
+        label: 'Chuyển tiền',
+      ),
+      leg(
+        id: request.incomingId!,
+        walletId: request.toWalletId,
+        counterWalletId: request.fromWalletId,
+        amount: request.receivedAmount ?? request.amount,
+        type: TransactionType.transferIn,
+        label: 'Nhận tiền',
+      ),
+    ];
   }
 
   /// Sửa cũng đi qua hàng đợi như tạo và xoá.

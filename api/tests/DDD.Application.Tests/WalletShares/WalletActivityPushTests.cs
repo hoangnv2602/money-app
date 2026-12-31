@@ -22,6 +22,7 @@ public class WalletActivityPushTests
     private readonly IWalletShareRepository _shares = Substitute.For<IWalletShareRepository>();
     private readonly ICustomerRepository _customers = Substitute.For<ICustomerRepository>();
     private readonly ICustomerDeviceRepository _devices = Substitute.For<ICustomerDeviceRepository>();
+    private readonly IWalletRepository _wallets = Substitute.For<IWalletRepository>();
     private readonly WalletActivityQueue _queue = new();
     private readonly RecordingPush _push = new();
 
@@ -54,7 +55,7 @@ public class WalletActivityPushTests
     private Task FlushAsync() => new PushDispatchService(
         Substitute.For<IReminderRepository>(), Substitute.For<IRecurringRuleRepository>(), _devices,
         _shares, _customers, Substitute.For<DDD.Budgets.IBudgetRepository>(),
-        Substitute.For<DDD.Transactions.ITransactionRepository>(), _queue, _push, NullLogger<PushDispatchService>.Instance)
+        Substitute.For<DDD.Transactions.ITransactionRepository>(), _wallets, _queue, _push, NullLogger<PushDispatchService>.Instance)
         .NotifyWalletActivityAsync();
 
     private void Act(
@@ -170,6 +171,66 @@ public class WalletActivityPushTests
     public async Task Lời_mời_thu_hồi_trước_khi_gửi_thì_không_báo()
     {
         _queue.EnqueueShare(Guid.NewGuid());
+
+        await FlushAsync();
+
+        Assert.Empty(_push.Sent);
+    }
+
+    /// <summary>Minh có ba máy; máy "may-a" là máy vừa ghi.</summary>
+    private Wallet ArrangeOwnDevices(string currency = "VND")
+    {
+        List<CustomerDevice> devices =
+        [
+            new() { DeviceId = "may-a", DeviceName = "Android", FcmToken = "A" },
+            new() { DeviceId = "may-b", FcmToken = "B" },
+            new() { DeviceId = "may-c", FcmToken = "C" }
+        ];
+        _devices.GetActiveByCustomerIdAsync(_owner.Id).Returns(devices);
+        var wallet = new Wallet { CustomerId = _owner.Id, Name = "Ví", Currency = currency };
+        _wallets.GetByIdAsync(wallet.Id).Returns(wallet);
+        return wallet;
+    }
+
+    private void OwnAct(Wallet wallet, string? device, decimal amount = -50000, Guid? key = null, bool transfer = false) =>
+        _queue.Enqueue(new WalletActivity(
+            wallet.Id, _owner.Id, key ?? Guid.NewGuid(), WalletActivityKind.Created, amount, "Ăn trưa", device, transfer));
+
+    [Fact]
+    public async Task Ghi_ở_một_máy_thì_chỉ_các_máy_khác_của_mình_được_báo()
+    {
+        OwnAct(ArrangeOwnDevices(), "may-a");
+
+        await FlushAsync();
+
+        Assert.Equal(["B", "C"], _push.Sent.Select(s => s.Token));
+        Assert.All(_push.Sent, s =>
+        {
+            Assert.Equal(("Cập nhật từ Android", "Bạn đã ghi -50.000 đ · Ăn trưa"), (s.Title, s.Body));
+            Assert.Equal("own_activity", s.Data["type"]);
+        });
+    }
+
+    [Fact]
+    public async Task Chuyển_ví_chỉ_báo_một_lần_và_không_nói_là_thu_hay_chi()
+    {
+        var from = ArrangeOwnDevices();
+        var to = ArrangeOwnDevices("USD");
+        var key = Guid.NewGuid();
+        OwnAct(from, "may-b", -250000, key, transfer: true);
+        OwnAct(to, "may-b", 10, key, transfer: true);
+
+        await FlushAsync();
+
+        Assert.Equal(["A", "C"], _push.Sent.Select(s => s.Token));
+        Assert.All(_push.Sent, s => Assert.Equal(
+            ("Cập nhật từ máy khác", "Bạn đã ghi một khoản chuyển tiền"), (s.Title, s.Body)));
+    }
+
+    [Fact]
+    public async Task Không_rõ_máy_nào_ghi_thì_không_báo_các_máy_của_mình()
+    {
+        OwnAct(ArrangeOwnDevices(), device: null);
 
         await FlushAsync();
 

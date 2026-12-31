@@ -173,6 +173,7 @@ class FinanceService {
       walletId: walletId,
       start: start,
       end: end,
+      categoryParents: await _local.getCategoryParents(),
     );
   }
 

@@ -123,11 +123,43 @@ void main() {
         reason: 'phải đối chiếu đủ ${ranges.length} kỳ x (gộp + $walletCount ví)');
   });
 
+  Map<String, String> categoryParents() => {
+        for (final c in (snapshot['categories'] as List).cast<Map<String, dynamic>>())
+          if (c['parentCategoryId'] != null) c['id'] as String: c['parentCategoryId'] as String,
+      };
+
+  test('danh mục chi nhiều nhất khớp với API, danh mục con gộp vào cha', () {
+    final overview = snapshot['overview'] as Map<String, dynamic>;
+    final parents = categoryParents();
+    final start = DateTime.utc(overview['year'] as int, overview['month'] as int);
+
+    final mine = FinanceCalculator.categoryBreakdown(
+      rows: rows,
+      currency: overview['currency'] as String,
+      isIncomeSide: false,
+      start: start,
+      end: capturedAt,
+      categoryParents: parents,
+    ).where((c) => c.categoryId != null);
+
+    final fromApi = (overview['topSpending'] as List).cast<Map<String, dynamic>>();
+    expect(fromApi, isNotEmpty);
+    expect(
+      {for (final c in mine.take(fromApi.length)) c.categoryId: Money.fromStorage(c.amount)},
+      {for (final c in fromApi) c['categoryId']: (c['amount'] as num).toDouble()},
+    );
+    expect(
+      rows.any((r) =>
+          r.type == TxnType.expense &&
+          !r.date.isBefore(start) &&
+          fromApi.any((c) => c['categoryId'] == parents[r.categoryId])),
+      isTrue,
+      reason: 'dữ liệu demo phải có khoản chi ở danh mục con',
+    );
+  });
+
   test('số đã tiêu của từng ngân sách khớp với API', () {
-    final parents = <String, String>{
-      for (final c in (snapshot['categories'] as List).cast<Map<String, dynamic>>())
-        if (c['parentCategoryId'] != null) c['id'] as String: c['parentCategoryId'] as String,
-    };
+    final parents = categoryParents();
     final budgeted = {for (final b in snapshot['budgets'] as List) (b as Map)['categoryId']};
     expect(
       rows.any((r) => r.type == TxnType.expense && budgeted.contains(parents[r.categoryId])),

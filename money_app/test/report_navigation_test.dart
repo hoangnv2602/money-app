@@ -19,6 +19,7 @@ import 'package:money_app/features/home/domain/entities/home_overview.dart';
 import 'package:money_app/features/home/domain/repositories/home_repository.dart';
 import 'package:money_app/features/home/presentation/cubit/home_cubit.dart';
 import 'package:money_app/features/home/presentation/pages/category_breakdown_detail_page.dart';
+import 'package:money_app/features/home/presentation/pages/category_transactions_page.dart';
 import 'package:money_app/features/home/presentation/pages/group_report_page.dart';
 import 'package:money_app/features/home/presentation/pages/net_income_detail_page.dart';
 import 'package:money_app/features/home/presentation/pages/report_page.dart';
@@ -39,12 +40,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 final _now = DateTime.now();
 
 const _food = Category(id: 'an', name: 'Ăn uống', icon: 'restaurant', color: '#FF6B6B', type: 2);
+const _market = Category(
+    id: 'cho', name: 'Đi chợ', icon: 'shopping_cart', color: '#FF6B6B', type: 2, parentCategoryId: 'an');
 const _salary = Category(id: 'luong', name: 'Lương', icon: 'work', color: '#22C55E', type: 1);
 
 class _Categories implements CategoryRepository {
   @override
   Future<List<Category>> getCategories({bool forceRefresh = false}) async =>
-      const [_food, _salary];
+      const [_food, _market, _salary];
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -205,6 +208,20 @@ void main() {
       await tester.tap(find.byType(BackButton));
       await settle(tester);
     }
+    await close(tester);
+  });
+
+  testWidgets('chi tiết khoản chi: danh sách giao dịch gồm cả danh mục con đã gộp', (tester) async {
+    await open(tester, const ReportPage());
+    await tester.tap(find.byIcon(Icons.chevron_right).at(1));
+    await settle(tester);
+    await tester.tap(find.text('Danh sách giao dịch'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final page = tester.widget<CategoryTransactionsPage>(find.byType(CategoryTransactionsPage));
+    expect(page.categoryIds, {'an', 'cho'});
+    tester.takeException();
     await close(tester);
   });
 

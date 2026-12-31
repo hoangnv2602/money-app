@@ -47,7 +47,11 @@ lần sửa hoặc xoá giao dịch đầu tiên. Tiến độ mục tiêu tiế
 
 "Đã chi" của ngân sách "Ăn uống" tính cả khoản ghi vào "Ăn trưa", "Đi chợ". Hệ quả: ngân sách cha và
 ngân sách con **không được cộng hạn mức với nhau** (`BudgetOverview.summable`), không thì một khoản chi
-bị đếm hai lần. Báo cáo theo danh mục thì vẫn tách riêng từng danh mục.
+bị đếm hai lần.
+
+Báo cáo và "Chi tiêu nhiều nhất" cũng gộp danh mục con vào cha (`GetTopSpendingAsync` bên API,
+`FinanceCalculator.categoryBreakdown` và `HomeLocalDataSource` bên app). Từ một dòng đã gộp mở danh sách
+giao dịch thì phải lọc theo cả id danh mục con, không thì danh sách thiếu tiền so với con số vừa bấm.
 
 ## Cách kiểm chứng
 

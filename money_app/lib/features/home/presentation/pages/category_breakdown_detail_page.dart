@@ -402,9 +402,15 @@ class _CategoryBreakdownDetailPageState
   }
 
   void _openTransactionList(_CategoryBreakdownData data) {
-    final categoryIds = {
+    final shown = {
       for (final item in data.items)
         if (item.category != null) item.category!.id,
+    };
+    // Mỗi dòng đã gộp cả danh mục con, nên danh sách cũng phải có giao dịch của chúng.
+    final categoryIds = {
+      ...shown,
+      for (final c in _categoriesById.values)
+        if (shown.contains(c.parentCategoryId)) c.id,
     };
 
     Navigator.push(

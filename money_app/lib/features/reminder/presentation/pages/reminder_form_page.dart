@@ -31,7 +31,11 @@ class _RelatedOption {
 class ReminderFormPage extends StatefulWidget {
   final Reminder? reminder;
 
-  const ReminderFormPage({super.key, this.reminder});
+  /// Điền sẵn khi mở từ màn khác, ví dụ sổ nợ. Chỉ dùng lúc tạo mới.
+  final String? initialTitle;
+  final DateTime? initialDate;
+
+  const ReminderFormPage({super.key, this.reminder, this.initialTitle, this.initialDate});
 
   @override
   State<ReminderFormPage> createState() => _ReminderFormPageState();
@@ -76,8 +80,16 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
       _remindAt = reminder.remindAt;
     } else {
       // Mặc định nhắc 9h sáng mai — giờ tròn dễ đọc hơn là "đúng lúc này ngày mai".
-      final tomorrow = DateTime.now().add(const Duration(days: 1));
+      final now = DateTime.now();
+      final tomorrow = now.add(const Duration(days: 1));
       _remindAt = DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 9);
+      _titleController.text = widget.initialTitle ?? '';
+
+      if (widget.initialDate case final date?) {
+        final morning = DateTime(date.year, date.month, date.day, 9);
+        // Hạn đã qua thì nhắc vào lúc đó là không bao giờ nhắc.
+        if (morning.isAfter(now)) _remindAt = morning;
+      }
     }
   }
 

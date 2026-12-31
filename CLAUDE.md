@@ -59,6 +59,9 @@ chuyện thường. Mọi query tính số đã tiêu phải có `TransactionDat
 vậy sẽ lệch với giao dịch ngay lần sửa/xoá đầu tiên. Mục tiêu tiết kiệm cũng lấy tiến độ từ số dư ví
 theo đúng lý do đó.
 
+**Sổ nợ cũng không lưu số còn nợ.** Khoản vay/nợ chỉ ghi thêm `Counterparty` và `DueDate`; ai nợ ai bao
+nhiêu tính từ các giao dịch cùng tên, cùng loại tiền (`FinanceCalculator.debts` bên app).
+
 ## Quyền sở hữu dữ liệu
 
 Không endpoint nào của người dùng cuối nhận `customerId` từ client. Danh tính lấy từ JWT qua

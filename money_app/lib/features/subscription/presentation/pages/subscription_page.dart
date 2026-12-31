@@ -37,7 +37,7 @@ class SubscriptionPage extends StatelessWidget {
                     ..._buildCategory(
                       l10n,
                       state.bankLinkingSubscription,
-                      state.bankLinkingPlans,
+                      const [],
                     ),
                   ]
                 : const <Widget>[];

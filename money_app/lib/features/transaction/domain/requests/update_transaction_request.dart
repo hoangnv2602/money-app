@@ -1,3 +1,5 @@
+import '../../../../core/utils/calendar_date.dart';
+
 /// Trùng với `UpdateTransactionRequest` bên
 /// api/src/DDD.Application.Contracts/Transactions/.
 ///
@@ -17,6 +19,14 @@ class UpdateTransactionRequest {
   final DateTime? transactionDate;
   final String? note;
 
+  /// Chuỗi rỗng = xoá tên.
+  final String? counterparty;
+
+  /// [clearDueDate] = bỏ hạn trả.
+  final DateTime? dueDate;
+
+  static final DateTime clearDueDate = DateTime.utc(1, 1, 1);
+
   const UpdateTransactionRequest({
     this.walletId,
     this.categoryId,
@@ -25,6 +35,8 @@ class UpdateTransactionRequest {
     this.transactionType,
     this.transactionDate,
     this.note,
+    this.counterparty,
+    this.dueDate,
   });
 
   Map<String, dynamic> toJson() => {
@@ -36,5 +48,7 @@ class UpdateTransactionRequest {
         if (transactionDate != null)
           'transactionDate': transactionDate!.toUtc().toIso8601String(),
         if (note != null) 'note': note,
+        if (counterparty != null) 'counterparty': counterparty,
+        if (dueDate != null) 'dueDate': CalendarDate.toWire(dueDate!),
       };
 }

@@ -279,7 +279,10 @@ class _TransferPageState extends State<TransferPage> {
         // Rút gọn phép tính thành kết quả cuối, giữ nguyên biểu thức thì người dùng
         // không biết cuối cùng mình ghi bao nhiêu.
         final value = AmountKeypad.evaluate(expression);
-        final resolved = value == 0 ? '' : value.toStringAsFixed(0);
+        final resolved = value == 0 ? '' : AmountKeypad.plain(
+                value,
+                currency: (isAmount ? _fromWallet : _toWallet)?.currency,
+              );
         if (isAmount) {
           _amountExpression = resolved;
         } else {

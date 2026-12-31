@@ -107,7 +107,7 @@ void main() {
       // Chạm vào database để Drift thực sự chạy migration.
       final transactions = await db.select(db.transactionsTable).get();
 
-      expect(db.schemaVersion, 12);
+      expect(db.schemaVersion, 13);
 
       // Bảng cache được dựng lại nên rỗng — đúng như migration mô tả.
       expect(transactions, isEmpty);
@@ -764,6 +764,36 @@ void main() {
     expect(transaction.description, 'Ghi lúc mất mạng');
     expect(transaction.createdByName, isNull);
 
+    await db.close();
+  });
+
+  test('nâng từ v12 thêm tên người và hạn trả, giao dịch chưa gửi vẫn còn', () async {
+    final current = AppDatabase.forTesting(NativeDatabase(file));
+    await current.into(current.transactionsTable).insert(TransactionsTableCompanion.insert(
+          transactionId: 'tx-1',
+          walletId: 'w-1',
+          description: 'Cho vay lúc mất mạng',
+          amount: 5000,
+          transactionType: 6,
+          transactionDate: DateTime(2026, 12, 1),
+          isSynced: const Value(false),
+        ));
+    await current.close();
+
+    sqlite3.open(file.path)
+      ..execute('ALTER TABLE transactions_table DROP COLUMN counterparty')
+      ..execute('ALTER TABLE transactions_table DROP COLUMN due_date')
+      ..execute('PRAGMA user_version = 12')
+      // ignore: deprecated_member_use — bản sqlite3 đang dùng chưa có close().
+      ..dispose();
+
+    final db = AppDatabase.forTesting(NativeDatabase(file));
+    final transaction = await db.select(db.transactionsTable).getSingle();
+
+    expect(transaction.description, 'Cho vay lúc mất mạng');
+    expect(transaction.isSynced, isFalse);
+    expect(transaction.counterparty, isNull);
+    expect(transaction.dueDate, isNull);
     await db.close();
   });
 }

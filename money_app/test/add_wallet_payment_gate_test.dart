@@ -14,8 +14,7 @@ import 'package:money_app/features/wallet/presentation/cubit/wallet_cubit.dart';
 import 'package:money_app/features/wallet/presentation/pages/add_wallet_page.dart';
 import 'package:money_app/features/wallet/presentation/pages/wallet_form_page.dart';
 
-/// Liên kết ngân hàng chưa mở bán — chưa được cấp gói "BankLinking" thì bấm vào chỉ báo
-/// sắp ra mắt, không cho thẳng vào form tạo ví.
+/// Liên kết ngân hàng chưa mở bán — chưa được cấp gói "BankLinking" thì không thấy loại ví đó.
 /// Gói "App" (nâng cấp thường) không thay thế được, vì hai loại độc lập nhau.
 void main() {
   late _FakeSubscriptionRepository subscriptions;
@@ -48,30 +47,24 @@ void main() {
     return tester.widget<WalletFormPage>(finder).walletType;
   }
 
-  testWidgets('chưa có gói BankLinking nào đang chạy thì bấm ví ngân hàng chỉ báo sắp ra mắt',
-      (tester) async {
+  testWidgets('chưa có gói BankLinking thì không thấy ví ngân hàng', (tester) async {
     await pumpPage(tester);
 
-    await tester.tap(find.text('Ngân hàng'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(AlertDialog), findsOneWidget);
-    expect(openedWalletFormType(tester), isNull);
+    expect(find.text('Ngân hàng'), findsNothing);
+    expect(find.text('Tiền mặt'), findsOneWidget);
   });
 
-  testWidgets('bấm "Đóng" thì đóng hộp thoại, không vào form', (tester) async {
+  testWidgets('không kiểm tra được gói thì vẫn tạo được ví khác', (tester) async {
+    subscriptions.fails = true;
     await pumpPage(tester);
 
-    await tester.tap(find.text('Ngân hàng'));
+    expect(find.text('Ngân hàng'), findsNothing);
+    await tester.tap(find.text('Tiền mặt'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Đóng').last);
-    await tester.pumpAndSettle();
-
-    expect(find.byType(AlertDialog), findsNothing);
-    expect(openedWalletFormType(tester), isNull);
+    expect(openedWalletFormType(tester), WalletType.cash);
   });
 
-  testWidgets('đã có gói BankLinking đang chạy thì vào thẳng form tạo ví, không hỏi gì',
+  testWidgets('đã có gói BankLinking đang chạy thì thấy và vào được form tạo ví',
       (tester) async {
     subscriptions.setActive(SubscriptionCategories.bankLinking, _activeSubscription());
     await pumpPage(tester);
@@ -83,15 +76,12 @@ void main() {
     expect(openedWalletFormType(tester), WalletType.bank);
   });
 
-  testWidgets('có gói App nhưng không có gói BankLinking thì vẫn báo sắp ra mắt',
+  testWidgets('có gói App nhưng không có gói BankLinking thì vẫn không thấy',
       (tester) async {
     subscriptions.setActive(SubscriptionCategories.app, _activeSubscription());
     await pumpPage(tester);
 
-    await tester.tap(find.text('Ngân hàng'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(AlertDialog), findsOneWidget,
+    expect(find.text('Ngân hàng'), findsNothing,
         reason: 'gói App và gói BankLinking là hai loại độc lập nhau');
   });
 
@@ -114,22 +104,7 @@ void main() {
     );
     await pumpPage(tester);
 
-    await tester.tap(find.text('Ngân hàng'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(AlertDialog), findsOneWidget);
-  });
-
-  testWidgets('loại ví khác không cần kiểm tra thanh toán', (tester) async {
-    await pumpPage(tester);
-
-    await tester.tap(find.text('Tiền mặt'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(AlertDialog), findsNothing);
-    expect(openedWalletFormType(tester), WalletType.cash);
-    expect(subscriptions.callCount, 0,
-        reason: 'ví không phải ngân hàng thì không cần gọi API kiểm tra thanh toán');
+    expect(find.text('Ngân hàng'), findsNothing);
   });
 }
 
@@ -146,14 +121,14 @@ Subscription _activeSubscription() => Subscription(
 
 class _FakeSubscriptionRepository implements SubscriptionRepository {
   final Map<String, Subscription?> _byCategory = {};
-  int callCount = 0;
+  bool fails = false;
 
   void setActive(String category, Subscription subscription) =>
       _byCategory[category] = subscription;
 
   @override
   Future<Subscription?> getSubscription({String category = SubscriptionCategories.app}) async {
-    callCount++;
+    if (fails) throw Exception('mất mạng');
     return _byCategory[category];
   }
 

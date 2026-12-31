@@ -51,6 +51,10 @@ public static class TransactionTypeExtensions
     public static bool IsAdjustment(this TransactionType type)
         => type is TransactionType.AdjustmentIncrease or TransactionType.AdjustmentDecrease;
 
+    /// <summary>Đi vay, thu nợ, trả nợ, cho vay: những loại có người ở đầu bên kia.</summary>
+    public static bool IsDebt(this TransactionType type)
+        => type is TransactionType.Debt or TransactionType.DebtOut;
+
     /// <summary>Dấu của giao dịch khi cộng vào số dư ví.</summary>
     public static int BalanceSign(this TransactionType type) => type switch
     {

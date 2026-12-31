@@ -31,4 +31,10 @@ public class CreateTransactionRequest
 
     public DateTime TransactionDate { get; set; }
     public string? Note { get; set; }
+
+    /// <summary>Người vay hoặc cho vay. Bị bỏ qua nếu không phải khoản vay/nợ.</summary>
+    public string? Counterparty { get; set; }
+
+    /// <summary>Ngày hẹn trả. Bị bỏ qua nếu không phải khoản vay/nợ.</summary>
+    public DateTime? DueDate { get; set; }
 }

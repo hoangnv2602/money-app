@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../database/app_database.dart';
 import '../utils/money.dart';
+import 'debt_balance.dart';
 import 'finance_calculator.dart';
 import 'finance_local_datasource.dart';
 
@@ -204,6 +205,21 @@ class FinanceService {
         categoryId: categoryId,
       ),
     );
+  }
+
+  /// Còn nợ nhau bao nhiêu với từng người — xem [FinanceCalculator.debts].
+  Future<List<DebtBalance>> debts() async =>
+      FinanceCalculator.debts(rows: await _local.getRows(), now: _clock());
+
+  Future<int> unnamedDebtCount() async =>
+      FinanceCalculator.unnamedDebtCount(rows: await _local.getRows(), now: _clock());
+
+  /// Loại tiền của những ví của chính mình, chưa xoá.
+  Future<Map<String, String>> ownWalletCurrencies() async {
+    final wallets = await (_database.select(_database.walletsTable)
+          ..where((w) => w.isDeleted.equals(false) & w.sharePermission.isNull()))
+        .get();
+    return {for (final wallet in wallets) wallet.walletId: wallet.currency};
   }
 
   /// Loại tiền của từng ví — kể cả ví đã xoá, vì giao dịch của nó vẫn còn trong sổ.

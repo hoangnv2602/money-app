@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/finance/debt_balance.dart';
+import '../../../../core/finance/finance_service.dart';
+import '../../../debt/presentation/pages/person_picker_page.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../category/domain/entities/category.dart';
@@ -39,7 +42,17 @@ class AddTransactionPage extends StatefulWidget {
   /// Điền sẵn theo một giao dịch cũ nhưng vẫn tạo bản ghi mới (nút "Sao chép").
   final Transaction? template;
 
-  const AddTransactionPage({super.key, this.existing, this.template});
+  /// Tab mở sẵn khi tạo mới.
+  final int initialTab;
+
+  static const debtTab = 2;
+
+  const AddTransactionPage({
+    super.key,
+    this.existing,
+    this.template,
+    this.initialTab = 0,
+  });
 
   @override
   State<AddTransactionPage> createState() => _AddTransactionPageState();
@@ -65,7 +78,10 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   Wallet? _selectedWallet;
   Category? _selectedCategory;
   DateTime _selectedDate = DateTime.now();
-  bool _showMoreDetails = false;
+
+  /// Người vay/cho vay và ngày hẹn trả, chỉ dùng cho khoản vay/nợ.
+  String _person = '';
+  DateTime? _dueDate;
 
   /// Danh mục lấy từ API. Trước đây là 15 danh mục cứng với id '1'..'15' — gửi lên
   /// server là hỏng vì id thật là Guid, nên nút Lưu chưa bao giờ chạy được.
@@ -90,7 +106,11 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     _tabController = TabController(length: 3, vsync: this);
 
     final source = widget.existing ?? widget.template;
-    if (source != null) _prefill(source);
+    if (source != null) {
+      _prefill(source);
+    } else {
+      _selectedTabIndex = _tabController.index = widget.initialTab;
+    }
 
     _tabController.addListener(_onTabChanged);
     _loadCategories();
@@ -147,7 +167,10 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     _selectedDate = source.transactionDate;
     _notesController.text = source.note ?? '';
 
-    _amountExpression = source.amount.toStringAsFixed(0);
+    _person = source.counterparty ?? '';
+    _dueDate = source.dueDate;
+
+    _amountExpression = AmountKeypad.plain(source.amount);
     _amountController.text = _amountExpression;
 
     // Số tiền đã có sẵn nên không cần bật bàn phím lên che mất phần còn lại.
@@ -350,16 +373,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                             const SizedBox(height: 4),
                             _buildWalletSelector(l10n),
                             _buildDatePicker(l10n),
+                            if (_isDebt) ..._buildDebtFields(l10n),
                             _buildNotesInput(l10n),
-                            if (_showMoreDetails) _buildMoreDetails(l10n),
                             ?_buildBudgetHint(l10n),
-                            const SizedBox(height: 12),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              child: _buildMoreDetailsToggle(l10n),
-                            ),
                             const SizedBox(height: 24),
                           ],
                         ),
@@ -499,7 +515,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
     if (converted != null) {
       setState(() {
-        _amountExpression = converted.toStringAsFixed(0);
+        _amountExpression = AmountKeypad.plain(converted, currency: _currency);
         _amountController.text = _amountExpression;
       });
     }
@@ -513,19 +529,20 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     final value = AmountKeypad.evaluate(_amountExpression);
 
     setState(() {
-      _amountExpression = value == 0 ? '' : value.toStringAsFixed(0);
-      _amountController.text = value.toStringAsFixed(0);
+      _amountExpression = value == 0 ? '' : AmountKeypad.plain(value, currency: _currency);
+      _amountController.text = AmountKeypad.plain(value, currency: _currency);
       _keypadOpen = false;
     });
   }
+
+  String? get _currency => _selectedWallet?.currency;
 
   void _onAmountChanged(String expression) {
     setState(() {
       _amountExpression = expression;
       // Giữ controller đồng bộ để phần lưu và _canSave không phải biết gì về bàn phím.
-      _amountController.text = AmountKeypad.evaluate(
-        expression,
-      ).toStringAsFixed(0);
+      _amountController.text =
+          AmountKeypad.plain(AmountKeypad.evaluate(expression), currency: _currency);
     });
   }
 
@@ -753,6 +770,60 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     );
   }
 
+  bool get _isDebt => switch (_selectedCategory) {
+        final category? => TransactionTypeExtension.fromValue(category.type).isDebt,
+        null => _selectedTabIndex == AddTransactionPage.debtTab,
+      };
+
+  List<Widget> _buildDebtFields(AppLocalizations l10n) => [
+        FormFieldRow(
+          icon: Icons.person_outline,
+          label: l10n.debtPerson,
+          value: _person.isEmpty ? l10n.debtPersonHint : _person,
+          valueColor: _person.isEmpty ? AppTheme.textSecondary : null,
+          onTap: _pickPerson,
+        ),
+        FormFieldRow(
+          icon: Icons.event_outlined,
+          label: l10n.debtDueDate,
+          value: _dueDate == null ? l10n.debtNoDueDate : AppDateFormat.date(_dueDate!),
+          valueColor: _dueDate == null ? AppTheme.textSecondary : null,
+          onTap: _pickDueDate,
+          trailing: _dueDate == null
+              ? null
+              : IconButton(
+                  icon: Icon(Icons.close, color: AppTheme.textSecondary),
+                  tooltip: l10n.debtClearDueDate,
+                  onPressed: () => setState(() => _dueDate = null),
+                ),
+        ),
+      ];
+
+  Future<void> _pickPerson() async {
+    final debts = await sl<FinanceService>().debts();
+    if (!mounted) return;
+
+    // Một người nợ hai loại tiền thì có hai dòng, gợi ý chỉ cần một tên.
+    final names = {for (final d in debts) DebtBalance.keyOf(d.name): d.name};
+    final picked = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PersonPickerPage(initialName: _person, names: names.values.toList()),
+      ),
+    );
+    if (picked != null && mounted) setState(() => _person = picked);
+  }
+
+  Future<void> _pickDueDate() async {
+    final picked = await showAppDatePicker(
+      context: context,
+      initialDate: _dueDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null && mounted) setState(() => _dueDate = picked);
+  }
+
   Widget _buildDayStep(IconData icon, int days) {
     // Không cho chọn ngày quá xa ở tương lai thì cũng không cần chặn ở đây: người dùng
     // chủ động ghi trước, sổ giao dịch có hẳn một kỳ "Tương lai" cho việc đó.
@@ -766,74 +837,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           color: AppTheme.primaryColor.withValues(alpha: 0.08),
         ),
         child: Icon(icon, size: 20, color: AppTheme.primaryColor),
-      ),
-    );
-  }
-
-  Widget _buildMoreDetailsToggle(AppLocalizations l10n) {
-    return SizedBox(
-      width: double.infinity,
-      child: TextButton(
-        onPressed: () => setState(() => _showMoreDetails = !_showMoreDetails),
-        style: TextButton.styleFrom(
-          backgroundColor: AppTheme.subtleColor,
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        child: Text(
-          _showMoreDetails ? l10n.collapse : l10n.addMoreDetails,
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.primaryColor,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMoreDetails(AppLocalizations l10n) {
-    return Column(
-      children: [
-        _buildDetailRow(l10n.participants, Icons.person_add_alt_1_outlined),
-        _buildDetailRow(l10n.location, Icons.location_on_outlined),
-        _buildDetailRow(l10n.tags, Icons.label_outline),
-      ],
-    );
-  }
-
-  Widget _buildDetailRow(String label, IconData icon) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: AppTheme.primaryColor, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 14,
-                color: AppTheme.textSecondary,
-              ),
-            ),
-          ),
-          Icon(
-            Icons.arrow_forward_ios,
-            color: AppTheme.textSecondary,
-            size: 14,
-          ),
-        ],
       ),
     );
   }
@@ -1007,6 +1010,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
             transactionType: transactionType,
             transactionDate: _selectedDate,
             note: note,
+            counterparty: _isDebt ? _person : '',
+            dueDate: (_isDebt ? _dueDate : null) ?? UpdateTransactionRequest.clearDueDate,
           ),
         );
       } else {
@@ -1019,6 +1024,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
             transactionType: transactionType,
             transactionDate: _selectedDate,
             note: note,
+            counterparty: _isDebt && _person.isNotEmpty ? _person : null,
+            dueDate: _isDebt ? _dueDate : null,
           ),
         );
       }

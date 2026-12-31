@@ -12,6 +12,7 @@ import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../category/domain/repositories/category_repository.dart';
 import '../../../recurring_transaction/domain/repositories/recurring_transaction_repository.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
+import '../../../transaction/domain/entities/transaction.dart';
 import '../../../transaction/presentation/cubit/transaction_cubit.dart';
 import '../../../transaction/presentation/pages/transaction_list_page.dart';
 import '../../../transaction/presentation/pages/add_transaction_page.dart';
@@ -31,6 +32,7 @@ import '../widgets/top_spending.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/sync/services/connectivity_service.dart';
 import '../../../subscription/presentation/pages/subscription_page.dart';
+import '../../../quick_entry/presentation/quick_entry_sheet.dart';
 import '../../../reminder/domain/repositories/reminder_repository.dart';
 import '../../../reminder/presentation/pages/reminder_list_page.dart';
 import '../../../wallet/presentation/pages/savings_goal_list_page.dart';
@@ -314,14 +316,27 @@ class _MainPageState extends State<MainPage> {
     if (mounted) await _reload();
   }
 
-  Future<void> _openAddTransaction(BuildContext context) async {
+  Future<void> _openQuickEntry() async {
+    final result = await showQuickEntrySheet(context);
+    if (!mounted) return;
+
+    switch (result) {
+      case QuickEntrySaved():
+        await _reload();
+      case QuickEntryEditMore(:final draft):
+        await _openAddTransaction(context, template: draft);
+      case null:
+    }
+  }
+
+  Future<void> _openAddTransaction(BuildContext context, {Transaction? template}) async {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       isDismissible: false,
       enableDrag: false,
       backgroundColor: Colors.transparent,
-      builder: (_) => const AddTransactionSheet(),
+      builder: (_) => AddTransactionSheet(template: template),
     );
 
     if (mounted) await _reload();
@@ -508,7 +523,7 @@ class _MainPageState extends State<MainPage> {
                 ),
                 const SizedBox(height: 24),
                 QuickActions(
-                  onAddTransaction: () => _openAddTransaction(context),
+                  onQuickEntry: _openQuickEntry,
                   onGoals: () => _openPage(const SavingsGoalListPage()),
                   onReminders: () => _openPage(const ReminderListPage()),
                   onSubscription: () => _openPage(const SubscriptionPage()),

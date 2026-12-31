@@ -331,17 +331,6 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
               if (context.mounted) context.read<WalletCubit>().loadWallets();
             },
           ),
-          Divider(height: 1, indent: 68, color: _dividerColor),
-          _buildActionRow(
-            icon: Icons.link,
-            label: l10n.linkService,
-            // Liên kết ví ngân hàng nằm sẵn trong luồng thêm ví (loại "Ngân hàng"),
-            // kèm màn hỏi thanh toán nếu chưa có gói — không lặp lại logic đó ở đây.
-            onTap: () async {
-              await showFullScreenSheet(context: context, builder: (_) => const AddWalletPage());
-              if (context.mounted) context.read<WalletCubit>().loadWallets();
-            },
-          ),
         ],
       ),
     );

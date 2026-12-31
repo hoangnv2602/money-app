@@ -237,6 +237,12 @@ khiến không thể nghe `watchChanges` (đọc → làm mới → ghi → báo
 `TransactionCubit` và `WalletCubit` nghe `FinanceService.watchChanges()` để nạp lại sau
 mỗi lượt đồng bộ.
 
+## Ghi nhanh
+
+`features/quick_entry/` đọc câu "cà phê 35k hôm qua" ngay tại máy, không gọi mạng. Nó nhận ra danh mục
+có sẵn bằng **tên** (`CategoryGuesser._keywords`, và "Thu nợ"/"Trả nợ" ở sổ nợ), nên đổi tên danh mục hệ
+thống bên `api/` thì phải đổi theo ở đây, không thì nó thôi đoán mà không báo gì.
+
 ## Khoá app
 
 `features/app_lock/`. Lớp che (`AppLockGate`) nằm **trên** Navigator, gắn ở `builder` của `MaterialApp`, nên

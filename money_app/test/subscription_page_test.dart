@@ -64,8 +64,8 @@ void main() {
     await pump(tester);
 
     expect(find.text('Gói App'), findsOneWidget);
-    expect(find.text('Gói BankLinking'), findsOneWidget);
-    expect(find.text('Sắp ra mắt'), findsNWidgets(2));
+    expect(find.text('Gói BankLinking'), findsNothing);
+    expect(find.text('Sắp ra mắt'), findsOneWidget);
     expect(find.textContaining('49'), findsNothing);
   });
 
@@ -84,6 +84,6 @@ void main() {
 
     expect(find.text('Premium tháng'), findsOneWidget);
     expect(find.text('Đang dùng'), findsOneWidget);
-    expect(find.text('Sắp ra mắt'), findsOneWidget, reason: 'chỉ còn gói ngân hàng');
+    expect(find.text('Sắp ra mắt'), findsNothing);
   });
 }

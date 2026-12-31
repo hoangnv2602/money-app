@@ -548,6 +548,11 @@ class SyncEngine {
       transactionType: data['transactionType'] as int,
       transactionDate: DateTime.parse(data['transactionDate'] as String),
       note: Value(data['note'] as String?),
+      counterparty: Value(data['counterparty'] as String?),
+      dueDate: Value(switch (data['dueDate']) {
+        final String date => CalendarDate.parse(date),
+        _ => null,
+      }),
       transferGroupId: Value(data['transferGroupId'] as String?),
       counterWalletId: Value(data['counterWalletId'] as String?),
       createdByName: Value(data['createdByName'] as String?),

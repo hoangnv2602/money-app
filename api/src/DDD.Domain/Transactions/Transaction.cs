@@ -50,6 +50,17 @@ public class Transaction : ISyncable
     public Guid? CounterWalletId { get; set; }
     public Wallet? CounterWallet { get; set; }
 
+    /// <summary>
+    /// Người vay hoặc cho vay, chỉ có ở khoản vay/nợ. Ai còn nợ bao nhiêu được tính từ các
+    /// giao dịch cùng tên, không lưu thành bảng riêng: bảng như vậy lệch với ví ngay lần đầu
+    /// một khoản bị sửa hay xoá.
+    /// </summary>
+    [MaxLength(100)]
+    public string? Counterparty { get; set; }
+
+    /// <summary>Ngày hẹn trả của khoản vay/nợ (ngày lịch, 00:00 UTC).</summary>
+    public DateTime? DueDate { get; set; }
+
     public Guid? RecurringRuleId { get; set; }
     public RecurringRule? RecurringRule { get; set; }
 

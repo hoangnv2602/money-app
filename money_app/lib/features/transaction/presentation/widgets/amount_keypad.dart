@@ -106,6 +106,16 @@ class AmountKeypad extends StatelessWidget {
     return result;
   }
 
+  /// Kết quả phép tính viết lại thành số để gõ tiếp hoặc lưu.
+  ///
+  /// Giữ phần lẻ: làm tròn hết thì gõ 12.5 USD lại lưu thành 13. Riêng VND không có số lẻ,
+  /// chia ba ra 33333.33 thì tròn lại.
+  static String plain(double value, {String? currency}) {
+    if (currency == 'VND') return value.toStringAsFixed(0);
+    final text = value.toStringAsFixed(2);
+    return text.endsWith('.00') ? text.substring(0, text.length - 3) : text;
+  }
+
   /// Biểu thức đem hiển thị: chèn dấu phân cách nghìn cho từng số.
   static String format(String expression) {
     if (expression.isEmpty) return '0';
@@ -289,6 +299,6 @@ class AmountKeypad extends StatelessWidget {
 
   void _evaluateInPlace() {
     final value = evaluate(expression);
-    onChanged(value == 0 ? '' : value.toStringAsFixed(0));
+    onChanged(value == 0 ? '' : plain(value));
   }
 }

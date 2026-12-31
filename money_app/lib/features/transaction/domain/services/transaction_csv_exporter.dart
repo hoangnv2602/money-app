@@ -13,6 +13,8 @@ class TransactionCsvExporter {
     'Số tiền',
     'Đơn vị tiền',
     'Ghi chú',
+    'Người vay/cho vay',
+    'Hạn trả',
   ];
 
   /// [currencyByWalletId] để ghi rõ đơn vị tiền từng dòng — bảng tính không tự biết ví
@@ -49,6 +51,8 @@ class TransactionCsvExporter {
         _formatAmount(t),
         currencyByWalletId[t.walletId] ?? '',
         t.note ?? '',
+        t.counterparty ?? '',
+        t.dueDate == null ? '' : _formatDate(t.dueDate!),
       ]));
     }
 
@@ -64,7 +68,7 @@ class TransactionCsvExporter {
   /// Âm cho khoản làm giảm số dư ví, khớp với `FinanceCalculator.balanceSign` — để cột
   /// số tiền cộng thẳng trong bảng tính ra đúng chiều tăng/giảm, không chỉ là độ lớn.
   static String _formatAmount(Transaction t) {
-    final signed = t.amount * _balanceSign(t.type);
+    final signed = (t.type.isOutgoing ? -t.amount : t.amount);
 
     // Không dùng dấu phân cách nghìn: "150.000" có dấu chấm dễ bị đọc nhầm thành số
     // thập phân khi mở CSV. Số nguyên thì bỏ hẳn phần thập phân cho gọn.
@@ -72,11 +76,6 @@ class TransactionCsvExporter {
         ? signed.toStringAsFixed(0)
         : signed.toStringAsFixed(2);
   }
-
-  static int _balanceSign(TransactionType type) => switch (type) {
-        TransactionType.expense || TransactionType.transferOut || TransactionType.debtOut => -1,
-        _ => 1,
-      };
 
   static String _row(List<String> fields) => fields.map(_escape).join(',');
 

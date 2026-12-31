@@ -540,4 +540,46 @@ public class TransactionServiceTests
 
         Assert.Equal([from, to], _activity.TakeActivities().Select(a => a.WalletId));
     }
+
+    [Fact]
+    public async Task Khoản_vay_nợ_giữ_tên_và_hạn_trả_còn_khoản_chi_thì_bỏ()
+    {
+        var walletId = ArrangeWallet(CustomerId);
+        var due = new DateTime(2027, 1, 15, 0, 0, 0, DateTimeKind.Utc);
+        CreateTransactionRequest Request(TransactionType type) => new()
+        {
+            WalletId = walletId, CategoryId = ArrangeCategory(type), Amount = 100, Description = "x",
+            TransactionType = (int)type, TransactionDate = DateTime.UtcNow, Counterparty = "  Lan ", DueDate = due
+        };
+
+        var loan = await CreateService().CreateAsync(Request(TransactionType.DebtOut));
+        var expense = await CreateService().CreateAsync(Request(TransactionType.Expense));
+
+        Assert.Equal(("Lan", due), (loan.Counterparty, loan.DueDate));
+        Assert.Null(expense.Counterparty);
+        Assert.Null(expense.DueDate);
+    }
+
+    [Fact]
+    public async Task Sửa_khoản_vay_nợ_để_trống_thì_giữ_nguyên_gửi_giá_trị_rỗng_thì_xoá()
+    {
+        var loan = new Transaction
+        {
+            WalletId = ArrangeWallet(CustomerId), Amount = 100, TransactionType = TransactionType.DebtOut,
+            Counterparty = "Lan", DueDate = DateTime.UtcNow
+        };
+        _transactions.GetByIdAsync(loan.Id).Returns(loan);
+
+        await CreateService().UpdateAsync(loan.Id, new UpdateTransactionRequest { Amount = 200 });
+        Assert.Equal("Lan", loan.Counterparty);
+        Assert.NotNull(loan.DueDate);
+
+        await CreateService().UpdateAsync(loan.Id,
+            new UpdateTransactionRequest { Counterparty = "", DueDate = DateTime.MinValue });
+        Assert.Null(loan.Counterparty);
+        Assert.Null(loan.DueDate);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().UpdateAsync(
+            loan.Id, new UpdateTransactionRequest { Counterparty = new string('a', 101) }));
+    }
 }

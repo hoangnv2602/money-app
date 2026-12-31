@@ -438,9 +438,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickActions => 'Quick actions';
 
   @override
-  String get jotDown => 'Jot down';
-
-  @override
   String get goals => 'Goals';
 
   @override
@@ -765,21 +762,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get category => 'Category';
-
-  @override
-  String get collapse => 'Collapse';
-
-  @override
-  String get addMoreDetails => 'Add more details';
-
-  @override
-  String get participants => 'Participants';
-
-  @override
-  String get location => 'Location';
-
-  @override
-  String get tags => 'Tags';
 
   @override
   String get allWallets => 'All wallets';
@@ -1778,10 +1760,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'These plans are still in the works and can\'t be purchased yet. Everything in the free version keeps working as usual.';
 
   @override
-  String get bankWalletComingSoonMessage =>
-      'Bank linking is still in the works. In the meantime, you can create an e-wallet or cash wallet, name it after your bank and log transactions yourself.';
-
-  @override
   String get transactionTypeLabel => 'Transaction type';
 
   @override
@@ -2020,4 +1998,128 @@ class AppLocalizationsEn extends AppLocalizations {
   String pinDigitsEntered(int count, int total) {
     return '$count of $total digits entered';
   }
+
+  @override
+  String get debtBook => 'Debt book';
+
+  @override
+  String get addDebt => 'Add debt';
+
+  @override
+  String get debtOwedToMe => 'Owed to me';
+
+  @override
+  String get debtIOwe => 'I owe';
+
+  @override
+  String get debtSettled => 'Settled';
+
+  @override
+  String get debtTheyOweMe => 'Still owes me';
+
+  @override
+  String get debtIOweThem => 'I still owe';
+
+  @override
+  String get debtCollect => 'Record collection';
+
+  @override
+  String get debtRepay => 'Record repayment';
+
+  @override
+  String get debtSetReminder => 'Set reminder';
+
+  @override
+  String get debtPerson => 'Borrower/lender';
+
+  @override
+  String get debtPersonHint => 'Enter a name';
+
+  @override
+  String get debtDueDate => 'Due date';
+
+  @override
+  String get debtNoDueDate => 'No due date';
+
+  @override
+  String get debtClearDueDate => 'Clear due date';
+
+  @override
+  String get debtDueToday => 'Due today';
+
+  @override
+  String get debtUnnamed => 'No name';
+
+  @override
+  String get debtUnnamedHint => 'Add a name to include it in the debt book';
+
+  @override
+  String get debtNotCountedYet => 'upcoming, not counted yet';
+
+  @override
+  String get debtPersonEmpty => 'Nothing left here.';
+
+  @override
+  String get debtBookEmpty =>
+      'No debts yet. Record money lent or borrowed with a name and the app will track what is left.';
+
+  @override
+  String get debtBookExplain =>
+      'Balances come from Debt transactions that have a name. When some is paid back, record a collection or repayment with the same name. Record interest as separate income or expense.';
+
+  @override
+  String debtDueOn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String debtOverdue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days overdue',
+      one: '1 day overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String debtUnnamedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count debts without a name',
+      one: '1 debt without a name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String debtRemindCollect(String name, String amount) {
+    return 'Collect from $name: $amount';
+  }
+
+  @override
+  String debtRemindRepay(String name, String amount) {
+    return 'Repay $name: $amount';
+  }
+
+  @override
+  String get quickEntry => 'Quick entry';
+
+  @override
+  String get quickEntryHint => 'e.g. cà phê 35k';
+
+  @override
+  String get quickEntryExamples =>
+      'Type a line with an amount (in Vietnamese) and the app picks the category:\n• ăn trưa 45k hôm qua\n• đổ xăng 80k tiền mặt\n• cho Lan vay 1tr5';
+
+  @override
+  String get quickEntryNoAmount => 'No amount yet';
+
+  @override
+  String get quickEntryEditMore => 'Edit more';
+
+  @override
+  String get quickEntryDate => 'Date';
 }

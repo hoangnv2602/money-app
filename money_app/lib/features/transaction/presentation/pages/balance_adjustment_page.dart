@@ -179,7 +179,7 @@ class _BalanceAdjustmentPageState extends State<BalanceAdjustmentPage> {
       onChanged: (value) => setState(() => _actualExpression = value),
       onDone: () => setState(() {
         final value = AmountKeypad.evaluate(_actualExpression);
-        _actualExpression = value == 0 ? '' : value.toStringAsFixed(0);
+        _actualExpression = value == 0 ? '' : AmountKeypad.plain(value, currency: _wallet?.currency);
         _amountKeypadOpen = false;
       }),
     );

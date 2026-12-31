@@ -38,6 +38,7 @@ import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../settings/presentation/pages/support_page.dart';
 import '../../../settings/presentation/pages/about_page.dart';
 import '../../../category/presentation/pages/category_list_page.dart';
+import '../../../debt/presentation/pages/debt_book_page.dart';
 import '../../../wallet_share/presentation/cubit/wallet_invitation_cubit.dart';
 import '../../../wallet_share/presentation/pages/wallet_invitation_list_page.dart';
 import '../../../../core/constants/app_constants.dart';
@@ -161,6 +162,12 @@ class _WalletListPageContent extends StatelessWidget {
                       label: l10n.savingsGoals,
                       onTap: () => _openGoals(context),
                     ),
+                  _buildMenuItem(
+                    icon: Icons.handshake_outlined,
+                    iconColor: Colors.brown,
+                    label: l10n.debtBook,
+                    onTap: () => _push(context, const DebtBookPage()),
+                  ),
                   _buildMenuItem(
                     icon: Icons.category_outlined,
                     iconColor: Colors.pink,

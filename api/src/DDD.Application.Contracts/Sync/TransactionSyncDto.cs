@@ -11,6 +11,8 @@ public class TransactionSyncDto
     public int TransactionType { get; set; }
     public DateTime TransactionDate { get; set; }
     public string? Note { get; set; }
+    public string? Counterparty { get; set; }
+    public DateTime? DueDate { get; set; }
     public Guid? TransferGroupId { get; set; }
     public Guid? CounterWalletId { get; set; }
     public bool IsRecurring { get; set; }

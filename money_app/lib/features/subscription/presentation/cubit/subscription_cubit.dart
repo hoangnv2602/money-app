@@ -29,11 +29,9 @@ class SubscriptionCubit extends SafeCubit<SubscriptionState> {
       }
 
       Subscription? bankLinkingSubscription;
-      var bankLinkingPlans = const <SubscriptionPlanOption>[];
 
       // Trang Nâng cấp gói chung (điểm vào mặc định, category App) gộp thêm gói Liên kết
-      // ngân hàng — đây là gói độc lập nhưng người dùng cần thấy hết các gói có thể mua ở
-      // một chỗ, không phải mò qua màn thêm ví ngân hàng mới biết gói đó tồn tại.
+      // ngân hàng đang có. Chưa có thì không nhắc tới, vì tính năng đó chưa mở.
       if (category == SubscriptionCategories.app) {
         try {
           bankLinkingSubscription = await _repository.getSubscription(
@@ -41,19 +39,12 @@ class SubscriptionCubit extends SafeCubit<SubscriptionState> {
         } catch (_) {
           bankLinkingSubscription = null;
         }
-        try {
-          bankLinkingPlans =
-              await _repository.getPlans(category: SubscriptionCategories.bankLinking);
-        } catch (_) {
-          bankLinkingPlans = const [];
-        }
       }
 
       emit(SubscriptionLoaded(
         subscription,
         plans: plans,
         bankLinkingSubscription: bankLinkingSubscription,
-        bankLinkingPlans: bankLinkingPlans,
       ));
     } catch (e) {
       emit(const SubscriptionLoaded(null));

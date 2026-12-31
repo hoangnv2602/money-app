@@ -1,3 +1,5 @@
+import '../../../../core/utils/calendar_date.dart';
+
 /// Trùng với `CreateTransactionRequest` bên
 /// api/src/DDD.Application.Contracts/Transactions/.
 /// Mọi mốc thời gian gửi lên API đều phải là UTC.
@@ -27,6 +29,10 @@ class CreateTransactionRequest {
   final DateTime transactionDate;
   final String? note;
 
+  /// Người vay hoặc cho vay và ngày hẹn trả; server bỏ qua nếu không phải khoản vay/nợ.
+  final String? counterparty;
+  final DateTime? dueDate;
+
   const CreateTransactionRequest({
     this.id,
     required this.walletId,
@@ -36,6 +42,8 @@ class CreateTransactionRequest {
     required this.transactionType,
     required this.transactionDate,
     this.note,
+    this.counterparty,
+    this.dueDate,
   });
 
   Map<String, dynamic> toJson() => {
@@ -47,5 +55,7 @@ class CreateTransactionRequest {
         'transactionType': transactionType,
         'transactionDate': transactionDate.toUtc().toIso8601String(),
         if (note != null) 'note': note,
+        if (counterparty != null) 'counterparty': counterparty,
+        if (dueDate != null) 'dueDate': CalendarDate.toWire(dueDate!),
       };
 }

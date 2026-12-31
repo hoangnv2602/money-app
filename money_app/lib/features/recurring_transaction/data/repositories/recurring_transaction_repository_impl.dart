@@ -43,8 +43,31 @@ class RecurringTransactionRepositoryImpl implements RecurringTransactionReposito
       if (!await _cache.hasSnapshot(_type) && (await _cache.read(_type)).isEmpty) rethrow;
     }
 
-    return (await _cache.read(_type)).map(RecurringTransaction.fromJson).toList()
-      ..sort((a, b) => a.nextOccurrence.compareTo(b.nextOccurrence));
+    return getLocalRecurringTransactions();
+  }
+
+  @override
+  Future<List<RecurringTransaction>> getLocalRecurringTransactions() async =>
+      (await _cache.read(_type)).map(RecurringTransaction.fromJson).toList()
+        ..sort((a, b) => a.nextOccurrence.compareTo(b.nextOccurrence));
+
+  @override
+  Stream<List<RecurringTransaction>> watchActiveBills() => _cache.watch(_type).map((rows) => rows
+      .map(RecurringTransaction.fromJson)
+      .where((r) => r.isBill && r.isActive)
+      .toList()
+    ..sort((a, b) => a.nextOccurrence.compareTo(b.nextOccurrence)));
+
+  @override
+  Future<void> markBillPaid(String id, DateTime dueDate) async {
+    final current = await _cache.find(_type, id);
+    if (current == null) return;
+    final paid = RecurringTransaction.fromJson(current).completeOccurrence(dueDate);
+
+    // Còn thay đổi khác của hoá đơn đang chờ gửi thì không được đánh dấu là đã đồng bộ.
+    await _writer.hasQueued(_type, id)
+        ? await _cache.putUnsynced(_type, paid.toCacheJson())
+        : await _cache.putSynced(_type, paid.toCacheJson());
   }
 
   @override
@@ -97,6 +120,8 @@ class RecurringTransactionRepositoryImpl implements RecurringTransactionReposito
           dayOfMonth:
               frequency.isMonthBased ? request.dayOfMonth ?? request.startDate.day : null,
           nextOccurrence: request.startDate,
+          endDate: request.endDate,
+          isBill: request.isBill,
           createdAt: DateTime.now(),
         ));
       },
@@ -115,7 +140,10 @@ class RecurringTransactionRepositoryImpl implements RecurringTransactionReposito
         offline: () async {
           final current = await _cache.find(_type, id);
           if (current == null) throw const AppException('Không tìm thấy giao dịch định kỳ.');
-          return _saveLocally(RecurringTransaction.fromJson({...current, ...request.toJson()}));
+          var updated = RecurringTransaction.fromJson({...current, ...request.toJson()});
+          if (request.dayOfMonth != null) updated = updated.alignedToDayOfMonth();
+          final skipped = request.skipDueDate;
+          return _saveLocally(skipped == null ? updated : updated.completeOccurrence(skipped));
         },
       );
 

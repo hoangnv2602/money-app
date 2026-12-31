@@ -71,6 +71,9 @@ public class RecurringRuleService : IRecurringRuleService
         if (!type.IsUserSelectable())
             throw new ArgumentException("Giao dịch định kỳ không tạo được lệnh chuyển tiền.");
 
+        if (request.IsBill && type != TransactionType.Expense)
+            throw new ArgumentException("Hoá đơn chỉ dùng cho khoản chi.");
+
         if (request.Amount <= 0)
             throw new ArgumentException("Số tiền phải lớn hơn 0.");
 
@@ -84,7 +87,7 @@ public class RecurringRuleService : IRecurringRuleService
 
         // Chu kỳ theo tháng luôn cần mốc ngày; không truyền thì lấy theo ngày bắt đầu.
         int? dayOfMonth = frequency.IsMonthBased()
-            ? request.DayOfMonth ?? request.StartDate.Day
+            ? request.DayOfMonth ?? VietnamDay.Today(request.StartDate).Day
             : null;
 
         // Ví là bắt buộc: giao dịch sinh ra phải rơi vào một ví cụ thể. Không chỉ định thì
@@ -111,6 +114,7 @@ public class RecurringRuleService : IRecurringRuleService
             DayOfMonth = dayOfMonth,
             NextRunDate = request.StartDate,
             EndDate = request.EndDate,
+            IsBill = request.IsBill,
             IsActive = true
         };
 
@@ -127,8 +131,11 @@ public class RecurringRuleService : IRecurringRuleService
 
         if (request.Description != null)
             rule.Description = request.Description;
-        if (request.Amount.HasValue)
-            rule.Amount = request.Amount.Value;
+        if (request.Amount is { } amount)
+        {
+            if (amount <= 0) throw new ArgumentException("Số tiền phải lớn hơn 0.");
+            rule.Amount = amount;
+        }
         if (request.Frequency.HasValue)
         {
             if (!Enum.IsDefined(typeof(RecurrenceFrequency), request.Frequency.Value))
@@ -142,9 +149,12 @@ public class RecurringRuleService : IRecurringRuleService
                 throw new ArgumentException("Ngày trong tháng phải nằm trong khoảng 1-31.");
 
             rule.DayOfMonth = request.DayOfMonth.Value;
+            rule.AlignBillToDayOfMonth();
         }
         if (request.IsActive.HasValue)
             rule.IsActive = request.IsActive.Value;
+        if (request.SkipDueDate is { } skipped)
+            rule.CompleteOccurrence(skipped);
 
         await _ruleRepository.UpdateAsync(rule);
         return MapToDto(rule);
@@ -293,6 +303,7 @@ public class RecurringRuleService : IRecurringRuleService
             LastRunDate = rule.LastRunDate,
             EndDate = rule.EndDate,
             IsActive = rule.IsActive,
+            IsBill = rule.IsBill,
             DayOfMonth = rule.DayOfMonth,
             CreatedAt = rule.CreatedAt
         };

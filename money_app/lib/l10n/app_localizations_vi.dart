@@ -128,9 +128,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get savingsGoals => 'Mục tiêu tiết kiệm';
 
   @override
-  String get exportCsv => 'Xuất file CSV';
-
-  @override
   String get reminders => 'Nhắc nhở';
 
   @override
@@ -2812,4 +2809,163 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get byMemberMe => 'Bạn';
+
+  @override
+  String get bills => 'Hoá đơn';
+
+  @override
+  String get billAdd => 'Thêm hoá đơn';
+
+  @override
+  String get billEdit => 'Sửa hoá đơn';
+
+  @override
+  String get billEmpty => 'Chưa có hoá đơn';
+
+  @override
+  String get billExplanation =>
+      'Điện, nước, internet, học phí... Tới hạn app sẽ nhắc, và chỉ ghi vào sổ khi bạn bấm Trả.';
+
+  @override
+  String get billOverdue => 'Quá hạn';
+
+  @override
+  String get billDueSoon => 'Đến hạn trong 7 ngày';
+
+  @override
+  String get billLater => 'Sắp tới';
+
+  @override
+  String get billFinished => 'Đã kết thúc';
+
+  @override
+  String get billPay => 'Trả';
+
+  @override
+  String get billSkip => 'Bỏ qua kỳ này';
+
+  @override
+  String billSkipTitle(String date) {
+    return 'Bỏ qua kỳ $date?';
+  }
+
+  @override
+  String get billSkipMessage =>
+      'Hoá đơn chuyển sang kỳ sau và không ghi khoản chi nào.';
+
+  @override
+  String get billFinish => 'Kết thúc hoá đơn';
+
+  @override
+  String get billResume => 'Dùng lại hoá đơn';
+
+  @override
+  String get billDeleteTitle => 'Xoá hoá đơn?';
+
+  @override
+  String billDeleteMessage(String name) {
+    return 'Xoá \"$name\"? Các khoản đã trả vẫn còn trong sổ.';
+  }
+
+  @override
+  String billDueOn(String date, String when) {
+    return 'Hạn $date, $when';
+  }
+
+  @override
+  String billOverdueDays(int days) {
+    return 'quá hạn $days ngày';
+  }
+
+  @override
+  String billLastPaid(String date) {
+    return 'Kỳ gần nhất đã xong: $date';
+  }
+
+  @override
+  String get billFirstDue => 'Hạn trả đầu tiên';
+
+  @override
+  String billsToPay(int count) {
+    return '$count hoá đơn cần trả';
+  }
+
+  @override
+  String billSummary(
+    String frequency,
+    String anchor,
+    String amount,
+    String category,
+    String wallet,
+  ) {
+    return '$frequency$anchor, nhắc trả $amount ($category) từ ví $wallet. Số tiền sửa được mỗi lần trả.';
+  }
+
+  @override
+  String get billCreate => 'Tạo hoá đơn';
+
+  @override
+  String billActionFailed(String message) {
+    return 'Chưa thực hiện được: $message';
+  }
+
+  @override
+  String get exportFile => 'Xuất ra file CSV/Excel';
+
+  @override
+  String get exportTitle => 'Xuất giao dịch';
+
+  @override
+  String get exportRange => 'Khoảng thời gian';
+
+  @override
+  String get exportAllTime => 'Toàn bộ';
+
+  @override
+  String get exportLastMonth => 'Tháng trước';
+
+  @override
+  String get exportThisYear => 'Năm nay';
+
+  @override
+  String get exportCustomRange => 'Tuỳ chọn';
+
+  @override
+  String get exportType => 'Loại giao dịch';
+
+  @override
+  String get exportAllTypes => 'Tất cả';
+
+  @override
+  String get exportFormat => 'Định dạng';
+
+  @override
+  String get exportExcel => 'Excel (.xlsx)';
+
+  @override
+  String get exportCsvFormat => 'CSV (.csv)';
+
+  @override
+  String exportCount(int count) {
+    return 'Sẽ xuất $count giao dịch.';
+  }
+
+  @override
+  String get exportNothing => 'Không có giao dịch nào khớp với lựa chọn này.';
+
+  @override
+  String get exportTypeNote =>
+      'Chuyển ví và điều chỉnh số dư chỉ có khi chọn \"Tất cả\".';
+
+  @override
+  String get exportOfflineNote =>
+      'Đang không có mạng, file chỉ gồm dữ liệu đã có trong máy.';
+
+  @override
+  String get exportAction => 'Xuất file';
+
+  @override
+  String exportFailed(String message) {
+    return 'Chưa xuất được file: $message';
+  }
 }

@@ -239,6 +239,50 @@ void main() {
     expect(server.log.last, 'MERGE nguon dich');
   });
 
+  test('hoá đơn: tạo và bỏ qua kỳ lúc mất mạng, trả xong không thành chờ gửi', () async {
+    server.online = false;
+    final due = DateTime(2026, 12, 5, 9);
+    final bill = await recurring.createRecurringTransaction(CreateRecurringTransactionRequest(
+      walletId: 'w-1',
+      categoryId: 'c',
+      description: 'Internet',
+      amount: 10,
+      transactionType: 2,
+      dayOfMonth: 5,
+      startDate: due,
+      isBill: true,
+    ));
+    await recurring.updateRecurringTransaction(
+        bill.id, UpdateRecurringTransactionRequest(skipDueDate: due));
+    expect((await recurring.watchActiveBills().first).single.nextOccurrence.toLocal(),
+        DateTime(2027, 1, 5, 9));
+
+    // Còn chờ gửi thì lần trả sau không được làm mất dấu đó.
+    await recurring.markBillPaid(bill.id, DateTime(2027, 1, 5, 9));
+    final row = await db.select(db.cachedRecordsTable).getSingle();
+    expect(row.isSynced, isFalse);
+    expect((await recurring.getLocalRecurringTransactions()).single.nextOccurrence.toLocal(),
+        DateTime(2027, 2, 5, 9));
+  });
+
+  test('đọc danh sách thì đợi cả thao tác đang gửi dở', () async {
+    await dao.queueForSync(
+      entityType: 'transaction',
+      entityId: 'tx-1',
+      actionType: SyncActionType.create,
+      payload: {'id': 'tx-1'},
+    );
+    final sending = engine.pushPending();
+    while (await dao.getPendingCount() > 0) {
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    server.log.clear();
+    await recurring.getRecurringTransactions();
+    expect(await dao.hasUnsent(), isFalse);
+    await sending;
+  });
+
   test('có mạng thì ghi thẳng, không để lại gì trong hàng đợi', () async {
     await reminders.createReminder(reminder('Tiền nhà'));
 

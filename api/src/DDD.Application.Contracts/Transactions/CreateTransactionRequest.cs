@@ -43,4 +43,11 @@ public class CreateTransactionRequest
 
     /// <summary>Bị bỏ qua nếu sự kiện không còn hoặc không phải của chủ ví.</summary>
     public Guid? EventId { get; set; }
+
+    /// <summary>
+    /// Hoá đơn được trả bằng giao dịch này, kèm hạn của kỳ được trả. Bị bỏ qua nếu hoá đơn không còn
+    /// hoặc kỳ đó đã trả: tiền đã chi thật thì giao dịch vẫn phải được ghi.
+    /// </summary>
+    public Guid? BillId { get; set; }
+    public DateTime? BillDueDate { get; set; }
 }

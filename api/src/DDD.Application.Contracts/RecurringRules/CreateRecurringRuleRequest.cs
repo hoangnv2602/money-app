@@ -27,4 +27,7 @@ public class CreateRecurringRuleRequest
 
     public DateTime StartDate { get; set; }
     public DateTime? EndDate { get; set; }
+
+    /// <summary>Hoá đơn: chỉ nhắc khi tới hạn, không tự ghi giao dịch. Chỉ dùng cho khoản chi.</summary>
+    public bool IsBill { get; set; }
 }

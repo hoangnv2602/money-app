@@ -35,6 +35,11 @@ class RecurringTransactionCubit extends SafeCubit<RecurringTransactionState> {
     await loadRecurringTransactions();
   }
 
+  Future<void> billPaid(RecurringTransaction bill) async {
+    await _repository.markBillPaid(bill.id, bill.nextOccurrence);
+    await loadRecurringTransactions();
+  }
+
   Future<void> deleteRecurringTransaction(String id) async {
     try {
       await _repository.deleteRecurringTransaction(id);

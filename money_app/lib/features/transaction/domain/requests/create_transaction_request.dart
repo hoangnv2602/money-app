@@ -36,6 +36,10 @@ class CreateTransactionRequest {
   final bool excludeFromReport;
   final String? eventId;
 
+  /// Hoá đơn được trả bằng giao dịch này, kèm hạn của kỳ được trả.
+  final String? billId;
+  final DateTime? billDueDate;
+
   const CreateTransactionRequest({
     this.id,
     required this.walletId,
@@ -49,6 +53,8 @@ class CreateTransactionRequest {
     this.dueDate,
     this.excludeFromReport = false,
     this.eventId,
+    this.billId,
+    this.billDueDate,
   });
 
   Map<String, dynamic> toJson() => {
@@ -64,5 +70,7 @@ class CreateTransactionRequest {
         if (dueDate != null) 'dueDate': CalendarDate.toWire(dueDate!),
         if (excludeFromReport) 'excludeFromReport': true,
         if (eventId != null) 'eventId': eventId,
+        if (billId != null) 'billId': billId,
+        if (billDueDate != null) 'billDueDate': billDueDate!.toUtc().toIso8601String(),
       };
 }

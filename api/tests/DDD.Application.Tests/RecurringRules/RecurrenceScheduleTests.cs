@@ -90,4 +90,67 @@ public class RecurrenceScheduleTests
 
         Assert.Equal(new DateTime(2026, 7, 12, 0, 0, 0, DateTimeKind.Utc), next);
     }
+
+    /// <summary>App gửi 0 giờ Việt Nam của ngày đã chọn, tức 17 giờ hôm trước theo UTC.</summary>
+    [Fact]
+    public void A_date_picked_at_vietnam_midnight_keeps_its_day()
+    {
+        var march1 = new DateTime(2026, 2, 28, 17, 0, 0, DateTimeKind.Utc);
+
+        var next = Rule(RecurrenceFrequency.Monthly, 1).CalculateNextRunDate(march1);
+
+        Assert.Equal(new DateTime(2026, 3, 31, 17, 0, 0, DateTimeKind.Utc), next);
+    }
+
+    private static readonly DateTime Due = new(2026, 12, 4, 17, 0, 0, 123, 456, DateTimeKind.Utc);
+
+    private static RecurringRule Bill(DateTime? endDate = null) => new()
+    {
+        IsBill = true, Frequency = RecurrenceFrequency.Monthly, DayOfMonth = 5, NextRunDate = Due, EndDate = endDate
+    };
+
+    [Fact]
+    public void Paying_a_bill_moves_it_to_the_next_period_once()
+    {
+        var bill = Bill();
+
+        // Trình duyệt chỉ giữ tới mili giây.
+        Assert.True(bill.CompleteOccurrence(new DateTime(2026, 12, 4, 17, 0, 0, 123, DateTimeKind.Utc)));
+        Assert.False(bill.CompleteOccurrence(Due));
+
+        Assert.Equal(Due, bill.LastRunDate);
+        Assert.Equal(Due.AddMonths(1), bill.NextRunDate);
+        Assert.True(bill.IsActive);
+    }
+
+    [Fact]
+    public void Changing_the_day_moves_the_pending_bill_within_its_month()
+    {
+        var bill = Bill();
+        bill.DayOfMonth = 31;
+
+        bill.AlignBillToDayOfMonth();
+
+        Assert.Equal(Due.AddDays(26), bill.NextRunDate);
+    }
+
+    [Fact]
+    public void The_last_period_of_a_bill_ends_it()
+    {
+        var bill = Bill(endDate: Due.AddDays(10));
+
+        Assert.True(bill.CompleteOccurrence(Due));
+
+        Assert.False(bill.IsActive);
+    }
+
+    [Fact]
+    public void An_automatic_rule_is_never_completed_by_hand()
+    {
+        var rule = Rule(RecurrenceFrequency.Monthly, 5);
+        rule.NextRunDate = Due;
+
+        Assert.False(rule.CompleteOccurrence(Due));
+        Assert.Equal(Due, rule.NextRunDate);
+    }
 }

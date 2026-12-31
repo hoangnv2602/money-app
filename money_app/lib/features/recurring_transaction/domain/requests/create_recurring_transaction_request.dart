@@ -29,6 +29,9 @@ class CreateRecurringTransactionRequest {
   final DateTime startDate;
   final DateTime? endDate;
 
+  /// Hoá đơn: chỉ nhắc, không tự ghi giao dịch.
+  final bool isBill;
+
   const CreateRecurringTransactionRequest({
     this.id,
     required this.categoryId,
@@ -40,6 +43,7 @@ class CreateRecurringTransactionRequest {
     this.dayOfMonth,
     required this.startDate,
     this.endDate,
+    this.isBill = false,
   });
 
   CreateRecurringTransactionRequest withId(String id) => CreateRecurringTransactionRequest(
@@ -53,6 +57,7 @@ class CreateRecurringTransactionRequest {
         dayOfMonth: dayOfMonth,
         startDate: startDate,
         endDate: endDate,
+        isBill: isBill,
       );
 
   Map<String, dynamic> toJson() => {
@@ -66,5 +71,6 @@ class CreateRecurringTransactionRequest {
         if (dayOfMonth != null) 'dayOfMonth': dayOfMonth,
         'startDate': startDate.toUtc().toIso8601String(),
         if (endDate != null) 'endDate': endDate!.toUtc().toIso8601String(),
+        if (isBill) 'isBill': true,
       };
 }

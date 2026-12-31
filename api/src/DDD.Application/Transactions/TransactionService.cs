@@ -4,6 +4,7 @@ using DDD.Customers;
 using DDD.Events;
 using DDD.Exceptions;
 using DDD.Notifications;
+using DDD.RecurringRules;
 using DDD.Wallets;
 using DDD.WalletShares;
 
@@ -21,6 +22,7 @@ public class TransactionService : ITransactionService
     private readonly IWalletShareRepository _shareRepository;
     private readonly ICustomerRepository _customerRepository;
     private readonly IEventRepository _eventRepository;
+    private readonly IRecurringRuleRepository _ruleRepository;
     private readonly WalletActivityQueue _walletActivity;
     private readonly ResourceGuard _guard;
 
@@ -31,6 +33,7 @@ public class TransactionService : ITransactionService
         IWalletShareRepository shareRepository,
         ICustomerRepository customerRepository,
         IEventRepository eventRepository,
+        IRecurringRuleRepository ruleRepository,
         WalletActivityQueue walletActivity,
         ResourceGuard guard)
     {
@@ -40,6 +43,7 @@ public class TransactionService : ITransactionService
         _shareRepository = shareRepository;
         _customerRepository = customerRepository;
         _eventRepository = eventRepository;
+        _ruleRepository = ruleRepository;
         _walletActivity = walletActivity;
         _guard = guard;
     }
@@ -254,10 +258,23 @@ public class TransactionService : ITransactionService
         };
         ApplyDebtInfo(transaction, request.Counterparty, request.DueDate);
         await ApplyEventAsync(transaction, request.EventId);
+        await CompleteBillAsync(request);
 
         await _transactionRepository.AddAsync(transaction);
         QueueNotice(transaction, WalletActivityKind.Created);
         return await MapAsync(transaction);
+    }
+
+    /// <summary>
+    /// Chỉ đổi hoá đơn trong bộ nhớ: lần lưu giao dịch ngay sau đó ghi cả hai trong một transaction, nên
+    /// không có lúc nào hoá đơn đã trả mà khoản chi thì chưa có.
+    /// </summary>
+    private async Task CompleteBillAsync(CreateTransactionRequest request)
+    {
+        if (request.BillId is not { } billId || request.BillDueDate is not { } dueDate) return;
+
+        var bill = await _ruleRepository.GetByIdAsync(billId);
+        if (bill != null && bill.CustomerId == _guard.ViewerId) bill.CompleteOccurrence(dueDate);
     }
 
     public async Task<TransferDto> CreateTransferAsync(CreateTransferRequest request)

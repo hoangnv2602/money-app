@@ -94,7 +94,9 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
             }
 
             final items =
-                state is RecurringTransactionLoaded ? state.recurringTransactions : const [];
+                state is RecurringTransactionLoaded
+                    ? state.recurringTransactions.where((r) => !r.isBill).toList()
+                    : const <RecurringTransaction>[];
 
             if (items.isEmpty) return _buildEmptyState(l10n);
 

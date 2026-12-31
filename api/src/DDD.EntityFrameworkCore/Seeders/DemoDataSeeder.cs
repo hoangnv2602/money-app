@@ -1,6 +1,7 @@
 using DDD.Payments;
 using DDD.Budgets;
 using DDD.Categories;
+using DDD.Common;
 using DDD.Customers;
 using DDD.EntityFrameworkCore;
 using DDD.RecurringRules;
@@ -109,7 +110,7 @@ public class DemoDataSeeder
         var budgets = BuildBudgets(thisMonth, now);
         _context.Budgets.AddRange(budgets);
 
-        _context.RecurringRules.Add(BuildRecurringRule(thisMonth, now));
+        _context.RecurringRules.AddRange(BuildRecurringRule(thisMonth, now), BuildInternetBill(now));
         _context.Reminders.AddRange(BuildReminders(now));
 
         await UpsertPlansAsync(now, cancellationToken);
@@ -579,6 +580,24 @@ public class DemoDataSeeder
         LastRunDate = thisMonth.AddDays(4),
         IsActive = true,
         CreatedAt = now.AddMonths(-6)
+    };
+
+    /// <summary>Hoá đơn sắp tới hạn, chưa trả.</summary>
+    private static RecurringRule BuildInternetBill(DateTime now) => new()
+    {
+        Id = new Guid("d0000000-0000-0000-0000-0000000000b9"),
+        CustomerId = CustomerId,
+        WalletId = BankWalletId,
+        CategoryId = BillCategoryId,
+        Description = "Internet",
+        Amount = 275_000m,
+        TransactionType = TransactionType.Expense,
+        Frequency = RecurrenceFrequency.Monthly,
+        DayOfMonth = VietnamDay.Today(now.AddDays(2)).Day,
+        NextRunDate = now.AddDays(2),
+        IsBill = true,
+        IsActive = true,
+        CreatedAt = now.AddMonths(-2)
     };
 
     /// <summary>Nhắc nhở đủ ba kiểu: sắp tới, quá hạn, và một cái đã xử lý xong.</summary>

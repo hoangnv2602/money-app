@@ -14,10 +14,11 @@
 - **Đợt 3:** ảnh đính kèm, tìm nâng cao, xem theo lịch, số dư cuối ngày, xem theo danh mục, sao chép có chọn ngày
 - **Đợt 4:** ngân sách nhiều danh mục, ngân sách "các danh mục còn lại", danh sách đã kết thúc, báo khi đạt 75%, ngày bắt đầu
   tháng tuỳ chọn, trung bình 3 tháng, báo cáo theo người ghi của ví chung
+- **Đợt 5:** hoá đơn (nhắc trả, trả bằng một giao dịch, bỏ qua kỳ), xuất CSV/Excel theo ví, thời gian và loại
 
 ## Đợt 5: tiện ích
 
-- Hoá đơn, lựa chọn khi xuất file, widget màn hình chính
+- Widget màn hình chính
 
 ## Phải hỏi trước khi làm
 

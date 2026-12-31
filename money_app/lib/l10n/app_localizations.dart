@@ -332,12 +332,6 @@ abstract class AppLocalizations {
   /// **'Mục tiêu tiết kiệm'**
   String get savingsGoals;
 
-  /// No description provided for @exportCsv.
-  ///
-  /// In vi, this message translates to:
-  /// **'Xuất file CSV'**
-  String get exportCsv;
-
   /// No description provided for @reminders.
   ///
   /// In vi, this message translates to:
@@ -4969,6 +4963,270 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bạn'**
   String get byMemberMe;
+
+  /// No description provided for @bills.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoá đơn'**
+  String get bills;
+
+  /// No description provided for @billAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm hoá đơn'**
+  String get billAdd;
+
+  /// No description provided for @billEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa hoá đơn'**
+  String get billEdit;
+
+  /// No description provided for @billEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có hoá đơn'**
+  String get billEmpty;
+
+  /// No description provided for @billExplanation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điện, nước, internet, học phí... Tới hạn app sẽ nhắc, và chỉ ghi vào sổ khi bạn bấm Trả.'**
+  String get billExplanation;
+
+  /// No description provided for @billOverdue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá hạn'**
+  String get billOverdue;
+
+  /// No description provided for @billDueSoon.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến hạn trong 7 ngày'**
+  String get billDueSoon;
+
+  /// No description provided for @billLater.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp tới'**
+  String get billLater;
+
+  /// No description provided for @billFinished.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã kết thúc'**
+  String get billFinished;
+
+  /// No description provided for @billPay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả'**
+  String get billPay;
+
+  /// No description provided for @billSkip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua kỳ này'**
+  String get billSkip;
+
+  /// No description provided for @billSkipTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua kỳ {date}?'**
+  String billSkipTitle(String date);
+
+  /// No description provided for @billSkipMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoá đơn chuyển sang kỳ sau và không ghi khoản chi nào.'**
+  String get billSkipMessage;
+
+  /// No description provided for @billFinish.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết thúc hoá đơn'**
+  String get billFinish;
+
+  /// No description provided for @billResume.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng lại hoá đơn'**
+  String get billResume;
+
+  /// No description provided for @billDeleteTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá hoá đơn?'**
+  String get billDeleteTitle;
+
+  /// No description provided for @billDeleteMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá \"{name}\"? Các khoản đã trả vẫn còn trong sổ.'**
+  String billDeleteMessage(String name);
+
+  /// No description provided for @billDueOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn {date}, {when}'**
+  String billDueOn(String date, String when);
+
+  /// No description provided for @billOverdueDays.
+  ///
+  /// In vi, this message translates to:
+  /// **'quá hạn {days} ngày'**
+  String billOverdueDays(int days);
+
+  /// No description provided for @billLastPaid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kỳ gần nhất đã xong: {date}'**
+  String billLastPaid(String date);
+
+  /// No description provided for @billFirstDue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn trả đầu tiên'**
+  String get billFirstDue;
+
+  /// No description provided for @billsToPay.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} hoá đơn cần trả'**
+  String billsToPay(int count);
+
+  /// No description provided for @billSummary.
+  ///
+  /// In vi, this message translates to:
+  /// **'{frequency}{anchor}, nhắc trả {amount} ({category}) từ ví {wallet}. Số tiền sửa được mỗi lần trả.'**
+  String billSummary(
+    String frequency,
+    String anchor,
+    String amount,
+    String category,
+    String wallet,
+  );
+
+  /// No description provided for @billCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo hoá đơn'**
+  String get billCreate;
+
+  /// No description provided for @billActionFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa thực hiện được: {message}'**
+  String billActionFailed(String message);
+
+  /// No description provided for @exportFile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất ra file CSV/Excel'**
+  String get exportFile;
+
+  /// No description provided for @exportTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất giao dịch'**
+  String get exportTitle;
+
+  /// No description provided for @exportRange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoảng thời gian'**
+  String get exportRange;
+
+  /// No description provided for @exportAllTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Toàn bộ'**
+  String get exportAllTime;
+
+  /// No description provided for @exportLastMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng trước'**
+  String get exportLastMonth;
+
+  /// No description provided for @exportThisYear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Năm nay'**
+  String get exportThisYear;
+
+  /// No description provided for @exportCustomRange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuỳ chọn'**
+  String get exportCustomRange;
+
+  /// No description provided for @exportType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại giao dịch'**
+  String get exportType;
+
+  /// No description provided for @exportAllTypes.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get exportAllTypes;
+
+  /// No description provided for @exportFormat.
+  ///
+  /// In vi, this message translates to:
+  /// **'Định dạng'**
+  String get exportFormat;
+
+  /// No description provided for @exportExcel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Excel (.xlsx)'**
+  String get exportExcel;
+
+  /// No description provided for @exportCsvFormat.
+  ///
+  /// In vi, this message translates to:
+  /// **'CSV (.csv)'**
+  String get exportCsvFormat;
+
+  /// No description provided for @exportCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sẽ xuất {count} giao dịch.'**
+  String exportCount(int count);
+
+  /// No description provided for @exportNothing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có giao dịch nào khớp với lựa chọn này.'**
+  String get exportNothing;
+
+  /// No description provided for @exportTypeNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển ví và điều chỉnh số dư chỉ có khi chọn \"Tất cả\".'**
+  String get exportTypeNote;
+
+  /// No description provided for @exportOfflineNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang không có mạng, file chỉ gồm dữ liệu đã có trong máy.'**
+  String get exportOfflineNote;
+
+  /// No description provided for @exportAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất file'**
+  String get exportAction;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xuất được file: {message}'**
+  String exportFailed(String message);
 }
 
 class _AppLocalizationsDelegate

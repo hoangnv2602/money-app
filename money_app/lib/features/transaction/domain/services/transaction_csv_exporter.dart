@@ -1,6 +1,6 @@
 import '../entities/transaction.dart';
 
-/// Sinh nội dung CSV từ danh sách giao dịch. Hàm thuần, không đụng file hệ thống — dễ
+/// Sinh bảng và nội dung CSV từ danh sách giao dịch. Hàm thuần, không đụng file hệ thống — dễ
 /// test và tách khỏi việc lưu/chia sẻ file (xem `core/utils/file_export.dart`).
 class TransactionCsvExporter {
   const TransactionCsvExporter._();
@@ -29,33 +29,59 @@ class TransactionCsvExporter {
     Map<String, String> currencyByWalletId, {
     Map<String, String> walletNameById = const {},
     Map<String, String> categoryNameById = const {},
+  }) =>
+      encode(rows(
+        transactions,
+        currencyByWalletId,
+        walletNameById: walletNameById,
+        categoryNameById: categoryNameById,
+      ));
+
+  /// Bảng gồm cả dòng tiêu đề, mới nhất đứng trước. Ô ngày là `DateTime`, ô tiền là `double`,
+  /// để file Excel có ngày và số thật.
+  static List<List<Object?>> rows(
+    List<Transaction> transactions,
+    Map<String, String> currencyByWalletId, {
+    Map<String, String> walletNameById = const {},
+    Map<String, String> categoryNameById = const {},
   }) {
     final sorted = [...transactions]
       ..sort((a, b) => b.transactionDate.compareTo(a.transactionDate));
 
+    return [
+      _header,
+      for (final t in sorted)
+        [
+          t.transactionDate.toLocal(),
+          walletNameById[t.walletId] ?? t.walletName ?? '',
+          t.type.displayName,
+          t.isTransfer ? '' : (categoryNameById[t.categoryId] ?? t.categoryName ?? ''),
+          // Âm cho khoản làm giảm số dư ví, khớp với `FinanceCalculator.balanceSign`, để cộng
+          // thẳng cột này trong bảng tính ra đúng chiều.
+          t.type.isOutgoing ? -t.amount : t.amount,
+          currencyByWalletId[t.walletId] ?? '',
+          t.note ?? '',
+          t.counterparty ?? '',
+          t.dueDate?.toLocal(),
+        ],
+    ];
+  }
+
+  static String encode(List<List<Object?>> rows) {
     final buffer = StringBuffer()
       // BOM để Excel nhận đúng file là UTF-8, không thì chữ có dấu hiện thành ký tự lạ.
-      ..write('﻿')
-      ..writeln(_row(_header));
-
-    for (final t in sorted) {
-      final walletName = walletNameById[t.walletId] ?? t.walletName ?? '';
-      final categoryName =
-          t.isTransfer ? '' : (categoryNameById[t.categoryId] ?? t.categoryName ?? '');
-
+      ..write('\uFEFF');
+    for (final row in rows) {
       buffer.writeln(_row([
-        _formatDate(t.transactionDate),
-        walletName,
-        t.type.displayName,
-        categoryName,
-        _formatAmount(t),
-        currencyByWalletId[t.walletId] ?? '',
-        t.note ?? '',
-        t.counterparty ?? '',
-        t.dueDate == null ? '' : _formatDate(t.dueDate!),
+        for (final cell in row)
+          switch (cell) {
+            null => '',
+            final DateTime date => _formatDate(date),
+            final double amount => _formatAmount(amount),
+            _ => '$cell',
+          },
       ]));
     }
-
     return buffer.toString();
   }
 
@@ -65,17 +91,11 @@ class TransactionCsvExporter {
     return '${two(local.day)}/${two(local.month)}/${local.year}';
   }
 
-  /// Âm cho khoản làm giảm số dư ví, khớp với `FinanceCalculator.balanceSign` — để cột
-  /// số tiền cộng thẳng trong bảng tính ra đúng chiều tăng/giảm, không chỉ là độ lớn.
-  static String _formatAmount(Transaction t) {
-    final signed = (t.type.isOutgoing ? -t.amount : t.amount);
-
-    // Không dùng dấu phân cách nghìn: "150.000" có dấu chấm dễ bị đọc nhầm thành số
-    // thập phân khi mở CSV. Số nguyên thì bỏ hẳn phần thập phân cho gọn.
-    return signed == signed.roundToDouble()
-        ? signed.toStringAsFixed(0)
-        : signed.toStringAsFixed(2);
-  }
+  /// Không dùng dấu phân cách nghìn: "150.000" có dấu chấm dễ bị đọc nhầm thành số thập phân
+  /// khi mở CSV. Số nguyên thì bỏ hẳn phần thập phân cho gọn.
+  static String _formatAmount(double amount) => amount == amount.roundToDouble()
+      ? amount.toStringAsFixed(0)
+      : amount.toStringAsFixed(2);
 
   static String _row(List<String> fields) => fields.map(_escape).join(',');
 

@@ -4,6 +4,7 @@ using DDD.Common;
 using DDD.Events;
 using DDD.Exceptions;
 using DDD.Notifications;
+using DDD.RecurringRules;
 using DDD.Transactions;
 using DDD.Customers;
 using DDD.Wallets;
@@ -23,6 +24,7 @@ public class TransactionServiceTests
     private readonly IWalletShareRepository _shares = Substitute.For<IWalletShareRepository>();
     private readonly ICustomerRepository _customers = Substitute.For<ICustomerRepository>();
     private readonly IEventRepository _events = Substitute.For<IEventRepository>();
+    private readonly IRecurringRuleRepository _rules = Substitute.For<IRecurringRuleRepository>();
     private readonly WalletActivityQueue _activity = new();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
 
@@ -34,7 +36,7 @@ public class TransactionServiceTests
     }
 
     private TransactionService CreateService() =>
-        new(_transactions, _wallets, _categories, _shares, _customers, _events, _activity, new ResourceGuard(_currentUser, _wallets, _shares));
+        new(_transactions, _wallets, _categories, _shares, _customers, _events, _rules, _activity, new ResourceGuard(_currentUser, _wallets, _shares));
 
     private Guid ArrangeWallet(Guid ownerId, string currency = "VND", string name = "Ví")
     {
@@ -138,6 +140,49 @@ public class TransactionServiceTests
 
             Assert.Null((await CreateService().CreateAsync(request)).EventId);
         }
+    }
+
+    private RecurringRule ArrangeBill(Guid ownerId)
+    {
+        var bill = new RecurringRule
+        {
+            CustomerId = ownerId, IsBill = true, DayOfMonth = 5,
+            NextRunDate = new DateTime(2026, 12, 5, 3, 0, 0, DateTimeKind.Utc)
+        };
+        _rules.GetByIdAsync(bill.Id).Returns(bill);
+        return bill;
+    }
+
+    [Fact]
+    public async Task Create_pays_the_bill_before_the_single_save()
+    {
+        var bill = ArrangeBill(CustomerId);
+        var due = bill.NextRunDate;
+        DateTime? paidWhenSaved = null;
+        _transactions.AddAsync(Arg.Do<Transaction>(_ => paidWhenSaved = bill.LastRunDate));
+
+        var request = NewExpense(ArrangeWallet(CustomerId), ArrangeCategory(TransactionType.Expense));
+        (request.BillId, request.BillDueDate) = (bill.Id, due);
+        await CreateService().CreateAsync(request);
+
+        Assert.Equal(due, paidWhenSaved);
+        Assert.Equal(due.AddMonths(1), bill.NextRunDate);
+    }
+
+    /// <summary>Tiền đã chi thật, nên hoá đơn không còn hay của người khác thì vẫn phải ghi.</summary>
+    [Fact]
+    public async Task Create_still_records_when_the_bill_is_gone_or_belongs_to_someone_else()
+    {
+        var foreign = ArrangeBill(OtherCustomerId);
+        foreach (var billId in new[] { Guid.NewGuid(), foreign.Id })
+        {
+            var request = NewExpense(ArrangeWallet(CustomerId), ArrangeCategory(TransactionType.Expense));
+            (request.BillId, request.BillDueDate) = (billId, foreign.NextRunDate);
+            await CreateService().CreateAsync(request);
+        }
+
+        await _transactions.Received(2).AddAsync(Arg.Any<Transaction>());
+        Assert.Null(foreign.LastRunDate);
     }
 
     [Fact]

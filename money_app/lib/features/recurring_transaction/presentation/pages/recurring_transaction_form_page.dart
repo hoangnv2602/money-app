@@ -31,7 +31,14 @@ import '../../../../l10n/app_localizations.dart';
 class RecurringTransactionFormPage extends StatefulWidget {
   final RecurringTransaction? recurringTransaction;
 
-  const RecurringTransactionFormPage({super.key, this.recurringTransaction});
+  /// Tạo hoá đơn thay vì giao dịch tự ghi. Đang sửa thì theo bản ghi.
+  final bool isBill;
+
+  RecurringTransactionFormPage({
+    super.key,
+    this.recurringTransaction,
+    bool isBill = false,
+  }) : isBill = isBill || (recurringTransaction?.isBill ?? false);
 
   @override
   State<RecurringTransactionFormPage> createState() => _RecurringFormPageState();
@@ -73,7 +80,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
     final existing = widget.recurringTransaction;
     if (existing != null) {
       _descriptionController.text = existing.description;
-      _amountExpression = existing.amount.toStringAsFixed(0);
+      _amountExpression = AmountKeypad.plain(existing.amount);
       _transactionType = existing.transactionType;
       _frequency = existing.frequency;
       _dayOfMonth = existing.dayOfMonth;
@@ -134,7 +141,12 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
           backgroundColor: AppTheme.cardColor,
           elevation: 0,
           title: Text(
-            isEditing ? l10n.editRecurringTransactionTitle : l10n.recurringTransactionTitle,
+            switch ((widget.isBill, isEditing)) {
+              (true, true) => l10n.billEdit,
+              (true, false) => l10n.billAdd,
+              (false, true) => l10n.editRecurringTransactionTitle,
+              (false, false) => l10n.recurringTransactionTitle,
+            },
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -179,7 +191,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
             // Sửa quy tắc thì không cho đổi loại (thu/chi/vay-nợ), giống hệt lý do màn
             // Thêm giao dịch ẩn tab lúc sửa: UpdateRecurringTransactionRequest bên api/
             // không nhận transactionType.
-            if (!isEditing) _buildTabBar(l10n),
+            if (!isEditing && !widget.isBill) _buildTabBar(l10n),
             _buildWalletTile(l10n),
             const FormDivider(),
             AmountField(
@@ -207,7 +219,20 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
               const FormDivider(),
               _buildDayOfMonthTile(l10n),
             ],
+            // API không cho đổi ngày bắt đầu và ngày kết thúc sau khi tạo.
+            if (!isEditing) ...[
             const FormDivider(),
+            if (widget.isBill)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    l10n.billFirstDue,
+                    style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                  ),
+                ),
+              ),
             // Cùng kiểu ô ngày có hai nút lùi/tiến một ngày như màn Thêm giao dịch —
             // đổi "bắt đầu từ hôm nay" sang "từ ngày mai" là thao tác thường gặp nhất.
             _buildStartDatePicker(),
@@ -227,6 +252,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
                       onPressed: () => setState(() => _endDate = null),
                     ),
             ),
+            ],
           ]),
           const SizedBox(height: 16),
           _buildSummary(l10n),
@@ -374,7 +400,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        l10n.recurringSummary(
+        (widget.isBill ? l10n.billSummary : l10n.recurringSummary)(
             _frequency.label, anchor, AppMoneyFormat.currency(_amount, _wallet!.currency), _category!.name, _wallet!.name),
         style: TextStyle(fontSize: 13, color: AppTheme.textPrimary),
       ),
@@ -389,7 +415,9 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
         // Chọn sẵn ví mặc định: giao dịch sinh ra buộc phải rơi vào một ví cụ thể.
         if (_wallet == null && wallets.isNotEmpty) {
           final preferred = wallets.firstWhere(
-            (w) => w.isDefault,
+            (w) => widget.recurringTransaction == null
+                ? w.isDefault
+                : w.id == widget.recurringTransaction!.walletId,
             orElse: () => wallets.first,
           );
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -475,7 +503,11 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
                     ),
                   )
                 : Text(
-                    isEditing ? l10n.updateAction : l10n.createRuleAction,
+                    isEditing
+                        ? l10n.updateAction
+                        : widget.isBill
+                            ? l10n.billCreate
+                            : l10n.createRuleAction,
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
           ),
@@ -506,6 +538,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
           categories: _categories.usableIn(_wallet, keep: _category?.id),
           selected: _category,
           initialTab: tabByType[_transactionType] ?? 0,
+          showTypeTabs: !widget.isBill,
         ),
       ),
     );
@@ -648,6 +681,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
           dayOfMonth: dayOfMonth,
           startDate: _startDate.toUtc(),
           endDate: _endDate?.toUtc(),
+          isBill: widget.isBill,
         ));
       }
 

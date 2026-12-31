@@ -9,12 +9,16 @@ class UpdateRecurringTransactionRequest {
   final int? dayOfMonth;
   final bool? isActive;
 
+  /// Bỏ qua kỳ hoá đơn có hạn này mà không ghi giao dịch.
+  final DateTime? skipDueDate;
+
   const UpdateRecurringTransactionRequest({
     this.description,
     this.amount,
     this.frequency,
     this.dayOfMonth,
     this.isActive,
+    this.skipDueDate,
   });
 
   Map<String, dynamic> toJson() => {
@@ -23,5 +27,6 @@ class UpdateRecurringTransactionRequest {
         if (frequency != null) 'frequency': frequency,
         if (dayOfMonth != null) 'dayOfMonth': dayOfMonth,
         if (isActive != null) 'isActive': isActive,
+        if (skipDueDate != null) 'skipDueDate': skipDueDate!.toUtc().toIso8601String(),
       };
 }

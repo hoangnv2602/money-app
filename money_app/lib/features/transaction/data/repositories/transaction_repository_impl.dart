@@ -173,6 +173,8 @@ class TransactionRepositoryImpl implements TransactionRepository {
             dueDate: request.dueDate,
             excludeFromReport: request.excludeFromReport,
             eventId: request.eventId,
+            billId: request.billId,
+            billDueDate: request.billDueDate,
           );
 
     final transaction = Transaction(

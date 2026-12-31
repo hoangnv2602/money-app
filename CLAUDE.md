@@ -74,6 +74,10 @@ phải có dòng giải thích (`totalExcludedIncome/Expense`).
 (`IsRemaining`): mọi khoản chi trừ danh mục có ngân sách riêng cùng ví, cùng tiền, **cùng hai mốc ngày**. `CategoryId` null
 chưa chắc là ngân sách tổng, phải xem cả `IsRemaining`. Trùng phạm vi thì hỏi `SharesScopeWith`, đừng tự so `CategoryId`.
 
+**Hoá đơn là `RecurringRule` có `IsBill`.** Job nền không tự ghi khoản này, chỉ nhắc. Trả hoá đơn là tạo giao dịch thường có
+`BillId` + `BillDueDate`; server chuyển kỳ trong cùng lần lưu. Hoá đơn đã bị xoá hay kỳ đó đã trả thì vẫn ghi giao dịch, vì
+tiền đã chi thật.
+
 **Sổ nợ cũng không lưu số còn nợ.** Khoản vay/nợ chỉ ghi thêm `Counterparty` và `DueDate`; ai nợ ai bao
 nhiêu tính từ các giao dịch cùng tên, cùng loại tiền (`FinanceCalculator.debts` bên app).
 

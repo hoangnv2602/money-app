@@ -197,6 +197,15 @@ class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
     return rows.isNotEmpty;
   }
 
+  /// Còn gì chưa tới server không, kể cả cái đang gửi dở.
+  Future<bool> hasUnsent() async {
+    final rows = await (select(syncQueue)
+          ..where((tbl) => tbl.syncStatus.isIn(['pending', 'failed', 'syncing']))
+          ..limit(1))
+        .get();
+    return rows.isNotEmpty;
+  }
+
   /// Có thao tác nào chưa gửi xong mà thuộc bản ghi [id] hoặc trỏ tới nó không.
   Future<bool> hasQueuedMention(String id) async {
     final rows = await (select(syncQueue)

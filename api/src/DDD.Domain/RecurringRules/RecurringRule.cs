@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 using DDD.Categories;
+using DDD.Common;
 using DDD.Customers;
 using DDD.Transactions;
 using DDD.Wallets;
@@ -33,6 +34,12 @@ public class RecurringRule
     public decimal Amount { get; set; }
 
     public TransactionType TransactionType { get; set; }
+
+    /// <summary>
+    /// Hoá đơn: số tiền mỗi kỳ có thể khác và người dùng tự trả, nên job nền chỉ nhắc chứ không
+    /// ghi giao dịch. <see cref="NextRunDate"/> là hạn trả của kỳ đang chờ.
+    /// </summary>
+    public bool IsBill { get; set; }
 
     public RecurrenceFrequency Frequency { get; set; } = RecurrenceFrequency.Monthly;
 
@@ -68,6 +75,34 @@ public class RecurringRule
     public ICollection<Transaction> GeneratedTransactions { get; set; } = new List<Transaction>();
 
     /// <summary>
+    /// Chuyển hoá đơn sang kỳ sau. Kỳ đó đã được trả rồi (máy khác vừa trả, hoặc client gửi lại) thì
+    /// không làm gì. So theo ngày: trình duyệt cắt phần lẻ dưới mili giây của mốc thời gian.
+    /// </summary>
+    public bool CompleteOccurrence(DateTime dueDate)
+    {
+        if (!IsBill || !IsActive || VietnamDay.Today(dueDate) != VietnamDay.Today(NextRunDate)) return false;
+
+        LastRunDate = NextRunDate;
+        NextRunDate = CalculateNextRunDate(NextRunDate);
+        if (NextRunDate > EndDate) IsActive = false;
+        UpdatedAt = DateTime.UtcNow;
+        return true;
+    }
+
+    /// <summary>
+    /// Đổi ngày trả của hoá đơn thì kỳ đang chờ cũng dời theo, trong cùng tháng. Giao dịch tự ghi thì
+    /// không: dời về ngày đã qua là job ghi ngay một khoản mà người dùng không ngờ tới.
+    /// </summary>
+    public void AlignBillToDayOfMonth()
+    {
+        if (!IsBill || !Frequency.IsMonthBased() || DayOfMonth is not { } anchor) return;
+
+        var local = VietnamDay.Local(NextRunDate);
+        var day = Math.Min(anchor, DateTime.DaysInMonth(local.Year, local.Month));
+        NextRunDate = NextRunDate.AddDays(day - local.Day);
+    }
+
+    /// <summary>
     /// Mốc chạy kế tiếp sau <paramref name="current"/>. Với chu kỳ theo tháng thì cộng
     /// tháng rồi gắn lại vào <see cref="DayOfMonth"/>, nhờ vậy "ngày 31" không trôi thành
     /// "ngày 28" ở các tháng sau khi đã đi qua tháng 2.
@@ -95,10 +130,12 @@ public class RecurringRule
             _ => 1
         };
 
-        var anchorDay = DayOfMonth ?? current.Day;
-        var next = current.AddMonths(months);
-        var day = Math.Min(anchorDay, DateTime.DaysInMonth(next.Year, next.Month));
+        // Tính theo lịch Việt Nam: 0 giờ ngày 5 ở Việt Nam là ngày 4 theo UTC, gắn ngày 5 vào đó thì
+        // kỳ sau rơi vào ngày 6.
+        var local = VietnamDay.Local(current);
+        var next = local.AddMonths(months);
+        var day = Math.Min(DayOfMonth ?? local.Day, DateTime.DaysInMonth(next.Year, next.Month));
 
-        return new DateTime(next.Year, next.Month, day, current.Hour, current.Minute, current.Second, current.Kind);
+        return current + (next.AddDays(day - next.Day) - local);
     }
 }

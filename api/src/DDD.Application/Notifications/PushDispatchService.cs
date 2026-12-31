@@ -88,11 +88,13 @@ public class PushDispatchService : IPushDispatchService
 
             await SendToCustomerAsync(
                 rule.CustomerId,
-                "Giao dịch định kỳ sắp đến hạn",
-                $"{rule.Description} sẽ tự động ghi nhận vào {rule.NextRunDate:dd/MM/yyyy}.",
+                rule.IsBill ? "Hoá đơn sắp đến hạn" : "Giao dịch định kỳ sắp đến hạn",
+                rule.IsBill
+                    ? $"{rule.Description} đến hạn trả ngày {VietnamDay.Local(rule.NextRunDate):dd/MM/yyyy}."
+                    : $"{rule.Description} sẽ tự động ghi nhận vào {VietnamDay.Local(rule.NextRunDate):dd/MM/yyyy}.",
                 new Dictionary<string, string>
                 {
-                    ["type"] = "recurring_rule",
+                    ["type"] = rule.IsBill ? "bill" : "recurring_rule",
                     ["relatedId"] = rule.Id.ToString()
                 },
                 cancellationToken);

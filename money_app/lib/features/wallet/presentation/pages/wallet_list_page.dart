@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../app_lock/presentation/cubit/app_lock_cubit.dart';
 import '../../../app_lock/presentation/pages/app_lock_page.dart';
@@ -11,29 +10,25 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_date_format.dart';
-import '../../../../core/utils/file_export.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../auth/presentation/pages/change_password_page.dart';
 import '../../../auth/presentation/pages/profile_form_page.dart';
 import '../../../auth/presentation/pages/verify_email_page.dart';
-import '../../../category/domain/repositories/category_repository.dart';
 import '../../../home/presentation/cubit/home_cubit.dart';
 import '../../../subscription/presentation/cubit/subscription_cubit.dart';
-import '../../../transaction/domain/repositories/transaction_repository.dart';
-import '../../../transaction/domain/services/transaction_csv_exporter.dart';
+import '../../../transaction/presentation/pages/export_page.dart';
 import '../../../transaction_import/presentation/transaction_import_page.dart';
 import '../../domain/entities/wallet.dart';
-import '../../domain/repositories/wallet_repository.dart';
 import '../../../../core/finance/finance_calculator.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/utils/app_percent.dart';
+import '../../../recurring_transaction/presentation/pages/bill_list_page.dart';
 import '../../../recurring_transaction/presentation/pages/recurring_transaction_list_page.dart';
 import '../cubit/wallet_cubit.dart';
 import '../../../device/presentation/pages/device_list_page.dart';
 import 'savings_goal_list_page.dart';
 import '../../../reminder/presentation/pages/reminder_list_page.dart';
 import 'wallet_overview_page.dart';
-import '../../../../core/utils/app_log.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../settings/presentation/pages/support_page.dart';
@@ -195,6 +190,12 @@ class _WalletListPageContent extends StatelessWidget {
                         _push(context, const RecurringTransactionListPage()),
                   ),
                   _buildMenuItem(
+                    icon: Icons.receipt_long_outlined,
+                    iconColor: Colors.deepOrange,
+                    label: l10n.bills,
+                    onTap: () => _push(context, const BillListPage()),
+                  ),
+                  _buildMenuItem(
                     icon: Icons.notifications_outlined,
                     iconColor: Colors.orange,
                     label: l10n.reminders,
@@ -203,8 +204,8 @@ class _WalletListPageContent extends StatelessWidget {
                   _buildMenuItem(
                     icon: Icons.file_download_outlined,
                     iconColor: Colors.green,
-                    label: l10n.exportCsv,
-                    onTap: () => _exportCsv(context),
+                    label: l10n.exportFile,
+                    onTap: () => _push(context, const ExportPage()),
                   ),
                   _buildMenuItem(
                     icon: Icons.file_upload_outlined,
@@ -697,52 +698,6 @@ class _WalletListPageContent extends StatelessWidget {
         child: const ProfileFormPage(),
       ),
     );
-  }
-
-  /// Xuất toàn bộ giao dịch (mọi ví, mọi thời điểm) ra một file CSV rồi đưa qua hộp
-  /// thoại chia sẻ của hệ điều hành — app không tự quản việc lưu vào đâu.
-  Future<void> _exportCsv(BuildContext context) async {
-    try {
-      final wallets = await sl<WalletRepository>().getWallets();
-      final currencyByWalletId = {for (final w in wallets) w.id: w.currency};
-      final walletNameById = {for (final w in wallets) w.id: w.name};
-
-      // Cache SQLite ở máy không lưu tên ví/danh mục trên chính bản ghi giao dịch (chỉ
-      // giữ id), nên phải tự tra tên từ hai danh sách đầy đủ này thay vì đọc thẳng
-      // field trên Transaction — đọc thẳng sẽ ra toàn cột rỗng.
-      final categories = await sl<CategoryRepository>().getCategories();
-      final categoryNameById = {for (final c in categories) c.id: c.name};
-
-      // pageSize lớn vì đây là xuất toàn bộ lịch sử, không phải xem theo trang; API
-      // không giới hạn pageSize nên một số lớn là đủ cho khối lượng giao dịch cá nhân.
-      final transactions = await sl<TransactionRepository>().getTransactions(
-        pageSize: 100000,
-        forceRefresh: true,
-      );
-
-      if (transactions.isEmpty) {
-        AppLog.info('Chưa có giao dịch nào để xuất.');
-        return;
-      }
-
-      final csv = TransactionCsvExporter.build(
-        transactions,
-        currencyByWalletId,
-        walletNameById: walletNameById,
-        categoryNameById: categoryNameById,
-      );
-      final fileName =
-          'giao-dich-${DateFormat('yyyyMMdd-HHmmss').format(DateTime.now())}.csv';
-
-      await shareTextFile(
-        fileName: fileName,
-        content: csv,
-        mimeType: 'text/csv',
-      );
-      AppLog.info('Đã xuất ${transactions.length} giao dịch ra $fileName.');
-    } catch (e) {
-      AppLog.error('Không xuất được file CSV', e);
-    }
   }
 
   Future<void> _openChangePassword(BuildContext context) async {

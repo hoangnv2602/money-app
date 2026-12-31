@@ -27,6 +27,12 @@ class RecordCache {
     return [for (final row in rows) jsonDecode(row.json) as Map<String, dynamic>];
   }
 
+  /// Đọc lại mỗi khi danh sách đổi, dù do người dùng sửa hay do vừa tải về.
+  Stream<List<Map<String, dynamic>>> watch(String type) => (_database.select(_table)
+        ..where((t) => t.entityType.equals(type) & t.isDeleted.equals(false)))
+      .watch()
+      .map((rows) => [for (final row in rows) jsonDecode(row.json) as Map<String, dynamic>]);
+
   Future<Map<String, dynamic>?> find(String type, String id) async {
     final row = await (_database.select(_table)
           ..where((t) => t.entityType.equals(type) & t.recordId.equals(id)))

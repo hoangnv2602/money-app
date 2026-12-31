@@ -42,12 +42,16 @@ class OfflineWriter {
     return result;
   }
 
+  Future<bool> hasQueued(String entityType, String entityId) =>
+      _outbox.hasQueued(entityType, entityId);
+
   /// Còn thao tác nào đang chờ mà có nhắc tới bản ghi [id] không, kể cả của bản ghi khác.
   Future<bool> hasPendingMention(String id) => _outbox.hasQueuedMention(id);
 
-  /// Gửi nốt những gì đang chờ, để lượt đọc ngay sau đó thấy đủ.
+  /// Gửi nốt những gì đang chờ, để lượt đọc ngay sau đó thấy đủ. Phải đợi cả thao tác đang gửi
+  /// dở: bỏ qua nó thì danh sách tải về ngay sau là bản cũ.
   Future<void> flush() async {
-    if (await _outbox.getPendingCount() == 0) return;
+    if (!await _outbox.hasUnsent()) return;
     try {
       await _flush();
     } catch (_) {

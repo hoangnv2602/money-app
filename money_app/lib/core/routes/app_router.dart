@@ -15,6 +15,7 @@ import '../../features/wallet/presentation/pages/wallet_detail_page.dart';
 import '../../features/wallet/presentation/pages/wallet_list_page.dart';
 import '../../features/budget/presentation/pages/budget_list_page.dart';
 import '../../features/subscription/presentation/pages/subscription_page.dart';
+import '../../features/recurring_transaction/presentation/pages/bill_list_page.dart';
 import '../../features/recurring_transaction/presentation/pages/recurring_transaction_list_page.dart';
 
 /// App router configuration using go_router
@@ -138,6 +139,11 @@ class AppRouter {
         path: '/recurring',
         name: 'recurring',
         builder: (context, state) => const RecurringTransactionListPage(),
+      ),
+      GoRoute(
+        path: '/bills',
+        name: 'bills',
+        builder: (context, state) => const BillListPage(),
       ),
 
     ],

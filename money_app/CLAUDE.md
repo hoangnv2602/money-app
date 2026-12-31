@@ -275,6 +275,17 @@ Người dùng chọn được ngày 1-28 ở Cài Đặt, lưu theo **máy**. �
 `MonthStart.of(ngày)`, `TransactionPeriod` hoặc `BudgetPeriodCalculator`. Khác ngày 1 thì Tổng quan tính tại máy vì server chỉ
 biết tháng theo lịch. Ngân sách đã tạo giữ nguyên kỳ của nó. Bản web chưa có cài đặt này.
 
+## Hoá đơn
+
+Chung bảng, cubit và form với giao dịch định kỳ (`features/recurring_transaction/`), phân biệt bằng `isBill`. Trả hoá đơn mở form
+Thêm giao dịch điền sẵn (`AddTransactionSheet(bill: ...)`). `RecurringTransaction.completeOccurrence` phải ra cùng ngày với
+`RecurringRule.CompleteOccurrence` bên API, vì lúc mất mạng app tự chuyển kỳ.
+
+## Xuất file
+
+`TransactionCsvExporter.rows` là bảng chung cho cả CSV lẫn Excel (`XlsxWriter`). `ExportPage` lấy cả sổ một lần rồi lọc tại máy bằng
+`ExportFilter`.
+
 ## Khoá app
 
 `features/app_lock/`. Lớp che (`AppLockGate`) nằm **trên** Navigator, gắn ở `builder` của `MaterialApp`, nên

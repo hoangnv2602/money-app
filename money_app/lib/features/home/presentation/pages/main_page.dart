@@ -24,6 +24,8 @@ import '../../../wallet/presentation/pages/wallet_list_page.dart';
 import '../../../budget/presentation/pages/budget_list_page.dart';
 import '../cubit/home_cubit.dart';
 import '../widgets/balance_card.dart';
+import '../../../recurring_transaction/presentation/pages/bill_list_page.dart';
+import '../widgets/bill_due_banner.dart';
 import '../widgets/credit_due_banner.dart';
 import '../widgets/daily_allowance_card.dart';
 import '../widgets/recent_transactions.dart';
@@ -585,6 +587,7 @@ class _MainPageState extends State<MainPage> {
                 ),
                 const SizedBox(height: 24),
                 const CreditDueBanner(),
+                BillDueBanner(onOpen: () => _openPage(const BillListPage())),
                 QuickActions(
                   onQuickEntry: _openQuickEntry,
                   onGoals: () => _openPage(const SavingsGoalListPage()),

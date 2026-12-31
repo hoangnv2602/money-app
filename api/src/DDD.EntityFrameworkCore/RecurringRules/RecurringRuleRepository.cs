@@ -36,7 +36,7 @@ public class RecurringRuleRepository : IRecurringRuleRepository
     public async Task<IEnumerable<RecurringRule>> GetActiveRulesDueAsync(DateTime asOfDate)
     {
         return await _context.RecurringRules
-            .Where(r => r.IsActive && r.NextRunDate <= asOfDate)
+            .Where(r => r.IsActive && !r.IsBill && r.NextRunDate <= asOfDate)
             .Include(r => r.Customer)
             .Include(r => r.Category)
             .ToListAsync();

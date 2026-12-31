@@ -42,6 +42,7 @@ import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../core/widgets/currency_converter_sheet.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
+import '../../../recurring_transaction/domain/entities/recurring_transaction.dart';
 import '../../domain/requests/create_transaction_request.dart';
 import '../../domain/requests/update_transaction_request.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -53,6 +54,9 @@ class AddTransactionPage extends StatefulWidget {
   /// Điền sẵn theo một giao dịch cũ nhưng vẫn tạo bản ghi mới (nút "Sao chép").
   final Transaction? template;
 
+  /// Hoá đơn sẽ được trả bằng giao dịch này; form điền sẵn theo nó.
+  final RecurringTransaction? bill;
+
   /// Tab mở sẵn khi tạo mới.
   final int initialTab;
 
@@ -62,6 +66,7 @@ class AddTransactionPage extends StatefulWidget {
     super.key,
     this.existing,
     this.template,
+    this.bill,
     this.initialTab = 0,
   });
 
@@ -139,7 +144,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     _walletCubit = sl<WalletCubit>()..loadWallets();
     _tabController = TabController(length: 3, vsync: this);
 
-    final source = widget.existing ?? widget.template;
+    final source = _source;
     if (source != null) {
       _prefill(source);
     } else {
@@ -153,6 +158,25 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     _loadEvents();
     _loadHistory();
     _loadPhotos();
+  }
+
+  /// Bản ghi mà form điền sẵn theo.
+  late final Transaction? _source = widget.existing ?? widget.template ?? _fromBill();
+
+  Transaction? _fromBill() {
+    final bill = widget.bill;
+    if (bill == null) return null;
+    return Transaction(
+      id: '',
+      walletId: bill.walletId,
+      categoryId: bill.categoryId,
+      description: bill.description,
+      amount: bill.amount,
+      type: TransactionType.expense,
+      transactionDate: DateTime.now(),
+      note: bill.description,
+      createdAt: DateTime.now(),
+    );
   }
 
   Future<void> _loadPhotos() async {
@@ -445,7 +469,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       final categories = await sl<CategoryRepository>().getCategories();
       if (!mounted) return;
 
-      final source = widget.existing ?? widget.template;
+      final source = _source;
 
       setState(() {
         _categories = categories;
@@ -707,7 +731,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         // Chọn sẵn ví mặc định ngay khi danh sách ví về, đỡ một thao tác cho người dùng.
         // Đang sửa thì phải là đúng ví của giao dịch đó, không phải ví mặc định.
         if (_selectedWallet == null && walletList.isNotEmpty) {
-          final sourceWalletId = (widget.existing ?? widget.template)?.walletId;
+          final sourceWalletId = _source?.walletId;
 
           final preferred = walletList.firstWhere(
             (w) =>
@@ -1440,6 +1464,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
             dueDate: _isDebt ? _dueDate : null,
             excludeFromReport: _excludeFromReport,
             eventId: _usableEvent?.id,
+            billId: widget.bill?.id,
+            billDueDate: widget.bill?.nextOccurrence,
           ),
         );
       }
@@ -1461,8 +1487,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 class AddTransactionSheet extends StatelessWidget {
   final Transaction? existing;
   final Transaction? template;
+  final RecurringTransaction? bill;
 
-  const AddTransactionSheet({this.existing, this.template, super.key});
+  const AddTransactionSheet({this.existing, this.template, this.bill, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -1478,7 +1505,7 @@ class AddTransactionSheet extends StatelessWidget {
         color: AppTheme.cardColor,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      child: AddTransactionPage(existing: existing, template: template),
+      child: AddTransactionPage(existing: existing, template: template, bill: bill),
     );
   }
 }

@@ -128,9 +128,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savingsGoals => 'Savings goals';
 
   @override
-  String get exportCsv => 'Export CSV file';
-
-  @override
   String get reminders => 'Reminders';
 
   @override
@@ -2832,4 +2829,163 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get byMemberMe => 'You';
+
+  @override
+  String get bills => 'Bills';
+
+  @override
+  String get billAdd => 'Add bill';
+
+  @override
+  String get billEdit => 'Edit bill';
+
+  @override
+  String get billEmpty => 'No bills yet';
+
+  @override
+  String get billExplanation =>
+      'Electricity, water, internet, tuition... You get a reminder when a bill is due, and it is recorded only when you tap Pay.';
+
+  @override
+  String get billOverdue => 'Overdue';
+
+  @override
+  String get billDueSoon => 'Due within 7 days';
+
+  @override
+  String get billLater => 'Upcoming';
+
+  @override
+  String get billFinished => 'Finished';
+
+  @override
+  String get billPay => 'Pay';
+
+  @override
+  String get billSkip => 'Skip this period';
+
+  @override
+  String billSkipTitle(String date) {
+    return 'Skip the $date period?';
+  }
+
+  @override
+  String get billSkipMessage =>
+      'The bill moves to its next period and no expense is recorded.';
+
+  @override
+  String get billFinish => 'Finish bill';
+
+  @override
+  String get billResume => 'Resume bill';
+
+  @override
+  String get billDeleteTitle => 'Delete bill?';
+
+  @override
+  String billDeleteMessage(String name) {
+    return 'Delete \"$name\"? Payments already recorded stay in your transactions.';
+  }
+
+  @override
+  String billDueOn(String date, String when) {
+    return 'Due $date, $when';
+  }
+
+  @override
+  String billOverdueDays(int days) {
+    return '$days days overdue';
+  }
+
+  @override
+  String billLastPaid(String date) {
+    return 'Last completed period: $date';
+  }
+
+  @override
+  String get billFirstDue => 'First due date';
+
+  @override
+  String billsToPay(int count) {
+    return '$count bills to pay';
+  }
+
+  @override
+  String billSummary(
+    String frequency,
+    String anchor,
+    String amount,
+    String category,
+    String wallet,
+  ) {
+    return '$frequency$anchor, reminds you to pay $amount ($category) from $wallet. You can change the amount each time you pay.';
+  }
+
+  @override
+  String get billCreate => 'Create bill';
+
+  @override
+  String billActionFailed(String message) {
+    return 'That did not work: $message';
+  }
+
+  @override
+  String get exportFile => 'Export to CSV/Excel';
+
+  @override
+  String get exportTitle => 'Export transactions';
+
+  @override
+  String get exportRange => 'Time range';
+
+  @override
+  String get exportAllTime => 'All time';
+
+  @override
+  String get exportLastMonth => 'Last month';
+
+  @override
+  String get exportThisYear => 'This year';
+
+  @override
+  String get exportCustomRange => 'Custom';
+
+  @override
+  String get exportType => 'Transaction type';
+
+  @override
+  String get exportAllTypes => 'All';
+
+  @override
+  String get exportFormat => 'Format';
+
+  @override
+  String get exportExcel => 'Excel (.xlsx)';
+
+  @override
+  String get exportCsvFormat => 'CSV (.csv)';
+
+  @override
+  String exportCount(int count) {
+    return '$count transactions will be exported.';
+  }
+
+  @override
+  String get exportNothing => 'No transactions match this selection.';
+
+  @override
+  String get exportTypeNote =>
+      'Transfers and balance adjustments are included only with \"All\".';
+
+  @override
+  String get exportOfflineNote =>
+      'You are offline, so the file only has data already on this device.';
+
+  @override
+  String get exportAction => 'Export';
+
+  @override
+  String exportFailed(String message) {
+    return 'Could not export: $message';
+  }
 }

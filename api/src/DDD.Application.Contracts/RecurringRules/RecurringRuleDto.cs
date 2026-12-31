@@ -31,6 +31,9 @@ public class RecurringRuleDto
     public DateTime? LastRunDate { get; set; }
 
     public DateTime? EndDate { get; set; }
+
+    /// <summary>Hoá đơn: chờ người dùng trả, không tự ghi giao dịch.</summary>
+    public bool IsBill { get; set; }
     public bool IsActive { get; set; }
     public DateTime CreatedAt { get; set; }
 }

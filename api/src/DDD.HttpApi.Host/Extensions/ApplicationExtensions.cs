@@ -41,6 +41,7 @@ public static class ApplicationExtensions
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IBudgetService, BudgetService>();
         services.AddScoped<ISubscriptionService, SubscriptionService>();
+        services.AddScoped<IPlanLimitService, PlanLimitService>();
         services.AddScoped<IWalletService, WalletService>();
         services.AddScoped<IWalletShareService, WalletShareService>();
         services.AddScoped<IRecurringRuleService, RecurringRuleService>();

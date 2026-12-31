@@ -314,7 +314,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.deleteWalletTitle(wallet.name)),
-        content: Text(l10n.deleteGoalMessage),
+        content: Text(l10n.deleteWalletMessage),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(

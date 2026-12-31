@@ -166,7 +166,7 @@
   "addWallet": "Add wallet",
   "linkService": "Link a service",
   "deleteWalletTitle": "Delete \"{name}\"?",
-  "deleteWalletMessage": "Transactions recorded in this wallet are kept; only the wallet itself is removed from the list.",
+  "deleteWalletMessage": "All transactions in this wallet are deleted with it and cannot be restored. Transfers already sent to other wallets stay there.",
   "delete": "Delete",
 
   "addWalletTitle": "Add Wallet",
@@ -208,7 +208,6 @@
   "goalStatusCompleted": "Completed",
   "goalStatusOverdue": "Overdue",
   "goalStatusInProgress": "In progress",
-  "deleteGoalMessage": "This wallet will be removed from the list. Transactions already recorded in it are kept.",
 
   "editWallet": "Edit wallet",
   "addWalletTypeTitle": "Add {type}",
@@ -416,6 +415,15 @@
   "logoutDeviceConfirmMessage": "{deviceName} will be logged out and will need to sign in again.\n\nYour data isn't affected: wallets, transactions, and budgets remain on the server.",
   "deviceQuotaUsage": "Using {used}/{max} devices",
   "deviceQuotaFullMessage": "You've reached the limit. Log out a device before adding a new one.",
+  "freePlanWalletLimit": "The free plan allows up to {max} wallets. You need Premium to add more.",
+  "@freePlanWalletLimit": {
+    "placeholders": {"max": {"type": "int"}}
+  },
+  "freePlanCategoryLimit": "The free plan cannot create expense categories. You can still use the built-in ones.",
+  "importNeedsPremiumCategory": "The free plan cannot create expense categories. Choose a built-in category for: {names}.",
+  "@importNeedsPremiumCategory": {
+    "placeholders": {"names": {"type": "String"}}
+  },
   "deviceQuotaDependsOnPlan": "The maximum number of devices depends on your subscription plan.",
   "deviceCalculationTitle": "How devices are counted",
   "deviceCalculationExplanation": "Each device is counted once, even if you log in on it multiple times. Logging out frees up the slot immediately. Reinstalling the app counts as a new device.",

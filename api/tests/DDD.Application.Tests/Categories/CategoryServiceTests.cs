@@ -1,3 +1,4 @@
+using DDD.Subscriptions;
 using DDD.Abstractions;
 using DDD.Categories;
 using DDD.Common;
@@ -20,10 +21,32 @@ public class CategoryServiceTests
     private readonly ICategoryGroupRepository _groups = Substitute.For<ICategoryGroupRepository>();
     private readonly ICategoryRepository _categories = Substitute.For<ICategoryRepository>();
     private readonly IWalletRepository _wallets = Substitute.For<IWalletRepository>();
+    private readonly ISubscriptionRepository _subscriptions = Substitute.For<ISubscriptionRepository>();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
 
     private CategoryService CreateService() =>
-        new(_groups, _categories, new ResourceGuard(_currentUser, _wallets, Substitute.For<DDD.WalletShares.IWalletShareRepository>()));
+        new(_groups, _categories, new PlanLimitService(_subscriptions, _wallets), new ResourceGuard(_currentUser, _wallets, Substitute.For<DDD.WalletShares.IWalletShareRepository>()));
+
+    /// <summary>Các ca ở đây nói về luật danh mục nên mặc định có gói; hạn mức có ca riêng.</summary>
+    public CategoryServiceTests() => _subscriptions
+        .GetActiveByCustomerIdAsync(Arg.Any<Guid>(), SubscriptionPlanCategories.App)
+        .Returns(new Subscription { EndDate = DateTime.UtcNow.AddDays(1) });
+
+    [Fact]
+    public async Task Goi_mien_phi_khong_tao_duoc_danh_muc_chi_nhung_van_tao_duoc_danh_muc_thu()
+    {
+        SignedInAsCustomer();
+        _subscriptions.GetActiveByCustomerIdAsync(CustomerId, Arg.Any<string>()).Returns((Subscription?)null);
+        CreateCategoryRequest Request(TransactionType type) =>
+            new() { Name = "Mới", CategoryGroupId = Guid.NewGuid(), TransactionType = (int)type };
+
+        await Assert.ThrowsAsync<PlanLimitReachedException>(
+            () => CreateService().CreateCategoryAsync(Request(TransactionType.Expense)));
+        await _categories.DidNotReceive().AddAsync(Arg.Any<Category>());
+
+        await CreateService().CreateCategoryAsync(Request(TransactionType.Income));
+        await _categories.Received(1).AddAsync(Arg.Any<Category>());
+    }
 
     private void SignedInAsCustomer(Guid? customerId = null)
     {

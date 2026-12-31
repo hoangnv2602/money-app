@@ -1,3 +1,4 @@
+using DDD.Subscriptions;
 using DDD.Abstractions;
 using DDD.Common;
 using DDD.Exceptions;
@@ -20,6 +21,7 @@ public class WalletServiceTests
     private readonly IWalletRepository _wallets = Substitute.For<IWalletRepository>();
     private readonly ITransactionRepository _transactions = Substitute.For<ITransactionRepository>();
     private readonly IWalletShareRepository _shares = Substitute.For<IWalletShareRepository>();
+    private readonly ISubscriptionRepository _subscriptions = Substitute.For<ISubscriptionRepository>();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
 
     public WalletServiceTests()
@@ -30,7 +32,51 @@ public class WalletServiceTests
     }
 
     private WalletService CreateService() =>
-        new(_wallets, _transactions, _shares, new ResourceGuard(_currentUser, _wallets, _shares));
+        new(_wallets, _transactions, _shares, new PlanLimitService(_subscriptions, _wallets), new ResourceGuard(_currentUser, _wallets, _shares));
+
+    private void OwnsWallets(int count) => _wallets.GetByCustomerIdAsync(CustomerId)
+        .Returns(Enumerable.Range(0, count).Select(_ => new Wallet { CustomerId = CustomerId }).ToList());
+
+    private void HasPlan(int endsInDays) => _subscriptions
+        .GetActiveByCustomerIdAsync(CustomerId, SubscriptionPlanCategories.App)
+        .Returns(new Subscription { CustomerId = CustomerId, EndDate = DateTime.UtcNow.AddDays(endsInDays) });
+
+    private static CreateWalletRequest NewWallet(Guid? id = null) =>
+        new() { Id = id, Name = "Ví mới", WalletType = (int)WalletType.Cash };
+
+    [Fact]
+    public async Task Goi_mien_phi_tao_duoc_vi_thu_hai_va_bi_chan_o_vi_thu_ba()
+    {
+        OwnsWallets(1);
+        await CreateService().CreateAsync(CustomerId, NewWallet());
+        await _wallets.Received(1).AddAsync(Arg.Any<Wallet>());
+
+        OwnsWallets(2);
+        await Assert.ThrowsAsync<PlanLimitReachedException>(() => CreateService().CreateAsync(CustomerId, NewWallet()));
+        await _wallets.Received(1).AddAsync(Arg.Any<Wallet>());
+    }
+
+    [Fact]
+    public async Task Co_premium_thi_khong_gioi_han_vi_con_het_han_thi_bi_chan()
+    {
+        OwnsWallets(9);
+        HasPlan(endsInDays: 1);
+        await CreateService().CreateAsync(CustomerId, NewWallet());
+
+        HasPlan(endsInDays: -1);
+        await Assert.ThrowsAsync<PlanLimitReachedException>(() => CreateService().CreateAsync(CustomerId, NewWallet()));
+    }
+
+    /// <summary>App gửi lại lệnh tạo ví thứ hai vì rớt mạng: ví đã có rồi, không được báo hết hạn mức.</summary>
+    [Fact]
+    public async Task Gui_lai_lenh_tao_vi_da_co_thi_khong_tinh_la_vuot_han_muc()
+    {
+        var id = Guid.NewGuid();
+        OwnsWallets(2);
+        _wallets.GetByIdAsync(id).Returns(new Wallet { Id = id, CustomerId = CustomerId });
+
+        Assert.Equal(id, (await CreateService().CreateAsync(CustomerId, NewWallet(id))).Id);
+    }
 
     [Fact]
     public async Task GetByCustomerId_refuses_to_list_another_customers_wallets()

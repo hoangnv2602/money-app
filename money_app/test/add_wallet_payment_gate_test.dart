@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money_app/core/plan/plan_limits.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/features/subscription/domain/entities/subscription.dart';
@@ -14,21 +15,29 @@ import 'package:money_app/features/wallet/presentation/cubit/wallet_cubit.dart';
 import 'package:money_app/features/wallet/presentation/pages/add_wallet_page.dart';
 import 'package:money_app/features/wallet/presentation/pages/wallet_form_page.dart';
 
+import 'support/fake_plan_limits.dart';
+
 /// Liên kết ngân hàng chưa mở bán — chưa được cấp gói "BankLinking" thì không thấy loại ví đó.
 /// Gói "App" (nâng cấp thường) không thay thế được, vì hai loại độc lập nhau.
 void main() {
+  late FakePlanLimits limits;
   late _FakeSubscriptionRepository subscriptions;
 
   setUp(() {
     subscriptions = _FakeSubscriptionRepository();
     sl.registerLazySingleton<SubscriptionRepository>(() => subscriptions);
+    limits = FakePlanLimits.premium();
+    sl.registerSingleton<PlanLimitsStore>(limits);
     sl.registerLazySingleton<WalletRepository>(() => _FakeWalletRepository());
     // AddWalletPage mở WalletFormPage bằng showFullScreenSheet (bọc BlocProvider tạo
     // WalletCubit qua sl<>), không còn qua route go_router nữa.
     sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
   });
 
-  tearDown(() => sl.reset());
+  tearDown(() {
+    _FakeWalletRepository.wallets = const [];
+    return sl.reset();
+  });
 
   Future<void> pumpPage(WidgetTester tester) async {
     await tester.pumpWidget(const MaterialApp(
@@ -59,6 +68,37 @@ void main() {
     await pumpPage(tester);
 
     expect(find.text('Ngân hàng'), findsNothing);
+    await tester.tap(find.text('Tiền mặt'));
+    await tester.pumpAndSettle();
+    expect(openedWalletFormType(tester), WalletType.cash);
+  });
+
+  Wallet wallet(String id, {int? sharePermission}) => Wallet(
+        id: id,
+        customerId: 'c',
+        name: id,
+        balance: 0,
+        walletType: 1,
+        sharePermission: sharePermission,
+      );
+
+  testWidgets('gói miễn phí đủ 2 ví thì báo và không mở được form', (tester) async {
+    limits.current = PlanLimits.free;
+    _FakeWalletRepository.wallets = [wallet('a'), wallet('b')];
+    await pumpPage(tester);
+
+    expect(find.textContaining('tối đa 2 ví'), findsOneWidget);
+    await tester.tap(find.text('Tiền mặt'));
+    await tester.pumpAndSettle();
+    expect(openedWalletFormType(tester), isNull);
+  });
+
+  testWidgets('ví người khác chia sẻ không tính vào hạn mức', (tester) async {
+    limits.current = PlanLimits.free;
+    _FakeWalletRepository.wallets = [wallet('a'), wallet('b', sharePermission: 2)];
+    await pumpPage(tester);
+
+    expect(find.textContaining('tối đa 2 ví'), findsNothing);
     await tester.tap(find.text('Tiền mặt'));
     await tester.pumpAndSettle();
     expect(openedWalletFormType(tester), WalletType.cash);
@@ -141,9 +181,10 @@ class _FakeSubscriptionRepository implements SubscriptionRepository {
 }
 
 class _FakeWalletRepository implements WalletRepository {
+  static List<Wallet> wallets = const [];
+
   @override
-  Future<List<Wallet>> getWallets({String? customerId, bool forceRefresh = false}) async =>
-      const [];
+  Future<List<Wallet>> getWallets({String? customerId, bool forceRefresh = false}) async => wallets;
 
   @override
   Future<Wallet> createWallet(CreateWalletRequest request) async => throw UnimplementedError();

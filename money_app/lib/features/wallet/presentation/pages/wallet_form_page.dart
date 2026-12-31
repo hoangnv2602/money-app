@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/widgets/form_save_bar.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/requests/create_wallet_request.dart';
 import '../../domain/requests/update_wallet_request.dart';
+import '../../domain/wallet_quota.dart';
 import '../cubit/wallet_cubit.dart';
 import '../../../transaction/presentation/widgets/amount_field.dart';
 import '../../../transaction/presentation/widgets/amount_keypad.dart';
@@ -75,12 +77,15 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   DateTime? _endDate;
 
   bool _saving = false;
+
+  int? _reachedLimit;
   WalletType get _type => widget.walletType;
   bool get _isEditing => widget.wallet != null;
 
   @override
   void initState() {
     super.initState();
+    if (!_isEditing) _checkLimit();
     final wallet = widget.wallet;
     if (wallet != null) {
       _nameController.text = wallet.name;
@@ -117,7 +122,15 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
     super.dispose();
   }
 
-  bool get _canSave => !_saving && _nameController.text.isNotEmpty;
+  /// Màn mục tiêu mở thẳng form này, không qua màn chọn loại ví.
+  Future<void> _checkLimit() async {
+    await for (final limit in watchWalletLimit()) {
+      if (!mounted) return;
+      setState(() => _reachedLimit = limit);
+    }
+  }
+
+  bool get _canSave => !_saving && _reachedLimit == null && _nameController.text.isNotEmpty;
 
   String _typeDisplayName(AppLocalizations l10n, WalletType type) => switch (type) {
         WalletType.cash => l10n.walletTypeCash,
@@ -156,6 +169,10 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (_reachedLimit case final limit?) ...[
+                    FormErrorBox(l10n.freePlanWalletLimit(limit)),
+                    const SizedBox(height: 16),
+                  ],
                   FormCard(children: [
                     FormLabeledTextField(
                       icon: _typeIcon(_type),

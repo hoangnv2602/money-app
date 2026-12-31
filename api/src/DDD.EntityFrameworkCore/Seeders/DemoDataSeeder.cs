@@ -626,13 +626,13 @@ public class DemoDataSeeder
             {
                 Id = MonthlyPlanId, Name = "Premium tháng", Description = "Không giới hạn ví và ngân sách",
                 PlanType = "Monthly", Price = 49_000m, DurationDays = 30, SortOrder = 1, IsActive = true,
-                MaxDevices = 2, CreatedAt = now
+                MaxDevices = 5, CreatedAt = now
             },
             new SubscriptionPlan
             {
                 Id = YearlyPlanId, Name = "Premium năm", Description = "Tiết kiệm 2 tháng so với gói tháng",
                 PlanType = "Yearly", Price = 490_000m, DiscountedPrice = 390_000m, DurationDays = 365,
-                SortOrder = 2, IsActive = true, MaxDevices = 3, CreatedAt = now
+                SortOrder = 2, IsActive = true, MaxDevices = 5, CreatedAt = now
             },
             // Gói riêng cho việc liên kết ví ngân hàng — độc lập với gói Premium ở trên.
             // Không tính vào MaxDevices vì không liên quan tới hạn mức thiết bị.

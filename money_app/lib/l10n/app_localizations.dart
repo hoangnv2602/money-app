@@ -989,7 +989,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteWalletMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Giao dịch đã ghi trong ví này vẫn được giữ lại, chỉ riêng ví bị xoá khỏi danh sách.'**
+  /// **'Mọi giao dịch trong ví này cũng bị xoá theo và không khôi phục được. Khoản đã chuyển sang ví khác vẫn còn ở ví kia.'**
   String get deleteWalletMessage;
 
   /// No description provided for @delete.
@@ -1219,12 +1219,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đang thực hiện'**
   String get goalStatusInProgress;
-
-  /// No description provided for @deleteGoalMessage.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ví này sẽ bị xoá khỏi danh sách. Giao dịch đã ghi trong ví vẫn được giữ lại.'**
-  String get deleteGoalMessage;
 
   /// No description provided for @editWallet.
   ///
@@ -2377,6 +2371,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã đủ hạn mức. Đăng nhập thêm máy mới thì phải đăng xuất một máy.'**
   String get deviceQuotaFullMessage;
+
+  /// No description provided for @freePlanWalletLimit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gói miễn phí tạo được tối đa {max} ví. Cần gói Premium để tạo thêm.'**
+  String freePlanWalletLimit(int max);
+
+  /// No description provided for @freePlanCategoryLimit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gói miễn phí không tự tạo được danh mục chi. Bạn vẫn dùng được các danh mục có sẵn.'**
+  String get freePlanCategoryLimit;
+
+  /// No description provided for @importNeedsPremiumCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gói miễn phí không tự tạo được danh mục chi. Hãy chọn danh mục có sẵn cho: {names}.'**
+  String importNeedsPremiumCategory(String names);
 
   /// No description provided for @deviceQuotaDependsOnPlan.
   ///

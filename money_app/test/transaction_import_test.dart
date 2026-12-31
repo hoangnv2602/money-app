@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money_app/core/plan/plan_limits.dart';
 import 'package:money_app/core/database/app_database.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/core/errors/app_exception.dart';
@@ -35,6 +36,8 @@ import 'package:money_app/features/wallet/domain/entities/wallet.dart';
 import 'package:money_app/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/fake_plan_limits.dart';
 
 final _now = DateTime(2026, 12, 31, 9);
 
@@ -163,6 +166,7 @@ class _Api implements SyncApi {
 }
 
 void main() {
+  late FakePlanLimits limits;
   test('đọc đúng các cách viết số tiền', () {
     final cases = <Object, double?>{
       '35.000': 35000,
@@ -366,6 +370,8 @@ void main() {
       sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(prefs));
       sl.registerSingleton<WalletRepository>(_Wallets());
       sl.registerSingleton<CategoryRepository>(categories);
+      limits = FakePlanLimits.premium();
+      sl.registerSingleton<PlanLimitsStore>(limits);
       sl.registerSingleton<TransactionRepository>(_Transactions());
       sl.registerSingleton<TransactionImportRepository>(imports);
     });
@@ -408,6 +414,17 @@ void main() {
       await tester.tap(find.text('Hoàn tác'));
       await tester.pumpAndSettle();
       expect(imports.undone, hasLength(4));
+    });
+
+    testWidgets('gói miễn phí thiếu danh mục chi thì báo, không nhập dở dang', (tester) async {
+      limits.current = PlanLimits.free;
+      await open(tester, csv);
+      await tester.tap(find.text('Nhập 3 giao dịch'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Hãy chọn danh mục có sẵn cho: Nuôi mèo'), findsOneWidget);
+      expect(categories.created, isEmpty);
+      expect(imports.requests, isEmpty);
     });
 
     testWidgets('tắt giữ số dư thì không thêm khoản bù', (tester) async {

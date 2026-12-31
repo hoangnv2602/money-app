@@ -1,5 +1,6 @@
 using DDD.AdminUsers;
 using DDD.Common;
+using DDD.Subscriptions;
 using DDD.Transactions;
 
 namespace DDD.Categories;
@@ -14,15 +15,18 @@ public class CategoryService : ICategoryService
     private readonly ICategoryGroupRepository _categoryGroupRepository;
     private readonly ICategoryRepository _categoryRepository;
 
+    private readonly IPlanLimitService _planLimits;
     private readonly ResourceGuard _guard;
 
     public CategoryService(
         ICategoryGroupRepository categoryGroupRepository,
         ICategoryRepository categoryRepository,
+        IPlanLimitService planLimits,
         ResourceGuard guard)
     {
         _categoryGroupRepository = categoryGroupRepository;
         _categoryRepository = categoryRepository;
+        _planLimits = planLimits;
         _guard = guard;
     }
 
@@ -144,6 +148,9 @@ public class CategoryService : ICategoryService
 
         // Admin tạo danh mục hệ thống (CustomerId null); customer tạo danh mục riêng.
         var ownerId = _guard.IsAdmin ? (Guid?)null : _guard.RequireCustomerId();
+
+        if (ownerId is { } customerId && type == TransactionType.Expense)
+            await _planLimits.EnsureCanAddExpenseCategoryAsync(customerId);
 
         var category = new Category
         {

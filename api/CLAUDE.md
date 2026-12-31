@@ -117,9 +117,15 @@ mỗi lần đăng nhập sẽ khiến người dùng mở lại app vài lần 
 và định danh không xoá được thì người dùng cũng không dứt được khỏi thiết bị cũ.
 
 Hạn mức = `SubscriptionPlan.MaxDevices` của gói đang hiệu lực, không có gói thì
-`CustomerDeviceService.FreeTierMaxDevices`. Phải kiểm **cả `EndDate`**, không chỉ `Status == "Active"`:
+`FreePlan.MaxDevices`. Phải kiểm **cả `EndDate`**, không chỉ `Status == "Active"`:
 `ISubscriptionRepository.GetActiveByCustomerIdAsync` chỉ lọc theo Status, nên gói hết hạn chưa kịp đổi
 Status sẽ âm thầm cho thêm thiết bị.
+
+Hạn mức còn lại của gói miễn phí nằm ở `FreePlan` và `PlanLimitService`: tối đa 2 ví (không tính ví người khác
+chia sẻ), không tự tạo được danh mục **chi**. Chỉ chặn lúc **tạo**: thứ có sẵn từ trước hay còn lại sau khi gói
+hết hạn vẫn dùng và sửa bình thường. Kiểm **sau** bước nhận lại lệnh gửi trùng, không thì app gửi lại lệnh tạo ví
+thứ hai sẽ bị báo hết hạn mức. Admin không bị giới hạn. Lỗi là 403 `PLAN_LIMIT_REACHED`; client hỏi trước bằng
+`GET /api/subscriptions/limits`.
 
 **Đăng nhập của khách hàng bắt buộc có `device`** — thiếu là 400. Cho qua thì hạn mức thành vô nghĩa.
 Tài khoản quản trị không bị ảnh hưởng: nhánh admin trả về trước khi tới đoạn kiểm thiết bị.

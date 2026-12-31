@@ -49,6 +49,9 @@ class StorageKeys {
   /// Id khách hàng sở hữu dữ liệu đang nằm trong SQLite.
   static const String localDataOwner = 'local_data_owner';
 
+  /// Hạn mức của gói đang dùng, lấy từ server lần gần nhất.
+  static const String planLimits = 'plan_limits';
+
   /// Mã ngôn ngữ người dùng tự chọn ('vi'/'en'); vắng mặt = theo hệ điều hành.
   static const String languageCode = 'language_code';
 

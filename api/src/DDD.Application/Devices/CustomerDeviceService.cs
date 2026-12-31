@@ -12,7 +12,7 @@ public class CustomerDeviceService : ICustomerDeviceService
     /// Số thiết bị của người chưa có gói nào đang hiệu lực. Hằng số trong code chứ không
     /// phải cột trên SubscriptionPlan: người dùng free không gắn với plan nào cả.
     /// </summary>
-    public const int FreeTierMaxDevices = 1;
+    public const int FreeTierMaxDevices = FreePlan.MaxDevices;
 
     private readonly ICustomerDeviceRepository _deviceRepository;
     private readonly ISubscriptionRepository _subscriptionRepository;

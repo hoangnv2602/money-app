@@ -64,17 +64,17 @@ public class CustomerDeviceServiceTests
         await _devices.Received(1).AddAsync(Arg.Is<CustomerDevice>(d => d.DeviceId == "device-1"));
     }
 
-    /// <summary>Không có gói nào thì hạn mức là 1 — thiết bị thứ hai bị chặn.</summary>
+    /// <summary>Không có gói nào thì hạn mức là 2: một điện thoại và một trình duyệt.</summary>
     [Fact]
-    public async Task Nguoi_dung_free_bi_chan_o_thiet_bi_thu_hai()
+    public async Task Nguoi_dung_free_bi_chan_o_thiet_bi_thu_ba()
     {
-        ArrangeActiveDevices(ActiveDevice("device-cu"));
+        ArrangeActiveDevices(ActiveDevice("device-cu"), ActiveDevice("trinh-duyet"));
 
         var ex = await Assert.ThrowsAsync<DeviceLimitReachedException>(
             () => CreateService().RegisterForLoginAsync(_customerId, Registration("device-moi")));
 
         Assert.Equal(CustomerDeviceService.FreeTierMaxDevices, ex.MaxDevices);
-        Assert.Single(ex.Devices);
+        Assert.Equal(2, ex.Devices.Count);
         Assert.Equal("device-cu", ex.Devices[0].DeviceId);
     }
 
@@ -111,10 +111,10 @@ public class CustomerDeviceServiceTests
     public async Task Goi_da_qua_ngay_ket_thuc_thi_tinh_nhu_free()
     {
         ArrangePlan(maxDevices: 5, endsInDays: -1);
-        ArrangeActiveDevices(ActiveDevice("d1"));
+        ArrangeActiveDevices(ActiveDevice("d1"), ActiveDevice("d2"));
 
         var ex = await Assert.ThrowsAsync<DeviceLimitReachedException>(
-            () => CreateService().RegisterForLoginAsync(_customerId, Registration("d2")));
+            () => CreateService().RegisterForLoginAsync(_customerId, Registration("d3")));
 
         Assert.Equal(CustomerDeviceService.FreeTierMaxDevices, ex.MaxDevices);
     }
@@ -144,7 +144,7 @@ public class CustomerDeviceServiceTests
         var revoked = ActiveDevice("device-1");
         revoked.RevokedAt = DateTime.UtcNow.AddDays(-1);
         _devices.GetByDeviceIdAsync(_customerId, "device-1").Returns(revoked);
-        ArrangeActiveDevices(ActiveDevice("device-khac"));
+        ArrangeActiveDevices(ActiveDevice("device-khac"), ActiveDevice("them-mot-may"));
 
         await Assert.ThrowsAsync<DeviceLimitReachedException>(
             () => CreateService().RegisterForLoginAsync(_customerId, Registration()));

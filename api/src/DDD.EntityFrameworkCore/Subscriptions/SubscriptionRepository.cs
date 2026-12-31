@@ -30,8 +30,11 @@ public class SubscriptionRepository : ISubscriptionRepository
 
     public async Task<Subscription?> GetActiveByCustomerIdAsync(Guid customerId, string category)
     {
+        // Gói cũ hết hạn vẫn mang Status "Active"; không lấy gói hạn xa nhất thì người vừa gia hạn
+        // có thể bị coi là chưa có gói.
         return await _context.Subscriptions
             .Include(s => s.SubscriptionPlan)
+            .OrderByDescending(s => s.EndDate)
             .FirstOrDefaultAsync(s =>
                 s.CustomerId == customerId &&
                 s.Status == "Active" &&

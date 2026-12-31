@@ -499,7 +499,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get deleteWalletMessage =>
-      'Giao dịch đã ghi trong ví này vẫn được giữ lại, chỉ riêng ví bị xoá khỏi danh sách.';
+      'Mọi giao dịch trong ví này cũng bị xoá theo và không khôi phục được. Khoản đã chuyển sang ví khác vẫn còn ở ví kia.';
 
   @override
   String get delete => 'Xoá';
@@ -625,10 +625,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get goalStatusInProgress => 'Đang thực hiện';
-
-  @override
-  String get deleteGoalMessage =>
-      'Ví này sẽ bị xoá khỏi danh sách. Giao dịch đã ghi trong ví vẫn được giữ lại.';
 
   @override
   String get editWallet => 'Sửa ví';
@@ -1306,6 +1302,20 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get deviceQuotaFullMessage =>
       'Đã đủ hạn mức. Đăng nhập thêm máy mới thì phải đăng xuất một máy.';
+
+  @override
+  String freePlanWalletLimit(int max) {
+    return 'Gói miễn phí tạo được tối đa $max ví. Cần gói Premium để tạo thêm.';
+  }
+
+  @override
+  String get freePlanCategoryLimit =>
+      'Gói miễn phí không tự tạo được danh mục chi. Bạn vẫn dùng được các danh mục có sẵn.';
+
+  @override
+  String importNeedsPremiumCategory(String names) {
+    return 'Gói miễn phí không tự tạo được danh mục chi. Hãy chọn danh mục có sẵn cho: $names.';
+  }
 
   @override
   String get deviceQuotaDependsOnPlan =>

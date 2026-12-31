@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../wallet_share/presentation/cubit/wallet_invitation_cubit.dart';
+import '../../../../core/plan/plan_limits.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/push/push_notification_service.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -136,6 +137,8 @@ class _MainPageState extends State<MainPage> {
   /// Tải nhắc nhở một lượt để máy đặt lịch báo: nhắc nhở có thể vừa tạo ở máy khác, hoặc
   /// máy này vừa cài lại app. Mất mạng thì lịch đã đặt từ lần trước vẫn còn nguyên.
   Future<void> _prepareOfflineUse() async {
+    await sl<PlanLimitsStore>().refresh();
+
     try {
       await sl<ReminderRepository>().getReminders();
     } catch (e) {

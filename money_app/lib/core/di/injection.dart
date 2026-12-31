@@ -72,6 +72,7 @@ import '../../features/wallet/data/repositories/wallet_repository_impl.dart';
 import '../../features/wallet/domain/repositories/wallet_repository.dart';
 import '../../features/wallet/presentation/cubit/wallet_cubit.dart';
 import '../database/app_database.dart';
+import '../plan/plan_limits.dart';
 import '../network/api_service.dart';
 import '../exchange_rate/exchange_rate_service.dart';
 import '../sync/dao/sync_dao.dart';
@@ -222,6 +223,10 @@ Future<void> initializeDependencies() async {
     () => RecurringTransactionRemoteDataSourceImpl(sl<ApiService>()),
   );
 
+  sl.registerLazySingleton<PlanLimitsStore>(
+    () => PlanLimitsStore(sl<SharedPreferences>(), sl<ApiService>()),
+  );
+
   // ========== REPOSITORIES ==========
 
   sl.registerLazySingleton<AuthRepository>(
@@ -232,7 +237,10 @@ Future<void> initializeDependencies() async {
         sl<AppDatabase>(),
         sl<SharedPreferences>(),
         sl<LastWalletStore>(),
-        onWiped: () => sl<AppLockCubit>().disable(),
+        onWiped: () async {
+          await sl<AppLockCubit>().disable();
+          await sl<PlanLimitsStore>().clear();
+        },
       ),
       cache: sl<RecordCache>(),
       onSessionEnded: () async {

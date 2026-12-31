@@ -303,6 +303,12 @@ public class ExceptionHandlingMiddleware
                 "EMAIL_NOT_VERIFIED"
             ),
 
+            PlanLimitReachedException planLimitEx => (
+                HttpStatusCode.Forbidden,
+                planLimitEx.Message,
+                "PLAN_LIMIT_REACHED"
+            ),
+
             KeyNotFoundException => (
                 HttpStatusCode.NotFound,
                 "The requested resource was not found.",

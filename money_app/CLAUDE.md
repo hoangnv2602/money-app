@@ -159,6 +159,12 @@ một chỗ hiển thị lượt đồng bộ hỏng.
 Sửa ví, sửa ngân sách và chuyển tiền thì khác: chúng đi qua `OfflineWriter`, có mạng là gọi thẳng API nên
 form bắt được lỗi bình thường, chỉ mất mạng mới xếp hàng.
 
+## Hạn mức theo gói
+
+`core/plan/plan_limits.dart` giữ bản lưu của `GET /subscriptions/limits`. Ví ghi vào SQLite trước rồi mới gửi lên, nên
+form phải tự chặn: để server từ chối sau thì ví nằm lại trong máy mãi. Màn mới nào tạo ví thì nghe `watchWalletLimit()`,
+tạo danh mục chi thì xem `canCreateExpenseCategory`. Đổi hạn mức ở `FreePlan` bên API thì đổi cả `PlanLimits.free`.
+
 ## Thiết bị đăng nhập
 
 `core/device/device_identity.dart` giữ danh tính máy này: `deviceId` là UUID sinh một lần rồi lưu

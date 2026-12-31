@@ -3487,6 +3487,138 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xác minh'**
   String get confirmCode;
+
+  /// No description provided for @appLock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá app'**
+  String get appLock;
+
+  /// No description provided for @appLockWithPin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá bằng mã PIN'**
+  String get appLockWithPin;
+
+  /// No description provided for @appLockOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang bật'**
+  String get appLockOn;
+
+  /// No description provided for @appLockOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tắt'**
+  String get appLockOff;
+
+  /// No description provided for @appLockExplain.
+  ///
+  /// In vi, this message translates to:
+  /// **'App tự khoá khi mở lại, hoặc khi bạn rời app từ 30 giây trở lên. Đăng xuất thì khoá app cũng tắt.'**
+  String get appLockExplain;
+
+  /// No description provided for @unlockWithBiometrics.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở bằng vân tay hoặc khuôn mặt'**
+  String get unlockWithBiometrics;
+
+  /// No description provided for @biometricReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận là bạn để mở app'**
+  String get biometricReason;
+
+  /// No description provided for @changePin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi mã PIN'**
+  String get changePin;
+
+  /// No description provided for @createPin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt mã PIN'**
+  String get createPin;
+
+  /// No description provided for @createPinHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn 6 số chỉ mình bạn biết'**
+  String get createPinHint;
+
+  /// No description provided for @repeatPin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập lại mã PIN'**
+  String get repeatPin;
+
+  /// No description provided for @repeatPinHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập đúng 6 số bạn vừa chọn'**
+  String get repeatPinHint;
+
+  /// No description provided for @enterPin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mã PIN'**
+  String get enterPin;
+
+  /// No description provided for @enterCurrentPin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mã PIN hiện tại'**
+  String get enterCurrentPin;
+
+  /// No description provided for @wrongPin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã PIN không đúng'**
+  String get wrongPin;
+
+  /// No description provided for @pinMismatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hai lần nhập không giống nhau. Hãy đặt lại từ đầu.'**
+  String get pinMismatch;
+
+  /// No description provided for @pinTooEasy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã này quá dễ đoán. Hãy chọn mã khác.'**
+  String get pinTooEasy;
+
+  /// No description provided for @pinErase.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá một số'**
+  String get pinErase;
+
+  /// No description provided for @forgotPin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quên mã PIN'**
+  String get forgotPin;
+
+  /// No description provided for @forgotPinExplain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn sẽ được đăng xuất. Đăng nhập lại là vào được và đặt mã PIN mới. Dữ liệu trong máy vẫn còn nguyên.'**
+  String get forgotPinExplain;
+
+  /// No description provided for @pinTryAgainIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập sai quá nhiều. Thử lại sau {seconds} giây.'**
+  String pinTryAgainIn(int seconds);
+
+  /// No description provided for @pinDigitsEntered.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã nhập {count} trên {total} số'**
+  String pinDigitsEntered(int count, int total);
 }
 
 class _AppLocalizationsDelegate

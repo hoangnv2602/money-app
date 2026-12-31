@@ -176,10 +176,10 @@ class _BalanceAdjustmentPageState extends State<BalanceAdjustmentPage> {
   Widget _buildAmountKeypad() {
     return AmountKeypad(
       expression: _actualExpression,
+      currency: _wallet?.currency,
       onChanged: (value) => setState(() => _actualExpression = value),
       onDone: () => setState(() {
-        final value = AmountKeypad.evaluate(_actualExpression);
-        _actualExpression = value == 0 ? '' : AmountKeypad.plain(value, currency: _wallet?.currency);
+        _actualExpression = AmountKeypad.resolve(_actualExpression, currency: _wallet?.currency);
         _amountKeypadOpen = false;
       }),
     );

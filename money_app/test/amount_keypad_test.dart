@@ -86,6 +86,16 @@ void main() {
     });
   });
 
+  test('đang gõ số lẻ thì không gợi ý nhân nghìn', () {
+    expect(AmountKeypad.suggestionsFor('12.5'), isEmpty);
+  });
+
+  test('chốt kết quả: ngoại tệ giữ số lẻ, tiền Việt thì không, bằng 0 là chưa nhập', () {
+    expect(AmountKeypad.resolve('10÷4', currency: 'USD'), '2.50');
+    expect(AmountKeypad.resolve('10÷4', currency: 'VND'), '3');
+    expect(AmountKeypad.resolve('1÷3', currency: 'VND'), '');
+  });
+
   group('bấm phím', () {
     testWidgets('gõ số rồi cộng, XONG trả về kết quả', (tester) async {
       var expression = '';
@@ -98,6 +108,7 @@ void main() {
           body: StatefulBuilder(
             builder: (context, setState) => AmountKeypad(
               expression: expression,
+              currency: 'VND',
               onChanged: (value) => setState(() => expression = value),
               onDone: () {},
             ),
@@ -114,6 +125,30 @@ void main() {
       expect(AmountKeypad.evaluate(expression), 50000);
     });
 
+    testWidgets('chia tiền Việt ra số lẻ thì "=" làm tròn', (tester) async {
+      var expression = '1000000÷3';
+
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => AmountKeypad(
+              expression: expression,
+              currency: 'VND',
+              onChanged: (value) => setState(() => expression = value),
+              onDone: () {},
+            ),
+          ),
+        ),
+      ));
+
+      await tester.tap(find.text('='));
+      await tester.pump();
+      expect(expression, '333333');
+    });
+
     testWidgets('C xoá hết, phím lùi xoá một ký tự', (tester) async {
       var expression = '123';
 
@@ -125,6 +160,7 @@ void main() {
           body: StatefulBuilder(
             builder: (context, setState) => AmountKeypad(
               expression: expression,
+              currency: 'VND',
               onChanged: (value) => setState(() => expression = value),
               onDone: () {},
             ),
@@ -152,6 +188,7 @@ void main() {
           body: StatefulBuilder(
             builder: (context, setState) => AmountKeypad(
               expression: expression,
+              currency: 'VND',
               onChanged: (value) => setState(() => expression = value),
               onDone: () {},
             ),
@@ -178,6 +215,7 @@ void main() {
           body: StatefulBuilder(
             builder: (context, setState) => AmountKeypad(
               expression: expression,
+              currency: 'VND',
               onChanged: (value) => setState(() => expression = value),
               onDone: () {},
             ),

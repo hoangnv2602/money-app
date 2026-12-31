@@ -276,7 +276,9 @@ class _CategoryListPageState extends State<CategoryListPage> {
           style: TextStyle(fontSize: 15, color: AppTheme.textPrimary),
         ),
         subtitle: Text(
-          category.isActive ? category.groupName ?? l10n.otherGroup : l10n.categoryHidden,
+          category.isActive
+              ? category.parentCategoryName ?? category.groupName ?? l10n.otherGroup
+              : l10n.categoryHidden,
           style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
         ),
         trailing: category.isSystem

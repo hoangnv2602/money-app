@@ -13,6 +13,9 @@ class AmountKeypad extends StatelessWidget {
   /// Biểu thức đang gõ, ví dụ `50000+3000`.
   final String expression;
 
+  /// Loại tiền đang nhập, để kết quả phép tính không mang số lẻ mà loại tiền đó không có.
+  final String? currency;
+
   final ValueChanged<String> onChanged;
 
   /// Bấm XONG: đóng bàn phím, số cuối cùng đã được chốt.
@@ -25,6 +28,7 @@ class AmountKeypad extends StatelessWidget {
   const AmountKeypad({
     super.key,
     required this.expression,
+    required this.currency,
     required this.onChanged,
     required this.onDone,
   });
@@ -34,7 +38,10 @@ class AmountKeypad extends StatelessWidget {
   /// Tiền Việt toàn số lớn: gõ "60" rồi chạm "60.000" nhanh hơn hẳn bấm thêm ba số 0.
   /// Chỉ gợi ý khi đang gõ một số thuần, chưa có phép tính nào.
   static List<double> suggestionsFor(String expression) {
-    if (expression.isEmpty || _hasOperator(expression)) return const [];
+    // Đang gõ số lẻ (12.5 USD) thì nhân nghìn không còn nghĩa gì.
+    if (expression.isEmpty || expression.contains('.') || _hasOperator(expression)) {
+      return const [];
+    }
 
     final digits = expression.replaceAll(RegExp(r'[^\d]'), '');
     if (digits.isEmpty) return const [];
@@ -114,6 +121,12 @@ class AmountKeypad extends StatelessWidget {
     if (currency == 'VND') return value.toStringAsFixed(0);
     final text = value.toStringAsFixed(2);
     return text.endsWith('.00') ? text.substring(0, text.length - 3) : text;
+  }
+
+  /// Rút biểu thức thành kết quả cuối; rỗng nếu ra 0.
+  static String resolve(String expression, {String? currency}) {
+    final text = plain(evaluate(expression), currency: currency);
+    return double.parse(text) == 0 ? '' : text;
   }
 
   /// Biểu thức đem hiển thị: chèn dấu phân cách nghìn cho từng số.
@@ -297,8 +310,5 @@ class AmountKeypad extends StatelessWidget {
     );
   }
 
-  void _evaluateInPlace() {
-    final value = evaluate(expression);
-    onChanged(value == 0 ? '' : plain(value));
-  }
+  void _evaluateInPlace() => onChanged(resolve(expression, currency: currency));
 }

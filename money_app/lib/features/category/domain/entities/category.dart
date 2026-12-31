@@ -45,6 +45,21 @@ class Category extends Equatable {
   /// thuần vì còn cần phân biệt với danh mục con khi vẽ cây 2 cấp.
   bool get isParent => parentCategoryId == null;
 
+  /// Chuyển sang cha khác, hoặc ra cấp cao nhất khi [parent] null.
+  Category withParent(Category? parent) => Category(
+        id: id,
+        name: name,
+        icon: icon,
+        color: color,
+        type: type,
+        groupName: groupName,
+        parentCategoryId: parent?.id,
+        parentCategoryName: parent?.name,
+        isSystem: isSystem,
+        isActive: isActive,
+        ownerId: ownerId,
+      );
+
   Category copyWith({String? name, String? icon, String? color, bool? isActive}) => Category(
         id: id,
         name: name ?? this.name,

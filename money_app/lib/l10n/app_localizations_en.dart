@@ -1660,6 +1660,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newCategory => 'New category';
 
   @override
+  String get parentCategoryLabel => 'Parent category';
+
+  @override
+  String get noParentCategory => 'None';
+
+  @override
+  String get discardTransactionTitle => 'Discard this transaction?';
+
+  @override
+  String get discardChangesTitle => 'Discard changes?';
+
+  @override
+  String get discardInputMessage => 'What you just entered will be lost.';
+
+  @override
+  String get keepEditing => 'Keep editing';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get missingAmount => 'Enter an amount';
+
+  @override
+  String get missingPositiveAmount => 'Amount must be greater than 0';
+
+  @override
+  String get missingCategory => 'Choose a category';
+
+  @override
+  String get missingWallet => 'Choose an account';
+
+  @override
+  String get missingDebtPerson => 'Enter the borrower/lender name';
+
+  @override
+  String get futureTransactionHint =>
+      'Scheduled: the balance changes only on this date.';
+
+  @override
   String get addCategory => 'Add category';
 
   @override

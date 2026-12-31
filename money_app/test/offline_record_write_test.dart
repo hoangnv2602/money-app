@@ -274,6 +274,38 @@ void main() {
     expect((await db.select(db.categoriesTable).getSingle()).isSynced, isTrue);
   });
 
+  test('tạo danh mục con rồi bỏ cha lúc mất mạng: hiện đúng ngay và lên server', () async {
+    await categories.getCategoryGroups();
+    final parent = await categories.createCategory(coffee);
+    server.online = false;
+
+    final child = await categories.createCategory(CreateCategoryRequest(
+      name: 'Cà phê sữa',
+      icon: 'coffee',
+      color: '#000000',
+      categoryGroupId: 'g-1',
+      parentCategoryId: parent.id,
+      transactionType: 2,
+    ));
+    Future<Category> local() async =>
+        (await categories.getCategories()).firstWhere((c) => c.id == child.id);
+    expect((await local()).parentCategoryName, parent.name);
+
+    await categories.updateCategory(child.id, const UpdateCategoryRequest(name: 'Bạc xỉu'));
+    expect((await local()).parentCategoryId, parent.id, reason: 'đổi tên không được làm mất cha');
+
+    await categories.updateCategory(
+      child.id,
+      const UpdateCategoryRequest(parentCategoryId: UpdateCategoryRequest.noParent),
+    );
+    expect((await local()).parentCategoryId, isNull);
+
+    server.online = true;
+    await engine.pushPending();
+    expect(server.rows['/categories/${child.id}']!['parentCategoryId'],
+        UpdateCategoryRequest.noParent);
+  });
+
   test('làm mới từ server không đè danh mục đang chờ gửi, kể cả danh mục vừa xoá', () async {
     final a = await categories.createCategory(coffee);
     server.online = false;

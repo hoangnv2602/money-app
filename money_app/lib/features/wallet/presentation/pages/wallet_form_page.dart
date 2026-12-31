@@ -322,6 +322,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
 
     return AmountKeypad(
       expression: expression,
+      currency: _selectedCurrency,
       onChanged: (value) => setState(() {
         if (isBalance) {
           _balanceExpression = value;
@@ -332,8 +333,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
       onDone: () => setState(() {
         // Rút gọn phép tính thành kết quả cuối, giữ nguyên biểu thức thì người dùng
         // không biết cuối cùng mình ghi bao nhiêu.
-        final value = AmountKeypad.evaluate(expression);
-        final resolved = value == 0 ? '' : value.toStringAsFixed(0);
+        final resolved = AmountKeypad.resolve(expression, currency: _selectedCurrency);
         if (isBalance) {
           _balanceExpression = resolved;
         } else {

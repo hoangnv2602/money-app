@@ -19,6 +19,10 @@ class TransactionTotals extends Equatable {
   final double adjustmentIncrease;
   final double adjustmentDecrease;
 
+  /// Khoản người dùng chọn không tính vào báo cáo, cũng đứng ngoài [income]/[expense].
+  final double excludedIncome;
+  final double excludedExpense;
+
   /// Loại tiền mà hai tổng trên được tính theo. Giao dịch ở ví khác loại tiền **không**
   /// được cộng vào — app không có tỷ giá.
   final String currency;
@@ -33,6 +37,8 @@ class TransactionTotals extends Equatable {
     this.transferOut = 0,
     this.adjustmentIncrease = 0,
     this.adjustmentDecrease = 0,
+    this.excludedIncome = 0,
+    this.excludedExpense = 0,
     this.currency = 'VND',
     this.count = 0,
   });
@@ -51,6 +57,8 @@ class TransactionTotals extends Equatable {
         transferOut,
         adjustmentIncrease,
         adjustmentDecrease,
+        excludedIncome,
+        excludedExpense,
         currency,
         count,
       ];

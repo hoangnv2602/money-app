@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../event/presentation/cubit/travel_mode_cubit.dart';
 import '../../../core/utils/app_date_format.dart';
 import '../../../core/utils/app_log.dart';
 import '../../../core/utils/app_money_format.dart';
@@ -175,6 +176,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
       _error = null;
     });
     try {
+      final event = await sl<TravelModeCubit>().activeEvent();
       await sl<TransactionRepository>().createTransaction(CreateTransactionRequest(
         walletId: wallet.id,
         categoryId: category.id,
@@ -184,6 +186,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
         transactionDate: entry.date,
         note: entry.note.isEmpty ? null : entry.note,
         counterparty: _personOf(entry, category),
+        eventId: event != null && event.accepts(wallet.id) ? event.id : null,
       ));
       AppLog.info('Đã lưu giao dịch');
       if (mounted) Navigator.pop(context, const QuickEntrySaved());

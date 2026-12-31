@@ -33,6 +33,9 @@ class CreateTransactionRequest {
   final String? counterparty;
   final DateTime? dueDate;
 
+  final bool excludeFromReport;
+  final String? eventId;
+
   const CreateTransactionRequest({
     this.id,
     required this.walletId,
@@ -44,6 +47,8 @@ class CreateTransactionRequest {
     this.note,
     this.counterparty,
     this.dueDate,
+    this.excludeFromReport = false,
+    this.eventId,
   });
 
   Map<String, dynamic> toJson() => {
@@ -57,5 +62,7 @@ class CreateTransactionRequest {
         if (note != null) 'note': note,
         if (counterparty != null) 'counterparty': counterparty,
         if (dueDate != null) 'dueDate': CalendarDate.toWire(dueDate!),
+        if (excludeFromReport) 'excludeFromReport': true,
+        if (eventId != null) 'eventId': eventId,
       };
 }

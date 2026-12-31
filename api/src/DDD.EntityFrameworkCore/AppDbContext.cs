@@ -9,6 +9,7 @@ using DDD.Devices;
 using DDD.Payments;
 using DDD.Permissions;
 using DDD.RecurringRules;
+using DDD.Events;
 using DDD.Reminders;
 using DDD.Roles;
 using DDD.Subscriptions;
@@ -33,6 +34,7 @@ public class AppDbContext : DbContext
     public DbSet<WalletShare> WalletShares { get; set; } = null!;
     public DbSet<Budget> Budgets { get; set; } = null!;
     public DbSet<RecurringRule> RecurringRules { get; set; } = null!;
+    public DbSet<Event> Events { get; set; } = null!;
     public DbSet<Reminder> Reminders { get; set; } = null!;
     public DbSet<SubscriptionPlan> SubscriptionPlans { get; set; } = null!;
     public DbSet<Subscription> Subscriptions { get; set; } = null!;

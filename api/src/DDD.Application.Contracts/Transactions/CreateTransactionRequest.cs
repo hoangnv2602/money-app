@@ -37,4 +37,10 @@ public class CreateTransactionRequest
 
     /// <summary>Ngày hẹn trả. Bị bỏ qua nếu không phải khoản vay/nợ.</summary>
     public DateTime? DueDate { get; set; }
+
+    /// <summary>Không tính vào báo cáo, ngân sách và tổng thu/chi; số dư ví vẫn tính.</summary>
+    public bool ExcludeFromReport { get; set; }
+
+    /// <summary>Bị bỏ qua nếu sự kiện không còn hoặc không phải của chủ ví.</summary>
+    public Guid? EventId { get; set; }
 }

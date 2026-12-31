@@ -15,4 +15,9 @@ public class UpdateTransactionRequest
 
     /// <summary>Null = không đổi, <see cref="DateTime.MinValue"/> = bỏ hạn trả.</summary>
     public DateTime? DueDate { get; set; }
+
+    public bool? ExcludeFromReport { get; set; }
+
+    /// <summary>Null = không đổi, <see cref="Guid.Empty"/> = bỏ khỏi sự kiện.</summary>
+    public Guid? EventId { get; set; }
 }

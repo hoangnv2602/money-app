@@ -1109,6 +1109,10 @@ class _TransactionListPageState extends State<TransactionListPage>
           const SizedBox(height: 6),
           _buildAdjustmentRow(l10n, loaded, unit),
         ],
+        if (loaded != null && loaded.hasExcluded) ...[
+          const SizedBox(height: 6),
+          _buildExcludedRow(l10n, loaded, unit),
+        ],
         if (_otherCurrenciesNote(l10n, unit) case final note?) ...[
           const SizedBox(height: 8),
           Align(
@@ -1272,6 +1276,17 @@ class _TransactionListPageState extends State<TransactionListPage>
               color: AppTheme.textSecondary, fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ],
+    );
+  }
+
+  /// Dòng "Không tính vào báo cáo" — cùng lý do với [_buildTransferRow].
+  Widget _buildExcludedRow(AppLocalizations l10n, TransactionLoaded loaded, String unit) {
+    final net = loaded.totalExcludedIncome - loaded.totalExcludedExpense;
+
+    return MoneyRow(
+      label: l10n.excludeFromReport,
+      amount: _signedMoney(net.abs(), unit, positive: net >= 0),
+      color: AppTheme.textSecondary,
     );
   }
 
@@ -1781,7 +1796,7 @@ class _TransactionListPageState extends State<TransactionListPage>
                         _signedMoney(tx.amount, _currencyOf(tx, data.currency),
                             positive: !isOutgoing),
                         style: TextStyle(
-                          color: tx.isTransfer || tx.isAdjustment
+                          color: tx.isTransfer || tx.isAdjustment || tx.excludeFromReport
                               ? AppTheme.textSecondary
                               : (isOutgoing ? Colors.red : Colors.green),
                           fontSize: 14,

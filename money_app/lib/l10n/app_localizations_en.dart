@@ -2336,4 +2336,139 @@ class AppLocalizationsEn extends AppLocalizations {
   String importRange(int count, String from, String to) {
     return '$count transactions, $from to $to';
   }
+
+  @override
+  String get events => 'Events';
+
+  @override
+  String get eventAdd => 'Add event';
+
+  @override
+  String get eventNew => 'New event';
+
+  @override
+  String get eventEdit => 'Edit event';
+
+  @override
+  String get eventCreate => 'Create event';
+
+  @override
+  String get eventEmpty => 'No events yet';
+
+  @override
+  String get eventExplanation =>
+      'Group the income and expenses of one occasion, such as a trip or a wedding, to see what it cost.';
+
+  @override
+  String get eventRunning => 'Ongoing';
+
+  @override
+  String get eventFinished => 'Ended';
+
+  @override
+  String get eventLoadFailed => 'Could not load events';
+
+  @override
+  String get eventName => 'Event name';
+
+  @override
+  String get eventNameHint => 'For example: Trip to Da Nang';
+
+  @override
+  String get eventStart => 'Start date';
+
+  @override
+  String get eventEnd => 'End date';
+
+  @override
+  String get eventNoEnd => 'Not set';
+
+  @override
+  String get eventWallet => 'Wallet';
+
+  @override
+  String get eventAllWallets => 'All my wallets';
+
+  @override
+  String get eventEndBeforeStart =>
+      'The end date must not be before the start date.';
+
+  @override
+  String eventFromDate(String date) {
+    return 'From $date';
+  }
+
+  @override
+  String get eventSpent => 'Spent';
+
+  @override
+  String get eventReceived => 'Received';
+
+  @override
+  String get eventNothingYet => 'No transactions';
+
+  @override
+  String get eventNoTransactions =>
+      'No transactions yet. Choose this event under more details when adding a transaction, or turn on travel mode to have it chosen for you.';
+
+  @override
+  String get eventNone => 'No event';
+
+  @override
+  String get eventChoose => 'Choose event';
+
+  @override
+  String get eventDeleteTitle => 'Delete event';
+
+  @override
+  String eventDeleteMessage(String name) {
+    return 'Delete \"$name\"? Its transactions stay in your ledger.';
+  }
+
+  @override
+  String get travelMode => 'Travel mode';
+
+  @override
+  String get travelModeHelp =>
+      'New transactions go into this event automatically. It turns off when the event ends.';
+
+  @override
+  String get travelModeOn => 'On';
+
+  @override
+  String get moreDetails => 'More details';
+
+  @override
+  String get excludeFromReport => 'Exclude from report';
+
+  @override
+  String get excludeFromReportHelp =>
+      'Still changes the wallet balance, but does not count in income, expenses, budgets or reports.';
+
+  @override
+  String get excludedIncomeRow => 'Income excluded from report';
+
+  @override
+  String get excludedExpenseRow => 'Expenses excluded from report';
+
+  @override
+  String get transferFee => 'Transfer fee';
+
+  @override
+  String get transferFeeAdd => 'Add a fee';
+
+  @override
+  String get transferFeeHelp =>
+      'The fee is recorded as a separate expense in the source wallet.';
+
+  @override
+  String get transferFeeCategory => 'Fee category';
+
+  @override
+  String get transferFeeNote => 'Transfer fee';
+
+  @override
+  String suggestedCategory(String name) {
+    return 'Suggested: $name';
+  }
 }

@@ -36,7 +36,7 @@ class AppDatabase extends _$AppDatabase {
   /// v12: ví người khác chia sẻ cho mình — quyền, tên chủ ví, người ghi giao dịch, và danh
   /// mục riêng của chủ ví.
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   // For testing
   AppDatabase.forTesting(super.e);
@@ -232,6 +232,16 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(transactionsTable, transactionsTable.counterparty);
           await m.addColumn(transactionsTable, transactionsTable.dueDate);
         }
+
+        if (from < 14 && await _hasTable('transactions_table')) {
+          // Kiểm từng cột: lượt nâng cấp trước có thể bị ngắt giữa hai cột.
+          if (!await _hasColumn('transactions_table', 'exclude_from_report')) {
+            await m.addColumn(transactionsTable, transactionsTable.excludeFromReport);
+          }
+          if (!await _hasColumn('transactions_table', 'event_id')) {
+            await m.addColumn(transactionsTable, transactionsTable.eventId);
+          }
+        }
       },
     );
   }
@@ -298,6 +308,10 @@ class TransactionsTable extends Table with _SyncColumns {
 
   /// Tên người ghi trong ví dùng chung; null = chính mình ghi.
   TextColumn get createdByName => text().nullable()();
+
+  /// Không tính vào báo cáo, ngân sách và tổng thu/chi; số dư ví vẫn tính.
+  BoolColumn get excludeFromReport => boolean().withDefault(const Constant(false))();
+  TextColumn get eventId => text().nullable()();
   BoolColumn get isRecurring => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().nullable()();

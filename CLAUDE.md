@@ -61,6 +61,10 @@ Khoản ghi trước cho ngày sau chưa trừ: từng trừ luôn, và "Tổng 
 vậy sẽ lệch với giao dịch ngay lần sửa/xoá đầu tiên. Mục tiêu tiết kiệm cũng lấy tiến độ từ số dư ví
 theo đúng lý do đó.
 
+**Khoản "không tính vào báo cáo" (`ExcludeFromReport`) vẫn nằm trong số dư ví**, chỉ đứng ngoài thu chi, ngân
+sách và báo cáo. Sổ nợ và tổng của sự kiện vẫn tính nó. Danh sách nào hiện khoản này mà phần tổng không tính thì
+phải có dòng giải thích (`totalExcludedIncome/Expense`).
+
 **Ngân sách danh mục cha tính cả khoản chi ở danh mục con**, ở cả `SpentQuery` bên API lẫn
 `FinanceCalculator.spent` bên app. Vì vậy không cộng hạn mức của ngân sách cha với ngân sách con.
 
@@ -83,6 +87,12 @@ khi xem riêng đúng ví đó mới tính.
 email mới tạo tài khoản, nên cờ này luôn bật. Nhưng tài khoản tạo từ trang quản trị thì chưa ai chứng
 minh giữ email đó; chỗ nào cho quyền dựa vào email khớp nhau mà quên kiểm tra cờ này là lộ dữ liệu. Chưa
 xác minh thì API trả 403 `EMAIL_NOT_VERIFIED` và app mở `VerifyEmailPage`.
+
+## Sự kiện
+
+`Event` chỉ có tên, ngày và ví; không lưu tổng, vì một chuyến đi có thể tiêu nhiều loại tiền nên tổng luôn tách theo
+loại tiền. Xoá sự kiện thì giao dịch vẫn còn, chỉ gỡ `EventId`. Sự kiện là của chủ ví: ghi vào ví người khác chia sẻ
+thì server lặng lẽ bỏ `EventId`, không báo lỗi, để lượt đồng bộ không bị kẹt.
 
 ## Bán gói
 

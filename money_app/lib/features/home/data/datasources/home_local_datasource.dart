@@ -57,6 +57,7 @@ class HomeLocalDataSource {
     for (final tx in past) {
       final categoryId = tx.categoryId;
       if (categoryId == null ||
+          tx.excludeFromReport ||
           (tx.type != TransactionType.expense && tx.type != TransactionType.debtOut) ||
           currencies[tx.walletId] != currency ||
           tx.transactionDate.isBefore(start) ||

@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231101932_BankTransferPayments";
+    public override string LastMigrationId => "20261231130235_EventsAndReportExclusion";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -522,6 +522,41 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("CustomerDevices");
             });
 
+        modelBuilder.Entity("DDD.Events.Event", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("CustomerId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime?>("EndDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTime>("StartDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("WalletId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CustomerId");
+
+                b.HasIndex("WalletId");
+
+                b.ToTable("Events");
+            });
+
         modelBuilder.Entity("DDD.Payments.BankAccount", b =>
             {
                 b.Property<Guid>("Id")
@@ -943,6 +978,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime?>("DueDate")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<Guid?>("EventId")
+                    .HasColumnType("uuid");
+
+                b.Property<bool>("ExcludeFromReport")
+                    .HasColumnType("boolean");
+
                 b.Property<Guid?>("MovedFromWalletId")
                     .HasColumnType("uuid");
 
@@ -973,6 +1014,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("CategoryId");
 
                 b.HasIndex("CounterWalletId");
+
+                b.HasIndex("EventId");
 
                 b.HasIndex("TransactionDate");
 
@@ -1212,6 +1255,24 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Customer");
             });
 
+        modelBuilder.Entity("DDD.Events.Event", b =>
+            {
+                b.HasOne("DDD.Customers.Customer", "Customer")
+                    .WithMany()
+                    .HasForeignKey("CustomerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("DDD.Wallets.Wallet", "Wallet")
+                    .WithMany()
+                    .HasForeignKey("WalletId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.Navigation("Customer");
+
+                b.Navigation("Wallet");
+            });
+
         modelBuilder.Entity("DDD.Payments.TransferOrder", b =>
             {
                 b.HasOne("DDD.Customers.Customer", "Customer")
@@ -1300,6 +1361,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("CounterWalletId")
                     .OnDelete(DeleteBehavior.Restrict);
 
+                b.HasOne("DDD.Events.Event", "Event")
+                    .WithMany()
+                    .HasForeignKey("EventId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.HasOne("DDD.RecurringRules.RecurringRule", "RecurringRule")
                     .WithMany("GeneratedTransactions")
                     .HasForeignKey("RecurringRuleId")
@@ -1314,6 +1380,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Category");
 
                 b.Navigation("CounterWallet");
+
+                b.Navigation("Event");
 
                 b.Navigation("RecurringRule");
 

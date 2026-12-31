@@ -180,6 +180,8 @@ public class SyncService : ISyncService
         Note = t.Note,
         Counterparty = t.Counterparty,
         DueDate = t.DueDate,
+        ExcludeFromReport = t.ExcludeFromReport,
+        EventId = t.EventId,
         TransferGroupId = t.TransferGroupId,
         CounterWalletId = t.CounterWalletId,
         IsRecurring = t.RecurringRuleId.HasValue,

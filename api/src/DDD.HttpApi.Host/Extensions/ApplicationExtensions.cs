@@ -13,6 +13,7 @@ using DDD.Notifications;
 using DDD.Payments;
 using DDD.Permissions;
 using DDD.RecurringRules;
+using DDD.Events;
 using DDD.Reminders;
 using DDD.Roles;
 using DDD.Subscriptions;
@@ -45,6 +46,7 @@ public static class ApplicationExtensions
         services.AddScoped<IWalletService, WalletService>();
         services.AddScoped<IWalletShareService, WalletShareService>();
         services.AddScoped<IRecurringRuleService, RecurringRuleService>();
+        services.AddScoped<IEventService, EventService>();
         services.AddScoped<IReminderService, ReminderService>();
         services.AddScoped<ISyncService, SyncService>();
         services.AddScoped<IPaymentService, PaymentService>();

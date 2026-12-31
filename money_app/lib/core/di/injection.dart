@@ -31,6 +31,11 @@ import '../../features/device/data/datasources/device_remote_datasource.dart';
 import '../../features/device/data/repositories/device_repository_impl.dart';
 import '../../features/device/domain/repositories/device_repository.dart';
 import '../../features/device/presentation/cubit/device_cubit.dart';
+import '../../features/event/data/datasources/event_remote_datasource.dart';
+import '../../features/event/data/repositories/event_repository_impl.dart';
+import '../../features/event/domain/repositories/event_repository.dart';
+import '../../features/event/presentation/cubit/event_cubit.dart';
+import '../../features/event/presentation/cubit/travel_mode_cubit.dart';
 import '../../features/reminder/data/datasources/reminder_remote_datasource.dart';
 import '../../features/reminder/data/repositories/reminder_repository_impl.dart';
 import '../../features/reminder/data/services/reminder_notification_scheduler.dart';
@@ -240,6 +245,7 @@ Future<void> initializeDependencies() async {
         onWiped: () async {
           await sl<AppLockCubit>().disable();
           await sl<PlanLimitsStore>().clear();
+          await sl<TravelModeCubit>().stop();
         },
       ),
       cache: sl<RecordCache>(),
@@ -404,6 +410,22 @@ Future<void> initializeDependencies() async {
     () => DeviceRepositoryImpl(sl<DeviceRemoteDataSource>()),
   );
   sl.registerFactory<DeviceCubit>(() => DeviceCubit(sl<DeviceRepository>()));
+
+  sl.registerLazySingleton<EventRemoteDataSource>(
+    () => EventRemoteDataSourceImpl(sl<ApiService>()),
+  );
+  sl.registerLazySingleton<EventRepository>(
+    () => EventRepositoryImpl(
+      sl<EventRemoteDataSource>(),
+      sl<OfflineWriter>(),
+      sl<RecordCache>(),
+      sl<AppDatabase>(),
+    ),
+  );
+  sl.registerLazySingleton<TravelModeCubit>(
+    () => TravelModeCubit(sl<SharedPreferences>(), sl<EventRepository>()),
+  );
+  sl.registerFactory<EventCubit>(() => EventCubit(sl<EventRepository>(), sl<FinanceService>()));
 
   sl.registerLazySingleton<ReminderRepository>(
     () => ReminderRepositoryImpl(

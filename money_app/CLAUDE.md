@@ -250,6 +250,15 @@ mỗi lượt đồng bộ.
 có sẵn bằng **tên** (`CategoryGuesser._keywords`, và "Thu nợ"/"Trả nợ" ở sổ nợ), nên đổi tên danh mục hệ
 thống bên `api/` thì phải đổi theo ở đây, không thì nó thôi đoán mà không báo gì.
 
+## Sự kiện và chế độ du lịch
+
+`TravelModeCubit` (singleton) giữ id sự kiện đang bật, lưu theo **máy**. Chỗ nào tạo giao dịch mới thì hỏi
+`activeEvent()`, đừng đọc thẳng `state`: hàm đó tự tắt khi sự kiện đã kết thúc hoặc bị xoá ở máy khác.
+
+Sửa giao dịch mà máy chưa tải được sự kiện của nó thì gửi `eventId` null (giữ nguyên), không gửi giá trị "bỏ".
+
+Phí chuyển tiền là một khoản chi riêng, ghi sau khi chuyển xong; sửa hay xoá lần chuyển không kéo theo khoản phí.
+
 ## Nhập từ file
 
 `features/transaction_import/`: `TableReader` (CSV/xlsx thành bảng) → `ImportTable` (đoán cột) →

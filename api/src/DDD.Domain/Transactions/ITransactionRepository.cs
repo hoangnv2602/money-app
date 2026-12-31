@@ -15,6 +15,8 @@ public record TransactionTotalsRow(
     decimal TransferOut,
     decimal AdjustmentIncrease,
     decimal AdjustmentDecrease,
+    decimal ExcludedIncome,
+    decimal ExcludedExpense,
     int Count);
 
 public record CategorySpendingRow(

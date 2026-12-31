@@ -45,6 +45,8 @@ class TransactionImportRepositoryImpl implements TransactionImportRepository {
             note: request.note,
             counterparty: request.counterparty,
             dueDate: request.dueDate,
+            excludeFromReport: request.excludeFromReport,
+            eventId: request.eventId,
             createdAt: createdAt,
           ),
           isSynced: false,

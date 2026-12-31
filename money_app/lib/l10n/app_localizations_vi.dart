@@ -2317,4 +2317,139 @@ class AppLocalizationsVi extends AppLocalizations {
   String importRange(int count, String from, String to) {
     return '$count giao dịch, từ $from đến $to';
   }
+
+  @override
+  String get events => 'Sự kiện';
+
+  @override
+  String get eventAdd => 'Thêm sự kiện';
+
+  @override
+  String get eventNew => 'Sự kiện mới';
+
+  @override
+  String get eventEdit => 'Sửa sự kiện';
+
+  @override
+  String get eventCreate => 'Tạo sự kiện';
+
+  @override
+  String get eventEmpty => 'Chưa có sự kiện nào';
+
+  @override
+  String get eventExplanation =>
+      'Gom các khoản thu chi của một dịp riêng, như chuyến du lịch hay đám cưới, để biết dịp đó tốn bao nhiêu.';
+
+  @override
+  String get eventRunning => 'Đang diễn ra';
+
+  @override
+  String get eventFinished => 'Đã kết thúc';
+
+  @override
+  String get eventLoadFailed => 'Không tải được sự kiện';
+
+  @override
+  String get eventName => 'Tên sự kiện';
+
+  @override
+  String get eventNameHint => 'Ví dụ: Du lịch Đà Nẵng';
+
+  @override
+  String get eventStart => 'Ngày bắt đầu';
+
+  @override
+  String get eventEnd => 'Ngày kết thúc';
+
+  @override
+  String get eventNoEnd => 'Chưa đặt';
+
+  @override
+  String get eventWallet => 'Ví áp dụng';
+
+  @override
+  String get eventAllWallets => 'Tất cả ví của tôi';
+
+  @override
+  String get eventEndBeforeStart =>
+      'Ngày kết thúc phải từ ngày bắt đầu trở đi.';
+
+  @override
+  String eventFromDate(String date) {
+    return 'Từ $date';
+  }
+
+  @override
+  String get eventSpent => 'Đã chi';
+
+  @override
+  String get eventReceived => 'Đã thu';
+
+  @override
+  String get eventNothingYet => 'Chưa có giao dịch';
+
+  @override
+  String get eventNoTransactions =>
+      'Chưa có giao dịch nào. Khi thêm giao dịch, chọn sự kiện này trong phần chi tiết, hoặc bật chế độ du lịch để app tự chọn.';
+
+  @override
+  String get eventNone => 'Không thuộc sự kiện nào';
+
+  @override
+  String get eventChoose => 'Chọn sự kiện';
+
+  @override
+  String get eventDeleteTitle => 'Xoá sự kiện';
+
+  @override
+  String eventDeleteMessage(String name) {
+    return 'Xoá \"$name\"? Các giao dịch của sự kiện vẫn còn nguyên trong sổ.';
+  }
+
+  @override
+  String get travelMode => 'Chế độ du lịch';
+
+  @override
+  String get travelModeHelp =>
+      'Giao dịch mới tự được xếp vào sự kiện này. App tự tắt khi sự kiện kết thúc.';
+
+  @override
+  String get travelModeOn => 'Đang bật';
+
+  @override
+  String get moreDetails => 'Thêm chi tiết';
+
+  @override
+  String get excludeFromReport => 'Không tính vào báo cáo';
+
+  @override
+  String get excludeFromReportHelp =>
+      'Vẫn trừ vào số dư ví, nhưng không tính vào thu chi, ngân sách và báo cáo.';
+
+  @override
+  String get excludedIncomeRow => 'Thu không tính vào báo cáo';
+
+  @override
+  String get excludedExpenseRow => 'Chi không tính vào báo cáo';
+
+  @override
+  String get transferFee => 'Phí chuyển tiền';
+
+  @override
+  String get transferFeeAdd => 'Thêm phí';
+
+  @override
+  String get transferFeeHelp =>
+      'Phí được ghi thành một khoản chi riêng ở ví nguồn.';
+
+  @override
+  String get transferFeeCategory => 'Danh mục của phí';
+
+  @override
+  String get transferFeeNote => 'Phí chuyển tiền';
+
+  @override
+  String suggestedCategory(String name) {
+    return 'Gợi ý: $name';
+  }
 }

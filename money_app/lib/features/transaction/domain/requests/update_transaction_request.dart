@@ -27,6 +27,12 @@ class UpdateTransactionRequest {
   /// [clearDueDate] = bỏ hạn trả.
   final DateTime? dueDate;
 
+  final bool? excludeFromReport;
+
+  /// [clearEvent] = bỏ khỏi sự kiện.
+  final String? eventId;
+
+  static const String clearEvent = '00000000-0000-0000-0000-000000000000';
   static final DateTime clearDueDate = DateTime.utc(1, 1, 1);
 
   const UpdateTransactionRequest({
@@ -39,6 +45,8 @@ class UpdateTransactionRequest {
     this.note,
     this.counterparty,
     this.dueDate,
+    this.excludeFromReport,
+    this.eventId,
   });
 
   Map<String, dynamic> toJson() => {
@@ -52,5 +60,7 @@ class UpdateTransactionRequest {
         if (note != null) 'note': note,
         if (counterparty != null) 'counterparty': counterparty,
         if (dueDate != null) 'dueDate': CalendarDate.toWire(dueDate!),
+        if (excludeFromReport != null) 'excludeFromReport': excludeFromReport,
+        if (eventId != null) 'eventId': eventId,
       };
 }

@@ -352,7 +352,7 @@ public class DemoDataSeeder
         list.Add(Tx(lastMonth.AddDays(9), CashWalletId, FoodCategoryId, 850_000m, TransactionType.Expense, now, "Đi chợ"));
         list.Add(Tx(lastMonth.AddDays(11), BankWalletId, HealthCategoryId, 1_450_000m, TransactionType.Expense, now, "Khám sức khoẻ định kỳ"));
         list.Add(Tx(lastMonth.AddDays(15), EWalletId, TransportCategoryId, 300_000m, TransactionType.Expense, now, "Xăng xe"));
-        list.Add(Tx(lastMonth.AddDays(19), BankWalletId, InvestCategoryId, 5_000_000m, TransactionType.Expense, now, "Mua chứng chỉ quỹ"));
+        list.Add(Tx(lastMonth.AddDays(19), BankWalletId, InvestCategoryId, 5_000_000m, TransactionType.Expense, now, "Mua chứng chỉ quỹ", excluded: true));
         list.Add(Tx(lastMonth.AddDays(21), EWalletId, EntertainCategoryId, 390_000m, TransactionType.Expense, now, "Ăn tiệc sinh nhật bạn"));
         list.Add(Tx(lastMonth.AddDays(24), CashWalletId, KidsCategoryId, 290_000m, TransactionType.Expense, now, "Mô hình xe apollo 1:24"));
         list.Add(Tx(lastMonth.AddDays(27), BankWalletId, EducationCategoryId, 1_200_000m, TransactionType.Expense, now, "Khoá học tiếng Anh"));
@@ -416,7 +416,7 @@ public class DemoDataSeeder
     private static Transaction Tx(
         DateTime date, Guid walletId, Guid categoryId,
         decimal amount, TransactionType type, DateTime now, string note,
-        string? counterparty = null, DateTime? dueDate = null) => new()
+        string? counterparty = null, DateTime? dueDate = null, bool excluded = false) => new()
         {
             WalletId = walletId,
             CategoryId = categoryId,
@@ -424,6 +424,7 @@ public class DemoDataSeeder
             Note = note,
             Counterparty = counterparty,
             DueDate = dueDate,
+            ExcludeFromReport = excluded,
             Amount = amount,
             TransactionType = type,
             TransactionDate = date,

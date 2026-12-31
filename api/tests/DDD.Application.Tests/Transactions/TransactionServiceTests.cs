@@ -1,6 +1,7 @@
 using DDD.Abstractions;
 using DDD.Categories;
 using DDD.Common;
+using DDD.Events;
 using DDD.Exceptions;
 using DDD.Notifications;
 using DDD.Transactions;
@@ -21,6 +22,7 @@ public class TransactionServiceTests
     private readonly ICategoryRepository _categories = Substitute.For<ICategoryRepository>();
     private readonly IWalletShareRepository _shares = Substitute.For<IWalletShareRepository>();
     private readonly ICustomerRepository _customers = Substitute.For<ICustomerRepository>();
+    private readonly IEventRepository _events = Substitute.For<IEventRepository>();
     private readonly WalletActivityQueue _activity = new();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
 
@@ -32,7 +34,7 @@ public class TransactionServiceTests
     }
 
     private TransactionService CreateService() =>
-        new(_transactions, _wallets, _categories, _shares, _customers, _activity, new ResourceGuard(_currentUser, _wallets, _shares));
+        new(_transactions, _wallets, _categories, _shares, _customers, _events, _activity, new ResourceGuard(_currentUser, _wallets, _shares));
 
     private Guid ArrangeWallet(Guid ownerId, string currency = "VND", string name = "Ví")
     {
@@ -104,6 +106,63 @@ public class TransactionServiceTests
         Assert.Equal("Chi tiêu", created.TransactionTypeName);
         Assert.False(created.IsTransfer);
         await _transactions.Received(1).AddAsync(Arg.Is<Transaction>(t => t.WalletId == walletId));
+    }
+
+    private Guid ArrangeEvent(Guid ownerId)
+    {
+        var id = Guid.NewGuid();
+        _events.GetByIdAsync(id).Returns(new Event { Id = id, CustomerId = ownerId, Name = "Đà Nẵng" });
+        return id;
+    }
+
+    [Fact]
+    public async Task Create_keeps_the_event_and_the_exclude_flag()
+    {
+        var request = NewExpense(ArrangeWallet(CustomerId), ArrangeCategory(TransactionType.Expense));
+        request.ExcludeFromReport = true;
+        request.EventId = ArrangeEvent(CustomerId);
+
+        var created = await CreateService().CreateAsync(request);
+
+        Assert.True(created.ExcludeFromReport);
+        Assert.Equal(request.EventId, created.EventId);
+    }
+
+    [Fact]
+    public async Task Create_drops_an_event_that_is_gone_or_belongs_to_someone_else()
+    {
+        foreach (var eventId in new[] { Guid.NewGuid(), ArrangeEvent(OtherCustomerId) })
+        {
+            var request = NewExpense(ArrangeWallet(CustomerId), ArrangeCategory(TransactionType.Expense));
+            request.EventId = eventId;
+
+            Assert.Null((await CreateService().CreateAsync(request)).EventId);
+        }
+    }
+
+    [Fact]
+    public async Task Update_leaves_the_event_alone_unless_told_to_clear_it()
+    {
+        var eventId = ArrangeEvent(CustomerId);
+        var transaction = new Transaction
+        {
+            Id = Guid.NewGuid(),
+            WalletId = ArrangeWallet(CustomerId),
+            Amount = 10,
+            TransactionType = TransactionType.Expense,
+            EventId = eventId,
+            ExcludeFromReport = true,
+        };
+        _transactions.GetByIdAsync(transaction.Id).Returns(transaction);
+
+        var kept = await CreateService().UpdateAsync(transaction.Id, new UpdateTransactionRequest { Amount = 20 });
+        Assert.Equal(eventId, kept.EventId);
+        Assert.True(kept.ExcludeFromReport);
+
+        var cleared = await CreateService().UpdateAsync(
+            transaction.Id, new UpdateTransactionRequest { EventId = Guid.Empty, ExcludeFromReport = false });
+        Assert.Null(cleared.EventId);
+        Assert.False(cleared.ExcludeFromReport);
     }
 
     [Fact]
@@ -523,7 +582,7 @@ public class TransactionServiceTests
     {
         var shared = ArrangeSharedWallet(WalletSharePermission.View);
         _transactions.GetTotalsAsync(default, default, default, default, default!)
-            .ReturnsForAnyArgs(new TransactionTotalsRow(0, 0, 0, 0, 0, 0, 0));
+            .ReturnsForAnyArgs(new TransactionTotalsRow(0, 0, 0, 0, 0, 0, 0, 0, 0));
 
         await CreateService().GetTotalsAsync(shared, null, null);
         await CreateService().GetTotalsAsync(null, null, null);

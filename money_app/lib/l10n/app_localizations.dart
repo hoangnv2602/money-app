@@ -4141,6 +4141,252 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{count} giao dịch, từ {from} đến {to}'**
   String importRange(int count, String from, String to);
+
+  /// No description provided for @events.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sự kiện'**
+  String get events;
+
+  /// No description provided for @eventAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm sự kiện'**
+  String get eventAdd;
+
+  /// No description provided for @eventNew.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sự kiện mới'**
+  String get eventNew;
+
+  /// No description provided for @eventEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa sự kiện'**
+  String get eventEdit;
+
+  /// No description provided for @eventCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo sự kiện'**
+  String get eventCreate;
+
+  /// No description provided for @eventEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có sự kiện nào'**
+  String get eventEmpty;
+
+  /// No description provided for @eventExplanation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gom các khoản thu chi của một dịp riêng, như chuyến du lịch hay đám cưới, để biết dịp đó tốn bao nhiêu.'**
+  String get eventExplanation;
+
+  /// No description provided for @eventRunning.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang diễn ra'**
+  String get eventRunning;
+
+  /// No description provided for @eventFinished.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã kết thúc'**
+  String get eventFinished;
+
+  /// No description provided for @eventLoadFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được sự kiện'**
+  String get eventLoadFailed;
+
+  /// No description provided for @eventName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên sự kiện'**
+  String get eventName;
+
+  /// No description provided for @eventNameHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: Du lịch Đà Nẵng'**
+  String get eventNameHint;
+
+  /// No description provided for @eventStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày bắt đầu'**
+  String get eventStart;
+
+  /// No description provided for @eventEnd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày kết thúc'**
+  String get eventEnd;
+
+  /// No description provided for @eventNoEnd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đặt'**
+  String get eventNoEnd;
+
+  /// No description provided for @eventWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví áp dụng'**
+  String get eventWallet;
+
+  /// No description provided for @eventAllWallets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả ví của tôi'**
+  String get eventAllWallets;
+
+  /// No description provided for @eventEndBeforeStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày kết thúc phải từ ngày bắt đầu trở đi.'**
+  String get eventEndBeforeStart;
+
+  /// No description provided for @eventFromDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ {date}'**
+  String eventFromDate(String date);
+
+  /// No description provided for @eventSpent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chi'**
+  String get eventSpent;
+
+  /// No description provided for @eventReceived.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thu'**
+  String get eventReceived;
+
+  /// No description provided for @eventNothingYet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có giao dịch'**
+  String get eventNothingYet;
+
+  /// No description provided for @eventNoTransactions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có giao dịch nào. Khi thêm giao dịch, chọn sự kiện này trong phần chi tiết, hoặc bật chế độ du lịch để app tự chọn.'**
+  String get eventNoTransactions;
+
+  /// No description provided for @eventNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thuộc sự kiện nào'**
+  String get eventNone;
+
+  /// No description provided for @eventChoose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn sự kiện'**
+  String get eventChoose;
+
+  /// No description provided for @eventDeleteTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá sự kiện'**
+  String get eventDeleteTitle;
+
+  /// No description provided for @eventDeleteMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá \"{name}\"? Các giao dịch của sự kiện vẫn còn nguyên trong sổ.'**
+  String eventDeleteMessage(String name);
+
+  /// No description provided for @travelMode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chế độ du lịch'**
+  String get travelMode;
+
+  /// No description provided for @travelModeHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao dịch mới tự được xếp vào sự kiện này. App tự tắt khi sự kiện kết thúc.'**
+  String get travelModeHelp;
+
+  /// No description provided for @travelModeOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang bật'**
+  String get travelModeOn;
+
+  /// No description provided for @moreDetails.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm chi tiết'**
+  String get moreDetails;
+
+  /// No description provided for @excludeFromReport.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tính vào báo cáo'**
+  String get excludeFromReport;
+
+  /// No description provided for @excludeFromReportHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vẫn trừ vào số dư ví, nhưng không tính vào thu chi, ngân sách và báo cáo.'**
+  String get excludeFromReportHelp;
+
+  /// No description provided for @excludedIncomeRow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu không tính vào báo cáo'**
+  String get excludedIncomeRow;
+
+  /// No description provided for @excludedExpenseRow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi không tính vào báo cáo'**
+  String get excludedExpenseRow;
+
+  /// No description provided for @transferFee.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phí chuyển tiền'**
+  String get transferFee;
+
+  /// No description provided for @transferFeeAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm phí'**
+  String get transferFeeAdd;
+
+  /// No description provided for @transferFeeHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phí được ghi thành một khoản chi riêng ở ví nguồn.'**
+  String get transferFeeHelp;
+
+  /// No description provided for @transferFeeCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục của phí'**
+  String get transferFeeCategory;
+
+  /// No description provided for @transferFeeNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phí chuyển tiền'**
+  String get transferFeeNote;
+
+  /// No description provided for @suggestedCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý: {name}'**
+  String suggestedCategory(String name);
 }
 
 class _AppLocalizationsDelegate

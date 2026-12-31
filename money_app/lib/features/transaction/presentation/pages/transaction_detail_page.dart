@@ -6,6 +6,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_money_format.dart';
+import '../../../event/domain/repositories/event_repository.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import 'add_transaction_page.dart';
@@ -45,6 +46,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
     super.initState();
     _transaction = widget.transaction;
     _loadCurrencies();
+    _loadEventName();
   }
 
   /// Giao dịch không mang loại tiền, phải hỏi ví của nó. Trống thì chưa gắn đơn vị.
@@ -53,6 +55,17 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
   Future<void> _loadCurrencies() async {
     final currencies = await sl<FinanceService>().walletCurrencies();
     if (mounted) setState(() => _currencies = currencies);
+  }
+
+  String? _eventName;
+
+  Future<void> _loadEventName() async {
+    final id = _transaction.eventId;
+    if (id == null) return;
+
+    final events = await sl<EventRepository>().getLocalEvents();
+    final name = events.where((e) => e.id == id).firstOrNull?.name;
+    if (mounted) setState(() => _eventName = name);
   }
 
   @override
@@ -180,6 +193,17 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
             _buildInfoRow(
               Icons.event_outlined,
               AppLocalizations.of(context)!.debtDueOn(AppDateFormat.date(due)),
+            ),
+          ],
+          if (_eventName case final name?) ...[
+            const SizedBox(height: 12),
+            _buildInfoRow(Icons.luggage_outlined, name),
+          ],
+          if (_transaction.excludeFromReport) ...[
+            const SizedBox(height: 12),
+            _buildInfoRow(
+              Icons.visibility_off_outlined,
+              AppLocalizations.of(context)!.excludeFromReport,
             ),
           ],
           if (_transaction.createdByName case final name?) ...[

@@ -176,6 +176,7 @@ public class TransactionRepository : ITransactionRepository
 
         var query = _context.Transactions
             .Where(t => t.TransactionType == TransactionType.Expense
+                && !t.ExcludeFromReport
                 && t.Wallet!.CustomerId == customerId
                 && t.Wallet.Currency == currency
                 && t.TransactionDate >= startDate.Date
@@ -268,17 +269,20 @@ public class TransactionRepository : ITransactionRepository
         // vẫn phải trả về, để phần tóm tắt của sổ giao dịch giải thích được vì sao danh
         // sách có một dòng cộng tiền mà "tiền vào" lại bằng 0.
         var grouped = await query
-            .GroupBy(t => t.TransactionType)
-            .Select(g => new { Type = g.Key, Total = g.Sum(t => t.Amount) })
+            .GroupBy(t => new { t.TransactionType, t.ExcludeFromReport })
+            .Select(g => new
+            {
+                Type = g.Key.TransactionType,
+                Excluded = g.Key.ExcludeFromReport,
+                Total = g.Sum(t => t.Amount)
+            })
             .ToListAsync();
 
-        var cashFlow = grouped
-            .Where(r => !r.Type.IsTransfer() && !r.Type.IsAdjustment())
-            .Select(r => (r.Type, r.Total))
-            .ToList();
+        var cashFlow = grouped.Where(r => !r.Excluded).Select(r => (r.Type, r.Total)).ToList();
+        var excluded = grouped.Where(r => r.Excluded).Select(r => (r.Type, r.Total)).ToList();
 
         decimal SumOf(TransactionType type)
-            => grouped.FirstOrDefault(r => r.Type == type)?.Total ?? 0m;
+            => grouped.Where(r => r.Type == type).Sum(r => r.Total);
 
         return new TransactionTotalsRow(
             Income: SumIncoming(cashFlow),
@@ -287,6 +291,8 @@ public class TransactionRepository : ITransactionRepository
             TransferOut: SumOf(TransactionType.TransferOut),
             AdjustmentIncrease: SumOf(TransactionType.AdjustmentIncrease),
             AdjustmentDecrease: SumOf(TransactionType.AdjustmentDecrease),
+            ExcludedIncome: SumIncoming(excluded),
+            ExcludedExpense: SumOutgoing(excluded),
             Count: count);
     }
 
@@ -352,6 +358,7 @@ public class TransactionRepository : ITransactionRepository
                 && t.TransactionDate.Month == month
                 && t.TransactionDate.Year == year
                 && t.TransactionDate <= now
+                && !t.ExcludeFromReport
                 && (t.TransactionType == TransactionType.Income
                     || t.TransactionType == TransactionType.Debt
                     || t.TransactionType == TransactionType.Expense

@@ -34,6 +34,8 @@ import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/sync/services/connectivity_service.dart';
 import '../../../subscription/presentation/pages/subscription_page.dart';
 import '../../../quick_entry/presentation/quick_entry_sheet.dart';
+import '../../../event/domain/repositories/event_repository.dart';
+import '../../../event/presentation/cubit/travel_mode_cubit.dart';
 import '../../../reminder/domain/repositories/reminder_repository.dart';
 import '../../../reminder/presentation/pages/reminder_list_page.dart';
 import '../../../wallet/presentation/pages/savings_goal_list_page.dart';
@@ -150,6 +152,7 @@ class _MainPageState extends State<MainPage> {
     try {
       await sl<CategoryRepository>().getCategoryGroups();
       await sl<RecurringTransactionRepository>().getRecurringTransactions();
+      await sl<EventRepository>().getEvents();
     } catch (e) {
       AppLog.info('Chưa tải sẵn được dữ liệu dùng lúc mất mạng: $e');
     }
@@ -399,7 +402,15 @@ class _MainPageState extends State<MainPage> {
         child: InkWell(
           onTap: () => _showAddTransactionSheet(context),
           borderRadius: BorderRadius.circular(25),
-          child: const Icon(Icons.add, color: Colors.white, size: 24),
+          // Máy bay báo giao dịch mới đang tự vào một sự kiện.
+          child: BlocBuilder<TravelModeCubit, String?>(
+            bloc: sl<TravelModeCubit>(),
+            builder: (context, eventId) => Icon(
+              eventId == null ? Icons.add : Icons.flight,
+              color: Colors.white,
+              size: 24,
+            ),
+          ),
         ),
       ),
     );

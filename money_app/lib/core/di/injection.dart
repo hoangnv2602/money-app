@@ -52,6 +52,7 @@ import '../../features/home/presentation/cubit/home_cubit.dart';
 import '../../features/budget/data/repositories/budget_repository_impl.dart';
 import '../../features/budget/domain/repositories/budget_repository.dart';
 import '../../features/budget/presentation/cubit/budget_cubit.dart';
+import '../../features/category/domain/services/category_sort.dart';
 import '../../features/category/data/datasources/category_remote_datasource.dart';
 import '../../features/category/data/repositories/category_repository_impl.dart';
 import '../../features/category/domain/repositories/category_repository.dart';
@@ -101,6 +102,7 @@ Future<void> initializeDependencies() async {
   // ========== External Dependencies ==========
   final sharedPreferences = await SharedPreferences.getInstance();
   sl.registerSingleton<SharedPreferences>(sharedPreferences);
+  sl.registerLazySingleton<CategorySortStore>(() => CategorySortStore(sl<SharedPreferences>()));
   sl.registerLazySingleton<LastWalletStore>(() => LastWalletStore(sl<SharedPreferences>()));
   // Singleton (không phải factory) — đổi ngôn ngữ phải áp dụng ngay cho mọi màn đang
   // mở, không riêng gì màn Tài khoản nơi đặt nút bấm. Ba cài đặt hiển thị dưới đây
@@ -313,6 +315,7 @@ Future<void> initializeDependencies() async {
       sl<CategoryLocalDataSource>(),
       sl<OfflineWriter>(),
       sl<RecordCache>(),
+      () => sl<SyncEngine>().syncNow(),
     ),
   );
 

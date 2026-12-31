@@ -53,7 +53,11 @@ class _EventFormPageState extends State<EventFormPage> {
   Future<void> _loadWallets() async {
     try {
       final wallets = await sl<WalletRepository>().getWallets();
-      if (mounted) setState(() => _wallets = wallets.where((w) => !w.isShared).toList());
+      if (mounted) {
+        setState(() => _wallets = wallets
+            .where((w) => !w.isShared && (w.isActive || w.id == _walletId))
+            .toList());
+      }
     } catch (_) {
       // Không có danh sách ví thì vẫn tạo được sự kiện cho mọi ví.
     }

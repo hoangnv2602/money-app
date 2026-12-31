@@ -109,6 +109,9 @@ class _OfflineBudgetRemote implements BudgetRemoteDataSource {
 
 class _OfflineCategoryRemote implements CategoryRemoteDataSource {
   @override
+  Future<void> mergeCategory(String id, String targetId) => throw UnimplementedError();
+
+  @override
   Future<List<Category>> getCategories() async => throw _OfflineException();
   @override
   Future<List<CategoryGroup>> getCategoryGroups() async => throw _OfflineException();
@@ -234,6 +237,7 @@ void main() {
       categoryLocal,
       OfflineWriter(SyncDao(db), () async {}),
       RecordCache(db, SyncDao(db)),
+      () async {},
     );
   });
 

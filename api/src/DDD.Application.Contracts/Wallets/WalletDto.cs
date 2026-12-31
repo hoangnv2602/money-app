@@ -15,7 +15,7 @@ public class WalletDto
     public string Currency { get; set; } = "VND";
     public string Color { get; set; } = string.Empty;
 
-    /// <summary>1=Cash, 2=Bank, 3=EWallet, 4=Savings</summary>
+    /// <summary>1=Cash, 2=Bank, 3=EWallet, 4=Savings, 5=Credit</summary>
     public int WalletType { get; set; }
 
     public string? BankName { get; set; }
@@ -51,6 +51,21 @@ public class WalletDto
     /// <summary>1=Đang thực hiện, 2=Hoàn thành, 3=Quá hạn. Null khi ví không có mục tiêu.</summary>
     public int? GoalStatus { get; set; }
     public string? GoalStatusName { get; set; }
+
+    public decimal? CreditLimit { get; set; }
+    public int? StatementDay { get; set; }
+    public int? PaymentDueDay { get; set; }
+
+    /// <summary>Còn tiêu được bằng thẻ = hạn mức + số dư (số dư âm là đang nợ).</summary>
+    public decimal? AvailableCredit { get; set; }
+
+    /// <summary>Hạn trả gần nhất tính từ hôm nay; null khi không đặt ngày trả.</summary>
+    public DateOnly? NextDueDate { get; set; }
+
+    public int? SortOrder { get; set; }
+
+    /// <summary>Danh mục không dùng ở ví này.</summary>
+    public List<Guid> HiddenCategoryIds { get; set; } = [];
 
     /// <summary>
     /// Quyền của người đang xem trên ví của người khác: 1=Chỉ xem, 2=Được ghi giao dịch.

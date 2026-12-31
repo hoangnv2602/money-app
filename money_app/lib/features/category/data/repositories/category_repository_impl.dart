@@ -22,12 +22,14 @@ class CategoryRepositoryImpl implements CategoryRepository {
   final CategoryLocalDataSource _localDataSource;
   final OfflineWriter _writer;
   final RecordCache _cache;
+  final Future<void> Function() _syncNow;
 
   CategoryRepositoryImpl(
     this._remoteDataSource,
     this._localDataSource,
     this._writer,
     this._cache,
+    this._syncNow,
   );
 
   @override
@@ -168,4 +170,23 @@ class CategoryRepositoryImpl implements CategoryRepository {
           await _localDataSource.markDeleted(id);
         },
       );
+
+  @override
+  Future<void> mergeCategory(String id, String targetId) async {
+    // Giao dịch ghi lúc mất mạng còn trỏ tới danh mục sắp xoá: phải lên server trước.
+    await _writer.flush();
+    if (await _writer.hasPendingMention(id)) {
+      throw const AppException(
+        'Còn giao dịch của danh mục này chưa gửi lên được. Hãy kiểm tra mạng rồi thử lại.',
+      );
+    }
+
+    await _remoteDataSource.mergeCategory(id, targetId);
+    await _localDataSource.deleteCategory(id);
+    try {
+      await _syncNow();
+    } catch (_) {
+      // Đã gộp xong trên server, lượt đồng bộ sau sẽ kéo phần còn lại về.
+    }
+  }
 }

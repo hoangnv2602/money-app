@@ -13,4 +13,8 @@ public static class VietnamDay
     /// <summary>0 giờ ngày mai ở Việt Nam, tính bằng UTC. So sánh bằng "nhỏ hơn".</summary>
     public static DateTime StartOfTomorrowUtc(DateTime utcNow) =>
         DateTime.SpecifyKind((utcNow + Offset).Date.AddDays(1) - Offset, DateTimeKind.Utc);
+
+    public static DateTime Local(DateTime utc) => utc.Add(Offset);
+
+    public static DateOnly Today(DateTime utcNow) => DateOnly.FromDateTime(Local(utcNow));
 }

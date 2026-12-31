@@ -58,6 +58,8 @@ import 'package:money_app/features/wallet/domain/entities/wallet.dart';
 import 'package:money_app/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:money_app/features/wallet/presentation/cubit/wallet_cubit.dart';
 import 'package:money_app/features/wallet/presentation/pages/savings_goal_list_page.dart';
+import 'package:money_app/features/wallet/presentation/pages/wallet_detail_page.dart';
+import 'package:money_app/features/wallet/presentation/pages/wallet_form_page.dart';
 import 'package:money_app/features/wallet/presentation/pages/wallet_overview_page.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -99,6 +101,16 @@ final _wallets = [
     walletType: 4,
     targetAmount: _bigger,
     targetDate: _now.add(const Duration(days: 300)),
+  ),
+  Wallet(
+    id: 'w4',
+    customerId: 'c',
+    name: 'Thẻ tín dụng ngân hàng',
+    balance: -_big,
+    walletType: 5,
+    creditLimit: _bigger,
+    statementDay: 20,
+    paymentDueDay: _now.day,
   ),
 ];
 
@@ -366,6 +378,8 @@ void main() {
     'chi tiết giao dịch': () => TransactionDetailPage(transaction: _transactions.first),
     'mục tiêu tiết kiệm': () => const SavingsGoalListPage(),
     'ví của tôi': () => WalletOverviewPage(homeCubit: sl<HomeCubit>()..load()),
+    'chi tiết thẻ tín dụng': () => const WalletDetailPage(walletId: 'w4'),
+    'sửa thẻ tín dụng': () => WalletFormPage.edit(_wallets.last),
     'chuyển tiền': () => const TransferPage(fromWalletId: 'w1'),
     'điều chỉnh số dư': () => const BalanceAdjustmentPage(walletId: 'w1'),
     'ô nhập số tiền': () => scroll(AmountField(

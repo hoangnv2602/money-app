@@ -58,7 +58,34 @@ public class Wallet : ISyncable
     /// <summary>Hạn hoàn thành mục tiêu; null nghĩa là không đặt hạn.</summary>
     public DateTime? TargetDate { get; set; }
 
+    /// <summary>
+    /// Hạn mức của thẻ tín dụng, chỉ có ở ví <see cref="WalletType.Credit"/>. Số đang nợ là
+    /// phần âm của số dư, nên không lưu riêng.
+    /// </summary>
+    [Column(TypeName = "decimal(18,2)")]
+    public decimal? CreditLimit { get; set; }
+
+    /// <summary>Ngày trong tháng ngân hàng chốt sao kê, 1-31.</summary>
+    public int? StatementDay { get; set; }
+
+    /// <summary>Ngày trong tháng phải trả nợ thẻ, 1-31; tháng ngắn hơn thì là ngày cuối tháng.</summary>
+    public int? PaymentDueDay { get; set; }
+
+    /// <summary>Hạn trả đã báo gần nhất, để mỗi kỳ chỉ báo một lần.</summary>
+    public DateOnly? CreditDueNotifiedFor { get; set; }
+
+    /// <summary>Thứ tự người dùng tự xếp; null = chưa xếp, nằm sau những ví đã xếp.</summary>
+    public int? SortOrder { get; set; }
+
+    /// <summary>
+    /// Danh mục không dùng ở ví này. Lưu phần bị tắt chứ không lưu phần đang bật, để danh mục
+    /// tạo sau này tự có mặt ở mọi ví.
+    /// </summary>
+    public List<Guid> HiddenCategoryIds { get; set; } = [];
+
     public bool IsDefault { get; set; } = false;
+
+    /// <summary>False = đã lưu trữ: không ghi giao dịch mới vào nữa, giao dịch cũ vẫn tính.</summary>
     public bool IsActive { get; set; } = true;
     public bool ExcludeFromTotal { get; set; } = false;
 

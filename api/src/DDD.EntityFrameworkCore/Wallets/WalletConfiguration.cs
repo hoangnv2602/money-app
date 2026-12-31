@@ -18,6 +18,9 @@ public class WalletConfiguration : IEntityTypeConfiguration<Wallet>
         builder.Property(e => e.Note).HasMaxLength(500);
         builder.Property(e => e.TargetAmount).HasColumnType("decimal(18,2)");
 
+        builder.Property(e => e.CreditLimit).HasColumnType("decimal(18,2)");
+        builder.Property(e => e.HiddenCategoryIds).HasDefaultValueSql("'{}'::uuid[]");
+
         builder.HasOne(e => e.Customer)
             .WithMany(e => e.Wallets)
             .HasForeignKey(e => e.CustomerId)

@@ -102,7 +102,7 @@ class FinanceService {
   /// [start]/[end] lấy thẳng từ [TransactionLoaded], cùng quy ước: cả hai null là toàn
   /// bộ lịch sử, [end] null là kỳ "Tương lai" (không có điểm dừng).
   ///
-  /// [countedOnly] bỏ ví người dùng đã loại khỏi tổng, để khớp số dư ở Tổng quan.
+  /// [countedOnly] bỏ ví đã lưu trữ và ví người dùng đã loại khỏi tổng, để khớp số dư ở Tổng quan.
   Future<(double opening, double closing)> periodBalance({
     required String currency,
     String? walletId,
@@ -121,7 +121,8 @@ class FinanceService {
     final walletIds = walletId != null
         ? {walletId}
         : wallets
-              .where((w) => w.sharePermission == null && !(countedOnly && w.excludeFromTotal))
+              .where((w) => w.sharePermission == null &&
+                    !(countedOnly && (w.excludeFromTotal || !w.isActive)))
               .map((w) => w.walletId)
               .toSet();
 

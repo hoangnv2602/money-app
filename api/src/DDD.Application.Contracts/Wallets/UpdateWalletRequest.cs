@@ -29,4 +29,17 @@ public class UpdateWalletRequest
     /// làm giá trị "xoá" cho trường DateTime? này.
     /// </summary>
     public DateTime? TargetDate { get; set; }
+
+    public decimal? CreditLimit { get; set; }
+
+    /// <summary>Null = không đổi, 0 = bỏ.</summary>
+    public int? StatementDay { get; set; }
+
+    /// <summary>Null = không đổi, 0 = bỏ.</summary>
+    public int? PaymentDueDay { get; set; }
+
+    public int? SortOrder { get; set; }
+
+    /// <summary>Thay cả danh sách; null = không đổi, rỗng = dùng mọi danh mục.</summary>
+    public List<Guid>? HiddenCategoryIds { get; set; }
 }

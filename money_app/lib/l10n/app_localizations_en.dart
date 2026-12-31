@@ -2471,4 +2471,173 @@ class AppLocalizationsEn extends AppLocalizations {
   String suggestedCategory(String name) {
     return 'Suggested: $name';
   }
+
+  @override
+  String get walletTypeCredit => 'Credit card';
+
+  @override
+  String get walletTypeCreditSubtitle =>
+      'Track the limit, what you owe and the due date';
+
+  @override
+  String get creditLimit => 'Credit limit';
+
+  @override
+  String get creditOwed => 'Amount owed';
+
+  @override
+  String get creditOwedAtStart => 'Starting amount owed';
+
+  @override
+  String get creditOwedHelp =>
+      'Enter the balance of your latest statement. Each card expense adds to what you owe; transferring money into the card pays it off.';
+
+  @override
+  String get creditAvailable => 'Available credit';
+
+  @override
+  String get statementDay => 'Statement day';
+
+  @override
+  String get paymentDueDay => 'Payment due day';
+
+  @override
+  String dayOfEveryMonth(int day) {
+    return 'Day $day of every month';
+  }
+
+  @override
+  String get dayOfMonthNote =>
+      'In months without this day, the last day of the month is used.';
+
+  @override
+  String creditDueWhen(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'in $days days',
+      one: 'tomorrow',
+      zero: 'today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String creditDueTitle(String name, String when) {
+    return '$name: due $when';
+  }
+
+  @override
+  String creditOwedAmount(String amount) {
+    return 'You owe $amount';
+  }
+
+  @override
+  String get nextDueDate => 'Next due date';
+
+  @override
+  String get payCredit => 'Pay off the card';
+
+  @override
+  String get archived => 'Archived';
+
+  @override
+  String get archiveWallet => 'Archive wallet';
+
+  @override
+  String get unarchiveWallet => 'Use this wallet again';
+
+  @override
+  String archiveWalletTitle(String name) {
+    return 'Archive wallet $name?';
+  }
+
+  @override
+  String get archiveWalletMessage =>
+      'The wallet leaves the lists you pick from and no longer counts toward your total balance. Its past transactions stay in the ledger and reports.\n\nRecurring transactions for this wallet are turned off. If you use the wallet again, you need to turn them back on yourself.';
+
+  @override
+  String get archivedWalletNote =>
+      'This wallet is archived, so you can\'t add transactions to it.';
+
+  @override
+  String get walletEditHint =>
+      'Drag the handle on the left to reorder. Turn a switch off to leave the wallet out of the total.';
+
+  @override
+  String get walletCategories => 'Wallet categories';
+
+  @override
+  String get walletCategoriesAll => 'Using every category';
+
+  @override
+  String walletCategoriesOff(int count) {
+    return '$count categories turned off';
+  }
+
+  @override
+  String get walletCategoriesHelp =>
+      'Categories you turn off no longer show up when you add a transaction to this wallet. Past transactions and reports don\'t change.';
+
+  @override
+  String get turnAllOn => 'Turn all on';
+
+  @override
+  String get turnAllOff => 'Turn all off';
+
+  @override
+  String get categoryWallets => 'Wallets using it';
+
+  @override
+  String get categoryWalletsHelp =>
+      'Turn it off for a wallet and the category no longer shows up when you add a transaction there. Past transactions and reports don\'t change.';
+
+  @override
+  String get mergeCategory => 'Merge into another';
+
+  @override
+  String get mergeAction => 'Merge';
+
+  @override
+  String mergeCategoryTitle(String source, String target) {
+    return 'Merge $source into $target?';
+  }
+
+  @override
+  String mergeMovesTransactions(int count, String target) {
+    return '$count transactions move to $target.';
+  }
+
+  @override
+  String mergeMovesChildren(int count, String target) {
+    return '$count subcategories move to $target.';
+  }
+
+  @override
+  String mergeMovesBudgets(int count, String target) {
+    return '$count budgets move to $target.';
+  }
+
+  @override
+  String mergeDropsBudgets(int count, String target) {
+    return '$count budgets are removed because $target already has one for that period.';
+  }
+
+  @override
+  String mergeFinalNote(String source) {
+    return 'The category $source is deleted. This can\'t be undone.';
+  }
+
+  @override
+  String get noMergeTarget =>
+      'There is no category of the same type to merge into.';
+
+  @override
+  String get sortCategories => 'Sort';
+
+  @override
+  String get sortByName => 'By name';
+
+  @override
+  String get sortByFrequency => 'Most used';
 }

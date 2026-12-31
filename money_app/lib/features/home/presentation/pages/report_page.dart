@@ -572,8 +572,8 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
       builder: (context, state) {
         final count = _selectedWalletId != null || state is! WalletLoaded
             ? 0
-            : state.wallets
-                  .where((w) => w.excludeFromTotal && w.currency == _currency)
+            : state.ownWallets
+                  .where((w) => (w.excludeFromTotal || !w.isActive) && w.currency == _currency)
                   .length;
         if (count == 0) return const SizedBox.shrink();
 
@@ -726,7 +726,10 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       subtitle: Text(
-                        walletSubtitle(l10n, wallet),
+                        [
+                          walletSubtitle(l10n, wallet),
+                          if (!wallet.isActive) l10n.archived,
+                        ].join(' • '),
                       ),
                       trailing: isSelected
                           ? Icon(

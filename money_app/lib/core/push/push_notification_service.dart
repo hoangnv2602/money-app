@@ -201,6 +201,7 @@ class PushNotificationService {
         'reminder' => '/reminders',
         'recurring_rule' => '/recurring',
         'budget' => '/budgets',
+        'credit_due' => '/wallets/${data['relatedId']}',
         'wallet_invitation' => '/wallet-invitations',
         'own_activity' => '/transactions',
         'shared_wallet' => Uri(

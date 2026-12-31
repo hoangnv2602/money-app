@@ -16,7 +16,7 @@ import { WalletIcon } from "./WalletIcon"
 function WalletCard({ wallet, onEdit }: { wallet: Wallet; onEdit: (wallet: Wallet) => void }) {
   const notes = [
     wallet.isDefault && "Mặc định",
-    !wallet.isActive && "Đã ẩn",
+    !wallet.isActive && "Đã lưu trữ",
     isShared(wallet) && `Của ${wallet.ownerName ?? "người khác"}, ${wallet.sharePermission === 1 ? "chỉ xem" : "được ghi"}`,
   ].filter(Boolean)
 
@@ -39,6 +39,12 @@ function WalletCard({ wallet, onEdit }: { wallet: Wallet; onEdit: (wallet: Walle
           <span className="text-xs text-muted">
             {Math.round(wallet.progressPercent ?? 0)}% của {formatMoney(wallet.targetAmount, wallet.currency)}
           </span>
+        </span>
+      )}
+      {wallet.creditLimit != null && (
+        <span className="text-xs text-muted">
+          Còn dùng được {formatMoney(wallet.availableCredit ?? 0, wallet.currency)} / {formatMoney(wallet.creditLimit, wallet.currency)}
+          {wallet.nextDueDate && `, hạn trả tới ${wallet.nextDueDate.split("-").reverse().join("/")}`}
         </span>
       )}
       {notes.length > 0 && <span className="text-xs text-muted">{notes.join(" • ")}</span>}
@@ -82,12 +88,14 @@ export function WalletsPage({ actions }: { actions?: ReactNode }) {
         <QueryView query={query}>
           {(wallets) => {
             const own = wallets.filter((wallet) => !isShared(wallet))
+            const active = own.filter((wallet) => wallet.isActive)
             return (
               <>
                 {own.length === 0 && <Empty>Chưa có ví nào. Bấm Thêm ví để tạo ví đầu tiên.</Empty>}
-                <Group title="Tính vào tổng" wallets={own.filter((wallet) => !wallet.excludeFromTotal)} onEdit={edit} />
-                <Group title="Không tính vào tổng" wallets={own.filter((wallet) => wallet.excludeFromTotal)} onEdit={edit} />
+                <Group title="Tính vào tổng" wallets={active.filter((wallet) => !wallet.excludeFromTotal)} onEdit={edit} />
+                <Group title="Không tính vào tổng" wallets={active.filter((wallet) => wallet.excludeFromTotal)} onEdit={edit} />
                 <Group title="Ví người khác chia sẻ" wallets={wallets.filter(isShared)} onEdit={edit} />
+                <Group title="Đã lưu trữ" wallets={own.filter((wallet) => !wallet.isActive)} onEdit={edit} />
               </>
             )
           }}

@@ -31,4 +31,21 @@ public class CreateWalletRequest
     public decimal? TargetAmount { get; set; }
 
     public DateTime? TargetDate { get; set; }
+
+    /// <summary>Hạn mức thẻ; bắt buộc và chỉ dùng cho ví tín dụng (WalletType 5).</summary>
+    public decimal? CreditLimit { get; set; }
+
+    /// <summary>Ngày chốt sao kê trong tháng, 1-31.</summary>
+    public int? StatementDay { get; set; }
+
+    /// <summary>Ngày phải trả nợ thẻ trong tháng, 1-31.</summary>
+    public int? PaymentDueDay { get; set; }
+
+    /// <summary>Danh mục không dùng ở ví này.</summary>
+    public List<Guid>? HiddenCategoryIds { get; set; }
+
+    public int? SortOrder { get; set; }
+
+    /// <summary>App gộp lệnh tạo với lệnh sửa lúc mất mạng, nên ví có thể đã lưu trữ ngay khi tạo.</summary>
+    public bool? IsActive { get; set; }
 }

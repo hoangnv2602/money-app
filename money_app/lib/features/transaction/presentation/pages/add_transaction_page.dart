@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../wallet/domain/services/wallet_categories.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/finance/debt_balance.dart';
@@ -339,9 +340,10 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   /// Danh mục dùng được với ví đang chọn: mỗi ví theo bộ danh mục của chủ nó.
   List<Category> get _usableCategories {
     final wallet = _selectedWallet;
-    return wallet != null && wallet.isShared
+    final owned = wallet != null && wallet.isShared
         ? _categories.ofWalletOwner(wallet.customerId)
         : _categories.mine;
+    return owned.usableIn(wallet, keep: _initialCategoryId);
   }
 
   void _selectWallet(Wallet wallet) => setState(() {
@@ -372,7 +374,13 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     final shared = state.sharedWallets
         .where((w) => w.id == existing.walletId)
         .toList();
-    return shared.isEmpty ? state.wallets : shared;
+    if (shared.isNotEmpty) return shared;
+
+    // Sửa giao dịch cũ của ví đã lưu trữ thì ví đó vẫn phải nằm trong danh sách.
+    return [
+      ...state.wallets,
+      ...state.archivedWallets.where((w) => w.id == existing.walletId),
+    ];
   }
 
   Future<void> _loadCategories() async {
@@ -864,7 +872,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
     final state = _walletCubit.state;
     final currency = state is WalletLoaded
-        ? state.wallets
+        ? state.ownWallets
               .where((w) => w.id == existing.walletId)
               .firstOrNull
               ?.currency

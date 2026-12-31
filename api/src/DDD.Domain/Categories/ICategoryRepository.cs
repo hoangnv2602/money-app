@@ -18,6 +18,12 @@ public interface ICategoryRepository
     Task UpdateAsync(Category category);
     Task DeleteAsync(Guid id);
 
+    /// <summary>
+    /// Chuyển mọi thứ đang trỏ tới <paramref name="source"/> sang <paramref name="target"/> rồi
+    /// xoá <paramref name="source"/>. Trọn vẹn hoặc không gì cả.
+    /// </summary>
+    Task MergeAsync(Category source, Category target);
+
     /// <summary>Đang được giao dịch, ngân sách hay lịch định kỳ nào dùng — xoá thì chúng mất tên danh mục.</summary>
     Task<bool> IsInUseAsync(Guid categoryId);
 

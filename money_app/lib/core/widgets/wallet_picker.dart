@@ -13,6 +13,7 @@ IconData walletTypeIcon(int walletType) => switch (walletType) {
   2 => Icons.account_balance,
   3 => Icons.account_balance_wallet,
   4 => Icons.savings_outlined,
+  5 => Icons.credit_card,
   _ => Icons.payments_outlined,
 };
 

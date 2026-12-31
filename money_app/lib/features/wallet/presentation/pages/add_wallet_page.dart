@@ -128,6 +128,14 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
                   ),
                   const SizedBox(height: 12),
                   _buildWalletTypeCard(
+                    type: WalletType.credit,
+                    title: l10n.walletTypeCredit,
+                    subtitle: l10n.walletTypeCreditSubtitle,
+                    icon: Icons.credit_card,
+                    color: const Color(0xFF6366F1),
+                  ),
+                  const SizedBox(height: 12),
+                  _buildWalletTypeCard(
                     type: WalletType.savings,
                     title: l10n.walletTypeSavings,
                     subtitle: l10n.walletTypeSavingsSubtitle,

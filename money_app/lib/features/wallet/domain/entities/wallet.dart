@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-/// Khớp với WalletType của API: 1=Cash, 2=Bank, 3=EWallet, 4=Savings.
-enum WalletType { cash, bank, eWallet, savings }
+/// Khớp với WalletType của API: 1=Cash, 2=Bank, 3=EWallet, 4=Savings, 5=Credit.
+enum WalletType { cash, bank, eWallet, savings, credit }
 
 extension WalletTypeExtension on WalletType {
   String get displayName => switch (this) {
@@ -9,6 +9,7 @@ extension WalletTypeExtension on WalletType {
         WalletType.bank => 'Tài khoản ngân hàng',
         WalletType.eWallet => 'Ví điện tử',
         WalletType.savings => 'Ví tiết kiệm',
+        WalletType.credit => 'Thẻ tín dụng',
       };
 
   int get apiValue => switch (this) {
@@ -16,12 +17,14 @@ extension WalletTypeExtension on WalletType {
         WalletType.bank => 2,
         WalletType.eWallet => 3,
         WalletType.savings => 4,
+        WalletType.credit => 5,
       };
 
   static WalletType fromValue(int value) => switch (value) {
         2 => WalletType.bank,
         3 => WalletType.eWallet,
         4 => WalletType.savings,
+        5 => WalletType.credit,
         _ => WalletType.cash,
       };
 }
@@ -63,6 +66,19 @@ class Wallet extends Equatable {
   /// Tên chủ ví; null khi là ví của mình.
   final String? ownerName;
 
+  /// Hạn mức, chỉ có ở thẻ tín dụng. Số đang nợ là phần âm của [balance].
+  final double? creditLimit;
+
+  /// Ngày trong tháng (1-31) chốt sao kê và ngày phải trả nợ.
+  final int? statementDay;
+  final int? paymentDueDay;
+
+  /// Thứ tự người dùng tự xếp; null = chưa xếp, đứng sau các ví đã xếp.
+  final int? sortOrder;
+
+  /// Danh mục không dùng ở ví này. Lưu phần bị tắt để danh mục tạo sau tự có mặt ở mọi ví.
+  final List<String> hiddenCategoryIds;
+
   const Wallet({
     required this.id,
     required this.customerId,
@@ -82,6 +98,11 @@ class Wallet extends Equatable {
     this.targetDate,
     this.sharePermission,
     this.ownerName,
+    this.creditLimit,
+    this.statementDay,
+    this.paymentDueDay,
+    this.sortOrder,
+    this.hiddenCategoryIds = const [],
   });
 
   /// Ví của người khác, mình được cho xem chung.
@@ -91,6 +112,43 @@ class Wallet extends Equatable {
   bool get canWrite => sharePermission != 1;
 
   bool get isGoal => targetAmount != null && targetAmount! > 0;
+
+  bool get isCredit => walletType == WalletType.credit.apiValue;
+
+  /// Đang nợ thẻ bao nhiêu; trả dư thì là 0.
+  double get owed => balance < 0 ? -balance : 0;
+
+  /// Còn quẹt được bao nhiêu; null nếu không phải thẻ tín dụng.
+  double? get availableCredit => creditLimit == null ? null : creditLimit! + balance;
+
+  /// Hạn trả gần nhất tính cả hôm nay, cùng quy tắc với `CreditCycle` bên API: ngày 31 ở
+  /// tháng ngắn hơn là ngày cuối tháng.
+  DateTime? nextDueDate(DateTime now) {
+    final day = paymentDueDay;
+    if (day == null) return null;
+
+    DateTime inMonth(int month) {
+      final lastDay = DateTime(now.year, month + 1, 0).day;
+      return DateTime(now.year, month, day < lastDay ? day : lastDay);
+    }
+
+    final due = inMonth(now.month);
+    return due.isBefore(DateTime(now.year, now.month, now.day)) ? inMonth(now.month + 1) : due;
+  }
+
+  /// Số ngày tới hạn trả nếu đã tới lúc phải nhắc: còn nợ và hạn trong vòng 5 ngày.
+  int? creditDueInDays(DateTime now) {
+    final due = nextDueDate(now);
+    if (!isCredit || !isActive || owed <= 0 || due == null) return null;
+
+    // Qua UTC để ngày đổi giờ mùa hè không làm hụt mất một ngày.
+    final days = DateTime.utc(due.year, due.month, due.day)
+        .difference(DateTime.utc(now.year, now.month, now.day))
+        .inDays;
+    return days <= creditNoticeDays ? days : null;
+  }
+
+  static const creditNoticeDays = 5;
 
   /// Chỉ dùng để thay số dư bằng số tính tại máy — các trường khác giữ nguyên.
   Wallet copyWith({double? balance}) => Wallet(
@@ -112,6 +170,11 @@ class Wallet extends Equatable {
         targetDate: targetDate,
         sharePermission: sharePermission,
         ownerName: ownerName,
+        creditLimit: creditLimit,
+        statementDay: statementDay,
+        paymentDueDay: paymentDueDay,
+        sortOrder: sortOrder,
+        hiddenCategoryIds: hiddenCategoryIds,
       );
 
   factory Wallet.fromJson(Map<String, dynamic> json) {
@@ -139,6 +202,11 @@ class Wallet extends Equatable {
           : null,
       sharePermission: json['sharePermission'] as int?,
       ownerName: json['ownerName'] as String?,
+      creditLimit: (json['creditLimit'] as num?)?.toDouble(),
+      statementDay: json['statementDay'] as int?,
+      paymentDueDay: json['paymentDueDay'] as int?,
+      sortOrder: json['sortOrder'] as int?,
+      hiddenCategoryIds: (json['hiddenCategoryIds'] as List<dynamic>? ?? const []).cast<String>(),
     );
   }
 
@@ -178,5 +246,10 @@ class Wallet extends Equatable {
         targetDate,
         sharePermission,
         ownerName,
+        creditLimit,
+        statementDay,
+        paymentDueDay,
+        sortOrder,
+        hiddenCategoryIds,
       ];
 }

@@ -468,4 +468,80 @@ public class WalletServiceTests
             wallets[1].IsDefault, wallets[1].ExcludeFromTotal, wallets[1].Balance));
         Assert.Equal(100, Assert.Single(summary.Totals).Total);
     }
+
+    private Wallet Existing(WalletType type = WalletType.Cash)
+    {
+        var wallet = new Wallet { CustomerId = CustomerId, WalletType = type, IsDefault = true };
+        _wallets.GetByIdAsync(wallet.Id).Returns(wallet);
+        return wallet;
+    }
+
+    [Fact]
+    public async Task Vi_tin_dung_phai_co_han_muc_va_tinh_ra_so_con_tieu_duoc()
+    {
+        CreateWalletRequest Credit(decimal? limit, int? dueDay = null) => new()
+        {
+            Name = "Visa", WalletType = (int)WalletType.Credit, InitialBalance = -3_000_000,
+            CreditLimit = limit, PaymentDueDay = dueDay
+        };
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateAsync(CustomerId, Credit(null)));
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateAsync(CustomerId, Credit(0)));
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateAsync(CustomerId, Credit(1, dueDay: 32)));
+
+        var wallet = await CreateService().CreateAsync(CustomerId, Credit(20_000_000, dueDay: 31));
+        Assert.Equal(17_000_000, wallet.AvailableCredit);
+        Assert.NotNull(wallet.NextDueDate);
+    }
+
+    [Fact]
+    public async Task Vi_thuong_khong_nhan_thong_tin_the()
+    {
+        var wallet = await CreateService().CreateAsync(CustomerId, new CreateWalletRequest
+        {
+            Name = "Tiền mặt", WalletType = (int)WalletType.Cash, CreditLimit = 5, PaymentDueDay = 3
+        });
+
+        Assert.Null(wallet.CreditLimit);
+        Assert.Null(wallet.PaymentDueDay);
+    }
+
+    [Fact]
+    public async Task Luu_tru_vi_thi_tat_dinh_ky_va_thoi_lam_mac_dinh_con_sua_ten_thi_khong()
+    {
+        var wallet = Existing();
+
+        await CreateService().UpdateAsync(wallet.Id, new UpdateWalletRequest { Name = "Tên mới" });
+        Assert.True(wallet.IsDefault);
+        await _wallets.DidNotReceive().DisableRecurringRulesAsync(wallet.Id);
+
+        await CreateService().UpdateAsync(wallet.Id, new UpdateWalletRequest { IsActive = false });
+        await CreateService().UpdateAsync(wallet.Id, new UpdateWalletRequest { Name = "Đổi tên khi đã lưu trữ" });
+        Assert.False(wallet.IsDefault);
+        await _wallets.Received(1).DisableRecurringRulesAsync(wallet.Id);
+    }
+
+    [Fact]
+    public async Task Danh_muc_tat_o_vi_null_la_giu_nguyen_rong_la_bat_lai_het()
+    {
+        var wallet = Existing();
+        var category = Guid.NewGuid();
+
+        await CreateService().UpdateAsync(wallet.Id, new UpdateWalletRequest { HiddenCategoryIds = [category, category] });
+        Assert.Equal([category], wallet.HiddenCategoryIds);
+
+        await CreateService().UpdateAsync(wallet.Id, new UpdateWalletRequest { Name = "x" });
+        Assert.Equal([category], wallet.HiddenCategoryIds);
+
+        await CreateService().UpdateAsync(wallet.Id, new UpdateWalletRequest { HiddenCategoryIds = [] });
+        Assert.Empty(wallet.HiddenCategoryIds);
+    }
+
+    [Theory]
+    [InlineData("2026-12-10", 10, "2026-12-10")]
+    [InlineData("2026-12-11", 10, "2027-01-10")]
+    [InlineData("2027-02-01", 31, "2027-02-28")]
+    [InlineData("2027-01-31", 30, "2027-02-28")]
+    public void Han_tra_gan_nhat(string today, int day, string expected) =>
+        Assert.Equal(DateOnly.Parse(expected), CreditCycle.NextDueDate(DateOnly.Parse(today), day));
 }

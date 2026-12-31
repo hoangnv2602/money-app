@@ -3,13 +3,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_date_format.dart';
+import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../../core/widgets/note_editor_page.dart';
+import '../../../../core/widgets/wallet_picker.dart';
 import '../../../transaction/presentation/pages/transfer_page.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/requests/update_wallet_request.dart';
 import '../cubit/wallet_cubit.dart';
+import 'wallet_categories_page.dart';
 import 'wallet_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../wallet_share/domain/entities/wallet_share.dart';
@@ -41,6 +45,8 @@ class _WalletDetailContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       body: SafeArea(
@@ -71,6 +77,14 @@ class _WalletDetailContent extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                     children: [
+                      if (!wallet.isActive) ...[
+                        Text(
+                          l10n.archivedWalletNote,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
                       _buildInfoCard(context, wallet),
                       if (wallet.isShared) ...[
                         const SizedBox(height: 24),
@@ -80,6 +94,8 @@ class _WalletDetailContent extends StatelessWidget {
                         _buildToggleCard(context, wallet),
                         const SizedBox(height: 16),
                         _buildActions(context, wallet),
+                        const SizedBox(height: 16),
+                        _buildArchiveCard(context, wallet),
                         const SizedBox(height: 24),
                         _buildDeleteButton(context, wallet),
                       ],
@@ -146,7 +162,7 @@ class _WalletDetailContent extends StatelessWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(color: _walletColor(wallet), shape: BoxShape.circle),
-              child: Icon(_walletIcon(wallet.walletType), color: Colors.white, size: 24),
+              child: Icon(walletTypeIcon(wallet.walletType), color: Colors.white, size: 24),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -191,6 +207,7 @@ class _WalletDetailContent extends StatelessWidget {
           value: (wallet.bankName?.isNotEmpty ?? false) ? wallet.bankName! : l10n.notLinked,
         ),
       ],
+      if (wallet.isCredit) ..._buildCreditRows(l10n, wallet),
       const FormDivider(),
       FormFieldRow(
         icon: Icons.notes_outlined,
@@ -213,6 +230,35 @@ class _WalletDetailContent extends StatelessWidget {
             : null,
       ),
     ]);
+  }
+
+  List<Widget> _buildCreditRows(AppLocalizations l10n, Wallet wallet) {
+    final due = wallet.nextDueDate(DateTime.now());
+    String money(double value) => AppMoneyFormat.currency(value, wallet.currency);
+
+    return [
+      for (final (icon, label, value, color) in [
+        (Icons.credit_score_outlined, l10n.creditLimit, money(wallet.creditLimit ?? 0), null),
+        (
+          Icons.trending_down,
+          l10n.creditOwed,
+          money(wallet.owed),
+          wallet.owed > 0 ? AppTheme.errorColor : null,
+        ),
+        (
+          Icons.account_balance_wallet_outlined,
+          l10n.creditAvailable,
+          money(wallet.availableCredit ?? 0),
+          null,
+        ),
+        if (wallet.statementDay case final day?)
+          (Icons.receipt_long_outlined, l10n.statementDay, l10n.dayOfEveryMonth(day), null),
+        if (due != null) (Icons.event_outlined, l10n.nextDueDate, AppDateFormat.date(due), null),
+      ]) ...[
+        const FormDivider(),
+        FormFieldRow(icon: icon, label: label, value: value, valueColor: color),
+      ],
+    ];
   }
 
   Future<void> _editNote(BuildContext context, Wallet wallet) async {
@@ -262,18 +308,34 @@ class _WalletDetailContent extends StatelessWidget {
   Widget _buildActions(BuildContext context, Wallet wallet) {
     final l10n = AppLocalizations.of(context)!;
 
+    final off = wallet.hiddenCategoryIds.length;
+
     return FormCard(children: [
-      FormFieldRow(
-        icon: Icons.swap_horiz,
-        iconColor: AppTheme.successColor,
-        label: l10n.action,
-        value: l10n.transferToAnotherWallet,
-        onTap: () => showFullScreenSheet(
-          context: context,
-          builder: (_) => TransferPage(fromWalletId: wallet.id),
+      if (wallet.isActive) ...[
+        FormFieldRow(
+          icon: Icons.swap_horiz,
+          iconColor: AppTheme.successColor,
+          label: l10n.action,
+          value: wallet.isCredit ? l10n.payCredit : l10n.transferToAnotherWallet,
+          onTap: () => showFullScreenSheet(
+            context: context,
+            builder: (_) => wallet.isCredit
+                ? TransferPage(toWalletId: wallet.id)
+                : TransferPage(fromWalletId: wallet.id),
+          ),
         ),
-      ),
-      const FormDivider(),
+        const FormDivider(),
+        FormFieldRow(
+          icon: Icons.category_outlined,
+          label: l10n.walletCategories,
+          value: off == 0 ? l10n.walletCategoriesAll : l10n.walletCategoriesOff(off),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => WalletCategoriesPage(wallet: wallet)),
+          ),
+        ),
+        const FormDivider(),
+      ],
       FormFieldRow(
         icon: Icons.group_add_outlined,
         label: l10n.action,
@@ -284,6 +346,41 @@ class _WalletDetailContent extends StatelessWidget {
         ),
       ),
     ]);
+  }
+
+  Widget _buildArchiveCard(BuildContext context, Wallet wallet) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return FormCard(children: [
+      FormFieldRow(
+        icon: wallet.isActive ? Icons.archive_outlined : Icons.unarchive_outlined,
+        label: l10n.action,
+        value: wallet.isActive ? l10n.archiveWallet : l10n.unarchiveWallet,
+        onTap: () => _setActive(context, wallet, !wallet.isActive),
+      ),
+    ]);
+  }
+
+  Future<void> _setActive(BuildContext context, Wallet wallet, bool isActive) async {
+    final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<WalletCubit>();
+
+    if (!isActive) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.archiveWalletTitle(wallet.name)),
+          content: Text(l10n.archiveWalletMessage),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.archiveWallet)),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
+
+    await cubit.updateWallet(wallet.id, UpdateWalletRequest(isActive: isActive));
   }
 
   /// Rời xong thì ví biến mất khỏi máy và trang này tự đóng, như lúc ví bị xoá.
@@ -344,13 +441,6 @@ class _WalletDetailContent extends StatelessWidget {
       return AppTheme.primaryColor;
     }
   }
-
-  IconData _walletIcon(int walletType) => switch (walletType) {
-        2 => Icons.account_balance,
-        3 => Icons.account_balance_wallet,
-        4 => Icons.savings_outlined,
-        _ => Icons.payments_outlined,
-      };
 
   String _currencyDisplayName(AppLocalizations l10n, String currency) => switch (currency) {
         'VND' => l10n.currencyVnd,

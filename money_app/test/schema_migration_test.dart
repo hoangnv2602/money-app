@@ -107,7 +107,7 @@ void main() {
       // Chạm vào database để Drift thực sự chạy migration.
       final transactions = await db.select(db.transactionsTable).get();
 
-      expect(db.schemaVersion, 14);
+      expect(db.schemaVersion, 15);
 
       // Bảng cache được dựng lại nên rỗng — đúng như migration mô tả.
       expect(transactions, isEmpty);
@@ -251,6 +251,7 @@ void main() {
     expect(wallets, hasLength(1));
     expect(wallets.single.name, 'Ví phải giữ lại');
     expect(Money.fromStorage(wallets.single.initialBalance), 2000000.0);
+    expect(wallets.single.hiddenCategoryIds, isEmpty);
 
     await db.close();
   });
@@ -824,6 +825,39 @@ void main() {
     expect(transaction.isSynced, isFalse);
     expect(transaction.excludeFromReport, isFalse);
     expect(transaction.eventId, isNull);
+    await db.close();
+  });
+
+  test('nâng từ v14: ví tạo lúc mất mạng còn nguyên và vẫn dùng mọi danh mục', () async {
+    final current = AppDatabase.forTesting(NativeDatabase(file));
+    await current.into(current.walletsTable).insert(WalletsTableCompanion.insert(
+          walletId: 'w-1',
+          name: 'Ví tạo lúc mất mạng',
+          initialBalance: const Value(5000),
+          isSynced: const Value(false),
+        ));
+    await current.close();
+
+    final raw = sqlite3.open(file.path);
+    for (final column in [
+      'credit_limit', 'statement_day', 'payment_due_day', 'sort_order', 'hidden_category_ids', //
+    ]) {
+      raw.execute('ALTER TABLE wallets_table DROP COLUMN $column');
+    }
+    raw
+      ..execute('PRAGMA user_version = 14')
+      // ignore: deprecated_member_use — bản sqlite3 đang dùng chưa có close().
+      ..dispose();
+
+    final db = AppDatabase.forTesting(NativeDatabase(file));
+    final wallet = await db.select(db.walletsTable).getSingle();
+
+    expect(wallet.name, 'Ví tạo lúc mất mạng');
+    expect(wallet.initialBalance, 5000);
+    expect(wallet.isSynced, isFalse);
+    expect(wallet.creditLimit, isNull);
+    expect(wallet.sortOrder, isNull);
+    expect(wallet.hiddenCategoryIds, isEmpty);
     await db.close();
   });
 }

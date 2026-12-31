@@ -11,6 +11,7 @@ import '../../features/device/presentation/pages/device_list_page.dart';
 import '../../features/wallet_share/presentation/pages/wallet_invitation_list_page.dart';
 import '../../features/wallet/presentation/pages/savings_goal_list_page.dart';
 import '../../features/reminder/presentation/pages/reminder_list_page.dart';
+import '../../features/wallet/presentation/pages/wallet_detail_page.dart';
 import '../../features/wallet/presentation/pages/wallet_list_page.dart';
 import '../../features/budget/presentation/pages/budget_list_page.dart';
 import '../../features/subscription/presentation/pages/subscription_page.dart';
@@ -103,6 +104,10 @@ class AppRouter {
         path: '/wallets',
         name: 'wallets',
         builder: (context, state) => const WalletListPage(),
+      ),
+      GoRoute(
+        path: '/wallets/:id',
+        builder: (context, state) => WalletDetailPage(walletId: state.pathParameters['id']!),
       ),
 
       // Budgets

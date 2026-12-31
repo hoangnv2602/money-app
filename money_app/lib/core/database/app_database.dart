@@ -36,7 +36,7 @@ class AppDatabase extends _$AppDatabase {
   /// v12: ví người khác chia sẻ cho mình — quyền, tên chủ ví, người ghi giao dịch, và danh
   /// mục riêng của chủ ví.
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   // For testing
   AppDatabase.forTesting(super.e);
@@ -109,6 +109,11 @@ class AppDatabase extends _$AppDatabase {
               walletsTable.targetDate,
               walletsTable.sharePermission,
               walletsTable.ownerName,
+              walletsTable.creditLimit,
+              walletsTable.statementDay,
+              walletsTable.paymentDueDay,
+              walletsTable.sortOrder,
+              walletsTable.hiddenCategoryIds,
             ],
           ));
         }
@@ -242,6 +247,19 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(transactionsTable, transactionsTable.eventId);
           }
         }
+
+        // "from >= 4": cùng bẫy với các cột ví thêm ở v8 và v12.
+        if (from >= 4 && from < 15 && await _hasTable('wallets_table')) {
+          for (final (name, column) in [
+            ('credit_limit', walletsTable.creditLimit),
+            ('statement_day', walletsTable.statementDay),
+            ('payment_due_day', walletsTable.paymentDueDay),
+            ('sort_order', walletsTable.sortOrder),
+            ('hidden_category_ids', walletsTable.hiddenCategoryIds),
+          ]) {
+            if (!await _hasColumn('wallets_table', name)) await m.addColumn(walletsTable, column);
+          }
+        }
       },
     );
   }
@@ -357,6 +375,17 @@ class WalletsTable extends Table with _SyncColumns {
   /// Null = ví của mình. Lúc đó [customerId] là id chủ ví.
   IntColumn get sharePermission => integer().nullable()();
   TextColumn get ownerName => text().nullable()();
+
+  /// Hạn mức thẻ tín dụng, số nguyên phần trăm đơn vị như mọi cột tiền.
+  IntColumn get creditLimit => integer().nullable()();
+  IntColumn get statementDay => integer().nullable()();
+  IntColumn get paymentDueDay => integer().nullable()();
+
+  /// Thứ tự tự xếp; null = chưa xếp.
+  IntColumn get sortOrder => integer().nullable()();
+
+  /// Danh mục bị tắt ở ví này, cách nhau bằng dấu phẩy.
+  TextColumn get hiddenCategoryIds => text().withDefault(const Constant(''))();
 
   @override
   Set<Column> get primaryKey => {id};

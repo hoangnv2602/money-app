@@ -428,4 +428,63 @@ public class CategoryServiceTests
 
         await _categories.Received(1).AddAsync(Arg.Is<Category>(c => c.ParentCategoryId == null));
     }
+
+    private Category Stored(Category category)
+    {
+        _categories.GetByIdAsync(category.Id).Returns(category);
+        return category;
+    }
+
+    private Task<CategoryDto> MergeAsync(Category source, Category target) =>
+        CreateService().MergeCategoryAsync(source.Id, new MergeCategoryRequest { TargetCategoryId = target.Id });
+
+    [Fact]
+    public async Task Gop_danh_muc_rieng_vao_danh_muc_he_thong()
+    {
+        SignedInAsCustomer();
+        var source = Stored(PrivateCategory(Guid.NewGuid(), CustomerId));
+        var target = Stored(SystemCategory(Guid.NewGuid()));
+
+        var result = await MergeAsync(source, target);
+
+        Assert.Equal(target.Id, result.Id);
+        await _categories.Received(1).MergeAsync(source, target);
+    }
+
+    [Fact]
+    public async Task Khong_gop_duoc_danh_muc_he_thong_hay_danh_muc_cua_nguoi_khac()
+    {
+        SignedInAsCustomer();
+        var mine = Stored(PrivateCategory(Guid.NewGuid(), CustomerId));
+        var system = Stored(SystemCategory(Guid.NewGuid()));
+        var others = Stored(PrivateCategory(Guid.NewGuid(), OtherCustomerId));
+
+        await Assert.ThrowsAnyAsync<Exception>(() => MergeAsync(system, mine));
+        await Assert.ThrowsAnyAsync<Exception>(() => MergeAsync(others, mine));
+        await Assert.ThrowsAsync<ArgumentException>(() => MergeAsync(mine, others));
+        await Assert.ThrowsAsync<ArgumentException>(() => MergeAsync(mine, mine));
+        await _categories.DidNotReceiveWithAnyArgs().MergeAsync(default!, default!);
+    }
+
+    [Fact]
+    public async Task Khong_gop_khac_loai_hoac_lam_danh_muc_long_ba_cap()
+    {
+        SignedInAsCustomer();
+        var source = Stored(PrivateCategory(Guid.NewGuid(), CustomerId));
+        var income = SystemCategory(Guid.NewGuid());
+        income.TransactionType = TransactionType.Income;
+        Stored(income);
+        var child = SystemCategory(Guid.NewGuid());
+        child.ParentCategoryId = Guid.NewGuid();
+        Stored(child);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => MergeAsync(source, income));
+
+        _categories.HasChildrenAsync(source.Id).Returns(true);
+        await Assert.ThrowsAsync<ArgumentException>(() => MergeAsync(source, child));
+
+        _categories.HasChildrenAsync(source.Id).Returns(false);
+        await MergeAsync(source, child);
+        await _categories.Received(1).MergeAsync(source, child);
+    }
 }

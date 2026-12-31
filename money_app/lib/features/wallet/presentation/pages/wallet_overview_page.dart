@@ -5,9 +5,11 @@ import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
+import '../../../../core/widgets/wallet_picker.dart';
 import '../../../home/presentation/cubit/home_cubit.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/requests/update_wallet_request.dart';
+import '../../domain/services/wallet_order.dart';
 import '../cubit/wallet_cubit.dart';
 import 'add_wallet_page.dart';
 import 'wallet_detail_page.dart';
@@ -92,20 +94,36 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
                         builder: (context, home) => _buildTotalCard(l10n, home),
                       ),
                       const SizedBox(height: 24),
+                      if (_editMode && wallets.isNotEmpty) ...[
+                        Text(
+                          l10n.walletEditHint,
+                          style: TextStyle(color: _textSecondary, fontSize: 13),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
                       _buildSectionLabel(l10n.countedTowardTotal),
                       const SizedBox(height: 8),
-                      _buildWalletsCard(l10n, counted),
+                      _buildWalletsCard(l10n, counted, all: wallets),
                       if (excluded.isNotEmpty) ...[
                         const SizedBox(height: 24),
                         _buildSectionLabel(l10n.notCountedTowardTotal),
                         const SizedBox(height: 8),
-                        _buildWalletsCard(l10n, excluded),
+                        _buildWalletsCard(l10n, excluded, all: wallets),
                       ],
                       if (state is WalletLoaded && state.sharedWallets.isNotEmpty) ...[
                         const SizedBox(height: 24),
                         _buildSectionLabel(l10n.sharedWithMe),
                         const SizedBox(height: 8),
                         _buildWalletsCard(l10n, state.sharedWallets),
+                      ],
+                      if (state is WalletLoaded && state.archivedWallets.isNotEmpty) ...[
+                        const SizedBox(height: 24),
+                        _buildSectionLabel(l10n.archived.toUpperCase()),
+                        const SizedBox(height: 8),
+                        Opacity(
+                          opacity: 0.6,
+                          child: _buildWalletsCard(l10n, state.archivedWallets),
+                        ),
                       ],
                       const SizedBox(height: 24),
                       _buildActionsCard(context, l10n),
@@ -237,7 +255,8 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
     );
   }
 
-  Widget _buildWalletsCard(AppLocalizations l10n, List<Wallet> wallets) {
+  /// [all] là mọi ví đang dùng, có thì nhóm này kéo đổi thứ tự được khi đang sửa.
+  Widget _buildWalletsCard(AppLocalizations l10n, List<Wallet> wallets, {List<Wallet>? all}) {
     if (wallets.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(16),
@@ -256,7 +275,9 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: _cardBorder),
       ),
-      child: Column(
+      child: _editMode && all != null
+          ? _buildReorderable(wallets, all)
+          : Column(
         children: [
           for (var i = 0; i < wallets.length; i++) ...[
             if (i > 0) Divider(height: 1, indent: 68, color: _dividerColor),
@@ -267,8 +288,36 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
     );
   }
 
-  Widget _buildWalletRow(Wallet wallet) {
+  Widget _buildReorderable(List<Wallet> wallets, List<Wallet> all) => ReorderableListView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        buildDefaultDragHandles: false,
+        itemCount: wallets.length,
+        proxyDecorator: (child, _, _) => Material(
+          color: _cardBackground,
+          elevation: 4,
+          borderRadius: BorderRadius.circular(16),
+          child: child,
+        ),
+        onReorderItem: (from, to) => context
+            .read<WalletCubit>()
+            .reorderWallets(WalletOrder.move(all, wallets, from, to)),
+        itemBuilder: (_, index) => KeyedSubtree(
+          key: ValueKey(wallets[index].id),
+          child: _buildWalletRow(
+            wallets[index],
+            handle: ReorderableDragStartListener(
+              index: index,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Icon(Icons.drag_handle, color: _textSecondary),
+              ),
+            ),
+          ),
+        ),
+      );
 
+  Widget _buildWalletRow(Wallet wallet, {Widget? handle}) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _editMode ? null : () => _openWalletDetail(context, wallet),
@@ -277,11 +326,12 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
+            ?handle,
             Container(
               width: 40,
               height: 40,
               decoration: BoxDecoration(color: _walletColor(wallet), shape: BoxShape.circle),
-              child: Icon(_walletIcon(wallet.walletType), color: Colors.white, size: 20),
+              child: Icon(walletTypeIcon(wallet.walletType), color: Colors.white, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -298,10 +348,17 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
                       AppLocalizations.of(context)!.walletOfOwner(wallet.ownerName ?? ''),
                       style: TextStyle(color: _textSecondary, fontSize: 13),
                     ),
+                  if (wallet.availableCredit case final available? when !_editMode)
+                    Text(
+                      '${AppLocalizations.of(context)!.creditAvailable}: '
+                      // Không cho xuống dòng giữa số và đơn vị tiền.
+                      '${AppMoneyFormat.currency(available, wallet.currency).replaceAll(' ', '\u00A0')}',
+                      style: TextStyle(color: _textSecondary, fontSize: 13),
+                    ),
                 ],
               ),
             ),
-            if (_editMode && !wallet.isShared)
+            if (_editMode && !wallet.isShared && wallet.isActive)
               Switch(
                 value: !wallet.excludeFromTotal,
                 activeTrackColor: _actionGreen,
@@ -371,13 +428,6 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
       return _pillBackground;
     }
   }
-
-  IconData _walletIcon(int walletType) => switch (walletType) {
-        2 => Icons.account_balance,
-        3 => Icons.account_balance_wallet,
-        4 => Icons.savings_outlined,
-        _ => Icons.payments_outlined,
-      };
 
   void _showAboutTotal(AppLocalizations l10n) {
     showDialog(

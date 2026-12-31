@@ -88,6 +88,14 @@ email mới tạo tài khoản, nên cờ này luôn bật. Nhưng tài khoản 
 minh giữ email đó; chỗ nào cho quyền dựa vào email khớp nhau mà quên kiểm tra cờ này là lộ dữ liệu. Chưa
 xác minh thì API trả 403 `EMAIL_NOT_VERIFIED` và app mở `VerifyEmailPage`.
 
+## Thẻ tín dụng, lưu trữ ví và danh mục theo ví
+
+Số đang nợ của thẻ là phần âm của số dư, không có cột riêng. Trả nợ là chuyển tiền vào thẻ, nên không thành khoản chi
+lần nữa. Ngày trả nợ mà tháng không có (31) thì tính vào ngày cuối tháng, ở cả `CreditCycle` lẫn `Wallet.nextDueDate`.
+
+`IsActive = false` là ví đã lưu trữ: đứng ngoài tổng số dư và mọi ô chọn ví, nhưng giao dịch cũ vẫn nằm trong sổ và
+báo cáo. Danh mục tắt ở một ví (`HiddenCategoryIds`) chỉ ẩn khi ghi giao dịch mới, không được lọc ở báo cáo.
+
 ## Sự kiện
 
 `Event` chỉ có tên, ngày và ví; không lưu tổng, vì một chuyến đi có thể tiêu nhiều loại tiền nên tổng luôn tách theo

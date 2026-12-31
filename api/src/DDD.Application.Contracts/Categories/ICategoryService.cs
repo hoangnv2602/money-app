@@ -24,4 +24,13 @@ public interface ICategoryService
 
     Task<CategoryDto> UpdateCategoryAsync(Guid id, UpdateCategoryRequest request);
     Task DeleteCategoryAsync(Guid id);
+
+    /// <summary>
+    /// Gộp danh mục riêng <paramref name="id"/> vào một danh mục khác cùng loại. Giao dịch,
+    /// danh mục con, giao dịch định kỳ và ngân sách đi theo; ngân sách trùng kỳ với ngân sách
+    /// của danh mục đích thì bỏ. Không hoàn tác được. Trả về danh mục đích.
+    /// </summary>
+    /// <exception cref="ArgumentException">Hai danh mục không gộp được với nhau.</exception>
+    /// <exception cref="KeyNotFoundException">Không có danh mục cần gộp.</exception>
+    Task<CategoryDto> MergeCategoryAsync(Guid id, MergeCategoryRequest request);
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../wallet/domain/services/wallet_categories.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
@@ -95,7 +96,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
       if (!mounted) return;
       setState(() {
         // Ví người khác chia sẻ dùng bộ danh mục của chủ ví, ghi ở form đầy đủ.
-        _wallets = wallets.where((w) => !w.isShared).toList();
+        _wallets = wallets.where((w) => !w.isShared && w.isActive).toList();
         _categories = categories.mine.toList();
       });
     } catch (e) {
@@ -132,11 +133,13 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
         currency: _wallet?.currency ?? 'VND',
       );
 
+  List<Category> get _usableCategories => _categories.usableIn(_wallet);
+
   Category? _categoryOf(QuickEntry entry) =>
-      _pickedCategory ??
+      _usableCategories.where((c) => c.id == _pickedCategory?.id).firstOrNull ??
       (entry.debtCategory == null
-          ? CategoryGuesser.guess(entry.note, categories: _categories, history: _history)
-          : _categories
+          ? CategoryGuesser.guess(entry.note, categories: _usableCategories, history: _history)
+          : _usableCategories
               .where((c) => c.isSystem && c.isActive && c.name == entry.debtCategory)
               .firstOrNull);
 
@@ -145,7 +148,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
       context,
       MaterialPageRoute(
         builder: (_) => CategoryPickerPage(
-          categories: _categories,
+          categories: _usableCategories,
           selected: current,
           initialTab: switch (current?.type) { 1 => 1, 3 || 6 => 2, _ => 0 },
         ),

@@ -197,6 +197,17 @@ class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
     return rows.isNotEmpty;
   }
 
+  /// Có thao tác nào chưa gửi xong mà thuộc bản ghi [id] hoặc trỏ tới nó không.
+  Future<bool> hasQueuedMention(String id) async {
+    final rows = await (select(syncQueue)
+          ..where((tbl) =>
+              (tbl.entityId.equals(id) | tbl.payload.contains(id)) &
+              tbl.syncStatus.isIn(['pending', 'failed', 'syncing']))
+          ..limit(1))
+        .get();
+    return rows.isNotEmpty;
+  }
+
   /// App bị tắt đúng lúc đang gửi thì thao tác nằm lại ở "syncing", mà hàng đợi chỉ lấy
   /// pending/failed — không trả về thì nó không bao giờ được gửi nữa.
   Future<void> resetInterrupted() =>

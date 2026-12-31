@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
@@ -248,7 +249,7 @@ class _BalanceCardState extends State<BalanceCard> {
                 color: color.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(_walletIcon(wallet.walletType), color: color, size: 18),
+              child: Icon(walletTypeIcon(wallet.walletType), color: color, size: 18),
             ),
             const SizedBox(height: 10),
             Text(
@@ -275,13 +276,6 @@ class _BalanceCardState extends State<BalanceCard> {
       ),
     );
   }
-
-  IconData _walletIcon(int walletType) => switch (WalletTypeExtension.fromValue(walletType)) {
-        WalletType.cash => Icons.payments_outlined,
-        WalletType.bank => Icons.account_balance_outlined,
-        WalletType.eWallet => Icons.account_balance_wallet_outlined,
-        WalletType.savings => Icons.savings_outlined,
-      };
 
   /// Số dư theo đúng loại tiền của ví — trước đây ví ngoại tệ cũng bị gắn ký hiệu ₫.
   /// Đi qua [AppMoneyFormat.currency] để tôn trọng cả cài đặt "hiển thị đơn vị tiền tệ",

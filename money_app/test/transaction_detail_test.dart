@@ -81,6 +81,9 @@ class _FakeWalletRepository implements WalletRepository {
 
 class _FakeCategoryRepository implements CategoryRepository {
   @override
+  Future<void> mergeCategory(String id, String targetId) => throw UnimplementedError();
+
+  @override
   Future<List<Category>> getCategories({bool forceRefresh = false}) async => const [
         Category(id: 'c-1', name: 'Cà phê', icon: 'coffee', color: '#A855F7', type: 2),
       ];

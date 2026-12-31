@@ -35,7 +35,7 @@ class RecentTransactions extends StatelessWidget {
           final walletState = context.watch<WalletCubit>().state;
           final currencies = {
             if (walletState is WalletLoaded)
-              for (final w in walletState.wallets) w.id: w.currency,
+              for (final w in walletState.ownWallets) w.id: w.currency,
           };
           String currencyOf(Transaction tx) =>
               currencies[tx.walletId] ??

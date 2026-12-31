@@ -84,22 +84,7 @@ class WalletRepositoryImpl implements WalletRepository {
   @override
   Future<Wallet> createWallet(CreateWalletRequest request) async {
     // Id sinh tại máy: ví phải tồn tại đầy đủ trong SQLite trước khi server biết tới nó.
-    final withId = request.id != null
-        ? request
-        : CreateWalletRequest(
-            id: _uuid.v4(),
-            name: request.name,
-            walletType: request.walletType,
-            currency: request.currency,
-            color: request.color,
-            bankName: request.bankName,
-            note: request.note,
-            initialBalance: request.initialBalance,
-            isDefault: request.isDefault,
-            excludeFromTotal: request.excludeFromTotal,
-            targetAmount: request.targetAmount,
-            targetDate: request.targetDate,
-          );
+    final withId = request.id != null ? request : request.withId(_uuid.v4());
     final id = withId.id!;
 
     final wallet = Wallet(
@@ -118,6 +103,9 @@ class WalletRepositoryImpl implements WalletRepository {
       createdAt: DateTime.now(),
       targetAmount: withId.targetAmount,
       targetDate: withId.targetDate,
+      creditLimit: withId.creditLimit,
+      statementDay: withId.statementDay,
+      paymentDueDay: withId.paymentDueDay,
     );
 
     await localDataSource.saveWallet(wallet, isSynced: false);

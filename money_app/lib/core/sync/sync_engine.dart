@@ -538,6 +538,16 @@ class SyncEngine {
       targetDate: Value(
         data['targetDate'] == null ? null : DateTime.parse(data['targetDate'] as String),
       ),
+      creditLimit: Value(
+        (data['creditLimit'] as num?) == null
+            ? null
+            : Money.toStorage((data['creditLimit'] as num).toDouble()),
+      ),
+      statementDay: Value(data['statementDay'] as int?),
+      paymentDueDay: Value(data['paymentDueDay'] as int?),
+      sortOrder: Value(data['sortOrder'] as int?),
+      hiddenCategoryIds:
+          Value((data['hiddenCategoryIds'] as List<dynamic>? ?? const []).join(',')),
       remoteUpdatedAt: Value(item.updatedAt),
     );
 

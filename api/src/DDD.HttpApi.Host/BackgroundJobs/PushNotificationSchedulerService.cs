@@ -101,6 +101,15 @@ public class PushNotificationSchedulerService : BackgroundService
 
         try
         {
+            await dispatchService.NotifyCreditDueAsync(DateTime.UtcNow, stoppingToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Lỗi khi gửi push hạn trả thẻ tín dụng.");
+        }
+
+        try
+        {
             var startedAt = DateTime.UtcNow;
             await dispatchService.NotifyBudgetAlertsAsync(_budgetsCheckedAt - BudgetCheckOverlap, stoppingToken);
             _budgetsCheckedAt = startedAt;

@@ -60,6 +60,9 @@ Khoản ghi trước cho ngày sau chưa trừ: từng trừ luôn, và "Tổng 
 vậy sẽ lệch với giao dịch ngay lần sửa/xoá đầu tiên. Mục tiêu tiết kiệm cũng lấy tiến độ từ số dư ví
 theo đúng lý do đó.
 
+**Ngân sách danh mục cha tính cả khoản chi ở danh mục con**, ở cả `SpentQuery` bên API lẫn
+`FinanceCalculator.spent` bên app. Vì vậy không cộng hạn mức của ngân sách cha với ngân sách con.
+
 **Sổ nợ cũng không lưu số còn nợ.** Khoản vay/nợ chỉ ghi thêm `Counterparty` và `DueDate`; ai nợ ai bao
 nhiêu tính từ các giao dịch cùng tên, cùng loại tiền (`FinanceCalculator.debts` bên app).
 

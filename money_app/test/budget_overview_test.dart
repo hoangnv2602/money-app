@@ -10,6 +10,7 @@ final _now = DateTime(2026, 12, 22, 9, 41);
 Budget _budget({
   String id = 'b',
   String? categoryId = 'an-uong',
+  String? parentCategoryId,
   String? walletId,
   String currency = 'VND',
   double amount = 1000000,
@@ -22,6 +23,7 @@ Budget _budget({
       id: id,
       name: id,
       categoryId: categoryId,
+      parentCategoryId: parentCategoryId,
       walletId: walletId,
       currency: currency,
       amount: amount,
@@ -75,6 +77,21 @@ void main() {
       ], 'VND', _now)!;
 
       expect(result.remaining, 6000000, reason: 'ngân sách tổng đã gồm cả ăn uống');
+    });
+
+    test('có ngân sách danh mục cha thì không cộng thêm ngân sách danh mục con', () {
+      final parent = _budget(amount: 3000000, spent: 1000000);
+      Budget child({String? walletId}) => _budget(
+            id: 'con', categoryId: 'an-trua', parentCategoryId: 'an-uong', //
+            walletId: walletId, amount: 500000,
+          );
+      double remaining(List<Budget> b) =>
+          BudgetOverview.dailyAllowance(b, 'VND', _now)!.remaining;
+
+      expect(remaining([parent, child()]), 2000000);
+      expect(remaining([child()]), 500000, reason: 'cha chưa có ngân sách thì con đứng riêng');
+      expect(remaining([_budget(walletId: 'v1', amount: 100), child(walletId: 'v2')]), 500100,
+          reason: 'cha chỉ tính ví khác nên không bao trùm');
     });
 
     test('vượt hạn mức thì mỗi ngày còn 0, không phải số âm', () {
@@ -147,6 +164,18 @@ void main() {
     test('ưu tiên đúng danh mục, không có thì lấy ngân sách tổng', () {
       expect(find([overall, _budget()])!.id, 'b');
       expect(find([overall, _budget(categoryId: 'khac')])!.id, 'tong');
+    });
+
+    test('khoản ở danh mục con: ngân sách con, rồi cha, rồi tổng', () {
+      final child = _budget(id: 'con', categoryId: 'an-trua');
+      String? hit(List<Budget> budgets) => BudgetOverview.affectedBy(budgets,
+              categoryId: 'an-trua', parentCategoryId: 'an-uong', //
+              walletId: 'w', currency: 'VND', date: _now)
+          ?.id;
+
+      expect(hit([overall, _budget(), child]), 'con');
+      expect(hit([overall, _budget()]), 'b');
+      expect(hit([overall, _budget(categoryId: 'khac')]), 'tong');
     });
 
     test('bỏ qua ngân sách khác tiền, khác ví, khác kỳ', () {

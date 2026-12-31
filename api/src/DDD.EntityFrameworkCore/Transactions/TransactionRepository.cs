@@ -186,7 +186,9 @@ public class TransactionRepository : ITransactionRepository
             query = query.Where(t => t.WalletId == walletId.Value);
 
         if (categoryId.HasValue)
-            query = query.Where(t => t.CategoryId == categoryId.Value);
+            // Ngân sách của danh mục cha bao trùm cả các danh mục con (tối đa hai cấp).
+            query = query.Where(t => t.CategoryId == categoryId.Value
+                || t.Category!.ParentCategoryId == categoryId.Value);
 
         return query;
     }

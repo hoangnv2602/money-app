@@ -192,6 +192,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
                   children: [
                     FormCard(children: [
                       _buildCategoryField(l10n),
+                      ?_buildChildrenHint(l10n),
                       const FormDivider(),
                       _buildAmountField(l10n),
                       const FormDivider(),
@@ -232,6 +233,27 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
               ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// Đặt hạn mức cho "Ăn uống" rồi thấy "Ăn trưa" cũng trừ vào thì phải biết vì sao.
+  Widget? _buildChildrenHint(AppLocalizations l10n) {
+    final categoryId = _editing?.categoryId ?? _selectedCategory?.id;
+    if (categoryId == null) return null;
+
+    final names = [
+      for (final c in _categories)
+        if (c.parentCategoryId == categoryId) c.name,
+    ];
+    if (names.isEmpty) return null;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(68, 0, 16, 12),
+      child: Text(
+        l10n.budgetIncludesChildren(names.join(', ')),
+        style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
       ),
     );
   }

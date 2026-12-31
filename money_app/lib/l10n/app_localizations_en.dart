@@ -1700,6 +1700,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Scheduled: the balance changes only on this date.';
 
   @override
+  String budgetIncludesChildren(String names) {
+    return 'Includes spending in subcategories: $names';
+  }
+
+  @override
   String get addCategory => 'Add category';
 
   @override

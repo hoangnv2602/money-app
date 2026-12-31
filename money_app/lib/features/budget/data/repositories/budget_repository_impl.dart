@@ -79,6 +79,7 @@ class BudgetRepositoryImpl implements BudgetRepository {
 
   Future<List<Budget>> _withSpent(List<Budget> budgets) async {
     final result = <Budget>[];
+    final parents = await _financeService.categoryParents();
 
     for (final budget in budgets) {
       final spent = await _financeService.spent(
@@ -89,7 +90,7 @@ class BudgetRepositoryImpl implements BudgetRepository {
         categoryId: budget.categoryId,
       );
 
-      result.add(budget.withSpent(spent));
+      result.add(budget.withSpent(spent, parentCategoryId: parents[budget.categoryId]));
     }
 
     return result;

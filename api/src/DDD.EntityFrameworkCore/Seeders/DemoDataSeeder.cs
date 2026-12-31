@@ -360,7 +360,7 @@ public class DemoDataSeeder
         list.Add(Tx(thisMonth.AddDays(0), BankWalletId, SalaryCategoryId, 25_000_000m, TransactionType.Income, now, "Lương tháng " + thisMonth.Month));
         list.Add(Tx(thisMonth.AddDays(1), BankWalletId, BonusCategoryId, 3_000_000m, TransactionType.Income, now, "Thưởng dự án quý"));
         list.Add(Tx(thisMonth.AddDays(4), BankWalletId, RentCategoryId, 6_000_000m, TransactionType.Expense, now, "Tiền nhà + phí quản lý"));
-        list.Add(Tx(thisMonth.AddDays(5), CashWalletId, FoodCategoryId, 1_200_000m, TransactionType.Expense, now, "Đi chợ đầu tháng"));
+        list.Add(Tx(thisMonth.AddDays(5), CashWalletId, GroceryCategoryId, 1_200_000m, TransactionType.Expense, now, "Đi chợ đầu tháng"));
         list.Add(Tx(thisMonth.AddDays(5), BankWalletId, BillCategoryId, 820_000m, TransactionType.Expense, now, "Điện nước tháng " + thisMonth.Month));
         list.Add(Tx(thisMonth.AddDays(6), CashWalletId, CoffeeCategoryId, 85_000m, TransactionType.Expense, now, "Cà phê với khách"));
         list.Add(Tx(thisMonth.AddDays(6), EWalletId, BillCategoryId, 55_000m, TransactionType.Expense, now, "Youtube ngày 19"));
@@ -449,6 +449,7 @@ public class DemoDataSeeder
     private static readonly Dictionary<Guid, string> CategoryNames = new()
     {
         [FoodCategoryId] = "Ăn uống",
+        [GroceryCategoryId] = "Đi chợ",
         [RentCategoryId] = "Nhà cửa",
         [TransportCategoryId] = "Di chuyển",
         [ShoppingCategoryId] = "Mua sắm",

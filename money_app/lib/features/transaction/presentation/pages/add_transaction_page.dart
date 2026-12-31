@@ -664,6 +664,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     final budget = BudgetOverview.affectedBy(
       _budgets,
       categoryId: category.id,
+      parentCategoryId: category.parentCategoryId,
       walletId: wallet.id,
       currency: wallet.currency,
       date: _selectedDate,
@@ -739,6 +740,10 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         BudgetOverview.affectedBy(
               [budget],
               categoryId: existing.categoryId!,
+              parentCategoryId: _categories
+                  .where((c) => c.id == existing.categoryId)
+                  .firstOrNull
+                  ?.parentCategoryId,
               walletId: existing.walletId,
               currency: currency,
               date: existing.transactionDate,

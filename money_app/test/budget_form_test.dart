@@ -173,6 +173,17 @@ void main() {
     expect(find.text('01/07/2026 - 31/07/2026'), findsOneWidget);
   });
 
+  testWidgets('chọn danh mục cha thì nói rõ có tính cả danh mục con', (tester) async {
+    await pumpForm(tester, const BudgetFormArgs());
+    expect(find.textContaining('Tính cả'), findsNothing);
+
+    await tester.tap(find.text('Tổng cộng'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ăn uống'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tính cả khoản chi ở danh mục con: Đi chợ'), findsOneWidget);
+  });
+
   /// UpdateBudgetRequest bên api/ chỉ nhận name/amount/isActive/isRecurring, nên hai ô
   /// kia phải khoá lại chứ không để người dùng sửa rồi thấy thay đổi biến mất.
   testWidgets('sửa: khoá nhóm và kỳ áp dụng, nói rõ lý do', (tester) async {
@@ -329,6 +340,8 @@ class _FakeCategoryRepository implements CategoryRepository {
   @override
   Future<List<Category>> getCategories({bool forceRefresh = false}) async => const [
         Category(id: 'cat-1', name: 'Ăn uống', icon: 'restaurant', color: '#EF4444', type: 2),
+        Category(
+            id: 'cat-1a', name: 'Đi chợ', icon: 'shopping_cart', color: '#EF4444', parentCategoryId: 'cat-1'),
         Category(id: 'cat-2', name: 'Đi lại', icon: 'car', color: '#3B82F6', type: 2),
         Category(id: 'cat-3', name: 'Lương', icon: 'total', color: '#22C55E', type: 1),
       ];

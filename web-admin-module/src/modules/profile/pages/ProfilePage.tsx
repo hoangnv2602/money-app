@@ -45,7 +45,7 @@ export function ProfilePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Profile</h1>
+        <h1 className="text-2xl font-bold">Profile</h1>
         <p className="text-sm text-muted-foreground mt-1">Manage your profile information</p>
       </div>
 
@@ -55,9 +55,9 @@ export function ProfilePage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center gap-4">
-            <div className="flex items-center justify-center size-16 rounded-full bg-muted">
+            <div className="flex items-center justify-center size-16 rounded-full bg-primary/10">
               {user.fullName ? (
-                <span className="text-lg font-medium text-muted-foreground">
+                <span className="text-lg font-bold text-primary">
                   {getUserInitials(user.fullName)}
                 </span>
               ) : (

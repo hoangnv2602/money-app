@@ -119,7 +119,7 @@ export function CategoryGroupsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Category Groups</h1>
+          <h1 className="text-2xl font-bold">Category Groups</h1>
           <p className="text-sm text-muted-foreground mt-1">Manage category groups</p>
         </div>
         <Button onClick={handleOpenCreateDialog}>

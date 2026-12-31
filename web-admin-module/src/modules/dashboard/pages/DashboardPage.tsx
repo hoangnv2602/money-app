@@ -31,7 +31,7 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Dashboard</h1>
+        <h1 className="text-2xl font-bold">Dashboard</h1>
         <p className="text-sm text-muted-foreground mt-0.5">Overview of your application</p>
       </div>
 
@@ -46,18 +46,21 @@ export function DashboardPage() {
           title="Total Revenue"
           value={formatPrice(stats?.totalRevenue || 0)}
           icon={Banknote}
+          tone="success"
           description="Total revenue to date"
         />
         <StatsCard
           title="Total Transactions"
           value={stats?.totalTransactions || 0}
           icon={ArrowLeftRight}
+          tone="warning"
           description="Transactions recorded"
         />
         <StatsCard
           title="Active Subscriptions"
           value={stats?.activeSubscriptions || 0}
           icon={CreditCard}
+          tone="violet"
           description="Currently active"
         />
       </div>

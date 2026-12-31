@@ -13,13 +13,6 @@ export function getUserInitials(name: string): string {
 }
 
 /**
- * Generate avatar URL from user name using dicebear
- */
-export function getAvatarUrl(name: string): string {
-  return `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`;
-}
-
-/**
  * Check if user has a specific role
  */
 export function hasRole(user: User | null, roleName: string): boolean {

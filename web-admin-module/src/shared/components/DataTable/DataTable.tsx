@@ -249,7 +249,7 @@ export function DataTable<T extends { id: string }>({
         {/* Desktop Table */}
         <div className="relative overflow-x-auto">
           {isLoading && (
-            <div className="absolute inset-0 bg-background/50 z-10 flex items-center justify-center">
+            <div className="absolute inset-0 rounded-2xl bg-card/60 z-10 flex items-center justify-center">
               <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
             </div>
           )}
@@ -263,8 +263,8 @@ export function DataTable<T extends { id: string }>({
                       "h-11",
                       col.className,
                       onSortChange && col.sortable && "cursor-pointer select-none hover:bg-muted/50",
-                      col.fixed === "right" && "sticky right-0 bg-background z-10",
-                      col.fixed === "left" && "sticky left-0 bg-background z-10"
+                      col.fixed === "right" && "sticky right-0 bg-card z-10",
+                      col.fixed === "left" && "sticky left-0 bg-card z-10"
                     )}
                     onClick={() => col.sortable && handleSort(col.key)}
                   >
@@ -290,7 +290,7 @@ export function DataTable<T extends { id: string }>({
                 data.map((item) => (
                   <TableRow key={item.id}>
                     {columns.map((col) => (
-                      <TableCell key={col.key} className={cn(col.className, col.fixed === "right" && "sticky right-0 bg-background z-10", col.fixed === "left" && "sticky left-0 bg-background z-10")}>
+                      <TableCell key={col.key} className={cn(col.className, col.fixed === "right" && "sticky right-0 bg-card z-10", col.fixed === "left" && "sticky left-0 bg-card z-10")}>
                         {col.render ? col.render(item) : String((item as Record<string, unknown>)[col.key] ?? "")}
                       </TableCell>
                     ))}
@@ -300,7 +300,7 @@ export function DataTable<T extends { id: string }>({
             </TableBody>
             {/* Table Footer with results count */}
             {total > 0 && (
-              <TableFooter className="border-t bg-muted/50">
+              <TableFooter className="border-t bg-transparent">
                 <TableRow>
                   <TableCell colSpan={columns.length} className="py-2 px-4">
                     <p className="text-sm text-muted-foreground text-left">

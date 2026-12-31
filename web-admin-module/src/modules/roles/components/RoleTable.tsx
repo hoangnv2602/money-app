@@ -78,8 +78,8 @@ export function RoleTable({
         <span
           className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium ${
             role.isAllAccess
-              ? "bg-amber-100 text-amber-800"
-              : "bg-slate-100 text-slate-700"
+              ? "bg-warning/10 text-warning"
+              : "bg-secondary text-muted-foreground"
           }`}
         >
           {role.isAllAccess ? "All" : "Custom"}

@@ -110,11 +110,11 @@ export function NotificationBell({ className }: NotificationBellProps) {
 
       {/* Dropdown */}
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-80 rounded-lg border bg-background shadow-lg z-50">
+        <div className="absolute right-0 top-full mt-2 w-80 rounded-2xl border bg-popover shadow-lg z-50">
           {/* Header */}
           <div className="flex items-center justify-between border-b px-4 py-3">
             <div>
-              <p className="font-semibold text-sm">Thông báo</p>
+              <p className="font-bold text-sm">Thông báo</p>
               {unreadCount > 0 && (
                 <p className="text-xs text-muted-foreground">
                   {unreadCount} chưa đọc
@@ -165,7 +165,7 @@ export function NotificationBell({ className }: NotificationBellProps) {
                         className={cn(
                           "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
                           item.type === "new_user_registered"
-                            ? "bg-green-100 text-green-700"
+                            ? "bg-success/10 text-success"
                             : "bg-muted text-muted-foreground"
                         )}
                       >

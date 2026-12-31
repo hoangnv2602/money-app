@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu"
-import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar"
+import { Avatar, AvatarFallback } from "@/shared/ui/avatar"
 import { Settings, LogOut, User } from "lucide-react"
 import { authStore } from "@/modules/auth/store"
 import { NotificationBell } from "@/shared/notifications"
@@ -59,26 +59,21 @@ function DashboardContent({ children }: { children: ReactNode }) {
       .slice(0, 2)
   }
 
-  const getAvatarUrl = () => {
-    return user?.fullName ? `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.fullName)}` : undefined
-  }
-
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
         <AppSidebar />
         <main className="flex-1 flex flex-col min-w-0">
-          <header className="h-14 border-b flex items-center px-4 gap-4">
+          <header className="h-14 border-b bg-card flex items-center px-4 gap-4">
             <SidebarTrigger />
             <div className="flex-1 min-w-0" />
 
             <NotificationBell />
 
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-accent cursor-pointer">
+              <DropdownMenuTrigger className="flex items-center gap-2 px-2 py-1.5 rounded-xl hover:bg-accent cursor-pointer">
                 <Avatar className="size-8">
-                  <AvatarImage src={getAvatarUrl()} alt={user.fullName || user.email} />
-                  <AvatarFallback className="text-xs">
+                  <AvatarFallback className="bg-primary/10 text-xs font-bold text-primary">
                     {getInitials(user.fullName || user.email || "A")}
                   </AvatarFallback>
                 </Avatar>
@@ -90,8 +85,7 @@ function DashboardContent({ children }: { children: ReactNode }) {
               <DropdownMenuContent align="end" className="w-56">
                 <div className="flex items-center gap-3 px-2 py-1.5">
                   <Avatar className="size-8">
-                    <AvatarImage src={getAvatarUrl()} alt={user.fullName || user.email} />
-                    <AvatarFallback className="text-xs">
+                    <AvatarFallback className="bg-primary/10 text-xs font-bold text-primary">
                       {getInitials(user.fullName || user.email || "A")}
                     </AvatarFallback>
                   </Avatar>

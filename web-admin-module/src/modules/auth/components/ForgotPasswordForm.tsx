@@ -39,7 +39,7 @@ export function ForgotPasswordForm({ onSuccess }: ForgotPasswordFormProps) {
     return (
       <div className="space-y-4">
         <div className="flex justify-center mb-4">
-          <CheckCircle className="h-12 w-12 text-green-500" />
+          <CheckCircle className="h-12 w-12 text-success" />
         </div>
         <div className="text-center">
           <h3 className="text-lg font-semibold">Check your email</h3>
@@ -70,7 +70,7 @@ export function ForgotPasswordForm({ onSuccess }: ForgotPasswordFormProps) {
     <form onSubmit={handleSubmit} className="space-y-4">
       {/* Error Message */}
       {error && (
-        <div className="p-3 rounded-md bg-destructive/10 text-destructive text-sm">
+        <div className="p-3 rounded-xl bg-destructive/10 text-destructive text-sm">
           {error}
         </div>
       )}

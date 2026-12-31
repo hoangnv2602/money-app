@@ -25,17 +25,17 @@ interface PermissionTableProps {
 }
 
 const MODULE_COLORS: Record<string, string> = {
-  customers: "bg-blue-100 text-blue-800",
-  categories: "bg-green-100 text-green-800",
-  "subscription plans": "bg-pink-100 text-pink-800",
-  "admin users": "bg-purple-100 text-purple-800",
-  roles: "bg-indigo-100 text-indigo-800",
-  permissions: "bg-slate-100 text-slate-800",
-  dashboard: "bg-orange-100 text-orange-800",
+  customers: "bg-blue-500/10 text-blue-700 dark:text-blue-300",
+  categories: "bg-green-500/10 text-green-700 dark:text-green-300",
+  "subscription plans": "bg-pink-500/10 text-pink-700 dark:text-pink-300",
+  "admin users": "bg-purple-500/10 text-purple-700 dark:text-purple-300",
+  roles: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300",
+  permissions: "bg-secondary text-foreground",
+  dashboard: "bg-orange-500/10 text-orange-700 dark:text-orange-300",
 }
 
 function colorFor(module: string): string {
-  return MODULE_COLORS[module.toLowerCase()] ?? "bg-gray-100 text-gray-800"
+  return MODULE_COLORS[module.toLowerCase()] ?? "bg-secondary text-muted-foreground"
 }
 
 export function PermissionTable({
@@ -83,7 +83,7 @@ export function PermissionTable({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 rounded-md border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+      <div className="flex items-center gap-2 rounded-xl bg-primary/10 px-3 py-2 text-sm text-muted-foreground">
         <Lock className="h-4 w-4" />
         <span>
           Permissions are managed by the seeder. You can browse and search them here, but

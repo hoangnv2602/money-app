@@ -338,6 +338,7 @@ class _GroupReportPageState extends State<GroupReportPage>
     final relevant = transactions
         .where(
           (t) =>
+              !t.excludeFromReport &&
               relevantIds.contains(t.categoryId) &&
               (currencies[t.walletId] ?? _currency) == _currency,
         )

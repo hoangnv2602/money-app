@@ -37,6 +37,10 @@ class TransactionLoaded extends TransactionState {
   final double totalAdjustmentIncrease;
   final double totalAdjustmentDecrease;
 
+  /// Khoản không tính vào báo cáo trong kỳ, cùng lý do như trên.
+  final double totalExcludedIncome;
+  final double totalExcludedExpense;
+
   /// Tổng số giao dịch của phạm vi (không phải số dòng đang hiển thị).
   final int totalCount;
 
@@ -55,6 +59,8 @@ class TransactionLoaded extends TransactionState {
     this.totalTransferOut = 0,
     this.totalAdjustmentIncrease = 0,
     this.totalAdjustmentDecrease = 0,
+    this.totalExcludedIncome = 0,
+    this.totalExcludedExpense = 0,
     this.totalCount = 0,
     this.isLoadingMore = false,
   });
@@ -65,6 +71,8 @@ class TransactionLoaded extends TransactionState {
 
   bool get hasAdjustments =>
       totalAdjustmentIncrease != 0 || totalAdjustmentDecrease != 0;
+
+  bool get hasExcluded => totalExcludedIncome != 0 || totalExcludedExpense != 0;
 
   /// Còn giao dịch chưa tải về hay không.
   bool get hasMore => transactions.length < totalCount;
@@ -87,6 +95,8 @@ class TransactionLoaded extends TransactionState {
         totalTransferOut: totalTransferOut,
         totalAdjustmentIncrease: totalAdjustmentIncrease,
         totalAdjustmentDecrease: totalAdjustmentDecrease,
+        totalExcludedIncome: totalExcludedIncome,
+        totalExcludedExpense: totalExcludedExpense,
         totalCount: totalCount,
         isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       );
@@ -104,6 +114,8 @@ class TransactionLoaded extends TransactionState {
         totalTransferOut,
         totalAdjustmentIncrease,
         totalAdjustmentDecrease,
+        totalExcludedIncome,
+        totalExcludedExpense,
         totalCount,
         isLoadingMore,
       ];

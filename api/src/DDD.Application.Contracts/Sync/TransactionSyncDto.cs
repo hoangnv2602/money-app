@@ -13,6 +13,8 @@ public class TransactionSyncDto
     public string? Note { get; set; }
     public string? Counterparty { get; set; }
     public DateTime? DueDate { get; set; }
+    public bool ExcludeFromReport { get; set; }
+    public Guid? EventId { get; set; }
     public Guid? TransferGroupId { get; set; }
     public Guid? CounterWalletId { get; set; }
     public bool IsRecurring { get; set; }

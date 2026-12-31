@@ -205,6 +205,7 @@ class SyncEngine {
       'budget' => '/budgets',
       'category' => '/categories',
       'reminder' => '/reminders',
+      'event' => '/events',
       'recurring' => '/recurring-transactions',
       _ => null,
     };
@@ -232,7 +233,7 @@ class SyncEngine {
   /// nhất của thứ người dùng đã gõ, giữ lại và thử tiếp.
   static bool _canRevert(SyncQueueEntry item) =>
       item.actionType != SyncActionType.create &&
-      (const {'category', 'reminder', 'recurring'}.contains(item.entityType) ||
+      (const {'category', 'reminder', 'recurring', 'event'}.contains(item.entityType) ||
           (item.actionType == SyncActionType.update &&
               const {'wallet', 'budget'}.contains(item.entityType)));
 
@@ -327,7 +328,7 @@ class SyncEngine {
                 ..where((t) => t.categoryId.equals(item.entityId)))
               .write(const CategoriesTableCompanion(isSynced: Value(true)));
         }
-      case 'reminder' || 'recurring':
+      case 'reminder' || 'recurring' || 'event':
         if (item.actionType == SyncActionType.delete) {
           await (_database.delete(_database.cachedRecordsTable)
                 ..where((t) =>
@@ -611,6 +612,8 @@ class SyncEngine {
       transferGroupId: Value(data['transferGroupId'] as String?),
       counterWalletId: Value(data['counterWalletId'] as String?),
       createdByName: Value(data['createdByName'] as String?),
+      excludeFromReport: Value(data['excludeFromReport'] as bool? ?? false),
+      eventId: Value(data['eventId'] as String?),
       isRecurring: Value(data['isRecurring'] as bool? ?? false),
       createdAt: Value(DateTime.parse(data['createdAt'] as String)),
       remoteUpdatedAt: Value(item.updatedAt),

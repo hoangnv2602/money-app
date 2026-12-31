@@ -1,6 +1,7 @@
 using DDD.Categories;
 using DDD.Common;
 using DDD.Customers;
+using DDD.Events;
 using DDD.Exceptions;
 using DDD.Notifications;
 using DDD.Wallets;
@@ -19,6 +20,7 @@ public class TransactionService : ITransactionService
     private readonly ICategoryRepository _categoryRepository;
     private readonly IWalletShareRepository _shareRepository;
     private readonly ICustomerRepository _customerRepository;
+    private readonly IEventRepository _eventRepository;
     private readonly WalletActivityQueue _walletActivity;
     private readonly ResourceGuard _guard;
 
@@ -28,6 +30,7 @@ public class TransactionService : ITransactionService
         ICategoryRepository categoryRepository,
         IWalletShareRepository shareRepository,
         ICustomerRepository customerRepository,
+        IEventRepository eventRepository,
         WalletActivityQueue walletActivity,
         ResourceGuard guard)
     {
@@ -36,6 +39,7 @@ public class TransactionService : ITransactionService
         _categoryRepository = categoryRepository;
         _shareRepository = shareRepository;
         _customerRepository = customerRepository;
+        _eventRepository = eventRepository;
         _walletActivity = walletActivity;
         _guard = guard;
     }
@@ -96,6 +100,8 @@ public class TransactionService : ITransactionService
             TotalTransferOut = totals.TransferOut,
             TotalAdjustmentIncrease = totals.AdjustmentIncrease,
             TotalAdjustmentDecrease = totals.AdjustmentDecrease,
+            TotalExcludedIncome = totals.ExcludedIncome,
+            TotalExcludedExpense = totals.ExcludedExpense,
             TransactionCount = totals.Count
         };
     }
@@ -243,9 +249,11 @@ public class TransactionService : ITransactionService
             TransactionType = type,
             TransactionDate = request.TransactionDate,
             Note = request.Note,
+            ExcludeFromReport = request.ExcludeFromReport,
             CreatedByCustomerId = _guard.ViewerId
         };
         ApplyDebtInfo(transaction, request.Counterparty, request.DueDate);
+        await ApplyEventAsync(transaction, request.EventId);
 
         await _transactionRepository.AddAsync(transaction);
         QueueNotice(transaction, WalletActivityKind.Created);
@@ -406,6 +414,8 @@ public class TransactionService : ITransactionService
         if (request.TransactionDate.HasValue) transaction.TransactionDate = request.TransactionDate.Value;
         if (request.Note != null) transaction.Note = request.Note;
         ApplyDebtInfo(transaction, request.Counterparty, request.DueDate);
+        if (request.ExcludeFromReport is { } exclude) transaction.ExcludeFromReport = exclude;
+        await ApplyEventAsync(transaction, request.EventId);
 
         transaction.UpdatedAt = DateTime.UtcNow;
 
@@ -541,6 +551,20 @@ public class TransactionService : ITransactionService
         transaction.DueDate = due;
     }
 
+    /// <summary>
+    /// Sự kiện đã xoá ở máy khác, hoặc không phải của chủ ví, thì bỏ qua chứ không báo lỗi —
+    /// cùng lý do với <see cref="ApplyDebtInfo"/>.
+    /// </summary>
+    private async Task ApplyEventAsync(Transaction transaction, Guid? eventId)
+    {
+        if (eventId is not { } id) return;
+
+        var found = id == Guid.Empty ? null : await _eventRepository.GetByIdAsync(id);
+        var wallet = found is null ? null : await _walletRepository.GetByIdAsync(transaction.WalletId);
+
+        transaction.EventId = found != null && found.CustomerId == wallet?.CustomerId ? id : null;
+    }
+
     private static void EnsureAmountPositive(decimal amount)
     {
         if (amount <= 0)
@@ -649,6 +673,8 @@ public class TransactionService : ITransactionService
             Note = t.Note,
             Counterparty = t.Counterparty,
             DueDate = t.DueDate,
+            ExcludeFromReport = t.ExcludeFromReport,
+            EventId = t.EventId,
             TransferGroupId = t.TransferGroupId,
             CounterWalletId = t.CounterWalletId,
             CounterWalletName = t.CounterWallet?.Name,

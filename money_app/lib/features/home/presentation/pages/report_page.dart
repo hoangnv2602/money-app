@@ -23,6 +23,7 @@ import '../widgets/donut_chart.dart';
 import '../widgets/income_expense_bar_chart.dart';
 import 'category_breakdown_detail_page.dart';
 import 'group_report_page.dart';
+import 'category_transactions_page.dart';
 import 'debt_transactions_page.dart';
 import 'net_income_detail_page.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -1449,6 +1450,29 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
               end: data.periodEnd,
             ),
           ),
+          for (final (label, amount) in [
+            (l10n.excludedIncomeRow, data.totals.excludedIncome),
+            (l10n.excludedExpenseRow, data.totals.excludedExpense),
+          ])
+            if (amount != 0) ...[
+              const Divider(height: 1, indent: 16, endIndent: 16),
+              _buildDebtRow(
+                label,
+                Money.fromStorage(amount),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => CategoryTransactionsPage(
+                      excludedOnly: true,
+                      title: l10n.excludeFromReport,
+                      walletId: _selectedWalletId,
+                      start: data.periodStart,
+                      end: data.periodEnd,
+                    ),
+                  ),
+                ),
+              ),
+            ],
         ],
       ),
     );

@@ -33,6 +33,11 @@ public class TransactionTotalsDto
 
     public decimal TotalAdjustmentDecrease { get; set; }
 
+    /// <summary>Khoản người dùng chọn không tính vào báo cáo, cùng lý do trả về như trên.</summary>
+    public decimal TotalExcludedIncome { get; set; }
+
+    public decimal TotalExcludedExpense { get; set; }
+
     /// <summary>Số giao dịch trong phạm vi, gồm cả hai vế chuyển tiền và điều chỉnh số dư.</summary>
     public int TransactionCount { get; set; }
 }

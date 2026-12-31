@@ -32,6 +32,8 @@ function Totals({ totals, mixed }: { totals: TransactionTotals; mixed: boolean }
     { label: "Chuyển đi", amount: totals.totalTransferOut, incoming: false },
     { label: "Điều chỉnh tăng", amount: totals.totalAdjustmentIncrease, incoming: true },
     { label: "Điều chỉnh giảm", amount: totals.totalAdjustmentDecrease, incoming: false },
+    { label: "Thu không tính vào báo cáo", amount: totals.totalExcludedIncome, incoming: true },
+    { label: "Chi không tính vào báo cáo", amount: totals.totalExcludedExpense, incoming: false },
   ].filter((line) => line.amount > 0)
 
   return (

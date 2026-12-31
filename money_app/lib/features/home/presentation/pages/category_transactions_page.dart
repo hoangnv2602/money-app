@@ -25,18 +25,23 @@ import '../../../../core/widgets/money_text.dart';
 /// kiểu thì người dùng phải học lại cách đọc, dù dữ liệu chẳng khác gì nhau.
 class CategoryTransactionsPage extends StatefulWidget {
   final Set<String>? categoryIds;
+
+  /// true = chỉ những khoản không tính vào báo cáo; false = bỏ chúng ra, để danh sách cộng
+  /// lại khớp con số vừa bấm vào.
+  final bool excludedOnly;
   final String title;
   final String? walletId;
-  final DateTime start;
-  final DateTime end;
+  final DateTime? start;
+  final DateTime? end;
 
   const CategoryTransactionsPage({
     super.key,
     this.categoryIds,
+    this.excludedOnly = false,
     required this.title,
     this.walletId,
-    required this.start,
-    required this.end,
+    this.start,
+    this.end,
   });
 
   @override
@@ -73,6 +78,7 @@ class _CategoryTransactionsPageState extends State<CategoryTransactionsPage> {
     final filtered =
         transactions
             .where((t) => (currencies[t.walletId] ?? currency) == currency)
+            .where((t) => t.excludeFromReport == widget.excludedOnly)
             .where(
               (t) => categoryIds == null
                   ? !t.type.isTransfer

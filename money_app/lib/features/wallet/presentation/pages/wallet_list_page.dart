@@ -40,6 +40,8 @@ import '../../../settings/presentation/pages/support_page.dart';
 import '../../../settings/presentation/pages/about_page.dart';
 import '../../../category/presentation/pages/category_list_page.dart';
 import '../../../debt/presentation/pages/debt_book_page.dart';
+import '../../../event/presentation/cubit/travel_mode_cubit.dart';
+import '../../../event/presentation/pages/event_list_page.dart';
 import '../../../wallet_share/presentation/cubit/wallet_invitation_cubit.dart';
 import '../../../wallet_share/presentation/pages/wallet_invitation_list_page.dart';
 import '../../../../core/constants/app_constants.dart';
@@ -168,6 +170,16 @@ class _WalletListPageContent extends StatelessWidget {
                     iconColor: Colors.brown,
                     label: l10n.debtBook,
                     onTap: () => _push(context, const DebtBookPage()),
+                  ),
+                  BlocBuilder<TravelModeCubit, String?>(
+                    bloc: sl<TravelModeCubit>(),
+                    builder: (context, travelEventId) => _buildMenuItem(
+                      icon: Icons.luggage_outlined,
+                      iconColor: Colors.indigo,
+                      label: l10n.events,
+                      detail: travelEventId == null ? null : l10n.travelMode,
+                      onTap: () => _push(context, const EventListPage()),
+                    ),
                   ),
                   _buildMenuItem(
                     icon: Icons.category_outlined,

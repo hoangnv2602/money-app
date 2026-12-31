@@ -179,6 +179,7 @@ void main() {
           transactionDate: DateTime.parse(
             t['transactionDate'] as String,
           ).toUtc(),
+          excludeFromReport: t['excludeFromReport'] as bool? ?? false,
           createdAt: DateTime.parse(t['transactionDate'] as String).toUtc(),
         ),
     ]);

@@ -6,6 +6,10 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/finance/debt_balance.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../debt/presentation/pages/person_picker_page.dart';
+import '../../../event/domain/entities/event.dart';
+import '../../../event/domain/repositories/event_repository.dart';
+import '../../../event/presentation/cubit/travel_mode_cubit.dart';
+import '../../../event/presentation/widgets/event_picker.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../category/domain/entities/category.dart';
@@ -21,6 +25,8 @@ import '../widgets/amount_field.dart';
 import '../../../category/presentation/widgets/category_avatar.dart';
 import '../widgets/amount_keypad.dart';
 import '../../domain/entities/transaction.dart';
+import '../../domain/repositories/transaction_repository.dart';
+import '../../domain/services/category_suggester.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../category/presentation/pages/category_picker_page.dart';
@@ -81,6 +87,20 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   String _person = '';
   DateTime? _dueDate;
 
+  /// Một năm gần nhất, để đoán danh mục.
+  List<Transaction> _history = const [];
+
+  bool _excludeFromReport = false;
+
+  List<Event> _events = const [];
+
+  /// Sự kiện sẽ gắn; [_eventTouched] = người dùng tự chọn hoặc tự bỏ, không đoán nữa.
+  Event? _event;
+  bool _eventTouched = false;
+
+  /// Mở sẵn khi có gì đó trong phần này, để không lưu một thứ người dùng không thấy.
+  bool _showDetails = false;
+
   /// Danh mục lấy từ API. Trước đây là 15 danh mục cứng với id '1'..'15' — gửi lên
   /// server là hỏng vì id thật là Guid, nên nút Lưu chưa bao giờ chạy được.
   List<Category> _categories = [];
@@ -116,6 +136,112 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     _tabController.addListener(_onTabChanged);
     _loadCategories();
     _loadBudgets();
+    _loadEvents();
+    _loadHistory();
+  }
+
+  Future<void> _loadHistory() async {
+    try {
+      final now = DateTime.now();
+      final history = await sl<TransactionRepository>()
+          .getTransactions(startDate: DateTime(now.year - 1, now.month, now.day));
+      if (mounted) setState(() => _history = history);
+    } catch (_) {
+      // Chỉ để gợi ý.
+    }
+  }
+
+  Category? get _suggestedCategory {
+    final wallet = _selectedWallet;
+    if (_selectedCategory != null || wallet == null) return null;
+
+    return CategorySuggester.suggest(
+      note: _notesController.text,
+      amount: AmountKeypad.evaluate(_amountExpression),
+      walletId: wallet.id,
+      categories: _usableCategories.where((c) => _tabOf(c.type) == _selectedTabIndex).toList(),
+      history: _history,
+    );
+  }
+
+  static int _tabOf(int categoryType) => switch (categoryType) {
+    1 => 1, // thu nhập
+    3 || 6 => 2, // vay/nợ — đi vay/thu nợ (3) và trả nợ/cho vay (6) chung một tab
+    _ => 0, // chi tiêu
+  };
+
+  Widget? _buildSuggestion(AppLocalizations l10n) {
+    final category = _suggestedCategory;
+    if (category == null) return null;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(68, 0, 16, 8),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: ActionChip(
+          backgroundColor: AppTheme.subtleColor,
+          side: BorderSide(color: AppTheme.borderColor),
+          avatar: Icon(Icons.auto_awesome, size: 16, color: AppTheme.primaryColor),
+          label: Text(l10n.suggestedCategory(category.name)),
+          onPressed: () => setState(() => _selectedCategory = category),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _loadEvents() async {
+    try {
+      final active = _isEditing ? null : await sl<TravelModeCubit>().activeEvent();
+      final events = await sl<EventRepository>().getLocalEvents();
+      if (!mounted) return;
+
+      final sourceId = (widget.existing ?? widget.template)?.eventId;
+      setState(() {
+        _events = events;
+        if (_eventTouched) return;
+        _event = sourceId == null ? active : events.where((e) => e.id == sourceId).firstOrNull;
+        if (_event != null) _showDetails = true;
+      });
+    } catch (e) {
+      // Không gắn được sự kiện thì vẫn phải ghi được giao dịch.
+      AppLog.error('Không đọc được sự kiện', e);
+    }
+  }
+
+  /// Sự kiện dùng được với ví đang chọn. Ví người khác chia sẻ thì không: sự kiện là của mình,
+  /// chủ ví không nhìn thấy nó.
+  Event? get _usableEvent {
+    final wallet = _selectedWallet;
+    final event = _event;
+    return event != null && wallet != null && !wallet.isShared && event.accepts(wallet.id)
+        ? event
+        : null;
+  }
+
+  /// Null = giữ nguyên trên server. Máy chưa tải được sự kiện cũ thì không được coi là đã bỏ.
+  String? get _eventIdForUpdate {
+    final unknown = !_eventTouched && _event == null;
+    return unknown ? null : _usableEvent?.id ?? UpdateTransactionRequest.clearEvent;
+  }
+
+  Future<void> _pickEvent() async {
+    final now = DateTime.now();
+    final wallet = _selectedWallet;
+    final picked = await showEventPicker(
+      context,
+      events: _events
+          .where((e) => (wallet == null || e.accepts(wallet.id)) &&
+              (!e.isFinished(now) || !e.isFinished(_selectedDate)))
+          .toList(),
+      selected: _event,
+    );
+    if (picked == null || !mounted) return;
+
+    setState(() {
+      if (!_events.any((e) => e.id == picked.id)) _events = [picked, ..._events];
+      _event = picked;
+      _eventTouched = true;
+    });
   }
 
   Future<void> _loadBudgets() async {
@@ -145,6 +271,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     _person,
     _dueDate,
     _selectedDate,
+    _excludeFromReport,
+    _eventTouched,
   );
 
   bool get _hasUnsavedInput =>
@@ -198,6 +326,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
     _person = source.counterparty ?? '';
     _dueDate = source.dueDate;
+    _excludeFromReport = source.excludeFromReport;
+    _showDetails = _excludeFromReport;
 
     _amountExpression = AmountKeypad.plain(source.amount);
     _amountController.text = _amountExpression;
@@ -415,12 +545,14 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                               if (!_isEditing) _buildTabBar(l10n),
                               _buildAmountInput(l10n),
                               _buildCategoryRow(l10n),
+                              ?_buildSuggestion(l10n),
                               _buildWalletSelector(l10n),
                               _buildDatePicker(l10n),
                               if (_isFuture) _buildFutureHint(l10n),
                               if (_isDebt) ..._buildDebtFields(l10n),
                               _buildNotesInput(l10n),
                               ?_buildBudgetHint(l10n),
+                              ..._buildDetails(l10n),
                               const SizedBox(height: 24),
                             ],
                           ),
@@ -654,6 +786,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         category.type != 2 ||
         wallet == null ||
         wallet.isShared ||
+        _excludeFromReport ||
         amount <= 0) {
       return null;
     }
@@ -723,6 +856,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     final existing = widget.existing;
     if (existing == null ||
         existing.type != TransactionType.expense ||
+        existing.excludeFromReport ||
         existing.categoryId == null ||
         existing.transactionDate.isAfter(DateTime.now())) {
       return 0;
@@ -750,6 +884,60 @@ class _AddTransactionPageState extends State<AddTransactionPage>
             ) !=
             null;
     return counted ? existing.amount : 0;
+  }
+
+  List<Widget> _buildDetails(AppLocalizations l10n) {
+    if (!_showDetails) {
+      return [
+        Center(
+          child: TextButton.icon(
+            onPressed: () => setState(() => _showDetails = true),
+            icon: const Icon(Icons.expand_more, size: 20),
+            label: Text(l10n.moreDetails),
+          ),
+        ),
+      ];
+    }
+
+    final event = _usableEvent;
+
+    return [
+      if (!(_selectedWallet?.isShared ?? false))
+        FormFieldRow(
+          icon: Icons.luggage_outlined,
+          label: l10n.events,
+          value: event?.name ?? l10n.eventNone,
+          valueColor: event == null ? AppTheme.textSecondary : null,
+          onTap: _pickEvent,
+          trailing: event == null
+              ? null
+              : IconButton(
+                  icon: Icon(Icons.close, color: AppTheme.textSecondary),
+                  tooltip: l10n.eventNone,
+                  onPressed: () => setState(() {
+                    _event = null;
+                    _eventTouched = true;
+                  }),
+                ),
+        ),
+      SwitchListTile(
+        value: _excludeFromReport,
+        onChanged: (value) => setState(() => _excludeFromReport = value),
+        secondary: const LeadingIconChip(icon: Icons.visibility_off_outlined),
+        title: Text(
+          l10n.excludeFromReport,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.textPrimary,
+          ),
+        ),
+        subtitle: Text(
+          l10n.excludeFromReportHelp,
+          style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+        ),
+      ),
+    ];
   }
 
   Widget _buildNotesInput(AppLocalizations l10n) {
@@ -1067,12 +1255,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     // chọn một danh mục khác loại — tab ở ngoài (segmented control + TabController)
     // phải đổi theo, không thì tab ngoài và danh mục đang hiện trên form lệch loại
     // với nhau.
-    final tabIndex = switch (picked.type) {
-      1 => 1, // thu nhập
-      3 ||
-      6 => 2, // vay/nợ — đi vay/thu nợ (3) và trả nợ/cho vay (6) chung một tab
-      _ => 0, // chi tiêu
-    };
+    final tabIndex = _tabOf(picked.type);
 
     setState(() {
       _categories = categories;
@@ -1131,6 +1314,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
             dueDate:
                 (_isDebt ? _dueDate : null) ??
                 UpdateTransactionRequest.clearDueDate,
+            excludeFromReport: _excludeFromReport,
+            eventId: _eventIdForUpdate,
           ),
         );
       } else {
@@ -1145,6 +1330,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
             note: note.isEmpty ? null : note,
             counterparty: _isDebt && _person.isNotEmpty ? _person : null,
             dueDate: _isDebt ? _dueDate : null,
+            excludeFromReport: _excludeFromReport,
+            eventId: _usableEvent?.id,
           ),
         );
       }

@@ -145,6 +145,11 @@ class Transaction extends Equatable {
   /// Tên người ghi trong ví dùng chung; null = chính mình ghi.
   final String? createdByName;
 
+  /// Không tính vào báo cáo, ngân sách và tổng thu/chi; số dư ví vẫn tính.
+  final bool excludeFromReport;
+
+  final String? eventId;
+
   /// Sửa, xoá được không. Trong ví người khác chia sẻ thì chỉ động được vào giao dịch do
   /// chính mình ghi, và chỉ khi được cho quyền ghi.
   final bool canEdit;
@@ -171,6 +176,8 @@ class Transaction extends Equatable {
     this.counterWalletId,
     this.counterWalletName,
     this.createdByName,
+    this.excludeFromReport = false,
+    this.eventId,
     this.canEdit = true,
     required this.createdAt,
   });
@@ -199,6 +206,8 @@ class Transaction extends Equatable {
       counterWalletId: json['counterWalletId'] as String?,
       counterWalletName: json['counterWalletName'] as String?,
       createdByName: json['createdByName'] as String?,
+      excludeFromReport: json['excludeFromReport'] as bool? ?? false,
+      eventId: json['eventId'] as String?,
       createdAt: DateTime.parse(json['createdAt'] as String),
     );
   }
@@ -291,6 +300,8 @@ class Transaction extends Equatable {
         counterWalletId,
         counterWalletName,
         createdByName,
+        excludeFromReport,
+        eventId,
         canEdit,
         createdAt,
       ];

@@ -5,6 +5,9 @@ import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../category/domain/entities/category.dart';
+import '../../../category/domain/repositories/category_repository.dart';
+import '../../../category/presentation/pages/category_picker_page.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../cubit/transaction_cubit.dart';
@@ -15,6 +18,7 @@ import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/utils/app_money_format.dart';
+import '../../domain/requests/create_transaction_request.dart';
 import '../../domain/requests/create_transfer_request.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
@@ -42,8 +46,13 @@ class _TransferPageState extends State<TransferPage> {
   /// Biểu thức đang gõ cho từng ô tiền — xem [AmountKeypad.expression].
   String _amountExpression = '';
   String _receivedExpression = '';
+  String _feeExpression = '';
 
-  /// Ô tiền nào đang mở bàn phím: 'amount', 'received', hoặc null nếu chưa mở ô nào.
+  bool _hasFee = false;
+  List<Category> _expenseCategories = const [];
+  Category? _feeCategory;
+
+  /// Ô tiền nào đang mở bàn phím: 'amount', 'received', 'fee', hoặc null nếu chưa mở ô nào.
   /// Chỉ một bàn phím hiện tại một thời điểm, giống một bàn phím hệ thống chuyển ô.
   String? _openAmountField;
 
@@ -69,6 +78,8 @@ class _TransferPageState extends State<TransferPage> {
 
   double get _amount => AmountKeypad.evaluate(_amountExpression);
 
+  double get _fee => _hasFee ? AmountKeypad.evaluate(_feeExpression) : 0;
+
   double? get _receivedAmount =>
       _receivedExpression.isEmpty ? null : AmountKeypad.evaluate(_receivedExpression);
 
@@ -84,6 +95,7 @@ class _TransferPageState extends State<TransferPage> {
     if (_fromWallet == null || _toWallet == null) return false;
     if (_fromWallet!.id == _toWallet!.id) return false;
     if (_amount <= 0) return false;
+    if (_fee < 0 || (_fee > 0 && _feeCategory == null)) return false;
     if (_needsReceivedAmount && (_receivedAmount == null || _receivedAmount! <= 0)) {
       return false;
     }
@@ -206,6 +218,7 @@ class _TransferPageState extends State<TransferPage> {
                       _openAmountField = 'amount';
                     }),
                   ),
+                  ..._buildFee(l10n),
                   if (_needsReceivedAmount) ...[
                     const FormDivider(),
                     AmountField(
@@ -263,39 +276,128 @@ class _TransferPageState extends State<TransferPage> {
   }
 
   Widget _buildAmountKeypad() {
-    final isAmount = _openAmountField == 'amount';
-    final expression = isAmount ? _amountExpression : _receivedExpression;
+    final field = _openAmountField;
+    final expression = switch (field) {
+      'received' => _receivedExpression,
+      'fee' => _feeExpression,
+      _ => _amountExpression,
+    };
 
-    final currency = (isAmount ? _fromWallet : _toWallet)?.currency;
+    final currency = (field == 'received' ? _toWallet : _fromWallet)?.currency;
 
     return AmountKeypad(
       expression: expression,
       currency: currency,
-      onChanged: (value) => setState(() {
-        if (isAmount) {
-          _amountExpression = value;
-        } else {
-          _receivedExpression = value;
-        }
-      }),
+      onChanged: (value) => setState(() => _setExpression(field, value)),
       onDone: () => setState(() {
         // Rút gọn phép tính thành kết quả cuối, giữ nguyên biểu thức thì người dùng
         // không biết cuối cùng mình ghi bao nhiêu.
-        final resolved = AmountKeypad.resolve(expression, currency: currency);
-        if (isAmount) {
-          _amountExpression = resolved;
-        } else {
-          _receivedExpression = resolved;
-        }
+        _setExpression(field, AmountKeypad.resolve(expression, currency: currency));
         _openAmountField = null;
       }),
     );
   }
 
+  void _setExpression(String? field, String value) {
+    switch (field) {
+      case 'received':
+        _receivedExpression = value;
+      case 'fee':
+        _feeExpression = value;
+      default:
+        _amountExpression = value;
+    }
+  }
+
+  List<Widget> _buildFee(AppLocalizations l10n) {
+    if (!_hasFee) {
+      return [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: TextButton.icon(
+              onPressed: _addFee,
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(l10n.transferFeeAdd),
+            ),
+          ),
+        ),
+      ];
+    }
+
+    return [
+      const FormDivider(),
+      AmountField(
+        label: l10n.transferFee,
+        expression: _feeExpression,
+        currency: _fromWallet?.currency ?? 'VND',
+        isOpen: _openAmountField == 'fee',
+        onTap: () => setState(() => _openAmountField = 'fee'),
+        onClear: () => setState(() {
+          _feeExpression = '';
+          _hasFee = false;
+          if (_openAmountField == 'fee') _openAmountField = null;
+        }),
+      ),
+      FormFieldRow(
+        icon: Icons.category_outlined,
+        label: l10n.transferFeeCategory,
+        value: _feeCategory?.name ?? l10n.chooseCategory,
+        valueColor: _feeCategory == null ? AppTheme.textSecondary : null,
+        onTap: _pickFeeCategory,
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: Text(
+          l10n.transferFeeHelp,
+          style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+        ),
+      ),
+    ];
+  }
+
+  Future<void> _addFee() async {
+    setState(() {
+      _hasFee = true;
+      _openAmountField = 'fee';
+    });
+    if (_expenseCategories.isNotEmpty) return;
+
+    try {
+      final categories = await sl<CategoryRepository>().getCategories();
+      if (!mounted) return;
+      setState(() {
+        _expenseCategories = categories.mine.where((c) => c.type == 2).toList();
+        // Không có danh mục "phí" sẵn; hoá đơn là chỗ gần nghĩa nhất, người dùng đổi được.
+        _feeCategory ??= _expenseCategories
+            .where((c) => c.isSystem && c.isActive && c.name == 'Hoá đơn & Tiện ích')
+            .firstOrNull;
+      });
+    } catch (e) {
+      AppLog.error('Không tải được danh mục', e);
+    }
+  }
+
+  Future<void> _pickFeeCategory() async {
+    final picked = await Navigator.push<Category>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CategoryPickerPage(
+          categories: _expenseCategories,
+          selected: _feeCategory,
+          showTypeTabs: false,
+          allowCreate: false,
+        ),
+      ),
+    );
+    if (picked != null && mounted) setState(() => _feeCategory = picked);
+  }
+
   /// Xem trước số dư hai ví sau khi chuyển — để người dùng phát hiện nhầm ví trước khi lưu.
   Widget _buildPreview(AppLocalizations l10n) {
     final received = _receivedAmount ?? _amount;
-    final fromAfter = _fromWallet!.balance - _amount;
+    final fromAfter = _fromWallet!.balance - _amount - _fee;
     final toAfter = _toWallet!.balance + received;
 
     return Container(
@@ -437,6 +539,7 @@ class _TransferPageState extends State<TransferPage> {
 
   Future<void> _onSave(BuildContext context) async {
     final navigator = Navigator.of(context);
+    final feeNote = AppLocalizations.of(context)!.transferFeeNote;
 
     setState(() => _saving = true);
 
@@ -449,6 +552,20 @@ class _TransferPageState extends State<TransferPage> {
         transactionDate: _date,
         note: _noteController.text.isEmpty ? null : _noteController.text,
       ));
+
+      // Ghi sau khi chuyển xong: chuyển bị từ chối thì không được trừ phí. Tạo giao dịch luôn
+      // ghi vào máy trước nên bước này không hỏng vì mất mạng.
+      if (_fee > 0) {
+        await _transactionCubit.addTransaction(CreateTransactionRequest(
+          walletId: _fromWallet!.id,
+          categoryId: _feeCategory!.id,
+          description: _feeCategory!.name,
+          amount: _fee,
+          transactionType: _feeCategory!.type,
+          transactionDate: _date,
+          note: feeNote,
+        ));
+      }
 
       if (!mounted) return;
       AppLog.info('Đã chuyển tiền');

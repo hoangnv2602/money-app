@@ -1,0 +1,102 @@
+using DDD.Abstractions;
+using DDD.Common;
+using DDD.Events;
+using DDD.Exceptions;
+using DDD.Wallets;
+using DDD.WalletShares;
+using NSubstitute;
+
+namespace DDD.Application.Tests.Events;
+
+public class EventServiceTests
+{
+    private static readonly Guid CustomerId = Guid.NewGuid();
+    private static readonly DateTime Start = new(2026, 12, 20, 0, 0, 0, DateTimeKind.Utc);
+
+    private readonly IEventRepository _events = Substitute.For<IEventRepository>();
+    private readonly IWalletRepository _wallets = Substitute.For<IWalletRepository>();
+    private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
+
+    public EventServiceTests()
+    {
+        _currentUser.IsAuthenticated.Returns(true);
+        _currentUser.CustomerId.Returns(CustomerId);
+    }
+
+    private EventService CreateService() =>
+        new(_events, new ResourceGuard(_currentUser, _wallets, Substitute.For<IWalletShareRepository>()));
+
+    private Event Arrange(Guid ownerId)
+    {
+        var entity = new Event { CustomerId = ownerId, Name = "Đà Nẵng", StartDate = Start, EndDate = Start.AddDays(3) };
+        _events.GetByIdAsync(entity.Id).Returns(entity);
+        return entity;
+    }
+
+    [Fact]
+    public async Task Create_trims_the_name_and_belongs_to_the_caller()
+    {
+        var dto = await CreateService().CreateAsync(new CreateEventRequest { Name = "  Đà Nẵng ", StartDate = Start });
+
+        Assert.Equal("Đà Nẵng", dto.Name);
+        await _events.Received(1).AddAsync(Arg.Is<Event>(e => e.CustomerId == CustomerId));
+    }
+
+    [Fact]
+    public async Task Create_sent_twice_keeps_one_event()
+    {
+        var existing = Arrange(CustomerId);
+
+        var dto = await CreateService().CreateAsync(
+            new CreateEventRequest { Id = existing.Id, Name = "Khác", StartDate = Start });
+
+        Assert.Equal(existing.Name, dto.Name);
+        await _events.DidNotReceive().AddAsync(Arg.Any<Event>());
+    }
+
+    [Theory]
+    [InlineData("", 0)]
+    [InlineData("   ", 0)]
+    [InlineData("Đà Nẵng", -1)]
+    public async Task Create_rejects_a_blank_name_or_reversed_dates(string name, int endOffset)
+    {
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreateAsync(
+            new CreateEventRequest { Name = name, StartDate = Start, EndDate = Start.AddDays(endOffset) }));
+    }
+
+    [Fact]
+    public async Task Create_refuses_someone_elses_wallet()
+    {
+        var walletId = Guid.NewGuid();
+        _wallets.GetByIdAsync(walletId).Returns(new Wallet { Id = walletId, CustomerId = Guid.NewGuid() });
+
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() => CreateService().CreateAsync(
+            new CreateEventRequest { Name = "Đà Nẵng", StartDate = Start, WalletId = walletId }));
+    }
+
+    [Fact]
+    public async Task Reading_changing_and_deleting_someone_elses_event_is_refused()
+    {
+        var id = Arrange(Guid.NewGuid()).Id;
+        var service = CreateService();
+
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() => service.GetByIdAsync(id));
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() => service.UpdateAsync(id, new UpdateEventRequest()));
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() => service.DeleteAsync(id));
+        await _events.DidNotReceive().DeleteAsync(Arg.Any<Guid>());
+    }
+
+    [Fact]
+    public async Task Update_can_clear_the_end_date_and_wallet()
+    {
+        var entity = Arrange(CustomerId);
+        entity.WalletId = Guid.NewGuid();
+
+        var dto = await CreateService().UpdateAsync(
+            entity.Id, new UpdateEventRequest { EndDate = DateTime.MinValue, WalletId = Guid.Empty });
+
+        Assert.Null(dto.EndDate);
+        Assert.Null(dto.WalletId);
+        Assert.Equal("Đà Nẵng", dto.Name);
+    }
+}

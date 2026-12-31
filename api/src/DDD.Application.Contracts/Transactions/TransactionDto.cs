@@ -26,6 +26,10 @@ public class TransactionDto
     public string? Counterparty { get; set; }
     public DateTime? DueDate { get; set; }
 
+    /// <summary>Không tính vào báo cáo, ngân sách và tổng thu/chi.</summary>
+    public bool ExcludeFromReport { get; set; }
+    public Guid? EventId { get; set; }
+
     /// <summary>Có giá trị ở cả hai vế của một lần chuyển tiền.</summary>
     public Guid? TransferGroupId { get; set; }
     public Guid? CounterWalletId { get; set; }

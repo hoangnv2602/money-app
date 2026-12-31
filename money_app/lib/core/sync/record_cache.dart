@@ -64,12 +64,23 @@ class RecordCache {
   }
 
   /// Ghi một thay đổi chưa gửi được lên server.
-  Future<void> putUnsynced(String type, Map<String, dynamic> json) async {
+  Future<void> putUnsynced(String type, Map<String, dynamic> json) =>
+      _put(type, json, isSynced: false);
+
+  /// Ghi bản server vừa nhận, khỏi phải tải lại cả danh sách.
+  Future<void> putSynced(String type, Map<String, dynamic> json) =>
+      _put(type, json, isSynced: true);
+
+  Future<void> remove(String type, String id) => (_database.delete(_table)
+        ..where((t) => t.entityType.equals(type) & t.recordId.equals(id)))
+      .go();
+
+  Future<void> _put(String type, Map<String, dynamic> json, {required bool isSynced}) async {
     final companion = CachedRecordsTableCompanion.insert(
       entityType: type,
       recordId: json['id'] as String,
       json: jsonEncode(json),
-      isSynced: const Value(false),
+      isSynced: Value(isSynced),
     );
 
     await _database.into(_table).insert(companion,

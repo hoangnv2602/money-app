@@ -134,6 +134,8 @@ class TransactionRepositoryImpl implements TransactionRepository {
       adjustmentIncrease: Money.fromStorage(totals.adjustmentIncrease),
       adjustmentDecrease: Money.fromStorage(totals.adjustmentDecrease),
       currency: await financeService.resolveCurrency(walletId),
+      excludedIncome: Money.fromStorage(totals.excludedIncome),
+      excludedExpense: Money.fromStorage(totals.excludedExpense),
       count: totals.count,
     );
   }
@@ -169,6 +171,8 @@ class TransactionRepositoryImpl implements TransactionRepository {
             note: request.note,
             counterparty: request.counterparty,
             dueDate: request.dueDate,
+            excludeFromReport: request.excludeFromReport,
+            eventId: request.eventId,
           );
 
     final transaction = Transaction(
@@ -182,6 +186,8 @@ class TransactionRepositoryImpl implements TransactionRepository {
       note: withId.note,
       counterparty: withId.counterparty,
       dueDate: withId.dueDate,
+      excludeFromReport: withId.excludeFromReport,
+      eventId: withId.eventId,
       createdAt: DateTime.now(),
     );
 
@@ -292,6 +298,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
     final counterparty = request.counterparty ?? current?.counterparty;
     final dueDate = request.dueDate ?? current?.dueDate;
     final note = request.note ?? current?.note;
+    final eventId = request.eventId ?? current?.eventId;
 
     final updated = Transaction(
       id: id,
@@ -306,6 +313,8 @@ class TransactionRepositoryImpl implements TransactionRepository {
       counterparty: type.isDebt && (counterparty?.isNotEmpty ?? false) ? counterparty : null,
       dueDate: type.isDebt && dueDate != UpdateTransactionRequest.clearDueDate ? dueDate : null,
       createdByName: current?.createdByName,
+      excludeFromReport: request.excludeFromReport ?? current?.excludeFromReport ?? false,
+      eventId: eventId == UpdateTransactionRequest.clearEvent ? null : eventId,
       createdAt: current?.createdAt ?? DateTime.now(),
     );
 
@@ -328,6 +337,11 @@ class TransactionRepositoryImpl implements TransactionRepository {
         note: note ?? (current == null ? null : ''),
         counterparty: updated.counterparty ?? '',
         dueDate: updated.dueDate ?? UpdateTransactionRequest.clearDueDate,
+        // Cùng lý do với ghi chú: máy chưa có bản ghi thì không biết giá trị cũ.
+        excludeFromReport: current == null ? request.excludeFromReport : updated.excludeFromReport,
+        eventId: current == null
+            ? request.eventId
+            : updated.eventId ?? UpdateTransactionRequest.clearEvent,
       ).toJson(),
     );
 

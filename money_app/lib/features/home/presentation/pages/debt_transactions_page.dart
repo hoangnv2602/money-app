@@ -61,6 +61,7 @@ class _DebtTransactionsPageState extends State<DebtTransactionsPage> {
         .where(
           (t) =>
               t.type == widget.type &&
+              !t.excludeFromReport &&
               (currencies[t.walletId] ?? currency) == currency,
         )
         .toList()

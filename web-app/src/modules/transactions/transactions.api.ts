@@ -36,6 +36,8 @@ export interface TransactionTotals {
   totalTransferOut: number
   totalAdjustmentIncrease: number
   totalAdjustmentDecrease: number
+  totalExcludedIncome: number
+  totalExcludedExpense: number
   transactionCount: number
 }
 

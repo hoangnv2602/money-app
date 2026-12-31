@@ -71,6 +71,11 @@ class TxnRow {
   final String? counterparty;
   final DateTime? dueDate;
 
+  /// Đứng ngoài báo cáo, ngân sách và tổng thu/chi. Số dư ví và sổ nợ vẫn tính.
+  final bool excludeFromReport;
+
+  final String? eventId;
+
   /// Loại tiền của ví chứa giao dịch này.
   final String currency;
 
@@ -88,6 +93,8 @@ class TxnRow {
     required this.date,
     this.counterparty,
     this.dueDate,
+    this.excludeFromReport = false,
+    this.eventId,
     required this.currency,
     this.isDeleted = false,
     this.isShared = false,
@@ -113,6 +120,10 @@ class Totals {
   final int adjustmentIncrease;
   final int adjustmentDecrease;
 
+  /// Khoản không tính vào báo cáo, cùng lý do với hai cặp trên.
+  final int excludedIncome;
+  final int excludedExpense;
+
   /// Đếm **mọi** giao dịch trong phạm vi, kể cả hai vế chuyển tiền — khớp với API,
   /// nơi count dùng để biết còn dữ liệu để tải thêm hay không.
   final int count;
@@ -124,6 +135,8 @@ class Totals {
     this.transferOut = 0,
     this.adjustmentIncrease = 0,
     this.adjustmentDecrease = 0,
+    this.excludedIncome = 0,
+    this.excludedExpense = 0,
     this.count = 0,
   });
 
@@ -134,6 +147,8 @@ class Totals {
 
   /// Phạm vi này có điều chỉnh số dư hay không.
   bool get hasAdjustments => adjustmentIncrease != 0 || adjustmentDecrease != 0;
+
+  bool get hasExcluded => excludedIncome != 0 || excludedExpense != 0;
 }
 
 /// Tổng đã gộp theo một danh mục, dùng cho biểu đồ "Báo cáo theo nhóm".
@@ -194,6 +209,8 @@ class FinanceCalculator {
     var transferOut = 0;
     var adjustmentIncrease = 0;
     var adjustmentDecrease = 0;
+    var excludedIncome = 0;
+    var excludedExpense = 0;
     var count = 0;
 
     for (final row in rows) {
@@ -209,10 +226,10 @@ class FinanceCalculator {
       // tóm tắt mâu thuẫn với chính số dư hiện ngay bên trên. Trả nợ/cho vay (debtOut)
       // đối xứng ở chiều ngược lại nên gộp vào chi, cùng lý do.
       if (row.type == TxnType.income || row.type == TxnType.debt) {
-        income += row.amount;
+        row.excludeFromReport ? excludedIncome += row.amount : income += row.amount;
       }
       if (row.type == TxnType.expense || row.type == TxnType.debtOut) {
-        expense += row.amount;
+        row.excludeFromReport ? excludedExpense += row.amount : expense += row.amount;
       }
       if (row.type == TxnType.transferIn) transferIn += row.amount;
       if (row.type == TxnType.transferOut) transferOut += row.amount;
@@ -227,6 +244,8 @@ class FinanceCalculator {
       transferOut: transferOut,
       adjustmentIncrease: adjustmentIncrease,
       adjustmentDecrease: adjustmentDecrease,
+      excludedIncome: excludedIncome,
+      excludedExpense: excludedExpense,
       count: count,
     );
   }
@@ -254,7 +273,7 @@ class FinanceCalculator {
     final totals = <String?, int>{};
 
     for (final row in rows) {
-      if (row.isDeleted) continue;
+      if (row.isDeleted || row.excludeFromReport) continue;
       if (row.currency != currency) continue;
       if (_isOutside(row, walletId)) continue;
       if (start != null && row.date.isBefore(start)) continue;
@@ -290,7 +309,7 @@ class FinanceCalculator {
     var total = 0;
 
     for (final row in rows) {
-      if (row.isDeleted) continue;
+      if (row.isDeleted || row.excludeFromReport) continue;
       if (row.type != type) continue;
       if (row.currency != currency) continue;
       if (_isOutside(row, walletId)) continue;
@@ -328,6 +347,33 @@ class FinanceCalculator {
     }
 
     return delta;
+  }
+
+  /// Tổng thu/chi của một sự kiện, tách theo loại tiền: chuyến đi nước ngoài thường có cả
+  /// khoản VND lẫn USD.
+  ///
+  /// Khoản [TxnRow.excludeFromReport] vẫn tính: người dùng mở sự kiện để biết chuyến đi tốn
+  /// bao nhiêu, kể cả phần họ không muốn thấy trong báo cáo tháng.
+  static Map<String, ({int income, int expense})> eventTotals({
+    required Iterable<TxnRow> rows,
+    required String eventId,
+    required DateTime now,
+  }) {
+    final result = <String, ({int income, int expense})>{};
+
+    for (final row in rows) {
+      if (row.isDeleted || row.isShared || row.eventId != eventId) continue;
+      if (!TxnType.isRealCashFlow(row.type) || row.date.isAfter(now)) continue;
+
+      final isIncome = TxnType.balanceSign(row.type) > 0;
+      final old = result[row.currency] ?? (income: 0, expense: 0);
+      result[row.currency] = (
+        income: old.income + (isIncome ? row.amount : 0),
+        expense: old.expense + (isIncome ? 0 : row.amount),
+      );
+    }
+
+    return result;
   }
 
   static bool _isOwnDebt(TxnRow row, DateTime now) =>
@@ -428,7 +474,7 @@ class FinanceCalculator {
     final end = DateTime(endDate.year, endDate.month, endDate.day);
 
     for (final row in rows) {
-      if (row.isDeleted) continue;
+      if (row.isDeleted || row.excludeFromReport) continue;
       if (row.type != TxnType.expense) continue;
       if (row.currency != currency) continue;
 

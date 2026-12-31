@@ -85,6 +85,9 @@ class StorageKeys {
   /// Giá trị mặc định điền sẵn cho "Không tính vào báo cáo" lúc thêm giao dịch mới.
   static const String excludeFromReportDefault = 'exclude_from_report_default';
 
+  /// Id sự kiện đang bật chế độ du lịch; vắng mặt = tắt.
+  static const String travelEventId = 'travel_event_id';
+
   /// Bật/tắt nhắc thêm giao dịch hàng ngày.
   static const String dailyReminderEnabled = 'daily_reminder_enabled';
 

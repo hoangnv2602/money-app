@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 using DDD.Categories;
 using DDD.Common;
+using DDD.Events;
 using DDD.RecurringRules;
 using DDD.Wallets;
 
@@ -60,6 +61,14 @@ public class Transaction : ISyncable
 
     /// <summary>Ngày hẹn trả của khoản vay/nợ (ngày lịch, 00:00 UTC).</summary>
     public DateTime? DueDate { get; set; }
+
+    /// <summary>
+    /// Không tính vào báo cáo, ngân sách và tổng thu/chi. Số dư ví vẫn tính: tiền đã ra vào thật.
+    /// </summary>
+    public bool ExcludeFromReport { get; set; }
+
+    public Guid? EventId { get; set; }
+    public Event? Event { get; set; }
 
     public Guid? RecurringRuleId { get; set; }
     public RecurringRule? RecurringRule { get; set; }

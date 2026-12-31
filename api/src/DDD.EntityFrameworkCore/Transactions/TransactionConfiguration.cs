@@ -40,6 +40,11 @@ public class TransactionConfiguration : IEntityTypeConfiguration<Transaction>
             .HasForeignKey(e => e.RecurringRuleId)
             .OnDelete(DeleteBehavior.SetNull);
 
+        builder.HasOne(e => e.Event)
+            .WithMany()
+            .HasForeignKey(e => e.EventId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         // Truy vấn nóng nhất: giao dịch của một ví trong một khoảng ngày.
         builder.HasIndex(e => new { e.WalletId, e.TransactionDate });
         builder.HasIndex(e => e.TransferGroupId);

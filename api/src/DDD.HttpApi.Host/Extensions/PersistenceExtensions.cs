@@ -10,6 +10,7 @@ using DDD.EntityFrameworkCore;
 using DDD.Payments;
 using DDD.Permissions;
 using DDD.RecurringRules;
+using DDD.Events;
 using DDD.Reminders;
 using DDD.Roles;
 using DDD.Subscriptions;
@@ -60,6 +61,7 @@ public static class PersistenceExtensions
         services.AddScoped<ITransactionRepository, TransactionRepository>();
         services.AddScoped<IBudgetRepository, BudgetRepository>();
         services.AddScoped<IRecurringRuleRepository, RecurringRuleRepository>();
+        services.AddScoped<IEventRepository, EventRepository>();
         services.AddScoped<IReminderRepository, ReminderRepository>();
         services.AddScoped<ISyncRepository, SyncRepository>();
         services.AddScoped<ISubscriptionPlanRepository, SubscriptionPlanRepository>();

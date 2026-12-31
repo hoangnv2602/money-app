@@ -2,19 +2,19 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMemo, useState } from "react"
-import { Controller, useForm, useWatch } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
-import type { Category } from "@/modules/categories"
+import { categoryOptions, type Category } from "@/modules/categories"
 import { canWrite, type Wallet } from "@/modules/wallets"
-import { errorMessage } from "@/shared/lib/http"
-import { Button } from "@/shared/ui/button"
+import { AmountField } from "@/shared/components/AmountField"
+import { FormLayout } from "@/shared/components/FormDialog"
+import { isDebt, TransactionType } from "@/shared/lib/transactionType"
 import { Field, Input, Select } from "@/shared/ui/field"
-import { cn } from "@/shared/utils/cn"
+import { Segmented } from "@/shared/ui/segmented"
 import { dayKey, withDay } from "@/shared/utils/month"
-import { AmountInput } from "./AmountInput"
-import { DeleteButton } from "./DeleteButton"
+import { DeleteTransaction } from "./DeleteTransaction"
 import { transactionSchema, type Tab, type TransactionForm } from "./transaction.schema"
-import { isDebt, TransactionType, useSaveTransaction, type Transaction } from "./transactions.api"
+import { useSaveTransaction, type Transaction } from "./transactions.api"
 
 const TABS: { value: Tab; label: string }[] = [
   { value: "expense", label: "Khoản chi" },
@@ -24,33 +24,17 @@ const TABS: { value: Tab; label: string }[] = [
 
 const tabOf = (type: number): Tab => (type === TransactionType.Income ? "income" : isDebt(type) ? "debt" : "expense")
 
-/** Danh mục cha rồi tới các con của nó, thụt vào để thấy cây. */
-function categoryOptions(categories: Category[]) {
-  const ids = new Set(categories.map((category) => category.id))
-  const compare = (a: Category, b: Category) => a.name.localeCompare(b.name, "vi")
-  const roots = categories.filter((c) => !c.parentCategoryId || !ids.has(c.parentCategoryId)).sort(compare)
-  return roots.flatMap((root) => [
-    { id: root.id, label: root.name },
-    ...categories
-      .filter((child) => child.parentCategoryId === root.id)
-      .sort(compare)
-      .map((child) => ({ id: child.id, label: `\u00a0\u00a0\u00a0└ ${child.name}` })),
-  ])
-}
-
 export function TransactionFormBody({
   existing,
   wallets,
   categories,
   defaultWalletId,
-  onDirtyChange,
   onDone,
 }: {
   existing?: Transaction
   wallets: Wallet[]
   categories: Category[]
   defaultWalletId?: string | null
-  onDirtyChange: (dirty: boolean) => void
   onDone: () => void
 }) {
   // Ví đang ẩn vẫn phải có mặt khi sửa giao dịch của chính nó, không thì ô chọn ví ra trống.
@@ -125,52 +109,25 @@ export function TransactionFormBody({
   })
 
   if (usable.length === 0) {
-    return <p className="p-6 text-sm text-muted">Chưa có ví nào để ghi giao dịch. Hãy tạo ví trên app điện thoại trước.</p>
+    return <p className="p-6 text-sm text-muted">Chưa có ví nào để ghi giao dịch. Hãy tạo ví ở trang Ví trước.</p>
   }
 
   return (
-    // onChange nổi lên từ mọi ô nhập, đủ để biết đã gõ gì chưa mà không phải nghe từng ô.
-    <form onSubmit={submit} onChange={() => onDirtyChange(true)} noValidate className="flex min-h-0 flex-col">
-      <div className="flex flex-col gap-4 overflow-y-auto p-5">
-        <div role="radiogroup" aria-label="Loại giao dịch" className="grid grid-cols-3 gap-1 rounded-xl bg-subtle p-1">
-          {TABS.map((item) => (
-            <label
-              key={item.value}
-              className={cn(
-                "cursor-pointer rounded-lg py-2 text-center text-sm font-medium has-focus-visible:outline-2 has-focus-visible:outline-primary",
-                tab === item.value ? "bg-primary text-white" : "text-muted",
-              )}
-            >
-              <input
-                type="radio"
-                value={item.value}
-                className="sr-only"
-                {...register("tab", { onChange: () => dropUnfitCategory(item.value, wallet) })}
-              />
-              {item.label}
-            </label>
-          ))}
-        </div>
+    <FormLayout
+      onSubmit={submit}
+      error={save.error}
+      pending={save.isPending}
+      disabled={!!existing && !isDirty}
+      extra={existing && <DeleteTransaction tx={existing} onDone={onDone} />}
+    >
+        <Segmented
+          label="Loại giao dịch"
+          options={TABS}
+          value={tab}
+          field={register("tab", { onChange: (event) => dropUnfitCategory(event.target.value, wallet) })}
+        />
 
-        <Field label={`Số tiền (${wallet?.currency === "VND" ? "đ" : wallet?.currency})`} error={errors.amount?.message}>
-          {(props) => (
-            <Controller
-              control={control}
-              name="amount"
-              render={({ field }) => (
-                <AmountInput
-                  {...props}
-                  autoFocus
-                  value={field.value}
-                  currency={wallet?.currency ?? "VND"}
-                  onBlur={field.onBlur}
-                  onChange={field.onChange}
-                  className="h-14 text-2xl font-bold"
-                />
-              )}
-            />
-          )}
-        </Field>
+        <AmountField control={control} name="amount" label="Số tiền" currency={wallet?.currency ?? "VND"} error={errors.amount?.message} autoFocus large />
 
         <Field label="Danh mục" error={errors.categoryId?.message}>
           {(props) => (
@@ -218,20 +175,6 @@ export function TransactionFormBody({
         )}
 
         <Field label="Ghi chú">{(props) => <Input {...props} {...register("note")} />}</Field>
-
-        {save.error && (
-          <p role="alert" className="rounded-xl bg-expense/10 px-3.5 py-2.5 text-sm text-expense">
-            {errorMessage(save.error)}
-          </p>
-        )}
-      </div>
-
-      <footer className="flex items-center gap-3 border-t p-4">
-        {existing && <DeleteButton tx={existing} onDone={onDone} />}
-        <Button type="submit" className="ml-auto min-w-28" disabled={save.isPending || (!!existing && !isDirty)}>
-          {save.isPending ? "Đang lưu…" : "Lưu"}
-        </Button>
-      </footer>
-    </form>
+    </FormLayout>
   )
 }

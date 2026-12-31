@@ -11,6 +11,7 @@ import { Select } from "@/shared/ui/field"
 import { formatMoney, formatSigned } from "@/shared/utils/money"
 import { useTransactionDialog } from "./TransactionDialog"
 import { TransactionList } from "./TransactionList"
+import { TransferButton } from "./TransferButton"
 import { PAGE_SIZE, useTotals, useTransactions, type TransactionTotals } from "./transactions.api"
 
 const Line = ({ label, value, tone, icon }: { label: string; value: string; tone?: string; icon?: ReactNode }) => (
@@ -76,6 +77,7 @@ export function TransactionsPage() {
             </option>
           ))}
         </Select>
+        <TransferButton fromWalletId={walletId} />
         <MonthNav month={month} onChange={(key) => set({ month: key, page: null })} />
       </PageHeader>
 

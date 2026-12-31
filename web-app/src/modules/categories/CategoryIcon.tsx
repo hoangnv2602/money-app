@@ -19,6 +19,13 @@ const icons: Record<string, LucideIcon> = {
   volunteer_activism: HeartHandshake,
 }
 
+/** Icon chọn được khi tự tạo danh mục, khớp `pickableCategoryIcons` bên app. */
+export const PICKABLE_ICONS = [
+  "star", "restaurant", "coffee", "shopping_bag", "checkroom", "home", "receipt", "wifi", "smartphone", "directions_car",
+  "local_gas_station", "flight", "medical_services", "fitness_center", "spa", "school", "menu_book", "movie", "sports_esports",
+  "child_care", "pets", "card_giftcard", "celebration", "volunteer_activism", "work", "payments", "trending_up", "savings", "handshake",
+]
+
 export function CategoryIcon({
   icon,
   color,

@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { displayAmountInput, formatMoney, formatSigned, parseAmountInput, parsePastedAmount } from "./money.ts"
 import { monthKey, monthRange, parseMonth, shiftMonth, withDay } from "./month.ts"
+import { periodLabel, periodRange, PeriodType, shiftPeriod } from "./period.ts"
 
 test("tiền ghi đúng đơn vị, không gắn đ cho ngoại tệ", () => {
   assert.equal(formatMoney(1234567, "VND"), "1.234.567 đ")
@@ -43,4 +44,17 @@ test("tháng", () => {
   assert.deepEqual(new Date(startDate), new Date(2026, 11, 1))
   assert.deepEqual(new Date(endDate), new Date(2026, 11, 31, 23, 59, 59))
   assert.deepEqual(withDay("2026-02-03", new Date(2026, 0, 31, 9, 8, 7)), new Date(2026, 1, 3, 9, 8, 7))
+})
+
+test("kỳ ngân sách chia giống server", () => {
+  assert.deepEqual(periodRange(PeriodType.Week, "2026-12-31"), { start: "2026-12-28", end: "2027-01-03" })
+  // Chủ nhật thuộc tuần bắt đầu từ thứ Hai trước đó.
+  assert.deepEqual(periodRange(PeriodType.Week, "2027-01-03"), { start: "2026-12-28", end: "2027-01-03" })
+  assert.deepEqual(periodRange(PeriodType.Month, "2028-02-29"), { start: "2028-02-01", end: "2028-02-29" })
+  assert.deepEqual(periodRange(PeriodType.Quarter, "2026-12-31"), { start: "2026-10-01", end: "2026-12-31" })
+  assert.deepEqual(periodRange(PeriodType.Year, "2026-05-05"), { start: "2026-01-01", end: "2026-12-31" })
+  assert.equal(shiftPeriod(PeriodType.Month, "2026-12-31", 1), "2027-01-01")
+  assert.equal(shiftPeriod(PeriodType.Quarter, "2026-01-15", -1), "2025-10-01")
+  assert.equal(periodLabel(PeriodType.Quarter, "2026-12-31"), "Quý 4/2026")
+  assert.equal(periodLabel(PeriodType.Week, "2026-12-31"), "28/12 - 03/01/2027")
 })

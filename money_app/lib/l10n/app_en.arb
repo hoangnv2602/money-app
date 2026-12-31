@@ -534,6 +534,7 @@
   "confirmWithGoogle": "Confirm with Google",
   "deleteAccountConfirmTitle": "Delete this account?",
   "deleteAccountConfirmMessage": "All data is removed immediately and can't be recovered.",
+  "newCategory": "New category",
   "addCategory": "Add category",
   "editCategory": "Edit category",
   "categoryNameHint": "Category name",

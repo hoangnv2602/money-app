@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:money_app/core/utils/category_icons.dart';
 import 'package:money_app/features/category/domain/entities/category.dart';
 import 'package:money_app/features/category/presentation/pages/category_picker_page.dart';
+import 'package:money_app/features/category/presentation/widgets/category_avatar.dart';
 
 void main() {
   const categories = [
@@ -94,11 +95,10 @@ void main() {
     expect(find.text('Tìm kiếm'), findsOneWidget);
   });
 
-  testWidgets('gom danh mục theo nhóm', (tester) async {
+  testWidgets('mỗi danh mục cha một thẻ, có nút tạo danh mục mới', (tester) async {
     await pump(tester);
 
-    expect(find.text('Thiết yếu'), findsOneWidget);
-    expect(find.text('Lối sống'), findsOneWidget);
+    expect(find.text('Danh mục mới'), findsOneWidget);
     expect(find.text('Ăn uống'), findsOneWidget);
     expect(find.text('Cà phê'), findsOneWidget);
   });
@@ -262,23 +262,30 @@ void main() {
       expect(names, ['Ăn uống', 'Ăn sáng', 'Nhà cửa']);
     });
 
-    testWidgets('danh mục con thụt lề và icon nhỏ hơn cha', (tester) async {
+    testWidgets('danh mục con có icon nhỏ hơn và tên thẳng hàng với cha', (tester) async {
       await pumpHierarchy(tester);
 
-      final parentIconBox = tester.getSize(find.ancestor(
-        of: find.byIcon(categoryIcon('restaurant')),
-        matching: find.byType(Container),
-      ).first);
-      final childIconBox = tester.getSize(find.ancestor(
-        of: find.byIcon(categoryIcon('free_breakfast')),
-        matching: find.byType(Container),
-      ).first);
+      Size avatar(String icon) => tester.getSize(find.ancestor(
+            of: find.byIcon(categoryIcon(icon)),
+            matching: find.byType(CategoryAvatar),
+          ));
 
-      expect(childIconBox.width, lessThan(parentIconBox.width));
+      expect(avatar('free_breakfast').width, lessThan(avatar('restaurant').width));
+      expect(tester.getTopLeft(find.text('Ăn sáng')).dx, tester.getTopLeft(find.text('Ăn uống')).dx);
+    });
 
-      final parentLeft = tester.getTopLeft(find.text('Ăn uống')).dx;
-      final childLeft = tester.getTopLeft(find.text('Ăn sáng')).dx;
-      expect(childLeft, greaterThan(parentLeft));
+    testWidgets('gõ tên cha ra cả con, gõ tên con thì con vẫn hiện một mình', (tester) async {
+      await pumpHierarchy(tester);
+
+      await tester.enterText(find.byType(TextField), 'ăn uống');
+      await tester.pumpAndSettle();
+      expect(find.text('Ăn sáng'), findsOneWidget);
+      expect(find.text('Nhà cửa'), findsNothing);
+
+      await tester.enterText(find.byType(TextField), 'sáng');
+      await tester.pumpAndSettle();
+      expect(find.text('Ăn sáng'), findsOneWidget);
+      expect(find.text('Ăn uống'), findsNothing);
     });
   });
 }

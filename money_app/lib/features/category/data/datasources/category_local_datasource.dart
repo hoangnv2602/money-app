@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/utils/vietnamese_text.dart';
 import '../../domain/entities/category.dart';
 
 abstract class CategoryLocalDataSource {
@@ -28,9 +29,12 @@ class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
   Future<List<Category>> getCategories() async {
     final rows =
         await (_database.select(_database.categoriesTable)
-              ..where((tbl) => tbl.isDeleted.equals(false))
-              ..orderBy([(tbl) => OrderingTerm.asc(tbl.name)]))
+              ..where((tbl) => tbl.isDeleted.equals(false)))
             .get();
+
+    // SQLite so theo mã ký tự nên "Ăn uống", "Đầu tư" rơi xuống dưới chữ Z.
+    final sortKeys = {for (final row in rows) row: VietnameseText.fold(row.name)};
+    rows.sort((a, b) => sortKeys[a]!.compareTo(sortKeys[b]!));
 
     return rows
         .map(

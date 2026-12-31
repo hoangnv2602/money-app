@@ -49,7 +49,7 @@ export function EditRolePage({ params }: EditRolePageProps) {
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
-          <h1 className="text-2xl font-semibold">Edit role</h1>
+          <h1 className="text-2xl font-bold">Edit role</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             {isLoading ? "Loading..." : role?.name}
           </p>

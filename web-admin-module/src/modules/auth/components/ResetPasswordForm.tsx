@@ -63,7 +63,7 @@ export function ResetPasswordForm() {
     return (
       <div className="space-y-4">
         <div className="flex justify-center">
-          <CheckCircle className="h-12 w-12 text-green-500" />
+          <CheckCircle className="h-12 w-12 text-success" />
         </div>
         <div className="text-center">
           <h3 className="text-lg font-semibold">Đã đổi mật khẩu</h3>
@@ -97,7 +97,7 @@ export function ResetPasswordForm() {
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

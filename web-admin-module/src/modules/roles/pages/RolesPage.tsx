@@ -94,7 +94,7 @@ export function RolesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Role Management</h1>
+        <h1 className="text-2xl font-bold">Role Management</h1>
         <p className="text-sm text-muted-foreground mt-0.5">
           Manage system roles and their permissions
         </p>

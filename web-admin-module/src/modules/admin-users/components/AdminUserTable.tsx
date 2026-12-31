@@ -108,8 +108,8 @@ export function AdminUserTable({
         <span
           className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${
             user.isActive
-              ? "bg-green-100 text-green-800"
-              : "bg-red-100 text-red-800"
+              ? "bg-success/10 text-success"
+              : "bg-destructive/10 text-destructive"
           }`}
         >
           {user.isActive ? "Active" : "Inactive"}

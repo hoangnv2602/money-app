@@ -90,7 +90,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <div className="px-4 py-2">
-          <h1 className={cn("text-lg font-bold truncate", isCollapsed && "hidden")}>{APP_NAME}</h1>
+          <h1 className={cn("text-lg font-bold truncate text-primary", isCollapsed && "hidden")}>{APP_NAME}</h1>
         </div>
       </SidebarHeader>
       <SidebarContent>
@@ -109,8 +109,8 @@ export function AppSidebar() {
                     <SidebarMenuItem key={item.title} className="relative">
                       <SidebarMenuButton
                         className={cn(
-                          "gap-3 px-4 py-2.5 cursor-pointer",
-                          parentActive && "bg-sidebar-accent",
+                          "h-11 rounded-xl gap-3 px-3 py-2.5 cursor-pointer",
+                          parentActive && "font-medium text-primary hover:text-primary",
                           isCollapsed && "justify-center px-0"
                         )}
                         onClick={() => toggleExpand(item.title)}
@@ -140,7 +140,7 @@ export function AppSidebar() {
                       {isCollapsed && hoveredItem === item.title && hoveredRect && typeof document !== "undefined"
                         ? createPortal(
                             <div
-                              className="z-[800] w-48 rounded-md border bg-popover p-1 shadow-lg"
+                              className="z-[800] w-48 rounded-xl border bg-popover p-1 shadow-lg"
                               style={{
                                 position: "fixed",
                                 left: hoveredRect.right + 4,
@@ -162,7 +162,7 @@ export function AppSidebar() {
                                   href={child.href}
                                   className={cn(
                                     "flex items-center gap-2 rounded-sm px-3 py-2 text-sm hover:bg-sidebar-accent",
-                                    isActive(child.href) && "bg-sidebar-accent font-medium"
+                                    isActive(child.href) && "bg-primary/10 font-medium text-primary"
                                   )}
                                 >
                                   {child.title}
@@ -180,8 +180,8 @@ export function AppSidebar() {
                             <li key={child.href}>
                               <SidebarMenuButton
                                 className={cn(
-                                  "gap-3 pl-4 pr-4 py-2 text-sm transition-colors hover:bg-sidebar-accent w-full",
-                                  isActive(child.href) && "bg-sidebar-accent font-medium border-l-2 border-primary -ml-[3px] pl-[15px]"
+                                  "h-9 rounded-lg gap-3 px-3 py-2 text-sm transition-colors hover:bg-sidebar-accent w-full",
+                                  isActive(child.href) && "bg-primary/10 font-medium text-primary hover:bg-primary/10 hover:text-primary"
                                 )}
                               >
                                 <Link href={child.href} className="flex items-center gap-3 w-full">
@@ -200,8 +200,8 @@ export function AppSidebar() {
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
                       className={cn(
-                        "gap-3 px-4 py-2.5 transition-colors hover:bg-sidebar-accent",
-                        isActive(item.href!) && "bg-sidebar-accent font-medium",
+                        "h-11 rounded-xl gap-3 px-3 py-2.5 transition-colors hover:bg-sidebar-accent",
+                        isActive(item.href!) && "bg-primary/10 font-medium text-primary hover:bg-primary/10 hover:text-primary",
                         isCollapsed && "justify-center px-0"
                       )}
                     >

@@ -1,14 +1,15 @@
 # supper-app
 
-App quản lý chi tiêu cá nhân. **Một git repo, ba dự án con** — sửa cả ba trong cùng một commit là chuyện bình thường:
+App quản lý chi tiêu cá nhân. **Một git repo, bốn dự án con** — sửa nhiều dự án trong cùng một commit là chuyện bình thường:
 
 | Thư mục | Là gì | Chạy bằng |
 |---|---|---|
 | `api/` | .NET 11 + PostgreSQL, phân tầng DDD | `dotnet run --project src/DDD.HttpApi.Host` → `:5177` |
 | `money_app/` | Flutter (Bloc + GetIt + Dio), app người dùng cuối | `flutter run -d chrome` |
-| `web-admin-module/` | Next.js + Yarn 4, trang quản trị | `yarn dev` |
+| `web-admin-module/` | Next.js + Yarn 4, trang quản trị | `yarn dev` → `:3000` |
+| `web-app/` | Next.js + Yarn 4, bản web cho người dùng cuối | `yarn dev` → `:3001` |
 
-Mỗi thư mục có `CLAUDE.md` riêng với chi tiết của stack đó, tự nạp khi bạn động vào file trong đó. File này chỉ giữ những gì **cắt ngang cả ba**.
+Mỗi thư mục có `CLAUDE.md` riêng với chi tiết của stack đó, tự nạp khi bạn động vào file trong đó. File này chỉ giữ những gì **cắt ngang các dự án**.
 
 ## Chạy thử nhanh
 

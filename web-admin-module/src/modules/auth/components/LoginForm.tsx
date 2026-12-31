@@ -51,7 +51,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
       {/* Root Error */}
       {form.formState.errors.root && (
-        <div className="p-3 rounded-md bg-destructive/10 text-destructive text-sm">
+        <div className="p-3 rounded-xl bg-destructive/10 text-destructive text-sm">
           {form.formState.errors.root.message as string}
         </div>
       )}
@@ -98,7 +98,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
           >
             {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>

@@ -21,7 +21,7 @@ export function RecentSubscriptionsCard({ subscriptions }: RecentSubscriptionsCa
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <TrendingUp className="h-5 w-5" />
+          <TrendingUp className="h-5 w-5 text-primary" />
           Recent Subscriptions
         </CardTitle>
       </CardHeader>

@@ -69,6 +69,13 @@ union thì `errors.<field>` của field chỉ có ở một nhánh sẽ không t
 `ForgotPasswordForm`, `ResetPasswordForm` và `ProfilePage` vẫn dùng `useState` với một
 biến `error` chung, chưa chuyển sang react-hook-form.
 
+## Giao diện giống app
+
+Màu, font Roboto và kiểu thẻ (bo 16px, bóng nhẹ, không viền) lấy theo `AppTheme` bên `money_app/`, khai ở
+`src/styles/globals.css`. Dùng token (`bg-card`, `text-primary`, `text-success`, `text-warning`,
+`text-destructive`), **đừng viết `bg-white`, `text-gray-500`, `bg-green-100`**: giao diện tối sẽ ra ô trắng.
+Nhãn trạng thái là chữ màu trên nền cùng màu 10%. Trang chưa đăng nhập dùng chung `AuthShell`.
+
 ## Cần biết
 
 **Response của API bọc trong `{ success, data, error, meta }`** — xem `CLAUDE.md` ở thư mục gốc.

@@ -32,7 +32,7 @@ export function CreateRolePage() {
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
-          <h1 className="text-2xl font-semibold">Create role</h1>
+          <h1 className="text-2xl font-bold">Create role</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             Define a new role and the permissions it grants.
           </p>

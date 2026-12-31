@@ -51,7 +51,7 @@ export function PermissionsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Permission Management</h1>
+        <h1 className="text-2xl font-bold">Permission Management</h1>
         <p className="text-sm text-muted-foreground mt-0.5">
           Permissions are defined by developers and synced via the database seeder.
           They cannot be created, edited, or deleted from the web admin.

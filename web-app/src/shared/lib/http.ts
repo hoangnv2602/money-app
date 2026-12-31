@@ -1,0 +1,127 @@
+import { API_BASE_URL } from "@/configs/constants"
+import { getDeviceId, getSession, setSession } from "./session"
+import type { ApiErrorBody, Paged } from "./types"
+
+interface Envelope {
+  data: unknown
+  error?: ApiErrorBody | null
+  meta?: { page: number; pageSize: number; total: number } | null
+}
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+    public body?: ApiErrorBody | null,
+  ) {
+    super(message)
+    this.name = "ApiError"
+  }
+}
+
+interface Options {
+  method?: "GET" | "POST" | "PUT" | "DELETE"
+  body?: unknown
+  /** false cho đăng nhập: 401 ở đó là sai mật khẩu, không phải hết phiên. */
+  auth?: boolean
+}
+
+async function send(path: string, { method = "GET", body, auth = true }: Options): Promise<Response> {
+  const token = auth ? getSession()?.accessToken : undefined
+  try {
+    return await fetch(`${API_BASE_URL}/api${path}`, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        // Server dựa vào đây để báo cho các máy khác mà không báo lại chính máy vừa ghi.
+        "X-Device-Id": getDeviceId(),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+  } catch {
+    throw new ApiError("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.", 0)
+  }
+}
+
+async function readEnvelope(response: Response): Promise<Envelope | null> {
+  const text = await response.text()
+  if (!text) return null
+  try {
+    return JSON.parse(text) as Envelope
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Đổi token mới. API huỷ refresh token cũ ngay khi dùng, nên hai lời gọi cùng lúc (kể cả ở
+ * hai tab) mà cùng gửi một token thì lời gọi sau bị đá ra khỏi phiên. Khoá theo trình duyệt,
+ * và vào được khoá rồi thì xem tab khác đã đổi xong chưa.
+ */
+async function refresh(usedToken: string): Promise<boolean> {
+  const run = async () => {
+    const session = getSession()
+    if (!session) return false
+    if (session.accessToken !== usedToken) return true
+
+    const response = await send("/auth/refresh", {
+      method: "POST",
+      body: { refreshToken: session.refreshToken },
+      auth: false,
+    })
+    if (response.status === 401) {
+      setSession(null)
+      return false
+    }
+    // Máy chủ đang lỗi thì không phải hết phiên, đừng đăng xuất người dùng.
+    if (!response.ok) throw new ApiError("Máy chủ đang bận, vui lòng thử lại.", response.status)
+
+    const data = (await readEnvelope(response))?.data as { accessToken: string; refreshToken: string }
+    setSession({ ...session, accessToken: data.accessToken, refreshToken: data.refreshToken })
+    return true
+  }
+
+  return navigator.locks ? navigator.locks.request("session-refresh", run) : run()
+}
+
+async function request(path: string, options: Options = {}): Promise<Envelope | null> {
+  const usedToken = getSession()?.accessToken
+  let response = await send(path, options)
+
+  if (response.status === 401 && options.auth !== false && usedToken && (await refresh(usedToken))) {
+    response = await send(path, options)
+  }
+
+  const envelope = await readEnvelope(response)
+  if (!response.ok) {
+    throw new ApiError(
+      envelope?.error?.message ?? `Có lỗi xảy ra (mã ${response.status}). Vui lòng thử lại.`,
+      response.status,
+      envelope?.error,
+    )
+  }
+  return envelope
+}
+
+export const http = {
+  get: async <T>(path: string) => (await request(path))?.data as T,
+  getPaged: async <T>(path: string): Promise<Paged<T>> => {
+    const envelope = await request(path)
+    return {
+      items: (envelope?.data ?? []) as T[],
+      total: envelope?.meta?.total ?? 0,
+      page: envelope?.meta?.page ?? 1,
+      pageSize: envelope?.meta?.pageSize ?? 0,
+    }
+  },
+  post: async <T>(path: string, body: unknown, options?: Pick<Options, "auth">) =>
+    (await request(path, { method: "POST", body, ...options }))?.data as T,
+  put: async <T>(path: string, body: unknown) => (await request(path, { method: "PUT", body }))?.data as T,
+  delete: async (path: string) => {
+    await request(path, { method: "DELETE" })
+  },
+}
+
+export const errorMessage = (error: unknown) =>
+  error instanceof ApiError ? error.message : "Có lỗi xảy ra. Vui lòng thử lại."

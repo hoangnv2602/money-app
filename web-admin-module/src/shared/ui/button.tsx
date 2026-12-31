@@ -7,11 +7,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 hover:shadow-md active:scale-[0.98]",
-        outline: "border-border bg-background hover:bg-accent hover:text-accent-foreground shadow-sm hover:shadow-md active:scale-[0.98]",
-        secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80 active:scale-[0.98]",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98]",
+        outline: "border-border bg-card hover:bg-accent hover:text-accent-foreground active:scale-[0.98]",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 active:scale-[0.98]",
         ghost: "hover:bg-accent hover:text-accent-foreground",
-        destructive: "bg-destructive/10 text-destructive shadow-sm hover:bg-destructive/20 hover:shadow-md active:scale-[0.98]",
+        destructive: "bg-destructive/10 text-destructive hover:bg-destructive/20 active:scale-[0.98]",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

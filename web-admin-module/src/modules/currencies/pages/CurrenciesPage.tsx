@@ -144,7 +144,7 @@ export function CurrenciesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Đơn vị tiền tệ</h1>
+          <h1 className="text-2xl font-bold">Đơn vị tiền tệ</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Quản lý danh sách đơn vị tiền tệ hiện trong bảng chọn khi người dùng tạo ví.
           </p>

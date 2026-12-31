@@ -99,7 +99,7 @@ export function AdminUsersPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold">Admin User Management</h1>
+        <h1 className="text-2xl font-bold">Admin User Management</h1>
         <p className="text-sm text-muted-foreground mt-0.5">
           Manage system administrators and their access
         </p>

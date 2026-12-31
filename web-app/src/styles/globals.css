@@ -1,0 +1,71 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Bảng màu lấy đúng từ AppTheme của app Flutter: hai bản phải trông như một sản phẩm. */
+:root {
+  --background: #f8fafc;
+  --card: #ffffff;
+  --subtle: #f1f5f9;
+  --border: #e2e8f0;
+  --foreground: #1e293b;
+  --muted: #64748b;
+  --primary: #6366f1;
+  /* Chữ xanh/đỏ đậm hơn màu nền của app: #22c55e trên nền trắng chỉ đạt tương phản 2,3:1, đọc không nổi. */
+  --income: #16a34a;
+  --expense: #dc2626;
+  --warning: #b45309;
+}
+
+.dark {
+  --background: #0f172a;
+  --card: #1e293b;
+  --subtle: #2b3950;
+  --border: #3b4a61;
+  --foreground: #f1f5f9;
+  --muted: #9fb0c7;
+  --primary: #7c82f6;
+  --income: #4ade80;
+  --expense: #f87171;
+  --warning: #fbbf24;
+}
+
+@theme inline {
+  --font-sans: var(--font-roboto), system-ui, sans-serif;
+  /* Bóng của `_cardDecoration` bên app. Thẻ không có viền. */
+  --shadow-card: 0 2px 10px rgb(0 0 0 / 0.05);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-income: var(--income);
+  --color-expense: var(--expense);
+  --color-warning: var(--warning);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}

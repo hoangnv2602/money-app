@@ -1,0 +1,124 @@
+"use client"
+
+import { ArrowDownLeft, ArrowUpRight } from "lucide-react"
+import type { ReactNode } from "react"
+import { useWallets } from "@/modules/wallets"
+import { MonthNav, useUrlFilters } from "@/shared/components/MonthNav"
+import { PageHeader } from "@/shared/components/PageHeader"
+import { Card, CardTitle, Empty, QueryView } from "@/shared/components/states"
+import { Button } from "@/shared/ui/button"
+import { Select } from "@/shared/ui/field"
+import { formatMoney, formatSigned } from "@/shared/utils/money"
+import { useTransactionDialog } from "./TransactionDialog"
+import { TransactionList } from "./TransactionList"
+import { PAGE_SIZE, useTotals, useTransactions, type TransactionTotals } from "./transactions.api"
+
+const Line = ({ label, value, tone, icon }: { label: string; value: string; tone?: string; icon?: ReactNode }) => (
+  <div className="flex flex-wrap justify-between gap-x-3 text-sm">
+    <dt className="flex items-center gap-1.5 text-muted">
+      {icon}
+      {label}
+    </dt>
+    <dd className={`font-bold ${tone ?? ""}`}>{value}</dd>
+  </div>
+)
+
+/** Chuyển ví và điều chỉnh không phải thu chi, nhưng danh sách có hiện nên phần tổng phải giải thích được. */
+function Totals({ totals, mixed }: { totals: TransactionTotals; mixed: boolean }) {
+  const { currency } = totals
+  const lines = [
+    { label: "Chuyển đến", amount: totals.totalTransferIn, incoming: true },
+    { label: "Chuyển đi", amount: totals.totalTransferOut, incoming: false },
+    { label: "Điều chỉnh tăng", amount: totals.totalAdjustmentIncrease, incoming: true },
+    { label: "Điều chỉnh giảm", amount: totals.totalAdjustmentDecrease, incoming: false },
+  ].filter((line) => line.amount > 0)
+
+  return (
+    <dl className="flex flex-col gap-3">
+      <Line label="Tiền vào" value={formatMoney(totals.totalIncome, currency)} tone="text-income" icon={<ArrowDownLeft aria-hidden className="size-4 text-income" />} />
+      <Line label="Tiền ra" value={formatMoney(totals.totalExpense, currency)} tone="text-expense" icon={<ArrowUpRight aria-hidden className="size-4 text-expense" />} />
+      <div className="border-t pt-3">
+        <Line label="Chênh lệch" value={formatSigned(totals.netAmount, currency, totals.netAmount > 0)} />
+      </div>
+      {lines.map((line) => (
+        <Line key={line.label} label={line.label} value={formatSigned(line.amount, currency, line.incoming)} tone="text-muted" />
+      ))}
+      {mixed && <p className="text-xs text-muted">Chỉ tính giao dịch bằng {currency}. Chọn từng ví để xem loại tiền khác.</p>}
+    </dl>
+  )
+}
+
+export function TransactionsPage() {
+  const { params, month, set } = useUrlFilters()
+  const walletId = params.get("walletId")
+  const page = Math.max(1, Number(params.get("page")) || 1)
+
+  const { openNew } = useTransactionDialog()
+  const { data: wallets } = useWallets()
+  const query = useTransactions(month, walletId, page)
+  const totals = useTotals(month, walletId)
+
+  const mixed = !walletId && !!totals.data && !!wallets?.some((w) => w.sharePermission == null && w.currency !== totals.data.currency)
+
+  return (
+    <>
+      <PageHeader title="Sổ giao dịch">
+        <Select
+          aria-label="Lọc theo ví"
+          className="w-auto max-w-56"
+          value={walletId ?? ""}
+          onChange={(event) => set({ walletId: event.target.value || null, page: null })}
+        >
+          <option value="">Tất cả ví của tôi</option>
+          {wallets?.map((wallet) => (
+            <option key={wallet.id} value={wallet.id}>
+              {wallet.name}
+            </option>
+          ))}
+        </Select>
+        <MonthNav month={month} onChange={(key) => set({ month: key, page: null })} />
+      </PageHeader>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="min-w-0 lg:order-first">
+          <QueryView query={query} rows={8}>
+            {({ items, total }) =>
+              total === 0 ? (
+                <Card>
+                  <Empty action={<Button onClick={() => openNew(walletId)}>Thêm giao dịch</Button>}>
+                    Chưa có giao dịch nào trong tháng {month.month}/{month.year}.
+                  </Empty>
+                </Card>
+              ) : (
+                <>
+                  <TransactionList items={items} />
+                  {total > PAGE_SIZE && (
+                    <nav aria-label="Phân trang" className="mt-4 flex items-center justify-between text-sm">
+                      <Button variant="outline" disabled={page <= 1} onClick={() => set({ page: String(page - 1) })}>
+                        Mới hơn
+                      </Button>
+                      <span className="text-muted">
+                        Trang {page}/{Math.ceil(total / PAGE_SIZE)}
+                      </span>
+                      <Button variant="outline" disabled={page * PAGE_SIZE >= total} onClick={() => set({ page: String(page + 1) })}>
+                        Cũ hơn
+                      </Button>
+                    </nav>
+                  )}
+                </>
+              )
+            }
+          </QueryView>
+        </div>
+        <Card className="order-first lg:sticky lg:top-8">
+          <CardTitle>
+            Tháng {month.month}/{month.year}
+          </CardTitle>
+          <QueryView query={totals} rows={2}>
+            {(data) => <Totals totals={data} mixed={mixed} />}
+          </QueryView>
+        </Card>
+      </div>
+    </>
+  )
+}

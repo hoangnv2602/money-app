@@ -1,0 +1,195 @@
+"use client"
+
+import { useQuery } from "@tanstack/react-query"
+import Link from "next/link"
+import { BudgetRow, useBudgets } from "@/modules/budgets"
+import { CategoryIcon, useCategories } from "@/modules/categories"
+import { TransactionRow, type Transaction } from "@/modules/transactions"
+import { isShared, TotalBalance, useWallets, WalletIcon } from "@/modules/wallets"
+import { MonthNav, useUrlFilters } from "@/shared/components/MonthNav"
+import { PageHeader } from "@/shared/components/PageHeader"
+import { Card, Empty, ProgressBar, QueryView, Section } from "@/shared/components/states"
+import { http } from "@/shared/lib/http"
+import { withQuery } from "@/shared/lib/query"
+import { formatMoney, formatSigned } from "@/shared/utils/money"
+import { monthKey, type Month } from "@/shared/utils/month"
+
+interface Overview {
+  month: number
+  year: number
+  currency: string
+  totalIncome: number
+  totalExpense: number
+  netAmount: number
+  previousMonthExpense: number
+  averageDailyExpense: number
+  topSpending: {
+    categoryId: string
+    categoryName: string
+    categoryIcon?: string | null
+    categoryColor?: string | null
+    amount: number
+    percent: number
+  }[]
+  recentTransactions: Transaction[]
+}
+
+const useOverview = ({ year, month }: Month) =>
+  useQuery({
+    queryKey: ["overview", year, month],
+    queryFn: () => http.get<Overview>(withQuery("/transactions/overview", { year, month })),
+  })
+
+const More = ({ href, children }: { href: string; children: string }) => (
+  <Link href={href} className="text-sm font-medium text-primary hover:underline">
+    {children}
+  </Link>
+)
+
+const Row = ({ label, value, tone }: { label: string; value: string; tone?: string }) => (
+  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+    <dt className="text-sm text-muted">{label}</dt>
+    <dd className={`font-bold ${tone ?? ""}`}>{value}</dd>
+  </div>
+)
+
+function WalletsSection() {
+  const query = useWallets()
+  return (
+    <Section title="Ví của tôi" action={<More href="/wallets">Xem tất cả</More>}>
+      <QueryView query={query} rows={2}>
+        {(wallets) => (
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3">
+            {wallets
+              .filter((wallet) => wallet.isActive && !isShared(wallet))
+              .map((wallet) => (
+                <li key={wallet.id}>
+                  <Link
+                    href={`/transactions?walletId=${wallet.id}`}
+                    className="flex h-full flex-col rounded-xl bg-card p-3 shadow-card transition hover:ring-2 hover:ring-primary/40"
+                  >
+                    <WalletIcon wallet={wallet} />
+                    <span className="mt-2.5 truncate text-xs text-muted">{wallet.name}</span>
+                    <span className="text-sm font-bold wrap-anywhere">{formatMoney(wallet.balance, wallet.currency)}</span>
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        )}
+      </QueryView>
+    </Section>
+  )
+}
+
+function BudgetsSection({ month }: { month: Month }) {
+  const query = useBudgets(month)
+  const { data: categories } = useCategories()
+  return (
+    <Section title="Ngân sách gần hết nhất" action={<More href={`/budgets?month=${monthKey(month)}`}>Xem tất cả</More>}>
+      <Card>
+        <QueryView query={query}>
+          {(budgets) =>
+            budgets.length === 0 ? (
+              <Empty>Chưa đặt ngân sách nào cho tháng này.</Empty>
+            ) : (
+              <ul className="flex flex-col gap-5">
+                {[...budgets]
+                  .sort((a, b) => b.usagePercent - a.usagePercent)
+                  .slice(0, 3)
+                  .map((budget) => (
+                    <li key={budget.id}>
+                      <BudgetRow budget={budget} category={categories?.find((c) => c.id === budget.categoryId)} />
+                    </li>
+                  ))}
+              </ul>
+            )
+          }
+        </QueryView>
+      </Card>
+    </Section>
+  )
+}
+
+export function OverviewPage() {
+  const { month, set } = useUrlFilters()
+  const query = useOverview(month)
+
+  return (
+    <>
+      <PageHeader title="Tổng quan">
+        <MonthNav month={month} onChange={(key) => set({ month: key })} />
+      </PageHeader>
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <TotalBalance />
+          <WalletsSection />
+
+          <Section title="Chi tiêu nhiều nhất">
+            <Card>
+              <QueryView query={query}>
+                {(data) =>
+                  data.topSpending.length === 0 ? (
+                    <Empty>Chưa có khoản chi nào trong tháng này.</Empty>
+                  ) : (
+                    <ul className="flex flex-col gap-4">
+                      {data.topSpending.map((item) => (
+                        <li key={item.categoryId} className="flex items-center gap-3">
+                          <CategoryIcon icon={item.categoryIcon} color={item.categoryColor} />
+                          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                            <span className="truncate text-sm font-medium">{item.categoryName}</span>
+                            <ProgressBar
+                              percent={item.percent}
+                              color={item.categoryColor || "var(--primary)"}
+                              label={`Tỉ lệ chi của ${item.categoryName}`}
+                            />
+                          </div>
+                          <div className="min-w-24 text-right">
+                            <p className="text-sm font-bold">{formatMoney(item.amount, data.currency)}</p>
+                            <p className="text-xs text-muted">{Math.round(item.percent)}%</p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )
+                }
+              </QueryView>
+            </Card>
+          </Section>
+
+          <Section title="Giao dịch gần đây" action={<More href="/transactions">Xem tất cả</More>}>
+            <Card className="p-2">
+              <QueryView query={query}>
+                {(data) =>
+                  data.recentTransactions.length === 0 ? (
+                    <Empty>Chưa có giao dịch nào.</Empty>
+                  ) : (
+                    data.recentTransactions.map((tx) => <TransactionRow key={tx.id} tx={tx} showDate />)
+                  )
+                }
+              </QueryView>
+            </Card>
+          </Section>
+        </div>
+        <div className="flex min-w-0 flex-col gap-6">
+          <Section title={`Tháng ${month.month}/${month.year}`}>
+            <Card>
+              <QueryView query={query} rows={2}>
+                {(data) => (
+                  <dl className="flex flex-col gap-2.5">
+                    <Row label="Tiền vào" value={formatMoney(data.totalIncome, data.currency)} tone="text-income" />
+                    <Row label="Tiền ra" value={formatMoney(data.totalExpense, data.currency)} tone="text-expense" />
+                    <div className="border-t pt-2.5">
+                      <Row label="Chênh lệch" value={formatSigned(data.netAmount, data.currency, data.netAmount > 0)} />
+                    </div>
+                    <Row label="Tháng trước chi" value={formatMoney(data.previousMonthExpense, data.currency)} tone="text-muted" />
+                  </dl>
+                )}
+              </QueryView>
+            </Card>
+          </Section>
+          <BudgetsSection month={month} />
+        </div>
+      </div>
+    </>
+  )
+}

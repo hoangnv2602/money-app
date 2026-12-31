@@ -1,0 +1,46 @@
+const format = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 })
+
+/** "1.234.567 đ", còn loại tiền khác thì ghi mã: "735 USD". Dấu trừ viết liền số. */
+export function formatMoney(amount: number, currency: string): string {
+  return `${format.format(amount)} ${currency === "VND" ? "đ" : currency}`
+}
+
+export function formatSigned(amount: number, currency: string, incoming: boolean): string {
+  const text = formatMoney(Math.abs(amount), currency)
+  if (amount === 0) return text
+  return incoming ? `+${text}` : `-${text}`
+}
+
+/**
+ * Chuỗi thô của ô số tiền: chỉ có chữ số và nhiều nhất một dấu chấm thập phân ("1234.5").
+ *
+ * Trên màn hình thì dấu chấm ngăn hàng nghìn, dấu phẩy là phần lẻ. `typedDot` là khi người
+ * dùng vừa gõ phím chấm: với tiền đồng đó là thói quen ngăn hàng nghìn nên bỏ qua, với đô la
+ * đó là phần lẻ — bỏ qua thì 12.5 thành 125 mà không ai hay.
+ */
+export function parseAmountInput(text: string, currency: string, typedDot = false, caret = text.length): string {
+  let source = text
+  if (typedDot && currency !== "VND" && !text.includes(",")) {
+    source = `${text.slice(0, caret - 1)},${text.slice(caret)}`
+  }
+
+  const [whole, ...rest] = source.replace(/[^\d,]/g, "").split(",")
+  const digits = whole.replace(/^0+(?=\d)/, "").slice(0, 15)
+  if (rest.length === 0) return digits
+  return `${digits || "0"}.${rest.join("").slice(0, 2)}`
+}
+
+/** Số dán từ nơi khác: "12.50" là mười hai rưỡi, không phải một nghìn hai trăm rưỡi. */
+export function parsePastedAmount(text: string): string {
+  const value = text.trim().replace(/[^\d.,]/g, "")
+  const decimal = /^(.*)[.,](\d{1,2})$/.exec(value)
+  const whole = (decimal ? decimal[1] : value).replace(/[.,]/g, "").replace(/^0+(?=\d)/, "").slice(0, 15)
+  return decimal ? `${whole || "0"}.${decimal[2]}` : whole
+}
+
+export function displayAmountInput(raw: string): string {
+  if (!raw) return ""
+  const [whole, fraction] = raw.split(".")
+  const grouped = whole.replace(/\B(?=(\d{3})+$)/g, ".")
+  return fraction === undefined ? grouped : `${grouped},${fraction}`
+}

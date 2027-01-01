@@ -28,6 +28,8 @@ class _PinPageState extends State<PinPage> {
   /// Mã vừa nhập lần đầu, chờ nhập lại cho khớp.
   String? _firstPin;
 
+  int _length = AppLockCubit.defaultPinLength;
+
   Future<String?> _confirmCurrent(String pin) async {
     if (!await _cubit.tryPin(pin)) return mounted ? AppLocalizations.of(context)!.wrongPin : null;
     if (mounted) Navigator.pop(context, true);
@@ -73,13 +75,26 @@ class _PinPageState extends State<PinPage> {
             child: BlocBuilder<AppLockCubit, AppLockState>(
               bloc: _cubit,
               builder: (context, state) => widget._creating
-                  ? PinEntry(
-                      title: _firstPin == null ? l10n.createPin : l10n.repeatPin,
-                      hint: _firstPin == null ? l10n.createPinHint : l10n.repeatPinHint,
-                      onCompleted: _create,
+                  ? Column(
+                      children: [
+                        PinEntry(
+                          // Đổi độ dài thì bỏ những số đang gõ dở.
+                          key: ValueKey(_length),
+                          title: _firstPin == null ? l10n.createPin : l10n.repeatPin,
+                          hint: _firstPin == null ? l10n.createPinHint : l10n.repeatPinHint,
+                          length: _length,
+                          onCompleted: _create,
+                        ),
+                        if (_firstPin == null)
+                          TextButton(
+                            onPressed: () => setState(() => _length = _length == 6 ? 4 : 6),
+                            child: Text(_length == 6 ? l10n.useFourDigitPin : l10n.useSixDigitPin),
+                          ),
+                      ],
                     )
                   : PinEntry(
                       title: l10n.enterCurrentPin,
+                      length: _cubit.pinLength,
                       retryAt: state.retryAt,
                       onCompleted: _confirmCurrent,
                     ),

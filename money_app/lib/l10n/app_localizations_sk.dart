@@ -2146,13 +2146,19 @@ class AppLocalizationsSk extends AppLocalizations {
   String get createPin => 'Vytvoriť PIN';
 
   @override
-  String get createPinHint => 'Zvoľte 6 číslic, ktoré poznáte len vy';
+  String get createPinHint => 'Zvoľte číslice, ktoré poznáte len vy';
 
   @override
   String get repeatPin => 'Zopakujte PIN';
 
   @override
-  String get repeatPinHint => 'Zadajte znova rovnakých 6 číslic';
+  String get repeatPinHint => 'Zadajte znova rovnaké číslice';
+
+  @override
+  String get useFourDigitPin => 'Použiť štvormiestny PIN';
+
+  @override
+  String get useSixDigitPin => 'Použiť šesťmiestny PIN';
 
   @override
   String get enterPin => 'Zadajte PIN';

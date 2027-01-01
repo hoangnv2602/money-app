@@ -2111,13 +2111,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get createPin => 'Buat PIN';
 
   @override
-  String get createPinHint => 'Pilih 6 digit yang hanya Anda ketahui';
+  String get createPinHint => 'Pilih angka yang hanya Anda ketahui';
 
   @override
   String get repeatPin => 'Ulangi PIN';
 
   @override
-  String get repeatPinHint => 'Masukkan lagi 6 digit yang sama';
+  String get repeatPinHint => 'Masukkan lagi angka yang sama';
+
+  @override
+  String get useFourDigitPin => 'Gunakan PIN 4 digit';
+
+  @override
+  String get useSixDigitPin => 'Gunakan PIN 6 digit';
 
   @override
   String get enterPin => 'Masukkan PIN';

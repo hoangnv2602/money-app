@@ -10,14 +10,19 @@ import '../../../core/constants/app_constants.dart';
 ///
 /// Số lần sai cũng phải lưu xuống: chỉ giữ trong bộ nhớ thì tắt app mở lại là được thử tiếp.
 class AppLockStore {
-  /// Mã PIN chỉ có một triệu khả năng, băm một lượt thì dò ra ngay nếu vùng lưu trữ bị lộ.
+  /// Mã PIN chỉ có vài nghìn tới một triệu khả năng, băm một lượt thì dò ra ngay nếu vùng lưu trữ bị lộ.
   static const int _hashRounds = 10000;
 
   final FlutterSecureStorage _storage;
 
   AppLockStore(this._storage);
 
-  Future<bool> hasPin() async => await _storage.read(key: StorageKeys.appLockPin) != null;
+  /// Số chữ số của mã đang đặt; null là chưa đặt. Bản cũ chỉ có mã 6 số và không ghi độ dài.
+  Future<int?> pinLength() async {
+    final parts = (await _storage.read(key: StorageKeys.appLockPin))?.split(':');
+    if (parts == null) return null;
+    return parts.length == 3 ? int.parse(parts[2]) : 6;
+  }
 
   Future<bool> hasSession() async {
     final token = await _storage.read(key: StorageKeys.authToken);
@@ -27,12 +32,12 @@ class AppLockStore {
   Future<void> savePin(String pin) async {
     final random = Random.secure();
     final salt = base64Encode(List.generate(16, (_) => random.nextInt(256)));
-    await _storage.write(key: StorageKeys.appLockPin, value: '$salt:${_hash(pin, salt)}');
+    await _storage.write(key: StorageKeys.appLockPin, value: '$salt:${_hash(pin, salt)}:${pin.length}');
   }
 
   Future<bool> matches(String pin) async {
     final parts = (await _storage.read(key: StorageKeys.appLockPin))?.split(':');
-    return parts != null && parts.length == 2 && _hash(pin, parts[0]) == parts[1];
+    return parts != null && parts.length >= 2 && _hash(pin, parts[0]) == parts[1];
   }
 
   Future<bool> readBiometric() async =>

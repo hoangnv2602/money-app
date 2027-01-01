@@ -2139,13 +2139,19 @@ class AppLocalizationsUk extends AppLocalizations {
   String get createPin => 'Створіть PIN-код';
 
   @override
-  String get createPinHint => 'Виберіть 6 цифр, які знаєте лише ви';
+  String get createPinHint => 'Виберіть цифри, які знаєте лише ви';
 
   @override
   String get repeatPin => 'Повторіть PIN-код';
 
   @override
-  String get repeatPinHint => 'Введіть ті самі 6 цифр ще раз';
+  String get repeatPinHint => 'Введіть ті самі цифри ще раз';
+
+  @override
+  String get useFourDigitPin => 'Використати PIN-код із 4 цифр';
+
+  @override
+  String get useSixDigitPin => 'Використати PIN-код із 6 цифр';
 
   @override
   String get enterPin => 'Введіть PIN-код';

@@ -91,6 +91,7 @@ class _LockScreenState extends State<LockScreen> {
           const SizedBox(height: 16),
           PinEntry(
             title: l10n.enterPin,
+            length: _cubit.pinLength,
             retryAt: state.retryAt,
             onBiometric: state.biometric ? _askBiometric : null,
             onCompleted: (pin) async => await _cubit.tryPin(pin) ? null : l10n.wrongPin,

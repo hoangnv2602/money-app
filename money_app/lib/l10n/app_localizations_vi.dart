@@ -2035,13 +2035,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get createPin => 'Đặt mã PIN';
 
   @override
-  String get createPinHint => 'Chọn 6 số chỉ mình bạn biết';
+  String get createPinHint => 'Chọn những số chỉ mình bạn biết';
 
   @override
   String get repeatPin => 'Nhập lại mã PIN';
 
   @override
-  String get repeatPinHint => 'Nhập đúng 6 số bạn vừa chọn';
+  String get repeatPinHint => 'Nhập lại đúng những số vừa chọn';
+
+  @override
+  String get useFourDigitPin => 'Dùng mã 4 số';
+
+  @override
+  String get useSixDigitPin => 'Dùng mã 6 số';
 
   @override
   String get enterPin => 'Nhập mã PIN';

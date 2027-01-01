@@ -2117,13 +2117,19 @@ class AppLocalizationsSv extends AppLocalizations {
   String get createPin => 'Skapa en PIN-kod';
 
   @override
-  String get createPinHint => 'Välj 6 siffror som bara du känner till';
+  String get createPinHint => 'Välj siffror som bara du känner till';
 
   @override
   String get repeatPin => 'Upprepa PIN-koden';
 
   @override
-  String get repeatPinHint => 'Ange samma 6 siffror igen';
+  String get repeatPinHint => 'Ange samma siffror igen';
+
+  @override
+  String get useFourDigitPin => 'Använd en 4-siffrig PIN-kod';
+
+  @override
+  String get useSixDigitPin => 'Använd en 6-siffrig PIN-kod';
 
   @override
   String get enterPin => 'Ange PIN-kod';

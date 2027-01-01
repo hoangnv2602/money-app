@@ -2133,13 +2133,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createPin => 'Créer un code PIN';
 
   @override
-  String get createPinHint => 'Choisissez 6 chiffres que vous seul connaissez';
+  String get createPinHint =>
+      'Choisissez des chiffres que vous seul connaissez';
 
   @override
   String get repeatPin => 'Répétez le code PIN';
 
   @override
-  String get repeatPinHint => 'Saisissez à nouveau les 6 mêmes chiffres';
+  String get repeatPinHint => 'Saisissez à nouveau les mêmes chiffres';
+
+  @override
+  String get useFourDigitPin => 'Utiliser un code PIN à 4 chiffres';
+
+  @override
+  String get useSixDigitPin => 'Utiliser un code PIN à 6 chiffres';
 
   @override
   String get enterPin => 'Saisissez le code PIN';

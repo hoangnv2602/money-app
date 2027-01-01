@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../domain/entities/transaction.dart';
+import '../../../../core/utils/map_in_chunks.dart';
 import '../../../../core/utils/money.dart';
 
 abstract class TransactionLocalDataSource {
@@ -9,6 +10,7 @@ abstract class TransactionLocalDataSource {
     String? walletId,
     DateTime? startDate,
     DateTime? endDate,
+    int? limit,
   });
   Future<Transaction?> getTransaction(String id);
   /// [isSynced] false = bản ghi do người dùng tạo tại máy, chưa đẩy lên được.
@@ -35,6 +37,7 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
     String? walletId,
     DateTime? startDate,
     DateTime? endDate,
+    int? limit,
   }) async {
     final query = _database.select(_database.transactionsTable)
       ..orderBy([(tbl) => OrderingTerm.desc(tbl.transactionDate)]);
@@ -57,9 +60,22 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
       query.where((tbl) => tbl.transactionDate.isSmallerOrEqualValue(endDate));
     }
 
-    final rows = await query.get();
+    if (limit != null) query.limit(limit);
+
+    // `query.get()` dựng mọi bản ghi một hơi; lấy dòng thô về rồi dựng dần thì màn hình không đứng.
+    final context = query.constructQuery();
+    final rows = await _database
+        .customSelect(
+          context.sql,
+          variables: context.introducedVariables,
+          readsFrom: {_database.transactionsTable, _database.walletsTable},
+        )
+        .get();
     final names = await _loadNames();
-    return rows.map((row) => _toTransaction(row, names)).toList();
+    return mapInChunks(
+      rows,
+      (row) => _toTransaction(_database.transactionsTable.map(row.data), names),
+    );
   }
 
   @override

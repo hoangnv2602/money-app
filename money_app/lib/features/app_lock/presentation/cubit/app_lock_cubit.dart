@@ -9,7 +9,7 @@ part 'app_lock_state.dart';
 
 /// Khoá app bằng mã PIN, kèm vân tay hoặc khuôn mặt nếu người dùng bật.
 class AppLockCubit extends SafeCubit<AppLockState> {
-  static const int pinLength = 6;
+  static const int defaultPinLength = 6;
 
   /// Rời app ngắn hơn mức này thì không hỏi lại: chép mã trong email rồi quay về là
   /// chuyện thường, lần nào cũng hỏi thì người dùng tắt khoá luôn.
@@ -25,6 +25,10 @@ class AppLockCubit extends SafeCubit<AppLockState> {
 
   DateTime? _leftAt;
 
+  /// Số chữ số của mã đang đặt: 4 hoặc 6, đủ số là tự kiểm nên màn khoá phải biết trước.
+  int get pinLength => _pinLength;
+  int _pinLength = defaultPinLength;
+
   AppLockCubit(this._store, this._biometricAuth, {DateTime Function() now = DateTime.now})
     : _now = now,
       super(const AppLockState());
@@ -32,7 +36,9 @@ class AppLockCubit extends SafeCubit<AppLockState> {
   /// Gọi trước khung hình đầu tiên, không thì số dư loé lên rồi mới bị che.
   Future<void> load() async {
     try {
-      if (!await _store.hasPin()) return;
+      final pinLength = await _store.pinLength();
+      if (pinLength == null) return;
+      _pinLength = pinLength;
 
       emit(
         AppLockState(
@@ -51,6 +57,7 @@ class AppLockCubit extends SafeCubit<AppLockState> {
 
   Future<void> enable(String pin) async {
     await _store.savePin(pin);
+    _pinLength = pin.length;
     await _store.clearFailures();
     emit(AppLockState(enabled: true, biometric: state.biometric));
   }

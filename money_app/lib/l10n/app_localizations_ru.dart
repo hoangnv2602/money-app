@@ -2141,13 +2141,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createPin => 'Создайте PIN-код';
 
   @override
-  String get createPinHint => 'Выберите 6 цифр, которые знаете только вы';
+  String get createPinHint => 'Выберите цифры, которые знаете только вы';
 
   @override
   String get repeatPin => 'Повторите PIN-код';
 
   @override
-  String get repeatPinHint => 'Введите те же 6 цифр ещё раз';
+  String get repeatPinHint => 'Введите те же цифры ещё раз';
+
+  @override
+  String get useFourDigitPin => 'Использовать PIN-код из 4 цифр';
+
+  @override
+  String get useSixDigitPin => 'Использовать PIN-код из 6 цифр';
 
   @override
   String get enterPin => 'Введите PIN-код';

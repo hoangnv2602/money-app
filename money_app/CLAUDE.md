@@ -216,6 +216,9 @@ nhau cho cùng một tháng mà không ai biết bên nào sai.
 trên. Hai vế chuyển tiền thì vẫn nằm ngoài cả tiền vào lẫn tiền ra — chúng chỉ dời tiền
 giữa hai ví của cùng một người.
 
+`FinanceLocalDataSource.getRows` giữ lại kết quả tới khi SQLite báo có thay đổi (`total_changes()`), nên cứ gọi cho từng con số.
+Đọc danh sách dài ra màn hình thì qua `mapInChunks`: dựng vài nghìn đối tượng một hơi là máy yếu đứng hình.
+
 Hàm ở đây là hàm thuần, nhận và trả số nguyên phần trăm đơn vị, không đụng database.
 Sửa quy tắc ở một bên thì phải sửa cả bên kia, chụp lại fixture bằng
 `test/fixtures/capture_snapshot.py`, rồi chạy `test/finance_parity_test.dart` — bộ test
@@ -312,6 +315,8 @@ Trên iOS, địa chỉ mở app phải có `?homeWidget`, thiếu nó thì plug
 `features/app_lock/`. Lớp che (`AppLockGate`) nằm **trên** Navigator, gắn ở `builder` của `MaterialApp`, nên
 che được cả hộp thoại và thông báo mở màn mới cũng không chen lên trên. Hệ quả: trong `LockScreen` không
 gọi được `showDialog` hay `Navigator`.
+
+Mã PIN 4 hoặc 6 số, độ dài lưu kèm mã; mã đặt từ bản cũ không ghi độ dài là mã 6 số.
 
 Mã PIN là của tài khoản, không phải của máy: đăng xuất hoặc người khác đăng nhập thì phải xoá
 (`onSessionEnded`, `LocalDataOwner.onWiped`), không thì người sau bị khoá bằng mã của người trước.

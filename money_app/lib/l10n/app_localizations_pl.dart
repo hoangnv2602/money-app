@@ -2142,13 +2142,19 @@ class AppLocalizationsPl extends AppLocalizations {
   String get createPin => 'Utwórz PIN';
 
   @override
-  String get createPinHint => 'Wybierz 6 cyfr znanych tylko Tobie';
+  String get createPinHint => 'Wybierz cyfry znane tylko Tobie';
 
   @override
   String get repeatPin => 'Powtórz PIN';
 
   @override
-  String get repeatPinHint => 'Wpisz ponownie te same 6 cyfr';
+  String get repeatPinHint => 'Wpisz ponownie te same cyfry';
+
+  @override
+  String get useFourDigitPin => 'Użyj 4-cyfrowego kodu PIN';
+
+  @override
+  String get useSixDigitPin => 'Użyj 6-cyfrowego kodu PIN';
 
   @override
   String get enterPin => 'Wpisz PIN';

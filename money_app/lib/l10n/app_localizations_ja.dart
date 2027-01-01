@@ -2067,13 +2067,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get createPin => 'PINを作成';
 
   @override
-  String get createPinHint => '自分だけがわかる6桁の数字を決めてください';
+  String get createPinHint => '自分だけがわかる数字を決めてください';
 
   @override
   String get repeatPin => 'PINを再入力';
 
   @override
-  String get repeatPinHint => '同じ6桁をもう一度入力してください';
+  String get repeatPinHint => '同じ数字をもう一度入力してください';
+
+  @override
+  String get useFourDigitPin => '4桁のPINを使う';
+
+  @override
+  String get useSixDigitPin => '6桁のPINを使う';
 
   @override
   String get enterPin => 'PINを入力';

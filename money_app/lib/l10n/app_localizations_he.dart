@@ -2115,13 +2115,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get createPin => 'יצירת PIN';
 
   @override
-  String get createPinHint => 'יש לבחור 6 ספרות שרק לך ידועות';
+  String get createPinHint => 'יש לבחור ספרות שרק לך ידועות';
 
   @override
   String get repeatPin => 'הזנת ה-PIN שוב';
 
   @override
-  String get repeatPinHint => 'יש להזין שוב את אותן 6 ספרות';
+  String get repeatPinHint => 'יש להזין שוב את אותן ספרות';
+
+  @override
+  String get useFourDigitPin => 'שימוש ב-PIN בן 4 ספרות';
+
+  @override
+  String get useSixDigitPin => 'שימוש ב-PIN בן 6 ספרות';
 
   @override
   String get enterPin => 'הזנת PIN';

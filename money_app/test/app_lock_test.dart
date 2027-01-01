@@ -272,6 +272,39 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('đặt được mã 4 số, màn khoá chỉ chờ đủ 4 số', (tester) async {
+      await open(tester, locked: false);
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Dùng mã 4 số'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dùng mã 6 số'), findsOneWidget);
+
+      await type(tester, '1234');
+      expect(find.textContaining('quá dễ đoán'), findsOneWidget);
+      await type(tester, '2946');
+      expect(find.text('Dùng mã 6 số'), findsNothing);
+      await type(tester, '2946');
+      expect(cubit.state.enabled, isTrue);
+
+      final reopened = newCubit();
+      await reopened.load();
+      expect(reopened.pinLength, 4);
+      expect(await reopened.tryPin('2946'), isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    test('mã 6 số đặt từ bản cũ vẫn mở được', () async {
+      await newCubit().enable(pin);
+      final saved = (await storage.read(key: StorageKeys.appLockPin))!.split(':');
+      await storage.write(key: StorageKeys.appLockPin, value: '${saved[0]}:${saved[1]}');
+
+      final reopened = newCubit();
+      await reopened.load();
+      expect(reopened.pinLength, 6);
+      expect(await reopened.tryPin(pin), isTrue);
+    });
+
     testWidgets('app bị che khi rời đi trên điện thoại', (tester) async {
       await open(tester);
       await type(tester, pin);

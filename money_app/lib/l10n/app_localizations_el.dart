@@ -2134,13 +2134,19 @@ class AppLocalizationsEl extends AppLocalizations {
   String get createPin => 'Δημιουργία PIN';
 
   @override
-  String get createPinHint => 'Επίλεξε 6 ψηφία που ξέρεις μόνο εσύ';
+  String get createPinHint => 'Επίλεξε ψηφία που ξέρεις μόνο εσύ';
 
   @override
   String get repeatPin => 'Επανάληψη PIN';
 
   @override
-  String get repeatPinHint => 'Βάλε ξανά τα ίδια 6 ψηφία';
+  String get repeatPinHint => 'Βάλε ξανά τα ίδια ψηφία';
+
+  @override
+  String get useFourDigitPin => 'Χρήση PIN 4 ψηφίων';
+
+  @override
+  String get useSixDigitPin => 'Χρήση PIN 6 ψηφίων';
 
   @override
   String get enterPin => 'Βάλε το PIN';

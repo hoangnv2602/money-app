@@ -54,17 +54,16 @@ class HomeLocalDataSource {
 
     final categories = {for (final c in await _categories.getCategories()) c.id: c};
     final currencies = await _finance.walletCurrencies();
-    final past = await _transactions.getTransactions(endDate: now);
+    final inMonth = await _transactions.getTransactions(startDate: start, endDate: end);
+    final recent = await _transactions.getTransactions(endDate: now, limit: _recentCount);
 
     final byCategory = <String, double>{};
-    for (final tx in past) {
+    for (final tx in inMonth) {
       final categoryId = tx.categoryId;
       if (categoryId == null ||
           tx.excludeFromReport ||
           (tx.type != TransactionType.expense && tx.type != TransactionType.debtOut) ||
-          currencies[tx.walletId] != currency ||
-          tx.transactionDate.isBefore(start) ||
-          tx.transactionDate.isAfter(end)) {
+          currencies[tx.walletId] != currency) {
         continue;
       }
       // Danh mục con gộp vào danh mục cha, như GetTopSpendingAsync bên API.
@@ -105,7 +104,7 @@ class HomeLocalDataSource {
             percent: entry.value / expense * 100,
           ),
       ],
-      recentTransactions: past.take(_recentCount).toList(),
+      recentTransactions: recent,
       balances: [
         for (final MapEntry(key: code, value: (total, count)) in totals.entries)
           CurrencyTotal(currency: code, total: total, walletCount: count),

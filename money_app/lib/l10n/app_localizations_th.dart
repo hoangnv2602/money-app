@@ -2089,13 +2089,19 @@ class AppLocalizationsTh extends AppLocalizations {
   String get createPin => 'สร้าง PIN';
 
   @override
-  String get createPinHint => 'เลือกตัวเลข 6 หลักที่มีแต่คุณรู้';
+  String get createPinHint => 'เลือกตัวเลขที่มีแต่คุณรู้';
 
   @override
   String get repeatPin => 'กรอก PIN ซ้ำ';
 
   @override
-  String get repeatPinHint => 'กรอกตัวเลข 6 หลักเดิมอีกครั้ง';
+  String get repeatPinHint => 'กรอกตัวเลขเดิมอีกครั้ง';
+
+  @override
+  String get useFourDigitPin => 'ใช้ PIN 4 หลัก';
+
+  @override
+  String get useSixDigitPin => 'ใช้ PIN 6 หลัก';
 
   @override
   String get enterPin => 'กรอก PIN';

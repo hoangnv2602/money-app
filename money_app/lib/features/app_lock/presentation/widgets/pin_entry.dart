@@ -5,13 +5,13 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../cubit/app_lock_cubit.dart';
 
 /// Các chấm mã PIN và bàn phím số. Dùng bàn phím riêng thay vì bàn phím của máy: bàn phím
 /// máy có thể ghi nhớ hoặc gợi ý lại những gì vừa gõ.
 class PinEntry extends StatefulWidget {
   final String title;
   final String? hint;
+  final int length;
 
   /// Trả câu báo lỗi khi mã không dùng được; null là xong.
   final Future<String?> Function(String pin) onCompleted;
@@ -25,6 +25,7 @@ class PinEntry extends StatefulWidget {
     super.key,
     required this.title,
     this.hint,
+    required this.length,
     required this.onCompleted,
     this.retryAt,
     this.onBiometric,
@@ -77,14 +78,14 @@ class _PinEntryState extends State<PinEntry> {
   }
 
   Future<void> _press(String digit) async {
-    if (_checking || _secondsLeft > 0 || _pin.length >= AppLockCubit.pinLength) return;
+    if (_checking || _secondsLeft > 0 || _pin.length >= widget.length) return;
 
     HapticFeedback.selectionClick();
     setState(() {
       _pin += digit;
       _error = null;
     });
-    if (_pin.length < AppLockCubit.pinLength) return;
+    if (_pin.length < widget.length) return;
 
     _checking = true;
     final error = await widget.onCompleted(_pin);
@@ -127,11 +128,11 @@ class _PinEntryState extends State<PinEntry> {
         ],
         const SizedBox(height: 24),
         Semantics(
-          label: l10n.pinDigitsEntered(_pin.length, AppLockCubit.pinLength),
+          label: l10n.pinDigitsEntered(_pin.length, widget.length),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              for (var i = 0; i < AppLockCubit.pinLength; i++)
+              for (var i = 0; i < widget.length; i++)
                 Container(
                   width: 14,
                   height: 14,

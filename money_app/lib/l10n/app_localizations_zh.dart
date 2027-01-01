@@ -2046,13 +2046,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createPin => '创建 PIN 码';
 
   @override
-  String get createPinHint => '选择只有您知道的 6 位数字';
+  String get createPinHint => '选择只有您知道的数字';
 
   @override
   String get repeatPin => '再次输入 PIN 码';
 
   @override
-  String get repeatPinHint => '再次输入相同的 6 位数字';
+  String get repeatPinHint => '再次输入相同的数字';
+
+  @override
+  String get useFourDigitPin => '使用 4 位 PIN 码';
+
+  @override
+  String get useSixDigitPin => '使用 6 位 PIN 码';
 
   @override
   String get enterPin => '输入 PIN 码';
@@ -5581,13 +5587,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get createPin => '建立 PIN 碼';
 
   @override
-  String get createPinHint => '選擇只有您知道的 6 位數字';
+  String get createPinHint => '選擇只有您知道的數字';
 
   @override
   String get repeatPin => '再次輸入 PIN 碼';
 
   @override
-  String get repeatPinHint => '請再輸入一次相同的 6 位數字';
+  String get repeatPinHint => '請再輸入一次相同的數字';
+
+  @override
+  String get useFourDigitPin => '使用 4 位數 PIN 碼';
+
+  @override
+  String get useSixDigitPin => '使用 6 位數 PIN 碼';
 
   @override
   String get enterPin => '輸入 PIN 碼';

@@ -2110,13 +2110,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get createPin => 'PIN oluştur';
 
   @override
-  String get createPinHint => 'Yalnızca sizin bildiğiniz 6 rakam seçin';
+  String get createPinHint => 'Yalnızca sizin bildiğiniz rakamlar seçin';
 
   @override
   String get repeatPin => 'PIN’i tekrarla';
 
   @override
-  String get repeatPinHint => 'Aynı 6 rakamı tekrar girin';
+  String get repeatPinHint => 'Aynı rakamları tekrar girin';
+
+  @override
+  String get useFourDigitPin => '4 haneli PIN kullan';
+
+  @override
+  String get useSixDigitPin => '6 haneli PIN kullan';
 
   @override
   String get enterPin => 'PIN girin';

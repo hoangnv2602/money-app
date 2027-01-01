@@ -3706,7 +3706,7 @@ abstract class AppLocalizations {
   /// No description provided for @createPinHint.
   ///
   /// In vi, this message translates to:
-  /// **'Chọn 6 số chỉ mình bạn biết'**
+  /// **'Chọn những số chỉ mình bạn biết'**
   String get createPinHint;
 
   /// No description provided for @repeatPin.
@@ -3718,8 +3718,20 @@ abstract class AppLocalizations {
   /// No description provided for @repeatPinHint.
   ///
   /// In vi, this message translates to:
-  /// **'Nhập đúng 6 số bạn vừa chọn'**
+  /// **'Nhập lại đúng những số vừa chọn'**
   String get repeatPinHint;
+
+  /// No description provided for @useFourDigitPin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng mã 4 số'**
+  String get useFourDigitPin;
+
+  /// No description provided for @useSixDigitPin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng mã 6 số'**
+  String get useSixDigitPin;
 
   /// No description provided for @enterPin.
   ///

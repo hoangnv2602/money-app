@@ -2132,13 +2132,19 @@ class AppLocalizationsRo extends AppLocalizations {
   String get createPin => 'Creează un PIN';
 
   @override
-  String get createPinHint => 'Alege 6 cifre pe care le știi doar tu';
+  String get createPinHint => 'Alege cifre pe care le știi doar tu';
 
   @override
   String get repeatPin => 'Repetă PIN-ul';
 
   @override
-  String get repeatPinHint => 'Introdu din nou aceleași 6 cifre';
+  String get repeatPinHint => 'Introdu din nou aceleași cifre';
+
+  @override
+  String get useFourDigitPin => 'Folosește un PIN de 4 cifre';
+
+  @override
+  String get useSixDigitPin => 'Folosește un PIN de 6 cifre';
 
   @override
   String get enterPin => 'Introdu PIN-ul';

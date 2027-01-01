@@ -2132,13 +2132,19 @@ class AppLocalizationsSr extends AppLocalizations {
   String get createPin => 'Направите PIN';
 
   @override
-  String get createPinHint => 'Изаберите 6 цифара које само ви знате';
+  String get createPinHint => 'Изаберите цифре које само ви знате';
 
   @override
   String get repeatPin => 'Поновите PIN';
 
   @override
-  String get repeatPinHint => 'Поново унесите истих 6 цифара';
+  String get repeatPinHint => 'Поново унесите исте цифре';
+
+  @override
+  String get useFourDigitPin => 'Користи PIN од 4 цифре';
+
+  @override
+  String get useSixDigitPin => 'Користи PIN од 6 цифара';
 
   @override
   String get enterPin => 'Унесите PIN';

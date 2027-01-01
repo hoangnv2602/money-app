@@ -2126,13 +2126,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String get createPin => 'Pincode maken';
 
   @override
-  String get createPinHint => 'Kies 6 cijfers die alleen jij kent';
+  String get createPinHint => 'Kies cijfers die alleen jij kent';
 
   @override
   String get repeatPin => 'Herhaal de pincode';
 
   @override
-  String get repeatPinHint => 'Vul dezelfde 6 cijfers nog een keer in';
+  String get repeatPinHint => 'Vul dezelfde cijfers nog een keer in';
+
+  @override
+  String get useFourDigitPin => 'Pincode van 4 cijfers gebruiken';
+
+  @override
+  String get useSixDigitPin => 'Pincode van 6 cijfers gebruiken';
 
   @override
   String get enterPin => 'Vul je pincode in';

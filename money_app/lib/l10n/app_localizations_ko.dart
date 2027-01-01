@@ -2065,13 +2065,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get createPin => 'PIN 만들기';
 
   @override
-  String get createPinHint => '나만 아는 숫자 6자리를 정하세요';
+  String get createPinHint => '나만 아는 숫자를 정하세요';
 
   @override
   String get repeatPin => 'PIN 다시 입력';
 
   @override
-  String get repeatPinHint => '같은 6자리를 한 번 더 입력하세요';
+  String get repeatPinHint => '같은 숫자를 한 번 더 입력하세요';
+
+  @override
+  String get useFourDigitPin => '4자리 PIN 사용';
+
+  @override
+  String get useSixDigitPin => '6자리 PIN 사용';
 
   @override
   String get enterPin => 'PIN 입력';

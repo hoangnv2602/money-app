@@ -2158,13 +2158,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createPin => 'إنشاء رمز PIN';
 
   @override
-  String get createPinHint => 'اختيار 6 أرقام لا يعرفها غيرك';
+  String get createPinHint => 'اختيار أرقام لا يعرفها غيرك';
 
   @override
   String get repeatPin => 'تكرار رمز PIN';
 
   @override
-  String get repeatPinHint => 'إدخال الأرقام الستة نفسها مجددًا';
+  String get repeatPinHint => 'إدخال الأرقام نفسها مجددًا';
+
+  @override
+  String get useFourDigitPin => 'استخدام رمز PIN من 4 أرقام';
+
+  @override
+  String get useSixDigitPin => 'استخدام رمز PIN من 6 أرقام';
 
   @override
   String get enterPin => 'إدخال رمز PIN';

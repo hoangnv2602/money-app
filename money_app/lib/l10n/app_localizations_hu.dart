@@ -2122,13 +2122,20 @@ class AppLocalizationsHu extends AppLocalizations {
   String get createPin => 'PIN-kód létrehozása';
 
   @override
-  String get createPinHint => 'Válassz 6 számjegyet, amelyet csak te tudsz';
+  String get createPinHint =>
+      'Válassz olyan számjegyeket, amelyeket csak te tudsz';
 
   @override
   String get repeatPin => 'PIN-kód ismétlése';
 
   @override
-  String get repeatPinHint => 'Add meg újra ugyanazt a 6 számjegyet';
+  String get repeatPinHint => 'Add meg újra ugyanazokat a számjegyeket';
+
+  @override
+  String get useFourDigitPin => '4 számjegyű PIN-kód használata';
+
+  @override
+  String get useSixDigitPin => '6 számjegyű PIN-kód használata';
 
   @override
   String get enterPin => 'Add meg a PIN-kódot';

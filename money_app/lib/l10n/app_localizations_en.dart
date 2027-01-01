@@ -2109,13 +2109,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createPin => 'Create a PIN';
 
   @override
-  String get createPinHint => 'Choose 6 digits only you know';
+  String get createPinHint => 'Choose digits only you know';
 
   @override
   String get repeatPin => 'Repeat the PIN';
 
   @override
-  String get repeatPinHint => 'Enter the same 6 digits again';
+  String get repeatPinHint => 'Enter the same digits again';
+
+  @override
+  String get useFourDigitPin => 'Use a 4-digit PIN';
+
+  @override
+  String get useSixDigitPin => 'Use a 6-digit PIN';
 
   @override
   String get enterPin => 'Enter PIN';

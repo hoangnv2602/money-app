@@ -57,6 +57,9 @@ class AddTransactionPage extends StatefulWidget {
   /// Hoá đơn sẽ được trả bằng giao dịch này; form điền sẵn theo nó.
   final RecurringTransaction? bill;
 
+  /// Ảnh đính kèm sẵn, như hoá đơn vừa quét.
+  final List<Uint8List> photos;
+
   /// Tab mở sẵn khi tạo mới.
   final int initialTab;
 
@@ -67,6 +70,7 @@ class AddTransactionPage extends StatefulWidget {
     this.existing,
     this.template,
     this.bill,
+    this.photos = const [],
     this.initialTab = 0,
   });
 
@@ -151,6 +155,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       _selectedTabIndex = _tabController.index = widget.initialTab;
     }
     _initialInput = _input;
+    _photos = [for (final bytes in widget.photos) (id: null, bytes: Future.value(bytes))];
+    if (_photos.isNotEmpty) _showDetails = true;
 
     _tabController.addListener(_onTabChanged);
     _loadCategories();
@@ -411,11 +417,11 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     _excludeFromReport = source.excludeFromReport;
     _showDetails = _excludeFromReport;
 
-    _amountExpression = AmountKeypad.plain(source.amount);
+    _amountExpression = source.amount == 0 ? '' : AmountKeypad.plain(source.amount);
     _amountController.text = _amountExpression;
 
     // Số tiền đã có sẵn nên không cần bật bàn phím lên che mất phần còn lại.
-    _keypadOpen = false;
+    _keypadOpen = source.amount == 0;
   }
 
   /// Danh mục dùng được với ví đang chọn: mỗi ví theo bộ danh mục của chủ nó.
@@ -1488,8 +1494,15 @@ class AddTransactionSheet extends StatelessWidget {
   final Transaction? existing;
   final Transaction? template;
   final RecurringTransaction? bill;
+  final List<Uint8List> photos;
 
-  const AddTransactionSheet({this.existing, this.template, this.bill, super.key});
+  const AddTransactionSheet({
+    this.existing,
+    this.template,
+    this.bill,
+    this.photos = const [],
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1505,7 +1518,12 @@ class AddTransactionSheet extends StatelessWidget {
         color: AppTheme.cardColor,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      child: AddTransactionPage(existing: existing, template: template, bill: bill),
+      child: AddTransactionPage(
+        existing: existing,
+        template: template,
+        bill: bill,
+        photos: photos,
+      ),
     );
   }
 }

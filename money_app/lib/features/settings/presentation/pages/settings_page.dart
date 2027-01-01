@@ -13,6 +13,10 @@ import '../../../../core/settings/week_start_cubit.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../assistant/domain/entities/assistant_status.dart';
+import '../../../assistant/presentation/ai_access.dart';
+import '../../../assistant/presentation/cubit/assistant_status_cubit.dart';
+import '../../../../core/errors/app_exception.dart';
 import 'money_display_style_page.dart';
 
 /// Số mẫu chỉ dùng để hiện trước mặt người dùng cách mỗi kiểu định dạng trông ra sao
@@ -145,6 +149,27 @@ class SettingsPage extends StatelessWidget {
                       );
                     },
                   ),
+                  BlocBuilder<AssistantStatusCubit, AssistantStatus>(
+                    bloc: sl<AssistantStatusCubit>(),
+                    builder: (context, status) => status.isAvailable
+                        ? Column(
+                            children: [
+                              _buildDivider(),
+                              _buildMenuItem(
+                                icon: Icons.auto_awesome_outlined,
+                                iconColor: Colors.purple,
+                                label: l10n.aiConsentSetting,
+                                trailing: status.hasConsented
+                                    ? l10n.aiConsentOn
+                                    : l10n.aiConsentOff,
+                                onTap: () => status.hasConsented
+                                    ? _revokeAiConsent(context)
+                                    : askAiConsent(context),
+                              ),
+                            ],
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                 ],
               ),
             ),
@@ -152,6 +177,33 @@ class SettingsPage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _revokeAiConsent(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        content: Text(l10n.aiConsentRevoke),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.turnOff),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      await sl<AssistantStatusCubit>().setConsent(false);
+    } catch (e) {
+      if (context.mounted) await showMessage(context, AppException.from(e).message);
+    }
   }
 
   Widget _buildSectionLabel(String text) {

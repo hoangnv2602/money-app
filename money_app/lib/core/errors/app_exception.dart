@@ -36,6 +36,9 @@ class AppException implements Exception {
   /// Thao tác cần email đã xác minh; màn hình nên mở luôn chỗ nhập mã.
   static const emailNotVerifiedCode = 'EMAIL_NOT_VERIFIED';
 
+  /// Chức năng cần gói cao hơn.
+  static const planLimitCode = 'PLAN_LIMIT_REACHED';
+
   bool get isEmailNotVerified => code == emailNotVerifiedCode;
 
   factory AppException._fromDio(DioException error) {

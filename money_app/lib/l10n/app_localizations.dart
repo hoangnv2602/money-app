@@ -5233,6 +5233,330 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ghi giao dịch'**
   String get widgetAdd;
+
+  /// No description provided for @agree.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng ý'**
+  String get agree;
+
+  /// No description provided for @send.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi'**
+  String get send;
+
+  /// No description provided for @skip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua'**
+  String get skip;
+
+  /// No description provided for @viewPlans.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem các gói'**
+  String get viewPlans;
+
+  /// No description provided for @aiUnavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chức năng này chưa dùng được. Kiểm tra mạng rồi thử lại sau.'**
+  String get aiUnavailable;
+
+  /// No description provided for @aiNeedsPremium.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét hoá đơn và trợ lý AI cần gói Premium.'**
+  String get aiNeedsPremium;
+
+  /// No description provided for @aiConsentTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi dữ liệu cho dịch vụ AI'**
+  String get aiConsentTitle;
+
+  /// No description provided for @aiConsentBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để dùng chức năng này, app gửi ảnh hoá đơn bạn quét, câu hỏi của bạn và những số liệu trong sổ liên quan tới câu hỏi (số tiền, danh mục, ghi chú, tên ví, tên người vay nợ) tới dịch vụ AI Claude của công ty Anthropic ở Mỹ.\n\nMáy chủ của app không lưu cuộc trò chuyện. Anthropic có thể giữ dữ liệu tới 30 ngày.\n\nBạn tắt được bất cứ lúc nào ở Cài đặt.'**
+  String get aiConsentBody;
+
+  /// No description provided for @aiConsentSetting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi dữ liệu cho AI'**
+  String get aiConsentSetting;
+
+  /// No description provided for @aiConsentOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang cho phép'**
+  String get aiConsentOn;
+
+  /// No description provided for @aiConsentOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa cho phép'**
+  String get aiConsentOff;
+
+  /// No description provided for @aiConsentRevoke.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt thì không quét hoá đơn và hỏi trợ lý được nữa, tới khi bạn đồng ý lại.'**
+  String get aiConsentRevoke;
+
+  /// No description provided for @turnOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt'**
+  String get turnOff;
+
+  /// No description provided for @scanReceipt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét hoá đơn'**
+  String get scanReceipt;
+
+  /// No description provided for @readingReceipt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đọc hoá đơn...'**
+  String get readingReceipt;
+
+  /// No description provided for @receiptNoAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc rõ số tiền trên hoá đơn. Bạn nhập giúp số tiền nhé.'**
+  String get receiptNoAmount;
+
+  /// No description provided for @receiptCurrencyMismatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoá đơn tính bằng {currency} nhưng bạn không có ví {currency}. Số gốc nằm ở ghi chú, bạn nhập số đã quy đổi nhé.'**
+  String receiptCurrencyMismatch(String currency);
+
+  /// No description provided for @assistant.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ lý AI'**
+  String get assistant;
+
+  /// No description provided for @assistantIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi về thu chi của bạn bằng câu bình thường. Trợ lý chỉ xem sổ, không thêm hay sửa gì.'**
+  String get assistantIntro;
+
+  /// No description provided for @assistantSampleTop.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng này tôi chi nhiều nhất vào việc gì?'**
+  String get assistantSampleTop;
+
+  /// No description provided for @assistantSampleCompare.
+  ///
+  /// In vi, this message translates to:
+  /// **'So với tháng trước tôi chi nhiều hơn ở đâu?'**
+  String get assistantSampleCompare;
+
+  /// No description provided for @assistantSampleBudget.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách nào sắp hết?'**
+  String get assistantSampleBudget;
+
+  /// No description provided for @assistantHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập câu hỏi'**
+  String get assistantHint;
+
+  /// No description provided for @assistantThinking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xem sổ...'**
+  String get assistantThinking;
+
+  /// No description provided for @assistantDisclaimer.
+  ///
+  /// In vi, this message translates to:
+  /// **'AI có thể trả lời sai, hãy kiểm tra lại số quan trọng.'**
+  String get assistantDisclaimer;
+
+  /// No description provided for @questionsLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {count} câu hôm nay.'**
+  String questionsLeft(int count);
+
+  /// No description provided for @bankInbox.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao dịch từ ngân hàng'**
+  String get bankInbox;
+
+  /// No description provided for @bankItemsWaiting.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} khoản ngân hàng báo chưa ghi vào sổ'**
+  String bankItemsWaiting(int count);
+
+  /// No description provided for @bankInboxEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có khoản nào chờ ghi. Khi ngân hàng báo tiền vào hoặc ra, khoản đó hiện ở đây để bạn xác nhận.'**
+  String get bankInboxEmpty;
+
+  /// No description provided for @bankRecord.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi vào sổ'**
+  String get bankRecord;
+
+  /// No description provided for @bankMaybeRecorded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sổ đã có một khoản cùng số tiền trong ngày này.'**
+  String get bankMaybeRecorded;
+
+  /// No description provided for @bankNeedsVndWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn cần có một ví VND chưa liên kết.'**
+  String get bankNeedsVndWallet;
+
+  /// No description provided for @bankReadTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đọc thông báo ngân hàng'**
+  String get bankReadTitle;
+
+  /// No description provided for @bankReadSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xử lý ngay trên máy này'**
+  String get bankReadSubtitle;
+
+  /// No description provided for @bankReadDisclosure.
+  ///
+  /// In vi, this message translates to:
+  /// **'App sẽ đọc thông báo của các app ngân hàng và ví điện tử để tìm khoản tiền vào, tiền ra, kể cả khi app đang đóng.\n\nThông báo chỉ nằm trên máy này, không gửi lên máy chủ. App không giữ thông báo có mã OTP và không đọc thông báo của app khác.\n\nỞ màn hình tiếp theo, hãy bật app này trong danh sách của Android.'**
+  String get bankReadDisclosure;
+
+  /// No description provided for @bankLinks.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết ngân hàng'**
+  String get bankLinks;
+
+  /// No description provided for @bankLinksSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận giao dịch tự động qua SePay'**
+  String get bankLinksSubtitle;
+
+  /// No description provided for @bankLinkIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'SePay là dịch vụ theo dõi biến động số dư, bạn tự mở tài khoản và nối ngân hàng ở đó. App không hỏi và không biết mật khẩu ngân hàng của bạn.'**
+  String get bankLinkIntro;
+
+  /// No description provided for @bankLinkAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết một ví'**
+  String get bankLinkAdd;
+
+  /// No description provided for @bankLinkPickWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví của tài khoản ngân hàng'**
+  String get bankLinkPickWallet;
+
+  /// No description provided for @bankLinkWaiting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nhận được giao dịch nào'**
+  String get bankLinkWaiting;
+
+  /// No description provided for @bankLinkLast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận gần nhất: {date}'**
+  String bankLinkLast(String date);
+
+  /// No description provided for @bankLinkNewKey.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo khoá mới'**
+  String get bankLinkNewKey;
+
+  /// No description provided for @bankLinkNewKeyConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá cũ sẽ hết hiệu lực. Bạn phải dán khoá mới vào SePay thì giao dịch mới tiếp tục về.'**
+  String get bankLinkNewKeyConfirm;
+
+  /// No description provided for @bankLinkRemove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ liên kết'**
+  String get bankLinkRemove;
+
+  /// No description provided for @bankLinkRemoveConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các khoản chưa ghi của ví này sẽ bị xoá. Giao dịch đã ghi vào sổ vẫn còn nguyên.'**
+  String get bankLinkRemoveConfirm;
+
+  /// No description provided for @bankLinkStep1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở tài khoản ở sepay.vn rồi thêm tài khoản ngân hàng của bạn.'**
+  String get bankLinkStep1;
+
+  /// No description provided for @bankLinkStep2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào mục WebHooks, bấm Thêm webhook, chọn sự kiện \"Có tiền vào\" và \"Có tiền ra\".'**
+  String get bankLinkStep2;
+
+  /// No description provided for @bankLinkStep3.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dán địa chỉ bên dưới vào ô gọi tới URL.'**
+  String get bankLinkStep3;
+
+  /// No description provided for @bankLinkStep4.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn kiểu chứng thực API Key rồi dán khoá bên dưới.'**
+  String get bankLinkStep4;
+
+  /// No description provided for @bankLinkUrl.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ nhận'**
+  String get bankLinkUrl;
+
+  /// No description provided for @bankLinkKey.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá'**
+  String get bankLinkKey;
+
+  /// No description provided for @bankLinkKeyOnce.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá chỉ hiện một lần. Ai có khoá này gửi được giao dịch giả vào danh sách chờ của bạn, nên đừng chia sẻ.'**
+  String get bankLinkKeyOnce;
+
+  /// No description provided for @bankNeedsWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn cần có một ví VND để ghi khoản này.'**
+  String get bankNeedsWallet;
 }
 
 class _AppLocalizationsDelegate

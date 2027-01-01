@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -26,6 +27,12 @@ import '../../../budget/presentation/pages/budget_list_page.dart';
 import '../cubit/home_cubit.dart';
 import '../widgets/balance_card.dart';
 import '../../../recurring_transaction/presentation/pages/bill_list_page.dart';
+import '../../../assistant/domain/entities/assistant_status.dart';
+import '../../../assistant/presentation/cubit/assistant_status_cubit.dart';
+import '../../../assistant/presentation/receipt_scanner.dart';
+import '../../../bank_inbox/presentation/cubit/bank_inbox_cubit.dart';
+import '../../../bank_inbox/presentation/pages/bank_inbox_page.dart';
+import '../../../bank_inbox/presentation/widgets/bank_inbox_banner.dart';
 import '../widgets/bill_due_banner.dart';
 import '../widgets/credit_due_banner.dart';
 import '../widgets/daily_allowance_card.dart';
@@ -96,6 +103,8 @@ class _MainPageState extends State<MainPage> {
     _syncInBackground();
     _prepareOfflineUse();
     sl<WalletInvitationCubit>().start();
+    sl<AssistantStatusCubit>().load();
+    sl<BankInboxCubit>().load();
     _lifecycle = AppLifecycleListener(onResume: _onResume, onHide: _onHide);
     _startPolling();
 
@@ -189,6 +198,7 @@ class _MainPageState extends State<MainPage> {
     _startPolling();
     _syncInBackground();
     sl<WalletInvitationCubit>().load();
+    sl<BankInboxCubit>().load();
   }
 
   /// Máy khác vừa ghi thì push báo ngay, nhưng web không có push và người dùng có thể đã tắt
@@ -391,14 +401,24 @@ class _MainPageState extends State<MainPage> {
     }
   }
 
-  Future<void> _openAddTransaction(BuildContext context, {Transaction? template}) async {
+  Future<void> _scanReceipt() async {
+    final scanned = await scanReceipt(context);
+    if (scanned == null || !mounted) return;
+    await _openAddTransaction(context, template: scanned.draft, photos: [scanned.photo]);
+  }
+
+  Future<void> _openAddTransaction(
+    BuildContext context, {
+    Transaction? template,
+    List<Uint8List> photos = const [],
+  }) async {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       isDismissible: false,
       enableDrag: false,
       backgroundColor: Colors.transparent,
-      builder: (_) => AddTransactionSheet(template: template),
+      builder: (_) => AddTransactionSheet(template: template, photos: photos),
     );
 
     if (mounted) await _reload();
@@ -469,8 +489,8 @@ class _MainPageState extends State<MainPage> {
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            Wrap(
+              alignment: WrapAlignment.spaceEvenly,
               children: [
                 _buildAddOption(
                   Icons.receipt_long,
@@ -503,6 +523,15 @@ class _MainPageState extends State<MainPage> {
                     ),
                   ).then((_) => _reload());
                 }),
+                BlocBuilder<AssistantStatusCubit, AssistantStatus>(
+                  bloc: sl<AssistantStatusCubit>(),
+                  builder: (_, status) => status.isAvailable
+                      ? _buildAddOption(Icons.document_scanner_outlined, l10n.scanReceipt, () {
+                          Navigator.pop(ctx);
+                          _scanReceipt();
+                        })
+                      : const SizedBox.shrink(),
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -517,7 +546,7 @@ class _MainPageState extends State<MainPage> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
         child: Column(
           children: [
             Container(
@@ -596,6 +625,7 @@ class _MainPageState extends State<MainPage> {
                 const SizedBox(height: 24),
                 const CreditDueBanner(),
                 BillDueBanner(onOpen: () => _openPage(const BillListPage())),
+                BankInboxBanner(onOpen: () => _openPage(const BankInboxPage())),
                 QuickActions(
                   onQuickEntry: _openQuickEntry,
                   onGoals: () => _openPage(const SavingsGoalListPage()),

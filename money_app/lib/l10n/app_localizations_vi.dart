@@ -2971,4 +2971,191 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get widgetAdd => 'Ghi giao dịch';
+
+  @override
+  String get agree => 'Đồng ý';
+
+  @override
+  String get send => 'Gửi';
+
+  @override
+  String get skip => 'Bỏ qua';
+
+  @override
+  String get viewPlans => 'Xem các gói';
+
+  @override
+  String get aiUnavailable =>
+      'Chức năng này chưa dùng được. Kiểm tra mạng rồi thử lại sau.';
+
+  @override
+  String get aiNeedsPremium => 'Quét hoá đơn và trợ lý AI cần gói Premium.';
+
+  @override
+  String get aiConsentTitle => 'Gửi dữ liệu cho dịch vụ AI';
+
+  @override
+  String get aiConsentBody =>
+      'Để dùng chức năng này, app gửi ảnh hoá đơn bạn quét, câu hỏi của bạn và những số liệu trong sổ liên quan tới câu hỏi (số tiền, danh mục, ghi chú, tên ví, tên người vay nợ) tới dịch vụ AI Claude của công ty Anthropic ở Mỹ.\n\nMáy chủ của app không lưu cuộc trò chuyện. Anthropic có thể giữ dữ liệu tới 30 ngày.\n\nBạn tắt được bất cứ lúc nào ở Cài đặt.';
+
+  @override
+  String get aiConsentSetting => 'Gửi dữ liệu cho AI';
+
+  @override
+  String get aiConsentOn => 'Đang cho phép';
+
+  @override
+  String get aiConsentOff => 'Chưa cho phép';
+
+  @override
+  String get aiConsentRevoke =>
+      'Tắt thì không quét hoá đơn và hỏi trợ lý được nữa, tới khi bạn đồng ý lại.';
+
+  @override
+  String get turnOff => 'Tắt';
+
+  @override
+  String get scanReceipt => 'Quét hoá đơn';
+
+  @override
+  String get readingReceipt => 'Đang đọc hoá đơn...';
+
+  @override
+  String get receiptNoAmount =>
+      'Không đọc rõ số tiền trên hoá đơn. Bạn nhập giúp số tiền nhé.';
+
+  @override
+  String receiptCurrencyMismatch(String currency) {
+    return 'Hoá đơn tính bằng $currency nhưng bạn không có ví $currency. Số gốc nằm ở ghi chú, bạn nhập số đã quy đổi nhé.';
+  }
+
+  @override
+  String get assistant => 'Trợ lý AI';
+
+  @override
+  String get assistantIntro =>
+      'Hỏi về thu chi của bạn bằng câu bình thường. Trợ lý chỉ xem sổ, không thêm hay sửa gì.';
+
+  @override
+  String get assistantSampleTop => 'Tháng này tôi chi nhiều nhất vào việc gì?';
+
+  @override
+  String get assistantSampleCompare =>
+      'So với tháng trước tôi chi nhiều hơn ở đâu?';
+
+  @override
+  String get assistantSampleBudget => 'Ngân sách nào sắp hết?';
+
+  @override
+  String get assistantHint => 'Nhập câu hỏi';
+
+  @override
+  String get assistantThinking => 'Đang xem sổ...';
+
+  @override
+  String get assistantDisclaimer =>
+      'AI có thể trả lời sai, hãy kiểm tra lại số quan trọng.';
+
+  @override
+  String questionsLeft(int count) {
+    return 'Còn $count câu hôm nay.';
+  }
+
+  @override
+  String get bankInbox => 'Giao dịch từ ngân hàng';
+
+  @override
+  String bankItemsWaiting(int count) {
+    return '$count khoản ngân hàng báo chưa ghi vào sổ';
+  }
+
+  @override
+  String get bankInboxEmpty =>
+      'Không có khoản nào chờ ghi. Khi ngân hàng báo tiền vào hoặc ra, khoản đó hiện ở đây để bạn xác nhận.';
+
+  @override
+  String get bankRecord => 'Ghi vào sổ';
+
+  @override
+  String get bankMaybeRecorded =>
+      'Sổ đã có một khoản cùng số tiền trong ngày này.';
+
+  @override
+  String get bankNeedsVndWallet => 'Bạn cần có một ví VND chưa liên kết.';
+
+  @override
+  String get bankReadTitle => 'Đọc thông báo ngân hàng';
+
+  @override
+  String get bankReadSubtitle => 'Xử lý ngay trên máy này';
+
+  @override
+  String get bankReadDisclosure =>
+      'App sẽ đọc thông báo của các app ngân hàng và ví điện tử để tìm khoản tiền vào, tiền ra, kể cả khi app đang đóng.\n\nThông báo chỉ nằm trên máy này, không gửi lên máy chủ. App không giữ thông báo có mã OTP và không đọc thông báo của app khác.\n\nỞ màn hình tiếp theo, hãy bật app này trong danh sách của Android.';
+
+  @override
+  String get bankLinks => 'Liên kết ngân hàng';
+
+  @override
+  String get bankLinksSubtitle => 'Nhận giao dịch tự động qua SePay';
+
+  @override
+  String get bankLinkIntro =>
+      'SePay là dịch vụ theo dõi biến động số dư, bạn tự mở tài khoản và nối ngân hàng ở đó. App không hỏi và không biết mật khẩu ngân hàng của bạn.';
+
+  @override
+  String get bankLinkAdd => 'Liên kết một ví';
+
+  @override
+  String get bankLinkPickWallet => 'Ví của tài khoản ngân hàng';
+
+  @override
+  String get bankLinkWaiting => 'Chưa nhận được giao dịch nào';
+
+  @override
+  String bankLinkLast(String date) {
+    return 'Nhận gần nhất: $date';
+  }
+
+  @override
+  String get bankLinkNewKey => 'Tạo khoá mới';
+
+  @override
+  String get bankLinkNewKeyConfirm =>
+      'Khoá cũ sẽ hết hiệu lực. Bạn phải dán khoá mới vào SePay thì giao dịch mới tiếp tục về.';
+
+  @override
+  String get bankLinkRemove => 'Huỷ liên kết';
+
+  @override
+  String get bankLinkRemoveConfirm =>
+      'Các khoản chưa ghi của ví này sẽ bị xoá. Giao dịch đã ghi vào sổ vẫn còn nguyên.';
+
+  @override
+  String get bankLinkStep1 =>
+      'Mở tài khoản ở sepay.vn rồi thêm tài khoản ngân hàng của bạn.';
+
+  @override
+  String get bankLinkStep2 =>
+      'Vào mục WebHooks, bấm Thêm webhook, chọn sự kiện \"Có tiền vào\" và \"Có tiền ra\".';
+
+  @override
+  String get bankLinkStep3 => 'Dán địa chỉ bên dưới vào ô gọi tới URL.';
+
+  @override
+  String get bankLinkStep4 =>
+      'Chọn kiểu chứng thực API Key rồi dán khoá bên dưới.';
+
+  @override
+  String get bankLinkUrl => 'Địa chỉ nhận';
+
+  @override
+  String get bankLinkKey => 'Khoá';
+
+  @override
+  String get bankLinkKeyOnce =>
+      'Khoá chỉ hiện một lần. Ai có khoá này gửi được giao dịch giả vào danh sách chờ của bạn, nên đừng chia sẻ.';
+
+  @override
+  String get bankNeedsWallet => 'Bạn cần có một ví VND để ghi khoản này.';
 }

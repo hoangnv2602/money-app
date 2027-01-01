@@ -208,6 +208,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Kỳ mới bắt đầu đúng mùng 1 thì trùng với tháng vừa xem, màn hình dùng lại dữ liệu đã có và không hỏi.
+  void expectAskedFrom(DateTime start) {
+    final now = DateTime.now();
+    if (start == DateTime(now.year, now.month)) return;
+    expect(_FakeTransactionRepository.queried.first.start, start);
+  }
+
   Future<void> search(WidgetTester tester, String keyword) async {
     await tester.tap(find.byIcon(Icons.search));
     await tester.pumpAndSettle();
@@ -599,7 +606,7 @@ void main() {
       final now = DateTime.now();
       final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
 
-      expect(_FakeTransactionRepository.queried.first.start, monday);
+      expectAskedFrom(monday);
     });
 
     testWidgets('chọn theo quý thì tab đổi và truy vấn từ đầu quý', (tester) async {
@@ -612,10 +619,7 @@ void main() {
       expect(find.text('QUÝ NÀY'), findsOneWidget);
 
       final now = DateTime.now();
-      expect(
-        _FakeTransactionRepository.queried.first.start,
-        DateTime(now.year, ((now.month - 1) ~/ 3) * 3 + 1, 1),
-      );
+      expectAskedFrom(DateTime(now.year, ((now.month - 1) ~/ 3) * 3 + 1));
     });
 
     /// Đổi cách xem chứ không đổi chỗ đang đứng: giữ nguyên chỉ số cũ thì "3 tháng
@@ -633,7 +637,7 @@ void main() {
       final now = DateTime.now();
       final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
 
-      expect(_FakeTransactionRepository.queried.first.start, monday);
+      expectAskedFrom(monday);
     });
   });
 

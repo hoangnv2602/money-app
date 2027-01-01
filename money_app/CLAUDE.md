@@ -376,3 +376,19 @@ Thêm plugin có bản web mà lúc chạy báo `MissingPluginException` thì xo
 
 Ba màn dùng chung `TransactionDayCard`. Số dư cuối ngày (`FinanceService.balanceHistory`) phải khớp `periodBalance`, và ẩn đi khi
 đang lọc: danh sách lúc đó không còn giải thích được con số.
+
+## Trợ lý AI và quét hoá đơn
+
+Mọi chỗ gửi dữ liệu cho AI phải qua `ensureAiAccess(context)`: nó kiểm gói và hỏi đồng ý trước khi gửi. Lối vào ẩn theo
+`AssistantStatusCubit.isAvailable`. Hoá đơn khác loại tiền với mọi ví thì để trống số tiền, ghi số gốc vào ghi chú.
+
+## Giao dịch từ ngân hàng
+
+Hai nguồn, gộp ở `BankInbox.merge`: máy chủ (ngân hàng liên kết qua SePay) và thông báo trên máy (chỉ Android,
+`BankNotificationService.kt`). Thông báo **không được gửi lên máy chủ**, nằm ở `noBackupFilesDir`, xoá khi đăng xuất, và
+không bao giờ giữ tin có OTP. Danh sách app ngân hàng nằm ở cả file Kotlin lẫn `BankNotificationParser.bankNames`, sửa thì sửa cả hai.
+
+`BankNotificationParser` thà bỏ sót còn hơn đọc sai: thêm mẫu tin mới thì thêm câu thử vào `test/bank_inbox_test.dart`, cả câu phải bỏ qua.
+
+Gradle 8.14 không chạy với JDK 25 đi kèm Android Studio mới. Build Android thì đặt
+`GRADLE_OPTS="-Dorg.gradle.java.home=$(/usr/libexec/java_home -v 17)"`.

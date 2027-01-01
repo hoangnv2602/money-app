@@ -2991,4 +2991,193 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetAdd => 'Add transaction';
+
+  @override
+  String get agree => 'Agree';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get viewPlans => 'View plans';
+
+  @override
+  String get aiUnavailable =>
+      'This feature is not available. Check your connection and try again later.';
+
+  @override
+  String get aiNeedsPremium =>
+      'Receipt scanning and the AI assistant need the Premium plan.';
+
+  @override
+  String get aiConsentTitle => 'Send data to an AI service';
+
+  @override
+  String get aiConsentBody =>
+      'To use this feature, the app sends the receipt photos you scan, your questions and the related figures from your ledger (amounts, categories, notes, wallet names, names of people you owe or lend to) to the Claude AI service run by Anthropic in the US.\n\nThe app server does not store the conversation. Anthropic may keep the data for up to 30 days.\n\nYou can turn this off at any time in Settings.';
+
+  @override
+  String get aiConsentSetting => 'Send data to AI';
+
+  @override
+  String get aiConsentOn => 'Allowed';
+
+  @override
+  String get aiConsentOff => 'Not allowed';
+
+  @override
+  String get aiConsentRevoke =>
+      'Receipt scanning and the assistant stop working until you agree again.';
+
+  @override
+  String get turnOff => 'Turn off';
+
+  @override
+  String get scanReceipt => 'Scan receipt';
+
+  @override
+  String get readingReceipt => 'Reading the receipt...';
+
+  @override
+  String get receiptNoAmount =>
+      'The amount on the receipt is not readable. Please enter it yourself.';
+
+  @override
+  String receiptCurrencyMismatch(String currency) {
+    return 'The receipt is in $currency but you have no $currency wallet. The original amount is in the note; please enter the converted amount.';
+  }
+
+  @override
+  String get assistant => 'AI assistant';
+
+  @override
+  String get assistantIntro =>
+      'Ask about your spending in plain words. The assistant only reads your ledger; it never adds or changes anything.';
+
+  @override
+  String get assistantSampleTop => 'What did I spend the most on this month?';
+
+  @override
+  String get assistantSampleCompare =>
+      'Where am I spending more than last month?';
+
+  @override
+  String get assistantSampleBudget => 'Which budgets are running out?';
+
+  @override
+  String get assistantHint => 'Type a question';
+
+  @override
+  String get assistantThinking => 'Looking at your ledger...';
+
+  @override
+  String get assistantDisclaimer =>
+      'AI can be wrong. Double-check important figures.';
+
+  @override
+  String questionsLeft(int count) {
+    return '$count questions left today.';
+  }
+
+  @override
+  String get bankInbox => 'Bank transactions';
+
+  @override
+  String bankItemsWaiting(int count) {
+    return '$count bank transactions to review';
+  }
+
+  @override
+  String get bankInboxEmpty =>
+      'Nothing to review. When your bank reports money in or out, it appears here for you to confirm.';
+
+  @override
+  String get bankRecord => 'Record';
+
+  @override
+  String get bankMaybeRecorded =>
+      'Your ledger already has the same amount on this day.';
+
+  @override
+  String get bankNeedsVndWallet =>
+      'You need a VND wallet that is not linked yet.';
+
+  @override
+  String get bankReadTitle => 'Read bank notifications';
+
+  @override
+  String get bankReadSubtitle => 'Processed on this device';
+
+  @override
+  String get bankReadDisclosure =>
+      'The app will read notifications from banking and e-wallet apps to find money coming in and going out, even when the app is closed.\n\nNotifications stay on this device and are never sent to the server. The app does not keep notifications with OTP codes and ignores other apps.\n\nOn the next screen, turn on this app in the Android list.';
+
+  @override
+  String get bankLinks => 'Bank links';
+
+  @override
+  String get bankLinksSubtitle => 'Receive transactions through SePay';
+
+  @override
+  String get bankLinkIntro =>
+      'SePay is a service that tracks balance changes. You open an account and connect your bank there. This app never asks for or sees your bank password.';
+
+  @override
+  String get bankLinkAdd => 'Link a wallet';
+
+  @override
+  String get bankLinkPickWallet => 'Wallet for the bank account';
+
+  @override
+  String get bankLinkWaiting => 'No transactions received yet';
+
+  @override
+  String bankLinkLast(String date) {
+    return 'Last received: $date';
+  }
+
+  @override
+  String get bankLinkNewKey => 'New key';
+
+  @override
+  String get bankLinkNewKeyConfirm =>
+      'The old key stops working. Paste the new key into SePay to keep receiving transactions.';
+
+  @override
+  String get bankLinkRemove => 'Unlink';
+
+  @override
+  String get bankLinkRemoveConfirm =>
+      'Items you have not recorded for this wallet will be removed. Recorded transactions stay.';
+
+  @override
+  String get bankLinkStep1 =>
+      'Create an account at sepay.vn and add your bank account.';
+
+  @override
+  String get bankLinkStep2 =>
+      'Open WebHooks, add a webhook and choose both money in and money out.';
+
+  @override
+  String get bankLinkStep3 => 'Paste the address below as the URL to call.';
+
+  @override
+  String get bankLinkStep4 =>
+      'Choose API Key authentication and paste the key below.';
+
+  @override
+  String get bankLinkUrl => 'Webhook address';
+
+  @override
+  String get bankLinkKey => 'Key';
+
+  @override
+  String get bankLinkKeyOnce =>
+      'The key is shown only once. Anyone with it can send fake items to your review list, so keep it private.';
+
+  @override
+  String get bankNeedsWallet => 'You need a VND wallet to record this.';
 }

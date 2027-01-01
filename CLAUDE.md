@@ -122,6 +122,14 @@ Khách bấm "Tôi đã chuyển khoản" không mở gì cả; gói chỉ mở 
 đơn trong nội dung chuyển khoản là thứ duy nhất nối khoản tiền với khách. Mã QR do API dựng (`VietQr`) từ mã ngân hàng chọn ở
 trang `/payments`; không chọn ngân hàng trong danh sách thì khách chỉ thấy thông tin dạng chữ.
 
+## Trợ lý AI và giao dịch từ ngân hàng
+
+Dữ liệu người dùng chỉ được gửi cho AI sau khi họ đồng ý (`Customer.AiConsentAt`), và server tự chặn chứ không tin client. Trợ lý chỉ
+đọc sổ, không ghi. Không có `Ai__ApiKey` thì mọi lối vào ẩn.
+
+Khoản ngân hàng báo (`BankTransaction`, hoặc thông báo trên máy Android) **chưa phải giao dịch**: không tính vào số dư hay báo cáo tới khi
+người dùng bấm ghi vào sổ. Đừng tự ghi hộ: ngân hàng báo cả lần chuyển giữa hai ví của mình, tự ghi là thành khoản chi giả.
+
 ## Ngôn ngữ
 
 Chữ hiển thị cho người dùng (app, thông điệp lỗi từ API) viết **tiếng Việt**. Tên biến, tên class,

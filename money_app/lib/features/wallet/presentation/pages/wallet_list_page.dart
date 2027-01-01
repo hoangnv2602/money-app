@@ -30,6 +30,11 @@ import 'savings_goal_list_page.dart';
 import '../../../reminder/presentation/pages/reminder_list_page.dart';
 import 'wallet_overview_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../assistant/domain/entities/assistant_status.dart';
+import '../../../assistant/presentation/cubit/assistant_status_cubit.dart';
+import '../../../assistant/presentation/pages/assistant_page.dart';
+import '../../../bank_inbox/presentation/cubit/bank_inbox_cubit.dart';
+import '../../../bank_inbox/presentation/pages/bank_inbox_page.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../settings/presentation/pages/support_page.dart';
 import '../../../settings/presentation/pages/about_page.dart';
@@ -130,7 +135,16 @@ class _WalletListPageContent extends StatelessWidget {
                 _buildProfileCard(context),
                 const SizedBox(height: 16),
                 ?_buildGoalCard(context, state),
-                _buildMenuGroup(l10n.accountGroupMoney, [
+                BlocBuilder<AssistantStatusCubit, AssistantStatus>(
+                  bloc: sl<AssistantStatusCubit>(),
+                  builder: (context, assistant) => _buildMenuGroup(l10n.accountGroupMoney, [
+                  if (assistant.isAvailable)
+                    _buildMenuItem(
+                      icon: Icons.auto_awesome_outlined,
+                      iconColor: Colors.purple,
+                      label: l10n.assistant,
+                      onTap: () => _push(context, const AssistantPage()),
+                    ),
                   _buildMenuItem(
                     icon: Icons.account_balance_wallet_outlined,
                     iconColor: AppTheme.primaryColor,
@@ -160,6 +174,16 @@ class _WalletListPageContent extends StatelessWidget {
                       label: l10n.savingsGoals,
                       onTap: () => _openGoals(context),
                     ),
+                  BlocBuilder<BankInboxCubit, BankInboxState>(
+                    bloc: sl<BankInboxCubit>(),
+                    builder: (context, inbox) => _buildMenuItem(
+                      icon: Icons.account_balance_outlined,
+                      iconColor: Colors.blue,
+                      label: l10n.bankInbox,
+                      detail: inbox.items.isEmpty ? null : '${inbox.items.length}',
+                      onTap: () => _push(context, const BankInboxPage()),
+                    ),
+                  ),
                   _buildMenuItem(
                     icon: Icons.handshake_outlined,
                     iconColor: Colors.brown,
@@ -213,7 +237,8 @@ class _WalletListPageContent extends StatelessWidget {
                     label: l10n.importFile,
                     onTap: () => _push(context, const TransactionImportPage()),
                   ),
-                ]),
+                  ]),
+                ),
                 _buildMenuGroup(l10n.accountGroupSecurity, [
                   if (context.select<AuthCubit, bool>((c) => switch (c.state) {
                         AuthAuthenticated(:final user?) => !user.emailVerified,

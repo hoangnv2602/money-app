@@ -313,8 +313,8 @@ void main() {
           description: 'Ghi lúc không có mạng',
           amount: 500000,
           type: TransactionType.expense,
-          transactionDate: DateTime.now().toUtc(),
-          createdAt: DateTime.now().toUtc(),
+          transactionDate: capturedAt,
+          createdAt: capturedAt,
         ),
       );
 

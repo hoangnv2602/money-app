@@ -16,6 +16,17 @@ import '../settings/month_start_cubit.dart';
 import '../settings/week_start_cubit.dart';
 import '../settings/money_format_cubit.dart';
 import '../settings/date_format_cubit.dart';
+import '../../features/assistant/data/datasources/assistant_remote_datasource.dart';
+import '../../features/assistant/data/repositories/assistant_repository_impl.dart';
+import '../../features/assistant/domain/repositories/assistant_repository.dart';
+import '../../features/assistant/presentation/cubit/assistant_cubit.dart';
+import '../../features/assistant/presentation/cubit/assistant_status_cubit.dart';
+import '../../features/bank_inbox/data/datasources/bank_link_remote_datasource.dart';
+import '../../features/bank_inbox/data/datasources/bank_notification_datasource.dart';
+import '../../features/bank_inbox/data/repositories/bank_inbox_repository_impl.dart';
+import '../../features/bank_inbox/domain/repositories/bank_inbox_repository.dart';
+import '../../features/bank_inbox/presentation/cubit/bank_inbox_cubit.dart';
+import '../../features/bank_inbox/presentation/cubit/bank_link_cubit.dart';
 import '../../features/app_lock/data/app_lock_store.dart';
 import '../../features/app_lock/data/biometric_auth.dart';
 import '../../features/app_lock/presentation/cubit/app_lock_cubit.dart';
@@ -255,6 +266,7 @@ Future<void> initializeDependencies() async {
           await sl<PlanLimitsStore>().clear();
           await sl<TravelModeCubit>().stop();
           await sl<HomeScreenWidget>().clear();
+          await _forgetBankAndAi();
         },
       ),
       cache: sl<RecordCache>(),
@@ -262,6 +274,7 @@ Future<void> initializeDependencies() async {
         await sl<ReminderNotificationScheduler>().cancelAll();
         await sl<AppLockCubit>().disable();
         await sl<HomeScreenWidget>().clear();
+        await _forgetBankAndAi();
       },
     ),
   );
@@ -382,7 +395,28 @@ Future<void> initializeDependencies() async {
     ),
   );
 
+  sl.registerLazySingleton<AssistantRepository>(
+    () => AssistantRepositoryImpl(AssistantRemoteDataSourceImpl(sl<ApiService>())),
+  );
+  sl.registerLazySingleton<BankNotificationDataSource>(BankNotificationDataSource.new);
+  sl.registerLazySingleton<BankInboxRepository>(
+    () => BankInboxRepositoryImpl(
+      BankLinkRemoteDataSourceImpl(sl<ApiService>()),
+      sl<BankNotificationDataSource>(),
+    ),
+  );
+
   // ========== CUBITS ==========
+
+  // Singleton: nhiều màn cùng ẩn hiện theo một trạng thái.
+  sl.registerLazySingleton<AssistantStatusCubit>(
+    () => AssistantStatusCubit(sl<AssistantRepository>()),
+  );
+  sl.registerFactory<AssistantCubit>(() => AssistantCubit(sl<AssistantRepository>()));
+  sl.registerLazySingleton<BankInboxCubit>(
+    () => BankInboxCubit(sl<BankInboxRepository>(), sl<TransactionRepository>()),
+  );
+  sl.registerFactory<BankLinkCubit>(() => BankLinkCubit(sl<BankInboxRepository>()));
 
   // Singleton: dấu báo ở thanh dưới, mục trong tab Tài khoản và màn lời mời cùng một số.
   sl.registerLazySingleton<WalletInvitationCubit>(
@@ -485,6 +519,13 @@ Future<void> initializeDependencies() async {
 }
 
 // ========== HELPER FUNCTIONS ==========
+
+/// Thông báo ngân hàng và lời đồng ý dùng AI là của người vừa rời đi, không phải của máy.
+Future<void> _forgetBankAndAi() async {
+  await sl<BankNotificationDataSource>().turnOff();
+  sl<BankInboxCubit>().clear();
+  sl<AssistantStatusCubit>().clear();
+}
 
 Dio _createDio() {
   final dio = Dio(

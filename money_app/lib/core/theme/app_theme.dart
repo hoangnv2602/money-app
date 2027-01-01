@@ -59,6 +59,7 @@ class AppTheme {
         seedColor: primaryColor,
         brightness: _brightness,
         primary: primaryColor,
+        onPrimary: Colors.white,
         secondary: secondaryColor,
         surface: backgroundColor,
         error: errorColor,

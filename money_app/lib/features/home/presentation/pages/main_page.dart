@@ -465,6 +465,7 @@ class _MainPageState extends State<MainPage> {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
+        width: double.infinity,
         decoration: BoxDecoration(
           color: AppTheme.cardColor,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),

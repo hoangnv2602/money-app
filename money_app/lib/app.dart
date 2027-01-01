@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'core/di/injection.dart';
 import 'core/locale/locale_cubit.dart';
@@ -96,9 +97,17 @@ class _MoneyAppState extends State<MoneyApp> with WidgetsBindingObserver {
                         title: 'Money App',
                         theme: AppTheme.theme,
                         routerConfig: AppRouter.router,
-                        builder: (context, child) => AppLockGate(
-                          onForgotPin: _logoutFromLock,
-                          child: child!,
+                        // Màn không có AppBar thì hệ thống tự chọn màu giờ và pin theo giao diện của
+                        // máy; máy tối mà app sáng là chữ trắng nằm trên nền trắng.
+                        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+                          value: (AppTheme.brightness == Brightness.dark
+                                  ? SystemUiOverlayStyle.light
+                                  : SystemUiOverlayStyle.dark)
+                              .copyWith(statusBarColor: Colors.transparent),
+                          child: AppLockGate(
+                            onForgotPin: _logoutFromLock,
+                            child: child!,
+                          ),
                         ),
                         debugShowCheckedModeBanner: false,
                         locale: locale,

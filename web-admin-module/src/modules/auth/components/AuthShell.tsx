@@ -10,7 +10,7 @@ export function AuthShell({ title, description, children }: { title: string; des
         <h1 className="text-center text-2xl font-bold">{title}</h1>
         <p className="mt-1 mb-8 text-center text-sm text-muted-foreground">{description}</p>
         {children}
-        <p className="mt-8 text-center text-xs text-muted-foreground">Supper App Admin</p>
+        <p className="mt-8 text-center text-xs text-muted-foreground">Supper App Quản trị</p>
       </div>
     </main>
   );

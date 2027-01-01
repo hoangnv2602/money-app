@@ -118,7 +118,7 @@ App chỉ bán qua Google Play và Apple (chưa làm). Web bán bằng chuyển 
 trang `/payments` của web admin. **Trong app không được nhắc tới việc mua trên web**, hai cửa hàng từ chối duyệt vì
 chuyện đó.
 
-Khách bấm "Tôi đã chuyển khoản" không mở gì cả; gói chỉ mở khi quản trị xác nhận (`PaymentService.ConfirmAsync`). Mã
+Khách bấm "Tôi đã chuyển khoản" không mở gì cả; gói chỉ mở khi quản trị xác nhận (`PaymentService.ConfirmAsync`). Lúc khách báo thì email tới mọi quản trị có quyền `payments.confirm`; lúc mở gói thì email cho khách. Mã
 đơn trong nội dung chuyển khoản là thứ duy nhất nối khoản tiền với khách. Mã QR do API dựng (`VietQr`) từ mã ngân hàng chọn ở
 trang `/payments`; không chọn ngân hàng trong danh sách thì khách chỉ thấy thông tin dạng chữ.
 

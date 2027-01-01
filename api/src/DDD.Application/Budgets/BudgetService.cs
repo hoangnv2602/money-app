@@ -143,7 +143,7 @@ public class BudgetService : IBudgetService
     public async Task<BudgetDto> UpdateAsync(Guid id, UpdateBudgetRequest request)
     {
         var budget = await _budgetRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Budget not found");
+            ?? throw new KeyNotFoundException("Không tìm thấy ngân sách.");
 
         _guard.EnsureCustomer(budget.CustomerId);
 
@@ -173,7 +173,7 @@ public class BudgetService : IBudgetService
     public async Task DeleteAsync(Guid id)
     {
         var budget = await _budgetRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Budget not found");
+            ?? throw new KeyNotFoundException("Không tìm thấy ngân sách.");
 
         _guard.EnsureCustomer(budget.CustomerId);
         await _budgetRepository.DeleteAsync(id);

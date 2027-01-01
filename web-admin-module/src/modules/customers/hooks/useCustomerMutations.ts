@@ -10,11 +10,11 @@ export function useCreateCustomer() {
     mutationFn: (data: { fullName: string; email: string; phoneNumber?: string; isActive?: boolean }) =>
       customersApi.create(data),
     onSuccess: () => {
-      toast.success("Customer created successfully");
+      toast.success("Đã tạo khách hàng");
       queryClient.invalidateQueries({ queryKey: ["customers"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to create customer");
+      toast.error(error.message || "Không tạo được khách hàng");
     },
   });
 }
@@ -25,11 +25,11 @@ export function useUpdateCustomer() {
     mutationFn: ({ id, data }: { id: string; data: { fullName?: string; email?: string; phoneNumber?: string; isActive?: boolean } }) =>
       customersApi.update(id, data),
     onSuccess: () => {
-      toast.success("Customer updated successfully");
+      toast.success("Đã lưu khách hàng");
       queryClient.invalidateQueries({ queryKey: ["customers"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to update customer");
+      toast.error(error.message || "Không lưu được khách hàng");
     },
   });
 }
@@ -39,11 +39,11 @@ export function useDeleteCustomer() {
   return useMutation({
     mutationFn: (id: string) => customersApi.delete(id),
     onSuccess: () => {
-      toast.success("Customer deleted successfully");
+      toast.success("Đã xoá khách hàng");
       queryClient.invalidateQueries({ queryKey: ["customers"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to delete customer");
+      toast.error(error.message || "Không xoá được khách hàng");
     },
   });
 }

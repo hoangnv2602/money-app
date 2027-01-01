@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Net;
+using DDD.Abstractions.Infrastructure;
 using static DDD.Infrastructure.Emails.EmailLayout;
 
 namespace DDD.Infrastructure.Emails;
@@ -94,25 +96,67 @@ public static class EmailTemplates
             """);
     }
 
-    /// <param name="details">Chữ thuần, mỗi dòng một mục.</param>
-    public static EmailContent Invoice(string details) => new(
-        $"Hoá đơn {Brand}",
-        Render(
-            "Hoá đơn",
-            $"Cảm ơn bạn đã dùng {Brand}.",
-            Paragraph($"Cảm ơn bạn đã dùng {Brand}. Chi tiết thanh toán:")
-                + Paragraph(Encode(details).ReplaceLineEndings("<br>")),
-            "Hãy giữ lại email này để đối chiếu khi cần."),
-        $"""
-        Hoá đơn
+    public static EmailContent TransferReported(TransferReportedEmail order)
+    {
+        var customer = $"{Unlinked(order.CustomerName)} ({order.CustomerEmail})";
 
-        Cảm ơn bạn đã dùng {Brand}. Chi tiết thanh toán:
+        return new(
+            $"Chờ xác nhận chuyển khoản {order.Code}",
+            Render(
+                "Có khách báo đã chuyển khoản",
+                $"{Money(order.Amount)}, nội dung {order.Code}.",
+                Paragraph("Đối chiếu sao kê rồi xác nhận để mở gói cho khách.")
+                    + Facts(
+                        ("Nội dung", Encode(order.Code)),
+                        ("Số tiền", Money(order.Amount)),
+                        ("Gói", Encode(order.PlanName)),
+                        ("Khách hàng", Encode(customer)))
+                    + Button("Mở trang đối chiếu", order.ReviewUrl),
+                "Khách báo đã chuyển chưa có nghĩa là tiền đã về. Chỉ xác nhận khi thấy khoản tiền trong sao kê."),
+            $"""
+            Có khách báo đã chuyển khoản
 
-        {details}
+            Nội dung: {order.Code}
+            Số tiền: {Money(order.Amount)}
+            Gói: {order.PlanName}
+            Khách hàng: {customer}
 
-        Hãy giữ lại email này để đối chiếu khi cần.
-        {TextFooter}
-        """);
+            Đối chiếu sao kê rồi xác nhận tại: {order.ReviewUrl}
+
+            Chỉ xác nhận khi thấy khoản tiền trong sao kê.
+            {TextFooter}
+            """);
+    }
+
+    public static EmailContent PlanActivated(PlanActivatedEmail order)
+    {
+        var until = order.EndDate.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+
+        return new(
+            $"Gói {order.PlanName} đã được mở",
+            Render(
+                "Đã nhận được tiền",
+                $"Gói {order.PlanName} dùng được tới {until}.",
+                Paragraph($"Cảm ơn bạn. Chúng tôi đã nhận được tiền và mở gói <b>{Encode(order.PlanName)}</b> cho bạn.")
+                    + Facts(
+                        ("Dùng tới", until),
+                        ("Số tiền", Money(order.Amount)),
+                        ("Nội dung", Encode(order.Code))),
+                $"App {Brand} tự nhận gói mới, bạn không cần làm gì thêm."),
+            $"""
+            Đã nhận được tiền
+
+            Cảm ơn bạn. Chúng tôi đã nhận được tiền và mở gói {order.PlanName} cho bạn.
+
+            Dùng tới: {until}
+            Số tiền: {Money(order.Amount)}
+            Nội dung: {order.Code}
+            {TextFooter}
+            """);
+    }
+
+    private static string Money(decimal amount) =>
+        amount.ToString("#,0", CultureInfo.InvariantCulture).Replace(',', '.') + " đ";
 
     private static string Encode(string value) => WebUtility.HtmlEncode(value);
 

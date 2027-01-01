@@ -11,11 +11,11 @@ export function useCreateAdminUser() {
   return useMutation({
     mutationFn: (data: CreateAdminUserRequest) => adminUsersApi.create(data),
     onSuccess: () => {
-      toast.success("Admin user created successfully");
+      toast.success("Đã tạo tài khoản quản trị");
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to create admin user");
+      toast.error(error.message || "Không tạo được tài khoản quản trị");
     },
   });
 }

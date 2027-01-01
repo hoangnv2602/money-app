@@ -15,7 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/ui/card";
-import type { PermissionDto } from "@/modules/permissions";
+import { moduleLabel, type PermissionDto } from "@/modules/permissions";
 import type { RoleDto, RoleType } from "@/modules/roles/types";
 import { roleFormSchema, type RoleFormData } from "@/modules/roles/schemas";
 
@@ -97,7 +97,7 @@ export function RoleForm({
 
   const groupedPermissions = permissions.reduce(
     (acc, perm) => {
-      const moduleName = perm.module || "Other";
+      const moduleName = perm.module || "Khác";
       if (!acc[moduleName]) acc[moduleName] = [];
       acc[moduleName].push(perm);
       return acc;
@@ -109,17 +109,17 @@ export function RoleForm({
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Role details</CardTitle>
+          <CardTitle>Thông tin vai trò</CardTitle>
           <CardDescription>
-            Name, description, and access type visible to admins.
+            Tên, mô tả và phạm vi quyền.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name">Tên</Label>
             <Input
               id="name"
-              placeholder="e.g., Support, Manager"
+              placeholder="Ví dụ: Chăm sóc khách hàng"
               disabled={isPending}
               aria-invalid={!!form.formState.errors.name}
               {...form.register("name")}
@@ -132,10 +132,10 @@ export function RoleForm({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description">Mô tả</Label>
             <Input
               id="description"
-              placeholder="Optional description"
+              placeholder="Không bắt buộc"
               disabled={isPending}
               aria-invalid={!!form.formState.errors.description}
               {...form.register("description")}
@@ -143,7 +143,7 @@ export function RoleForm({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="type">Access type</Label>
+            <Label htmlFor="type">Phạm vi quyền</Label>
             <NativeSelect
               id="type"
               disabled={isPending}
@@ -151,10 +151,10 @@ export function RoleForm({
               onChange={(e) => handleTypeChange(e.target.value as RoleType)}
             >
               <option value="Custom">
-                Custom — grants only the permissions you pick below
+                Tự chọn: chỉ có những quyền chọn bên dưới
               </option>
               <option value="All">
-                All access — bypasses all permission checks
+                Toàn quyền: làm được mọi việc
               </option>
             </NativeSelect>
           </div>
@@ -164,11 +164,11 @@ export function RoleForm({
       {!isAllAccess && (
       <Card>
         <CardHeader>
-          <CardTitle>Permissions</CardTitle>
+          <CardTitle>Quyền</CardTitle>
           <CardDescription>
             {isEdit
-              ? "Toggle the permissions granted to this role."
-              : "Pick at least one permission."}
+              ? "Bật hoặc tắt quyền của vai trò này."
+              : "Chọn ít nhất một quyền."}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -188,7 +188,7 @@ export function RoleForm({
                 <div key={module} className="rounded-lg border">
                   <div className="flex items-center justify-between border-b bg-muted/40 px-3 py-2">
                     <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      {module}
+                      {moduleLabel(module)}
                     </h4>
                     <Button
                       type="button"
@@ -197,7 +197,7 @@ export function RoleForm({
                       onClick={() => handleSelectAllInModule(module, permIds)}
                       disabled={isPending}
                     >
-                      {allSelected ? "Unselect all" : "Select all"}
+                      {allSelected ? "Bỏ chọn tất cả" : "Chọn tất cả"}
                     </Button>
                   </div>
                   <div className="grid grid-cols-1 gap-1 p-3 md:grid-cols-2">
@@ -244,10 +244,10 @@ export function RoleForm({
 
       <div className="flex items-center justify-end gap-2">
         <Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>
-          Cancel
+          Huỷ
         </Button>
         <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving..." : isEdit ? "Update role" : "Create role"}
+          {isPending ? "Đang lưu…" : isEdit ? "Lưu vai trò" : "Tạo vai trò"}
         </Button>
       </div>
     </form>

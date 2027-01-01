@@ -116,7 +116,7 @@ public class ExceptionHandlingMiddleware
             return new ErrorResponse
             {
                 StatusCode = (int)HttpStatusCode.BadRequest,
-                Message = "Referenced resource does not exist or has been deleted.",
+                Message = "Dữ liệu liên quan không còn hoặc đã bị xoá.",
                 ErrorCode = "FOREIGN_KEY_VIOLATION",
                 TraceId = traceId,
                 Detail = _includeDetails ? exception.Message : null
@@ -128,7 +128,7 @@ public class ExceptionHandlingMiddleware
             return new ErrorResponse
             {
                 StatusCode = (int)HttpStatusCode.BadRequest,
-                Message = "A record with this value already exists.",
+                Message = "Giá trị này đã có rồi.",
                 ErrorCode = "UNIQUE_CONSTRAINT_VIOLATION",
                 TraceId = traceId,
                 Detail = _includeDetails ? exception.Message : null
@@ -141,7 +141,7 @@ public class ExceptionHandlingMiddleware
             return new ErrorResponse
             {
                 StatusCode = (int)HttpStatusCode.BadRequest,
-                Message = "Data validation failed. Please check your input.",
+                Message = "Dữ liệu không hợp lệ, hãy kiểm tra lại.",
                 ErrorCode = "CONSTRAINT_VIOLATION",
                 TraceId = traceId,
                 Detail = _includeDetails ? exception.Message : null
@@ -152,7 +152,7 @@ public class ExceptionHandlingMiddleware
         return new ErrorResponse
         {
             StatusCode = (int)HttpStatusCode.BadRequest,
-            Message = "Database update failed. Please try again.",
+            Message = "Không lưu được, hãy thử lại.",
             ErrorCode = "DB_UPDATE_FAILURE",
             TraceId = traceId,
             Detail = _includeDetails ? exception.Message : null
@@ -167,28 +167,28 @@ public class ExceptionHandlingMiddleware
             // 23503 - foreign_key_violation
             "23503" => (
                 HttpStatusCode.BadRequest,
-                "Referenced resource does not exist or has been deleted.",
+                "Dữ liệu liên quan không còn hoặc đã bị xoá.",
                 "FOREIGN_KEY_VIOLATION"
             ),
 
             // 23505 - unique_violation
             "23505" => (
                 HttpStatusCode.BadRequest,
-                "A record with this value already exists. Please use a different value.",
+                "Giá trị này đã có rồi, hãy dùng giá trị khác.",
                 "UNIQUE_VIOLATION"
             ),
 
             // 23502 - not_null_violation
             "23502" => (
                 HttpStatusCode.BadRequest,
-                "Required field is missing. Please provide all required values.",
+                "Còn thiếu thông tin bắt buộc.",
                 "NOT_NULL_VIOLATION"
             ),
 
             // 23P01 - exclusion_violation
             "23P01" => (
                 HttpStatusCode.BadRequest,
-                "Data conflict detected. The operation conflicts with existing data.",
+                "Dữ liệu bị trùng với dữ liệu đã có.",
                 "EXCLUSION_VIOLATION"
             ),
 
@@ -210,28 +210,28 @@ public class ExceptionHandlingMiddleware
             // 22003 - numeric_value_out_of_range
             "22003" => (
                 HttpStatusCode.BadRequest,
-                "Numeric value is out of acceptable range.",
+                "Con số quá lớn hoặc quá nhỏ.",
                 "NUMERIC_OUT_OF_RANGE"
             ),
 
             // 22021 - character_not_in_repertoire
             "22021" => (
                 HttpStatusCode.BadRequest,
-                "Invalid character encoding detected.",
+                "Nội dung có ký tự không đọc được.",
                 "INVALID_ENCODING"
             ),
 
             // Connection errors
             "08000" or "08003" or "08006" => (
                 HttpStatusCode.ServiceUnavailable,
-                "Database connection error. Please try again later.",
+                "Máy chủ đang gián đoạn, hãy thử lại sau.",
                 "DB_CONNECTION_ERROR"
             ),
 
             // Default PostgreSQL error
             _ => (
                 HttpStatusCode.InternalServerError,
-                "A database error occurred. Please try again.",
+                "Máy chủ gặp lỗi, hãy thử lại.",
                 "DATABASE_ERROR"
             )
         };
@@ -287,7 +287,7 @@ public class ExceptionHandlingMiddleware
 
             UnauthorizedAccessException => (
                 HttpStatusCode.Unauthorized,
-                "You are not authorized to perform this action.",
+                "Bạn cần đăng nhập để làm việc này.",
                 "UNAUTHORIZED"
             ),
 
@@ -311,7 +311,7 @@ public class ExceptionHandlingMiddleware
 
             KeyNotFoundException => (
                 HttpStatusCode.NotFound,
-                "The requested resource was not found.",
+                "Không tìm thấy dữ liệu, có thể đã bị xoá.",
                 "NOT_FOUND"
             ),
 
@@ -323,20 +323,20 @@ public class ExceptionHandlingMiddleware
 
             NotImplementedException => (
                 HttpStatusCode.NotImplemented,
-                "This feature is not yet implemented.",
+                "Chức năng này chưa có.",
                 "NOT_IMPLEMENTED"
             ),
 
             OperationCanceledException => (
                 HttpStatusCode.BadRequest,
-                "The request was cancelled.",
+                "Yêu cầu đã bị huỷ.",
                 "REQUEST_CANCELLED"
             ),
 
             // Fallback for any other exception
             _ => (
                 HttpStatusCode.InternalServerError,
-                "An unexpected error occurred. Please try again later.",
+                "Máy chủ gặp lỗi, hãy thử lại sau.",
                 "INTERNAL_ERROR"
             )
         };

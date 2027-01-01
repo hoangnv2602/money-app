@@ -58,7 +58,7 @@ public class TransactionPhotoService : ITransactionPhotoService
 
         return content is not null && ContentTypeOf(content) is { } type
             ? new TransactionPhotoDto(content, type)
-            : throw new KeyNotFoundException("Photo not found");
+            : throw new KeyNotFoundException("Không tìm thấy ảnh.");
     }
 
     public async Task DeleteAsync(
@@ -90,7 +90,7 @@ public class TransactionPhotoService : ITransactionPhotoService
     }
 
     private async Task<Transaction> RequireAsync(Guid id) =>
-        await _transactions.GetByIdAsync(id) ?? throw new KeyNotFoundException("Transaction not found");
+        await _transactions.GetByIdAsync(id) ?? throw new KeyNotFoundException("Không tìm thấy giao dịch.");
 
     /// <summary>
     /// Đọc từ nội dung chứ không tin Content-Type client gửi: file HTML đội lốt ảnh mà trả lại đúng

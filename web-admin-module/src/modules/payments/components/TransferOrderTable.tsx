@@ -10,11 +10,11 @@ import { Button } from "@/shared/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog"
 
 const STATUS = {
-  [TransferOrderStatus.Pending]: { label: "Not paid yet", variant: "secondary" },
-  [TransferOrderStatus.Reported]: { label: "Needs review", variant: "warning" },
-  [TransferOrderStatus.Paid]: { label: "Paid", variant: "success" },
-  [TransferOrderStatus.Rejected]: { label: "Rejected", variant: "destructive" },
-  [TransferOrderStatus.Cancelled]: { label: "Plan changed", variant: "secondary" },
+  [TransferOrderStatus.Pending]: { label: "Chưa chuyển", variant: "secondary" },
+  [TransferOrderStatus.Reported]: { label: "Chờ xác nhận", variant: "warning" },
+  [TransferOrderStatus.Paid]: { label: "Đã nhận tiền", variant: "success" },
+  [TransferOrderStatus.Rejected]: { label: "Đã từ chối", variant: "destructive" },
+  [TransferOrderStatus.Cancelled]: { label: "Đã đổi gói", variant: "secondary" },
 } as const
 
 const money = (amount: number) => `${amount.toLocaleString("vi-VN")} đ`
@@ -34,10 +34,10 @@ export function TransferOrderTable() {
   const pending = confirm.isPending || reject.isPending
 
   const columns: Column<TransferOrderDto>[] = [
-    { key: "code", header: "Transfer code", render: (order) => <span className="font-mono font-medium">{order.code}</span> },
+    { key: "code", header: "Mã chuyển khoản", render: (order) => <span className="font-mono font-medium">{order.code}</span> },
     {
       key: "customer",
-      header: "Customer",
+      header: "Khách hàng",
       render: (order) => (
         <div>
           <p className="font-medium">{order.customerName}</p>
@@ -45,12 +45,12 @@ export function TransferOrderTable() {
         </div>
       ),
     },
-    { key: "planName", header: "Plan" },
-    { key: "amount", header: "Amount", render: (order) => <span className="font-semibold">{money(order.amount)}</span> },
-    { key: "createdAt", header: "Date", render: (order) => time(order.reportedAt ?? order.createdAt) },
+    { key: "planName", header: "Gói" },
+    { key: "amount", header: "Số tiền", render: (order) => <span className="font-semibold">{money(order.amount)}</span> },
+    { key: "createdAt", header: "Ngày", render: (order) => time(order.reportedAt ?? order.createdAt) },
     {
       key: "status",
-      header: "Status",
+      header: "Trạng thái",
       render: (order) => {
         const item = STATUS[order.status as keyof typeof STATUS]
         return <Badge variant={item?.variant ?? "secondary"}>{item?.label ?? order.status}</Badge>
@@ -67,11 +67,11 @@ export function TransferOrderTable() {
           <div className="flex justify-end gap-2">
             {open && (
               <Button size="sm" variant="outline" onClick={() => setAsking({ order, action: "reject" })}>
-                Reject
+                Từ chối
               </Button>
             )}
             <Button size="sm" onClick={() => setAsking({ order, action: "confirm" })}>
-              Confirm payment
+              Xác nhận đã nhận tiền
             </Button>
           </div>
         )
@@ -94,20 +94,20 @@ export function TransferOrderTable() {
           setPageSize(size)
           setPage(1)
         }}
-        searchPlaceholder="Search code, name or email..."
+        searchPlaceholder="Tìm theo mã, tên hoặc email…"
         searchValue={search}
         onSearch={(value) => {
           setSearch(value)
           setPage(1)
         }}
-        emptyMessage="No orders found"
+        emptyMessage="Không có đơn nào"
         filters={[
           {
             key: "status",
-            label: "Status",
+            label: "Trạng thái",
             type: "select",
             options: [
-              { label: "All", value: "all" },
+              { label: "Tất cả", value: "all" },
               ...Object.entries(STATUS).map(([value, { label }]) => ({ value, label })),
             ],
           },
@@ -123,16 +123,16 @@ export function TransferOrderTable() {
         {asking && (
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>{asking.action === "confirm" ? "Confirm this payment?" : "Reject this order?"}</DialogTitle>
+              <DialogTitle>{asking.action === "confirm" ? "Xác nhận đã nhận tiền?" : "Từ chối đơn này?"}</DialogTitle>
               <DialogDescription>
                 {asking.action === "confirm"
-                  ? `Check that the bank statement shows ${money(asking.order.amount)} with the note ${asking.order.code}. ${asking.order.planName} is activated for ${asking.order.customerEmail} right away.`
-                  : `The customer will see that no payment was received for ${asking.order.code}. You can still confirm it later if the money arrives.`}
+                  ? `Kiểm tra sao kê có khoản ${money(asking.order.amount)} với nội dung ${asking.order.code}. Xác nhận xong, ${asking.order.planName} được mở ngay cho ${asking.order.customerEmail}.`
+                  : `Khách sẽ thấy đơn ${asking.order.code} chưa nhận được tiền. Tiền về sau thì vẫn xác nhận được.`}
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <Button variant="outline" disabled={pending} onClick={() => setAsking(null)}>
-                Cancel
+                Huỷ
               </Button>
               <Button
                 variant={asking.action === "confirm" ? "default" : "destructive"}
@@ -141,7 +141,7 @@ export function TransferOrderTable() {
                   (asking.action === "confirm" ? confirm : reject).mutate(asking.order.id, { onSettled: () => setAsking(null) })
                 }
               >
-                {asking.action === "confirm" ? "Confirm and activate" : "Reject"}
+                {asking.action === "confirm" ? "Xác nhận và mở gói" : "Từ chối"}
               </Button>
             </DialogFooter>
           </DialogContent>

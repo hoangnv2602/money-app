@@ -76,7 +76,11 @@ public class EmailService : IEmailService
         string to, string ownerName, string walletName, bool canWrite, CancellationToken cancellationToken = default) =>
         SendAsync(to, EmailTemplates.WalletInvitation(to, ownerName, walletName, canWrite), cancellationToken);
 
-    public Task SendInvoiceEmailAsync(
-        string to, string invoiceDetails, CancellationToken cancellationToken = default) =>
-        SendAsync(to, EmailTemplates.Invoice(invoiceDetails), cancellationToken);
+    public Task SendTransferReportedEmailAsync(
+        string to, TransferReportedEmail order, CancellationToken cancellationToken = default) =>
+        SendAsync(to, EmailTemplates.TransferReported(order), cancellationToken);
+
+    public Task SendPlanActivatedEmailAsync(
+        string to, PlanActivatedEmail order, CancellationToken cancellationToken = default) =>
+        SendAsync(to, EmailTemplates.PlanActivated(order), cancellationToken);
 }

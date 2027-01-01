@@ -54,7 +54,7 @@ export function SubscriptionPlanTable({
   const columns: Column<SubscriptionPlanDto>[] = [
     {
       key: "name",
-      header: "Plan",
+      header: "Gói",
       sortable: true,
       render: (plan: SubscriptionPlanDto) => (
         <div className="flex items-center gap-3">
@@ -67,7 +67,7 @@ export function SubscriptionPlanTable({
     },
     {
       key: "price",
-      header: "Price",
+      header: "Giá",
       sortable: true,
       render: (plan: SubscriptionPlanDto) => (
         <div>
@@ -80,7 +80,7 @@ export function SubscriptionPlanTable({
     },
     {
       key: "durationDays",
-      header: "Duration",
+      header: "Thời hạn",
       sortable: true,
       render: (plan: SubscriptionPlanDto) => (
         <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -91,7 +91,7 @@ export function SubscriptionPlanTable({
     },
     {
       key: "maxDevices",
-      header: "Devices",
+      header: "Thiết bị",
       sortable: true,
       render: (plan: SubscriptionPlanDto) => (
         <span className="text-sm">{plan.maxDevices}</span>
@@ -99,24 +99,24 @@ export function SubscriptionPlanTable({
     },
     {
       key: "isActive",
-      header: "Status",
+      header: "Trạng thái",
       sortable: true,
       render: (plan: SubscriptionPlanDto) =>
         plan.isActive ? (
           <Badge variant="success">
             <Check className="size-3 mr-1" />
-            Active
+            Đang hoạt động
           </Badge>
         ) : (
           <Badge variant="secondary">
             <X className="size-3 mr-1" />
-            Inactive
+            Đã tắt
           </Badge>
         ),
     },
     {
       key: "actions",
-      header: "Actions",
+      header: "Thao tác",
       className: "text-right w-[100px]",
       sortable: false,
       fixed: "right",
@@ -145,8 +145,8 @@ export function SubscriptionPlanTable({
       onPageSizeChange={onPageSizeChange}
       onSearch={onSearch}
       searchValue={searchValue}
-      searchPlaceholder="Search plans..."
-      emptyMessage="No subscription plans found"
+      searchPlaceholder="Tìm gói…"
+      emptyMessage="Không có gói nào"
       sortKey={sortKey}
       sortDirection={sortDirection}
       onSortChange={onSortChange}

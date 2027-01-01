@@ -69,8 +69,8 @@ class NotificationStore {
     const item: NotificationItem = {
       id: `notif-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       type: "new_user_registered",
-      title: "New User Registered",
-      message: `${payload.fullName} (${payload.email}) just signed up`,
+      title: "Khách hàng mới",
+      message: `${payload.fullName} (${payload.email}) vừa đăng ký`,
       userId: payload.userId,
       href: "/customers",
       read: false,
@@ -97,8 +97,8 @@ class NotificationStore {
       ...fresh.map((order): NotificationItem => ({
         id: `transfer-${order.code}`,
         type: "transfer_reported",
-        title: "Bank transfer to review",
-        message: `${order.customerName ?? "A customer"} reported ${order.amount.toLocaleString("vi-VN")} đ, code ${order.code}`,
+        title: "Đơn chuyển khoản chờ xác nhận",
+        message: `${order.customerName ?? "Một khách hàng"} báo đã chuyển ${order.amount.toLocaleString("vi-VN")} đ, mã ${order.code}`,
         href: "/payments",
         read: false,
         createdAt: new Date(order.reportedAt),

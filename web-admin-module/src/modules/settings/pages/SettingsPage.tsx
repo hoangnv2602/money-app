@@ -11,20 +11,20 @@ export function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Settings</h1>
-        <p className="text-sm text-muted-foreground mt-1">Configure your preferences</p>
+        <h1 className="text-2xl font-bold">Cài đặt</h1>
+        <p className="text-sm text-muted-foreground mt-1">Tuỳ chọn của bạn</p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Appearance</CardTitle>
-          <CardDescription>Customize the look and feel of your dashboard</CardDescription>
+          <CardTitle>Giao diện</CardTitle>
+          <CardDescription>Đổi cách hiển thị trang quản trị</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <Label>Dark Mode</Label>
-              <p className="text-sm text-muted-foreground">Use dark theme</p>
+              <Label>Giao diện tối</Label>
+              <p className="text-sm text-muted-foreground">Dùng nền tối</p>
             </div>
             <Switch checked={resolvedTheme === "dark"} onCheckedChange={(on) => setTheme(on ? "dark" : "light")} />
           </div>

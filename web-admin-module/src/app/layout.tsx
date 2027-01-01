@@ -15,8 +15,8 @@ const roboto = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Supper App Admin",
-  description: "Admin Dashboard for Supper App",
+  title: "Supper App Quản trị",
+  description: "Trang quản trị Supper App",
 };
 
 export default function RootLayout({
@@ -25,7 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${roboto.variable} h-full antialiased`}>
+    <html lang="vi" suppressHydrationWarning className={`${roboto.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <QueryProvider>

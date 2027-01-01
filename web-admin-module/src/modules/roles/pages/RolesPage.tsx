@@ -86,7 +86,7 @@ export function RolesPage() {
   if (error) {
     return (
       <div className="flex items-center justify-center h-64 text-destructive">
-        Failed to load roles: {error.message}
+        Không tải được danh sách vai trò: {error.message}
       </div>
     )
   }
@@ -94,9 +94,9 @@ export function RolesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Role Management</h1>
+        <h1 className="text-2xl font-bold">Vai trò</h1>
         <p className="text-sm text-muted-foreground mt-0.5">
-          Manage system roles and their permissions
+          Quản lý vai trò và quyền của từng vai trò
         </p>
       </div>
 
@@ -116,12 +116,12 @@ export function RolesPage() {
         filters={[
           {
             key: "isActive",
-            label: "Status",
+            label: "Trạng thái",
             type: "select",
             options: [
-              { label: "All", value: "all" },
-              { label: "Active", value: "true" },
-              { label: "Inactive", value: "false" },
+              { label: "Tất cả", value: "all" },
+              { label: "Đang hoạt động", value: "true" },
+              { label: "Đã tắt", value: "false" },
             ],
           },
         ]}
@@ -132,19 +132,18 @@ export function RolesPage() {
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Role</AlertDialogTitle>
+            <AlertDialogTitle>Xoá vai trò</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete the role &quot;{selectedRole?.name}&quot;?
-              This action cannot be undone.
+              Xoá vai trò &quot;{selectedRole?.name}&quot;? Việc này không hoàn tác được.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Huỷ</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete
+              Xoá
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

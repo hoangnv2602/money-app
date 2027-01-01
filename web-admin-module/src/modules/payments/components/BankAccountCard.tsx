@@ -16,8 +16,8 @@ import { Switch } from "@/shared/ui/switch"
 
 /** Tên và mã ngân hàng phải đi cùng nhau: tên một nơi mà QR một nẻo là khách chuyển nhầm chỗ. */
 const FIELDS = [
-  { name: "accountNumber", label: "Account number", placeholder: "" },
-  { name: "accountName", label: "Account holder", placeholder: "CONG TY TNHH ..." },
+  { name: "accountNumber", label: "Số tài khoản", placeholder: "" },
+  { name: "accountName", label: "Tên chủ tài khoản", placeholder: "CONG TY TNHH ..." },
 ] as const
 
 function BankAccountForm({ account }: { account: BankAccountDto }) {
@@ -43,7 +43,7 @@ function BankAccountForm({ account }: { account: BankAccountDto }) {
     >
       <div className="grid gap-4 md:grid-cols-3">
         <div className="space-y-2">
-          <Label htmlFor="bankBin">Bank</Label>
+          <Label htmlFor="bankBin">Ngân hàng</Label>
           <NativeSelect
             id="bankBin"
             value={bankBin}
@@ -52,7 +52,7 @@ function BankAccountForm({ account }: { account: BankAccountDto }) {
               setValue("bankName", BANKS.find((bank) => bank.bin === target.value)?.name ?? "", { shouldDirty: true })
             }}
           >
-            <option value="">Other (no QR code)</option>
+            <option value="">Khác (không có mã QR)</option>
             {BANKS.map((bank) => (
               <option key={bank.bin} value={bank.bin}>
                 {bank.name}
@@ -60,7 +60,7 @@ function BankAccountForm({ account }: { account: BankAccountDto }) {
             ))}
           </NativeSelect>
           {!bankBin && (
-            <Input aria-label="Bank name" autoComplete="off" placeholder="Bank name" aria-invalid={!!errors.bankName} {...register("bankName")} />
+            <Input aria-label="Tên ngân hàng" autoComplete="off" placeholder="Tên ngân hàng" aria-invalid={!!errors.bankName} {...register("bankName")} />
           )}
           {errors.bankName && <p className="text-sm text-destructive">{errors.bankName.message}</p>}
         </div>
@@ -79,10 +79,10 @@ function BankAccountForm({ account }: { account: BankAccountDto }) {
             name="isEnabled"
             render={({ field }) => <Switch id="isEnabled" checked={field.value} onCheckedChange={field.onChange} />}
           />
-          <Label htmlFor="isEnabled">Accept bank transfers on the web</Label>
+          <Label htmlFor="isEnabled">Nhận chuyển khoản trên bản web</Label>
         </div>
         <Button type="submit" disabled={!isDirty || save.isPending}>
-          {save.isPending ? "Saving..." : "Save"}
+          {save.isPending ? "Đang lưu…" : "Lưu"}
         </Button>
       </div>
     </form>
@@ -94,10 +94,9 @@ export function BankAccountCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Receiving account</CardTitle>
+        <CardTitle>Tài khoản nhận tiền</CardTitle>
         <p className="text-sm text-muted-foreground">
-          Customers buying a plan on the web see exactly this. Double-check the account number before
-          enabling, and scan the QR code once with a banking app to see that it shows the right account holder.
+          Khách mua gói trên web thấy đúng những gì ghi ở đây. Kiểm tra kỹ số tài khoản trước khi bật, và quét thử mã QR bằng ứng dụng ngân hàng để chắc rằng hiện đúng tên chủ tài khoản.
         </p>
       </CardHeader>
       <CardContent>

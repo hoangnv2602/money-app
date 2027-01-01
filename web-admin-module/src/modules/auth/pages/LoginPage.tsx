@@ -6,7 +6,7 @@ import { LoginForm } from "@/modules/auth/components";
  */
 export function LoginPage() {
   return (
-    <AuthShell title="Welcome back" description="Enter your credentials to access your account">
+    <AuthShell title="Chào mừng trở lại" description="Đăng nhập để vào trang quản trị">
       <LoginForm />
     </AuthShell>
   );

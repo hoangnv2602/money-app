@@ -6,7 +6,7 @@ import { RegisterForm } from "@/modules/auth/components";
  */
 export function RegisterPage() {
   return (
-    <AuthShell title="Create an account" description="Enter your information to get started">
+    <AuthShell title="Tạo tài khoản" description="Nhập thông tin của bạn">
       <RegisterForm />
     </AuthShell>
   );

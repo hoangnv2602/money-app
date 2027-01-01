@@ -17,7 +17,7 @@ export function useDeleteCategoryGroup() {
   return useMutation({
     mutationFn: (id: string) => categoryGroupsApi.delete(id),
     onSuccess: () => {
-      toast.success("Category group deleted");
+      toast.success("Đã xoá nhóm danh mục");
       queryClient.invalidateQueries({ queryKey: ["category-groups"] });
     },
     onError: (error: Error) => {
@@ -32,7 +32,7 @@ export function useUpdateCategoryGroup() {
     mutationFn: ({ id, data }: { id: string; data: UpdateCategoryGroupFormData }) =>
       categoryGroupsApi.update(id, data),
     onSuccess: () => {
-      toast.success("Category group updated");
+      toast.success("Đã lưu nhóm danh mục");
       queryClient.invalidateQueries({ queryKey: ["category-groups"] });
     },
     onError: (error: Error) => {

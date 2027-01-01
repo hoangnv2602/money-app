@@ -6,7 +6,7 @@ import { ForgotPasswordForm } from "@/modules/auth/components";
  */
 export function ForgotPasswordPage() {
   return (
-    <AuthShell title="Forgot password?" description="No worries, we&apos;ll send you reset instructions">
+    <AuthShell title="Quên mật khẩu?" description="Nhập email để nhận hướng dẫn đặt lại mật khẩu">
       <ForgotPasswordForm />
     </AuthShell>
   );

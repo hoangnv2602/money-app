@@ -12,11 +12,11 @@ export function useUpdateRole() {
     mutationFn: ({ id, data }: { id: string; data: UpdateRoleRequest }) =>
       rolesApi.update(id, data),
     onSuccess: () => {
-      toast.success("Role updated successfully");
+      toast.success("Đã lưu vai trò");
       queryClient.invalidateQueries({ queryKey: ["roles"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to update role");
+      toast.error(error.message || "Không lưu được vai trò");
     },
   });
 }

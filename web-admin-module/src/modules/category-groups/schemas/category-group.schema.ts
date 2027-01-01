@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 export const createCategoryGroupSchema = z.object({
-  name: z.string().min(1, "Name is required"),
+  name: z.string().min(1, "Chưa nhập tên"),
 });
 
 export const updateCategoryGroupSchema = z.object({
-  name: z.string().min(1, "Name is required").optional(),
+  name: z.string().min(1, "Chưa nhập tên").optional(),
 });
 
 export type CreateCategoryGroupFormData = z.infer<typeof createCategoryGroupSchema>;

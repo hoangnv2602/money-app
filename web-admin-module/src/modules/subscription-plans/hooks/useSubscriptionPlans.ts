@@ -16,11 +16,11 @@ export function useCreateSubscriptionPlan() {
   return useMutation({
     mutationFn: (data: unknown) => subscriptionPlansApi.create(data),
     onSuccess: () => {
-      toast.success("Subscription plan created");
+      toast.success("Đã tạo gói");
       queryClient.invalidateQueries({ queryKey: ["subscription-plans"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to create plan");
+      toast.error(error.message || "Không tạo được gói");
     },
   });
 }
@@ -31,11 +31,11 @@ export function useUpdateSubscriptionPlan() {
     mutationFn: ({ id, data }: { id: string; data: unknown }) =>
       subscriptionPlansApi.update(id, data),
     onSuccess: () => {
-      toast.success("Subscription plan updated");
+      toast.success("Đã lưu gói");
       queryClient.invalidateQueries({ queryKey: ["subscription-plans"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to update plan");
+      toast.error(error.message || "Không lưu được gói");
     },
   });
 }
@@ -45,11 +45,11 @@ export function useDeleteSubscriptionPlan() {
   return useMutation({
     mutationFn: (id: string) => subscriptionPlansApi.delete(id),
     onSuccess: () => {
-      toast.success("Subscription plan deleted");
+      toast.success("Đã xoá gói");
       queryClient.invalidateQueries({ queryKey: ["subscription-plans"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to delete plan");
+      toast.error(error.message || "Không xoá được gói");
     },
   });
 }

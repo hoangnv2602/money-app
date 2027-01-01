@@ -45,13 +45,13 @@ export function ProfilePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Profile</h1>
-        <p className="text-sm text-muted-foreground mt-1">Manage your profile information</p>
+        <h1 className="text-2xl font-bold">Hồ sơ</h1>
+        <p className="text-sm text-muted-foreground mt-1">Thông tin tài khoản của bạn</p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Profile Information</CardTitle>
+          <CardTitle>Thông tin cá nhân</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center gap-4">
@@ -75,7 +75,7 @@ export function ProfilePage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="name">Full Name</Label>
+              <Label htmlFor="name">Họ tên</Label>
               <Input
                 id="name"
                 value={fullName}
@@ -88,7 +88,7 @@ export function ProfilePage() {
               <Input id="email" type="email" value={user.email} disabled />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
+              <Label htmlFor="phone">Số điện thoại</Label>
               <Input
                 id="phone"
                 value={phoneNumber}
@@ -102,7 +102,7 @@ export function ProfilePage() {
             onClick={() => updateProfile.mutate()}
             disabled={updateProfile.isPending || isUnchanged}
           >
-            {updateProfile.isPending ? "Đang lưu..." : "Save Changes"}
+            {updateProfile.isPending ? "Đang lưu..." : "Lưu thay đổi"}
           </Button>
         </CardContent>
       </Card>

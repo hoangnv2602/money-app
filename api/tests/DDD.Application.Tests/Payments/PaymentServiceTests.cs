@@ -1,5 +1,9 @@
 using DDD.Abstractions;
+using DDD.Abstractions.Infrastructure;
+using DDD.AdminUsers;
+using DDD.Auth;
 using DDD.Common;
+using DDD.Customers;
 using DDD.Exceptions;
 using DDD.Notifications;
 using DDD.Payments;
@@ -19,6 +23,9 @@ public class PaymentServiceTests
 
     private readonly INotificationService _notifications = Substitute.For<INotificationService>();
 
+    private readonly IAdminRepository _admins = Substitute.For<IAdminRepository>();
+    private readonly IEmailService _email = Substitute.For<IEmailService>();
+
     private readonly Guid _customerId = Guid.NewGuid();
     private readonly Guid _adminId = Guid.NewGuid();
     private readonly SubscriptionPlan _plan = new()
@@ -32,12 +39,14 @@ public class PaymentServiceTests
         _payments.GetBankAccountAsync().Returns(new BankAccount { IsEnabled = true, AccountNumber = "0000000000" });
         _payments.TryConfirmAsync(Arg.Any<Guid>(), Arg.Any<Subscription>(), Arg.Any<DateTime>(), Arg.Any<Guid?>())
             .Returns(true);
+        _admins.GetEmailsWithPermissionAsync("payments.confirm").Returns(["a@example.com", "b@example.com"]);
     }
 
     private PaymentService CreateService() => new(
         _payments, _plans, _subscriptions,
         new ResourceGuard(_currentUser, Substitute.For<IWalletRepository>(), Substitute.For<IWalletShareRepository>()),
-        _currentUser, _notifications);
+        _currentUser, _notifications, _admins, _email,
+        new AuthOptions { ResetPasswordUrl = "https://admin.example.com/reset-password" });
 
     private void SignedInAsAdmin()
     {
@@ -149,6 +158,9 @@ public class PaymentServiceTests
         await CreateService().ReportTransferredAsync(_customerId, order.Id);
 
         await _notifications.Received(times).NotifyTransferReportedAsync();
+        await _email.Received(times * 2).SendTransferReportedEmailAsync(
+            Arg.Any<string>(),
+            Arg.Is<TransferReportedEmail>(e => e.Code == "GOICU" && e.ReviewUrl == "https://admin.example.com/payments"));
     }
 
     [Fact]
@@ -184,6 +196,22 @@ public class PaymentServiceTests
         _payments.TryConfirmAsync(order.Id, Arg.Any<Subscription>(), Arg.Any<DateTime>(), Arg.Any<Guid?>()).Returns(false);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => CreateService().ConfirmAsync(order.Id));
+        await _email.DidNotReceiveWithAnyArgs().SendPlanActivatedEmailAsync(default!, default!);
+    }
+
+    [Fact]
+    public async Task Xac_nhan_xong_thi_bao_khach_kem_ngay_het_han_moi()
+    {
+        SignedInAsAdmin();
+        var order = ExistingOrder(TransferOrderStatus.Reported);
+        order.Customer = new Customer { Email = "khach@example.com" };
+        var currentEnd = DateTime.UtcNow.AddDays(10);
+        _subscriptions.GetActiveByCustomerIdAsync(_customerId, _plan.Category).Returns(new Subscription { EndDate = currentEnd });
+
+        await CreateService().ConfirmAsync(order.Id);
+
+        await _email.Received(1).SendPlanActivatedEmailAsync(
+            "khach@example.com", Arg.Is<PlanActivatedEmail>(e => e.EndDate == VietnamDay.Today(currentEnd.AddDays(365)) && e.Amount == 390_000m));
     }
 
     [Theory]

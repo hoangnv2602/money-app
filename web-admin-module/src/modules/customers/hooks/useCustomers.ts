@@ -17,7 +17,7 @@ export function useDeleteCustomer() {
   return useMutation({
     mutationFn: (id: string) => customersApi.delete(id),
     onSuccess: () => {
-      toast.success("Customer deleted");
+      toast.success("Đã xoá khách hàng");
       queryClient.invalidateQueries({ queryKey: ["customers"] });
     },
     onError: (error: Error) => {
@@ -32,7 +32,7 @@ export function useUpdateCustomer() {
     mutationFn: ({ id, data }: { id: string; data: UpdateCustomerFormData }) =>
       customersApi.update(id, data),
     onSuccess: () => {
-      toast.success("Customer updated");
+      toast.success("Đã lưu khách hàng");
       queryClient.invalidateQueries({ queryKey: ["customers"] });
     },
     onError: (error: Error) => {

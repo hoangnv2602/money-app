@@ -63,14 +63,15 @@ public class ApiResponseWrapperFilter : IResultFilter
         ValidationProblemDetails validation => new ApiError
         {
             Code = "VALIDATION_ERROR",
-            Message = validation.Title ?? "One or more validation errors occurred.",
+            Message = "Dữ liệu không hợp lệ, hãy kiểm tra lại.",
             ValidationErrors = validation.Errors
         },
 
         ProblemDetails problem => new ApiError
         {
             Code = CodeFor(statusCode),
-            Message = problem.Detail ?? problem.Title ?? DefaultMessageFor(statusCode)
+            // Title của ProblemDetails là câu tiếng Anh có sẵn của ASP.NET.
+            Message = problem.Detail ?? DefaultMessageFor(statusCode)
         },
 
         string message => new ApiError
@@ -131,11 +132,11 @@ public class ApiResponseWrapperFilter : IResultFilter
 
     private static string DefaultMessageFor(int statusCode) => statusCode switch
     {
-        StatusCodes.Status400BadRequest => "The request is not valid.",
-        StatusCodes.Status401Unauthorized => "Authentication is required.",
-        StatusCodes.Status403Forbidden => "You do not have access to this resource.",
-        StatusCodes.Status404NotFound => "The requested resource was not found.",
-        StatusCodes.Status409Conflict => "The request conflicts with the current state.",
-        _ => "The request could not be completed."
+        StatusCodes.Status400BadRequest => "Yêu cầu không hợp lệ.",
+        StatusCodes.Status401Unauthorized => "Bạn cần đăng nhập để tiếp tục.",
+        StatusCodes.Status403Forbidden => "Bạn không có quyền xem mục này.",
+        StatusCodes.Status404NotFound => "Không tìm thấy dữ liệu, có thể đã bị xoá.",
+        StatusCodes.Status409Conflict => "Dữ liệu vừa thay đổi, hãy tải lại rồi thử lại.",
+        _ => "Chưa thực hiện được yêu cầu, hãy thử lại."
     };
 }

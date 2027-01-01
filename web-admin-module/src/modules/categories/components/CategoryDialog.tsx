@@ -44,18 +44,18 @@ export function CategoryDialog({ isOpen, onClose, editingCategory, onSubmit, isP
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit Category" : "Add Category"}</DialogTitle>
+          <DialogTitle>{isEdit ? "Sửa danh mục" : "Thêm danh mục"}</DialogTitle>
           <DialogDescription>
-            {isEdit ? "Update category details." : "Create a new category."}
+            {isEdit ? "Sửa thông tin danh mục." : "Tạo danh mục mới."}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name">Tên</Label>
             <Input
               id="name"
-              placeholder="Category name"
+              placeholder="Tên danh mục"
               disabled={isPending}
               aria-invalid={!!form.formState.errors.name}
               {...form.register("name")}
@@ -66,10 +66,10 @@ export function CategoryDialog({ isOpen, onClose, editingCategory, onSubmit, isP
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description">Mô tả</Label>
             <Input
               id="description"
-              placeholder="Optional description"
+              placeholder="Không bắt buộc"
               disabled={isPending}
               aria-invalid={!!form.formState.errors.description}
               {...form.register("description")}
@@ -77,14 +77,14 @@ export function CategoryDialog({ isOpen, onClose, editingCategory, onSubmit, isP
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="transactionType">Transaction Type</Label>
+            <Label htmlFor="transactionType">Loại giao dịch</Label>
             <NativeSelect
               id="transactionType"
               disabled={isPending}
               aria-invalid={!!form.formState.errors.transactionType}
               {...form.register("transactionType", { valueAsNumber: true })}
             >
-              <option value="">Select type</option>
+              <option value="">Chọn loại</option>
               {Object.entries(CATEGORY_TYPES).map(([value, label]) => (
                 <option key={value} value={value}>{label}</option>
               ))}
@@ -94,9 +94,9 @@ export function CategoryDialog({ isOpen, onClose, editingCategory, onSubmit, isP
           {isEdit && (
             <div className="flex items-center justify-between rounded-lg border p-4">
               <div className="space-y-0.5">
-                <Label htmlFor="isActive">Active Status</Label>
+                <Label htmlFor="isActive">Trạng thái hoạt động</Label>
                 <p className="text-sm text-muted-foreground">
-                  Control whether this category is active
+                  Tắt thì danh mục không hiện để chọn nữa
                 </p>
               </div>
               <Switch
@@ -109,9 +109,9 @@ export function CategoryDialog({ isOpen, onClose, editingCategory, onSubmit, isP
           )}
 
           <DialogFooter>
-            <Button variant="outline" onClick={onClose} disabled={isPending}>Cancel</Button>
+            <Button variant="outline" onClick={onClose} disabled={isPending}>Huỷ</Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Saving..." : isEdit ? "Update" : "Create"}
+              {isPending ? "Đang lưu…" : isEdit ? "Lưu" : "Thêm"}
             </Button>
           </DialogFooter>
         </form>

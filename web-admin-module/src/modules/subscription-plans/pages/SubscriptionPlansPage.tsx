@@ -95,14 +95,14 @@ export function SubscriptionPlansPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Subscription Plans</h1>
+          <h1 className="text-2xl font-bold">Gói đăng ký</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Manage subscription plans and pricing
+            Quản lý các gói và giá bán
           </p>
         </div>
         <Button onClick={handleAddNew}>
           <Plus className="size-4 mr-1.5" />
-          Add Plan
+          Thêm gói
         </Button>
       </div>
 
@@ -124,12 +124,12 @@ export function SubscriptionPlansPage() {
         filters={[
           {
             key: "isActive",
-            label: "Status",
+            label: "Trạng thái",
             type: "select",
             options: [
-              { label: "All", value: "all" },
-              { label: "Active", value: "true" },
-              { label: "Inactive", value: "false" },
+              { label: "Tất cả", value: "all" },
+              { label: "Đang hoạt động", value: "true" },
+              { label: "Đã tắt", value: "false" },
             ],
           },
         ]}

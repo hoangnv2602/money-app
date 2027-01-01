@@ -82,7 +82,7 @@ export function CustomersPage() {
   const columns: Column<Customer>[] = [
     {
       key: "fullName",
-      header: "Customer",
+      header: "Khách hàng",
       sortable: true,
       render: (customer: Customer) => (
         <div className="flex items-center gap-2">
@@ -98,41 +98,41 @@ export function CustomersPage() {
     },
     {
       key: "phoneNumber",
-      header: "Phone",
+      header: "Số điện thoại",
       sortable: true,
       render: (customer: Customer) => customer.phoneNumber || "-",
     },
     {
       key: "emailVerified",
-      header: "Verified",
+      header: "Đã xác minh",
       sortable: true,
       render: (customer: Customer) =>
         customer.emailVerified ? (
           <Badge variant="success">
             <Check className="size-3 mr-1" />
-            Yes
+            Rồi
           </Badge>
         ) : (
           <Badge variant="secondary">
             <X className="size-3 mr-1" />
-            No
+            Chưa
           </Badge>
         ),
     },
     {
       key: "isActive",
-      header: "Status",
+      header: "Trạng thái",
       sortable: true,
       render: (customer: Customer) =>
         customer.isActive ? (
-          <Badge variant="success">Active</Badge>
+          <Badge variant="success">Đang hoạt động</Badge>
         ) : (
-          <Badge variant="secondary">Inactive</Badge>
+          <Badge variant="secondary">Đã tắt</Badge>
         ),
     },
     {
       key: "actions",
-      header: "Actions",
+      header: "Thao tác",
       className: "text-right w-[100px]",
       sortable: false,
       fixed: "right",
@@ -153,12 +153,12 @@ export function CustomersPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Customers</h1>
-          <p className="text-sm text-muted-foreground mt-1">Manage customers</p>
+          <h1 className="text-2xl font-bold">Khách hàng</h1>
+          <p className="text-sm text-muted-foreground mt-1">Quản lý khách hàng</p>
         </div>
         <Button onClick={handleOpenCreateDialog}>
           <Plus className="size-4 mr-1.5" />
-          Create
+          Thêm
         </Button>
       </div>
 
@@ -171,18 +171,18 @@ export function CustomersPage() {
         total={data?.total || 0}
         onPageChange={setPage}
         onPageSizeChange={setPageSize}
-        searchPlaceholder="Search customers..."
+        searchPlaceholder="Tìm khách hàng…"
         onSearch={handleSearch}
         searchValue={search}
         filters={[
           {
             key: "status",
-            label: "Status",
+            label: "Trạng thái",
             type: "select",
             options: [
-              { label: "All", value: "all" },
-              { label: "Active", value: "active" },
-              { label: "Inactive", value: "inactive" },
+              { label: "Tất cả", value: "all" },
+              { label: "Đang hoạt động", value: "active" },
+              { label: "Đã tắt", value: "inactive" },
             ],
           },
         ]}

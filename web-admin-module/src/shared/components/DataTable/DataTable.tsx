@@ -77,7 +77,7 @@ export function DataTable<T extends { id: string }>({
   data,
   columns,
   isLoading = false,
-  emptyMessage = "No data found",
+  emptyMessage = "Không có dữ liệu",
   className,
   page = 1,
   pageSize = 10,
@@ -85,7 +85,7 @@ export function DataTable<T extends { id: string }>({
   onPageChange,
   onPageSizeChange,
   pageSizeOptions = [10, 25, 50, 100],
-  searchPlaceholder = "Search...",
+  searchPlaceholder = "Tìm kiếm…",
   onSearch,
   searchValue = "",
   filters = [],
@@ -172,13 +172,13 @@ export function DataTable<T extends { id: string }>({
                 {filters.length > 0 && (
                   <Button variant="outline" size="sm" onClick={() => setFilterOpen(true)}>
                     <SlidersHorizontal className="size-4 mr-1.5" />
-                    Filter
+                    Lọc
                   </Button>
                 )}
 
                 {/* Per page select */}
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground whitespace-nowrap">Per Page:</span>
+                  <span className="text-sm text-muted-foreground whitespace-nowrap">Mỗi trang:</span>
                   <Select
                     value={String(pageSize)}
                     onValueChange={(val) => {
@@ -201,7 +201,7 @@ export function DataTable<T extends { id: string }>({
 
                 {/* Page number input */}
                 <div className="flex items-center gap-1">
-                  <span className="text-sm text-muted-foreground">Go to</span>
+                  <span className="text-sm text-muted-foreground">Tới trang</span>
                   <Input
                     type="number"
                     min={1}
@@ -304,9 +304,9 @@ export function DataTable<T extends { id: string }>({
                 <TableRow>
                   <TableCell colSpan={columns.length} className="py-2 px-4">
                     <p className="text-sm text-muted-foreground text-left">
-                      Showing <span className="font-medium">{(page - 1) * pageSize + 1}</span> to{" "}
-                      <span className="font-medium">{Math.min(page * pageSize, total)}</span> of{" "}
-                      <span className="font-medium">{total}</span> results
+                      Đang xem <span className="font-medium">{(page - 1) * pageSize + 1}</span> đến{" "}
+                      <span className="font-medium">{Math.min(page * pageSize, total)}</span> trong{" "}
+                      <span className="font-medium">{total}</span> kết quả
                     </p>
                   </TableCell>
                 </TableRow>
@@ -320,8 +320,8 @@ export function DataTable<T extends { id: string }>({
           <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
             <SheetContent side="right" className="w-80">
               <SheetHeader>
-                <SheetTitle>Filters</SheetTitle>
-                <SheetDescription>Filter results by the following criteria</SheetDescription>
+                <SheetTitle>Bộ lọc</SheetTitle>
+                <SheetDescription>Chọn điều kiện để lọc</SheetDescription>
               </SheetHeader>
               <div className="px-4 py-6 space-y-6">
                 {filters.map((filter) => (
@@ -336,11 +336,11 @@ export function DataTable<T extends { id: string }>({
                           <SelectValue>
                             {filterValues[filter.key] && filterValues[filter.key] !== "all"
                               ? filter.options?.find((o) => o.value === filterValues[filter.key])?.label || filterValues[filter.key]
-                              : filter.placeholder || "Select..."}
+                              : filter.placeholder || "Chọn…"}
                           </SelectValue>
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="all">All</SelectItem>
+                          <SelectItem value="all">Tất cả</SelectItem>
                           {filter.options?.map((option) => (
                             <SelectItem key={option.value} value={option.value}>
                               {option.label}
@@ -350,7 +350,7 @@ export function DataTable<T extends { id: string }>({
                       </Select>
                     ) : (
                       <Input
-                        placeholder={filter.placeholder || `Enter ${filter.label.toLowerCase()}...`}
+                        placeholder={filter.placeholder || `Nhập ${filter.label.toLowerCase()}…`}
                         value={filterValues[filter.key] || ""}
                         onChange={(e) => onFilterChange?.(filter.key, e.target.value)}
                       />
@@ -360,13 +360,13 @@ export function DataTable<T extends { id: string }>({
               </div>
               <SheetFooter className="flex-row gap-2 px-4">
                 <Button variant="outline" onClick={handleResetFilters} className="flex-1">
-                  Reset
+                  Đặt lại
                 </Button>
                 <Button onClick={() => {
                   handleApplyFilter()
                   setFilterOpen(false)
                 }} className="flex-1">
-                  Apply
+                  Áp dụng
                 </Button>
               </SheetFooter>
             </SheetContent>

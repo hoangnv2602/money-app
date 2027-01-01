@@ -1,9 +1,9 @@
 export function formatDate(date: string | Date): string {
-  return new Date(date).toLocaleDateString()
+  return new Date(date).toLocaleDateString("vi-VN")
 }
 
 export function formatDateTime(date: string | Date): string {
-  return new Date(date).toLocaleString()
+  return new Date(date).toLocaleString("vi-VN")
 }
 
 export function formatCurrency(amount: number, currency: string = "USD"): string {

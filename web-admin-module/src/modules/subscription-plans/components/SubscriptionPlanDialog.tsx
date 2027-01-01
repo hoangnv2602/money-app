@@ -19,10 +19,10 @@ interface SubscriptionPlanDialogProps {
 }
 
 const NUMBERS = [
-  { name: "price", label: "Price (VND)", hint: null },
-  { name: "discountedPrice", label: "Sale price (VND)", hint: "What customers pay. Leave empty for no sale." },
-  { name: "durationDays", label: "Duration (days)", hint: null },
-  { name: "maxDevices", label: "Device limit", hint: "Devices signed in at the same time." },
+  { name: "price", label: "Giá (VND)", hint: null },
+  { name: "discountedPrice", label: "Giá khuyến mãi (VND)", hint: "Số tiền khách trả. Để trống nếu không khuyến mãi." },
+  { name: "durationDays", label: "Thời hạn (ngày)", hint: null },
+  { name: "maxDevices", label: "Số thiết bị", hint: "Số thiết bị đăng nhập cùng lúc." },
 ] as const
 
 export function SubscriptionPlanDialog({ open, onOpenChange, plan, onSubmit, isPending }: SubscriptionPlanDialogProps) {
@@ -30,11 +30,11 @@ export function SubscriptionPlanDialog({ open, onOpenChange, plan, onSubmit, isP
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{plan ? "Edit Subscription Plan" : "Create Subscription Plan"}</DialogTitle>
+          <DialogTitle>{plan ? "Sửa gói đăng ký" : "Tạo gói đăng ký"}</DialogTitle>
           <DialogDescription>
             {plan
-              ? "Price changes only affect new orders."
-              : "Fill in the details to create a new subscription plan."}
+              ? "Đổi giá chỉ áp dụng cho đơn mới."
+              : "Nhập thông tin để tạo gói mới."}
           </DialogDescription>
         </DialogHeader>
         {/* Form nằm trong DialogContent để mỗi lần mở là dựng lại: defaultValues chỉ được đọc lần đầu. */}
@@ -67,13 +67,13 @@ function PlanForm({
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="name">Plan Name</Label>
+        <Label htmlFor="name">Tên gói</Label>
         <Input id="name" disabled={isPending} aria-invalid={!!errors.name} {...register("name")} />
         {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="description">Description</Label>
+        <Label htmlFor="description">Mô tả</Label>
         <Input id="description" disabled={isPending} {...register("description")} />
       </div>
 
@@ -103,8 +103,8 @@ function PlanForm({
       {plan && (
         <div className="flex items-center justify-between rounded-lg border p-4">
           <div className="space-y-0.5">
-            <Label htmlFor="isActive">Active Status</Label>
-            <p className="text-sm text-muted-foreground">Inactive plans won&apos;t be available for subscription</p>
+            <Label htmlFor="isActive">Trạng thái hoạt động</Label>
+            <p className="text-sm text-muted-foreground">Tắt thì khách không mua được gói này nữa</p>
           </div>
           <Controller
             control={control}
@@ -118,10 +118,10 @@ function PlanForm({
 
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>
-          Cancel
+          Huỷ
         </Button>
         <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving..." : plan ? "Update" : "Create"}
+          {isPending ? "Đang lưu…" : plan ? "Lưu" : "Thêm"}
         </Button>
       </DialogFooter>
     </form>

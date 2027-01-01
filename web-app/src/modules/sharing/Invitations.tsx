@@ -1,6 +1,7 @@
 "use client"
 
 import { Mail } from "lucide-react"
+import Link from "next/link"
 import { toast } from "sonner"
 import { errorMessage } from "@/shared/lib/http"
 import { Button } from "@/shared/ui/button"
@@ -13,6 +14,17 @@ export function Invitations() {
   const decline = useDeleteShare()
   const busy = accept.isPending || decline.isPending
   const onError = (error: Error) => toast.error(errorMessage(error))
+
+  if (data === null) {
+    return (
+      <p className="rounded-2xl bg-primary/10 p-4 text-sm">
+        Email của bạn chưa xác minh nên chưa nhận được lời mời dùng chung ví.{" "}
+        <Link href="/settings/account" className="font-medium text-primary hover:underline">
+          Xác minh email
+        </Link>
+      </p>
+    )
+  }
 
   return data?.map((invitation) => (
     <section key={invitation.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-primary/10 p-4">

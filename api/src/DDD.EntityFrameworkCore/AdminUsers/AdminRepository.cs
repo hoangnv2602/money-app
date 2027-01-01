@@ -66,6 +66,13 @@ public class AdminRepository : IAdminRepository
         };
     }
 
+    public Task<List<string>> GetEmailsWithPermissionAsync(string permission) =>
+        _context.Admins
+            .Where(a => a.IsActive && a.Role != null
+                && (a.Role.Type == RoleType.All || a.Role.Permissions.Any(p => p.Name == permission)))
+            .Select(a => a.Email)
+            .ToListAsync();
+
     public async Task<Admin> AddAsync(Admin admin)
     {
         _context.Admins.Add(admin);

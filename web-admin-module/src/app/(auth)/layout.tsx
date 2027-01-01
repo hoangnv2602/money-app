@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import "@/styles/globals.css"
 
 export const metadata: Metadata = {
-  title: "Supper App Admin",
-  description: "Admin dashboard for Supper App",
+  title: "Supper App Quản trị",
+  description: "Trang quản trị Supper App",
 }
 
 export default function AuthLayout({

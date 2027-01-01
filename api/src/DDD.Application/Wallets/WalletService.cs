@@ -163,7 +163,7 @@ public class WalletService : IWalletService
     public async Task<WalletDto> UpdateAsync(Guid id, UpdateWalletRequest request)
     {
         var wallet = await _walletRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Wallet not found");
+            ?? throw new KeyNotFoundException("Không tìm thấy ví.");
 
         _guard.EnsureCustomer(wallet.CustomerId);
 

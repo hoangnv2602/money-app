@@ -1,7 +1,11 @@
 using System.Security.Cryptography;
 using DDD.Abstractions;
+using DDD.Abstractions.Infrastructure;
+using DDD.AdminUsers;
+using DDD.Auth;
 using DDD.Common;
 using DDD.Notifications;
+using DDD.Permissions;
 using DDD.Subscriptions;
 
 namespace DDD.Payments;
@@ -18,6 +22,9 @@ public class PaymentService : IPaymentService
     private readonly ResourceGuard _guard;
     private readonly ICurrentUser _currentUser;
     private readonly INotificationService _notifications;
+    private readonly IAdminRepository _admins;
+    private readonly IEmailService _email;
+    private readonly AuthOptions _authOptions;
 
     public PaymentService(
         IPaymentRepository payments,
@@ -25,7 +32,10 @@ public class PaymentService : IPaymentService
         ISubscriptionRepository subscriptions,
         ResourceGuard guard,
         ICurrentUser currentUser,
-        INotificationService notifications)
+        INotificationService notifications,
+        IAdminRepository admins,
+        IEmailService email,
+        AuthOptions authOptions)
     {
         _payments = payments;
         _plans = plans;
@@ -33,6 +43,9 @@ public class PaymentService : IPaymentService
         _guard = guard;
         _currentUser = currentUser;
         _notifications = notifications;
+        _admins = admins;
+        _email = email;
+        _authOptions = authOptions;
     }
 
     public async Task<TransferInfoDto> GetTransferInfoAsync(Guid customerId)
@@ -95,7 +108,10 @@ public class PaymentService : IPaymentService
         // Bấm hai lần hoặc quản trị vừa xác nhận xong thì giữ nguyên trạng thái đang có.
         if (await _payments.TryMoveAsync(
                 orderId, [TransferOrderStatus.Pending], TransferOrderStatus.Reported, DateTime.UtcNow))
+        {
             await _notifications.NotifyTransferReportedAsync();
+            await EmailReviewersAsync(order);
+        }
 
         return MapOrder((await _payments.GetOrderAsync(orderId))!);
     }
@@ -166,7 +182,30 @@ public class PaymentService : IPaymentService
         }, now, _currentUser.UserId);
 
         if (!opened) throw new InvalidOperationException("Đơn này đã được xác nhận trước đó.");
+
+        if (order.Customer is { } customer)
+        {
+            var lastDay = VietnamDay.Today(from.AddDays(plan.DurationDays));
+            _ = _email.SendPlanActivatedEmailAsync(
+                customer.Email, new PlanActivatedEmail(plan.Name, order.Amount, order.Code, lastDay));
+        }
+
         return MapOrderForAdmin((await _payments.GetOrderAsync(orderId))!);
+    }
+
+    /// <summary>
+    /// Trang quản trị chỉ báo khi đang mở, mà khách thì chờ gói, nên gửi thêm email. Không chờ gửi
+    /// xong: máy chủ thư chậm thì khách phải đứng đợi một việc không liên quan tới họ.
+    /// </summary>
+    private async Task EmailReviewersAsync(TransferOrder order)
+    {
+        var reviewUrl = new Uri(new Uri(_authOptions.ResetPasswordUrl), "/payments").ToString();
+        var email = new TransferReportedEmail(
+            order.Customer?.FullName ?? string.Empty, order.Customer?.Email ?? string.Empty,
+            order.SubscriptionPlan?.Name ?? string.Empty, order.Amount, order.Code, reviewUrl);
+
+        foreach (var to in await _admins.GetEmailsWithPermissionAsync(PermissionDefinitions.Payments.Confirm))
+            _ = _email.SendTransferReportedEmailAsync(to, email);
     }
 
     public async Task<TransferOrderDto> RejectAsync(Guid orderId)

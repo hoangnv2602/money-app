@@ -381,17 +381,17 @@ public class AuthService : IAuthService
         // Open only for the very first admin; after that it takes an admin to create an admin.
         var existingAdmins = await _adminRepository.GetAllAsync(page: 1, pageSize: 1);
         if (existingAdmins.Total > 0 && !_currentUser.IsAdmin)
-            throw new ForbiddenAccessException("Only an existing admin can create new admin accounts.");
+            throw new ForbiddenAccessException("Chỉ quản trị viên mới tạo được tài khoản quản trị.");
 
         // Check if email already exists in admins
         var existingAdmin = await _adminRepository.GetByEmailAsync(email);
         if (existingAdmin != null)
-            throw new InvalidOperationException("Email already registered as admin");
+            throw new InvalidOperationException("Email này đã là tài khoản quản trị.");
 
         // Also check if email exists in customers (optional - you may want to prevent same email across tables)
         var existingCustomer = await _customerRepository.GetByEmailAsync(email);
         if (existingCustomer != null)
-            throw new InvalidOperationException("Email already registered as customer");
+            throw new InvalidOperationException("Email này đã là tài khoản khách hàng.");
 
         // Validate role exists if provided
         Guid? validatedRoleId = null;

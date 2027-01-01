@@ -6,8 +6,8 @@ export function formatPrice(price: number): string {
 }
 
 export function formatDuration(days: number): string {
-  if (days === 7) return "Weekly";
-  if (days === 30) return "Monthly";
-  if (days === 365) return "Yearly";
-  return `${days} days`;
+  if (days === 7) return "Hằng tuần";
+  if (days === 30) return "Hằng tháng";
+  if (days === 365) return "Hằng năm";
+  return `${days} ngày`;
 }

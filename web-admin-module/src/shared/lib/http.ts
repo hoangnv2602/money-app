@@ -59,7 +59,7 @@ class ApiClient {
       }
       const endpoint = response.url.replace(API_BASE_URL, "") || "unknown"
       const message =
-        envelope?.error?.message ?? `Request failed (HTTP ${response.status})`
+        envelope?.error?.message ?? `Máy chủ báo lỗi (HTTP ${response.status})`
       throw new ApiError(message, response.status, endpoint)
     }
 
@@ -97,7 +97,7 @@ class ApiClient {
     const envelope = await this.readEnvelope(response)
 
     if (!response.ok) {
-      const message = envelope?.error?.message ?? `Request failed (HTTP ${response.status})`
+      const message = envelope?.error?.message ?? `Máy chủ báo lỗi (HTTP ${response.status})`
       throw new ApiError(message, response.status, endpoint)
     }
 

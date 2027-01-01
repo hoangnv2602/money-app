@@ -87,7 +87,7 @@ public class CategoryService : ICategoryService
         _guard.EnsureAdmin();
 
         var group = await _categoryGroupRepository.GetByIdAsync(id);
-        if (group == null) throw new KeyNotFoundException("Category group not found");
+        if (group == null) throw new KeyNotFoundException("Không tìm thấy nhóm danh mục.");
 
         if (request.Name != null) group.Name = request.Name;
         if (request.Color != null) group.Color = request.Color;
@@ -174,7 +174,7 @@ public class CategoryService : ICategoryService
     public async Task<CategoryDto> UpdateCategoryAsync(Guid id, UpdateCategoryRequest request)
     {
         var category = await _categoryRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Category not found");
+            ?? throw new KeyNotFoundException("Không tìm thấy danh mục.");
 
         EnsureCanModify(category);
 
@@ -214,7 +214,7 @@ public class CategoryService : ICategoryService
     public async Task DeleteCategoryAsync(Guid id)
     {
         var category = await _categoryRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Category not found");
+            ?? throw new KeyNotFoundException("Không tìm thấy danh mục.");
 
         EnsureCanModify(category);
 

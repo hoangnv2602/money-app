@@ -10,7 +10,8 @@ public class EmailTemplatesTests
         EmailTemplates.VerificationCode("012345", 15),
         EmailTemplates.PasswordReset("https://admin.example.com/reset?a=1&token=abc", 60),
         EmailTemplates.WalletInvitation("lan@example.com", "Minh", "Gia đình", canWrite: true),
-        EmailTemplates.Invoice("Gói Pro\n99.000 đ")
+        EmailTemplates.TransferReported(new("Lan & Minh", "lan@example.com", "Premium năm", 390_000m, "GOIABC", "http://localhost:3000/payments")),
+        EmailTemplates.PlanActivated(new("Premium năm", 390_000m, "GOIABC", new DateOnly(2027, 2, 1)))
     };
 
     /// <summary>Thẻ đóng thiếu thì mỗi hộp thư vỡ một kiểu, mà xem trên trình duyệt vẫn đẹp.</summary>
@@ -66,10 +67,13 @@ public class EmailTemplatesTests
     }
 
     [Fact]
-    public void Hoá_đơn_mã_hoá_nội_dung_và_giữ_xuống_dòng()
+    public void Thư_báo_chuyển_khoản_mã_hoá_tên_khách_và_viết_tiền_kiểu_Việt()
     {
-        var email = EmailTemplates.Invoice("Gói <Pro>\n99.000");
+        var email = EmailTemplates.TransferReported(
+            new("<b>Lan</b>", "lan@example.com", "Premium", 1_390_000m, "GOIABC", "https://admin.example.com/payments"));
 
-        Assert.Contains("G&#243;i &lt;Pro&gt;<br>99.000", email.Html);
+        Assert.DoesNotContain("<b>Lan</b>", email.Html);
+        Assert.Contains("1.390.000 đ", email.Text);
+        Assert.Contains("GOIABC", email.Subject);
     }
 }

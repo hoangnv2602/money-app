@@ -3,5 +3,5 @@ export function statusColor(isActive: boolean): string {
 }
 
 export function statusLabel(isActive: boolean): string {
-  return isActive ? "Active" : "Inactive";
+  return isActive ? "Đang hoạt động" : "Đã tắt";
 }

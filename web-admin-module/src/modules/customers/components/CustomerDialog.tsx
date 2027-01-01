@@ -41,18 +41,18 @@ export function CustomerDialog({ isOpen, onClose, editingCustomer, onSubmit, isP
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit Customer" : "Add Customer"}</DialogTitle>
+          <DialogTitle>{isEdit ? "Sửa khách hàng" : "Thêm khách hàng"}</DialogTitle>
           <DialogDescription>
-            {isEdit ? "Update customer information." : "Fill in customer information."}
+            {isEdit ? "Sửa thông tin khách hàng." : "Nhập thông tin khách hàng."}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="fullName">Full Name</Label>
+            <Label htmlFor="fullName">Họ tên</Label>
             <Input
               id="fullName"
-              placeholder="Nguyen Van A"
+              placeholder="Nguyễn Văn A"
               disabled={isPending}
               aria-invalid={!!form.formState.errors.fullName}
               {...form.register("fullName")}
@@ -78,7 +78,7 @@ export function CustomerDialog({ isOpen, onClose, editingCustomer, onSubmit, isP
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="phoneNumber">Phone</Label>
+            <Label htmlFor="phoneNumber">Số điện thoại</Label>
             <Input
               id="phoneNumber"
               type="tel"
@@ -92,9 +92,9 @@ export function CustomerDialog({ isOpen, onClose, editingCustomer, onSubmit, isP
           {isEdit && (
             <div className="flex items-center justify-between rounded-lg border p-4">
               <div className="space-y-0.5">
-                <Label htmlFor="isActive">Active Status</Label>
+                <Label htmlFor="isActive">Trạng thái hoạt động</Label>
                 <p className="text-sm text-muted-foreground">
-                  Control whether this customer is active
+                  Tắt thì khách hàng không đăng nhập được
                 </p>
               </div>
               <Switch
@@ -107,9 +107,9 @@ export function CustomerDialog({ isOpen, onClose, editingCustomer, onSubmit, isP
           )}
 
           <DialogFooter>
-            <Button variant="outline" onClick={onClose} disabled={isPending}>Cancel</Button>
+            <Button variant="outline" onClick={onClose} disabled={isPending}>Huỷ</Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Saving..." : isEdit ? "Update" : "Create"}
+              {isPending ? "Đang lưu…" : isEdit ? "Lưu" : "Thêm"}
             </Button>
           </DialogFooter>
         </form>

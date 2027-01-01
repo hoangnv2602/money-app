@@ -55,7 +55,7 @@ export function RoleTable({
   const columns: Column<RoleDto>[] = [
     {
       key: "name",
-      header: "Name",
+      header: "Tên",
       sortable: true,
       render: (role: RoleDto) => (
         <div className="flex items-center gap-2">
@@ -66,13 +66,13 @@ export function RoleTable({
     },
     {
       key: "description",
-      header: "Description",
+      header: "Mô tả",
       sortable: true,
       render: (role: RoleDto) => role.description || "-",
     },
     {
       key: "type",
-      header: "Type",
+      header: "Loại",
       sortable: true,
       render: (role: RoleDto) => (
         <span
@@ -82,18 +82,18 @@ export function RoleTable({
               : "bg-secondary text-muted-foreground"
           }`}
         >
-          {role.isAllAccess ? "All" : "Custom"}
+          {role.isAllAccess ? "Toàn quyền" : "Tự chọn"}
         </span>
       ),
     },
     {
       key: "permissions",
-      header: "Permissions",
+      header: "Quyền",
       render: (role: RoleDto) => {
         if (role.isAllAccess) {
           return (
             <span className="text-xs text-muted-foreground">
-              All permissions
+              Toàn quyền
             </span>
           );
         }
@@ -108,12 +108,12 @@ export function RoleTable({
                 ))}
                 {role.permissions.length > 3 && (
                   <span className="inline-flex rounded bg-secondary px-2 py-0.5 text-xs">
-                    +{role.permissions.length - 3} more
+                    +{role.permissions.length - 3} quyền khác
                   </span>
                 )}
               </>
             ) : (
-              <span className="text-xs text-muted-foreground">No permissions</span>
+              <span className="text-xs text-muted-foreground">Chưa có quyền nào</span>
             )}
           </div>
         );
@@ -121,7 +121,7 @@ export function RoleTable({
     },
     {
       key: "isActive",
-      header: "Status",
+      header: "Trạng thái",
       sortable: true,
       render: (role: RoleDto) => (
         <span className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${statusColor(role.isActive)}`}>
@@ -131,7 +131,7 @@ export function RoleTable({
     },
     {
       key: "actions",
-      header: "Actions",
+      header: "Thao tác",
       className: "text-right w-[100px]",
       sortable: false,
       fixed: "right",
@@ -153,7 +153,7 @@ export function RoleTable({
       <div className="flex justify-end">
         <Button onClick={onAddNew} size="sm">
           <Plus className="h-4 w-4 mr-2" />
-          Add Role
+          Thêm vai trò
         </Button>
       </div>
 
@@ -168,8 +168,8 @@ export function RoleTable({
         onPageSizeChange={onPageSizeChange}
         onSearch={onSearch}
         searchValue={searchValue}
-        searchPlaceholder="Search roles..."
-        emptyMessage="No roles found"
+        searchPlaceholder="Tìm vai trò…"
+        emptyMessage="Không có vai trò nào"
         sortKey={sortKey}
         sortDirection={sortDirection}
         onSortChange={onSortChange}

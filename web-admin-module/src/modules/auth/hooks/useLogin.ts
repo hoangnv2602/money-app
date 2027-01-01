@@ -27,17 +27,17 @@ export function useLogin(options?: UseLoginOptions) {
       // Store auth data in authStore (handles localStorage + cookie internally)
       if (user && token) {
         authStore.login(user, token, data.expiresAt);
-        toast.success("Login successful!");
+        toast.success("Đăng nhập thành công");
         router.push("/dashboard");
       } else {
-        toast.error("Invalid login response");
+        toast.error("Máy chủ trả về dữ liệu không hợp lệ");
       }
 
       options?.onSuccess?.(data);
     },
 
     onError: (error) => {
-      toast.error(error.message || "Login failed. Please check your credentials.");
+      toast.error(error.message || "Không đăng nhập được, hãy kiểm tra email và mật khẩu.");
       options?.onError?.(error);
     },
   });

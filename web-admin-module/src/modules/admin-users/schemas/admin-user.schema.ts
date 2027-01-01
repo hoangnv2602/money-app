@@ -8,12 +8,12 @@ import { z } from "zod";
  * nên dialog phải nhận union của hai kiểu và `errors.password` không tồn tại trên union.
  */
 const adminUserFormFields = z.object({
-  email: z.string().email("Invalid email address"),
+  email: z.string().email("Email không hợp lệ"),
 
   /** Chuỗi rỗng nghĩa là giữ mật khẩu cũ — chỉ hợp lệ khi đang sửa. */
   password: z.string(),
 
-  fullName: z.string().min(1, "Full name is required"),
+  fullName: z.string().min(1, "Chưa nhập họ tên"),
   phoneNumber: z.string().optional(),
   roleId: z.string().optional(),
   isActive: z.boolean().optional(),
@@ -22,7 +22,7 @@ const adminUserFormFields = z.object({
 const MIN_PASSWORD = 6;
 const passwordTooShort = {
   path: ["password"],
-  message: `Password must be at least ${MIN_PASSWORD} characters`,
+  message: `Mật khẩu cần ít nhất ${MIN_PASSWORD} ký tự`,
 };
 
 export const createAdminUserSchema = adminUserFormFields
@@ -31,7 +31,7 @@ export const createAdminUserSchema = adminUserFormFields
   // nhận 400 chứ không phải tạo được tài khoản không có vai trò.
   .refine((data) => !!data.roleId, {
     path: ["roleId"],
-    message: "Role is required",
+    message: "Chưa chọn vai trò",
   });
 
 export const updateAdminUserSchema = adminUserFormFields.refine(

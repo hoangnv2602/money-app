@@ -36,8 +36,8 @@ export const useInvitations = () =>
       try {
         return await http.get<WalletInvitation[]>("/wallet-shares/invitations")
       } catch (error) {
-        // Email chưa xác minh thì chưa xem được lời mời; đó không phải lỗi cần báo ở trang ví.
-        if (error instanceof ApiError && error.status === 403) return []
+        // Null là email chưa xác minh: trang ví nhắc xác minh thay vì báo lỗi.
+        if (error instanceof ApiError && error.status === 403) return null
         throw error
       }
     },

@@ -36,7 +36,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     },
     onError: (error) => {
       form.setError("root", {
-        message: error.message || "Invalid credentials",
+        message: error.message || "Email hoặc mật khẩu không đúng",
       });
     },
   });
@@ -77,12 +77,12 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       {/* Password Field */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">Mật khẩu</Label>
           <Link
             href="/forgot-password"
             className="text-sm text-primary hover:underline"
           >
-            Forgot password?
+            Quên mật khẩu?
           </Link>
         </div>
         <div className="relative">
@@ -113,14 +113,14 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       {/* Submit Button */}
       <Button type="submit" className="w-full" disabled={isSubmitting}>
         {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-        {isSubmitting ? "Signing in..." : "Sign in"}
+        {isSubmitting ? "Đang đăng nhập…" : "Đăng nhập"}
       </Button>
 
       {/* Register Link */}
       <p className="text-center text-sm text-muted-foreground">
-        Don&apos;t have an account?{" "}
+        Chưa có tài khoản?{" "}
         <Link href="/register" className="text-primary hover:underline">
-          Create account
+          Tạo tài khoản
         </Link>
       </p>
     </form>

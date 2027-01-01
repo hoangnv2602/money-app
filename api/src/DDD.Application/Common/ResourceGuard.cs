@@ -32,7 +32,7 @@ public class ResourceGuard
     public Guid RequireCustomerId()
     {
         return _currentUser.CustomerId
-            ?? throw new ForbiddenAccessException("This endpoint is only available to customer accounts.");
+            ?? throw new ForbiddenAccessException("Chức năng này chỉ dành cho tài khoản người dùng.");
     }
 
     /// <summary>Người đang xem; null với admin.</summary>
@@ -53,7 +53,7 @@ public class ResourceGuard
     public void EnsureAdmin()
     {
         if (!_currentUser.IsAdmin)
-            throw new ForbiddenAccessException("This action requires an admin account.");
+            throw new ForbiddenAccessException("Việc này cần tài khoản quản trị.");
     }
 
     public void EnsureCustomer(Guid customerId)
@@ -73,7 +73,7 @@ public class ResourceGuard
         if (_currentUser.IsAdmin) return;
 
         var wallet = await _walletRepository.GetByIdAsync(walletId)
-            ?? throw new KeyNotFoundException("Wallet not found");
+            ?? throw new KeyNotFoundException("Không tìm thấy ví.");
 
         if (wallet.CustomerId != _currentUser.CustomerId)
             throw new ForbiddenAccessException();
@@ -118,7 +118,7 @@ public class ResourceGuard
     private async Task<(Wallet, WalletSharePermission?)> LoadAccessAsync(Guid walletId)
     {
         var wallet = await _walletRepository.GetByIdAsync(walletId)
-            ?? throw new KeyNotFoundException("Wallet not found");
+            ?? throw new KeyNotFoundException("Không tìm thấy ví.");
 
         if (Owns(wallet)) return (wallet, WalletSharePermission.Write);
         if (_currentUser.CustomerId is not { } viewerId) return (wallet, null);

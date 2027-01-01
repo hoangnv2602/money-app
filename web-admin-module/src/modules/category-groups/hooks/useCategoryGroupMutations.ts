@@ -10,11 +10,11 @@ export function useCreateCategoryGroup() {
     mutationFn: (data: { name: string }) =>
       categoryGroupsApi.create(data),
     onSuccess: () => {
-      toast.success("Category group created successfully");
+      toast.success("Đã tạo nhóm danh mục");
       queryClient.invalidateQueries({ queryKey: ["category-groups"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to create category group");
+      toast.error(error.message || "Không tạo được nhóm danh mục");
     },
   });
 }
@@ -25,11 +25,11 @@ export function useUpdateCategoryGroup() {
     mutationFn: ({ id, data }: { id: string; data: { name?: string } }) =>
       categoryGroupsApi.update(id, data),
     onSuccess: () => {
-      toast.success("Category group updated successfully");
+      toast.success("Đã lưu nhóm danh mục");
       queryClient.invalidateQueries({ queryKey: ["category-groups"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to update category group");
+      toast.error(error.message || "Không lưu được nhóm danh mục");
     },
   });
 }
@@ -39,11 +39,11 @@ export function useDeleteCategoryGroup() {
   return useMutation({
     mutationFn: (id: string) => categoryGroupsApi.delete(id),
     onSuccess: () => {
-      toast.success("Category group deleted successfully");
+      toast.success("Đã xoá nhóm danh mục");
       queryClient.invalidateQueries({ queryKey: ["category-groups"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to delete category group");
+      toast.error(error.message || "Không xoá được nhóm danh mục");
     },
   });
 }

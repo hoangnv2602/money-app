@@ -29,7 +29,7 @@ export function ForgotPasswordForm({ onSuccess }: ForgotPasswordFormProps) {
       setIsSubmitted(true);
       onSuccess?.();
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError("Có lỗi xảy ra, hãy thử lại.");
     } finally {
       setIsLoading(false);
     }
@@ -42,24 +42,24 @@ export function ForgotPasswordForm({ onSuccess }: ForgotPasswordFormProps) {
           <CheckCircle className="h-12 w-12 text-success" />
         </div>
         <div className="text-center">
-          <h3 className="text-lg font-semibold">Check your email</h3>
+          <h3 className="text-lg font-semibold">Kiểm tra email của bạn</h3>
           <p className="text-sm text-muted-foreground mt-1">
-            We have sent password reset instructions to <strong>{email}</strong>
+            Nếu có tài khoản với email này, hướng dẫn đặt lại mật khẩu đã được gửi tới <strong>{email}</strong>
           </p>
         </div>
         <p className="text-center text-sm text-muted-foreground">
-          If you don&apos;t see the email, check your spam folder or{" "}
+          Không thấy email? Xem trong mục thư rác hoặc{" "}
           <button
             onClick={() => setIsSubmitted(false)}
             className="text-primary hover:underline"
           >
-            try again
+            gửi lại
           </button>
           .
         </p>
         <Link href="/login">
           <Button variant="outline" className="w-full">
-            Back to Sign in
+            Về trang đăng nhập
           </Button>
         </Link>
       </div>
@@ -92,14 +92,14 @@ export function ForgotPasswordForm({ onSuccess }: ForgotPasswordFormProps) {
       {/* Submit Button */}
       <Button type="submit" className="w-full" disabled={isLoading}>
         {isLoading && <Loader2 className="size-4 animate-spin" />}
-        {isLoading ? "Sending..." : "Reset password"}
+        {isLoading ? "Đang gửi…" : "Đặt lại mật khẩu"}
       </Button>
 
       {/* Back to Login */}
       <p className="text-center text-sm text-muted-foreground">
-        Remember your password?{" "}
+        Nhớ mật khẩu rồi?{" "}
         <Link href="/login" className="text-primary hover:underline">
-          Sign in
+          Đăng nhập
         </Link>
       </p>
     </form>

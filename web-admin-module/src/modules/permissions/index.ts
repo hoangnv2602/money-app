@@ -4,7 +4,8 @@ export * from "./types";
 // API
 export * from "./api";
 
-// Services
+// Utils
+export * from "./utils/module-label";
 
 // Hooks
 export * from "./hooks";

@@ -32,7 +32,7 @@ export function EditRolePage({ params }: EditRolePageProps) {
   if (error) {
     return (
       <div className="flex items-center justify-center h-64 text-destructive">
-        Failed to load role: {error.message}
+        Không tải được vai trò: {error.message}
       </div>
     );
   }
@@ -44,14 +44,14 @@ export function EditRolePage({ params }: EditRolePageProps) {
           variant="ghost"
           size="icon-sm"
           onClick={() => router.push("/roles")}
-          aria-label="Back to roles"
+          aria-label="Về danh sách vai trò"
         >
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
-          <h1 className="text-2xl font-bold">Edit role</h1>
+          <h1 className="text-2xl font-bold">Sửa vai trò</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            {isLoading ? "Loading..." : role?.name}
+            {isLoading ? "Đang tải…" : role?.name}
           </p>
         </div>
       </div>

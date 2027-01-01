@@ -19,18 +19,18 @@ export function DeleteDialog({ isOpen, onClose, onConfirm, itemName, isSubmittin
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <AlertTriangle className="size-5 text-destructive" />
-            Delete Confirmation
+            Xác nhận xoá
           </DialogTitle>
           <DialogDescription>
-            Are you sure you want to delete <span className="font-medium">{itemName}</span>? This action cannot be undone.
+            Xoá <span className="font-medium">{itemName}</span>? Việc này không hoàn tác được.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:gap-0">
           <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={isSubmitting}>
-            Cancel
+            Huỷ
           </Button>
           <Button type="button" variant="destructive" size="sm" onClick={onConfirm} disabled={isSubmitting}>
-            {isSubmitting ? "Deleting..." : "Delete"}
+            {isSubmitting ? "Đang xoá…" : "Xoá"}
           </Button>
         </DialogFooter>
       </DialogContent>

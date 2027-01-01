@@ -79,7 +79,7 @@ public class SubscriptionService : ISubscriptionService
         _guard.EnsureAdmin();
 
         var plan = await _planRepository.GetByIdAsync(id);
-        if (plan == null) throw new InvalidOperationException("Subscription plan not found");
+        if (plan == null) throw new InvalidOperationException("Không tìm thấy gói đăng ký.");
 
         if (request.Name != null) plan.Name = request.Name;
         if (request.Description != null) plan.Description = request.Description;
@@ -129,7 +129,7 @@ public class SubscriptionService : ISubscriptionService
         _guard.EnsureAdmin();
 
         var plan = await _planRepository.GetByIdAsync(request.SubscriptionPlanId);
-        if (plan == null) throw new InvalidOperationException("Subscription plan not found");
+        if (plan == null) throw new InvalidOperationException("Không tìm thấy gói đăng ký.");
 
         var subscription = new Subscription
         {
@@ -150,7 +150,7 @@ public class SubscriptionService : ISubscriptionService
     public async Task<SubscriptionDto> CancelSubscriptionAsync(Guid id)
     {
         var subscription = await _subscriptionRepository.GetByIdAsync(id);
-        if (subscription == null) throw new InvalidOperationException("Subscription not found");
+        if (subscription == null) throw new InvalidOperationException("Không tìm thấy lượt đăng ký gói.");
 
         _guard.EnsureCustomer(subscription.CustomerId);
 

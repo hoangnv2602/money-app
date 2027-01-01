@@ -20,5 +20,5 @@ public abstract class BaseApiController : ControllerBase
     /// <summary>Customer id of the caller; throws 403 for admin tokens.</summary>
     protected Guid CurrentCustomerId =>
         CurrentUser.CustomerId
-        ?? throw new ForbiddenAccessException("This endpoint is only available to customer accounts.");
+        ?? throw new ForbiddenAccessException("Chức năng này chỉ dành cho tài khoản người dùng.");
 }

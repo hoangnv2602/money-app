@@ -2,18 +2,18 @@ import { z } from "zod"
 
 export const subscriptionPlanSchema = z
   .object({
-    name: z.string().trim().min(1, "Name is required"),
+    name: z.string().trim().min(1, "Chưa nhập tên"),
     description: z.string(),
-    price: z.number("Price is required").min(0, "Price must be positive"),
+    price: z.number("Chưa nhập giá").min(0, "Giá không được âm"),
     /** Ô để trống là không khuyến mãi. */
-    discountedPrice: z.number().positive("Sale price must be greater than 0").nullable(),
-    durationDays: z.number("Duration is required").int().min(1, "Duration must be at least 1 day"),
-    maxDevices: z.number("Device limit is required").int().min(1, "At least 1 device").max(50, "At most 50 devices"),
+    discountedPrice: z.number().positive("Giá khuyến mãi phải lớn hơn 0").nullable(),
+    durationDays: z.number("Chưa nhập thời hạn").int().min(1, "Thời hạn ít nhất 1 ngày"),
+    maxDevices: z.number("Chưa nhập số thiết bị").int().min(1, "Ít nhất 1 thiết bị").max(50, "Nhiều nhất 50 thiết bị"),
     isActive: z.boolean(),
   })
   .refine((plan) => plan.discountedPrice === null || plan.discountedPrice < plan.price, {
     path: ["discountedPrice"],
-    message: "Sale price must be lower than the price",
+    message: "Giá khuyến mãi phải thấp hơn giá gốc",
   })
 
 export type SubscriptionPlanFormData = z.infer<typeof subscriptionPlanSchema>

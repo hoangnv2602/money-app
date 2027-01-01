@@ -26,6 +26,6 @@ function usePaymentMutation<T, R>(mutationFn: (input: T) => Promise<R>, done: st
   })
 }
 
-export const useUpdateBankAccount = () => usePaymentMutation(paymentsApi.updateBankAccount, "Bank account saved")
-export const useConfirmOrder = () => usePaymentMutation(paymentsApi.confirm, "Payment confirmed, plan activated")
-export const useRejectOrder = () => usePaymentMutation(paymentsApi.reject, "Order rejected")
+export const useUpdateBankAccount = () => usePaymentMutation(paymentsApi.updateBankAccount, "Đã lưu tài khoản nhận tiền")
+export const useConfirmOrder = () => usePaymentMutation(paymentsApi.confirm, "Đã xác nhận và mở gói")
+export const useRejectOrder = () => usePaymentMutation(paymentsApi.reject, "Đã từ chối đơn")

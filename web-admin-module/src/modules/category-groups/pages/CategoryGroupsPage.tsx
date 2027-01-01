@@ -79,7 +79,7 @@ export function CategoryGroupsPage() {
   const columns: Column<CategoryGroup>[] = [
     {
       key: "name",
-      header: "Name",
+      header: "Tên",
       sortable: true,
       render: (group: CategoryGroup) => (
         <div className="flex items-center gap-2">
@@ -90,7 +90,7 @@ export function CategoryGroupsPage() {
     },
     {
       key: "categories",
-      header: "Categories",
+      header: "Danh mục",
       sortable: true,
       render: (group: CategoryGroup) => (
         <Badge variant="secondary">{group.categories?.length || 0}</Badge>
@@ -98,7 +98,7 @@ export function CategoryGroupsPage() {
     },
     {
       key: "actions",
-      header: "Actions",
+      header: "Thao tác",
       className: "text-right w-[100px]",
       sortable: false,
       fixed: "right",
@@ -119,12 +119,12 @@ export function CategoryGroupsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Category Groups</h1>
-          <p className="text-sm text-muted-foreground mt-1">Manage category groups</p>
+          <h1 className="text-2xl font-bold">Nhóm danh mục</h1>
+          <p className="text-sm text-muted-foreground mt-1">Quản lý các nhóm danh mục</p>
         </div>
         <Button onClick={handleOpenCreateDialog}>
           <Plus className="size-4 mr-1.5" />
-          Create
+          Thêm
         </Button>
       </div>
 
@@ -137,7 +137,7 @@ export function CategoryGroupsPage() {
         total={data?.total || 0}
         onPageChange={setPage}
         onPageSizeChange={setPageSize}
-        searchPlaceholder="Search category groups..."
+        searchPlaceholder="Tìm nhóm danh mục…"
         onSearch={handleSearch}
         searchValue={search}
       />

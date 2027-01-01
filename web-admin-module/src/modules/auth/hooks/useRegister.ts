@@ -34,11 +34,11 @@ export function useRegister(options?: UseRegisterOptions) {
       // Store auth data in authStore (handles localStorage + cookie internally)
       if (user && token) {
         authStore.login(user, token, data.expiresAt);
-        toast.success("Registration successful!");
+        toast.success("Đã tạo tài khoản");
         router.push("/dashboard");
       } else {
         // If no user returned, registration succeeded but need to login
-        toast.success("Registration successful! Please login.");
+        toast.success("Đã tạo tài khoản, hãy đăng nhập.");
         router.push("/login");
       }
 
@@ -46,7 +46,7 @@ export function useRegister(options?: UseRegisterOptions) {
     },
 
     onError: (error) => {
-      toast.error(error.message || "Registration failed. Please try again.");
+      toast.error(error.message || "Không tạo được tài khoản, hãy thử lại.");
       options?.onError?.(error);
     },
   });

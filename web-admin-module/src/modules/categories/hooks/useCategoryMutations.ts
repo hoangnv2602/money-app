@@ -10,11 +10,11 @@ export function useCreateCategory() {
     mutationFn: (data: { name: string; description?: string; transactionType?: number; parentId?: string }) =>
       categoriesApi.create(data),
     onSuccess: () => {
-      toast.success("Category created successfully");
+      toast.success("Đã tạo danh mục");
       queryClient.invalidateQueries({ queryKey: ["categories"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to create category");
+      toast.error(error.message || "Không tạo được danh mục");
     },
   });
 }
@@ -25,11 +25,11 @@ export function useUpdateCategory() {
     mutationFn: ({ id, data }: { id: string; data: { name?: string; description?: string; isActive?: boolean } }) =>
       categoriesApi.update(id, data),
     onSuccess: () => {
-      toast.success("Category updated successfully");
+      toast.success("Đã lưu danh mục");
       queryClient.invalidateQueries({ queryKey: ["categories"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to update category");
+      toast.error(error.message || "Không lưu được danh mục");
     },
   });
 }
@@ -39,11 +39,11 @@ export function useDeleteCategory() {
   return useMutation({
     mutationFn: (id: string) => categoriesApi.delete(id),
     onSuccess: () => {
-      toast.success("Category deleted successfully");
+      toast.success("Đã xoá danh mục");
       queryClient.invalidateQueries({ queryKey: ["categories"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to delete category");
+      toast.error(error.message || "Không xoá được danh mục");
     },
   });
 }

@@ -159,7 +159,7 @@ public class RecurringRuleService : IRecurringRuleService
     public async Task<RecurringRuleDto> UpdateAsync(Guid id, UpdateRecurringRuleRequest request)
     {
         var rule = await _ruleRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Recurring rule not found");
+            ?? throw new KeyNotFoundException("Không tìm thấy giao dịch định kỳ.");
 
         _guard.EnsureCustomer(rule.CustomerId);
 
@@ -197,7 +197,7 @@ public class RecurringRuleService : IRecurringRuleService
     public async Task DeleteAsync(Guid id)
     {
         var rule = await _ruleRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Recurring rule not found");
+            ?? throw new KeyNotFoundException("Không tìm thấy giao dịch định kỳ.");
 
         _guard.EnsureCustomer(rule.CustomerId);
         await _ruleRepository.DeleteAsync(id);
@@ -213,7 +213,7 @@ public class RecurringRuleService : IRecurringRuleService
         Guid categoryId, TransactionType type, Guid customerId)
     {
         var category = await _categoryRepository.GetByIdAsync(categoryId)
-            ?? throw new KeyNotFoundException("Category not found");
+            ?? throw new KeyNotFoundException("Không tìm thấy danh mục.");
 
         if (category.TransactionType != type)
             throw new ArgumentException(
@@ -221,7 +221,7 @@ public class RecurringRuleService : IRecurringRuleService
                 $"không dùng được cho {type.DisplayName()}.");
 
         if (category.CustomerId.HasValue && category.CustomerId != customerId)
-            throw new KeyNotFoundException("Category not found");
+            throw new KeyNotFoundException("Không tìm thấy danh mục.");
     }
 
     /// <summary>Chạy tay qua endpoint admin — chỉ để vận hành, việc chạy đều đặn thật sự là

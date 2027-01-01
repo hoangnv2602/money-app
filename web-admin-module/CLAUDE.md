@@ -51,6 +51,11 @@ cùng một module thì trỏ sâu là bình thường.
 **Module `permissions` chỉ đọc.** API không có `POST`/`PUT`/`DELETE` cho quyền (quyền do
 `PermissionDefinitions` bên `api/` khai và seeder ghi vào DB). Đừng thêm lại đường ghi.
 
+## Chữ hiển thị
+
+Viết **tiếng Việt**. Hai giá trị là dữ liệu chứ không phải chữ, đừng dịch: `"All"`/`"Custom"` của vai trò, và tên `module` của
+quyền (ô lọc gửi lại đúng tên đó; muốn hiện thì qua `moduleLabel()`).
+
 ## Form
 
 **Ô nhập sai thì `aria-invalid` lo phần hiển thị.** `Input`, `SelectTrigger` và

@@ -3,6 +3,7 @@
 import { Lock } from "lucide-react"
 import { DataTable, Column } from "@/shared/components/DataTable"
 import type { PermissionDto } from "@/modules/permissions/types"
+import { moduleLabel } from "@/modules/permissions/utils/module-label"
 
 interface PermissionTableProps {
   permissions: PermissionDto[]
@@ -55,7 +56,7 @@ export function PermissionTable({
   const columns: Column<PermissionDto>[] = [
     {
       key: "name",
-      header: "Key",
+      header: "Mã",
       sortable: true,
       render: (permission: PermissionDto) => (
         <span className="font-mono text-sm">{permission.name}</span>
@@ -63,7 +64,7 @@ export function PermissionTable({
     },
     {
       key: "displayName",
-      header: "Display name",
+      header: "Tên hiển thị",
       sortable: true,
       render: (permission: PermissionDto) => (
         <span className="font-medium">{permission.displayName}</span>
@@ -71,11 +72,11 @@ export function PermissionTable({
     },
     {
       key: "module",
-      header: "Module",
+      header: "Nhóm",
       sortable: true,
       render: (permission: PermissionDto) => (
         <span className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${colorFor(permission.module)}`}>
-          {permission.module}
+          {moduleLabel(permission.module)}
         </span>
       ),
     },
@@ -86,8 +87,7 @@ export function PermissionTable({
       <div className="flex items-center gap-2 rounded-xl bg-primary/10 px-3 py-2 text-sm text-muted-foreground">
         <Lock className="h-4 w-4" />
         <span>
-          Permissions are managed by the seeder. You can browse and search them here, but
-          cannot create, edit, or delete them from the web admin.
+          Danh sách quyền do hệ thống tạo sẵn, ở đây chỉ xem và tìm được.
         </span>
       </div>
 
@@ -102,8 +102,8 @@ export function PermissionTable({
         onPageSizeChange={onPageSizeChange}
         onSearch={onSearch}
         searchValue={searchValue}
-        searchPlaceholder="Search permissions..."
-        emptyMessage="No permissions found"
+        searchPlaceholder="Tìm quyền…"
+        emptyMessage="Không có quyền nào"
         filters={filters}
         filterValues={filterValues}
         onFilterChange={onFilterChange}

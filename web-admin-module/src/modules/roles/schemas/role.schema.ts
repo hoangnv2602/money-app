@@ -8,7 +8,7 @@ export const roleTypeSchema = z.enum(["All", "Custom"]);
  * union của hai kiểu — union đó là nguồn của lỗi type ở cả CreateRolePage và EditRolePage.
  */
 export const roleFormSchema = z.object({
-  name: z.string().min(1, "Name is required"),
+  name: z.string().min(1, "Chưa nhập tên"),
   description: z.string().optional(),
   type: roleTypeSchema,
   permissionIds: z.array(z.string()),

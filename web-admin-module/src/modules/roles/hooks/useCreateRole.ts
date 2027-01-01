@@ -11,11 +11,11 @@ export function useCreateRole() {
   return useMutation({
     mutationFn: (data: CreateRoleRequest) => rolesApi.create(data),
     onSuccess: () => {
-      toast.success("Role created successfully");
+      toast.success("Đã tạo vai trò");
       queryClient.invalidateQueries({ queryKey: ["roles"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to create role");
+      toast.error(error.message || "Không tạo được vai trò");
     },
   });
 }

@@ -78,7 +78,7 @@ function DashboardContent({ children }: { children: ReactNode }) {
                   </AvatarFallback>
                 </Avatar>
                 <div className="hidden sm:flex flex-col items-start">
-                  <span className="text-sm font-medium truncate max-w-[120px]">{user.fullName || "Admin"}</span>
+                  <span className="text-sm font-medium truncate max-w-[120px]">{user.fullName || "Quản trị"}</span>
                   <span className="text-xs text-muted-foreground truncate max-w-[150px]">{user.email}</span>
                 </div>
               </DropdownMenuTrigger>
@@ -90,23 +90,23 @@ function DashboardContent({ children }: { children: ReactNode }) {
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex flex-col min-w-0">
-                    <span className="text-sm font-medium truncate">{user.fullName || "Admin"}</span>
+                    <span className="text-sm font-medium truncate">{user.fullName || "Quản trị"}</span>
                     <span className="text-xs text-muted-foreground truncate">{user.email}</span>
                   </div>
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => router.push("/profile")}>
                   <User className="mr-2 h-4 w-4" />
-                  Profile
+                  Hồ sơ
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => router.push("/settings")}>
                   <Settings className="mr-2 h-4 w-4" />
-                  Settings
+                  Cài đặt
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={logout}>
                   <LogOut className="mr-2 h-4 w-4" />
-                  Log out
+                  Đăng xuất
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

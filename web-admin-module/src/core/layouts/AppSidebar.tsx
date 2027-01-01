@@ -97,7 +97,7 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className={cn(isCollapsed && "hidden")}>Navigation</SidebarGroupLabel>
+          <SidebarGroupLabel className={cn(isCollapsed && "hidden")}>Điều hướng</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {NAV_ITEMS.map((item) => {
@@ -194,7 +194,7 @@ export function AppSidebar() {
                                   {child.title}
                                   {badges[child.href] > 0 && (
                                   <span
-                                    aria-label={`${badges[child.href]} transfers to review`}
+                                    aria-label={`${badges[child.href]} đơn chờ xác nhận`}
                                     className="ml-auto rounded-full bg-primary px-1.5 text-[11px] font-medium text-primary-foreground"
                                   >
                                     {badges[child.href]}

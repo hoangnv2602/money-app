@@ -19,12 +19,12 @@ export function TopCategoriesCard({ categories }: TopCategoriesCardProps) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <BarChart3 className="h-5 w-5 text-primary" />
-          Top Categories
+          Danh mục dùng nhiều nhất
         </CardTitle>
       </CardHeader>
       <CardContent>
         {categories.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No data available</p>
+          <p className="text-sm text-muted-foreground">Chưa có dữ liệu</p>
         ) : (
           <div className="space-y-4">
             {categories.map((cat) => (

@@ -91,7 +91,7 @@ export function AdminUsersPage() {
   if (error) {
     return (
       <div className="flex items-center justify-center h-64 text-destructive">
-        Failed to load admin users: {error.message}
+        Không tải được danh sách tài khoản quản trị: {error.message}
       </div>
     );
   }
@@ -99,9 +99,9 @@ export function AdminUsersPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold">Admin User Management</h1>
+        <h1 className="text-2xl font-bold">Tài khoản quản trị</h1>
         <p className="text-sm text-muted-foreground mt-0.5">
-          Manage system administrators and their access
+          Quản lý người quản trị và quyền của họ
         </p>
       </div>
 
@@ -120,14 +120,14 @@ export function AdminUsersPage() {
         filters={[
           {
             key: "status",
-            label: "Status",
+            label: "Trạng thái",
             type: "select",
             options: [
-              { label: "All", value: "all" },
-              { label: "Active", value: "active" },
-              { label: "Inactive", value: "inactive" },
+              { label: "Tất cả", value: "all" },
+              { label: "Đang hoạt động", value: "active" },
+              { label: "Đã tắt", value: "inactive" },
             ],
-            placeholder: "All statuses",
+            placeholder: "Mọi trạng thái",
           },
         ]}
         filterValues={filterValues}
@@ -146,19 +146,18 @@ export function AdminUsersPage() {
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Admin User</AlertDialogTitle>
+            <AlertDialogTitle>Xoá tài khoản quản trị</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete the admin user &quot;{selectedUser?.fullName}&quot;?
-              This action cannot be undone.
+              Xoá tài khoản quản trị &quot;{selectedUser?.fullName}&quot;? Việc này không hoàn tác được.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Huỷ</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete
+              Xoá
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

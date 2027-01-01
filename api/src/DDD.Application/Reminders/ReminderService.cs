@@ -105,7 +105,7 @@ public class ReminderService : IReminderService
     public async Task<ReminderDto> UpdateAsync(Guid id, UpdateReminderRequest request)
     {
         var reminder = await _reminderRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Reminder not found");
+            ?? throw new KeyNotFoundException("Không tìm thấy nhắc nhở.");
 
         _guard.EnsureCustomer(reminder.CustomerId);
 
@@ -140,7 +140,7 @@ public class ReminderService : IReminderService
     public async Task DeleteAsync(Guid id)
     {
         var reminder = await _reminderRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Reminder not found");
+            ?? throw new KeyNotFoundException("Không tìm thấy nhắc nhở.");
 
         _guard.EnsureCustomer(reminder.CustomerId);
         await _reminderRepository.DeleteAsync(id);
@@ -166,19 +166,19 @@ public class ReminderService : IReminderService
         {
             case ReminderType.Budget:
                 var budget = await _budgetRepository.GetByIdAsync(relatedId.Value)
-                    ?? throw new KeyNotFoundException("Budget not found");
+                    ?? throw new KeyNotFoundException("Không tìm thấy ngân sách.");
                 _guard.EnsureCustomer(budget.CustomerId);
                 break;
 
             case ReminderType.Goal:
                 var wallet = await _walletRepository.GetByIdAsync(relatedId.Value)
-                    ?? throw new KeyNotFoundException("Wallet not found");
+                    ?? throw new KeyNotFoundException("Không tìm thấy ví.");
                 _guard.EnsureCustomer(wallet.CustomerId);
                 break;
 
             case ReminderType.Recurring:
                 var rule = await _recurringRuleRepository.GetByIdAsync(relatedId.Value)
-                    ?? throw new KeyNotFoundException("Recurring rule not found");
+                    ?? throw new KeyNotFoundException("Không tìm thấy giao dịch định kỳ.");
                 _guard.EnsureCustomer(rule.CustomerId);
                 break;
         }

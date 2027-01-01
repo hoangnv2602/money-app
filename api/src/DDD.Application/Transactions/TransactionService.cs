@@ -305,9 +305,9 @@ public partial class TransactionService : ITransactionService
         EnsureAmountPositive(receivedAmount);
 
         var from = await _walletRepository.GetByIdAsync(request.FromWalletId)
-            ?? throw new KeyNotFoundException("Wallet not found");
+            ?? throw new KeyNotFoundException("Không tìm thấy ví.");
         var to = await _walletRepository.GetByIdAsync(request.ToWalletId)
-            ?? throw new KeyNotFoundException("Wallet not found");
+            ?? throw new KeyNotFoundException("Không tìm thấy ví.");
 
         // Hai ví khác loại tiền thì số tiền nhận không thể suy ra được, phải do client quy đổi.
         if (from.Currency != to.Currency && !request.ReceivedAmount.HasValue)
@@ -395,7 +395,7 @@ public partial class TransactionService : ITransactionService
     public async Task<TransactionDto> UpdateAsync(Guid id, UpdateTransactionRequest request)
     {
         var transaction = await _transactionRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Transaction not found");
+            ?? throw new KeyNotFoundException("Không tìm thấy giao dịch.");
 
         var wallet = await _guard.RequireEditableTransactionAsync(transaction);
 
@@ -469,7 +469,7 @@ public partial class TransactionService : ITransactionService
     public async Task DeleteAsync(Guid id)
     {
         var transaction = await _transactionRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Transaction not found");
+            ?? throw new KeyNotFoundException("Không tìm thấy giao dịch.");
 
         await _guard.RequireEditableTransactionAsync(transaction);
 
@@ -621,7 +621,7 @@ public partial class TransactionService : ITransactionService
     private async Task EnsureCategoryMatchesAsync(Guid categoryId, TransactionType type, Guid walletId)
     {
         var category = await _categoryRepository.GetByIdAsync(categoryId)
-            ?? throw new KeyNotFoundException("Category not found");
+            ?? throw new KeyNotFoundException("Không tìm thấy danh mục.");
 
         if (category.TransactionType != type)
             throw new ArgumentException(
@@ -631,10 +631,10 @@ public partial class TransactionService : ITransactionService
         if (category.CustomerId.HasValue)
         {
             var wallet = await _walletRepository.GetByIdAsync(walletId)
-                ?? throw new KeyNotFoundException("Wallet not found");
+                ?? throw new KeyNotFoundException("Không tìm thấy ví.");
 
             if (category.CustomerId != wallet.CustomerId)
-                throw new KeyNotFoundException("Category not found");
+                throw new KeyNotFoundException("Không tìm thấy danh mục.");
         }
     }
 

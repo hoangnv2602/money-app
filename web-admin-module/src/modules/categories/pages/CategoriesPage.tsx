@@ -101,7 +101,7 @@ export function CategoriesPage() {
   const columns: Column<Category>[] = [
     {
       key: "name",
-      header: "Name",
+      header: "Tên",
       sortable: true,
       render: (cat: Category) => (
         <div className="flex items-center gap-2">
@@ -112,13 +112,13 @@ export function CategoriesPage() {
     },
     {
       key: "description",
-      header: "Description",
+      header: "Mô tả",
       sortable: true,
       render: (cat: Category) => cat.description || "-",
     },
     {
       key: "transactionType",
-      header: "Type",
+      header: "Loại",
       sortable: true,
       render: (cat: Category) => (
         <Badge variant="outline">
@@ -128,24 +128,24 @@ export function CategoriesPage() {
     },
     {
       key: "isActive",
-      header: "Status",
+      header: "Trạng thái",
       sortable: true,
       render: (cat: Category) =>
         cat.isActive ? (
           <Badge variant="success">
             <Check className="size-3 mr-1" />
-            Active
+            Đang hoạt động
           </Badge>
         ) : (
           <Badge variant="secondary">
             <X className="size-3 mr-1" />
-            Inactive
+            Đã tắt
           </Badge>
         ),
     },
     {
       key: "actions",
-      header: "Actions",
+      header: "Thao tác",
       className: "text-right w-[100px]",
       sortable: false,
       fixed: "right",
@@ -166,12 +166,12 @@ export function CategoriesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Categories</h1>
-          <p className="text-sm text-muted-foreground mt-1">Manage categories</p>
+          <h1 className="text-2xl font-bold">Danh mục</h1>
+          <p className="text-sm text-muted-foreground mt-1">Danh mục có sẵn cho mọi người dùng</p>
         </div>
         <Button onClick={handleOpenCreateDialog}>
           <Plus className="size-4 mr-1.5" />
-          Create
+          Thêm
         </Button>
       </div>
 
@@ -184,7 +184,7 @@ export function CategoriesPage() {
         total={total}
         onPageChange={setPage}
         onPageSizeChange={setPageSize}
-        searchPlaceholder="Search categories..."
+        searchPlaceholder="Tìm danh mục…"
         onSearch={handleSearch}
         searchValue={search}
         sortKey={sortKey}
@@ -193,12 +193,12 @@ export function CategoriesPage() {
         filters={[
           {
             key: "isActive",
-            label: "Status",
+            label: "Trạng thái",
             type: "select",
             options: [
-              { label: "All", value: "all" },
-              { label: "Active", value: "true" },
-              { label: "Inactive", value: "false" },
+              { label: "Tất cả", value: "all" },
+              { label: "Đang hoạt động", value: "true" },
+              { label: "Đã tắt", value: "false" },
             ],
           },
         ]}

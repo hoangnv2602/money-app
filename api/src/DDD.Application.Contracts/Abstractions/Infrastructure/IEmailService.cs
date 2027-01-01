@@ -6,5 +6,10 @@ public interface IEmailService
     Task<bool> SendVerificationCodeEmailAsync(string to, string code, int validMinutes, CancellationToken cancellationToken = default);
     Task SendPasswordResetEmailAsync(string to, string resetLink, int validMinutes, CancellationToken cancellationToken = default);
     Task SendWalletInvitationEmailAsync(string to, string ownerName, string walletName, bool canWrite, CancellationToken cancellationToken = default);
-    Task SendInvoiceEmailAsync(string to, string invoiceDetails, CancellationToken cancellationToken = default);
+
+    /// <summary>Báo quản trị có khách nói đã chuyển tiền, cần đối chiếu sao kê.</summary>
+    Task SendTransferReportedEmailAsync(string to, TransferReportedEmail order, CancellationToken cancellationToken = default);
+
+    /// <summary>Báo khách là gói đã mở sau khi quản trị xác nhận tiền về.</summary>
+    Task SendPlanActivatedEmailAsync(string to, PlanActivatedEmail order, CancellationToken cancellationToken = default);
 }

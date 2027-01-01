@@ -31,37 +31,37 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Overview of your application</p>
+        <h1 className="text-2xl font-bold">Tổng quan</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">Tình hình chung của ứng dụng</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatsCard
-          title="Total Customers"
+          title="Khách hàng"
           value={stats?.totalCustomers || 0}
           icon={Users}
-          description="Registered customers"
+          description="Đã đăng ký"
         />
         <StatsCard
-          title="Total Revenue"
+          title="Doanh thu"
           value={formatPrice(stats?.totalRevenue || 0)}
           icon={Banknote}
           tone="success"
-          description="Total revenue to date"
+          description="Từ trước tới nay"
         />
         <StatsCard
-          title="Total Transactions"
+          title="Giao dịch"
           value={stats?.totalTransactions || 0}
           icon={ArrowLeftRight}
           tone="warning"
-          description="Transactions recorded"
+          description="Đã được ghi"
         />
         <StatsCard
-          title="Active Subscriptions"
+          title="Gói đang dùng"
           value={stats?.activeSubscriptions || 0}
           icon={CreditCard}
           tone="violet"
-          description="Currently active"
+          description="Đang còn hạn"
         />
       </div>
 

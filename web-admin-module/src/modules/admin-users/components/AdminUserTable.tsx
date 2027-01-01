@@ -68,7 +68,7 @@ export function AdminUserTable({
   const columns: Column<AdminUserDto>[] = [
     {
       key: "fullName",
-      header: "User",
+      header: "Tài khoản",
       sortable: true,
       render: (user) => (
         <div className="flex items-center gap-3">
@@ -89,7 +89,7 @@ export function AdminUserTable({
     },
     {
       key: "roleName",
-      header: "Role",
+      header: "Vai trò",
       sortable: true,
       render: (user) =>
         user.roleName ? (
@@ -97,12 +97,12 @@ export function AdminUserTable({
             {user.roleName}
           </span>
         ) : (
-          <span className="text-xs text-muted-foreground">No role</span>
+          <span className="text-xs text-muted-foreground">Chưa có vai trò</span>
         ),
     },
     {
       key: "isActive",
-      header: "Status",
+      header: "Trạng thái",
       sortable: true,
       render: (user) => (
         <span
@@ -112,13 +112,13 @@ export function AdminUserTable({
               : "bg-destructive/10 text-destructive"
           }`}
         >
-          {user.isActive ? "Active" : "Inactive"}
+          {user.isActive ? "Đang hoạt động" : "Đã tắt"}
         </span>
       ),
     },
     {
       key: "lastLoginAt",
-      header: "Last Login",
+      header: "Đăng nhập gần nhất",
       sortable: true,
       render: (user) => (
         <span className="text-sm text-muted-foreground">
@@ -128,7 +128,7 @@ export function AdminUserTable({
     },
     {
       key: "actions",
-      header: "Actions",
+      header: "Thao tác",
       className: "text-right w-[100px]",
       sortable: false,
       fixed: "right",
@@ -159,7 +159,7 @@ export function AdminUserTable({
       <div className="flex justify-end">
         <Button onClick={onAddNew} size="sm">
           <Plus className="h-4 w-4 mr-2" />
-          Add Admin
+          Thêm quản trị viên
         </Button>
       </div>
 
@@ -172,10 +172,10 @@ export function AdminUserTable({
         total={total}
         onPageChange={onPageChange}
         onPageSizeChange={onPageSizeChange}
-        searchPlaceholder="Search by name or email..."
+        searchPlaceholder="Tìm theo tên hoặc email…"
         onSearch={setSearchValue}
         searchValue={searchValue}
-        emptyMessage="No admin users found"
+        emptyMessage="Không có tài khoản quản trị nào"
         filters={filters}
         filterValues={filterValues}
         onFilterChange={onFilterChange}

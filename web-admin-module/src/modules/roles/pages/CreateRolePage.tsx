@@ -27,14 +27,14 @@ export function CreateRolePage() {
           variant="ghost"
           size="icon-sm"
           onClick={() => router.push("/roles")}
-          aria-label="Back to roles"
+          aria-label="Về danh sách vai trò"
         >
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
-          <h1 className="text-2xl font-bold">Create role</h1>
+          <h1 className="text-2xl font-bold">Tạo vai trò</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Define a new role and the permissions it grants.
+            Đặt tên vai trò và chọn quyền.
           </p>
         </div>
       </div>

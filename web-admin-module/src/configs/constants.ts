@@ -1,49 +1,49 @@
-export const APP_NAME = 'Supper App Admin';
+export const APP_NAME = 'Supper App Quản trị';
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5177';
 
 export const NAV_ITEMS = [
   {
-    title: 'Dashboard',
+    title: 'Tổng quan',
     href: '/dashboard',
     icon: 'LayoutDashboard',
   },
   {
-    title: 'Customers',
+    title: 'Khách hàng',
     href: '/customers',
     icon: 'Users',
   },
   {
-    title: 'Content',
+    title: 'Nội dung',
     icon: 'Folder',
     children: [
-      { title: 'Categories', href: '/categories' },
-      { title: 'Category Groups', href: '/category-groups' },
+      { title: 'Danh mục', href: '/categories' },
+      { title: 'Nhóm danh mục', href: '/category-groups' },
     ],
   },
   {
-    title: 'Finance',
+    title: 'Tài chính',
     icon: 'Wallet',
     children: [
-      { title: 'Subscription Plans', href: '/subscription-plans' },
-      { title: 'Bank Transfers', href: '/payments' },
-      { title: 'Currencies', href: '/currencies' },
+      { title: 'Gói đăng ký', href: '/subscription-plans' },
+      { title: 'Đơn chuyển khoản', href: '/payments' },
+      { title: 'Đơn vị tiền tệ', href: '/currencies' },
     ],
   },
   {
-    title: 'Admin Management',
+    title: 'Quản trị viên',
     icon: 'Shield',
     children: [
-      { title: 'Admin Users', href: '/admin-users' },
-      { title: 'Roles', href: '/roles' },
-      { title: 'Permissions', href: '/permissions' },
+      { title: 'Tài khoản quản trị', href: '/admin-users' },
+      { title: 'Vai trò', href: '/roles' },
+      { title: 'Quyền', href: '/permissions' },
     ],
   },
 ];
 
 export const SUBSCRIPTION_STATUSES = [
-  { label: 'Active', value: 'active' },
-  { label: 'Cancelled', value: 'cancelled' },
-  { label: 'Expired', value: 'expired' },
+  { label: 'Đang hoạt động', value: 'active' },
+  { label: 'Đã huỷ', value: 'cancelled' },
+  { label: 'Đã hết hạn', value: 'expired' },
 ];
 
 export const DEFAULT_PAGE_SIZE = 10;

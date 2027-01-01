@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react"
 import { usePermissions } from "@/modules/permissions/hooks"
+import { moduleLabel } from "@/modules/permissions/utils/module-label"
 import { PermissionTable } from "@/modules/permissions/components"
 import { useDebounce } from "@/shared/hooks"
 
@@ -43,7 +44,7 @@ export function PermissionsPage() {
   if (error) {
     return (
       <div className="flex items-center justify-center h-64 text-destructive">
-        Failed to load permissions: {error.message}
+        Không tải được danh sách quyền: {error.message}
       </div>
     )
   }
@@ -51,10 +52,9 @@ export function PermissionsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Permission Management</h1>
+        <h1 className="text-2xl font-bold">Danh sách quyền</h1>
         <p className="text-sm text-muted-foreground mt-0.5">
-          Permissions are defined by developers and synced via the database seeder.
-          They cannot be created, edited, or deleted from the web admin.
+          Những quyền có thể gán cho vai trò
         </p>
       </div>
 
@@ -71,11 +71,11 @@ export function PermissionsPage() {
         filters={[
           {
             key: "module",
-            label: "Module",
+            label: "Nhóm",
             type: "select",
             options: [
-              { label: "All modules", value: "all" },
-              ...modules.map((m) => ({ label: m, value: m })),
+              { label: "Mọi nhóm", value: "all" },
+              ...modules.map((m) => ({ label: moduleLabel(m), value: m })),
             ],
           },
         ]}

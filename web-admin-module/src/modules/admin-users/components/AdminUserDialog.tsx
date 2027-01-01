@@ -84,21 +84,21 @@ export function AdminUserDialog({
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>
-            {isEdit ? "Edit Admin User" : "Add New Admin User"}
+            {isEdit ? "Sửa tài khoản quản trị" : "Thêm tài khoản quản trị"}
           </DialogTitle>
           <DialogDescription>
             {isEdit
-              ? "Update the admin user details below."
-              : "Fill in the details to create a new admin user."}
+              ? "Sửa thông tin tài khoản quản trị."
+              : "Nhập thông tin để tạo tài khoản quản trị mới."}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="fullName">Full Name</Label>
+            <Label htmlFor="fullName">Họ tên</Label>
             <Input
               id="fullName"
-              placeholder="Nguyen Van A"
+              placeholder="Nguyễn Văn A"
               disabled={isPending}
               aria-invalid={!!form.formState.errors.fullName}
               {...form.register("fullName")}
@@ -129,7 +129,7 @@ export function AdminUserDialog({
 
           {!isEdit && (
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Mật khẩu</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -155,7 +155,7 @@ export function AdminUserDialog({
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="phoneNumber">Phone Number</Label>
+            <Label htmlFor="phoneNumber">Số điện thoại</Label>
             <Input
               id="phoneNumber"
               type="tel"
@@ -167,14 +167,14 @@ export function AdminUserDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="roleId">Role</Label>
+            <Label htmlFor="roleId">Vai trò</Label>
             <NativeSelect
               id="roleId"
               disabled={isPending}
               aria-invalid={!!form.formState.errors.roleId}
               {...form.register("roleId")}
             >
-              <option value="">Select a role</option>
+              <option value="">Chọn vai trò</option>
               {roles.map((role) => (
                 <option key={role.id} value={role.id}>
                   {role.name}
@@ -191,9 +191,9 @@ export function AdminUserDialog({
           {isEdit && (
             <div className="flex items-center justify-between rounded-lg border p-4">
               <div className="space-y-0.5">
-                <Label htmlFor="isActive">Active Status</Label>
+                <Label htmlFor="isActive">Trạng thái hoạt động</Label>
                 <p className="text-sm text-muted-foreground">
-                  Control whether this user can login
+                  Tắt thì tài khoản này không đăng nhập được
                 </p>
               </div>
               <Switch
@@ -212,10 +212,10 @@ export function AdminUserDialog({
               onClick={() => onOpenChange(false)}
               disabled={isPending}
             >
-              Cancel
+              Huỷ
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Saving..." : isEdit ? "Update" : "Create"}
+              {isPending ? "Đang lưu…" : isEdit ? "Lưu" : "Thêm"}
             </Button>
           </DialogFooter>
         </form>

@@ -38,7 +38,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
     },
     onError: (error) => {
       form.setError("root", {
-        message: error.message || "Registration failed",
+        message: error.message || "Không tạo được tài khoản",
       });
     },
   });
@@ -60,11 +60,11 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
 
       {/* Full Name Field */}
       <div className="space-y-2">
-        <Label htmlFor="fullName">Full Name</Label>
+        <Label htmlFor="fullName">Họ tên</Label>
         <Input
           id="fullName"
           type="text"
-          placeholder="Nguyen Van A"
+          placeholder="Nguyễn Văn A"
           disabled={isSubmitting}
           aria-invalid={!!form.formState.errors.fullName}
           {...form.register("fullName")}
@@ -96,7 +96,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
 
       {/* Phone Number Field */}
       <div className="space-y-2">
-        <Label htmlFor="phoneNumber">Phone Number (Optional)</Label>
+        <Label htmlFor="phoneNumber">Số điện thoại (không bắt buộc)</Label>
         <Input
           id="phoneNumber"
           type="tel"
@@ -114,7 +114,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
 
       {/* Password Field */}
       <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
+        <Label htmlFor="password">Mật khẩu</Label>
         <div className="relative">
           <Input
             id="password"
@@ -142,7 +142,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
 
       {/* Confirm Password Field */}
       <div className="space-y-2">
-        <Label htmlFor="confirmPassword">Confirm Password</Label>
+        <Label htmlFor="confirmPassword">Nhập lại mật khẩu</Label>
         <div className="relative">
           <Input
             id="confirmPassword"
@@ -171,14 +171,14 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
       {/* Submit Button */}
       <Button type="submit" className="w-full" disabled={isSubmitting}>
         {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-        {isSubmitting ? "Creating account..." : "Create account"}
+        {isSubmitting ? "Đang tạo tài khoản…" : "Tạo tài khoản"}
       </Button>
 
       {/* Back to Login */}
       <p className="text-center text-sm text-muted-foreground">
-        Already have an account?{" "}
+        Đã có tài khoản?{" "}
         <Link href="/login" className="text-primary hover:underline">
-          Sign in
+          Đăng nhập
         </Link>
       </p>
     </form>

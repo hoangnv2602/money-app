@@ -41,7 +41,7 @@ public class CustomerService : ICustomerService
         // Check if email already exists
         var existing = await _customerRepository.GetByEmailAsync(request.Email);
         if (existing != null)
-            throw new InvalidOperationException("Email already registered");
+            throw new InvalidOperationException("Email này đã có tài khoản.");
 
         var customer = new Customer
         {
@@ -59,7 +59,7 @@ public class CustomerService : ICustomerService
     public async Task<CustomerDto> UpdateAsync(Guid id, UpdateCustomerRequest request)
     {
         var customer = await _customerRepository.GetByIdAsync(id);
-        if (customer == null) throw new InvalidOperationException("Customer not found");
+        if (customer == null) throw new InvalidOperationException("Không tìm thấy khách hàng.");
 
         if (request.FullName != null)
         {

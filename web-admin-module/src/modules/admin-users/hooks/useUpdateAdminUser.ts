@@ -12,11 +12,11 @@ export function useUpdateAdminUser() {
     mutationFn: ({ id, data }: { id: string; data: UpdateAdminUserRequest }) =>
       adminUsersApi.update(id, data),
     onSuccess: () => {
-      toast.success("Admin user updated successfully");
+      toast.success("Đã lưu tài khoản quản trị");
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to update admin user");
+      toast.error(error.message || "Không lưu được tài khoản quản trị");
     },
   });
 }

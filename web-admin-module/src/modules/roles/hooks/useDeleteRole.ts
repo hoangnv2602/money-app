@@ -10,11 +10,11 @@ export function useDeleteRole() {
   return useMutation({
     mutationFn: (id: string) => rolesApi.delete(id),
     onSuccess: () => {
-      toast.success("Role deleted successfully");
+      toast.success("Đã xoá vai trò");
       queryClient.invalidateQueries({ queryKey: ["roles"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to delete role");
+      toast.error(error.message || "Không xoá được vai trò");
     },
   });
 }

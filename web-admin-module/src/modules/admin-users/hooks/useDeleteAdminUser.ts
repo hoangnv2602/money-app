@@ -10,11 +10,11 @@ export function useDeleteAdminUser() {
   return useMutation({
     mutationFn: (id: string) => adminUsersApi.delete(id),
     onSuccess: () => {
-      toast.success("Admin user deleted successfully");
+      toast.success("Đã xoá tài khoản quản trị");
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to delete admin user");
+      toast.error(error.message || "Không xoá được tài khoản quản trị");
     },
   });
 }

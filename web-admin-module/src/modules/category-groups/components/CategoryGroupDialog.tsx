@@ -35,18 +35,18 @@ export function CategoryGroupDialog({ isOpen, onClose, editingGroup, onSubmit, i
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit Category Group" : "Add Category Group"}</DialogTitle>
+          <DialogTitle>{isEdit ? "Sửa nhóm danh mục" : "Thêm nhóm danh mục"}</DialogTitle>
           <DialogDescription>
-            {isEdit ? "Update category group details." : "Create a new category group."}
+            {isEdit ? "Sửa thông tin nhóm danh mục." : "Tạo nhóm danh mục mới."}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name">Tên</Label>
             <Input
               id="name"
-              placeholder="Category group name"
+              placeholder="Tên nhóm danh mục"
               disabled={isPending}
               aria-invalid={!!form.formState.errors.name}
               {...form.register("name")}
@@ -57,9 +57,9 @@ export function CategoryGroupDialog({ isOpen, onClose, editingGroup, onSubmit, i
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={onClose} disabled={isPending}>Cancel</Button>
+            <Button variant="outline" onClick={onClose} disabled={isPending}>Huỷ</Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Saving..." : isEdit ? "Update" : "Create"}
+              {isPending ? "Đang lưu…" : isEdit ? "Lưu" : "Thêm"}
             </Button>
           </DialogFooter>
         </form>

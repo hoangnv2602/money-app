@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/finance/finance_service.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/settings/month_start_cubit.dart';
@@ -121,6 +122,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     }
 
     _loadCategories();
+    _loadCurrency();
   }
 
   /// Ngân sách chỉ có nghĩa với danh mục chi tiêu, nên lọc bỏ thu nhập/vay nợ.
@@ -657,7 +659,14 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     );
   }
 
-  String get _currency => _editing?.currency ?? 'VND';
+  late String _currency = _editing?.currency ?? FinanceService.defaultCurrency;
+
+  /// Cùng cách chọn với server: ngân sách không gắn ví thì theo tiền của ví mặc định.
+  Future<void> _loadCurrency() async {
+    if (isEditing) return;
+    final currency = await sl<FinanceService>().resolveCurrency(null);
+    if (mounted) setState(() => _currency = currency);
+  }
 
   Future<void> _onSave() async {
     final navigator = Navigator.of(context);
@@ -665,6 +674,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     final request = CreateBudgetRequest(
       name: _scopeLabel(AppLocalizations.of(context)!),
       amount: _amount,
+      currency: _currency,
       categoryId: _selected.firstOrNull?.id,
       extraCategoryIds: [for (final c in _selected.skip(1)) c.id],
       isRemaining: _scope == _Scope.remaining,

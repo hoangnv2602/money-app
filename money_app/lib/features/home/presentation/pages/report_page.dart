@@ -100,7 +100,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
   String? _selectedWalletId;
 
   bool _initializing = true;
-  String _currency = 'VND';
+  String _currency = FinanceService.defaultCurrency;
   double _liveBalance = 0;
   Map<String, Category> _categoriesById = {};
 

@@ -30,6 +30,7 @@ public class TransactionServiceTests
 
     public TransactionServiceTests()
     {
+        _wallets.GetMainCurrencyAsync(default).ReturnsForAnyArgs("VND");
         _currentUser.IsAuthenticated.Returns(true);
         _currentUser.IsAdmin.Returns(false);
         _currentUser.CustomerId.Returns(CustomerId);

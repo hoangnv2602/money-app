@@ -11,6 +11,7 @@ import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
 import { Button } from "@/shared/ui/button"
 import { Field, Input, Select } from "@/shared/ui/field"
+import { guessCurrency } from "@/shared/utils/currency"
 import { dayEnd, dayStart } from "@/shared/utils/month"
 import { BackToLedger } from "./BackToLedger"
 import { SearchResults } from "./SearchResults"
@@ -38,7 +39,7 @@ function SearchForm({ initial, onSearch }: { initial: Draft; onSearch: (draft: D
   // Ví của ai thì dùng danh mục riêng của người đó.
   const ownerId = (wallet ?? wallets?.find((w) => !isShared(w)))?.customerId
   const options = toOptions(categories?.filter((c) => c.isSystem || c.customerId === ownerId) ?? [])
-  const currency = wallet?.currency ?? "VND"
+  const currency = wallet?.currency ?? guessCurrency()
 
   const error =
     draft.minAmount && draft.maxAmount && Number(draft.minAmount) > Number(draft.maxAmount)

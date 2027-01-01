@@ -41,6 +41,12 @@ public class ResourceGuard
     /// <summary>Máy đang gọi; null khi app cũ chưa gửi.</summary>
     public string? ViewerDeviceId => _currentUser.DeviceId;
 
+    /// <summary>Múi giờ để cắt ngày trong request này.</summary>
+    public DayZone Zone => DayZone.Of(_currentUser.TimeZone);
+
+    /// <summary>Null khi client không gửi; khác với <see cref="Zone"/>, không tự đoán.</summary>
+    public string? ReportedTimeZone => _currentUser.TimeZone;
+
     public bool IsAdmin => _currentUser.IsAdmin;
 
     /// <summary>

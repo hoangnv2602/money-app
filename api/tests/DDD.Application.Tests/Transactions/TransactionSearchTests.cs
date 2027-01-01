@@ -24,6 +24,7 @@ public class TransactionSearchTests
 
     public TransactionSearchTests()
     {
+        _wallets.GetMainCurrencyAsync(default).ReturnsForAnyArgs("VND");
         _currentUser.IsAuthenticated.Returns(true);
         _currentUser.CustomerId.Returns(CustomerId);
     }
@@ -86,7 +87,7 @@ public class TransactionSearchTests
             new Wallet { CustomerId = CustomerId, Currency = "USD", InitialBalance = 99 }
         ]);
         _transactions.GetNetBeforeAsync(CustomerId, null, "VND", Arg.Any<DateTime>()).Returns(500m);
-        _transactions.GetDailyFlowAsync(CustomerId, null, Arg.Any<DateTime>(), Arg.Any<DateTime>()).Returns([
+        _transactions.GetDailyFlowAsync(CustomerId, null, Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<DayZone>()).Returns([
             new DailyFlowRow(new DateOnly(2026, 3, 9), "USD", TransactionType.Expense, 40, 1),
             new DailyFlowRow(new DateOnly(2026, 3, 5), "VND", TransactionType.Expense, 200, 2),
             new DailyFlowRow(new DateOnly(2026, 3, 5), "VND", TransactionType.Income, 50, 1)
@@ -102,7 +103,8 @@ public class TransactionSearchTests
         await _transactions.Received(1).GetDailyFlowAsync(
             CustomerId, null,
             new DateTime(2026, 2, 28, 17, 0, 0, DateTimeKind.Utc),
-            new DateTime(2026, 3, 31, 17, 0, 0, DateTimeKind.Utc));
+            new DateTime(2026, 3, 31, 17, 0, 0, DateTimeKind.Utc),
+            DayZone.Vietnam);
     }
 
     [Fact]
@@ -110,7 +112,7 @@ public class TransactionSearchTests
     {
         var future = DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(2);
         _wallets.GetByCustomerIdAsync(CustomerId).Returns([]);
-        _transactions.GetDailyFlowAsync(CustomerId, null, Arg.Any<DateTime>(), Arg.Any<DateTime>())
+        _transactions.GetDailyFlowAsync(CustomerId, null, Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<DayZone>())
             .Returns([new DailyFlowRow(future, "VND", TransactionType.Expense, 5, 1)]);
 
         var calendar = await CreateService().GetCalendarAsync(future.Month, future.Year);

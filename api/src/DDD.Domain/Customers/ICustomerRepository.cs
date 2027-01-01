@@ -19,5 +19,10 @@ public interface ICustomerRepository
     Task<Customer> AddAsync(Customer customer);
     Task UpdateAsync(Customer customer);
     Task MarkEmailVerifiedAsync(Guid id);
+
+    Task<string?> GetTimeZoneAsync(Guid id);
+
+    /// <summary>Chỉ ghi khi khác với lần trước.</summary>
+    Task SetTimeZoneAsync(Guid id, string timeZone);
     Task DeleteAsync(Guid id);
 }

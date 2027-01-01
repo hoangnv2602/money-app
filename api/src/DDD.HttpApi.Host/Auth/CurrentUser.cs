@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using DDD.Abstractions;
 using DDD.AdminUsers;
+using DDD.Common;
 using DDD.Roles;
 
 namespace DDD.HttpApi.Host.Auth;
@@ -13,6 +14,7 @@ public class CurrentUser : ICurrentUser
     public const string CustomerIdClaim = "CustomerId";
     public const string AdminRole = "Admin";
     public const string DeviceIdHeader = "X-Device-Id";
+    public const string TimeZoneHeader = "X-Time-Zone";
 
     private readonly IHttpContextAccessor _httpContextAccessor;
 
@@ -37,6 +39,11 @@ public class CurrentUser : ICurrentUser
 
     public string? DeviceId
         => _httpContextAccessor.HttpContext?.Request.Headers[DeviceIdHeader].ToString() is { Length: > 0 } id
+            ? id
+            : null;
+
+    public string? TimeZone
+        => _httpContextAccessor.HttpContext?.Request.Headers[TimeZoneHeader].ToString() is { } id && DayZone.IsKnown(id)
             ? id
             : null;
 

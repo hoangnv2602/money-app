@@ -107,7 +107,7 @@ public class WalletServiceTests
             Name = "Ví chính",
             InitialBalance = 1_000_000m
         });
-        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(250_000m);
+        _transactions.GetNetAmountByWalletIdAsync(walletId, Arg.Any<DayZone>()).Returns(250_000m);
 
         var wallet = await CreateService().GetByIdAsync(walletId);
 
@@ -126,7 +126,7 @@ public class WalletServiceTests
             CustomerId = CustomerId,
             InitialBalance = 5_000_000m
         });
-        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+        _transactions.GetNetAmountByWalletIdAsync(walletId, Arg.Any<DayZone>()).Returns(0m);
 
         var wallet = await CreateService().GetByIdAsync(walletId);
 
@@ -198,7 +198,7 @@ public class WalletServiceTests
             CustomerId = CustomerId,
             Note = "Ví để dành đi du lịch"
         });
-        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+        _transactions.GetNetAmountByWalletIdAsync(walletId, Arg.Any<DayZone>()).Returns(0m);
 
         // Null nghĩa là không đổi (quy ước chung của các trường Update*), nên phải gửi
         // chuỗi rỗng mới xoá được ghi chú — đây là chỗ dễ nhầm nhất khi thêm trường mới.
@@ -217,7 +217,7 @@ public class WalletServiceTests
             CustomerId = CustomerId,
             Note = "Ví để dành đi du lịch"
         });
-        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+        _transactions.GetNetAmountByWalletIdAsync(walletId, Arg.Any<DayZone>()).Returns(0m);
 
         var wallet = await CreateService().UpdateAsync(walletId, new UpdateWalletRequest { Name = "Đổi tên" });
 
@@ -246,7 +246,7 @@ public class WalletServiceTests
     {
         var walletId = Guid.NewGuid();
         _wallets.GetByIdAsync(walletId).Returns(new Wallet { Id = walletId, CustomerId = CustomerId });
-        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+        _transactions.GetNetAmountByWalletIdAsync(walletId, Arg.Any<DayZone>()).Returns(0m);
 
         var wallet = await CreateService().GetByIdAsync(walletId);
 
@@ -304,7 +304,7 @@ public class WalletServiceTests
             InitialBalance = 30_000_000m,
             TargetAmount = 60_000_000m
         });
-        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(5_000_000m);
+        _transactions.GetNetAmountByWalletIdAsync(walletId, Arg.Any<DayZone>()).Returns(5_000_000m);
 
         var wallet = await CreateService().GetByIdAsync(walletId);
 
@@ -326,7 +326,7 @@ public class WalletServiceTests
             TargetAmount = 20_000_000m,
             TargetDate = DateTime.UtcNow.AddDays(-12)
         });
-        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+        _transactions.GetNetAmountByWalletIdAsync(walletId, Arg.Any<DayZone>()).Returns(0m);
 
         var wallet = await CreateService().GetByIdAsync(walletId);
 
@@ -347,7 +347,7 @@ public class WalletServiceTests
             TargetAmount = 20_000_000m,
             TargetDate = DateTime.UtcNow.AddDays(-12)
         });
-        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+        _transactions.GetNetAmountByWalletIdAsync(walletId, Arg.Any<DayZone>()).Returns(0m);
 
         var wallet = await CreateService().GetByIdAsync(walletId);
 
@@ -367,7 +367,7 @@ public class WalletServiceTests
             TargetAmount = 6_000_000m,
             TargetDate = DateTime.UtcNow.AddDays(60)
         });
-        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+        _transactions.GetNetAmountByWalletIdAsync(walletId, Arg.Any<DayZone>()).Returns(0m);
 
         var wallet = await CreateService().GetByIdAsync(walletId);
 
@@ -385,7 +385,7 @@ public class WalletServiceTests
             CustomerId = CustomerId,
             TargetAmount = 60_000_000m
         });
-        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+        _transactions.GetNetAmountByWalletIdAsync(walletId, Arg.Any<DayZone>()).Returns(0m);
 
         // 0 nghĩa là "xoá mục tiêu" (quy ước riêng cho trường TargetAmount) — null nghĩa
         // là không đổi, đúng quy ước chung của mọi trường Update*.
@@ -405,7 +405,7 @@ public class WalletServiceTests
             CustomerId = CustomerId,
             TargetAmount = 60_000_000m
         });
-        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+        _transactions.GetNetAmountByWalletIdAsync(walletId, Arg.Any<DayZone>()).Returns(0m);
 
         var wallet = await CreateService().UpdateAsync(walletId, new UpdateWalletRequest { Name = "Đổi tên" });
 
@@ -423,7 +423,7 @@ public class WalletServiceTests
             TargetAmount = 60_000_000m,
             TargetDate = DateTime.UtcNow.AddMonths(6)
         });
-        _transactions.GetNetAmountByWalletIdAsync(walletId).Returns(0m);
+        _transactions.GetNetAmountByWalletIdAsync(walletId, Arg.Any<DayZone>()).Returns(0m);
 
         var wallet = await CreateService().UpdateAsync(
             walletId, new UpdateWalletRequest { TargetDate = DateTime.MinValue });
@@ -452,7 +452,7 @@ public class WalletServiceTests
             Customer = new DDD.Customers.Customer { FullName = "Lan" }
         };
         _wallets.GetByCustomerIdAsync(CustomerId).Returns(new[] { mine });
-        _transactions.GetNetAmountByWalletIdsAsync(default!)
+        _transactions.GetNetAmountByWalletIdsAsync(default!, default!)
             .ReturnsForAnyArgs(new Dictionary<Guid, decimal>());
         _shares.GetAcceptedByCustomerAsync(CustomerId).Returns(new[]
         {

@@ -1,5 +1,6 @@
 using DDD.Common;
 using DDD.Transactions;
+using DDD.Wallets;
 
 namespace DDD.Events;
 
@@ -8,26 +9,33 @@ public class EventService : IEventService
     private const int MaxNameLength = 100;
 
     private readonly IEventRepository _events;
+    private readonly IWalletRepository _wallets;
     private readonly ResourceGuard _guard;
 
-    public EventService(IEventRepository events, ResourceGuard guard)
+    public EventService(IEventRepository events, IWalletRepository wallets, ResourceGuard guard)
     {
         _events = events;
+        _wallets = wallets;
         _guard = guard;
     }
 
     public async Task<List<EventDto>> GetMineAsync() =>
         (await _events.GetByCustomerIdAsync(_guard.RequireCustomerId())).Select(Map).ToList();
 
-    public async Task<List<EventTotalsDto>> GetTotalsAsync() =>
-        (await _events.GetFlowsAsync(_guard.RequireCustomerId()))
+    public async Task<List<EventTotalsDto>> GetTotalsAsync()
+    {
+        var customerId = _guard.RequireCustomerId();
+        var primary = await _wallets.GetMainCurrencyAsync(customerId);
+
+        return (await _events.GetFlowsAsync(customerId))
             .GroupBy(f => f.EventId)
             .Select(g => new EventTotalsDto
             {
                 EventId = g.Key,
-                Totals = CurrencyTotals.Of(g.Select(f => (f.Currency, f.Type, f.Amount)))
+                Totals = CurrencyTotals.Of(g.Select(f => (f.Currency, f.Type, f.Amount)), primary)
             })
             .ToList();
+    }
 
     public async Task<EventDto?> GetByIdAsync(Guid id)
     {

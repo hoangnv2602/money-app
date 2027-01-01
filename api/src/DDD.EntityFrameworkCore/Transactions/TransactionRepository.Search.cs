@@ -18,29 +18,22 @@ public partial class TransactionRepository
             .ToListAsync();
 
     public async Task<IReadOnlyList<DailyFlowRow>> GetDailyFlowAsync(
-        Guid customerId, Guid? walletId, DateTime from, DateTime before)
+        Guid customerId, Guid? walletId, DateTime from, DateTime before, DayZone zone)
     {
-        // Cộng 7 giờ rồi mới cắt ngày: giao dịch lúc 6 giờ sáng ở Việt Nam vẫn là hôm trước theo UTC.
+        // Cắt ngày ở đây chứ không ở SQL: trình duyệt ở Việt Nam báo tên cũ "Asia/Saigon", mà bảng múi giờ của
+        // Postgres tuỳ bản cài có thể không có các tên cũ.
         var rows = await _context.Transactions
             .Where(t => t.Wallet!.CustomerId == customerId
                 && (walletId == null || t.WalletId == walletId)
                 && t.TransactionDate >= from
                 && t.TransactionDate < before)
-            .Select(t => new { Day = t.TransactionDate.AddHours(7).Date, t.Wallet!.Currency, t.TransactionType, t.Amount })
-            .GroupBy(x => new { x.Day, x.Currency, x.TransactionType })
-            .Select(g => new
-            {
-                g.Key.Day,
-                g.Key.Currency,
-                g.Key.TransactionType,
-                Amount = g.Sum(x => x.Amount),
-                Count = g.Count()
-            })
+            .Select(t => new { t.TransactionDate, t.Wallet!.Currency, t.TransactionType, t.Amount })
             .ToListAsync();
 
         return rows
-            .Select(r => new DailyFlowRow(
-                DateOnly.FromDateTime(r.Day), r.Currency, r.TransactionType, r.Amount, r.Count))
+            .GroupBy(r => (Day: zone.Today(r.TransactionDate), r.Currency, r.TransactionType))
+            .Select(g => new DailyFlowRow(
+                g.Key.Day, g.Key.Currency, g.Key.TransactionType, g.Sum(r => r.Amount), g.Count()))
             .ToList();
     }
 

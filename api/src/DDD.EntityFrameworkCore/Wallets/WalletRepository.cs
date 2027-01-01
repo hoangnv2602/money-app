@@ -40,6 +40,14 @@ public class WalletRepository : IWalletRepository
             .FirstOrDefaultAsync(w => w.CustomerId == customerId && w.IsDefault);
     }
 
+    public async Task<string?> GetMainCurrencyAsync(Guid customerId) =>
+        await _context.Wallets
+            .Where(w => w.CustomerId == customerId)
+            .OrderByDescending(w => w.IsDefault)
+            .ThenBy(w => w.CreatedAt)
+            .Select(w => w.Currency)
+            .FirstOrDefaultAsync();
+
     public async Task<Wallet> AddAsync(Wallet wallet)
     {
         _context.Wallets.Add(wallet);
@@ -83,6 +91,7 @@ public class WalletRepository : IWalletRepository
     public async Task<IReadOnlyList<Wallet>> GetCreditWalletsWithDueDayAsync() =>
         await _context.Wallets
             .AsNoTracking()
+            .Include(w => w.Customer)
             .Where(w => w.WalletType == WalletType.Credit && w.IsActive && w.PaymentDueDay != null)
             .ToListAsync();
 

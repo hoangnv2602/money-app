@@ -16,6 +16,7 @@ import { errorMessage } from "@/shared/lib/http"
 import { TransactionType } from "@/shared/lib/transactionType"
 import { Button } from "@/shared/ui/button"
 import { Field, Input, Select } from "@/shared/ui/field"
+import { guessCurrency } from "@/shared/utils/currency"
 import { formatMoney } from "@/shared/utils/money"
 import { dayKey, withDay } from "@/shared/utils/month"
 import { useCreateTransfer } from "./transactions.api"
@@ -146,10 +147,10 @@ function TransferForm({ wallets, fromWalletId, onDone }: { wallets: Wallet[]; fr
           </Select>
         )}
       </Field>
-      <AmountField control={control} name="amount" label="Số tiền chuyển" currency={currencyOf(from) ?? "VND"} error={errors.amount?.message} large />
+      <AmountField control={control} name="amount" label="Số tiền chuyển" currency={currencyOf(from) ?? guessCurrency()} error={errors.amount?.message} large />
       {differ && (
         <>
-          <AmountField control={control} name="received" label="Số tiền nhận" currency={currencyOf(to) ?? "VND"} error={errors.received?.message} />
+          <AmountField control={control} name="received" label="Số tiền nhận" currency={currencyOf(to) ?? guessCurrency()} error={errors.received?.message} />
           <p className="text-xs text-muted">
             Hai ví khác loại tiền ({currencyOf(from)} → {currencyOf(to)}) nên phải nhập số tiền thực nhận.{" "}
             {Number(amount) > 0 && (
@@ -176,7 +177,7 @@ function TransferForm({ wallets, fromWalletId, onDone }: { wallets: Wallet[]; fr
       {hasFee ? (
         <div className="flex flex-col gap-3 rounded-xl bg-subtle p-3">
           <div className="grid gap-4 sm:grid-cols-2">
-            <AmountField control={control} name="fee" label="Phí chuyển tiền" currency={currencyOf(from) ?? "VND"} autoFocus />
+            <AmountField control={control} name="fee" label="Phí chuyển tiền" currency={currencyOf(from) ?? guessCurrency()} autoFocus />
             <Field label="Danh mục của phí" error={errors.feeCategory?.message}>
               {(props) => (
                 <Select {...props} {...register("feeCategory")}>

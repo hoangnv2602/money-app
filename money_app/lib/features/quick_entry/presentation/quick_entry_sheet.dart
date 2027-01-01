@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/finance/finance_service.dart';
 import '../../wallet/domain/services/wallet_categories.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/errors/app_exception.dart';
@@ -130,7 +131,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
   QuickEntry get _entry => QuickEntryParser.parse(
         _controller.text,
         now: DateTime.now(),
-        currency: _wallet?.currency ?? 'VND',
+        currency: _wallet?.currency ?? FinanceService.defaultCurrency,
       );
 
   List<Category> get _usableCategories => _categories.usableIn(_wallet);

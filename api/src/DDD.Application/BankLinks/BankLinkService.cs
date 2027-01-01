@@ -109,7 +109,7 @@ public class BankLinkService : IBankLinkService
         // Mất ngày giờ thì lấy lúc nhận, còn hơn bỏ mất khoản tiền.
         var occurredAt = DateTime.TryParseExact(
             request.TransactionDate, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var local)
-            ? VietnamDay.StartUtc(DateOnly.FromDateTime(local)) + local.TimeOfDay
+            ? DayZone.Vietnam.ToUtc(local)
             : DateTime.UtcNow;
 
         await _links.AddTransactionAsync(link, new BankTransaction

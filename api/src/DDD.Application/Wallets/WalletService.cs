@@ -40,7 +40,7 @@ public class WalletService : IWalletService
 
         // Một truy vấn gộp cho mọi ví thay vì mỗi ví một lần đọc.
         var netAmounts = await _transactionRepository.GetNetAmountByWalletIdsAsync(
-            wallets.Select(w => w.Id).Concat(shares.Select(s => s.WalletId)));
+            wallets.Select(w => w.Id).Concat(shares.Select(s => s.WalletId)), _guard.Zone);
 
         return wallets
             .Select(w => MapWalletToDto(w, netAmounts.GetValueOrDefault(w.Id)))
@@ -57,7 +57,7 @@ public class WalletService : IWalletService
             .Where(w => w.IsActive)
             .ToList();
 
-        var netAmounts = await _transactionRepository.GetNetAmountByWalletIdsAsync(wallets.Select(w => w.Id));
+        var netAmounts = await _transactionRepository.GetNetAmountByWalletIdsAsync(wallets.Select(w => w.Id), _guard.Zone);
 
         var counted = wallets.Where(w => !w.ExcludeFromTotal).ToList();
 
@@ -87,7 +87,7 @@ public class WalletService : IWalletService
 
         await _guard.RequireViewableWalletAsync(id);
 
-        var net = await _transactionRepository.GetNetAmountByWalletIdAsync(id);
+        var net = await _transactionRepository.GetNetAmountByWalletIdAsync(id, _guard.Zone);
         if (_guard.Owns(wallet)) return MapWalletToDto(wallet, net);
 
         var share = await _shareRepository.GetAcceptedAsync(id, _guard.RequireCustomerId());
@@ -123,7 +123,7 @@ public class WalletService : IWalletService
             {
                 _guard.EnsureCustomer(existing.CustomerId);
 
-                var net = await _transactionRepository.GetNetAmountByWalletIdAsync(existing.Id);
+                var net = await _transactionRepository.GetNetAmountByWalletIdAsync(existing.Id, _guard.Zone);
                 return MapWalletToDto(existing, net);
             }
         }
@@ -224,7 +224,7 @@ public class WalletService : IWalletService
         await _walletRepository.UpdateAsync(wallet);
         if (archiving) await _walletRepository.DisableRecurringRulesAsync(id);
 
-        var net = await _transactionRepository.GetNetAmountByWalletIdAsync(id);
+        var net = await _transactionRepository.GetNetAmountByWalletIdAsync(id, _guard.Zone);
         return MapWalletToDto(wallet, net);
     }
 
@@ -279,7 +279,7 @@ public class WalletService : IWalletService
     /// Ví của người khác không bao giờ là ví mặc định của mình, và không cộng vào tổng tài
     /// sản của mình — tiền đó đã nằm trong tổng của chủ ví.
     /// </summary>
-    private static WalletDto MapSharedWalletToDto(WalletShare share, Wallet wallet, decimal netAmount)
+    private WalletDto MapSharedWalletToDto(WalletShare share, Wallet wallet, decimal netAmount)
     {
         var dto = MapWalletToDto(wallet, netAmount);
         dto.IsDefault = false;
@@ -290,9 +290,10 @@ public class WalletService : IWalletService
         return dto;
     }
 
-    private static WalletDto MapWalletToDto(Wallet wallet, decimal netAmount)
+    private WalletDto MapWalletToDto(Wallet wallet, decimal netAmount)
     {
         var balance = wallet.InitialBalance + netAmount;
+        var today = _guard.Zone.Today(DateTime.UtcNow);
 
         var dto = new WalletDto
         {
@@ -317,7 +318,7 @@ public class WalletService : IWalletService
             PaymentDueDay = wallet.PaymentDueDay,
             AvailableCredit = wallet.CreditLimit + balance,
             NextDueDate = wallet.PaymentDueDay is { } dueDay
-                ? CreditCycle.NextDueDate(VietnamDay.Today(DateTime.UtcNow), dueDay)
+                ? CreditCycle.NextDueDate(today, dueDay)
                 : null,
             SortOrder = wallet.SortOrder,
             HiddenCategoryIds = wallet.HiddenCategoryIds
@@ -327,7 +328,7 @@ public class WalletService : IWalletService
         {
             var remaining = Math.Max(0, target - balance);
             int? daysLeft = wallet.TargetDate.HasValue
-                ? (int)Math.Ceiling((wallet.TargetDate.Value.Date - DateTime.UtcNow.Date).TotalDays)
+                ? DateOnly.FromDateTime(wallet.TargetDate.Value).DayNumber - today.DayNumber
                 : null;
 
             var status = EffectiveGoalStatus(remaining, daysLeft);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/finance/finance_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/utils/category_icons.dart';
@@ -39,7 +40,7 @@ class RecentTransactions extends StatelessWidget {
           };
           String currencyOf(Transaction tx) =>
               currencies[tx.walletId] ??
-              (state is HomeLoaded ? state.overview.currency : 'VND');
+              (state is HomeLoaded ? state.overview.currency : FinanceService.defaultCurrency);
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,

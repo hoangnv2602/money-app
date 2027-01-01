@@ -5,8 +5,8 @@ using Microsoft.EntityFrameworkCore;
 namespace DDD.EntityFrameworkCore.Seeders;
 
 /// <summary>
-/// Thêm ba đơn vị tiền tệ mặc định (VND/USD/EUR) nếu bảng còn trống — chỉ thêm, không
-/// sửa/xoá. Khác <see cref="PermissionSeeder"/>: admin quản lý danh sách này qua web
+/// Thêm những loại tiền mặc định còn thiếu — chỉ thêm, không sửa/xoá. Không có loại tiền ba số lẻ (KWD, BHD...):
+/// số tiền lưu decimal(18,2) nên chữ số cuối sẽ mất. Khác <see cref="PermissionSeeder"/>: admin quản lý danh sách này qua web
 /// admin sau khi seed lần đầu, chạy lại seeder không được ghi đè lựa chọn của admin
 /// (đổi tên, tắt, thêm đơn vị mới).
 /// </summary>
@@ -26,6 +26,33 @@ public class CurrencySeeder
             new Currency { Code = "VND", Name = "Việt Nam Đồng", Symbol = "₫", SortOrder = 1 },
             new Currency { Code = "USD", Name = "Đô la Mỹ", Symbol = "$", SortOrder = 2 },
             new Currency { Code = "EUR", Name = "Euro", Symbol = "€", SortOrder = 3 },
+            new Currency { Code = "GBP", Name = "Bảng Anh", Symbol = "£", SortOrder = 4 },
+            new Currency { Code = "JPY", Name = "Yên Nhật", Symbol = "¥", SortOrder = 5 },
+            new Currency { Code = "KRW", Name = "Won Hàn Quốc", Symbol = "₩", SortOrder = 6 },
+            new Currency { Code = "CNY", Name = "Nhân dân tệ", Symbol = "¥", SortOrder = 7 },
+            new Currency { Code = "TWD", Name = "Đô la Đài Loan", Symbol = "NT$", SortOrder = 8 },
+            new Currency { Code = "HKD", Name = "Đô la Hồng Kông", Symbol = "HK$", SortOrder = 9 },
+            new Currency { Code = "SGD", Name = "Đô la Singapore", Symbol = "S$", SortOrder = 10 },
+            new Currency { Code = "THB", Name = "Baht Thái", Symbol = "฿", SortOrder = 11 },
+            new Currency { Code = "MYR", Name = "Ringgit Malaysia", Symbol = "RM", SortOrder = 12 },
+            new Currency { Code = "IDR", Name = "Rupiah Indonesia", Symbol = "Rp", SortOrder = 13 },
+            new Currency { Code = "PHP", Name = "Peso Philippines", Symbol = "₱", SortOrder = 14 },
+            new Currency { Code = "INR", Name = "Rupee Ấn Độ", Symbol = "₹", SortOrder = 15 },
+            new Currency { Code = "AUD", Name = "Đô la Úc", Symbol = "A$", SortOrder = 16 },
+            new Currency { Code = "NZD", Name = "Đô la New Zealand", Symbol = "NZ$", SortOrder = 17 },
+            new Currency { Code = "CAD", Name = "Đô la Canada", Symbol = "C$", SortOrder = 18 },
+            new Currency { Code = "CHF", Name = "Franc Thuỵ Sĩ", Symbol = "CHF", SortOrder = 19 },
+            new Currency { Code = "SEK", Name = "Krona Thuỵ Điển", Symbol = "kr", SortOrder = 20 },
+            new Currency { Code = "NOK", Name = "Krone Na Uy", Symbol = "kr", SortOrder = 21 },
+            new Currency { Code = "DKK", Name = "Krone Đan Mạch", Symbol = "kr", SortOrder = 22 },
+            new Currency { Code = "PLN", Name = "Zloty Ba Lan", Symbol = "zł", SortOrder = 23 },
+            new Currency { Code = "CZK", Name = "Koruna Séc", Symbol = "Kč", SortOrder = 24 },
+            new Currency { Code = "TRY", Name = "Lira Thổ Nhĩ Kỳ", Symbol = "₺", SortOrder = 25 },
+            new Currency { Code = "AED", Name = "Dirham UAE", Symbol = "د.إ", SortOrder = 26 },
+            new Currency { Code = "SAR", Name = "Riyal Ả Rập Xê Út", Symbol = "﷼", SortOrder = 27 },
+            new Currency { Code = "ZAR", Name = "Rand Nam Phi", Symbol = "R", SortOrder = 28 },
+            new Currency { Code = "BRL", Name = "Real Brazil", Symbol = "R$", SortOrder = 29 },
+            new Currency { Code = "MXN", Name = "Peso Mexico", Symbol = "MX$", SortOrder = 30 },
         };
 
         var existingCodes = await _context.Currencies.Select(c => c.Code).ToListAsync(cancellationToken);

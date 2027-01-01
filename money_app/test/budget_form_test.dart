@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money_app/core/finance/finance_service.dart';
 import 'package:money_app/features/category/domain/services/category_sort.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,9 +29,12 @@ import 'package:money_app/features/transaction/presentation/widgets/amount_keypa
 /// từng được đăng ký) và không có đường sửa. Những test này giữ cho cả hai chiều sống.
 void main() {
   late _FakeBudgetRepository budgets;
+  late _FakeFinance finance;
 
   setUp(() async {
     budgets = _FakeBudgetRepository();
+    finance = _FakeFinance();
+    sl.registerLazySingleton<FinanceService>(() => finance);
     sl.registerLazySingleton<BudgetRepository>(() => budgets);
     sl.registerLazySingleton<CategoryRepository>(() => _FakeCategoryRepository());
     sl.registerFactory<BudgetCubit>(() => BudgetCubit(sl<BudgetRepository>()));
@@ -165,6 +169,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(budgets.created, isEmpty);
     expect(find.textContaining('Đã có ngân sách "Tổng cộng" cho kỳ'), findsOneWidget);
+  });
+
+  testWidgets('ngân sách theo tiền của ví mặc định, không mặc nhiên là VND', (tester) async {
+    finance.currency = 'USD';
+    await pumpForm(tester, const BudgetFormArgs(month: 8, year: 2026));
+    await enterAmount(tester, '500');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(budgets.created.single.currency, 'USD');
   });
 
   testWidgets('trang đã kết thúc gom theo tháng', (tester) async {
@@ -427,4 +440,11 @@ class _FakeCategoryRepository implements CategoryRepository {
 
   @override
   Future<void> deleteCategory(String id) async {}
+}
+
+class _FakeFinance extends Fake implements FinanceService {
+  String currency = 'VND';
+
+  @override
+  Future<String> resolveCurrency(String? walletId) async => currency;
 }

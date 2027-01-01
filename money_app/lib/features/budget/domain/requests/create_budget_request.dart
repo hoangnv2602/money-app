@@ -60,7 +60,8 @@ class CreateBudgetRequest {
     int? monthStartDay,
   }) : monthStartDay = monthStartDay ?? MonthStart.day;
 
-  CreateBudgetRequest withId(String id) => CreateBudgetRequest(
+  /// Chốt luôn loại tiền: gửi sau mà ví mặc định đã đổi thì server suy ra loại tiền khác với bản ở máy.
+  CreateBudgetRequest withIdentity(String id, String currency) => CreateBudgetRequest(
         id: id,
         walletId: walletId,
         name: name,

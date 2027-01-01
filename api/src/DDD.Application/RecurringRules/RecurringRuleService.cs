@@ -49,7 +49,9 @@ public class RecurringRuleService : IRecurringRuleService
 
     public async Task<List<BillGroupDto>> GetMyBillsAsync()
     {
-        var rules = await _ruleRepository.GetByCustomerIdAsync(_guard.RequireCustomerId());
+        var customerId = _guard.RequireCustomerId();
+        var rules = await _ruleRepository.GetByCustomerIdAsync(customerId);
+        var primary = await _walletRepository.GetMainCurrencyAsync(customerId);
         var bills = rules.Where(r => r.IsBill).Select(MapToDto).OrderBy(b => b.NextRunDate).ToList();
 
         string KeyOf(RecurringRuleDto bill) => bill switch
@@ -72,7 +74,7 @@ public class RecurringRuleService : IRecurringRuleService
                     .Where(b => b.IsActive)
                     .GroupBy(b => b.WalletCurrency ?? string.Empty)
                     .Select(g => new BillTotalDto { Currency = g.Key, Amount = g.Sum(b => b.Amount) })
-                    .OrderByDescending(t => t.Currency == "VND")
+                    .OrderByDescending(t => t.Currency == primary)
                     .ThenBy(t => t.Currency)
                     .ToList()
             })
@@ -121,7 +123,7 @@ public class RecurringRuleService : IRecurringRuleService
 
         // Chu kỳ theo tháng luôn cần mốc ngày; không truyền thì lấy theo ngày bắt đầu.
         int? dayOfMonth = frequency.IsMonthBased()
-            ? request.DayOfMonth ?? VietnamDay.Today(request.StartDate).Day
+            ? request.DayOfMonth ?? _guard.Zone.Today(request.StartDate).Day
             : null;
 
         // Ví là bắt buộc: giao dịch sinh ra phải rơi vào một ví cụ thể. Không chỉ định thì
@@ -183,12 +185,12 @@ public class RecurringRuleService : IRecurringRuleService
                 throw new ArgumentException("Ngày trong tháng phải nằm trong khoảng 1-31.");
 
             rule.DayOfMonth = request.DayOfMonth.Value;
-            rule.AlignBillToDayOfMonth();
+            rule.AlignBillToDayOfMonth(_guard.Zone);
         }
         if (request.IsActive.HasValue)
             rule.IsActive = request.IsActive.Value;
         if (request.SkipDueDate is { } skipped)
-            rule.CompleteOccurrence(skipped);
+            rule.CompleteOccurrence(skipped, _guard.Zone);
 
         await _ruleRepository.UpdateAsync(rule);
         return MapToDto(rule);
@@ -252,6 +254,7 @@ public class RecurringRuleService : IRecurringRuleService
             // Job có thể đã ngừng chạy vài kỳ (server tắt, deploy hỏng); bắt kịp từng kỳ một
             // thay vì nhảy thẳng tới hiện tại và bỏ mất các giao dịch ở giữa.
             var safety = 0;
+            var zone = DayZone.Of(rule.Customer?.TimeZone);
 
             while (rule.IsActive && rule.NextRunDate <= now && safety++ < MaxCatchUpOccurrences)
             {
@@ -284,7 +287,7 @@ public class RecurringRuleService : IRecurringRuleService
                 }
 
                 rule.LastRunDate = occurrence;
-                rule.NextRunDate = rule.CalculateNextRunDate(occurrence);
+                rule.NextRunDate = rule.CalculateNextRunDate(occurrence, zone);
 
                 if (rule.EndDate.HasValue && rule.NextRunDate > rule.EndDate.Value)
                     rule.IsActive = false;
@@ -316,7 +319,7 @@ public class RecurringRuleService : IRecurringRuleService
         };
     }
 
-    private static RecurringRuleDto MapToDto(RecurringRule rule)
+    private RecurringRuleDto MapToDto(RecurringRule rule)
     {
         return new RecurringRuleDto
         {
@@ -334,7 +337,7 @@ public class RecurringRuleService : IRecurringRuleService
             Frequency = (int)rule.Frequency,
             FrequencyName = rule.Frequency.DisplayName(),
             NextRunDate = rule.NextRunDate,
-            DaysUntilNextRun = VietnamDay.Today(rule.NextRunDate).DayNumber - VietnamDay.Today(DateTime.UtcNow).DayNumber,
+            DaysUntilNextRun = _guard.Zone.Today(rule.NextRunDate).DayNumber - _guard.Zone.Today(DateTime.UtcNow).DayNumber,
             LastRunDate = rule.LastRunDate,
             EndDate = rule.EndDate,
             IsActive = rule.IsActive,

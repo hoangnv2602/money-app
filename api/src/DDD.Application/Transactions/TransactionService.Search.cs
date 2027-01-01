@@ -19,13 +19,15 @@ public partial class TransactionService
     {
         var rows = await _transactionRepository.GetSearchTotalsAsync(await BuildFilterAsync(request));
 
+        var primary = await ResolveCurrencyAsync(await ResolveScopeAsync(request.WalletId), null);
+
         bool Counts(CashFlowRow row) => !row.Excluded && !row.Type.IsTransfer() && !row.Type.IsAdjustment();
 
         return new TransactionSearchTotalsDto
         {
             TransactionCount = rows.Sum(r => r.Count),
             HasUncounted = rows.Any(r => !Counts(r)),
-            Totals = CurrencyTotals.Of(rows.Where(Counts).Select(r => (r.Currency, r.Type, r.Amount)))
+            Totals = CurrencyTotals.Of(rows.Where(Counts).Select(r => (r.Currency, r.Type, r.Amount)), primary)
         };
     }
 
@@ -38,13 +40,13 @@ public partial class TransactionService
         var currency = await ResolveCurrencyAsync(customerId, walletId);
 
         var firstDay = new DateOnly(year, month, 1);
-        var from = VietnamDay.StartUtc(firstDay);
+        var from = _guard.Zone.StartUtc(firstDay);
         var flows = await _transactionRepository.GetDailyFlowAsync(
-            customerId, walletId, from, VietnamDay.StartUtc(firstDay.AddMonths(1)));
+            customerId, walletId, from, _guard.Zone.StartUtc(firstDay.AddMonths(1)), _guard.Zone);
 
         var balance = await GetInitialBalanceAsync(customerId, walletId, currency)
             + await _transactionRepository.GetNetBeforeAsync(customerId, walletId, currency, from);
-        var today = VietnamDay.Today(DateTime.UtcNow);
+        var today = _guard.Zone.Today(DateTime.UtcNow);
         var days = new List<TransactionCalendarDayDto>();
 
         foreach (var day in flows.GroupBy(f => f.Day).OrderBy(g => g.Key))

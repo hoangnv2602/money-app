@@ -150,7 +150,8 @@ class BudgetRepositoryImpl implements BudgetRepository {
   Future<Budget> createBudget(CreateBudgetRequest request) async {
     // Id sinh tại máy: ngân sách phải tồn tại đầy đủ trong SQLite trước khi server
     // biết tới nó, và gửi lại cùng id thì server trả về chính bản ghi đó.
-    final withId = request.id != null ? request : request.withId(_uuid.v4());
+    final currency = request.currency ?? await _financeService.resolveCurrency(request.walletId);
+    final withId = request.withIdentity(request.id ?? _uuid.v4(), currency);
 
     // Ngân sách tạo lúc offline phải có sẵn StartDate/EndDate để hiện ngay trên máy —
     // server mới là nơi căn kỳ theo lịch (referenceDate) một cách chính thức, nên ở
@@ -167,7 +168,7 @@ class BudgetRepositoryImpl implements BudgetRepository {
       id: withId.id!,
       walletId: withId.walletId,
       name: withId.name,
-      currency: withId.currency ?? 'VND',
+      currency: withId.currency!,
       amount: withId.amount,
       spentAmount: 0,
       periodType: withId.periodType,

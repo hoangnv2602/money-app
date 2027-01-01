@@ -12,6 +12,7 @@ import { NO_DATE } from "@/shared/lib/clearValues"
 import { usePlanLimits } from "@/shared/lib/planLimits"
 import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
+import { guessCurrency } from "@/shared/utils/currency"
 import { useCreateWallet, useCurrencies, useDeleteWallet, useUpdateWallet, useWallets, isShared, WalletType, type Wallet } from "./wallets.api"
 
 /** Màu theo loại ví, giống `_getWalletColor` bên app. */
@@ -83,7 +84,7 @@ export function WalletDialog({ existing, initialType = WalletType.Cash, onClose 
     defaultValues: {
       type: String(existing?.walletType ?? initialType),
       name: existing?.name ?? "",
-      currency: existing?.currency ?? "VND",
+      currency: existing?.currency ?? guessCurrency(),
       // Thẻ tín dụng lưu số nợ thành số dư âm, còn trên form người dùng gõ số nợ.
       initialBalance: amountText(existing && existing.walletType === WalletType.Credit ? -existing.initialBalance : existing?.initialBalance),
       bankName: existing?.bankName ?? "",

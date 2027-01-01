@@ -628,7 +628,7 @@ class SyncEngine {
             : Money.toStorage((data['targetAmount'] as num).toDouble()),
       ),
       targetDate: Value(
-        data['targetDate'] == null ? null : DateTime.parse(data['targetDate'] as String),
+        data['targetDate'] == null ? null : CalendarDate.parse(data['targetDate'] as String),
       ),
       creditLimit: Value(
         (data['creditLimit'] as num?) == null

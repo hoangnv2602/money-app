@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/finance/finance_service.dart';
 import '../../../../core/settings/month_start_cubit.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
@@ -30,7 +31,7 @@ class TopSpending extends StatelessWidget {
       builder: (context, state) {
         final overview = state is HomeLoaded ? state.overview : null;
         final items = overview?.topSpending ?? const <CategorySpending>[];
-        final currencyCode = overview?.currency ?? 'VND';
+        final currencyCode = overview?.currency ?? FinanceService.defaultCurrency;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,

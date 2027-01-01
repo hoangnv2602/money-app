@@ -13,6 +13,7 @@ import { LoadError, Skeleton } from "@/shared/components/states"
 import { isDebt, TransactionType } from "@/shared/lib/transactionType"
 import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
+import { guessCurrency } from "@/shared/utils/currency"
 import { dayKey } from "@/shared/utils/month"
 import { FREQUENCIES, isMonthBased, useCreateRule, useDeleteRule, useUpdateRule, type RecurringRule } from "./recurring.api"
 
@@ -108,7 +109,7 @@ function CreateForm({ isBill, wallets, categories, onDone }: { isBill: boolean; 
       <Field label={isBill ? "Tên hoá đơn" : "Nội dung"} error={errors.description?.message}>
         {(props) => <Input {...props} {...register("description")} autoFocus placeholder={isBill ? "Ví dụ: Tiền điện" : "Ví dụ: Tiền nhà hằng tháng"} />}
       </Field>
-      <AmountField control={control} name="amount" label="Số tiền mỗi kỳ" currency={wallet?.currency ?? "VND"} error={errors.amount?.message} />
+      <AmountField control={control} name="amount" label="Số tiền mỗi kỳ" currency={wallet?.currency ?? guessCurrency()} error={errors.amount?.message} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Danh mục" error={errors.categoryId?.message}>
           {(props) => (
@@ -226,7 +227,7 @@ function EditForm({ rule, onDone }: { rule: RecurringRule; onDone: () => void })
       <Field label={rule.isBill ? "Tên hoá đơn" : "Nội dung"} error={errors.description?.message}>
         {(props) => <Input {...props} {...register("description")} />}
       </Field>
-      <AmountField control={control} name="amount" label="Số tiền mỗi kỳ" currency={rule.walletCurrency ?? "VND"} error={errors.amount?.message} />
+      <AmountField control={control} name="amount" label="Số tiền mỗi kỳ" currency={rule.walletCurrency ?? guessCurrency()} error={errors.amount?.message} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Lặp lại">
           {(props) => (

@@ -204,7 +204,7 @@ public class ReminderService : IReminderService
     private async Task<ReminderDto> MapAsync(Reminder reminder)
     {
         var now = DateTime.UtcNow;
-        var daysUntil = (int)Math.Ceiling((reminder.RemindAt.Date - now.Date).TotalDays);
+        var daysUntil = _guard.Zone.Today(reminder.RemindAt).DayNumber - _guard.Zone.Today(now).DayNumber;
 
         return new ReminderDto
         {

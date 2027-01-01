@@ -87,6 +87,7 @@ void main() {
         _tx(category: null, amount: 5, type: TransactionType.transferIn),
       ],
       (tx) => tx.walletId == 'usd' ? 'USD' : 'VND',
+      primaryCurrency: 'VND',
     );
 
     expect(

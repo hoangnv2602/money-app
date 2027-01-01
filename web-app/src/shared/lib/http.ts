@@ -37,6 +37,8 @@ async function send(path: string, { method = "GET", body, blob, auth = true }: O
         "Content-Type": blob?.type || "application/json",
         // Server dựa vào đây để báo cho các máy khác mà không báo lại chính máy vừa ghi.
         "X-Device-Id": getDeviceId(),
+        // Server cắt ngày theo múi giờ này.
+        "X-Time-Zone": Intl.DateTimeFormat().resolvedOptions().timeZone,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: blob ?? (body === undefined ? undefined : JSON.stringify(body)),

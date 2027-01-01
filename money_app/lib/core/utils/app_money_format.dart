@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../di/injection.dart';
 import '../locale/locale_cubit.dart';
 import '../settings/money_format_cubit.dart';
+import 'device_currency.dart';
 
 /// Định dạng số tiền theo toàn bộ tuỳ chọn người dùng chọn ở Cài Đặt → Kiểu hiển thị số
 /// tiền (xem [MoneyDisplayOptions]): phân cách nghìn/thập phân, rút gọn số lớn, có/không
@@ -27,9 +28,9 @@ class AppMoneyFormat {
     return '$body $unit';
   }
 
-  /// Số trung bình. Tiền đồng không có phần lẻ, mà phép chia thì gần như luôn ra số lẻ.
+  /// Số trung bình. Tiền đồng, yên... không có phần lẻ, mà phép chia thì gần như luôn ra số lẻ.
   static String average(double amount, String currencyCode) =>
-      currency(currencyCode == 'VND' ? amount.roundToDouble() : amount, currencyCode);
+      currency(DeviceCurrency.hasDecimals(currencyCode) ? amount : amount.roundToDouble(), currencyCode);
 
   /// Không kèm đơn vị tiền — dùng cho ô nhập số, gợi ý số tiền, tổng không cần nói rõ
   /// loại tiền ngay tại chỗ hiển thị.

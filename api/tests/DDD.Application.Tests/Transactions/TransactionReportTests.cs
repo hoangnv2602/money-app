@@ -51,7 +51,7 @@ public class TransactionReportTests
     private void HasWallets(params Wallet[] wallets)
     {
         _wallets.GetByCustomerIdAsync(CustomerId).Returns(wallets);
-        _wallets.GetDefaultAsync(CustomerId).Returns(wallets[0]);
+        _wallets.GetMainCurrencyAsync(CustomerId).Returns(wallets[0].Currency);
     }
 
     private void HasRows(params ReportRow[] rows) => _transactions
@@ -116,8 +116,8 @@ public class TransactionReportTests
     [Fact]
     public async Task Dòng_tiền_chia_đúng_kỳ_và_trung_bình_bỏ_kỳ_chưa_tới()
     {
-        var today = VietnamDay.Today(DateTime.UtcNow);
-        _transactions.GetCashFlowAsync(default, default!, default, default, default, default).ReturnsForAnyArgs([
+        var today = DayZone.Vietnam.Today(DateTime.UtcNow);
+        _transactions.GetCashFlowAsync(default, default!, default, default, default!, default, default).ReturnsForAnyArgs([
             new DailyCashFlowRow(today.AddDays(-20), TransactionType.Expense, 30),
             new DailyCashFlowRow(today.AddDays(-11), TransactionType.Expense, 10),
             new DailyCashFlowRow(today.AddDays(-10), TransactionType.Income, 80)

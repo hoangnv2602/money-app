@@ -1,3 +1,4 @@
+import '../../../../core/utils/calendar_date.dart';
 import '../entities/wallet.dart';
 
 /// Trùng với `UpdateWalletRequest` bên api/src/DDD.Application.Contracts/Wallets/.
@@ -97,7 +98,7 @@ class UpdateWalletRequest {
         if (isActive != null) 'isActive': isActive,
         if (excludeFromTotal != null) 'excludeFromTotal': excludeFromTotal,
         if (targetAmount != null) 'targetAmount': targetAmount,
-        if (targetDate != null) 'targetDate': targetDate!.toUtc().toIso8601String(),
+        if (targetDate != null) 'targetDate': CalendarDate.toWire(targetDate!),
         if (creditLimit != null) 'creditLimit': creditLimit,
         if (statementDay != null) 'statementDay': statementDay,
         if (paymentDueDay != null) 'paymentDueDay': paymentDueDay,

@@ -767,7 +767,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       prominent: true,
       label: l10n.amount,
       expression: _amountExpression,
-      currency: _selectedWallet?.currency ?? 'VND',
+      currency: _selectedWallet?.currency ?? FinanceService.defaultCurrency,
       isOpen: _keypadOpen,
       onTap: () => setState(() => _keypadOpen = true),
       onClear: () => setState(() {
@@ -784,7 +784,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   Future<void> _convertCurrency() async {
     final converted = await showCurrencyConverterSheet(
       context: context,
-      targetCurrency: _selectedWallet?.currency ?? 'VND',
+      targetCurrency: _selectedWallet?.currency ?? FinanceService.defaultCurrency,
     );
 
     if (converted != null) {

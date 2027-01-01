@@ -99,9 +99,9 @@ public partial class TransactionRepository : ITransactionRepository
         return (items, total);
     }
 
-    public async Task<decimal> GetNetAmountByWalletIdAsync(Guid walletId)
+    public async Task<decimal> GetNetAmountByWalletIdAsync(Guid walletId, DayZone zone)
     {
-        var tomorrow = VietnamDay.StartOfTomorrowUtc(DateTime.UtcNow);
+        var tomorrow = zone.StartOfTomorrowUtc(DateTime.UtcNow);
 
         // Cộng bằng SQL. Dấu suy từ TransactionType để khớp với TransactionTypeExtensions.BalanceSign.
         return await _context.Transactions
@@ -114,12 +114,12 @@ public partial class TransactionRepository : ITransactionRepository
                     : t.Amount)) ?? 0m;
     }
 
-    public async Task<IReadOnlyDictionary<Guid, decimal>> GetNetAmountByWalletIdsAsync(IEnumerable<Guid> walletIds)
+    public async Task<IReadOnlyDictionary<Guid, decimal>> GetNetAmountByWalletIdsAsync(IEnumerable<Guid> walletIds, DayZone zone)
     {
         var ids = walletIds.Distinct().ToList();
         if (ids.Count == 0) return new Dictionary<Guid, decimal>();
 
-        var tomorrow = VietnamDay.StartOfTomorrowUtc(DateTime.UtcNow);
+        var tomorrow = zone.StartOfTomorrowUtc(DateTime.UtcNow);
 
         var rows = await _context.Transactions
             .Where(t => ids.Contains(t.WalletId) && t.TransactionDate < tomorrow)
@@ -139,9 +139,9 @@ public partial class TransactionRepository : ITransactionRepository
         return rows.ToDictionary(r => r.WalletId, r => r.Net);
     }
 
-    public async Task<decimal> GetSpentAmountAsync(Budget budget)
+    public async Task<decimal> GetSpentAmountAsync(Budget budget, DayZone zone)
     {
-        var query = SpentQuery(budget);
+        var query = SpentQuery(budget, zone);
 
         if (budget.IsRemaining)
         {
@@ -181,7 +181,7 @@ public partial class TransactionRepository : ITransactionRepository
         return siblings.SelectMany(b => b.CategoryIds).Distinct().ToList();
     }
 
-    public async Task<IReadOnlyDictionary<Guid, decimal>> GetSpentAmountsAsync(IEnumerable<Budget> budgets)
+    public async Task<IReadOnlyDictionary<Guid, decimal>> GetSpentAmountsAsync(IEnumerable<Budget> budgets, DayZone zone)
     {
         // Mỗi ngân sách có bộ lọc riêng (kỳ/ví/danh mục khác nhau) nên không gộp được
         // thành một GROUP BY. Số ngân sách của một người rất nhỏ và mỗi truy vấn là một
@@ -189,21 +189,21 @@ public partial class TransactionRepository : ITransactionRepository
         var result = new Dictionary<Guid, decimal>();
 
         foreach (var budget in budgets)
-            result[budget.Id] = await GetSpentAmountAsync(budget);
+            result[budget.Id] = await GetSpentAmountAsync(budget, zone);
 
         return result;
     }
 
-    private IQueryable<Transaction> SpentQuery(Budget budget)
+    private IQueryable<Transaction> SpentQuery(Budget budget, DayZone zone)
     {
         // Chỉ tính khoản chi thật: chuyển tiền giữa hai ví của cùng người dùng không phải chi tiêu.
         // Lọc theo loại tiền của ví — hạn mức tính bằng VND không được cộng khoản chi bằng USD.
         // Khoản ghi cho ngày tương lai chưa tiêu nên chưa trừ vào hạn mức.
-        // EndDate là mốc 00:00 của ngày cuối kỳ (bao gồm) nên phải so sánh "< ngày kế
-        // tiếp", không thì bỏ sót giao dịch ghi sau nửa đêm của chính ngày cuối kỳ.
+        // Hai mốc của ngân sách là ngày lịch (lưu thành 00:00 UTC), phải đổi ra giờ của người dùng: so thẳng
+        // thì khoản chi lúc 6 giờ sáng mùng 1 ở Việt Nam rơi vào tháng trước. EndDate tính cả ngày đó.
         var now = DateTime.UtcNow;
-        var start = budget.StartDate.Date;
-        var exclusiveEnd = budget.EndDate.Date.AddDays(1);
+        var start = zone.StartUtc(DateOnly.FromDateTime(budget.StartDate));
+        var exclusiveEnd = zone.StartUtc(DateOnly.FromDateTime(budget.EndDate).AddDays(1));
 
         var query = _context.Transactions
             .Where(t => t.TransactionType == TransactionType.Expense
@@ -259,10 +259,10 @@ public partial class TransactionRepository : ITransactionRepository
             .Sum(r => r.Total);
 
     public async Task<(decimal income, decimal expense)> GetMonthlyTotalsAsync(
-        Guid customerId, FinancialMonth month, string currency, Guid? walletId = null)
+        Guid customerId, FinancialMonth month, DayZone zone, string currency, Guid? walletId = null)
     {
         // Một lần quét, gộp cả thu lẫn chi.
-        var rows = await MonthQuery(customerId, month, currency, walletId)
+        var rows = await MonthQuery(customerId, month, zone, currency, walletId)
             .GroupBy(t => t.TransactionType)
             .Select(g => new { Type = g.Key, Total = g.Sum(t => t.Amount) })
             .ToListAsync();
@@ -320,12 +320,12 @@ public partial class TransactionRepository : ITransactionRepository
     }
 
     public async Task<IReadOnlyList<CategorySpendingRow>> GetTopSpendingAsync(
-        Guid customerId, FinancialMonth month, string currency, int take, Guid? walletId = null)
+        Guid customerId, FinancialMonth month, DayZone zone, string currency, int take, Guid? walletId = null)
     {
         // Gom theo CategoryId trước rồi mới join sang Categories: gộp thẳng cột của bảng
         // liên kết vào khoá GroupBy thì EF không dịch được sang SQL.
         // Danh mục con gộp vào danh mục cha, để khớp với "đã chi" của ngân sách danh mục cha.
-        var totals = await MonthQuery(customerId, month, currency, walletId)
+        var totals = await MonthQuery(customerId, month, zone, currency, walletId)
             .Where(t => (t.TransactionType == TransactionType.Expense
                     || t.TransactionType == TransactionType.DebtOut)
                 && t.CategoryId != null)
@@ -370,8 +370,8 @@ public partial class TransactionRepository : ITransactionRepository
     /// trước cho tuần sau chưa được tính vào, dù nó vẫn nằm trong tháng này.
     /// </summary>
     private IQueryable<Transaction> MonthQuery(
-        Guid customerId, FinancialMonth month, string currency, Guid? walletId = null) =>
-        CashFlowQuery(customerId, month.FromUtc, month.BeforeUtc, currency, walletId);
+        Guid customerId, FinancialMonth month, DayZone zone, string currency, Guid? walletId = null) =>
+        CashFlowQuery(customerId, zone.StartUtc(month.First), zone.StartUtc(month.Next), currency, walletId);
 
     private IQueryable<Transaction> CashFlowQuery(
         Guid customerId, DateTime from, DateTime before, string currency, Guid? walletId)

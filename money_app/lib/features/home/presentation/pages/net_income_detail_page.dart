@@ -84,7 +84,7 @@ class _NetIncomeDetailPageState extends State<NetIncomeDetailPage>
   int _periodCount = TransactionPeriod.minCount;
 
   bool _initializing = true;
-  String _currency = 'VND';
+  String _currency = FinanceService.defaultCurrency;
 
   /// Ngày giao dịch cũ nhất — dùng làm mốc đầu thay cho `period.start` khi xem "Tất
   /// cả" ([PeriodMode.all]), vì kỳ đó không có mốc đầu (`start` null nghĩa là "từ đầu

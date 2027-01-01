@@ -13,12 +13,16 @@ class ApiService {
     required Dio dio,
     FlutterSecureStorage? secureStorage,
     Future<String> Function()? deviceId,
+    Future<String?> Function()? timeZone,
   })  : _dio = dio,
         _secureStorage = secureStorage ?? const FlutterSecureStorage() {
     _dio.interceptors.add(InterceptorsWrapper(
       // Server cần biết máy nào vừa ghi để chỉ báo cho các máy còn lại.
       onRequest: (options, handler) async {
         if (deviceId != null) options.headers['X-Device-Id'] = await deviceId();
+        // Server cắt ngày theo múi giờ này. Hỏi lại mỗi lần vì người dùng có thể vừa bay sang nước khác.
+        final zone = await timeZone?.call();
+        if (zone != null) options.headers['X-Time-Zone'] = zone;
         handler.next(options);
       },
       onResponse: _unwrapEnvelope,

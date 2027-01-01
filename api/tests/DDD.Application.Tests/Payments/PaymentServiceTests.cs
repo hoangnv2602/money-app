@@ -211,7 +211,7 @@ public class PaymentServiceTests
         await CreateService().ConfirmAsync(order.Id);
 
         await _email.Received(1).SendPlanActivatedEmailAsync(
-            "khach@example.com", Arg.Is<PlanActivatedEmail>(e => e.EndDate == VietnamDay.Today(currentEnd.AddDays(365)) && e.Amount == 390_000m));
+            "khach@example.com", Arg.Is<PlanActivatedEmail>(e => e.EndDate == DayZone.Vietnam.Today(currentEnd.AddDays(365)) && e.Amount == 390_000m));
     }
 
     [Theory]

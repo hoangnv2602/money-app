@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/finance/finance_service.dart';
 import '../../../wallet/domain/services/wallet_categories.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_money_format.dart';
@@ -197,7 +198,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
             AmountField(
               label: l10n.amount,
               expression: _amountExpression,
-              currency: _wallet?.currency ?? 'VND',
+              currency: _wallet?.currency ?? FinanceService.defaultCurrency,
               isOpen: _amountKeypadOpen,
               onTap: () => setState(() => _amountKeypadOpen = true),
               onClear: () => setState(() => _amountExpression = ''),

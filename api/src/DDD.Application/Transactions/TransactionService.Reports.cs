@@ -14,8 +14,8 @@ public partial class TransactionService
 
         var customerId = await ResolveScopeAsync(request.WalletId);
         var currency = await ResolveCurrencyAsync(customerId, request.WalletId);
-        var from = VietnamDay.StartUtc(request.From);
-        var before = VietnamDay.StartUtc(request.To.AddDays(1));
+        var from = _guard.Zone.StartUtc(request.From);
+        var before = _guard.Zone.StartUtc(request.To.AddDays(1));
 
         var rows = await _transactionRepository.GetReportRowsAsync(
             customerId, currency, from, before, request.WalletId, request.CategoryId);
@@ -54,7 +54,7 @@ public partial class TransactionService
                 .ToList();
             var ids = counted.Select(w => w.Id).ToList();
             var initial = counted.Sum(w => w.InitialBalance);
-            var tomorrow = VietnamDay.StartOfTomorrowUtc(DateTime.UtcNow);
+            var tomorrow = _guard.Zone.StartOfTomorrowUtc(DateTime.UtcNow);
 
             var opening = initial + await _transactionRepository.GetNetBeforeAsync(ids, Earlier(from, tomorrow));
             var closing = initial + await _transactionRepository.GetNetBeforeAsync(ids, Earlier(before, tomorrow));
@@ -78,7 +78,7 @@ public partial class TransactionService
         var customerId = await ResolveScopeAsync(request.WalletId);
         var currency = await ResolveCurrencyAsync(customerId, request.WalletId);
         var rows = await _transactionRepository.GetCashFlowAsync(
-            customerId, currency, VietnamDay.StartUtc(dates[0]), VietnamDay.StartUtc(dates[^1]),
+            customerId, currency, _guard.Zone.StartUtc(dates[0]), _guard.Zone.StartUtc(dates[^1]), _guard.Zone,
             request.WalletId, request.CategoryId);
 
         var periods = dates.Zip(dates.Skip(1), (from, next) =>
@@ -93,7 +93,7 @@ public partial class TransactionService
             };
         }).ToList();
 
-        var today = VietnamDay.Today(DateTime.UtcNow);
+        var today = _guard.Zone.Today(DateTime.UtcNow);
         // Bỏ các kỳ trước lần ghi đầu tiên: mới dùng app hai tháng mà chia cho sáu là ra con số vô nghĩa.
         var started = Math.Max(1, periods
             .SkipWhile(p => p is { Income: 0, Expense: 0 })
@@ -121,9 +121,9 @@ public partial class TransactionService
     }
 
     /// <summary>Kỳ đang diễn ra thì đếm tới hôm nay; kỳ đã qua, hoặc chưa tới, thì trọn kỳ.</summary>
-    private static int ElapsedDays(DateOnly from, DateOnly to)
+    private int ElapsedDays(DateOnly from, DateOnly to)
     {
-        var today = VietnamDay.Today(DateTime.UtcNow);
+        var today = _guard.Zone.Today(DateTime.UtcNow);
         var last = today >= from && today < to ? today : to;
         return last.DayNumber - from.DayNumber + 1;
     }

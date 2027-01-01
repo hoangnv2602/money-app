@@ -44,7 +44,7 @@ public class BudgetAlertTests
 
     private async Task SpendAsync(decimal spent)
     {
-        _transactions.GetSpentAmountsAsync(default!)
+        _transactions.GetSpentAmountsAsync(default!, default!)
             .ReturnsForAnyArgs(new Dictionary<Guid, decimal> { [_budget.Id] = spent });
 
         await new PushDispatchService(

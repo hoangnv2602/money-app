@@ -52,20 +52,20 @@ public interface ITransactionRepository
     /// Tổng phát sinh của ví tới hết hôm nay — chưa gồm số dư ban đầu của ví. Khoản ghi trước
     /// cho ngày sau chưa làm tiền rời khỏi ví.
     /// </summary>
-    Task<decimal> GetNetAmountByWalletIdAsync(Guid walletId);
+    Task<decimal> GetNetAmountByWalletIdAsync(Guid walletId, DayZone zone);
 
     /// <summary>Như <see cref="GetNetAmountByWalletIdAsync"/> cho nhiều ví cùng lúc, tránh N+1.</summary>
-    Task<IReadOnlyDictionary<Guid, decimal>> GetNetAmountByWalletIdsAsync(IEnumerable<Guid> walletIds);
+    Task<IReadOnlyDictionary<Guid, decimal>> GetNetAmountByWalletIdsAsync(IEnumerable<Guid> walletIds, DayZone zone);
 
     /// <summary>
     /// Tổng đã chi trong kỳ của ngân sách. Bỏ qua hai vế chuyển tiền vì chúng không phải chi
     /// tiêu thật, và chỉ cộng giao dịch của ví cùng loại tiền — cộng 40 USD vào hạn mức VND
     /// là số vô nghĩa.
     /// </summary>
-    Task<decimal> GetSpentAmountAsync(Budget budget);
+    Task<decimal> GetSpentAmountAsync(Budget budget, DayZone zone);
 
     /// <summary>Tổng đã chi của mọi ngân sách theo đúng kỳ riêng của từng cái, trả về theo BudgetId.</summary>
-    Task<IReadOnlyDictionary<Guid, decimal>> GetSpentAmountsAsync(IEnumerable<Budget> budgets);
+    Task<IReadOnlyDictionary<Guid, decimal>> GetSpentAmountsAsync(IEnumerable<Budget> budgets, DayZone zone);
 
     /// <summary>
     /// Giao dịch đã sinh cho đúng một mốc của quy tắc định kỳ — job dùng để biết kỳ này
@@ -78,7 +78,7 @@ public interface ITransactionRepository
     /// bị loại vì chúng chỉ dịch chuyển tiền trong nội bộ người dùng.
     /// </summary>
     Task<(decimal income, decimal expense)> GetMonthlyTotalsAsync(
-        Guid customerId, FinancialMonth month, string currency, Guid? walletId = null);
+        Guid customerId, FinancialMonth month, DayZone zone, string currency, Guid? walletId = null);
 
     /// <summary>
     /// Tổng thu/chi và số lượng giao dịch của một phạm vi tuỳ ý. Ngày để null nghĩa là
@@ -89,7 +89,7 @@ public interface ITransactionRepository
 
     /// <summary>Các danh mục chi nhiều nhất trong tháng, giảm dần. Danh mục con gộp vào cha.</summary>
     Task<IReadOnlyList<CategorySpendingRow>> GetTopSpendingAsync(
-        Guid customerId, FinancialMonth month, string currency, int take, Guid? walletId = null);
+        Guid customerId, FinancialMonth month, DayZone zone, string currency, int take, Guid? walletId = null);
 
     /// <summary>
     /// Mọi giao dịch trong phạm vi, mới nhất trước, không phân trang. Chỉ đọc. Dùng để xuất file và dò
@@ -124,9 +124,9 @@ public interface ITransactionRepository
     /// <summary>Tổng của toàn bộ kết quả tìm, không chỉ trang đang xem.</summary>
     Task<IReadOnlyList<CashFlowRow>> GetSearchTotalsAsync(TransactionSearchFilter filter);
 
-    /// <summary>Phát sinh từng ngày theo giờ Việt Nam, từ <paramref name="from"/> tới trước <paramref name="before"/>.</summary>
+    /// <summary>Phát sinh từng ngày theo <paramref name="zone"/>, từ <paramref name="from"/> tới trước <paramref name="before"/>.</summary>
     Task<IReadOnlyList<DailyFlowRow>> GetDailyFlowAsync(
-        Guid customerId, Guid? walletId, DateTime from, DateTime before);
+        Guid customerId, Guid? walletId, DateTime from, DateTime before, DayZone zone);
 
     /// <summary>Tổng phát sinh trước một mốc, chưa gồm số dư ban đầu của ví.</summary>
     Task<decimal> GetNetBeforeAsync(Guid customerId, Guid? walletId, string currency, DateTime before);
@@ -164,7 +164,7 @@ public interface ITransactionRepository
 
     /// <summary>Như <see cref="GetReportRowsAsync"/> nhưng gom theo ngày.</summary>
     Task<IReadOnlyList<DailyCashFlowRow>> GetCashFlowAsync(
-        Guid customerId, string currency, DateTime from, DateTime before, Guid? walletId, Guid? categoryId);
+        Guid customerId, string currency, DateTime from, DateTime before, DayZone zone, Guid? walletId, Guid? categoryId);
 
     /// <summary>Tổng phát sinh của các ví trước một mốc, chưa gồm số dư ban đầu. Các ví phải cùng loại tiền.</summary>
     Task<decimal> GetNetBeforeAsync(IReadOnlyCollection<Guid> walletIds, DateTime before);

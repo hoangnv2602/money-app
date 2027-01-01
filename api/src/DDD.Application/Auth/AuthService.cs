@@ -755,6 +755,10 @@ public class AuthService : IAuthService
     /// </summary>
     private async Task<string> IssueRefreshTokenAsync(Guid customerId, Guid? customerDeviceId)
     {
+        // Mọi lối đăng nhập đều qua đây. Bản web không đồng bộ như app nên đây là chỗ duy nhất biết múi giờ của họ.
+        if (_currentUser.TimeZone is { Length: > 0 } timeZone)
+            await _customerRepository.SetTimeZoneAsync(customerId, timeZone);
+
         var rawToken = GenerateUrlSafeToken();
 
         await _refreshTokenRepository.AddAsync(new RefreshToken

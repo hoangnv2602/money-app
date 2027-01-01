@@ -18,6 +18,7 @@ export interface Wallet {
   bankName?: string | null
   note?: string | null
   isDefault: boolean
+  createdAt: string
   isActive: boolean
   sortOrder?: number | null
   excludeFromTotal: boolean

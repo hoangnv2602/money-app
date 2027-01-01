@@ -165,7 +165,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
           const SizedBox(height: 6),
           MoneyText(
             // Chưa có số thì không hiện 0 đ, người dùng sẽ tưởng mất tiền.
-            overview == null ? '—' : AppMoneyFormat.currency(overview.primaryBalance, 'VND'),
+            overview == null ? '—' : AppMoneyFormat.currency(overview.primaryBalance, overview.currency),
             style: TextStyle(
               color: AppTheme.primaryColor,
               fontSize: 28,

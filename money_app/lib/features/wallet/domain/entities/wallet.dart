@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../../../core/utils/calendar_date.dart';
 
 /// Khớp với WalletType của API: 1=Cash, 2=Bank, 3=EWallet, 4=Savings, 5=Credit.
 enum WalletType { cash, bank, eWallet, savings, credit }
@@ -198,7 +199,7 @@ class Wallet extends Equatable {
           : null,
       targetAmount: (json['targetAmount'] as num?)?.toDouble(),
       targetDate: json['targetDate'] != null
-          ? DateTime.parse(json['targetDate'] as String)
+          ? CalendarDate.parse(json['targetDate'] as String)
           : null,
       sharePermission: json['sharePermission'] as int?,
       ownerName: json['ownerName'] as String?,
@@ -222,7 +223,7 @@ class Wallet extends Equatable {
       'isDefault': isDefault,
       'excludeFromTotal': excludeFromTotal,
       if (targetAmount != null) 'targetAmount': targetAmount,
-      if (targetDate != null) 'targetDate': targetDate!.toUtc().toIso8601String(),
+      if (targetDate != null) 'targetDate': CalendarDate.toWire(targetDate!),
     };
   }
 

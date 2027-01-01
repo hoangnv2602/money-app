@@ -14,6 +14,7 @@ import { useSessionUser } from "@/shared/lib/session"
 import { TransactionType } from "@/shared/lib/transactionType"
 import { Field, Input } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
+import { mainCurrency } from "@/shared/utils/currency"
 import { dayInMonth, type Month } from "@/shared/utils/month"
 import { periodLabel, PeriodType, shiftPeriod } from "@/shared/utils/period"
 import { useCreateBudget, useDeleteBudget, useUpdateBudget, budgetName, type Budget } from "./budgets.api"
@@ -88,7 +89,7 @@ export function BudgetDialog({ existing, month, onClose }: { existing?: Budget; 
   const toOptions = useCategoryOptions()
   const { data: wallets, error: walletsError } = useWallets()
   // Server cũng lấy loại tiền của ví mặc định; hiện ra đây để người dùng biết hạn mức tính bằng gì.
-  const currency = existing?.currency ?? wallets?.find((wallet) => wallet.isDefault && !isShared(wallet))?.currency ?? "VND"
+  const currency = existing?.currency ?? mainCurrency(wallets?.filter((wallet) => !isShared(wallet)))
 
   const { control, register, handleSubmit, setValue, formState } = useForm({
     resolver: zodResolver(schema),

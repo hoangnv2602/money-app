@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../../../../core/utils/calendar_date.dart';
+import '../../../../core/utils/device_currency.dart';
 import 'budget.dart';
 import 'budget_period_type.dart';
 
@@ -99,19 +100,13 @@ class BudgetOverview {
   /// Không làm tròn lên: gợi ý cao hơn thực tế một đồng thì cộng cả kỳ là vượt.
   static double perDay(double remaining, int days, String currency) {
     if (remaining <= 0) return 0;
-    return currency == 'VND'
-        ? (remaining / days).floorToDouble()
-        : (remaining / days * 100).floorToDouble() / 100;
+    return DeviceCurrency.hasDecimals(currency)
+        ? (remaining / days * 100).floorToDouble() / 100
+        : (remaining / days).floorToDouble();
   }
 
-  /// VND đứng đầu vì là tiền chính của app; theo bảng chữ cái thì USD chen lên trước.
-  static List<String> sortCurrencies(Iterable<String> currencies) => currencies.toList()
-    ..sort((a, b) {
-      if (a == b) return 0;
-      if (a == 'VND') return -1;
-      if (b == 'VND') return 1;
-      return a.compareTo(b);
-    });
+  static List<String> sortCurrencies(Iterable<String> currencies, String primary) =>
+      currencies.toList()..sort((a, b) => DeviceCurrency.compare(a, b, primary));
 
   /// Ngân sách sát nhất bị trừ bởi một khoản chi: của đúng danh mục, rồi tới danh mục cha,
   /// rồi tới "các danh mục còn lại", cuối cùng là ngân sách tổng.

@@ -132,7 +132,7 @@ public partial class TransactionService : ITransactionService
         if (walletId.HasValue)
             return (await _walletRepository.GetByIdAsync(walletId.Value))?.Currency ?? DefaultCurrency;
 
-        return (await _walletRepository.GetDefaultAsync(customerId))?.Currency ?? DefaultCurrency;
+        return await _walletRepository.GetMainCurrencyAsync(customerId) ?? DefaultCurrency;
     }
 
     public async Task<TransactionOverviewDto> GetOverviewAsync(
@@ -146,7 +146,7 @@ public partial class TransactionService : ITransactionService
         if (year is < 2000 or > 2100)
             throw new ArgumentException("Năm phải nằm trong khoảng 2000-2100.");
 
-        var today = VietnamDay.Today(DateTime.UtcNow);
+        var today = _guard.Zone.Today(DateTime.UtcNow);
         var current = FinancialMonth.Of(today, monthStartDay);
         var period = new FinancialMonth(year ?? current.Year, month ?? current.Month, monthStartDay);
 
@@ -154,16 +154,16 @@ public partial class TransactionService : ITransactionService
         var currency = await ResolveCurrencyAsync(customerId, walletId);
 
         var (income, expense) = await _transactionRepository
-            .GetMonthlyTotalsAsync(customerId, period, currency, walletId);
+            .GetMonthlyTotalsAsync(customerId, period, _guard.Zone, currency, walletId);
 
         var topSpending = await _transactionRepository
-            .GetTopSpendingAsync(customerId, period, currency, TopSpendingCount, walletId);
+            .GetTopSpendingAsync(customerId, period, _guard.Zone, currency, TopSpendingCount, walletId);
 
         var recent = await _transactionRepository
             .GetRecentByCustomerAsync(customerId, RecentTransactionCount, walletId);
 
         var (_, previousExpense) = await _transactionRepository
-            .GetMonthlyTotalsAsync(customerId, period.Previous, currency, walletId);
+            .GetMonthlyTotalsAsync(customerId, period.Previous, _guard.Zone, currency, walletId);
 
         return new TransactionOverviewDto
         {
@@ -280,7 +280,7 @@ public partial class TransactionService : ITransactionService
         if (request.BillId is not { } billId || request.BillDueDate is not { } dueDate) return;
 
         var bill = await _ruleRepository.GetByIdAsync(billId);
-        if (bill != null && bill.CustomerId == _guard.ViewerId) bill.CompleteOccurrence(dueDate);
+        if (bill != null && bill.CustomerId == _guard.ViewerId) bill.CompleteOccurrence(dueDate, _guard.Zone);
     }
 
     public async Task<TransferDto> CreateTransferAsync(CreateTransferRequest request)

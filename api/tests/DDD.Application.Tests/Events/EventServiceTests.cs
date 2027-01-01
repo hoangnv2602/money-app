@@ -25,7 +25,7 @@ public class EventServiceTests
     }
 
     private EventService CreateService() =>
-        new(_events, new ResourceGuard(_currentUser, _wallets, Substitute.For<IWalletShareRepository>()));
+        new(_events, _wallets, new ResourceGuard(_currentUser, _wallets, Substitute.For<IWalletShareRepository>()));
 
     private Event Arrange(Guid ownerId)
     {
@@ -104,6 +104,7 @@ public class EventServiceTests
     [Fact]
     public async Task Tổng_của_sự_kiện_tách_theo_loại_tiền()
     {
+        _wallets.GetMainCurrencyAsync(default).ReturnsForAnyArgs("VND");
         var trip = Guid.NewGuid();
         _events.GetFlowsAsync(CustomerId).Returns([
             new EventFlowRow(trip, "USD", TransactionType.Expense, 65),

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/finance/finance_service.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/settings/month_start_cubit.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -66,7 +67,14 @@ class _BudgetListPageState extends State<BudgetListPage> {
     super.dispose();
   }
 
-  Future<void> _loadBudgets() => _budgetCubit.loadBudgets();
+  /// Loại tiền của ví mặc định, đứng đầu khi có nhiều loại.
+  String _primaryCurrency = FinanceService.defaultCurrency;
+
+  Future<void> _loadBudgets() async {
+    final primary = await sl<FinanceService>().resolveCurrency(null);
+    if (mounted && primary != _primaryCurrency) setState(() => _primaryCurrency = primary);
+    await _budgetCubit.loadBudgets();
+  }
 
   /// Mở form ngân sách rồi nạp lại khi quay về — nếu không, ngân sách vừa tạo hoặc vừa
   /// sửa sẽ không xuất hiện cho tới lần mở màn hình sau.
@@ -298,7 +306,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
     for (final b in visible) {
       groups.putIfAbsent(b.currency, () => []).add(b);
     }
-    final currencies = BudgetOverview.sortCurrencies(groups.keys);
+    final currencies = BudgetOverview.sortCurrencies(groups.keys, _primaryCurrency);
 
     return RefreshIndicator(
       onRefresh: _loadBudgets,

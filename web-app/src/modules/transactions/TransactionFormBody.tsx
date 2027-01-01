@@ -16,6 +16,7 @@ import { isDebt, TransactionType } from "@/shared/lib/transactionType"
 import { Button } from "@/shared/ui/button"
 import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
+import { guessCurrency } from "@/shared/utils/currency"
 import { dayKey, withDay } from "@/shared/utils/month"
 import { CategoryHint } from "./CategoryHint"
 import { CurrencyConverter } from "./CurrencyConverter"
@@ -222,7 +223,7 @@ export function TransactionFormBody({
         {quick && <ReceiptReader onRead={fillFromReceipt} />}
         {quick && (
           <QuickEntryLine
-            currency={wallet?.currency ?? "VND"}
+            currency={wallet?.currency ?? guessCurrency()}
             categories={categories.filter((c) => c.isActive && fits(c, tabOf(c.transactionType), wallet))}
             onRead={fillFrom}
           />
@@ -234,8 +235,8 @@ export function TransactionFormBody({
           field={register("tab", { onChange: (event) => dropUnfitCategory(event.target.value, wallet) })}
         />
 
-        <AmountField control={control} name="amount" label="Số tiền" currency={wallet?.currency ?? "VND"} error={errors.amount?.message} autoFocus={!quick} large />
-        <CurrencyConverter currency={wallet?.currency ?? "VND"} onConverted={(amount) => setValue("amount", amount, { shouldDirty: true, shouldValidate: true })} />
+        <AmountField control={control} name="amount" label="Số tiền" currency={wallet?.currency ?? guessCurrency()} error={errors.amount?.message} autoFocus={!quick} large />
+        <CurrencyConverter currency={wallet?.currency ?? guessCurrency()} onConverted={(amount) => setValue("amount", amount, { shouldDirty: true, shouldValidate: true })} />
 
         <Field label="Danh mục" error={errors.categoryId?.message}>
           {(props) => (

@@ -69,7 +69,7 @@ class _BalanceCardState extends State<BalanceCard> {
                             overview == null
                                 ? '…'
                                 : _isBalanceVisible
-                                    ? AppMoneyFormat.currency(totalBalance, 'VND')
+                                    ? AppMoneyFormat.currency(totalBalance, overview.currency)
                                     : '●●●●●●●●',
                             style: TextStyle(
                               color: AppTheme.textPrimary,

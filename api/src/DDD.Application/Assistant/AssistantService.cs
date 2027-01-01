@@ -40,7 +40,7 @@ public class AssistantService : IAssistantService
         _guard = guard;
     }
 
-    private static DateOnly Today => VietnamDay.Today(DateTime.UtcNow);
+    private DateOnly Today => _guard.Zone.Today(DateTime.UtcNow);
 
     public async Task<AssistantStatusDto> GetStatusAsync() => await StatusOfAsync(await RequireCustomerAsync());
 

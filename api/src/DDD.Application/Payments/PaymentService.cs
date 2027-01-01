@@ -185,7 +185,7 @@ public class PaymentService : IPaymentService
 
         if (order.Customer is { } customer)
         {
-            var lastDay = VietnamDay.Today(from.AddDays(plan.DurationDays));
+            var lastDay = DayZone.Of(customer.TimeZone).Today(from.AddDays(plan.DurationDays));
             _ = _email.SendPlanActivatedEmailAsync(
                 customer.Email, new PlanActivatedEmail(plan.Name, order.Amount, order.Code, lastDay));
         }

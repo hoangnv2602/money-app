@@ -154,7 +154,7 @@ public class BudgetServiceTests
             StartDate = MonthStart,
             EndDate = MonthEnd,
         });
-        _transactions.GetSpentAmountAsync(Arg.Is<Budget>(b => b.CategoryId == categoryId))
+        _transactions.GetSpentAmountAsync(Arg.Is<Budget>(b => b.CategoryId == categoryId), Arg.Any<DayZone>())
             .Returns(2_000_000m);
 
         var budget = await CreateService().GetByIdAsync(budgetId);
@@ -178,7 +178,7 @@ public class BudgetServiceTests
             StartDate = MonthStart,
             EndDate = MonthEnd,
         });
-        _transactions.GetSpentAmountAsync(Arg.Is<Budget>(b => b.Id == budgetId)).Returns(1_500_000m);
+        _transactions.GetSpentAmountAsync(Arg.Is<Budget>(b => b.Id == budgetId), Arg.Any<DayZone>()).Returns(1_500_000m);
 
         var budget = await CreateService().GetByIdAsync(budgetId);
 
@@ -204,7 +204,7 @@ public class BudgetServiceTests
             StartDate = MonthStart,
             EndDate = MonthEnd,
         });
-        _transactions.GetSpentAmountAsync(Arg.Is<Budget>(b => b.Currency == "USD")).Returns(40m);
+        _transactions.GetSpentAmountAsync(Arg.Is<Budget>(b => b.Currency == "USD"), Arg.Any<DayZone>()).Returns(40m);
 
         var budget = await CreateService().GetByIdAsync(budgetId);
 
@@ -234,17 +234,11 @@ public class BudgetServiceTests
     [Fact]
     public async Task Currency_falls_back_to_the_default_wallet()
     {
-        _wallets.GetDefaultAsync(CustomerId).Returns(new Wallet
-        {
-            Id = Guid.NewGuid(),
-            CustomerId = CustomerId,
-            Currency = "VND",
-            IsDefault = true
-        });
+        _wallets.GetMainCurrencyAsync(CustomerId).Returns("USD");
 
         var budget = await CreateService().CreateAsync(MonthlyRequest("Tổng chi tiêu", 10_000_000));
 
-        Assert.Equal("VND", budget.Currency);
+        Assert.Equal("USD", budget.Currency);
     }
 
     [Fact]
@@ -402,7 +396,7 @@ public class BudgetServiceTests
             StartDate = MonthStart, EndDate = MonthEnd
         };
         _budgets.GetByIdAsync(budget.Id).Returns(budget);
-        _transactions.GetSpentAmountAsync(default!)
+        _transactions.GetSpentAmountAsync(default!, default!)
             .ReturnsForAnyArgs(1100m);
 
         await CreateService().UpdateAsync(budget.Id, new UpdateBudgetRequest { Name = "Ăn" });

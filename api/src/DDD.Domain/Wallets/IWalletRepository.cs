@@ -5,6 +5,9 @@ public interface IWalletRepository
     Task<Wallet?> GetByIdAsync(Guid id);
     Task<IEnumerable<Wallet>> GetByCustomerIdAsync(Guid customerId);
     Task<Wallet?> GetDefaultAsync(Guid customerId);
+
+    /// <summary>Tiền của ví mặc định, không có thì của ví lâu nhất. Null khi chưa có ví nào.</summary>
+    Task<string?> GetMainCurrencyAsync(Guid customerId);
     Task<Wallet> AddAsync(Wallet wallet);
     Task UpdateAsync(Wallet wallet);
     Task DeleteAsync(Guid id);

@@ -163,6 +163,7 @@ public class RecurringRuleServiceTests
     [Fact]
     public async Task Hoá_đơn_chia_nhóm_theo_hạn_và_tổng_không_trộn_loại_tiền()
     {
+        _wallets.GetMainCurrencyAsync(default).ReturnsForAnyArgs("VND");
         _currentUser.IsAuthenticated.Returns(true);
         _currentUser.CustomerId.Returns(CustomerId);
         var today = DateTime.UtcNow;

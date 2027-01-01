@@ -1,5 +1,7 @@
 import 'transaction.dart';
 
+import '../../../../core/utils/device_currency.dart';
+
 /// Các giao dịch cùng một danh mục, cùng loại tiền.
 class TransactionGroup {
   final String currency;
@@ -14,8 +16,9 @@ class TransactionGroup {
   /// danh mục nên gom theo loại.
   static List<TransactionGroup> byCategory(
     Iterable<Transaction> transactions,
-    String Function(Transaction) currencyOf,
-  ) {
+    String Function(Transaction) currencyOf, {
+    required String primaryCurrency,
+  }) {
     final groups = <(String, String), List<Transaction>>{};
     for (final tx in transactions) {
       final currency = currencyOf(tx);
@@ -28,9 +31,7 @@ class TransactionGroup {
       for (final MapEntry(:key, :value) in groups.entries) TransactionGroup(key.$2, value),
     ]..sort((a, b) {
         // So số tiền chỉ có nghĩa trong cùng một loại tiền.
-        final byCurrency = a.currency == b.currency
-            ? 0
-            : (a.currency == 'VND' ? -1 : b.currency == 'VND' ? 1 : a.currency.compareTo(b.currency));
+        final byCurrency = DeviceCurrency.compare(a.currency, b.currency, primaryCurrency);
         return byCurrency != 0 ? byCurrency : b.net.abs().compareTo(a.net.abs());
       });
   }

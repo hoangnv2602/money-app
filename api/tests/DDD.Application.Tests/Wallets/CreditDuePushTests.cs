@@ -41,7 +41,7 @@ public class CreditDuePushTests
             .Do(call => _sent.Add($"{call.ArgAt<string>(1)}: {call.ArgAt<string>(2)}"));
     }
 
-    private void Net(decimal net) => _transactions.GetNetAmountByWalletIdsAsync(default!)
+    private void Net(decimal net) => _transactions.GetNetAmountByWalletIdsAsync(default!, default!)
         .ReturnsForAnyArgs(new Dictionary<Guid, decimal> { [_card.Id] = net });
 
     /// <summary>Giờ Việt Nam.</summary>
@@ -67,6 +67,19 @@ public class CreditDuePushTests
         _card.CreditDueNotifiedFor = new DateOnly(2026, 11, 10);
         await At(8);
         Assert.Equal(2, _sent.Count);
+    }
+
+    [Fact]
+    public async Task Bao_theo_gio_cua_chu_the()
+    {
+        _card.Customer = new Customer { TimeZone = "America/New_York" };
+
+        // 9 giờ sáng ngày 5 ở Việt Nam thì New York mới 21 giờ ngày 4.
+        await At(5);
+        Assert.Empty(_sent);
+
+        await At(5, hour: 21);
+        Assert.Single(_sent);
     }
 
     [Fact]

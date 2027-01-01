@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/finance/finance_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -40,7 +41,7 @@ class _DailyAllowanceCardState extends State<DailyAllowanceCard> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final homeState = context.watch<HomeCubit>().state;
-    final currency = homeState is HomeLoaded ? homeState.overview.currency : 'VND';
+    final currency = homeState is HomeLoaded ? homeState.overview.currency : FinanceService.defaultCurrency;
 
     return BlocBuilder<BudgetCubit, BudgetState>(
       bloc: _budgetCubit,

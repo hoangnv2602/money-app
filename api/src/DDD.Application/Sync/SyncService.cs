@@ -43,6 +43,10 @@ public class SyncService : ISyncService
     {
         var customerId = _guard.RequireCustomerId();
 
+        // App gọi vào đây mỗi phút, nên người dùng đi nước khác là việc chạy nền theo kịp ngay.
+        if (_guard.ReportedTimeZone is { Length: > 0 } timeZone)
+            await _customerRepository.SetTimeZoneAsync(customerId, timeZone);
+
         // Chốt mốc trước khi đọc: đọc xong mới lấy giờ thì những bản ghi được ghi trong
         // lúc đang đọc sẽ nằm dưới mốc trả về và không bao giờ được gửi xuống nữa.
         var serverTime = DateTime.UtcNow;

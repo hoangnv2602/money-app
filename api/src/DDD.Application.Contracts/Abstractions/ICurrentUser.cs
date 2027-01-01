@@ -28,4 +28,7 @@ public interface ICurrentUser
     /// vừa ghi; không được dùng để cấp quyền vì ai cũng khai được.
     /// </summary>
     string? DeviceId { get; }
+
+    /// <summary>Múi giờ máy đang gọi, tên IANA; null khi client không gửi hoặc gửi tên lạ.</summary>
+    string? TimeZone { get; }
 }

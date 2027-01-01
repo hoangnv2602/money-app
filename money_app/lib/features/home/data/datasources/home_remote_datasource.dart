@@ -1,4 +1,5 @@
 import '../../../../core/network/api_service.dart';
+import '../../../../core/utils/device_currency.dart';
 import '../../../transaction/domain/entities/transaction.dart';
 import '../../domain/entities/home_overview.dart';
 
@@ -28,10 +29,14 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
     final overview = responses[0].data as Map<String, dynamic>;
     final summary = responses[1].data as Map<String, dynamic>;
 
+    final balances = (summary['totals'] as List<dynamic>? ?? [])
+        .map((e) => CurrencyTotal.fromJson(e as Map<String, dynamic>))
+        .toList();
+
     return HomeOverview(
       month: overview['month'] as int,
       year: overview['year'] as int,
-      currency: overview['currency'] as String? ?? 'VND',
+      currency: balances.isEmpty ? DeviceCurrency.code : overview['currency'] as String,
       totalIncome: (overview['totalIncome'] as num?)?.toDouble() ?? 0,
       totalExpense: (overview['totalExpense'] as num?)?.toDouble() ?? 0,
       netAmount: (overview['netAmount'] as num?)?.toDouble() ?? 0,
@@ -43,9 +48,7 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
       recentTransactions: (overview['recentTransactions'] as List<dynamic>? ?? [])
           .map((e) => Transaction.fromJson(e as Map<String, dynamic>))
           .toList(),
-      balances: (summary['totals'] as List<dynamic>? ?? [])
-          .map((e) => CurrencyTotal.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      balances: balances,
       excludedWalletCount: summary['excludedWalletCount'] as int? ?? 0,
     );
   }

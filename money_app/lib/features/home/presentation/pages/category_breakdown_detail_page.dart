@@ -99,7 +99,7 @@ class _CategoryBreakdownDetailPageState
   int _periodCount = TransactionPeriod.minCount;
 
   bool _initializing = true;
-  String _currency = 'VND';
+  String _currency = FinanceService.defaultCurrency;
   Map<String, Category> _categoriesById = {};
 
   bool _showComparison = true;

@@ -6,11 +6,11 @@ import '../exchange_rate/exchange_rate_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/app_log.dart';
 import '../utils/app_money_format.dart';
+import '../../features/currency/domain/repositories/currency_repository.dart';
 import '../../l10n/app_localizations.dart';
 
-/// Ba loại tiền app hỗ trợ — trùng danh sách ở màn chọn loại tiền của ví
-/// (`wallet_form_page.dart`).
-const _supportedCurrencies = ['VND', 'USD', 'EUR'];
+/// Dùng khi chưa tải được danh sách từ server.
+const _fallbackCurrencies = ['USD', 'EUR', 'VND'];
 
 /// Mở bảng "Quy đổi tỉ giá": người dùng nhập số tiền bằng một loại tiền khác, app gọi
 /// API tỉ giá rồi trả về số tiền tương ứng ở [targetCurrency] — chỗ gọi tự quyết định
@@ -44,6 +44,7 @@ class _CurrencyConverterSheet extends StatefulWidget {
 
 class _CurrencyConverterSheetState extends State<_CurrencyConverterSheet> {
   late String _fromCurrency;
+  List<String> _currencies = _fallbackCurrencies;
   final _amountController = TextEditingController();
   bool _loading = false;
 
@@ -54,10 +55,17 @@ class _CurrencyConverterSheetState extends State<_CurrencyConverterSheet> {
   @override
   void initState() {
     super.initState();
-    _fromCurrency = _supportedCurrencies.firstWhere(
-      (c) => c != widget.targetCurrency,
-      orElse: () => _supportedCurrencies.first,
-    );
+    _fromCurrency = _fallbackCurrencies.firstWhere((c) => c != widget.targetCurrency);
+    _loadCurrencies();
+  }
+
+  Future<void> _loadCurrencies() async {
+    try {
+      final currencies = await sl<CurrencyRepository>().getCurrencies();
+      if (mounted) setState(() => _currencies = [for (final c in currencies) c.code]);
+    } catch (_) {
+      // Không có mạng thì cũng không lấy được tỉ giá; nút bấm sẽ báo lỗi đó.
+    }
   }
 
   @override
@@ -119,20 +127,20 @@ class _CurrencyConverterSheetState extends State<_CurrencyConverterSheet> {
             Text(l10n.convertFromLabel,
                 style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final currency in _supportedCurrencies)
+            DropdownButtonFormField<String>(
+              initialValue: _fromCurrency,
+              isExpanded: true,
+              menuMaxHeight: 320,
+              decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
+              items: [
+                for (final currency in {_fromCurrency, ..._currencies})
                   if (currency != widget.targetCurrency)
-                    ChoiceChip(
-                      label: Text(currency),
-                      selected: _fromCurrency == currency,
-                      onSelected: (_) => setState(() {
-                        _fromCurrency = currency;
-                        _rate = null;
-                      }),
-                    ),
+                    DropdownMenuItem(value: currency, child: Text(currency)),
               ],
+              onChanged: (currency) => setState(() {
+                _fromCurrency = currency!;
+                _rate = null;
+              }),
             ),
             const SizedBox(height: 16),
             TextField(

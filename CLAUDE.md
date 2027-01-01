@@ -58,7 +58,7 @@ lại số dư/tổng đã lưu; quy tắc "không cộng hai loại tiền" ở
 **Giao dịch tương lai không tính vào "đã chi".** Người dùng ghi trước giao dịch của tháng sau là
 chuyện thường. Mọi query tính số đã tiêu phải có `TransactionDate <= now`.
 
-**Số dư ví = `InitialBalance` + tổng phát sinh tới hết hôm nay** (giờ Việt Nam ở API, giờ máy ở app).
+**Số dư ví = `InitialBalance` + tổng phát sinh tới hết hôm nay** (theo múi giờ của người dùng, xem mục "Ngày và múi giờ").
 Khoản ghi trước cho ngày sau chưa trừ: từng trừ luôn, và "Tổng số dư" lệch 8.799.000 đ so với báo cáo. Không có cột `Balance` để cập nhật dần — cột như
 vậy sẽ lệch với giao dịch ngay lần sửa/xoá đầu tiên. Mục tiêu tiết kiệm cũng lấy tiến độ từ số dư ví
 theo đúng lý do đó.
@@ -80,6 +80,21 @@ tiền đã chi thật.
 
 **Sổ nợ cũng không lưu số còn nợ.** Khoản vay/nợ chỉ ghi thêm `Counterparty` và `DueDate`; ai nợ ai bao
 nhiêu tính từ các giao dịch cùng tên, cùng loại tiền (`DebtBalance.Of` bên API và `FinanceCalculator.debts` bên app, hai bản phải ra cùng số).
+
+## Ngày và múi giờ
+
+App nhắm người dùng toàn cầu, nên "hôm nay", "tháng này" là theo máy của họ, không phải giờ Việt Nam. Mọi client gửi header
+`X-Time-Zone` (tên IANA); trong request thì lấy `_guard.Zone`, việc chạy nền thì lấy `Customer.TimeZone` (client báo lần gần nhất).
+Cắt ngày luôn qua `DayZone`, đừng cộng trừ số giờ cố định: nhiều nước đổi giờ hai lần một năm. Đừng đưa tên múi giờ vào SQL: Chrome ở
+Việt Nam báo `Asia/Saigon`, Postgres trong Docker không có tên đó và trả lỗi.
+
+Ngày lịch (kỳ ngân sách, hạn nợ, hạn mục tiêu, ngày sự kiện) lưu thành 00:00 UTC của đúng ngày, không quy đổi múi giờ.
+
+## Loại tiền mặc định
+
+Đừng viết cứng `VND`. Chưa biết loại tiền thì lấy của ví mặc định, không có thì ví lâu nhất (`GetMainCurrencyAsync` bên API,
+`FinanceService.resolveCurrency` bên app, hai bản phải ra cùng kết quả). Chưa có ví nào thì đoán theo nước trên máy
+(`DeviceCurrency` bên app, `guessCurrency` bên web). Thêm loại tiền ở `CurrencySeeder` thì thêm cả hai bảng đó.
 
 ## Quyền sở hữu dữ liệu
 

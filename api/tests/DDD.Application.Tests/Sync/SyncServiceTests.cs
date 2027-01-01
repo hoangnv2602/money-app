@@ -53,6 +53,17 @@ public class SyncServiceTests
     };
 
     [Fact]
+    public async Task Ghi_lại_múi_giờ_của_máy_và_app_cũ_không_gửi_thì_giữ_nguyên()
+    {
+        await CreateService().GetChangesAsync(null);
+        await _customers.DidNotReceiveWithAnyArgs().SetTimeZoneAsync(default, default!);
+
+        _currentUser.TimeZone.Returns("America/New_York");
+        await CreateService().GetChangesAsync(null);
+        await _customers.Received(1).SetTimeZoneAsync(CustomerId, "America/New_York");
+    }
+
+    [Fact]
     public async Task Bản_ghi_đã_xoá_gửi_xuống_dưới_dạng_bia_mộ()
     {
         var deleted = Txn(1);

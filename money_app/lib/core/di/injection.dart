@@ -109,6 +109,7 @@ import '../sync/offline_writer.dart';
 import '../sync/record_cache.dart';
 import '../sync/sync_engine.dart';
 import '../device/device_identity.dart';
+import '../device/device_time_zone.dart';
 import '../preferences/last_wallet_store.dart';
 import '../database/local_data_owner.dart';
 
@@ -162,6 +163,7 @@ Future<void> initializeDependencies() async {
       dio: sl<Dio>(),
       secureStorage: sl<FlutterSecureStorage>(),
       deviceId: () => sl<DeviceIdentity>().deviceId(),
+      timeZone: deviceTimeZone,
     ),
   );
   sl.registerLazySingleton<ExchangeRateService>(() => ExchangeRateService(sl<ApiService>()));

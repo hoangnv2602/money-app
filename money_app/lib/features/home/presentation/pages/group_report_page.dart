@@ -121,7 +121,7 @@ class _GroupReportPageState extends State<GroupReportPage>
   bool _initializing = true;
   List<Category> _allCategories = [];
   Category? _selected;
-  String _currency = 'VND';
+  String _currency = FinanceService.defaultCurrency;
 
   bool _showComparison = true;
   bool _showTrend = false;

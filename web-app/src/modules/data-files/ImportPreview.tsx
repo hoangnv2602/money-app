@@ -9,6 +9,7 @@ import { Card, CardTitle } from "@/shared/components/states"
 import { isIncoming } from "@/shared/lib/transactionType"
 import { Button } from "@/shared/ui/button"
 import { Select } from "@/shared/ui/field"
+import { guessCurrency } from "@/shared/utils/currency"
 import { formatMoney, formatSigned } from "@/shared/utils/money"
 import { dayKey, formatDay } from "@/shared/utils/month"
 import type { ImportPlan } from "./importPlan"
@@ -84,7 +85,7 @@ export function ImportPreview({
   const total = plan?.transactions.length ?? 0
   const times = plan?.transactions.map((item) => item.row.date.getTime()) ?? []
   const [from, to] = times.reduce(([min, max], time) => [Math.min(min, time), Math.max(max, time)], [Infinity, -Infinity])
-  const currencyOf = (id: string) => wallets.find((wallet) => wallet.id === id)?.currency ?? "VND"
+  const currencyOf = (id: string) => wallets.find((wallet) => wallet.id === id)?.currency ?? guessCurrency()
 
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">

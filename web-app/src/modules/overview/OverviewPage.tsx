@@ -9,6 +9,7 @@ import { CategoryIcon, useCategories } from "@/modules/categories"
 import { Invitations } from "@/modules/sharing"
 import { TransactionRow, type Transaction } from "@/modules/transactions"
 import { isShared, TotalBalance, useWallets, WalletIcon } from "@/modules/wallets"
+import { guessCurrency } from "@/shared/utils/currency"
 import { MonthNav, useUrlFilters } from "@/shared/components/MonthNav"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, ProgressBar, QueryView, Section } from "@/shared/components/states"
@@ -115,7 +116,13 @@ function BudgetsSection({ month }: { month: Month }) {
 
 export function OverviewPage() {
   const { month, set } = useUrlFilters()
-  const query = useOverview(month)
+  const overview = useOverview(month)
+  const { data: wallets } = useWallets()
+  // Chưa có ví nào thì server không biết người dùng ở đâu và trả VND.
+  const query =
+    overview.data && wallets?.length === 0
+      ? { ...overview, data: { ...overview.data, currency: guessCurrency() } }
+      : overview
 
   return (
     <>

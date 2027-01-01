@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/finance/finance_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_log.dart';
@@ -171,7 +172,7 @@ class _TransactionSearchPageState extends State<TransactionSearchPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final keypad = _keypad;
-    final currency = _wallet?.currency ?? 'VND';
+    final currency = _wallet?.currency ?? FinanceService.defaultCurrency;
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,

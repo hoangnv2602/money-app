@@ -98,7 +98,7 @@ public class TransactionImportTests
 
         Assert.Equal((DateOnly.Parse(first), DateOnly.Parse(next)), (month.First, month.Next));
         Assert.Equal(month.First.AddMonths(-1), month.Previous.First);
-        Assert.Equal(TimeSpan.FromHours(17), month.FromUtc.TimeOfDay);
+        Assert.Equal(TimeSpan.FromHours(17), DayZone.Vietnam.StartUtc(month.First).TimeOfDay);
     }
 
     [Fact]

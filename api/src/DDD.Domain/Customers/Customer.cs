@@ -38,6 +38,13 @@ public class Customer
     public bool IsActive { get; set; } = true;
     public bool EmailVerified { get; set; } = false;
 
+    /// <summary>
+    /// Múi giờ máy của người dùng báo lần gần nhất, tên IANA. Null thì coi như giờ Việt Nam. Dùng cho việc chạy
+    /// nền; trong một request thì lấy từ chính request đó.
+    /// </summary>
+    [MaxLength(64)]
+    public string? TimeZone { get; set; }
+
     /// <summary>Lúc đồng ý gửi dữ liệu cho dịch vụ AI; null là chưa đồng ý hoặc đã rút lại.</summary>
     public DateTime? AiConsentAt { get; set; }
 

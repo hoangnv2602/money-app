@@ -20,8 +20,6 @@ public class BudgetService : IBudgetService
     /// </summary>
     private const int MaxCatchUpOccurrences = 60;
 
-    /// <summary>Tháng nào cũng có ngày này; từ 29 trở đi thì tháng 2 không có.</summary>
-
     private const int MaxCategories = 50;
 
     private readonly IBudgetRepository _budgetRepository;
@@ -73,7 +71,7 @@ public class BudgetService : IBudgetService
 
         _guard.EnsureCustomer(budget.CustomerId);
 
-        var spent = await _transactionRepository.GetSpentAmountAsync(budget);
+        var spent = await _transactionRepository.GetSpentAmountAsync(budget, _guard.Zone);
 
         return MapBudgetToDto(budget, spent);
     }
@@ -97,7 +95,7 @@ public class BudgetService : IBudgetService
             if (existing != null)
             {
                 _guard.EnsureCustomer(existing.CustomerId);
-                return MapBudgetToDto(existing, await _transactionRepository.GetSpentAmountAsync(existing));
+                return MapBudgetToDto(existing, await _transactionRepository.GetSpentAmountAsync(existing, _guard.Zone));
             }
         }
 
@@ -131,7 +129,7 @@ public class BudgetService : IBudgetService
                 $"Đã có ngân sách \"{overlap.Name}\" ({currency}) trùng danh mục trong khoảng "
                 + $"{overlap.StartDate:dd/MM/yyyy} - {overlap.EndDate:dd/MM/yyyy}.");
 
-        var spent = await _transactionRepository.GetSpentAmountAsync(budget);
+        var spent = await _transactionRepository.GetSpentAmountAsync(budget, _guard.Zone);
 
         // Người dùng đang nhìn thẳng vào con số này lúc đặt hạn mức, báo lại thì thừa.
         budget.AlertedLevel = budget.AlertLevelFor(spent);
@@ -158,7 +156,7 @@ public class BudgetService : IBudgetService
         if (request.IsActive.HasValue) budget.IsActive = request.IsActive.Value;
         if (request.IsRecurring.HasValue) budget.IsRecurring = request.IsRecurring.Value;
 
-        var spent = await _transactionRepository.GetSpentAmountAsync(budget);
+        var spent = await _transactionRepository.GetSpentAmountAsync(budget, _guard.Zone);
 
         // Hạn mức mới thì mức đã báo cũng phải theo: nâng hạn mức mà giữ dấu cũ là lần chạm
         // ngưỡng kế tiếp im lặng.
@@ -249,7 +247,7 @@ public class BudgetService : IBudgetService
     {
         if (budgets.Count == 0) return [];
 
-        var spent = await _transactionRepository.GetSpentAmountsAsync(budgets);
+        var spent = await _transactionRepository.GetSpentAmountsAsync(budgets, _guard.Zone);
         return budgets.Select(b => MapBudgetToDto(b, spent.GetValueOrDefault(b.Id))).ToList();
     }
 
@@ -268,8 +266,7 @@ public class BudgetService : IBudgetService
             if (wallet != null) return wallet.Currency;
         }
 
-        var defaultWallet = await _walletRepository.GetDefaultAsync(customerId);
-        return defaultWallet?.Currency ?? FallbackCurrency;
+        return await _walletRepository.GetMainCurrencyAsync(customerId) ?? FallbackCurrency;
     }
 
     private static List<Guid> ResolveCategories(CreateBudgetRequest request)
@@ -294,7 +291,7 @@ public class BudgetService : IBudgetService
     /// dài tháng. Riêng <see cref="BudgetPeriodType.Custom"/> thì dùng đúng khoảng ngày
     /// client chọn.
     /// </summary>
-    private static (BudgetPeriodType Type, DateTime Start, DateTime End) ResolvePeriod(CreateBudgetRequest request)
+    private (BudgetPeriodType Type, DateTime Start, DateTime End) ResolvePeriod(CreateBudgetRequest request)
     {
         if (!Enum.IsDefined(typeof(BudgetPeriodType), request.PeriodType))
             throw new ArgumentException($"Loại kỳ không hợp lệ: {request.PeriodType}.");
@@ -315,7 +312,8 @@ public class BudgetService : IBudgetService
             return (type, start.Date, end.Date);
         }
 
-        var reference = request.ReferenceDate ?? DateTime.UtcNow;
+        var reference = request.ReferenceDate
+            ?? _guard.Zone.Today(DateTime.UtcNow).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         if (request.ReferenceDate.HasValue)
             EnsureHasTimeZone(reference, nameof(request.ReferenceDate));
 

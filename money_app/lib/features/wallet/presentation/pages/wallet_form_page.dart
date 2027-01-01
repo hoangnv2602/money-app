@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/finance/finance_service.dart';
 import '../../../../core/widgets/form_save_bar.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -71,7 +72,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   /// Chỉ một bàn phím hiện tại một thời điểm, giống một bàn phím hệ thống chuyển ô.
   String? _openAmountField;
 
-  String _selectedCurrency = 'VND';
+  String _selectedCurrency = FinanceService.defaultCurrency;
   bool _excludeFromTotal = false;
 
   /// Null = không đặt hạn — khớp đúng cách mục tiêu tiết kiệm dùng trước đây.

@@ -38,6 +38,8 @@ class ApiClient {
     const token = getAuthToken()
     return {
       "Content-Type": "application/json",
+      // Server cắt ngày theo múi giờ này.
+      "X-Time-Zone": Intl.DateTimeFormat().resolvedOptions().timeZone,
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     }
   }

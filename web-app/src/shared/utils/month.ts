@@ -58,9 +58,9 @@ export function withDay(day: string, time: Date): Date {
 /** "2026-12-31" thành "31/12/2026". */
 export const formatDay = (day: string) => day.split("-").reverse().join("/")
 
-// Lịch do server gom theo ngày ở Việt Nam, nên danh sách của một ngày cũng phải cắt theo giờ đó.
-export const dayStart = (day: string) => new Date(`${day}T00:00:00+07:00`).toISOString()
-export const dayEnd = (day: string) => new Date(`${day}T23:59:59.999+07:00`).toISOString()
+// Không có phần múi giờ thì trình duyệt hiểu là giờ máy, cùng múi giờ mà http.ts báo cho server.
+export const dayStart = (day: string) => new Date(`${day}T00:00:00`).toISOString()
+export const dayEnd = (day: string) => new Date(`${day}T23:59:59.999`).toISOString()
 
 /** Các ngày trong tháng và số ô trống trước ngày 1, tuần bắt đầu từ thứ Hai. */
 export function monthDays({ year, month }: Pick<Month, "year" | "month">) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/finance/finance_service.dart';
 import '../../../wallet/domain/services/wallet_categories.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -223,7 +224,7 @@ class _TransferPageState extends State<TransferPage> {
                   AmountField(
                     label: l10n.transferAmount,
                     expression: _amountExpression,
-                    currency: _fromWallet?.currency ?? 'VND',
+                    currency: _fromWallet?.currency ?? FinanceService.defaultCurrency,
                     isOpen: _openAmountField == 'amount',
                     onTap: () => setState(() => _openAmountField = 'amount'),
                     onClear: () => setState(() {
@@ -237,7 +238,7 @@ class _TransferPageState extends State<TransferPage> {
                     AmountField(
                       label: l10n.receivedAmount,
                       expression: _receivedExpression,
-                      currency: _toWallet?.currency ?? 'VND',
+                      currency: _toWallet?.currency ?? FinanceService.defaultCurrency,
                       isOpen: _openAmountField == 'received',
                       onTap: () => setState(() => _openAmountField = 'received'),
                       onClear: () => setState(() {
@@ -344,7 +345,7 @@ class _TransferPageState extends State<TransferPage> {
       AmountField(
         label: l10n.transferFee,
         expression: _feeExpression,
-        currency: _fromWallet?.currency ?? 'VND',
+        currency: _fromWallet?.currency ?? FinanceService.defaultCurrency,
         isOpen: _openAmountField == 'fee',
         onTap: () => setState(() => _openAmountField = 'fee'),
         onClear: () => setState(() {

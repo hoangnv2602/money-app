@@ -1,8 +1,12 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { guessCurrency, mainCurrency } from "./currency.ts"
 import { displayAmountInput, formatCompact, formatMoney, formatSigned, parseAmountInput, parsePastedAmount } from "./money.ts"
 import { currentMonth, dayEnd, dayInMonth, dayStart, formatDay, monthDays, monthKey, monthRange, monthSpan, parseMonth, shiftMonth, withDay } from "./month.ts"
 import { periodLabel, periodRange, PeriodType, shiftPeriod } from "./period.ts"
+
+// Các câu thử về ngày dùng giờ máy; cố định để máy nào chạy cũng ra một kết quả.
+process.env.TZ = "Asia/Ho_Chi_Minh"
 
 test("tiền ghi đúng đơn vị, không gắn đ cho ngoại tệ", () => {
   assert.equal(formatMoney(1234567, "VND"), "1.234.567 đ")
@@ -97,4 +101,16 @@ test("tháng bắt đầu từ ngày khác ngày 1 gọi tên theo ngày đầu"
   assert.equal(shiftPeriod(PeriodType.Month, "2027-01-01", 1, 25), "2027-01-25")
   assert.equal(periodLabel(PeriodType.Month, "2027-01-01", 25), "Tháng 12/2026 (25/12 - 24/01/2027)")
   assert.equal(periodLabel(PeriodType.Year, "2027-01-01", 25), "Năm 2027")
+})
+
+test("đoán loại tiền theo nước của trình duyệt", () => {
+  const guesses = ["vi", "vi-VN", "en", "en-US", "de-DE", "ja-JP", "es-PE", "zh-Hant-TW"].map((language) => guessCurrency(language))
+  assert.deepEqual(guesses, ["VND", "VND", "USD", "USD", "EUR", "JPY", "USD", "TWD"])
+})
+
+test("loại tiền chính: ví mặc định trước, không có thì ví lâu nhất", () => {
+  const usd = { currency: "USD", isDefault: false, createdAt: "2026-01-01T00:00:00Z" }
+  const eur = { currency: "EUR", isDefault: false, createdAt: "2026-05-01T00:00:00Z" }
+  assert.equal(mainCurrency([eur, usd]), "USD")
+  assert.equal(mainCurrency([usd, { ...eur, isDefault: true }]), "EUR")
 })

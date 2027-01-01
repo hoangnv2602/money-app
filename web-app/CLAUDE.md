@@ -54,7 +54,7 @@ Loại tiền của giao dịch nằm ở **ví**, không có trong `Transaction
   `currentMonth(useMonthStart())`, đừng tự dựng. Riêng lịch giao dịch luôn là tháng trên lịch.
 - `modules/data-files/` là bản sao của phần nhập/xuất bên app: file bên này xuất thì bên kia phải nhập lại được. File ở đó trừ
   trang và `files.api.ts` là hàm thuần, import bằng đường dẫn tương đối có đuôi `.ts` để `yarn test` chạy được.
-- Lịch gom ngày theo giờ Việt Nam ở server, nên danh sách của một ngày cắt bằng `dayStart`/`dayEnd`.
+- Lịch gom ngày ở server theo múi giờ máy (`X-Time-Zone`), nên danh sách của một ngày cắt bằng `dayStart`/`dayEnd`.
 - Module sự kiện không import module giao dịch, vì form giao dịch đã cần danh sách sự kiện. Trang chi tiết ghép hai bên ở `app/`.
 
 - Ô chọn danh mục lấy danh sách qua `useCategoryOptions()`, để theo đúng cách xếp người dùng chọn.

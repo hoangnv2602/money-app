@@ -289,7 +289,7 @@ public class DemoDataSeeder
             // kèm. TargetAmount/TargetDate đặt thẳng lên ví.
             Id = SavingsWalletId, CustomerId = CustomerId, Name = "Mua xe máy", WalletType = WalletType.Savings,
             InitialBalance = 30_000_000m, Currency = "VND", Color = "#F59E0B",
-            TargetAmount = 60_000_000m, TargetDate = now.AddMonths(6),
+            TargetAmount = 60_000_000m, TargetDate = now.Date.AddMonths(6),
             // Ví tiết kiệm không tính vào tổng chi tiêu hàng ngày.
             ExcludeFromTotal = true, CreatedAt = now.AddMonths(-6)
         },
@@ -303,7 +303,7 @@ public class DemoDataSeeder
             // Còn nhiều thời gian, tiến độ khá — minh hoạ thẻ "đang thực hiện".
             Id = EmergencyFundWalletId, CustomerId = CustomerId, Name = "Quỹ dự phòng", WalletType = WalletType.Savings,
             InitialBalance = 18_000_000m, Currency = "VND", Color = "#0D9488",
-            TargetAmount = 100_000_000m, TargetDate = now.AddMonths(14),
+            TargetAmount = 100_000_000m, TargetDate = now.Date.AddMonths(14),
             ExcludeFromTotal = true, CreatedAt = now.AddMonths(-4)
         },
         new()
@@ -311,7 +311,7 @@ public class DemoDataSeeder
             // Hạn đã qua mà chưa đủ tiền — minh hoạ thẻ "quá hạn".
             Id = PhoneGoalWalletId, CustomerId = CustomerId, Name = "Đổi điện thoại", WalletType = WalletType.Savings,
             InitialBalance = 5_556_000m, Currency = "VND", Color = "#DC2626",
-            TargetAmount = 20_000_000m, TargetDate = now.AddDays(-12),
+            TargetAmount = 20_000_000m, TargetDate = now.Date.AddDays(-12),
             ExcludeFromTotal = true, CreatedAt = now.AddMonths(-8)
         }
     ];
@@ -595,7 +595,7 @@ public class DemoDataSeeder
         Amount = 275_000m,
         TransactionType = TransactionType.Expense,
         Frequency = RecurrenceFrequency.Monthly,
-        DayOfMonth = VietnamDay.Today(now.AddDays(2)).Day,
+        DayOfMonth = DayZone.Vietnam.Today(now.AddDays(2)).Day,
         NextRunDate = now.AddDays(2),
         IsBill = true,
         IsActive = true,

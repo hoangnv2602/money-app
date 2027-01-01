@@ -1,3 +1,4 @@
+using DDD.Common;
 using Microsoft.EntityFrameworkCore;
 
 namespace DDD.Transactions;
@@ -20,16 +21,17 @@ public partial class TransactionRepository
             .ToListAsync();
 
     public async Task<IReadOnlyList<DailyCashFlowRow>> GetCashFlowAsync(
-        Guid customerId, string currency, DateTime from, DateTime before, Guid? walletId, Guid? categoryId)
+        Guid customerId, string currency, DateTime from, DateTime before, DayZone zone,
+        Guid? walletId, Guid? categoryId)
     {
+        // Cắt ngày ở đây chứ không ở SQL, cùng lý do với GetDailyFlowAsync.
         var rows = await InCategory(CashFlowQuery(customerId, from, before, currency, walletId), categoryId)
-            .Select(t => new { Day = t.TransactionDate.AddHours(7).Date, t.TransactionType, t.Amount })
-            .GroupBy(x => new { x.Day, x.TransactionType })
-            .Select(g => new { g.Key.Day, g.Key.TransactionType, Amount = g.Sum(x => x.Amount) })
+            .Select(t => new { t.TransactionDate, t.TransactionType, t.Amount })
             .ToListAsync();
 
         return rows
-            .Select(r => new DailyCashFlowRow(DateOnly.FromDateTime(r.Day), r.TransactionType, r.Amount))
+            .GroupBy(r => (Day: zone.Today(r.TransactionDate), r.TransactionType))
+            .Select(g => new DailyCashFlowRow(g.Key.Day, g.Key.TransactionType, g.Sum(r => r.Amount)))
             .ToList();
     }
 

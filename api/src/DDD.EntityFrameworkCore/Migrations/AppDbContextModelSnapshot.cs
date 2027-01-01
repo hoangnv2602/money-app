@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101025857_AssistantAndBankLinks";
+    public override string LastMigrationId => "20270101063550_CustomerTimeZone";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -573,6 +573,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("PhoneNumber")
                     .HasMaxLength(20)
                     .HasColumnType("character varying(20)");
+
+                b.Property<string>("TimeZone")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
 
                 b.Property<DateTime?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");

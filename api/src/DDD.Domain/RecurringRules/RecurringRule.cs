@@ -78,12 +78,12 @@ public class RecurringRule
     /// Chuyển hoá đơn sang kỳ sau. Kỳ đó đã được trả rồi (máy khác vừa trả, hoặc client gửi lại) thì
     /// không làm gì. So theo ngày: trình duyệt cắt phần lẻ dưới mili giây của mốc thời gian.
     /// </summary>
-    public bool CompleteOccurrence(DateTime dueDate)
+    public bool CompleteOccurrence(DateTime dueDate, DayZone zone)
     {
-        if (!IsBill || !IsActive || VietnamDay.Today(dueDate) != VietnamDay.Today(NextRunDate)) return false;
+        if (!IsBill || !IsActive || zone.Today(dueDate) != zone.Today(NextRunDate)) return false;
 
         LastRunDate = NextRunDate;
-        NextRunDate = CalculateNextRunDate(NextRunDate);
+        NextRunDate = CalculateNextRunDate(NextRunDate, zone);
         if (NextRunDate > EndDate) IsActive = false;
         UpdatedAt = DateTime.UtcNow;
         return true;
@@ -93,13 +93,13 @@ public class RecurringRule
     /// Đổi ngày trả của hoá đơn thì kỳ đang chờ cũng dời theo, trong cùng tháng. Giao dịch tự ghi thì
     /// không: dời về ngày đã qua là job ghi ngay một khoản mà người dùng không ngờ tới.
     /// </summary>
-    public void AlignBillToDayOfMonth()
+    public void AlignBillToDayOfMonth(DayZone zone)
     {
         if (!IsBill || !Frequency.IsMonthBased() || DayOfMonth is not { } anchor) return;
 
-        var local = VietnamDay.Local(NextRunDate);
+        var local = zone.Local(NextRunDate);
         var day = Math.Min(anchor, DateTime.DaysInMonth(local.Year, local.Month));
-        NextRunDate = NextRunDate.AddDays(day - local.Day);
+        NextRunDate = zone.ToUtc(local.AddDays(day - local.Day));
     }
 
     /// <summary>
@@ -107,8 +107,12 @@ public class RecurringRule
     /// tháng rồi gắn lại vào <see cref="DayOfMonth"/>, nhờ vậy "ngày 31" không trôi thành
     /// "ngày 28" ở các tháng sau khi đã đi qua tháng 2.
     /// </summary>
-    public DateTime CalculateNextRunDate(DateTime current)
+    public DateTime CalculateNextRunDate(DateTime current, DayZone zone)
     {
+        // Cộng trên lịch của người dùng: 0 giờ ngày 5 ở Việt Nam là ngày 4 theo UTC, và cộng thẳng 7 ngày qua
+        // lúc đổi giờ mùa hè thì khoản 0 giờ thứ Hai lùi về 23 giờ Chủ Nhật.
+        var local = zone.Local(current);
+
         if (!Frequency.IsMonthBased())
         {
             var days = Frequency switch
@@ -119,7 +123,7 @@ public class RecurringRule
                 _ => 1
             };
 
-            return current.AddDays(days);
+            return zone.ToUtc(local.AddDays(days));
         }
 
         var months = Frequency switch
@@ -130,12 +134,9 @@ public class RecurringRule
             _ => 1
         };
 
-        // Tính theo lịch Việt Nam: 0 giờ ngày 5 ở Việt Nam là ngày 4 theo UTC, gắn ngày 5 vào đó thì
-        // kỳ sau rơi vào ngày 6.
-        var local = VietnamDay.Local(current);
         var next = local.AddMonths(months);
         var day = Math.Min(DayOfMonth ?? local.Day, DateTime.DaysInMonth(next.Year, next.Month));
 
-        return current + (next.AddDays(day - next.Day) - local);
+        return zone.ToUtc(next.AddDays(day - next.Day));
     }
 }

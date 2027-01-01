@@ -85,6 +85,14 @@ public class CustomerRepository : ICustomerRepository
     }
 
     /// <summary>Không qua UpdateAsync: nó đóng dấu sửa cả ví đi kèm, và mọi máy phải tải lại.</summary>
+    public async Task<string?> GetTimeZoneAsync(Guid id) =>
+        await _context.Customers.Where(c => c.Id == id).Select(c => c.TimeZone).FirstOrDefaultAsync();
+
+    public async Task SetTimeZoneAsync(Guid id, string timeZone) =>
+        await _context.Customers
+            .Where(c => c.Id == id && c.TimeZone != timeZone)
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.TimeZone, timeZone));
+
     public async Task MarkEmailVerifiedAsync(Guid id) =>
         await _context.Customers
             .Where(c => c.Id == id)

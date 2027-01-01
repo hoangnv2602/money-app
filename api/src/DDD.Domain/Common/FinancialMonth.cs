@@ -12,10 +12,6 @@ public readonly record struct FinancialMonth(int Year, int Month, int StartDay =
     public DateOnly First => new(Year, Month, StartDay);
     public DateOnly Next => First.AddMonths(1);
 
-    /// <summary>Hai mốc theo giờ Việt Nam, tính bằng UTC. Mốc sau so bằng "nhỏ hơn".</summary>
-    public DateTime FromUtc => VietnamDay.StartUtc(First);
-    public DateTime BeforeUtc => VietnamDay.StartUtc(Next);
-
     public FinancialMonth Previous
     {
         get

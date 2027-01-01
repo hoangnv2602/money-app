@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../utils/device_currency.dart';
 import '../database/app_database.dart';
 import '../utils/money.dart';
 import 'debt_balance.dart';
@@ -22,7 +23,8 @@ typedef SpentReader =
 /// Đây là nơi duy nhất màn hình nên hỏi "tháng này tiêu bao nhiêu", "ví này còn bao
 /// nhiêu" — không hỏi API nữa. Nhờ vậy mở app lúc không có mạng vẫn thấy đủ số.
 class FinanceService {
-  static const String defaultCurrency = 'VND';
+  /// Chỉ dùng khi chưa có ví nào; có ví thì hỏi [resolveCurrency].
+  static String get defaultCurrency => DeviceCurrency.code;
 
   final FinanceLocalDataSource _local;
   final AppDatabase _database;
@@ -337,9 +339,12 @@ class FinanceService {
       return defaultCurrency;
     }
 
-    for (final wallet in wallets) {
-      if (wallet.isDefault) return wallet.currency;
-    }
+    // Ví được chia sẻ không quyết định loại tiền của mình.
+    final own = wallets.where((w) => w.sharePermission == null).toList()
+      ..sort((a, b) => a.isDefault != b.isDefault
+          ? (a.isDefault ? -1 : 1)
+          : a.createdAt.compareTo(b.createdAt));
+    if (own.isNotEmpty) return own.first.currency;
 
     return defaultCurrency;
   }

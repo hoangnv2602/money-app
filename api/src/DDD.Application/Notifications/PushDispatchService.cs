@@ -90,8 +90,8 @@ public class PushDispatchService : IPushDispatchService
                 rule.CustomerId,
                 rule.IsBill ? "Hoá đơn sắp đến hạn" : "Giao dịch định kỳ sắp đến hạn",
                 rule.IsBill
-                    ? $"{rule.Description} đến hạn trả ngày {VietnamDay.Local(rule.NextRunDate):dd/MM/yyyy}."
-                    : $"{rule.Description} sẽ tự động ghi nhận vào {VietnamDay.Local(rule.NextRunDate):dd/MM/yyyy}.",
+                    ? $"{rule.Description} đến hạn trả ngày {DayZone.Of(rule.Customer?.TimeZone).Local(rule.NextRunDate):dd/MM/yyyy}."
+                    : $"{rule.Description} sẽ tự động ghi nhận vào {DayZone.Of(rule.Customer?.TimeZone).Local(rule.NextRunDate):dd/MM/yyyy}.",
                 new Dictionary<string, string>
                 {
                     ["type"] = rule.IsBill ? "bill" : "recurring_rule",
@@ -136,19 +136,28 @@ public class PushDispatchService : IPushDispatchService
 
     public async Task NotifyCreditDueAsync(DateTime now, CancellationToken cancellationToken = default)
     {
-        var today = VietnamDay.Today(now);
+        var byZone = (await _walletRepository.GetCreditWalletsWithDueDayAsync())
+            .GroupBy(w => w.Customer?.TimeZone);
 
+        foreach (var group in byZone)
+            await NotifyCreditDueAsync(now, DayZone.Of(group.Key), group, cancellationToken);
+    }
+
+    private async Task NotifyCreditDueAsync(
+        DateTime now, DayZone zone, IEnumerable<Wallet> wallets, CancellationToken cancellationToken)
+    {
         // Vừa qua nửa đêm là tới ngày báo, nhưng không ai muốn điện thoại kêu lúc đó.
-        if (VietnamDay.Local(now).Hour < EarliestHour) return;
+        if (zone.Local(now).Hour < EarliestHour) return;
 
-        var due = (await _walletRepository.GetCreditWalletsWithDueDayAsync())
+        var today = zone.Today(now);
+        var due = wallets
             .Select(w => (Wallet: w, Date: CreditCycle.NextDueDate(today, w.PaymentDueDay!.Value)))
             .Where(x => x.Date.DayNumber - today.DayNumber <= CreditCycle.NoticeDays
                 && x.Wallet.CreditDueNotifiedFor != x.Date)
             .ToList();
         if (due.Count == 0) return;
 
-        var net = await _transactionRepository.GetNetAmountByWalletIdsAsync(due.Select(x => x.Wallet.Id));
+        var net = await _transactionRepository.GetNetAmountByWalletIdsAsync(due.Select(x => x.Wallet.Id), zone);
 
         foreach (var (wallet, date) in due)
         {
@@ -185,13 +194,16 @@ public class PushDispatchService : IPushDispatchService
 
     private async Task NotifyBudgetsAsync(Guid customerId, CancellationToken cancellationToken)
     {
+        var zone = DayZone.Of(await _customerRepository.GetTimeZoneAsync(customerId));
+        var today = zone.Today(DateTime.UtcNow).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+
         // Chỉ kỳ đang diễn ra: sửa một khoản của tháng trước thì không còn gì để cảnh báo.
-        var budgets = (await _budgetRepository.GetActiveForDateAsync(customerId, DateTime.UtcNow.Date))
+        var budgets = (await _budgetRepository.GetActiveForDateAsync(customerId, today))
             .Where(b => b.IsActive)
             .ToList();
         if (budgets.Count == 0) return;
 
-        var spentByBudget = await _transactionRepository.GetSpentAmountsAsync(budgets);
+        var spentByBudget = await _transactionRepository.GetSpentAmountsAsync(budgets, zone);
 
         foreach (var budget in budgets)
         {

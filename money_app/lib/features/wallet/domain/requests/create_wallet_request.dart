@@ -1,3 +1,4 @@
+import '../../../../core/utils/calendar_date.dart';
 /// Trùng với `CreateWalletRequest` bên api/src/DDD.Application.Contracts/Wallets/.
 ///
 /// Mọi mốc thời gian gửi lên API đều phải là UTC — chuẩn hoá ngay trong `toJson` chứ
@@ -74,7 +75,7 @@ class CreateWalletRequest {
         'isDefault': isDefault,
         'excludeFromTotal': excludeFromTotal,
         if (targetAmount != null) 'targetAmount': targetAmount,
-        if (targetDate != null) 'targetDate': targetDate!.toUtc().toIso8601String(),
+        if (targetDate != null) 'targetDate': CalendarDate.toWire(targetDate!),
         if (creditLimit != null) 'creditLimit': creditLimit,
         if (statementDay != null) 'statementDay': statementDay,
         if (paymentDueDay != null) 'paymentDueDay': paymentDueDay,

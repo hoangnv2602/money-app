@@ -7,9 +7,10 @@ public partial class TransactionService
     public async Task<DebtBookDto> GetDebtBookAsync()
     {
         var now = DateTime.UtcNow;
+        var primary = await ResolveCurrencyAsync(_guard.RequireCustomerId(), null);
         var rows = await _transactionRepository.GetDebtRowsAsync(_guard.RequireCustomerId(), now);
         var debts = DebtBalance.Of(rows);
-        var today = VietnamDay.Today(now);
+        var today = _guard.Zone.Today(now);
 
         return new DebtBookDto
         {
@@ -23,7 +24,7 @@ public partial class TransactionService
                     OwedToMe = g.Where(d => d.Net > 0).Sum(d => d.Net),
                     IOwe = -g.Where(d => d.Net < 0).Sum(d => d.Net)
                 })
-                .OrderByDescending(t => t.Currency == "VND")
+                .OrderByDescending(t => t.Currency == primary)
                 .ThenBy(t => t.Currency)
                 .ToList(),
             Debts = debts

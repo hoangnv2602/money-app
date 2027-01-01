@@ -102,8 +102,8 @@ public class AssistantTools
         var request = new SearchTransactionsRequest
         {
             Keyword = TextOf(input, "keyword"),
-            StartDate = DayOf(input, "from") is { } from ? VietnamDay.StartUtc(from) : null,
-            EndDate = DayOf(input, "to") is { } to ? VietnamDay.StartUtc(to.AddDays(1)).AddTicks(-1) : null,
+            StartDate = DayOf(input, "from") is { } from ? _guard.Zone.StartUtc(from) : null,
+            EndDate = DayOf(input, "to") is { } to ? _guard.Zone.StartUtc(to.AddDays(1)).AddTicks(-1) : null,
             WalletId = await WalletIdAsync(input),
             CategoryId = await CategoryIdAsync(input),
             Type = TextOf(input, "type"),
@@ -120,7 +120,7 @@ public class AssistantTools
             totals.Totals,
             Rows = page.Items.Select(t => new
             {
-                Date = VietnamDay.Local(t.TransactionDate).ToString("yyyy-MM-dd"),
+                Date = _guard.Zone.Local(t.TransactionDate).ToString("yyyy-MM-dd"),
                 Type = t.TransactionTypeName, t.Amount, Currency = currencies.GetValueOrDefault(t.WalletId),
                 Category = t.CategoryName, Wallet = t.WalletName, t.Note, Person = t.Counterparty
             })
@@ -134,10 +134,11 @@ public class AssistantTools
     }));
 
     private async Task<string> BudgetsAsync() =>
-        Write((await _budgets.GetForDateAsync(DateTime.UtcNow)).Select(b => new
+        Write((await _budgets.GetForDateAsync(
+            _guard.Zone.Today(DateTime.UtcNow).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc))).Select(b => new
         {
             b.Name, b.Currency, b.Amount, b.SpentAmount, b.RemainingAmount, b.UsagePercent, Wallet = b.WalletName,
-            From = VietnamDay.Local(b.StartDate).ToString("yyyy-MM-dd"), To = VietnamDay.Local(b.EndDate).ToString("yyyy-MM-dd")
+            From = b.StartDate.ToString("yyyy-MM-dd"), To = b.EndDate.ToString("yyyy-MM-dd")
         }));
 
     private async Task<string> DebtsAsync() => Write((await _transactions.GetDebtBookAsync()).Debts.Select(d => new

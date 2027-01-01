@@ -133,7 +133,8 @@ void main() {
   });
 
   test('VND đứng đầu danh sách loại tiền', () {
-    expect(BudgetOverview.sortCurrencies(['USD', 'EUR', 'VND']), ['VND', 'EUR', 'USD']);
+    expect(BudgetOverview.sortCurrencies(['USD', 'EUR', 'VND'], 'VND'), ['VND', 'EUR', 'USD']);
+    expect(BudgetOverview.sortCurrencies(['VND', 'EUR', 'USD'], 'USD'), ['USD', 'EUR', 'VND']);
   });
 
   group('nhịp chi', () {

@@ -1199,7 +1199,7 @@ class _TransactionListPageState extends State<TransactionListPage>
 
             // Đơn vị lấy theo loại tiền của phạm vi đang xem, không gắn cứng "đ": ví
             // USD từng hiện "-65 đ" cho 65 đô.
-            final unit = loaded?.currency ?? 'VND';
+            final unit = loaded?.currency ?? FinanceService.defaultCurrency;
 
             return Container(
               width: double.infinity,
@@ -1474,7 +1474,7 @@ class _TransactionListPageState extends State<TransactionListPage>
 
     if (others.isEmpty) return null;
 
-    final unitLabel = unit == 'VND' ? 'VND' : unit;
+    final unitLabel = unit;
     return l10n.onlyCountingCurrencyNote(unitLabel, others.join(', '));
   }
 
@@ -1777,6 +1777,7 @@ class _TransactionListPageState extends State<TransactionListPage>
     final groups = TransactionGroup.byCategory(
       transactions,
       (tx) => _currencyOf(tx, data.currency),
+      primaryCurrency: data.currency,
     );
 
     return ListView.builder(

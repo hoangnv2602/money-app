@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { BillsPage } from "@/modules/bills"
+import { BillsPage } from "@/modules/recurring"
 
 export const metadata: Metadata = { title: "Hoá đơn" }
 

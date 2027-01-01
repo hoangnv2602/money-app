@@ -21,6 +21,9 @@ export interface Transaction {
   transactionDate: string
   note?: string | null
   counterparty?: string | null
+  /** Ngày hẹn trả của khoản vay/nợ, 0 giờ UTC. */
+  dueDate?: string | null
+  excludeFromReport: boolean
   eventId?: string | null
   counterWalletName?: string | null
   isTransfer: boolean
@@ -52,6 +55,9 @@ export interface TransactionInput {
   transactionDate: string
   note: string
   counterparty: string
+  /** Bỏ trống = không đổi, `NO_DATE` = bỏ hạn trả. */
+  dueDate?: string
+  excludeFromReport: boolean
   /** Bỏ trống = không đổi. */
   eventId?: string
   /** Hoá đơn được trả bằng khoản này, kèm hạn của kỳ được trả. */
@@ -59,14 +65,18 @@ export interface TransactionInput {
   billDueDate?: string
 }
 
-/** Phần của một hoá đơn mà form giao dịch cần để điền sẵn. */
-export interface BillToPay {
-  id: string
-  walletId: string
-  categoryId: string
-  description: string
-  amount: number
-  nextRunDate: string
+/** Điền sẵn form thêm giao dịch, khi mở từ hoá đơn hay sổ nợ. */
+export interface TransactionDraft {
+  title?: string
+  done?: string
+  tab?: "expense" | "income" | "debt"
+  walletId?: string | null
+  categoryId?: string
+  amount?: number
+  note?: string
+  counterparty?: string
+  billId?: string
+  billDueDate?: string
 }
 
 export function titleOf(tx: Transaction): string {

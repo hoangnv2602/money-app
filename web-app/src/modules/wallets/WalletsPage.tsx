@@ -1,19 +1,23 @@
 "use client"
 
-import { Plus } from "lucide-react"
+import { LogOut, Pencil, Plus, UserPlus } from "lucide-react"
 import Link from "next/link"
 import { useState, type ReactNode } from "react"
-import { EditButton } from "@/shared/components/FormDialog"
+import { Invitations, LeaveDialog, ShareDialog } from "@/modules/sharing"
 import { Empty, ProgressBar, QueryView } from "@/shared/components/states"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Button } from "@/shared/ui/button"
+import { OptionMenu } from "@/shared/ui/menu"
 import { formatMoney } from "@/shared/utils/money"
 import { isShared, useWallets, type Wallet } from "./wallets.api"
 import { TotalBalance } from "./TotalBalance"
 import { WalletDialog } from "./WalletDialog"
 import { WalletIcon } from "./WalletIcon"
 
-function WalletCard({ wallet, onEdit }: { wallet: Wallet; onEdit: (wallet: Wallet) => void }) {
+type Action = "edit" | "share" | "leave"
+type OnAction = (wallet: Wallet, action: Action) => void
+
+function WalletCard({ wallet, onAction }: { wallet: Wallet; onAction: OnAction }) {
   const notes = [
     wallet.isDefault && "Mặc định",
     !wallet.isActive && "Đã lưu trữ",
@@ -49,22 +53,30 @@ function WalletCard({ wallet, onEdit }: { wallet: Wallet; onEdit: (wallet: Walle
       )}
       {notes.length > 0 && <span className="text-xs text-muted">{notes.join(" • ")}</span>}
     </Link>
-    {!isShared(wallet) && (
-      <span className="absolute top-3 right-3">
-        <EditButton label={`Sửa ví ${wallet.name}`} onClick={() => onEdit(wallet)} />
-      </span>
-    )}
+    <span className="absolute top-3 right-2">
+      <OptionMenu
+        label={`Tuỳ chọn cho ví ${wallet.name}`}
+        options={
+          isShared(wallet)
+            ? [{ label: "Rời ví này", icon: <LogOut />, danger: true, onSelect: () => onAction(wallet, "leave") }]
+            : [
+                { label: "Sửa ví", icon: <Pencil />, onSelect: () => onAction(wallet, "edit") },
+                { label: "Chia sẻ ví", icon: <UserPlus />, onSelect: () => onAction(wallet, "share") },
+              ]
+        }
+      />
+    </span>
     </div>
   )
 }
 
-const Group = ({ title, wallets, onEdit }: { title: string; wallets: Wallet[]; onEdit: (wallet: Wallet) => void }) =>
+const Group = ({ title, wallets, onAction }: { title: string; wallets: Wallet[]; onAction: OnAction }) =>
   wallets.length > 0 && (
     <section className="flex flex-col gap-2.5">
       <h2 className="text-xs font-bold tracking-wide text-muted uppercase">{title}</h2>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {wallets.map((wallet) => (
-          <WalletCard key={wallet.id} wallet={wallet} onEdit={onEdit} />
+          <WalletCard key={wallet.id} wallet={wallet} onAction={onAction} />
         ))}
       </div>
     </section>
@@ -73,17 +85,19 @@ const Group = ({ title, wallets, onEdit }: { title: string; wallets: Wallet[]; o
 /** `actions` do trang đưa vào: nút chuyển tiền thuộc module giao dịch, mà module đó lại dùng module này. */
 export function WalletsPage({ actions }: { actions?: ReactNode }) {
   const query = useWallets()
-  const [editing, setEditing] = useState<{ wallet?: Wallet } | null>(null)
-  const edit = (wallet: Wallet) => setEditing({ wallet })
+  const [target, setTarget] = useState<{ wallet?: Wallet; action: Action } | null>(null)
+  const act: OnAction = (wallet, action) => setTarget({ wallet, action })
+  const close = () => setTarget(null)
   return (
     <>
       <PageHeader title="Ví của tôi">
         {actions}
-        <Button className="h-11" onClick={() => setEditing({})}>
+        <Button className="h-11" onClick={() => setTarget({ action: "edit" })}>
           <Plus /> Thêm ví
         </Button>
       </PageHeader>
       <div className="flex flex-col gap-6">
+        <Invitations />
         <TotalBalance />
         <QueryView query={query}>
           {(wallets) => {
@@ -92,16 +106,18 @@ export function WalletsPage({ actions }: { actions?: ReactNode }) {
             return (
               <>
                 {own.length === 0 && <Empty>Chưa có ví nào. Bấm Thêm ví để tạo ví đầu tiên.</Empty>}
-                <Group title="Tính vào tổng" wallets={active.filter((wallet) => !wallet.excludeFromTotal)} onEdit={edit} />
-                <Group title="Không tính vào tổng" wallets={active.filter((wallet) => wallet.excludeFromTotal)} onEdit={edit} />
-                <Group title="Ví người khác chia sẻ" wallets={wallets.filter(isShared)} onEdit={edit} />
-                <Group title="Đã lưu trữ" wallets={own.filter((wallet) => !wallet.isActive)} onEdit={edit} />
+                <Group title="Tính vào tổng" wallets={active.filter((wallet) => !wallet.excludeFromTotal)} onAction={act} />
+                <Group title="Không tính vào tổng" wallets={active.filter((wallet) => wallet.excludeFromTotal)} onAction={act} />
+                <Group title="Ví người khác chia sẻ" wallets={wallets.filter(isShared)} onAction={act} />
+                <Group title="Đã lưu trữ" wallets={own.filter((wallet) => !wallet.isActive)} onAction={act} />
               </>
             )
           }}
         </QueryView>
       </div>
-      {editing && <WalletDialog existing={editing.wallet} onClose={() => setEditing(null)} />}
+      {target?.action === "edit" && <WalletDialog existing={target.wallet} onClose={close} />}
+      {target?.action === "share" && target.wallet && <ShareDialog wallet={target.wallet} onClose={close} />}
+      {target?.action === "leave" && target.wallet && <LeaveDialog wallet={target.wallet} onClose={close} />}
     </>
   )
 }

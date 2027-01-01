@@ -19,7 +19,7 @@
 
 ## Bản web
 
-Đã có thêm: sự kiện, hoá đơn, lịch giao dịch, tìm nâng cao. Chưa có: sổ nợ, mục tiêu, nhắc nhở, giao dịch định kỳ, chia sẻ ví,
+Đã có thêm: sự kiện, hoá đơn, lịch giao dịch, tìm nâng cao, sổ nợ, mục tiêu, nhắc nhở, giao dịch định kỳ, chia sẻ ví. Chưa có:
 nhập và xuất file, chế độ du lịch, ngày bắt đầu tháng.
 
 ## Phải hỏi trước khi làm

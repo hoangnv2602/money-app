@@ -2,9 +2,10 @@
 
 import { useQuery } from "@tanstack/react-query"
 import Link from "next/link"
-import { BillsDue } from "@/modules/bills"
+import { BillsDue } from "@/modules/recurring"
 import { BudgetRow, useBudgets } from "@/modules/budgets"
 import { CategoryIcon, useCategories } from "@/modules/categories"
+import { Invitations } from "@/modules/sharing"
 import { TransactionRow, type Transaction } from "@/modules/transactions"
 import { isShared, TotalBalance, useWallets, WalletIcon } from "@/modules/wallets"
 import { MonthNav, useUrlFilters } from "@/shared/components/MonthNav"
@@ -123,6 +124,7 @@ export function OverviewPage() {
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-6">
           <TotalBalance />
+          <Invitations />
           <BillsDue />
           <WalletsSection />
 

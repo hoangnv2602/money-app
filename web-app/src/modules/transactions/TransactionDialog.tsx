@@ -10,13 +10,11 @@ import { formatSigned } from "@/shared/utils/money"
 import { DeleteTransaction } from "./DeleteTransaction"
 import { TransactionFormBody } from "./TransactionFormBody"
 import { TransactionPhotos } from "./TransactionPhotos"
-import { subtitleOf, titleOf, type BillToPay, type Transaction } from "./transactions.api"
+import { subtitleOf, titleOf, type Transaction, type TransactionDraft } from "./transactions.api"
 
 interface DialogApi {
-  openNew: (walletId?: string | null) => void
+  openNew: (draft?: TransactionDraft) => void
   openTransaction: (tx: Transaction) => void
-  /** Trả hoá đơn: form thêm giao dịch điền sẵn. */
-  openBill: (bill: BillToPay) => void
 }
 
 const Context = createContext<DialogApi | null>(null)
@@ -58,7 +56,7 @@ function Detail({ tx, wallet, onDone }: { tx: Transaction; wallet: Wallet; onDon
   )
 }
 
-type Target = { key: number; tx?: Transaction; bill?: BillToPay; walletId?: string | null }
+type Target = { key: number; tx?: Transaction; draft?: TransactionDraft }
 
 export function TransactionDialogProvider({ children }: { children: ReactNode }) {
   const [target, setTarget] = useState<Target | null>(null)
@@ -70,9 +68,8 @@ export function TransactionDialogProvider({ children }: { children: ReactNode })
   }, [])
   const api = useMemo<DialogApi>(
     () => ({
-      openNew: (walletId) => open({ walletId }),
+      openNew: (draft) => open({ draft }),
       openTransaction: (tx) => open({ tx }),
-      openBill: (bill) => open({ bill }),
     }),
     [open],
   )
@@ -88,17 +85,16 @@ export function TransactionDialogProvider({ children }: { children: ReactNode })
     <Context value={api}>
       {children}
       {target && (
-        <FormDialog key={target.key} onClose={close} title={target.bill ? "Trả hoá đơn" : !tx ? "Thêm giao dịch" : readOnly ? titleOf(tx) : "Sửa giao dịch"}>
+        <FormDialog key={target.key} onClose={close} title={!tx ? (target.draft?.title ?? "Thêm giao dịch") : readOnly ? titleOf(tx) : "Sửa giao dịch"}>
         {wallets && categories ? (
           readOnly && tx && wallet ? (
             <Detail tx={tx} wallet={wallet} onDone={close} />
           ) : (
             <TransactionFormBody
               existing={tx}
-              bill={target.bill}
+              draft={target.draft}
               wallets={wallets}
               categories={categories}
-              defaultWalletId={target.walletId}
               onDone={close}
             />
           )

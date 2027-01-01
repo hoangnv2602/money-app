@@ -114,6 +114,12 @@ public interface ITransactionRepository
     /// <summary>Tổng phát sinh trước một mốc, chưa gồm số dư ban đầu của ví.</summary>
     Task<decimal> GetNetBeforeAsync(Guid customerId, Guid? walletId, string currency, DateTime before);
 
+    /// <summary>Khoản vay/nợ đã diễn ra ở các ví của chính người này, không gồm ví được chia sẻ.</summary>
+    Task<IReadOnlyList<DebtRow>> GetDebtRowsAsync(Guid customerId, DateTime now);
+
+    /// <summary>Mọi khoản vay/nợ, kể cả khoản ghi trước cho ngày sau. Mới nhất trước.</summary>
+    Task<IReadOnlyList<Transaction>> GetDebtTransactionsAsync(Guid customerId);
+
     Task<Transaction> AddAsync(Transaction transaction);
 
     /// <summary>Ghi cả hai vế của một lần chuyển tiền trong cùng một transaction DB.</summary>

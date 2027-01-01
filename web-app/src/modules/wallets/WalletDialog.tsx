@@ -66,7 +66,7 @@ function DeleteWallet({ wallet, onDone }: { wallet: Wallet; onDone: () => void }
   )
 }
 
-export function WalletDialog({ existing, onClose }: { existing?: Wallet; onClose: () => void }) {
+export function WalletDialog({ existing, initialType = WalletType.Cash, onClose }: { existing?: Wallet; initialType?: number; onClose: () => void }) {
   const create = useCreateWallet()
   const update = useUpdateWallet()
   const save = existing ? update : create
@@ -81,7 +81,7 @@ export function WalletDialog({ existing, onClose }: { existing?: Wallet; onClose
   const { control, register, handleSubmit, formState } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      type: String(existing?.walletType ?? WalletType.Cash),
+      type: String(existing?.walletType ?? initialType),
       name: existing?.name ?? "",
       currency: existing?.currency ?? "VND",
       // Thẻ tín dụng lưu số nợ thành số dư âm, còn trên form người dùng gõ số nợ.

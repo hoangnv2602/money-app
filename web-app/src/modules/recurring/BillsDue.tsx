@@ -3,7 +3,7 @@
 import { ChevronRight, ReceiptText } from "lucide-react"
 import Link from "next/link"
 import { formatMoney } from "@/shared/utils/money"
-import { dueWhen, useBills } from "./bills.api"
+import { dueWhen, useBills } from "./recurring.api"
 
 const DAYS_AHEAD = 3
 

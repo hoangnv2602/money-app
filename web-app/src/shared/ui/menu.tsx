@@ -13,14 +13,14 @@ export interface MenuOption {
 }
 
 /** Nút ba chấm dọc, như `OptionMenuButton` bên app. */
-export const OptionMenu = ({ label, options }: { label: string; options: MenuOption[] }) => (
+export const OptionMenu = ({ label, options, trigger = <EllipsisVertical className="size-5" /> }: { label: string; options: MenuOption[]; trigger?: ReactNode }) => (
   <Primitive.Root>
     <Primitive.Trigger aria-label={label} title={label} className="shrink-0 rounded-lg p-2 text-muted hover:bg-subtle">
-      <EllipsisVertical className="size-5" />
+      {trigger}
     </Primitive.Trigger>
     <Primitive.Portal>
-      <Primitive.Positioner align="end" sideOffset={4} className="z-50">
-        <Primitive.Popup className="min-w-52 rounded-xl border bg-card p-1 shadow-xl outline-none">
+      <Primitive.Positioner align="end" sideOffset={4} className="z-50 max-h-(--available-height)">
+        <Primitive.Popup className="min-w-52 rounded-xl border bg-card p-1 shadow-xl max-h-(--available-height) overflow-y-auto outline-none">
           {options.map((option) => (
             <Primitive.Item
               key={option.label}

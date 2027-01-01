@@ -79,7 +79,7 @@ chưa chắc là ngân sách tổng, phải xem cả `IsRemaining`. Trùng phạ
 tiền đã chi thật.
 
 **Sổ nợ cũng không lưu số còn nợ.** Khoản vay/nợ chỉ ghi thêm `Counterparty` và `DueDate`; ai nợ ai bao
-nhiêu tính từ các giao dịch cùng tên, cùng loại tiền (`FinanceCalculator.debts` bên app).
+nhiêu tính từ các giao dịch cùng tên, cùng loại tiền (`DebtBalance.Of` bên API và `FinanceCalculator.debts` bên app, hai bản phải ra cùng số).
 
 ## Quyền sở hữu dữ liệu
 

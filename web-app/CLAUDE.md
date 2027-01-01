@@ -46,6 +46,8 @@ Loại tiền của giao dịch nằm ở **ví**, không có trong `Transaction
 
 - Hộp thoại xoá phải nằm **ngoài** phần dựng từ danh sách: xoá xong là mọi query tải lại, hộp thoại nằm trong đó sẽ mất
   trước khi `onSuccess` kịp chạy (xem `EventPage`).
+- Hoá đơn và giao dịch định kỳ chung module `recurring` và form `RuleDialog`, phân biệt bằng `isBill`.
+- Mở form thêm giao dịch điền sẵn (trả hoá đơn, thu nợ) thì gọi `openNew(draft)`.
 - Lịch gom ngày theo giờ Việt Nam ở server, nên danh sách của một ngày cắt bằng `dayStart`/`dayEnd`.
 - Module sự kiện không import module giao dịch, vì form giao dịch đã cần danh sách sự kiện. Trang chi tiết ghép hai bên ở `app/`.
 

@@ -25,6 +25,9 @@ export interface Wallet {
   progressPercent?: number | null
   remainingAmount?: number | null
   daysLeft?: number | null
+  monthlyContributionNeeded?: number | null
+  /** 1 đang thực hiện, 2 hoàn thành, 3 quá hạn. */
+  goalStatus?: number | null
   /** Ba trường của thẻ tín dụng. Số đang nợ là phần âm của `balance`. */
   creditLimit?: number | null
   statementDay?: number | null

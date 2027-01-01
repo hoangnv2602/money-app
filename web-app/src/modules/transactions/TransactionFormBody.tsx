@@ -8,8 +8,8 @@ import { categoryOptions, type Category } from "@/modules/categories"
 import { isFinished, useEvents } from "@/modules/events"
 import { canWrite, isShared, type Wallet } from "@/modules/wallets"
 import { AmountField } from "@/shared/components/AmountField"
-import { FormLayout } from "@/shared/components/FormDialog"
-import { NO_ID } from "@/shared/lib/clearValues"
+import { FormLayout, Toggle } from "@/shared/components/FormDialog"
+import { NO_DATE, NO_ID } from "@/shared/lib/clearValues"
 import { isDebt, TransactionType } from "@/shared/lib/transactionType"
 import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
@@ -17,7 +17,7 @@ import { dayKey, withDay } from "@/shared/utils/month"
 import { DeleteTransaction } from "./DeleteTransaction"
 import { TransactionPhotos } from "./TransactionPhotos"
 import { transactionSchema, type Tab, type TransactionForm } from "./transaction.schema"
-import { useSaveTransaction, type BillToPay, type Transaction } from "./transactions.api"
+import { useSaveTransaction, type Transaction, type TransactionDraft } from "./transactions.api"
 
 const TABS: { value: Tab; label: string }[] = [
   { value: "expense", label: "Khoản chi" },
@@ -29,23 +29,21 @@ const tabOf = (type: number): Tab => (type === TransactionType.Income ? "income"
 
 export function TransactionFormBody({
   existing,
-  bill,
+  draft,
   wallets,
   categories,
-  defaultWalletId,
   onDone,
 }: {
   existing?: Transaction
-  bill?: BillToPay
+  draft?: TransactionDraft
   wallets: Wallet[]
   categories: Category[]
-  defaultWalletId?: string | null
   onDone: () => void
 }) {
   // Ví đang ẩn vẫn phải có mặt khi sửa giao dịch của chính nó, không thì ô chọn ví ra trống.
   const usable = wallets.filter((w) => canWrite(w) && (w.isActive || w.id === existing?.walletId))
   const initialWallet =
-    usable.find((w) => w.id === (existing?.walletId ?? bill?.walletId ?? defaultWalletId)) ?? usable.find((w) => w.isDefault) ?? usable[0]
+    usable.find((w) => w.id === (existing?.walletId ?? draft?.walletId)) ?? usable.find((w) => w.isDefault) ?? usable[0]
 
   const save = useSaveTransaction()
   const [newId] = useState(() => crypto.randomUUID())
@@ -54,13 +52,15 @@ export function TransactionFormBody({
   const { control, register, handleSubmit, setValue, formState } = useForm<TransactionForm>({
     resolver: zodResolver(transactionSchema),
     defaultValues: {
-      tab: tabOf(existing?.transactionType ?? TransactionType.Expense),
-      amount: String(existing?.amount ?? bill?.amount ?? ""),
-      categoryId: existing?.categoryId ?? bill?.categoryId ?? "",
+      tab: existing ? tabOf(existing.transactionType) : (draft?.tab ?? "expense"),
+      amount: String(existing?.amount ?? draft?.amount ?? ""),
+      categoryId: existing?.categoryId ?? draft?.categoryId ?? "",
       walletId: initialWallet?.id ?? "",
       date: dayKey(openedAt),
-      note: existing?.note ?? bill?.description ?? "",
-      counterparty: existing?.counterparty ?? "",
+      note: existing?.note ?? draft?.note ?? "",
+      counterparty: existing?.counterparty ?? draft?.counterparty ?? "",
+      dueDate: existing?.dueDate?.slice(0, 10) ?? "",
+      excludeFromReport: existing?.excludeFromReport ?? false,
       eventId: existing?.eventId ?? "",
     },
   })
@@ -120,14 +120,16 @@ export function TransactionFormBody({
           transactionDate: withDay(form.date, openedAt).toISOString(),
           note: form.note.trim(),
           counterparty: form.tab === "debt" ? form.counterparty.trim() : "",
+          dueDate: form.tab === "debt" && form.dueDate ? `${form.dueDate}T00:00:00Z` : existing && NO_DATE,
+          excludeFromReport: form.excludeFromReport,
           eventId: form.eventId === (existing?.eventId ?? "") ? undefined : form.eventId || NO_ID,
-          billId: bill?.id,
-          billDueDate: bill?.nextRunDate,
+          billId: draft?.billId,
+          billDueDate: draft?.billDueDate,
         },
       },
       {
         onSuccess: () => {
-          toast.success(existing ? "Đã lưu thay đổi." : bill ? "Đã trả hoá đơn." : "Đã thêm giao dịch.")
+          toast.success(existing ? "Đã lưu thay đổi." : (draft?.done ?? "Đã thêm giao dịch."))
           onDone()
         },
       },
@@ -169,9 +171,12 @@ export function TransactionFormBody({
         </Field>
 
         {tab === "debt" && (
-          <Field label="Người vay hoặc cho vay" error={errors.counterparty?.message}>
-            {(props) => <Input {...props} {...register("counterparty")} />}
-          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Người vay hoặc cho vay" error={errors.counterparty?.message}>
+              {(props) => <Input {...props} {...register("counterparty")} />}
+            </Field>
+            <Field label="Hạn trả (có thể bỏ trống)">{(props) => <Input type="date" {...props} {...register("dueDate")} />}</Field>
+          </div>
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -216,6 +221,11 @@ export function TransactionFormBody({
         )}
 
         <Field label="Ghi chú">{(props) => <Input {...props} {...register("note")} />}</Field>
+        <Toggle
+          label="Không tính vào báo cáo"
+          hint="Vẫn trừ hoặc cộng vào số dư ví, nhưng không vào thu chi, ngân sách và báo cáo."
+          {...register("excludeFromReport")}
+        />
         {existing && <TransactionPhotos tx={existing} />}
     </FormLayout>
   )

@@ -1,6 +1,6 @@
 "use client"
 
-import { CalendarClock, ChartPie, Crown, LayoutDashboard, LogOut, Luggage, Moon, Plus, ReceiptText, Sun, Tags, WalletMinimal } from "lucide-react"
+import { Bell, CalendarClock, ChartPie, Crown, HandCoins, LayoutDashboard, LogOut, Luggage, Menu, Moon, Plus, ReceiptText, Repeat, Sun, Tags, Target, WalletMinimal } from "lucide-react"
 import { useTheme } from "next-themes"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
@@ -10,6 +10,7 @@ import { useLogout } from "@/modules/auth"
 import { TransactionDialogProvider, useTransactionDialog } from "@/modules/transactions"
 import { useAuthStatus, useSessionUser } from "@/shared/lib/session"
 import { Button } from "@/shared/ui/button"
+import { OptionMenu } from "@/shared/ui/menu"
 import { cn } from "@/shared/utils/cn"
 
 const NAV = [
@@ -19,10 +20,14 @@ const NAV = [
   { href: "/wallets", label: "Ví", icon: WalletMinimal },
 ]
 
-/** Thanh dưới của màn hẹp chỉ đủ chỗ cho bốn mục, nên các mục này nằm ở thanh trên. */
+/** Thanh dưới của màn hẹp chỉ đủ chỗ cho bốn mục, nên các mục này nằm trong nút menu ở thanh trên. */
 const MORE = [
   { href: "/bills", label: "Hoá đơn", icon: CalendarClock },
+  { href: "/recurring", label: "Định kỳ", icon: Repeat },
+  { href: "/debts", label: "Sổ nợ", icon: HandCoins },
+  { href: "/goals", label: "Mục tiêu", icon: Target },
   { href: "/events", label: "Sự kiện", icon: Luggage },
+  { href: "/reminders", label: "Nhắc nhở", icon: Bell },
   { href: "/categories", label: "Danh mục", icon: Tags },
   { href: "/premium", label: "Gói Premium", icon: Crown },
 ]
@@ -58,7 +63,7 @@ function Sidebar() {
       <Button className="my-4" onClick={() => openNew()}>
         <Plus /> Thêm giao dịch
       </Button>
-      <nav aria-label="Menu chính" className="flex flex-col gap-1">
+      <nav aria-label="Menu chính" className="-mx-1 flex flex-1 flex-col gap-1 overflow-y-auto px-1">
         {[...NAV, ...MORE].map(({ href, label, icon: Icon }) => {
           const active = pathname.startsWith(href)
           return (
@@ -76,7 +81,7 @@ function Sidebar() {
           )
         })}
       </nav>
-      <div className="mt-auto flex items-center border-t pt-4">
+      <div className="flex items-center border-t pt-4">
         <div className="min-w-0 flex-1 px-1">
           <p className="truncate text-sm font-medium">{user?.fullName}</p>
           <p className="truncate text-xs text-muted">{user?.email}</p>
@@ -91,6 +96,7 @@ function Sidebar() {
 /** Màn hình hẹp: menu xuống dưới như app, nút thêm ở giữa. */
 function MobileBars() {
   const pathname = usePathname()
+  const router = useRouter()
   const { openNew } = useTransactionDialog()
   const item = ({ href, label, icon: Icon }: (typeof NAV)[number]) => (
     <Link
@@ -107,13 +113,13 @@ function MobileBars() {
       <header className="flex items-center justify-between border-b bg-card px-4 py-2 lg:hidden">
         <span className="font-bold text-primary">{APP_NAME}</span>
         <span className="flex items-center">
-          {MORE.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} aria-label={label} className="rounded-xl p-2.5 hover:bg-subtle">
-              <Icon className="size-4" />
-            </Link>
-          ))}
           <ThemeButton />
           <LogoutButton />
+          <OptionMenu
+            label="Các mục khác"
+            trigger={<Menu className="size-5" />}
+            options={MORE.map(({ href, label, icon: Icon }) => ({ label, icon: <Icon />, onSelect: () => router.push(href) }))}
+          />
         </span>
       </header>
       <nav aria-label="Menu chính" className="fixed inset-x-0 bottom-0 z-30 flex items-center border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">

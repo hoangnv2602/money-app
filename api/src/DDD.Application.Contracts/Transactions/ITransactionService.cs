@@ -36,6 +36,12 @@ public interface ITransactionService
     /// <summary>Thu chi từng ngày và số dư cuối ngày trong tháng. walletId null = gộp mọi ví của mình.</summary>
     Task<TransactionCalendarDto> GetCalendarAsync(int month, int year, Guid? walletId = null);
 
+    /// <summary>Còn nợ nhau bao nhiêu với từng người, tính từ các khoản vay/nợ có ghi tên.</summary>
+    Task<DebtBookDto> GetDebtBookAsync();
+
+    /// <summary>Các khoản vay/nợ với một người. Tên trống = những khoản chưa ghi tên.</summary>
+    Task<List<TransactionDto>> GetDebtTransactionsAsync(string? name, string? currency);
+
     Task<TransactionDto?> GetByIdAsync(Guid id);
     Task<TransactionDto> CreateAsync(CreateTransactionRequest request);
 

@@ -1,0 +1,74 @@
+"use client"
+
+import { Plus, Repeat } from "lucide-react"
+import { useState } from "react"
+import { PageHeader } from "@/shared/components/PageHeader"
+import { Card, Empty, QueryView } from "@/shared/components/states"
+import { isIncoming } from "@/shared/lib/transactionType"
+import { Button } from "@/shared/ui/button"
+import { cn } from "@/shared/utils/cn"
+import { formatSigned } from "@/shared/utils/money"
+import { dayKey, formatDay } from "@/shared/utils/month"
+import { RuleDialog } from "./RuleDialog"
+import { frequencyLabel, useRecurring, type RecurringRule } from "./recurring.api"
+
+function RuleCard({ rule, onEdit }: { rule: RecurringRule; onEdit: () => void }) {
+  const incoming = isIncoming(rule.transactionType)
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onEdit}
+        className={cn("flex h-full w-full items-center gap-3 rounded-2xl bg-card p-4 text-left shadow-card transition hover:ring-2 hover:ring-primary/40", !rule.isActive && "opacity-60")}
+      >
+        <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-xl", incoming ? "bg-income/10 text-income" : "bg-primary/10 text-primary")}>
+          <Repeat className="size-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-medium wrap-anywhere">{rule.description}</span>
+          <span className={cn("block font-bold", incoming ? "text-income" : "text-expense")}>
+            {formatSigned(rule.amount, rule.walletCurrency ?? "", incoming)}
+          </span>
+          <span className="block text-xs text-muted">{[frequencyLabel(rule.frequency), rule.categoryName, rule.walletName].filter(Boolean).join(" • ")}</span>
+          <span className="block text-xs text-muted">
+            {rule.isActive ? `Lần tới: ${formatDay(dayKey(new Date(rule.nextRunDate)))}` : "Đã dừng"}
+          </span>
+        </span>
+      </button>
+    </li>
+  )
+}
+
+export function RecurringPage() {
+  const query = useRecurring()
+  const [editing, setEditing] = useState<{ rule?: RecurringRule } | null>(null)
+
+  return (
+    <>
+      <PageHeader title="Giao dịch định kỳ">
+        <Button className="h-11" onClick={() => setEditing({})}>
+          <Plus /> Thêm định kỳ
+        </Button>
+      </PageHeader>
+      <QueryView query={query}>
+        {(rules) =>
+          rules.length === 0 ? (
+            <Card>
+              <Empty>
+                Chưa có giao dịch định kỳ. Tạo cho những khoản lặp lại như tiền nhà, lương, phí thuê bao; tới hạn là hệ thống tự ghi
+                giao dịch.
+              </Empty>
+            </Card>
+          ) : (
+            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {rules.map((rule) => (
+                <RuleCard key={rule.id} rule={rule} onEdit={() => setEditing({ rule })} />
+              ))}
+            </ul>
+          )
+        }
+      </QueryView>
+      {editing && <RuleDialog isBill={false} existing={editing.rule} onClose={() => setEditing(null)} />}
+    </>
+  )
+}

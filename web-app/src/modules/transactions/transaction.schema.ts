@@ -10,6 +10,8 @@ export const transactionSchema = z
     date: z.string().min(1, "Chọn ngày."),
     note: z.string(),
     counterparty: z.string(),
+    dueDate: z.string(),
+    excludeFromReport: z.boolean(),
     eventId: z.string(),
   })
   // Sổ nợ gom theo tên người: không có tên thì khoản này không hiện ở đó.

@@ -3,7 +3,7 @@
 import { CircleCheck, Pencil, Plus, RotateCcw, SkipForward, Trash2 } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
-import { useTransactionDialog } from "@/modules/transactions"
+import { useTransactionDialog, type TransactionDraft } from "@/modules/transactions"
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
@@ -12,8 +12,8 @@ import { Button } from "@/shared/ui/button"
 import { OptionMenu, type MenuOption } from "@/shared/ui/menu"
 import { formatMoney } from "@/shared/utils/money"
 import { dayKey, formatDay } from "@/shared/utils/month"
-import { BillDialog } from "./BillDialog"
-import { dueWhen, frequencyLabel, useBills, useDeleteBill, useUpdateBill, type Bill, type BillGroup } from "./bills.api"
+import { RuleDialog } from "./RuleDialog"
+import { dueWhen, frequencyLabel, useBills, useDeleteRule, useUpdateRule, type BillGroup, type RecurringRule } from "./recurring.api"
 
 const TITLES: Record<BillGroup["key"], string> = {
   overdue: "Quá hạn",
@@ -24,10 +24,22 @@ const TITLES: Record<BillGroup["key"], string> = {
 
 const localDay = (date: string) => formatDay(dayKey(new Date(date)))
 
-type Ask = { bill: Bill; kind: "skip" | "delete" }
+/** Mở form thêm giao dịch điền sẵn, để sửa được số tiền của kỳ này trước khi ghi. */
+const payment = (bill: RecurringRule): TransactionDraft => ({
+  title: "Trả hoá đơn",
+  done: "Đã trả hoá đơn.",
+  walletId: bill.walletId,
+  categoryId: bill.categoryId,
+  amount: bill.amount,
+  note: bill.description,
+  billId: bill.id,
+  billDueDate: bill.nextRunDate,
+})
 
-function BillRow({ bill, options }: { bill: Bill; options: MenuOption[] }) {
-  const { openBill } = useTransactionDialog()
+type Ask = { bill: RecurringRule; kind: "skip" | "delete" }
+
+function BillRow({ bill, options }: { bill: RecurringRule; options: MenuOption[] }) {
+  const { openNew } = useTransactionDialog()
   return (
     <li className="flex items-center gap-2 rounded-2xl bg-card py-3 pr-2 pl-4 shadow-card">
       <div className="min-w-0 flex-1">
@@ -41,15 +53,15 @@ function BillRow({ bill, options }: { bill: Bill; options: MenuOption[] }) {
         <p className="text-xs text-muted">{[frequencyLabel(bill.frequency), bill.categoryName, bill.walletName].filter(Boolean).join(" • ")}</p>
         {bill.lastRunDate && <p className="text-xs text-muted">Kỳ gần nhất đã xong: {localDay(bill.lastRunDate)}</p>}
       </div>
-      {bill.isActive && <Button onClick={() => openBill(bill)}>Trả</Button>}
+      {bill.isActive && <Button onClick={() => openNew(payment(bill))}>Trả</Button>}
       <OptionMenu label={`Tuỳ chọn cho ${bill.description}`} options={options} />
     </li>
   )
 }
 
 function AskDialog({ ask: { bill, kind }, onClose }: { ask: Ask; onClose: () => void }) {
-  const update = useUpdateBill()
-  const remove = useDeleteBill()
+  const update = useUpdateRule()
+  const remove = useDeleteRule()
   const done = (text: string) => () => {
     toast.success(text)
     onClose()
@@ -81,14 +93,14 @@ function AskDialog({ ask: { bill, kind }, onClose }: { ask: Ask; onClose: () => 
 
 export function BillsPage() {
   const query = useBills()
-  const update = useUpdateBill()
-  const [editing, setEditing] = useState<{ bill?: Bill } | null>(null)
+  const update = useUpdateRule()
+  const [editing, setEditing] = useState<{ bill?: RecurringRule } | null>(null)
   const [ask, setAsk] = useState<Ask | null>(null)
 
-  const setActive = (bill: Bill, isActive: boolean) =>
+  const setActive = (bill: RecurringRule, isActive: boolean) =>
     update.mutate({ id: bill.id, input: { isActive } }, { onError: (error) => toast.error(errorMessage(error)) })
 
-  const optionsOf = (bill: Bill): MenuOption[] => [
+  const optionsOf = (bill: RecurringRule): MenuOption[] => [
     ...(bill.isActive ? [{ label: "Bỏ qua kỳ này", icon: <SkipForward />, onSelect: () => setAsk({ bill, kind: "skip" }) }] : []),
     { label: "Sửa hoá đơn", icon: <Pencil />, onSelect: () => setEditing({ bill }) },
     bill.isActive
@@ -138,7 +150,7 @@ export function BillsPage() {
           )
         }
       </QueryView>
-      {editing && <BillDialog existing={editing.bill} onClose={() => setEditing(null)} />}
+      {editing && <RuleDialog isBill existing={editing.bill} onClose={() => setEditing(null)} />}
       {ask && <AskDialog ask={ask} onClose={() => setAsk(null)} />}
     </>
   )

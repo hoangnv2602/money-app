@@ -101,6 +101,15 @@ public class TransactionController : ControllerBase
         [FromQuery] int month, [FromQuery] int year, [FromQuery] Guid? walletId) =>
         Ok(await _transactionService.GetCalendarAsync(month, year, walletId));
 
+    [HttpGet("debts")]
+    public async Task<ActionResult<DebtBookDto>> GetDebtBook() => Ok(await _transactionService.GetDebtBookAsync());
+
+    /// <summary>Các khoản với một người; bỏ trống tên để lấy những khoản chưa ghi tên.</summary>
+    [HttpGet("debts/items")]
+    public async Task<ActionResult<List<TransactionDto>>> GetDebtTransactions(
+        [FromQuery] string? name, [FromQuery] string? currency) =>
+        Ok(await _transactionService.GetDebtTransactionsAsync(name, currency));
+
     [HttpGet("{id:guid}")]
     [RequirePermission(PermissionDefinitions.Transactions.View)]
     [AllowCustomer]

@@ -104,7 +104,7 @@ export function TransactionsPage() {
             {({ items, total }) =>
               total === 0 ? (
                 <Card>
-                  <Empty action={<Button onClick={() => openNew(walletId)}>Thêm giao dịch</Button>}>
+                  <Empty action={<Button onClick={() => openNew({ walletId })}>Thêm giao dịch</Button>}>
                     Chưa có giao dịch nào trong tháng {month.month}/{month.year}.
                   </Empty>
                 </Card>

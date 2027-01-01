@@ -1,4 +1,5 @@
 export { useWallets, useWalletSummary, canWrite, isShared, type Wallet } from "./wallets.api"
+export { GoalsPage } from "./GoalsPage"
 export { WalletsPage } from "./WalletsPage"
 export { TotalBalance } from "./TotalBalance"
 export { WalletIcon } from "./WalletIcon"

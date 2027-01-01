@@ -4,7 +4,8 @@ import { useQuery } from "@tanstack/react-query"
 import { http } from "@/shared/lib/http"
 import { useWrite } from "@/shared/lib/useWrite"
 
-export interface Bill {
+/** Quy tắc lặp lại. Hoá đơn chỉ nhắc, còn giao dịch định kỳ thì server tự ghi khi tới hạn. */
+export interface RecurringRule {
   id: string
   walletId: string
   walletName?: string | null
@@ -13,19 +14,21 @@ export interface Bill {
   categoryName?: string | null
   description: string
   amount: number
+  transactionType: number
   frequency: number
   dayOfMonth?: number | null
   nextRunDate: string
   /** Âm là đã quá hạn. */
   daysUntilNextRun: number
   lastRunDate?: string | null
+  isBill: boolean
   isActive: boolean
 }
 
 export interface BillGroup {
   key: "overdue" | "soon" | "later" | "finished"
   totals: { currency: string; amount: number }[]
-  bills: Bill[]
+  bills: RecurringRule[]
 }
 
 /** Trùng số với `RecurrenceFrequency` bên api/. */
@@ -46,21 +49,28 @@ export const dueWhen = (days: number) =>
 
 export const useBills = () => useQuery({ queryKey: ["bills"], queryFn: () => http.get<BillGroup[]>("/recurring-transactions/bills") })
 
-export interface CreateBillInput {
+export const useRecurring = () =>
+  useQuery({
+    queryKey: ["recurring"],
+    queryFn: async () => (await http.get<RecurringRule[]>("/recurring-transactions")).filter((rule) => !rule.isBill),
+  })
+
+export interface CreateRuleInput {
   id: string
   description: string
   amount: number
   categoryId: string
   walletId: string
+  transactionType: number
+  isBill: boolean
   frequency: number
   startDate: string
   endDate?: string
 }
 
-export const useCreateBill = () =>
-  useWrite((input: CreateBillInput) => http.post<Bill>("/recurring-transactions", { ...input, transactionType: 2, isBill: true }))
+export const useCreateRule = () => useWrite((input: CreateRuleInput) => http.post<RecurringRule>("/recurring-transactions", input))
 
-export interface UpdateBillInput {
+export interface UpdateRuleInput {
   description?: string
   amount?: number
   frequency?: number
@@ -70,6 +80,6 @@ export interface UpdateBillInput {
   skipDueDate?: string
 }
 
-export const useUpdateBill = () =>
-  useWrite(({ id, input }: { id: string; input: UpdateBillInput }) => http.put<Bill>(`/recurring-transactions/${id}`, input))
-export const useDeleteBill = () => useWrite((id: string) => http.delete(`/recurring-transactions/${id}`))
+export const useUpdateRule = () =>
+  useWrite(({ id, input }: { id: string; input: UpdateRuleInput }) => http.put<RecurringRule>(`/recurring-transactions/${id}`, input))
+export const useDeleteRule = () => useWrite((id: string) => http.delete(`/recurring-transactions/${id}`))

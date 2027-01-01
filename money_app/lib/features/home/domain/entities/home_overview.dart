@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/utils/category_look.dart';
 import '../../../transaction/domain/entities/transaction.dart';
 
 /// Tổng số dư của một loại tiền. Cố ý không gộp các loại tiền vào một con số —
@@ -48,11 +49,14 @@ class CategorySpending extends Equatable {
   });
 
   factory CategorySpending.fromJson(Map<String, dynamic> json) {
+    final look = CategoryLook.of(json['categoryName'] as String?, json['categoryIcon'] as String?,
+        json['categoryColor'] as String?);
+
     return CategorySpending(
       categoryId: json['categoryId'] as String,
       categoryName: json['categoryName'] as String? ?? '',
-      icon: json['categoryIcon'] as String?,
-      color: json['categoryColor'] as String?,
+      icon: look.$1,
+      color: look.$2,
       amount: (json['amount'] as num).toDouble(),
       percent: (json['percent'] as num?)?.toDouble() ?? 0,
     );

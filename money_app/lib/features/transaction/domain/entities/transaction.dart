@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../../../core/utils/calendar_date.dart';
 import '../../../../core/locale/app_text.dart';
 import '../../../../core/locale/system_names.dart';
+import '../../../../core/utils/category_look.dart';
 
 /// Khớp với TransactionType phía API. transferOut/transferIn là hai vế của một lần
 /// chuyển tiền giữa hai ví — bị loại khỏi mọi thống kê thu/chi. adjustmentIncrease/
@@ -185,14 +186,20 @@ class Transaction extends Equatable {
   });
 
   factory Transaction.fromJson(Map<String, dynamic> json) {
+    final categoryName = json['categoryName'] as String?;
+    final look = categoryName == null
+        ? null
+        : CategoryLook.of(
+            categoryName, json['categoryIcon'] as String?, json['categoryColor'] as String?);
+
     return Transaction(
       id: json['id'] as String,
       walletId: json['walletId'] as String,
       walletName: json['walletName'] as String?,
       categoryId: json['categoryId'] as String?,
       categoryName: json['categoryName'] as String?,
-      categoryIcon: json['categoryIcon'] as String?,
-      categoryColor: json['categoryColor'] as String?,
+      categoryIcon: look?.$1,
+      categoryColor: look?.$2,
       description: json['description'] as String,
       amount: (json['amount'] as num).toDouble(),
       type: TransactionTypeExtension.fromValue(json['transactionType'] as int),

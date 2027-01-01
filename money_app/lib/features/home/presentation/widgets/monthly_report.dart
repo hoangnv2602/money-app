@@ -2,19 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/finance/finance_service.dart';
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
-import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
 import '../pages/report_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'top_spending.dart';
 import '../../../../core/widgets/money_text.dart';
 
-/// Tổng thu/chi của tháng, lấy từ `/transactions/overview` (gộp mọi ví).
+/// Tổng thu/chi của tháng, nằm trong thẻ số dư đầu trang nên chữ màu trắng, lấy từ `/transactions/overview` (gộp mọi ví).
 /// Hai vế chuyển tiền đã bị server loại khỏi các con số này.
 class MonthlyReport extends StatelessWidget {
-  const MonthlyReport({super.key});
+  /// False khi người dùng đang che số dư.
+  final bool showAmounts;
+
+  const MonthlyReport({super.key, this.showAmounts = true});
+
+  static final _secondary = Colors.white.withValues(alpha: 0.8);
 
   void _openReport(BuildContext context) {
     Navigator.push(
@@ -34,124 +37,89 @@ class MonthlyReport extends StatelessWidget {
         final overview = state is HomeLoaded ? state.overview : null;
         final currencyCode = overview?.currency ?? FinanceService.defaultCurrency;
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  overview == null
-                      ? l10n.reportThisMonth
-                      : l10n.reportForMonth(overview.month, overview.year),
-                  style: TextStyle(
-                    color: AppTheme.textPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () => _openReport(context),
-                  child: Text(
-                    l10n.viewReport,
-                    style: TextStyle(
-                      color: AppTheme.primaryColor,
-                      fontSize: 13,
+        final income = overview?.totalIncome ?? 0;
+        final expense = overview?.totalExpense ?? 0;
+        String money(double value) => overview == null
+            ? '…'
+            : showAmounts
+                ? AppMoneyFormat.currency(value, currencyCode)
+                : '●●●●●●';
+
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _openReport(context),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      overview == null
+                          ? l10n.reportThisMonth
+                          : l10n.reportForMonth(overview.month, overview.year),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 8),
+                  Text(l10n.viewReport, style: TextStyle(color: _secondary, fontSize: 13)),
+                  Icon(Icons.chevron_right, color: _secondary, size: 18),
+                ],
+              ),
+              const SizedBox(height: 12),
+              // Mỗi số một dòng: xếp hai cột thì số tiền hàng trăm triệu không đủ chỗ.
+              _row(Icons.south_west, l10n.totalIncome, money(income)),
+              const SizedBox(height: 8),
+              _row(Icons.north_east, l10n.totalSpentLabel, money(expense)),
+              if (income > 0) ...[
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: (expense / income).clamp(0.0, 1.0),
+                    minHeight: 6,
+                    backgroundColor: Colors.white.withValues(alpha: 0.2),
+                    valueColor: const AlwaysStoppedAnimation(Colors.white),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  expense > income
+                      ? '${l10n.overspent} ${money(expense - income)}'
+                      : l10n.percentOfIncomeSpent((expense / income * 100).toStringAsFixed(0)),
+                  style: TextStyle(color: _secondary, fontSize: 12),
                 ),
               ],
-            ),
-            const SizedBox(height: 8),
-            GestureDetector(
-              onTap: () => _openReport(context),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: AppTheme.cardDecoration,
-                child: state is HomeLoading
-                    ? const Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(24),
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          MoneyRow(
-                            label: l10n.totalSpentLabel,
-                            amount: AppMoneyFormat.currency(
-                              overview?.totalExpense ?? 0,
-                              currencyCode,
-                            ),
-                            color: AppTheme.errorColor,
-                          ),
-                          const SizedBox(height: 8),
-                          MoneyRow(
-                            label: l10n.totalIncome,
-                            amount: AppMoneyFormat.currency(
-                              overview?.totalIncome ?? 0,
-                              currencyCode,
-                            ),
-                            color: AppTheme.successColor,
-                          ),
-                          Divider(height: 21, color: AppTheme.borderColor),
-                          _buildNetRow(l10n, overview, currencyCode),
-                        ],
-                      ),
-              ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );
   }
 
-  /// Chênh lệch thu - chi, kèm thanh thể hiện tỷ lệ chi trên thu.
-  Widget _buildNetRow(
-    AppLocalizations l10n,
-    HomeOverview? overview,
-    String currencyCode,
-  ) {
-    final income = overview?.totalIncome ?? 0;
-    final expense = overview?.totalExpense ?? 0;
-    final net = overview?.netAmount ?? 0;
-
-    // Chưa có khoản thu nào thì không tính được tỷ lệ; để thanh đầy nếu đã tiêu.
-    final ratio = income <= 0
-        ? (expense > 0 ? 1.0 : 0.0)
-        : (expense / income).clamp(0.0, 1.0);
-    final isOverspent = net < 0;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        MoneyRow(
-          label: isOverspent ? l10n.overspent : l10n.remainingThisMonth,
-          amount: AppMoneyFormat.currency(net.abs(), currencyCode),
-          color: isOverspent ? AppTheme.errorColor : AppTheme.textPrimary,
-        ),
-        const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            value: ratio,
-            minHeight: 8,
-            backgroundColor: AppTheme.borderColor,
-            valueColor: AlwaysStoppedAnimation(
-              isOverspent ? AppTheme.errorColor : AppTheme.primaryColor,
+  Widget _row(IconData icon, String label, String amount) => Row(
+        children: [
+          Icon(icon, size: 16, color: _secondary),
+          const SizedBox(width: 6),
+          Text(label, style: TextStyle(color: _secondary, fontSize: 14)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: MoneyText(
+                amount,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          income <= 0
-              ? l10n.noIncomeRecordedThisMonth
-              : l10n.percentOfIncomeSpent((ratio * 100).toStringAsFixed(0)),
-          style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
-        ),
-      ],
-    );
-  }
+        ],
+      );
 }

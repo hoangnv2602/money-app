@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/picker_pill.dart';
@@ -157,6 +158,8 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// thì nó bị gắn vào nhiều danh sách và đọc `position` sẽ ném lỗi.
   final Map<int, ScrollController> _scrollControllers = {};
 
+  final _headerCollapsed = ValueNotifier(false);
+
   /// Mỗi kỳ là một tab; vuốt ngang để chuyển kỳ, chạm nhãn cũng được.
   /// Danh sách tab cuộn ngang nên không bị giới hạn ba mục như trước.
   // Không `final`: dựng lại mỗi khi số kỳ đổi theo dữ liệu.
@@ -266,6 +269,7 @@ class _TransactionListPageState extends State<TransactionListPage>
     _balanceChanges?.cancel();
     _disposeTabController(_periodTabController);
     _searchController.dispose();
+    _headerCollapsed.dispose();
     for (final controller in _scrollControllers.values) {
       controller.dispose();
     }
@@ -333,6 +337,8 @@ class _TransactionListPageState extends State<TransactionListPage>
     // trang kề mà cũng gọi thì nối dữ liệu vào nhầm kỳ.
     if (period != _periodIndex || !controller.hasClients) return;
 
+    _updateHeader(controller.position);
+
     if (controller.position.pixels >= controller.position.maxScrollExtent - 300) {
       _transactionCubit.loadMore();
     }
@@ -389,6 +395,7 @@ class _TransactionListPageState extends State<TransactionListPage>
 
   void _selectPeriod(int index) {
     setState(() => _periodIndex = index.clamp(0, _periodCount - 1));
+    _headerCollapsed.value = false;
     _loadTransactions();
   }
 
@@ -442,9 +449,9 @@ class _TransactionListPageState extends State<TransactionListPage>
                     : (_searching ? _buildSearchBar(l10n) : _buildHeaderBar(l10n)),
               ),
 
-              _buildBalanceSection(l10n),
+              _collapsible(_buildBalanceSection(l10n)),
               _buildPeriodBar(),
-              _buildSummary(l10n),
+              _collapsible(_buildSummary(l10n)),
               if (_typeFilter != TransactionTypeFilter.all)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
@@ -485,6 +492,29 @@ class _TransactionListPageState extends State<TransactionListPage>
       }
     }
     return l10n.selectedWalletFallback;
+  }
+
+  /// Cuộn xuống đọc sổ thì thu lại, nhường nửa màn hình cho danh sách.
+  Widget _collapsible(Widget child) => ValueListenableBuilder(
+        valueListenable: _headerCollapsed,
+        child: child,
+        builder: (_, collapsed, child) => AnimatedSize(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          alignment: Alignment.topCenter,
+          child: collapsed ? const SizedBox(width: double.infinity) : child,
+        ),
+      );
+
+  void _updateHeader(ScrollPosition position) {
+    // Sổ ngắn mà thu lại thì hết chỗ cuộn, phần đầu sẽ bật ra thụt vào liên tục.
+    if (position.pixels <= 8 || position.maxScrollExtent < 600) {
+      _headerCollapsed.value = false;
+    } else if (position.userScrollDirection == ScrollDirection.reverse && position.pixels > 60) {
+      _headerCollapsed.value = true;
+    } else if (position.userScrollDirection == ScrollDirection.forward) {
+      _headerCollapsed.value = false;
+    }
   }
 
   Widget _buildPeriodBar() => PeriodBar(
@@ -1018,8 +1048,8 @@ class _TransactionListPageState extends State<TransactionListPage>
 
   /// Tổng thu/chi của kỳ đang xem, nằm ngay dưới thanh kỳ.
   ///
-  /// Đặt ở phần đầu cố định chứ không nằm trong danh sách cuộn: đây là con số người
-  /// dùng mở màn hình lên để xem, cuộn xuống một chút là mất thì phải cuộn ngược lại.
+  /// Không nằm trong danh sách cuộn: kéo ngược lên một chút là hiện lại, không phải cuộn về
+  /// tận đầu sổ mới thấy con số này. Xem [_collapsible].
   Widget _buildSummary(AppLocalizations l10n) {
     return BlocBuilder<OverviewDisplayModeCubit, OverviewDisplayMode>(
       bloc: sl<OverviewDisplayModeCubit>(),
@@ -1090,7 +1120,7 @@ class _TransactionListPageState extends State<TransactionListPage>
           const SizedBox(height: 6),
           _buildTransferRow(l10n, loaded, unit),
         ],
-        if (loaded != null && loaded.hasAdjustments) ...[
+        if (loaded != null && loaded.totalAdjustmentIncrease != loaded.totalAdjustmentDecrease) ...[
           const SizedBox(height: 6),
           _buildAdjustmentRow(l10n, loaded, unit),
         ],

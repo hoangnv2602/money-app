@@ -342,6 +342,9 @@ class _MetricComparison extends StatelessWidget {
       );
     }
 
+    // Kỳ này chưa có gì: "giảm 100%" ngay mùng 1 không nói lên điều gì.
+    if (currentValue <= 0) return const SizedBox.shrink();
+
     final change = (currentValue - previousValue) / previousValue * 100;
     final increased = change > 0;
     final isGood = increased == increaseIsGood;

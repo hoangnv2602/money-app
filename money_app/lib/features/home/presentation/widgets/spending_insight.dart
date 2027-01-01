@@ -24,7 +24,10 @@ class SpendingInsight extends StatelessWidget {
         final overview = state is HomeLoaded ? state.overview : null;
         final currencyCode = overview?.currency ?? FinanceService.defaultCurrency;
 
-        return Column(
+        // Đầu tháng chưa chi gì thì bỏ cả khối, một ô trống chỉ đẩy phần có ích xuống dưới.
+        if (overview == null || overview.totalExpense <= 0) return const SizedBox.shrink();
+
+        return Padding(padding: const EdgeInsets.only(bottom: 24), child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -56,7 +59,7 @@ class SpendingInsight extends StatelessWidget {
               child: _buildContent(context, l10n, state, overview, currencyCode),
             ),
           ],
-        );
+        ));
       },
     );
   }
@@ -65,7 +68,7 @@ class SpendingInsight extends StatelessWidget {
     BuildContext context,
     AppLocalizations l10n,
     HomeState state,
-    HomeOverview? overview,
+    HomeOverview overview,
     String currencyCode,
   ) {
     if (state is HomeLoading) {
@@ -73,18 +76,6 @@ class SpendingInsight extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.all(24),
           child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-      );
-    }
-
-    if (overview == null || overview.totalExpense <= 0) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        child: Center(
-          child: Text(
-            l10n.notEnoughDataThisMonth,
-            style: TextStyle(color: AppTheme.textSecondary),
-          ),
         ),
       );
     }

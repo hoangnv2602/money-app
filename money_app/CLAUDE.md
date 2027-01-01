@@ -102,6 +102,9 @@ và nhận 400 từ mọi endpoint.
 - Kiểu dáng chung nằm trong `AppTheme`, màn hình **đừng khai lại**: thanh tiêu đề, nút, bảng trượt (có sẵn thanh kéo), hộp thoại. Thẻ
   dùng `AppTheme.cardDecoration` (không viền, không bóng), nút Lưu của form dùng `FormSaveBar`, tiêu đề bảng trượt `SheetHeader`, danh sách
   trống `EmptyState`, lỗi tải `LoadError`, ô chọn ví ở đầu màn `PickerPill`, thanh kỳ `PeriodBar`/`PeriodStepper`, nút tròn `CircleIconButton`.
+- Trong danh sách giao dịch chỉ tiền vào có màu xanh, tiền ra để màu chữ thường: gần như dòng nào cũng là chi, tô đỏ hết thì không còn gì nổi bật.
+- Icon và màu danh mục lấy qua `CategoryLook.of` ở chỗ đọc dữ liệu: danh mục nhập từ app khác chưa có hình thì đoán theo tên.
+- Khối nào ở Tổng quan chưa có dữ liệu thì ẩn hẳn, đừng để ô trống. Nút cộng mở thẳng form ghi giao dịch, nhấn giữ mới ra menu.
 - Nút, đường dẫn và icon menu chỉ dùng `primaryColor`. Xanh lá và đỏ chỉ dành cho tiền vào, tiền ra (đỏ thêm cho việc xoá). Nhãn viết hoa chữ đầu câu, không viết hoa từng từ.
 - Font: Roboto đóng gói trong `assets/fonts/`, khai báo ở `pubspec.yaml`, bật ở `AppTheme.theme`.
   Không có bản SemiBold nên `FontWeight.w600` render ra Bold.

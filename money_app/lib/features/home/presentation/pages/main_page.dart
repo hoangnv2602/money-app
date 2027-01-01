@@ -41,12 +41,10 @@ import '../widgets/daily_allowance_card.dart';
 import '../widgets/recent_transactions.dart';
 import '../widgets/quick_actions.dart';
 import '../widgets/spending_insight.dart';
-import '../widgets/monthly_report.dart';
 import '../widgets/insight_comparison.dart';
 import '../widgets/top_spending.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/sync/services/connectivity_service.dart';
-import '../../../subscription/presentation/pages/subscription_page.dart';
 import '../../../quick_entry/presentation/quick_entry_sheet.dart';
 import '../../../event/domain/repositories/event_repository.dart';
 import '../../../event/presentation/cubit/travel_mode_cubit.dart';
@@ -392,6 +390,11 @@ class _MainPageState extends State<MainPage> {
     if (mounted) await _reload();
   }
 
+  Future<void> _openTransfer() async {
+    await showFullScreenSheet(context: context, builder: (_) => const TransferPage());
+    if (mounted) await _reload();
+  }
+
   Future<void> _openQuickEntry() async {
     final result = await showQuickEntrySheet(context);
     if (!mounted) return;
@@ -447,7 +450,9 @@ class _MainPageState extends State<MainPage> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () => _showAddTransactionSheet(context),
+          onTap: () => _openAddTransaction(context),
+          // Chuyển tiền, định kỳ, quét hoá đơn: có lối tắt ở Tổng quan, đây chỉ là đường tắt thêm.
+          onLongPress: () => _showAddTransactionSheet(context),
           borderRadius: BorderRadius.circular(25),
           // Máy bay báo giao dịch mới đang tự vào một sự kiện.
           child: BlocBuilder<TravelModeCubit, String?>(
@@ -484,23 +489,12 @@ class _MainPageState extends State<MainPage> {
                   l10n.navTransactionSingular,
                   () {
                     Navigator.pop(ctx);
-                    showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      isDismissible: false,
-                      enableDrag: false,
-                      backgroundColor: Colors.transparent,
-                      showDragHandle: false,
-                      builder: (_) => const AddTransactionSheet(),
-                    ).then((_) => _reload());
+                    _openAddTransaction(context);
                   },
                 ),
                 _buildAddOption(Icons.swap_horiz, l10n.transfer, () {
                   Navigator.pop(ctx);
-                  showFullScreenSheet(
-                    context: context,
-                    builder: (_) => const TransferPage(),
-                  ).then((_) => _reload());
+                  _openTransfer();
                 }),
                 _buildAddOption(Icons.repeat, l10n.recurringShort, () {
                   Navigator.pop(ctx);
@@ -590,24 +584,24 @@ class _MainPageState extends State<MainPage> {
                 const CreditDueBanner(),
                 BillDueBanner(onOpen: () => _openPage(const BillListPage())),
                 BankInboxBanner(onOpen: () => _openPage(const BankInboxPage())),
-                QuickActions(
+                BlocBuilder<AssistantStatusCubit, AssistantStatus>(
+                  bloc: sl<AssistantStatusCubit>(),
+                  builder: (_, status) => QuickActions(
                   onQuickEntry: _openQuickEntry,
                   onGoals: () => _openPage(const SavingsGoalListPage()),
-                  onReminders: () => _openPage(const ReminderListPage()),
-                  onSubscription: () => _openPage(const SubscriptionPage()),
+                  onTransfer: _openTransfer,
+                  onRecurring: () => _openPage(const RecurringTransactionListPage()),
+                  onScan: status.isAvailable ? _scanReceipt : null,
                 ),
-                const SizedBox(height: 24),
-                const SpendingInsight(),
-                const SizedBox(height: 24),
-                const MonthlyReport(),
-                const SizedBox(height: 24),
-                const InsightComparison(),
-                const SizedBox(height: 24),
-                const TopSpending(),
+                ),
                 const SizedBox(height: 24),
                 RecentTransactions(
                   onViewAll: () => setState(() => _currentIndex = 1),
                 ),
+                const SizedBox(height: 24),
+                const TopSpending(),
+                const SpendingInsight(),
+                const InsightComparison(),
                 const SizedBox(height: 24),
               ],
             ),

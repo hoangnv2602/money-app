@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/utils/category_look.dart';
 import '../../domain/entities/transaction.dart';
 import '../../../../core/utils/map_in_chunks.dart';
 import '../../../../core/utils/money.dart';
@@ -144,14 +145,16 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
     final wallet = names.wallets[row.walletId];
     final permission = wallet?.sharePermission;
 
+    final look = category == null ? null : CategoryLook.of(category.name, category.icon, category.color);
+
     return Transaction(
       id: row.transactionId,
       walletId: row.walletId,
       walletName: wallet?.name,
       categoryId: row.categoryId,
       categoryName: category?.name,
-      categoryIcon: category?.icon,
-      categoryColor: category?.color,
+      categoryIcon: look?.$1,
+      categoryColor: look?.$2,
       description: row.description,
       amount: Money.fromStorage(row.amount),
       type: TransactionTypeExtension.fromValue(row.transactionType),

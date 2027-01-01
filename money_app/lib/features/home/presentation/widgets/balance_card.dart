@@ -10,6 +10,7 @@ import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../../wallet/presentation/pages/wallet_overview_page.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../cubit/home_cubit.dart';
+import 'monthly_report.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
 
@@ -33,6 +34,8 @@ class BalanceCard extends StatefulWidget {
 
 class _BalanceCardState extends State<BalanceCard> {
   static const double _walletCardWidth = 142;
+
+  static final _heroSecondary = Colors.white.withValues(alpha: 0.8);
 
   bool _isBalanceVisible = true;
 
@@ -58,96 +61,118 @@ class _BalanceCardState extends State<BalanceCard> {
             return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  // Đậm hơn màu chính một bậc để chữ trắng đọc rõ.
+                  gradient: const LinearGradient(
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.bottomEnd,
+                    colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+                  ),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                // Nói rõ vì sao con số này nhỏ hơn tổng ở màn sổ giao dịch.
-                                excludedCount > 0
-                                    ? l10n.totalBalanceExcluding(excludedCount)
-                                    : l10n.totalBalance,
-                                style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      // Nói rõ vì sao con số này nhỏ hơn tổng ở màn sổ giao dịch.
+                                      excludedCount > 0
+                                          ? l10n.totalBalanceExcluding(excludedCount)
+                                          : l10n.totalBalance,
+                                      style: TextStyle(color: _heroSecondary, fontSize: 13),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  GestureDetector(
+                                    onTap: () => _showBalanceHelp(context),
+                                    child: Icon(
+                                      Icons.help_outline,
+                                      color: _heroSecondary,
+                                      size: 14,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                            const SizedBox(width: 4),
-                            GestureDetector(
-                              onTap: () => _showBalanceHelp(context),
-                              child: Icon(
-                                Icons.help_outline,
-                                color: AppTheme.textSecondary,
-                                size: 14,
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: MoneyText(
+                                      // Chưa có số thì không hiện "0 đ": trông như mất hết tiền.
+                                      overview == null
+                                          ? '…'
+                                          : _isBalanceVisible
+                                              ? AppMoneyFormat.currency(totalBalance, overview.currency)
+                                              : '●●●●●●●●',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 30,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                  GestureDetector(
+                                    onTap: () => setState(() => _isBalanceVisible = !_isBalanceVisible),
+                                    child: Padding(
+                                      padding: const EdgeInsetsDirectional.only(start: 8),
+                                      child: Icon(
+                                        _isBalanceVisible
+                                            ? Icons.visibility_off_outlined
+                                            : Icons.visibility_outlined,
+                                        color: _heroSecondary,
+                                        size: 22,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Flexible(
-                              child: MoneyText(
-                                // Chưa có số thì không hiện "0 đ": trông như mất hết tiền.
-                                overview == null
-                                    ? '…'
-                                    : _isBalanceVisible
-                                        ? AppMoneyFormat.currency(totalBalance, overview.currency)
-                                        : '●●●●●●●●',
-                                style: TextStyle(
-                                  color: AppTheme.textPrimary,
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: () => setState(() => _isBalanceVisible = !_isBalanceVisible),
-                              child: Padding(
-                                padding: const EdgeInsetsDirectional.only(start: 8),
-                                child: Icon(
-                                  _isBalanceVisible
-                                      ? Icons.visibility_off_outlined
-                                      : Icons.visibility_outlined,
-                                  color: AppTheme.textSecondary,
-                                  size: 22,
-                                ),
-                              ),
-                            ),
-                          ],
+                        const SizedBox(width: 8),
+                        CircleIconButton(
+                          onDark: true,
+                          icon: Icons.search,
+                          tooltip: l10n.searchTransactionsTooltip,
+                          onPressed: widget.onSearch,
+                        ),
+                        const SizedBox(width: 4),
+                        CircleIconButton(
+                          onDark: true,
+                          icon: Icons.notifications_outlined,
+                          tooltip: l10n.remindersTitle,
+                          onPressed: widget.onReminders,
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  CircleIconButton(
-                    icon: Icons.search,
-                    tooltip: l10n.searchTransactionsTooltip,
-                    onPressed: widget.onSearch,
-                  ),
-                  const SizedBox(width: 4),
-                  CircleIconButton(
-                    icon: Icons.notifications_outlined,
-                    tooltip: l10n.remindersTitle,
-                    onPressed: widget.onReminders,
-                  ),
-                ],
-              ),
-              // Ví ngoại tệ hiện thành dòng riêng — không quy đổi vì app không có tỷ giá.
-              if (_isBalanceVisible && otherBalances.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    otherBalances
-                        .map((b) => AppMoneyFormat.leftToRight('${AppMoneyFormat.decimal(b.total)} ${b.currency}'))
-                        .join('  •  '),
-                    style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
-                  ),
+                    // Ví ngoại tệ hiện thành dòng riêng — không quy đổi vì app không có tỷ giá.
+                    if (_isBalanceVisible && otherBalances.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          otherBalances
+                              .map((b) => AppMoneyFormat.leftToRight('${AppMoneyFormat.decimal(b.total)} ${b.currency}'))
+                              .join('  •  '),
+                          style: TextStyle(color: _heroSecondary, fontSize: 13),
+                        ),
+                      ),
+                    Divider(height: 33, color: Colors.white.withValues(alpha: 0.2)),
+                    MonthlyReport(showAmounts: _isBalanceVisible),
+                  ],
                 ),
-              const SizedBox(height: 16),
+              ),
+              const SizedBox(height: 20),
               ?widget.betweenBalanceAndWallets,
               // My wallets section
               Row(

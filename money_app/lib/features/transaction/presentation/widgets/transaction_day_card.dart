@@ -235,7 +235,7 @@ class _NetText extends StatelessWidget {
           fontWeight: FontWeight.w600,
           color: neutral
               ? AppTheme.textSecondary
-              : (amount >= 0 ? AppTheme.successColor : AppTheme.errorColor),
+              : (amount >= 0 ? AppTheme.successColor : AppTheme.textPrimary),
         ),
       );
 }
@@ -262,11 +262,11 @@ class _TypeIcon extends StatelessWidget {
     final color = _colorOf(transaction);
 
     return Container(
-      width: 36,
-      height: 36,
+      width: 40,
+      height: 40,
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Icon(
         transaction.isTransfer
@@ -275,7 +275,7 @@ class _TypeIcon extends StatelessWidget {
                 ? Icons.tune
                 : categoryIcon(transaction.categoryIcon),
         color: color,
-        size: 18,
+        size: 20,
       ),
     );
   }
@@ -347,7 +347,7 @@ class TransactionRow extends StatelessWidget {
                 // Khoản đứng ngoài thu chi để màu trung tính.
                 color: tx.isTransfer || tx.isAdjustment || tx.excludeFromReport
                     ? AppTheme.textSecondary
-                    : (isOutgoing ? AppTheme.errorColor : AppTheme.successColor),
+                    : (isOutgoing ? AppTheme.textPrimary : AppTheme.successColor),
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),

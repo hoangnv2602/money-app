@@ -18,8 +18,8 @@ void main() {
         body: QuickActions(
           onQuickEntry: () => tapped.add('ghi-nhanh'),
           onGoals: () => tapped.add('muc-tieu'),
-          onReminders: () => tapped.add('nhac-nho'),
-          onSubscription: () => tapped.add('goi-pro'),
+          onTransfer: () => tapped.add('chuyen-tien'),
+          onRecurring: () => tapped.add('dinh-ky'),
         ),
       ),
     ));
@@ -29,12 +29,12 @@ void main() {
     final tapped = <String>[];
     await pumpActions(tester, tapped);
 
-    for (final label in ['Ghi nhanh', 'Mục tiêu', 'Nhắc nhở', 'Gói Pro']) {
+    for (final label in ['Ghi nhanh', 'Mục tiêu', 'Chuyển tiền', 'Định kỳ']) {
       await tester.tap(find.text(label));
       await tester.pump();
     }
 
-    expect(tapped, ['ghi-nhanh', 'muc-tieu', 'nhac-nho', 'goi-pro']);
+    expect(tapped, ['ghi-nhanh', 'muc-tieu', 'chuyen-tien', 'dinh-ky']);
   });
 
   testWidgets('nhãn viết tiếng Việt', (tester) async {
@@ -45,6 +45,6 @@ void main() {
       expect(find.text(english), findsNothing);
     }
 
-    expect(find.text('Thao tác nhanh'), findsOneWidget);
+    expect(find.text('Ghi nhanh'), findsOneWidget);
   });
 }

@@ -119,7 +119,7 @@ class RecentTransactions extends StatelessWidget {
         : tx.isAdjustment
             ? Icons.tune
             : categoryIcon(tx.categoryIcon);
-    final color = _parseColor(tx.categoryColor, tx.isTransfer);
+    final color = tx.isTransfer ? Colors.blueGrey : parseCategoryColor(tx.categoryColor);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -133,7 +133,7 @@ class RecentTransactions extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: color, size: 20),
             ),
@@ -197,16 +197,7 @@ class RecentTransactions extends StatelessWidget {
   /// Chuyển tiền và điều chỉnh số dư mang màu trung tính vì không phải thu hay chi.
   Color _amountColor(Transaction tx) {
     if (tx.isTransfer || tx.isAdjustment) return AppTheme.textSecondary;
-    return tx.type.isOutgoing ? AppTheme.errorColor : AppTheme.successColor;
+    return tx.type.isOutgoing ? AppTheme.textPrimary : AppTheme.successColor;
   }
 
-  Color _parseColor(String? hex, bool isTransfer) {
-    if (isTransfer) return Colors.blueGrey;
-    if (hex == null || hex.isEmpty) return Colors.grey;
-    try {
-      return Color(int.parse(hex.replaceFirst('#', '0xFF')));
-    } catch (_) {
-      return Colors.grey;
-    }
-  }
 }

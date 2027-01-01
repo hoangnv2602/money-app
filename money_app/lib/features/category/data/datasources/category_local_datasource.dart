@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/utils/category_look.dart';
 import '../../../../core/utils/vietnamese_text.dart';
 import '../../domain/entities/category.dart';
 
@@ -41,8 +42,8 @@ class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
           (row) => Category(
             id: row.categoryId,
             name: row.name,
-            icon: row.icon ?? 'category',
-            color: row.color ?? '#94A3B8',
+            icon: CategoryLook.of(row.name, row.icon, row.color).$1,
+            color: CategoryLook.of(row.name, row.icon, row.color).$2,
             type: row.type,
             // Trước đây quên đọc lại hai trường này, nên danh mục cache lúc nào cũng
             // rơi vào thẻ "Khác" và không bao giờ thấy được cây cha/con.

@@ -34,7 +34,10 @@ class TopSpending extends StatelessWidget {
         final items = overview?.topSpending ?? const <CategorySpending>[];
         final currencyCode = overview?.currency ?? FinanceService.defaultCurrency;
 
-        return Column(
+        // Đầu tháng chưa chi gì thì bỏ cả khối, một ô trống chỉ đẩy phần có ích xuống dưới.
+        if (items.isEmpty) return const SizedBox.shrink();
+
+        return Padding(padding: const EdgeInsets.only(bottom: 24), child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -68,7 +71,7 @@ class TopSpending extends StatelessWidget {
               child: _buildContent(context, l10n, state, items, currencyCode),
             ),
           ],
-        );
+        ));
       },
     );
   }
@@ -85,18 +88,6 @@ class TopSpending extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.all(24),
           child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-      );
-    }
-
-    if (items.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        child: Center(
-          child: Text(
-            l10n.noExpensesThisMonth,
-            style: TextStyle(color: AppTheme.textSecondary),
-          ),
         ),
       );
     }

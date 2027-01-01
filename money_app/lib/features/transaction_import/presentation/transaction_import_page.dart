@@ -11,6 +11,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_date_format.dart';
 import '../../../core/utils/app_log.dart';
 import '../../../core/utils/app_money_format.dart';
+import '../../../core/utils/category_look.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/form_card.dart';
 import '../../../core/widgets/form_save_bar.dart';
@@ -232,8 +233,8 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
       final category = await sl<CategoryRepository>().createCategory(
         CreateCategoryRequest(
           name: group.newName,
-          icon: 'category',
-          color: '#6366F1',
+          icon: CategoryLook.of(group.newName, null, null).$1,
+          color: CategoryLook.of(group.newName, null, null).$2,
           categoryGroupId: parent.id,
           transactionType: type,
         ),

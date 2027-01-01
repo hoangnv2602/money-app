@@ -1,6 +1,7 @@
 "use client"
 
 import { Check } from "lucide-react"
+import { useAssistantStatus } from "@/modules/assistant"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
 import { errorMessage } from "@/shared/lib/http"
@@ -13,7 +14,14 @@ const duration = (days: number) => (days >= 365 ? "năm" : days >= 28 && days <=
 
 function PlanCard({ plan, current, disabled, onBuy }: { plan: Plan; current: boolean; disabled: boolean; onBuy: () => void }) {
   const price = plan.discountedPrice ?? plan.price
-  const perks = [`${plan.maxDevices} thiết bị cùng lúc`, "Không giới hạn số ví", "Tự tạo danh mục chi"]
+  const hasAi = useAssistantStatus().data?.isAvailable
+  const perks = [
+    `${plan.maxDevices} thiết bị cùng lúc`,
+    "Không giới hạn số ví",
+    "Tự tạo danh mục chi",
+    "Tự nhận giao dịch từ ngân hàng",
+    ...(hasAi ? ["Quét hoá đơn và trợ lý AI"] : []),
+  ]
   return (
     <Card className="flex flex-col gap-4">
       <div>

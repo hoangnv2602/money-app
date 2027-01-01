@@ -287,6 +287,7 @@ Phí chuyển tiền là một khoản chi riêng, ghi sau khi chuyển xong; s�
 - Chuyển ví trong file được ghi thành **điều chỉnh số dư**, vì hai vế phải do server ghép.
 - File Money Lover (UTF-16, ngăn bằng tab) không có cột loại giao dịch: chuyển ví nhận ra bằng tên danh mục
   (`_transferCategories`, bản web là `TRANSFER_CATEGORIES`).
+- File không ghi danh mục cha, nên danh mục tạo lúc nhập được gắn cha theo tên (`ImportCategoryParent`, bản web là `importCategoryParent.ts`).
 - Bản web có bản sao của bốn bước này ở `web-app/src/modules/data-files/`, sửa quy tắc thì sửa cả hai.
 - Tên người gần giống người đã có (`ImportPersonMatch`, bản web là `importPeople.ts`) thì hỏi ở bước xem trước, mặc định giữ nguyên tên trong file.
 - Ghi nhiều bản ghi một lượt thì dùng `SyncDao.queueNew` trong một database transaction.

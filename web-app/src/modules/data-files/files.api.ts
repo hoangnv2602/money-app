@@ -7,6 +7,7 @@ import { http } from "@/shared/lib/http"
 import { t } from "@/shared/lib/i18n"
 import { TransactionType } from "@/shared/lib/transactionType"
 import { useWrite } from "@/shared/lib/useWrite"
+import { parentForImport } from "./importCategoryParent"
 import type { ImportPlan, PlannedTransaction } from "./importPlan"
 
 /** Cả sổ trong một lần, để đổi lựa chọn là thấy ngay số giao dịch. */
@@ -59,12 +60,15 @@ async function createCategories(plan: ImportPlan, groups: CategoryGroup[], idOf:
     if (group.category) continue
     const type = group.isOutgoing ? TransactionType.Expense : TransactionType.Income
     const parent = groups.find((item) => item.categories.some((category) => category.transactionType === type))
+    const family = parentForImport(group.newName, type, groups)
     const category = await http.post<Category>("/categories", {
       id: idOf(`category:${group.key}`),
       name: group.newName,
       icon: "category",
       color: "#6366F1",
-      categoryGroupId: parent?.id,
+      // Con phải cùng nhóm với cha, không thì server từ chối.
+      categoryGroupId: family?.categoryGroupId ?? parent?.id,
+      parentCategoryId: family?.id,
       transactionType: type,
     })
     created.set(group.key, category)

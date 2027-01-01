@@ -124,11 +124,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  // Thanh tiêu đề cũng có nút ba chấm, nên phải tìm đúng nút trong danh sách.
-  final rowMenu = find.descendant(
-    of: find.byType(ListView),
-    matching: find.byIcon(Icons.more_vert),
-  );
+  // Thanh tiêu đề cũng có nút ba chấm, nên phải tìm đúng nút trong dòng của danh mục.
+  Finder rowMenu(String name) => find.descendant(
+        of: find.widgetWithText(ListTile, name),
+        matching: find.byIcon(Icons.more_vert),
+      );
 
   testWidgets('đổi khoản chi/khoản thu trong nút ba chấm', (tester) async {
     await pump(tester, const CategoryListPage());
@@ -186,10 +186,10 @@ void main() {
   testWidgets('danh mục có sẵn chỉ chọn được ví dùng nó, không sửa hay xoá được', (tester) async {
     await pump(tester, const CategoryListPage());
 
-    expect(find.text('Có sẵn'), findsNWidgets(2), reason: 'tiêu đề mục và tên danh mục');
-    expect(rowMenu, findsNWidgets(2));
+    expect(find.text('Có sẵn'), findsNWidgets(2), reason: 'tên danh mục và ghi chú bên dưới');
+    expect(rowMenu('Của tôi'), findsOneWidget);
 
-    await tester.tap(rowMenu.last);
+    await tester.tap(rowMenu('Có sẵn'));
     await tester.pumpAndSettle();
     expect(find.text('Dùng ở ví nào'), findsOneWidget);
     for (final action in ['Sửa', 'Xoá', 'Gộp vào danh mục khác', 'Ẩn']) {
@@ -203,7 +203,7 @@ void main() {
     await pump(tester, const CategoryListPage());
 
     Future<void> choose(String answer) async {
-      await tester.tap(rowMenu.first);
+      await tester.tap(rowMenu('Của tôi'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Gộp vào danh mục khác'));
       await tester.pumpAndSettle();
@@ -227,7 +227,7 @@ void main() {
         const AppException('Danh mục đang được dùng', code: 'INVALID_OPERATION');
     await pump(tester, const CategoryListPage());
 
-    await tester.tap(rowMenu.first);
+    await tester.tap(rowMenu('Của tôi'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Xoá'));
     await tester.pumpAndSettle();

@@ -30,6 +30,7 @@ import '../domain/import_category_group.dart';
 import '../domain/import_field.dart';
 import '../domain/import_issue.dart';
 import '../domain/import_person_match.dart';
+import '../domain/import_category_parent.dart';
 import '../domain/import_plan.dart';
 import '../domain/import_row.dart';
 import '../domain/import_row_parser.dart';
@@ -230,12 +231,17 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
       final parent = groups.where((g) => g.types.contains(type)).firstOrNull;
       if (parent == null) throw AppException(l10n.importNoGroup);
 
+      // Con phải cùng nhóm với cha, không thì server từ chối.
+      final family = ImportCategoryParent.of(group.newName, type: type, categories: _categories);
+      final familyGroup = family == null ? null : groups.where((g) => g.name == family.groupName).firstOrNull;
+
       final category = await sl<CategoryRepository>().createCategory(
         CreateCategoryRequest(
           name: group.newName,
           icon: CategoryLook.of(group.newName, null, null).$1,
           color: CategoryLook.of(group.newName, null, null).$2,
-          categoryGroupId: parent.id,
+          categoryGroupId: familyGroup?.id ?? parent.id,
+          parentCategoryId: familyGroup == null ? null : family!.id,
           transactionType: type,
         ),
       );

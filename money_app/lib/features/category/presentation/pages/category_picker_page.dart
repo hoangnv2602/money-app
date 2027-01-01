@@ -8,6 +8,7 @@ import '../../../transaction/domain/repositories/transaction_repository.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/services/category_sort.dart';
 import '../widgets/category_avatar.dart';
+import '../widgets/category_family_card.dart';
 import 'category_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -334,46 +335,21 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
     );
   }
 
-  /// Một danh mục cha cùng các danh mục con: cha là một dòng, con là các nhãn bấm được
-  /// ngay bên dưới, nên nhóm đông con vẫn gọn.
   Widget _buildFamilyCard(Category parent, List<Category> children) {
     final pickedParent = _isMulti ? _picked[parent.id] : null;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildRow(parent),
-            if (children.isNotEmpty)
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(_textStart, 0, 12, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [for (final child in children) _buildChip(child)],
-                    ),
-                    if (pickedParent != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(
-                          AppLocalizations.of(context)!.includedInParent(pickedParent.name),
-                          style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-                        ),
-                      ),
-                  ],
-                ),
+    return CategoryFamilyCard(
+      parent: _buildRow(parent),
+      footer: children.isEmpty || pickedParent == null
+          ? null
+          : Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(_textStart, 4, 16, 6),
+              child: Text(
+                AppLocalizations.of(context)!.includedInParent(pickedParent.label),
+                style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
               ),
-          ],
-        ),
-      ),
+            ),
+      children: [for (final child in children) _buildRow(child, isChild: true)],
     );
   }
 
@@ -389,65 +365,19 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
     return _picked.containsKey(category.parentCategoryId) ? null : () => _toggle(category);
   }
 
-  Widget _buildChip(Category category) {
-    final isPicked = _isPicked(category);
-    final onTap = _tapOf(category);
-    final marked = isPicked || onTap == null;
-    final color = AppTheme.primaryColor.withValues(alpha: isPicked ? 1 : 0.4);
-
-    return Semantics(
-      button: true,
-      selected: marked,
-      child: Material(
-        color: AppTheme.subtleColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: marked ? BorderSide(color: color, width: 1.5) : BorderSide.none,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(8, 6, 12, 6),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CategoryAvatar(category: category, size: 28),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      category.label,
-                      style: TextStyle(fontSize: 14, color: AppTheme.textPrimary),
-                    ),
-                  ),
-                  if (marked) ...[
-                    const SizedBox(width: 6),
-                    Icon(Icons.check_circle, color: color, size: 18),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRow(Category category) {
+  Widget _buildRow(Category category, {bool isChild = false}) {
     final parent = _picked[category.parentCategoryId];
     final isPicked = _isPicked(category);
 
     return InkWell(
       onTap: _tapOf(category),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 60),
+        constraints: BoxConstraints(minHeight: isChild ? 48 : 60),
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 16, 10),
+          padding: EdgeInsetsDirectional.fromSTEB(isChild ? 4 : 12, isChild ? 6 : 10, 16, isChild ? 6 : 10),
           child: Row(
             children: [
-              CategoryAvatar(category: category),
+              CategoryAvatar(category: category, size: isChild ? 32 : 40),
               const SizedBox(width: _textStart - 52),
               Expanded(
                 child: Column(
@@ -456,12 +386,12 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
                     Text(
                       category.label,
                       style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                        fontSize: isChild ? 14 : 15,
+                        fontWeight: isChild ? FontWeight.w500 : FontWeight.w600,
                         color: AppTheme.textPrimary,
                       ),
                     ),
-                    if (parent != null)
+                    if (parent != null && !isChild)
                       Text(
                         AppLocalizations.of(context)!.includedInParent(parent.label),
                         style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),

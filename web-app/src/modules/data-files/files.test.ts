@@ -13,6 +13,7 @@ import { parseAmount, parseRows } from "./importRows.ts"
 import { detectTable, isReady, withColumn } from "./importTable.ts"
 import { readTable } from "./readTable.ts"
 import { writeXlsx } from "./xlsx.ts"
+import { parentForImport } from "./importCategoryParent.ts"
 
 const NOW = new Date(2026, 11, 31, 9)
 
@@ -176,4 +177,16 @@ test("tên trong file gần giống người đã có thì hỏi lại", async (
     similarPeople(transactions, history, new Set(["w1", "w2"]), "vi").map(({ name, target }) => [name, target]),
     [["Hung", "Hùng"], ["Lân", "Lan"]],
   )
+})
+
+test("danh mục nhập từ file vào đúng cha, không chắc thì để ở cấp cao nhất", () => {
+  const system = (name: string) => ({ id: name, name, isSystem: true, isActive: true, color: "", icon: "", categoryGroupId: "g", transactionType: 2 })
+  const groups = [{ id: "g", name: "g", categories: ["Ăn uống", "Di chuyển", "Nhà cửa", "Hoá đơn & Tiện ích"].map(system) }]
+  const parentOf = (name: string, type = 2) => parentForImport(name, type, groups)?.name
+  assert.equal(parentOf("Ăn Trưa"), "Ăn uống")
+  assert.equal(parentOf("Xăng dầu"), "Di chuyển")
+  assert.equal(parentOf("Sửa chữa nhà cửa"), "Nhà cửa")
+  assert.equal(parentOf("Hoá đơn điện thoại"), "Hoá đơn & Tiện ích")
+  assert.equal(parentOf("Trả Góp"), undefined)
+  assert.equal(parentOf("Ăn Trưa", 1), undefined)
 })

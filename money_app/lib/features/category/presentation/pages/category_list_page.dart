@@ -5,19 +5,19 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
-import '../../../../core/utils/category_icons.dart';
 import '../../../../core/widgets/option_menu.dart';
 import '../../../../core/widgets/status_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../budget/domain/repositories/budget_repository.dart';
 import '../../../transaction/domain/repositories/transaction_repository.dart';
 import '../../domain/entities/category.dart';
+import '../widgets/category_avatar.dart';
+import '../widgets/category_family_card.dart';
 import '../../domain/services/category_merge.dart';
 import '../cubit/category_cubit.dart';
 import 'category_form_page.dart';
 import 'category_picker_page.dart';
 import 'category_wallets_page.dart';
-import '../../../../core/locale/system_names.dart';
 
 enum _CategoryAction { edit, wallets, merge, toggleActive, delete }
 
@@ -278,17 +278,15 @@ class _CategoryListPageState extends State<CategoryListPage> {
       );
 
   Widget _buildList(AppLocalizations l10n, List<Category> all) {
-    final ofType = all.where((c) => c.type == _type).toList();
-    final mine = ofType.where((c) => !c.isSystem).toList();
-    final system = ofType.where((c) => c.isSystem && c.isActive).toList();
+    final shown = all.where((c) => c.type == _type && (c.isActive || !c.isSystem)).toList();
+    final ids = {for (final c in shown) c.id};
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
-        _buildLabel(l10n.myCategoriesSection),
-        if (mine.isEmpty)
-          _buildCard([
-            ListTile(
+        if (shown.every((c) => c.isSystem))
+          CategoryFamilyCard(
+            parent: ListTile(
               leading: Icon(Icons.add_circle_outline, color: AppTheme.primaryColor),
               title: Text(
                 l10n.noCustomCategories,
@@ -296,69 +294,47 @@ class _CategoryListPageState extends State<CategoryListPage> {
               ),
               onTap: _openForm,
             ),
-          ])
-        else
-          _buildCard([for (final c in mine) _buildRow(l10n, c)]),
-        const SizedBox(height: 16),
-        _buildLabel(l10n.systemCategoriesSection),
-        _buildCard([for (final c in system) _buildRow(l10n, c)]),
+          ),
+        // Con có cha đang ẩn thì đứng riêng, không thì biến mất khỏi danh sách.
+        for (final parent in shown.where((c) => !ids.contains(c.parentCategoryId)))
+          CategoryFamilyCard(
+            parent: _buildRow(l10n, parent),
+            children: [
+              for (final child in shown.where((c) => c.parentCategoryId == parent.id))
+                _buildRow(l10n, child, isChild: true),
+            ],
+          ),
       ],
     );
   }
 
-  Widget _buildLabel(String text) => Padding(
-        padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
-        child: Text(
-          text,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textSecondary,
-          ),
-        ),
-      );
-
-  Widget _buildCard(List<Widget> rows) => Material(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            for (final (index, row) in rows.indexed) ...[
-              if (index > 0) Divider(height: 1, indent: 64, color: AppTheme.subtleColor),
-              row,
-            ],
-          ],
-        ),
-      );
-
-  Widget _buildRow(AppLocalizations l10n, Category category) {
-    final color = parseCategoryColor(category.color);
+  Widget _buildRow(AppLocalizations l10n, Category category, {bool isChild = false}) {
+    final note = !category.isActive
+        ? l10n.categoryHidden
+        : category.isSystem
+            ? l10n.systemCategoriesSection
+            : null;
 
     return Opacity(
       opacity: category.isActive ? 1 : 0.5,
       child: ListTile(
-        contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+        contentPadding: EdgeInsetsDirectional.only(start: isChild ? 4 : 12, end: 4),
+        horizontalTitleGap: 12,
+        minLeadingWidth: 0,
+        minTileHeight: isChild ? 48 : 60,
         onTap: () => category.isSystem ? _openWallets(category) : _openForm(category),
-        leading: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(categoryIcon(category.icon), color: color, size: 18),
-        ),
+        leading: CategoryAvatar(category: category, size: isChild ? 32 : 40),
         title: Text(
           category.label,
-          style: TextStyle(fontSize: 15, color: AppTheme.textPrimary),
+          style: TextStyle(
+            fontSize: isChild ? 14 : 15,
+            fontWeight: isChild ? FontWeight.w500 : FontWeight.w600,
+            color: AppTheme.textPrimary,
+          ),
         ),
-        subtitle: Text(
-          category.isActive
-              ? systemName(category.parentCategoryName ?? category.groupName ?? l10n.otherGroup)
-              : l10n.categoryHidden,
-          style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-        ),
+        subtitle: note == null || (isChild && category.isActive)
+            ? null
+            : Text(note, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
         trailing: PopupMenuButton<_CategoryAction>(
           icon: Icon(Icons.more_vert, color: AppTheme.textSecondary),
           onSelected: (action) => _onAction(category, action),

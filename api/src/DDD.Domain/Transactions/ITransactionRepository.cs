@@ -157,4 +157,15 @@ public interface ITransactionRepository
 
     /// <summary>Ảnh của những giao dịch còn sống trong danh sách đưa vào.</summary>
     Task<IReadOnlyDictionary<Guid, List<Guid>>> GetPhotoIdsAsync(IEnumerable<Guid> transactionIds);
+
+    /// <summary>Thu chi đã xảy ra trong khoảng, gom theo danh mục và người ghi. Cùng luật với tổng quan tháng.</summary>
+    Task<IReadOnlyList<ReportRow>> GetReportRowsAsync(
+        Guid customerId, string currency, DateTime from, DateTime before, Guid? walletId, Guid? categoryId);
+
+    /// <summary>Như <see cref="GetReportRowsAsync"/> nhưng gom theo ngày.</summary>
+    Task<IReadOnlyList<DailyCashFlowRow>> GetCashFlowAsync(
+        Guid customerId, string currency, DateTime from, DateTime before, Guid? walletId, Guid? categoryId);
+
+    /// <summary>Tổng phát sinh của các ví trước một mốc, chưa gồm số dư ban đầu. Các ví phải cùng loại tiền.</summary>
+    Task<decimal> GetNetBeforeAsync(IReadOnlyCollection<Guid> walletIds, DateTime before);
 }

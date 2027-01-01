@@ -370,11 +370,13 @@ public partial class TransactionRepository : ITransactionRepository
     /// trước cho tuần sau chưa được tính vào, dù nó vẫn nằm trong tháng này.
     /// </summary>
     private IQueryable<Transaction> MonthQuery(
-        Guid customerId, FinancialMonth month, string currency, Guid? walletId = null)
+        Guid customerId, FinancialMonth month, string currency, Guid? walletId = null) =>
+        CashFlowQuery(customerId, month.FromUtc, month.BeforeUtc, currency, walletId);
+
+    private IQueryable<Transaction> CashFlowQuery(
+        Guid customerId, DateTime from, DateTime before, string currency, Guid? walletId)
     {
         var now = DateTime.UtcNow;
-        var from = month.FromUtc;
-        var before = month.BeforeUtc;
 
         return _context.Transactions
             .Where(t => t.Wallet!.CustomerId == customerId

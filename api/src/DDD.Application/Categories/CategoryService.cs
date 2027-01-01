@@ -232,6 +232,9 @@ public class CategoryService : ICategoryService
         await _categoryRepository.DeleteAsync(id);
     }
 
+    public Task<IReadOnlyDictionary<Guid, int>> GetMyUsageAsync() =>
+        _categoryRepository.GetUsageAsync(_guard.RequireCustomerId());
+
     public async Task<CategoryDto> MergeCategoryAsync(Guid id, MergeCategoryRequest request)
     {
         var source = await _categoryRepository.GetByIdAsync(id)

@@ -1,18 +1,22 @@
 "use client"
 
-import { Plus } from "lucide-react"
+import { GitMerge, Pencil, Plus, WalletMinimal } from "lucide-react"
 import { useState } from "react"
-import { EditButton } from "@/shared/components/FormDialog"
 import { useUrlFilters } from "@/shared/components/MonthNav"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
 import { useSessionUser } from "@/shared/lib/session"
 import { TransactionType } from "@/shared/lib/transactionType"
 import { Button } from "@/shared/ui/button"
+import { Select } from "@/shared/ui/field"
+import { OptionMenu } from "@/shared/ui/menu"
 import { cn } from "@/shared/utils/cn"
 import { CategoryDialog, CATEGORY_TYPES } from "./CategoryDialog"
 import { CategoryIcon } from "./CategoryIcon"
+import { CategoryWalletsDialog } from "./CategoryWalletsDialog"
 import { useCategories, type Category } from "./categories.api"
+import { MergeDialog } from "./MergeDialog"
+import { setCategorySort, useCategoryOptions, useSortByUse } from "./useCategoryOptions"
 
 export function CategoriesPage() {
   const { params, set } = useUrlFilters()
@@ -20,14 +24,17 @@ export function CategoriesPage() {
   const query = useCategories()
   const user = useSessionUser()
   const [editing, setEditing] = useState<{ category?: Category } | null>(null)
+  const [target, setTarget] = useState<{ category: Category; action: "merge" | "wallets" } | null>(null)
+  const byUse = useSortByUse()
+  const toOptions = useCategoryOptions()
 
   // API trả cả danh mục riêng của người chia sẻ ví cho mình; ở đây chỉ quản lý của mình.
   const mine = (query.data ?? []).filter((c) => c.isSystem || c.customerId === user?.id)
 
   const list = (items: Category[]) => (
     <ul className="grid gap-x-8 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
-      {[...items]
-        .sort((a, b) => a.name.localeCompare(b.name, "vi"))
+      {toOptions(items)
+        .map(({ id }) => items.find((c) => c.id === id)!)
         .map((c) => (
           <li key={c.id} className={cn("flex min-w-0 items-center gap-3 py-2", !c.isActive && "opacity-60")}>
             <CategoryIcon icon={c.icon} color={c.color} />
@@ -37,7 +44,16 @@ export function CategoriesPage() {
                 {c.isActive ? (c.parentCategoryName ?? c.categoryGroupName) : "Đang ẩn"}
               </span>
             </span>
-            {!c.isSystem && <EditButton label={`Sửa danh mục ${c.name}`} onClick={() => setEditing({ category: c })} />}
+            <OptionMenu
+              label={`Tuỳ chọn cho danh mục ${c.name}`}
+              options={[
+                ...(c.isSystem ? [] : [{ label: "Sửa danh mục", icon: <Pencil />, onSelect: () => setEditing({ category: c }) }]),
+                { label: "Chọn ví dùng danh mục này", icon: <WalletMinimal />, onSelect: () => setTarget({ category: c, action: "wallets" }) },
+                ...(c.isSystem
+                  ? []
+                  : [{ label: "Gộp vào danh mục khác", icon: <GitMerge />, onSelect: () => setTarget({ category: c, action: "merge" }) }]),
+              ]}
+            />
           </li>
         ))}
     </ul>
@@ -59,6 +75,15 @@ export function CategoriesPage() {
             </button>
           ))}
         </div>
+        <Select
+          aria-label="Sắp xếp danh mục"
+          className="w-auto"
+          value={byUse ? "use" : "name"}
+          onChange={(event) => setCategorySort(event.target.value === "use")}
+        >
+          <option value="name">Xếp theo tên</option>
+          <option value="use">Hay dùng trước</option>
+        </Select>
         <Button className="h-11" onClick={() => setEditing({})}>
           <Plus /> Thêm danh mục
         </Button>
@@ -82,6 +107,8 @@ export function CategoriesPage() {
         }}
       </QueryView>
       {editing && <CategoryDialog existing={editing.category} initialType={type} categories={mine} onClose={() => setEditing(null)} />}
+      {target?.action === "merge" && <MergeDialog source={target.category} categories={mine} onClose={() => setTarget(null)} />}
+      {target?.action === "wallets" && <CategoryWalletsDialog category={target.category} categories={mine} onClose={() => setTarget(null)} />}
     </>
   )
 }

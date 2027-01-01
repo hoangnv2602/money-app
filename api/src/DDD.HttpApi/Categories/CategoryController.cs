@@ -141,6 +141,10 @@ public class CategoryController : ControllerBase
         }
     }
 
+    [HttpGet("usage")]
+    public async Task<ActionResult<IReadOnlyDictionary<Guid, int>>> GetMyUsage() =>
+        Ok(await _categoryService.GetMyUsageAsync());
+
     /// <summary>Gộp danh mục này vào danh mục khác; không hoàn tác được.</summary>
     [HttpPost("{id:guid}/merge")]
     [RequirePermission(PermissionDefinitions.Categories.Delete)]

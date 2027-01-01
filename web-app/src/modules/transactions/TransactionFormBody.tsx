@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useMemo, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
-import { categoryOptions, type Category } from "@/modules/categories"
+import { useCategoryOptions, type Category } from "@/modules/categories"
 import { isFinished, useEvents, useTravelEvent } from "@/modules/events"
 import { canWrite, isShared, type Wallet } from "@/modules/wallets"
 import { AmountField } from "@/shared/components/AmountField"
@@ -88,12 +88,13 @@ export function TransactionFormBody({
     // Danh mục đã tắt ở ví này; giao dịch cũ thì vẫn giữ được danh mục của nó.
     (category.id === existing?.categoryId || !inWallet?.hiddenCategoryIds.includes(category.id))
 
+  const toOptions = useCategoryOptions()
   const options = useMemo(
     () =>
-      categoryOptions(
+      toOptions(
         categories.filter((c) => fits(c, tab, wallet) && (c.isActive || c.id === existing?.categoryId)),
       ),
-    [categories, tab, wallet, existing?.categoryId],
+    [categories, tab, wallet, existing?.categoryId, toOptions],
   )
 
   const dropUnfitCategory = (nextTab: Tab, nextWallet?: Wallet) => {

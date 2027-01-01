@@ -45,6 +45,7 @@ export function FormLayout({
   error,
   pending,
   disabled,
+  submitLabel = "Lưu",
   extra,
   children,
 }: {
@@ -52,6 +53,7 @@ export function FormLayout({
   error: unknown
   pending: boolean
   disabled?: boolean
+  submitLabel?: string
   /** Nút bên trái chân form, thường là nút Xoá. */
   extra?: ReactNode
   children: ReactNode
@@ -69,7 +71,7 @@ export function FormLayout({
       <footer className="flex items-center gap-3 border-t p-4">
         {extra}
         <Button type="submit" className="ml-auto min-w-28" disabled={pending || disabled}>
-          {pending ? "Đang lưu…" : "Lưu"}
+          {pending ? "Đang lưu…" : submitLabel}
         </Button>
       </footer>
     </form>

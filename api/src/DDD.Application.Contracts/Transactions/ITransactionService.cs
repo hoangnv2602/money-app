@@ -64,4 +64,11 @@ public interface ITransactionService
 
     Task<TransactionDto> UpdateAsync(Guid id, UpdateTransactionRequest request);
     Task DeleteAsync(Guid id);
+
+    /// <exception cref="ArgumentException">Khoảng ngày không hợp lệ.</exception>
+    Task<ReportDto> GetReportAsync(ReportRequest request);
+
+    /// <summary>Thu chi của nhiều kỳ liên tiếp, để vẽ biểu đồ.</summary>
+    /// <exception cref="ArgumentException">Quá nhiều kỳ, hoặc các mốc không tăng dần.</exception>
+    Task<CashFlowDto> GetCashFlowAsync(CashFlowRequest request);
 }

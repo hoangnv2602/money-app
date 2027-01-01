@@ -33,4 +33,7 @@ public interface ICategoryService
     /// <exception cref="ArgumentException">Hai danh mục không gộp được với nhau.</exception>
     /// <exception cref="KeyNotFoundException">Không có danh mục cần gộp.</exception>
     Task<CategoryDto> MergeCategoryAsync(Guid id, MergeCategoryRequest request);
+
+    /// <summary>Số giao dịch đã ghi của từng danh mục, để xếp danh mục hay dùng lên trước.</summary>
+    Task<IReadOnlyDictionary<Guid, int>> GetMyUsageAsync();
 }

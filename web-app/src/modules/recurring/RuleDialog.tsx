@@ -5,7 +5,7 @@ import { useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
-import { categoryOptions, useCategories, type Category } from "@/modules/categories"
+import { useCategories, useCategoryOptions, type Category } from "@/modules/categories"
 import { isShared, useWallets, type Wallet } from "@/modules/wallets"
 import { AmountField } from "@/shared/components/AmountField"
 import { DeleteButton, FormDialog, FormLayout } from "@/shared/components/FormDialog"
@@ -71,7 +71,8 @@ function CreateForm({ isBill, wallets, categories, onDone }: { isBill: boolean; 
   const { errors } = formState
   const [tab, walletId, categoryId] = useWatch({ control, name: ["tab", "walletId", "categoryId"] })
   const wallet = wallets.find((w) => w.id === walletId)
-  const options = categoryOptions(categories.filter((c) => tabOf(c.transactionType) === tab && !wallet?.hiddenCategoryIds.includes(c.id)))
+  const toOptions = useCategoryOptions()
+  const options = toOptions(categories.filter((c) => tabOf(c.transactionType) === tab && !wallet?.hiddenCategoryIds.includes(c.id)))
 
   if (wallets.length === 0) return <p className="p-6 text-sm text-muted">Chưa có ví nào để ghi vào. Hãy tạo ví ở trang Ví trước.</p>
 

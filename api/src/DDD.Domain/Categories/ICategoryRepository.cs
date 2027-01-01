@@ -29,4 +29,7 @@ public interface ICategoryRepository
 
     /// <summary>Có danh mục con nào chưa — chặn xoá hoặc biến thành con của nơi khác.</summary>
     Task<bool> HasChildrenAsync(Guid categoryId);
+
+    /// <summary>Số giao dịch của từng danh mục trong các ví của một người.</summary>
+    Task<IReadOnlyDictionary<Guid, int>> GetUsageAsync(Guid customerId);
 }

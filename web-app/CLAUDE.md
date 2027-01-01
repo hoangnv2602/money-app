@@ -57,6 +57,10 @@ Loại tiền của giao dịch nằm ở **ví**, không có trong `Transaction
 - Lịch gom ngày theo giờ Việt Nam ở server, nên danh sách của một ngày cắt bằng `dayStart`/`dayEnd`.
 - Module sự kiện không import module giao dịch, vì form giao dịch đã cần danh sách sự kiện. Trang chi tiết ghép hai bên ở `app/`.
 
+- Ô chọn danh mục lấy danh sách qua `useCategoryOptions()`, để theo đúng cách xếp người dùng chọn.
+- Trang báo cáo: client chỉ tính **mốc ngày** (`reportPeriod.ts`), số tiền lấy từ `/transactions/report` và `/transactions/cash-flow`.
+  Biểu đồ vẽ thu hướng lên, chi hướng xuống vì xanh và đỏ của app không phân biệt được với người mù màu.
+
 Ảnh của giao dịch cần kèm token nên tải qua `http.getBlob`, không đặt thẳng địa chỉ API vào `<img>`. Ảnh gửi lên
 phải qua `resizePhoto`. Giao dịch mới thì gửi ảnh sau khi giao dịch đã lưu; ảnh hỏng thì báo riêng, không báo là chưa lưu.
 

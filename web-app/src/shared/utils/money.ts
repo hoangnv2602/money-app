@@ -5,6 +5,9 @@ export function formatMoney(amount: number, currency: string): string {
   return `${format.format(amount)} ${currency === "VND" ? "đ" : currency}`
 }
 
+/** Số trung bình chia ra có phần lẻ, mà tiền đồng thì không. */
+export const formatAverage = (amount: number, currency: string) => formatMoney(currency === "VND" ? Math.round(amount) : amount, currency)
+
 export function formatSigned(amount: number, currency: string, incoming: boolean): string {
   const text = formatMoney(Math.abs(amount), currency)
   if (amount === 0) return text

@@ -44,4 +44,6 @@ export const useCreateCategory = () =>
   )
 export const useUpdateCategory = () =>
   useWrite(({ id, input }: { id: string; input: CategoryInput & { isActive: boolean } }) => http.put<Category>(`/categories/${id}`, input))
+export const useMergeCategory = (id: string) =>
+  useWrite((targetCategoryId: string) => http.post<Category>(`/categories/${id}/merge`, { targetCategoryId }))
 export const useDeleteCategory = (id: string) => useWrite<void, unknown>(() => http.delete(`/categories/${id}`))

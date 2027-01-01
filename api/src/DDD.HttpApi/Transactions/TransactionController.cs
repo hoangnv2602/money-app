@@ -115,6 +115,15 @@ public class TransactionController : ControllerBase
         [FromQuery] int month, [FromQuery] int year, [FromQuery] Guid? walletId) =>
         Ok(await _transactionService.GetCalendarAsync(month, year, walletId));
 
+    [HttpGet("report")]
+    public async Task<ActionResult<ReportDto>> GetReport([FromQuery] ReportRequest request) =>
+        Ok(await _transactionService.GetReportAsync(request));
+
+    /// <summary>Lặp lại tham số dates cho từng mốc: dates=2026-12-01&amp;dates=2027-01-01.</summary>
+    [HttpGet("cash-flow")]
+    public async Task<ActionResult<CashFlowDto>> GetCashFlow([FromQuery] CashFlowRequest request) =>
+        Ok(await _transactionService.GetCashFlowAsync(request));
+
     [HttpGet("debts")]
     public async Task<ActionResult<DebtBookDto>> GetDebtBook() => Ok(await _transactionService.GetDebtBookAsync());
 

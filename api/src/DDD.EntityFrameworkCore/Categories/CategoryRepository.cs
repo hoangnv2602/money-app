@@ -219,4 +219,11 @@ public class CategoryRepository : ICategoryRepository
     {
         return _context.Categories.AnyAsync(c => c.ParentCategoryId == categoryId);
     }
+
+    public async Task<IReadOnlyDictionary<Guid, int>> GetUsageAsync(Guid customerId) =>
+        await _context.Transactions
+            .Where(t => t.Wallet!.CustomerId == customerId && t.CategoryId != null)
+            .GroupBy(t => t.CategoryId!.Value)
+            .Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.Count);
 }

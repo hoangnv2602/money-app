@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react"
 import { useState } from "react"
-import { categoryOptions, useCategories } from "@/modules/categories"
+import { useCategories, useCategoryOptions } from "@/modules/categories"
 import { isShared, useWallets } from "@/modules/wallets"
 import { AmountInput } from "@/shared/components/AmountInput"
 import { CurrencyTotals } from "@/shared/components/CurrencyTotals"
@@ -31,12 +31,13 @@ function SearchForm({ initial, onSearch }: { initial: Draft; onSearch: (draft: D
   const [draft, setDraft] = useState(initial)
   const { data: wallets } = useWallets()
   const { data: categories } = useCategories()
+  const toOptions = useCategoryOptions()
   const set = (changes: Partial<Draft>) => setDraft((current) => ({ ...current, ...changes }))
 
   const wallet = wallets?.find((w) => w.id === draft.walletId)
   // Ví của ai thì dùng danh mục riêng của người đó.
   const ownerId = (wallet ?? wallets?.find((w) => !isShared(w)))?.customerId
-  const options = categoryOptions(categories?.filter((c) => c.isSystem || c.customerId === ownerId) ?? [])
+  const options = toOptions(categories?.filter((c) => c.isSystem || c.customerId === ownerId) ?? [])
   const currency = wallet?.currency ?? "VND"
 
   const error =

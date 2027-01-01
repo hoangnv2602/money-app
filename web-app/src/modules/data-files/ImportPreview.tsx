@@ -2,7 +2,7 @@
 
 import { FileSpreadsheet, TriangleAlert } from "lucide-react"
 import { useState, type ReactNode } from "react"
-import { categoryOptions, type Category } from "@/modules/categories"
+import { useCategoryOptions, type Category } from "@/modules/categories"
 import type { Wallet } from "@/modules/wallets"
 import { Toggle } from "@/shared/components/FormDialog"
 import { Card, CardTitle } from "@/shared/components/states"
@@ -79,6 +79,7 @@ export function ImportPreview({
   onKeepBalance: (keep: boolean) => void
   onImport: () => void
 }) {
+  const toOptions = useCategoryOptions()
   const [showAll, setShowAll] = useState(false)
   const total = plan?.transactions.length ?? 0
   const times = plan?.transactions.map((item) => item.row.date.getTime()) ?? []
@@ -224,7 +225,7 @@ export function ImportPreview({
                   onChange={(event) => onCategory(group.key, categories.find((item) => item.id === event.target.value) ?? null)}
                 >
                   <option value="">Tạo mới “{group.newName}”</option>
-                  {categoryOptions(categories.filter((c) => c.isActive && isIncoming(c.transactionType) !== group.isOutgoing)).map((option) => (
+                  {toOptions(categories.filter((c) => c.isActive && isIncoming(c.transactionType) !== group.isOutgoing)).map((option) => (
                     <option key={option.id} value={option.id}>
                       {option.label}
                     </option>

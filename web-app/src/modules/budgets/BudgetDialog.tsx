@@ -6,7 +6,7 @@ import { useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
-import { categoryOptions, useCategories } from "@/modules/categories"
+import { useCategories, useCategoryOptions } from "@/modules/categories"
 import { isShared, useWallets } from "@/modules/wallets"
 import { AmountField } from "@/shared/components/AmountField"
 import { DeleteButton, FormDialog, FormLayout, Toggle } from "@/shared/components/FormDialog"
@@ -85,6 +85,7 @@ export function BudgetDialog({ existing, month, onClose }: { existing?: Budget; 
   const [newId] = useState(() => crypto.randomUUID())
   const user = useSessionUser()
   const { data: categories = [] } = useCategories()
+  const toOptions = useCategoryOptions()
   const { data: wallets, error: walletsError } = useWallets()
   // Server cũng lấy loại tiền của ví mặc định; hiện ra đây để người dùng biết hạn mức tính bằng gì.
   const currency = existing?.currency ?? wallets?.find((wallet) => wallet.isDefault && !isShared(wallet))?.currency ?? "VND"
@@ -177,7 +178,7 @@ export function BudgetDialog({ existing, month, onClose }: { existing?: Budget; 
             {picking && (
               <fieldset className="max-h-56 overflow-y-auto rounded-xl border p-2">
                 <legend className="sr-only">Danh mục</legend>
-                {categoryOptions(usable).map((option) => (
+                {toOptions(usable).map((option) => (
                   <label key={option.id} className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm hover:bg-subtle">
                     <input
                       type="checkbox"

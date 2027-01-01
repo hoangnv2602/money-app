@@ -74,6 +74,7 @@ export interface UpdateWalletInput {
   statementDay?: number
   paymentDueDay?: number
   isActive?: boolean
+  hiddenCategoryIds?: string[]
 }
 
 export interface CreateWalletInput extends UpdateWalletInput {

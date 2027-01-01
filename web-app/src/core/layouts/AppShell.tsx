@@ -1,6 +1,6 @@
 "use client"
 
-import { Bell, CalendarClock, ChartPie, Crown, HandCoins, LayoutDashboard, LogOut, Luggage, Menu, Moon, Plus, ReceiptText, Repeat, Settings, Sun, Tags, Target, WalletMinimal } from "lucide-react"
+import { Bell, CalendarClock, ChartColumn, ChartPie, Crown, HandCoins, LayoutDashboard, LogOut, Luggage, Menu, Moon, Plus, ReceiptText, Repeat, Settings, Sun, Tags, Target, WalletMinimal } from "lucide-react"
 import { useTheme } from "next-themes"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
@@ -22,6 +22,7 @@ const NAV = [
 
 /** Thanh dưới của màn hẹp chỉ đủ chỗ cho bốn mục, nên các mục này nằm trong nút menu ở thanh trên. */
 const MORE = [
+  { href: "/reports", label: "Báo cáo", icon: ChartColumn },
   { href: "/bills", label: "Hoá đơn", icon: CalendarClock },
   { href: "/recurring", label: "Định kỳ", icon: Repeat },
   { href: "/debts", label: "Sổ nợ", icon: HandCoins },

@@ -21,7 +21,8 @@
 
 Đã có thêm: sự kiện, hoá đơn, lịch giao dịch, tìm nâng cao, sổ nợ, mục tiêu, nhắc nhở, giao dịch định kỳ, chia sẻ ví,
 nhập và xuất file, chế độ du lịch, ngày bắt đầu tháng, đăng ký, quên và đổi mật khẩu, quản lý tài khoản và thiết bị, thêm bỏ
-ảnh, điều chỉnh số dư, mã QR khi chuyển khoản mua gói.
+ảnh, điều chỉnh số dư, mã QR khi chuyển khoản mua gói, báo cáo theo
+tháng/quý/năm/khoảng tự chọn, báo cáo từng danh mục, gộp và sắp xếp danh mục, bật/tắt danh mục theo ví.
 
 ## Phải hỏi trước khi làm
 

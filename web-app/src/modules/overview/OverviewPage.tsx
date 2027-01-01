@@ -128,7 +128,7 @@ export function OverviewPage() {
           <BillsDue />
           <WalletsSection />
 
-          <Section title="Chi tiêu nhiều nhất">
+          <Section title="Chi tiêu nhiều nhất" action={<More href={`/reports?month=${monthKey(month)}`}>Xem báo cáo</More>}>
             <Card>
               <QueryView query={query}>
                 {(data) =>

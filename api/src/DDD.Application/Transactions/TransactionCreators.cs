@@ -5,7 +5,7 @@ namespace DDD.Transactions;
 /// <summary>Tên người ghi giao dịch, tính theo người đang xem.</summary>
 public static class TransactionCreators
 {
-    private const string DeletedAccountName = "Tài khoản đã xoá";
+    public const string DeletedAccountName = "Tài khoản đã xoá";
 
     /// <summary>Giao dịch cũ không ghi người tạo: hồi đó chỉ chủ ví ghi được vào ví.</summary>
     public static Guid? CreatorOf(Transaction transaction) =>

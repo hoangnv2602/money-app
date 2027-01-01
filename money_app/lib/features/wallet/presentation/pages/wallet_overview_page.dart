@@ -54,12 +54,9 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
   static Color get _background => AppTheme.backgroundColor;
   static Color get _cardBackground => AppTheme.cardColor;
   static Color get _cardBorder => AppTheme.borderColor;
-  static Color get _pillBackground => AppTheme.subtleColor;
   static Color get _dividerColor => AppTheme.subtleColor;
   static Color get _textPrimary => AppTheme.textPrimary;
   static Color get _textSecondary => AppTheme.textSecondary;
-  static Color get _checkBlue => AppTheme.primaryColor;
-  static Color get _actionGreen => AppTheme.successColor;
 
   bool _editMode = false;
 
@@ -76,10 +73,23 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
 
     return Scaffold(
       backgroundColor: _background,
+      appBar: AppBar(
+        title: Text(l10n.myWallets),
+        actions: [
+          IconButton(
+            tooltip: l10n.grandTotal,
+            icon: const Icon(Icons.help_outline, size: 20),
+            onPressed: () => _showAboutTotal(l10n),
+          ),
+          TextButton(
+            onPressed: () => setState(() => _editMode = !_editMode),
+            child: Text(_editMode ? l10n.done : l10n.edit),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [
-            _buildHeader(l10n),
             Expanded(
               child: BlocBuilder<WalletCubit, WalletState>(
                 builder: (context, state) {
@@ -88,7 +98,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
                   final excluded = wallets.where((w) => w.excludeFromTotal).toList();
 
                   return ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                     children: [
                       BlocBuilder<HomeCubit, HomeState>(
                         builder: (context, home) => _buildTotalCard(l10n, home),
@@ -118,7 +128,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
                       ],
                       if (state is WalletLoaded && state.archivedWallets.isNotEmpty) ...[
                         const SizedBox(height: 24),
-                        _buildSectionLabel(l10n.archived.toUpperCase()),
+                        _buildSectionLabel(l10n.archived),
                         const SizedBox(height: 8),
                         Opacity(
                           opacity: 0.6,
@@ -138,103 +148,42 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
     );
   }
 
-  Widget _buildHeader(AppLocalizations l10n) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-      child: Row(
-        children: [
-          _buildPill(
-            label: l10n.close,
-            onTap: () => Navigator.pop(context),
-          ),
-          const Spacer(),
-          Text(
-            l10n.myWallets,
-            style: TextStyle(color: _textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
-          ),
-          const Spacer(),
-          GestureDetector(
-            onTap: () => _showAboutTotal(l10n),
-            child: Container(
-              width: 36,
-              height: 36,
-              margin: const EdgeInsets.only(right: 8),
-              decoration: BoxDecoration(color: _pillBackground, shape: BoxShape.circle),
-              child: Icon(Icons.info_outline, color: _textPrimary, size: 18),
-            ),
-          ),
-          _buildPill(
-            label: _editMode ? l10n.done : l10n.edit,
-            onTap: () => setState(() => _editMode = !_editMode),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPill({required String label, required VoidCallback onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(color: _pillBackground, borderRadius: BorderRadius.circular(20)),
-        child: Text(label, style: TextStyle(color: _textPrimary, fontSize: 14)),
-      ),
-    );
-  }
-
   Widget _buildTotalCard(AppLocalizations l10n, HomeState home) {
     final overview = home is HomeLoaded ? home.overview : null;
     final otherBalances = overview?.otherBalances ?? const [];
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: _cardBackground,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _cardBorder),
+        color: AppTheme.primaryColor.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(color: AppTheme.primaryColor.withValues(alpha: 0.1), shape: BoxShape.circle),
-            child: Icon(Icons.public, color: AppTheme.primaryColor, size: 22),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.grandTotal,
-                  style: TextStyle(color: _textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 2),
-                MoneyText(
-                  // Chưa có số thì không hiện 0 đ, người dùng sẽ tưởng mất tiền.
-                  overview == null
-                      ? '—'
-                      : AppMoneyFormat.currency(overview.primaryBalance, 'VND'),
-                  style: TextStyle(color: _textSecondary, fontSize: 14),
-                ),
-                // Ví ngoại tệ không quy đổi được nên hiện thành dòng riêng, cùng cách
-                // BalanceCard làm ở trang chủ.
-                if (otherBalances.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      otherBalances
-                          .map((b) => AppMoneyFormat.currency(b.total, b.currency))
-                          .join('  •  '),
-                      style: TextStyle(color: _textSecondary, fontSize: 13),
-                    ),
-                  ),
-              ],
+          Text(l10n.totalBalance, style: TextStyle(color: _textSecondary, fontSize: 13)),
+          const SizedBox(height: 6),
+          MoneyText(
+            // Chưa có số thì không hiện 0 đ, người dùng sẽ tưởng mất tiền.
+            overview == null ? '—' : AppMoneyFormat.currency(overview.primaryBalance, 'VND'),
+            style: TextStyle(
+              color: AppTheme.primaryColor,
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
             ),
           ),
-          Icon(Icons.check_circle, color: _checkBlue, size: 22),
+          // Ví ngoại tệ không quy đổi được nên hiện thành dòng riêng, cùng cách
+          // BalanceCard làm ở trang chủ.
+          if (otherBalances.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                otherBalances
+                    .map((b) => AppMoneyFormat.currency(b.total, b.currency))
+                    .join('  •  '),
+                style: TextStyle(color: _textPrimary, fontSize: 14),
+              ),
+            ),
         ],
       ),
     );
@@ -246,10 +195,9 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
       child: Text(
         label,
         style: TextStyle(
-          color: _textSecondary,
-          fontSize: 12,
+          color: _textPrimary,
+          fontSize: 15,
           fontWeight: FontWeight.w600,
-          letterSpacing: 0.5,
         ),
       ),
     );
@@ -330,8 +278,11 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(color: _walletColor(wallet), shape: BoxShape.circle),
-              child: Icon(walletTypeIcon(wallet.walletType), color: Colors.white, size: 20),
+              decoration: BoxDecoration(
+                color: _walletColor(wallet).withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(walletTypeIcon(wallet.walletType), color: _walletColor(wallet), size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -361,7 +312,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
             if (_editMode && !wallet.isShared && wallet.isActive)
               Switch(
                 value: !wallet.excludeFromTotal,
-                activeTrackColor: _actionGreen,
+                activeTrackColor: AppTheme.primaryColor,
                 onChanged: (value) => context
                     .read<WalletCubit>()
                     .updateWallet(wallet.id, UpdateWalletRequest(excludeFromTotal: !value)),
@@ -370,7 +321,11 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
               MoneyText(
                 maxShare: 0.45,
                 AppMoneyFormat.currency(wallet.balance, wallet.currency),
-                style: TextStyle(color: _textPrimary, fontSize: 15),
+                style: TextStyle(
+                  color: _textPrimary,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
           ],
         ),
@@ -410,11 +365,14 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
             Container(
               width: 32,
               height: 32,
-              decoration: BoxDecoration(color: _actionGreen, shape: BoxShape.circle),
-              child: Icon(icon, color: Colors.white, size: 18),
+              decoration: BoxDecoration(
+                color: AppTheme.primaryColor.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Icon(icon, color: AppTheme.primaryColor, size: 18),
             ),
             const SizedBox(width: 12),
-            Text(label, style: TextStyle(color: _actionGreen, fontSize: 16, fontWeight: FontWeight.w500)),
+            Text(label, style: TextStyle(color: AppTheme.primaryColor, fontSize: 16, fontWeight: FontWeight.w500)),
           ],
         ),
       ),
@@ -425,7 +383,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
     try {
       return Color(int.parse(wallet.color.replaceFirst('#', '0xFF')));
     } catch (_) {
-      return _pillBackground;
+      return AppTheme.primaryColor;
     }
   }
 

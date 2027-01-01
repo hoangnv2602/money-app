@@ -27,8 +27,6 @@ class MoneyDisplayStylePage extends StatelessWidget {
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
         title: Text(l10n.moneyDisplayStyleLabel),
-        backgroundColor: AppTheme.backgroundColor,
-        elevation: 0,
       ),
       body: BlocBuilder<MoneyFormatCubit, MoneyDisplayOptions>(
         bloc: sl<MoneyFormatCubit>(),

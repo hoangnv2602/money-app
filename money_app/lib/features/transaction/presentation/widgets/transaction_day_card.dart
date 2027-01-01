@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../../core/widgets/money_text.dart';
@@ -37,35 +38,22 @@ class TransactionDayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final language = Localizations.localeOf(context).languageCode;
     final secondary = TextStyle(color: AppTheme.textSecondary, fontSize: 12);
 
     return _Card(
+      headerOutside: true,
       header: Column(
         children: [
           Row(
             children: [
-              Text(
-                date.day.toString(),
-                style: TextStyle(
-                  color: AppTheme.textPrimary,
-                  fontSize: 36,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(width: 5),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(DateFormat.EEEE(language).format(date), style: secondary),
-                    Text(
-                      language == 'vi'
-                          ? 'Tháng ${date.month} ${date.year}'
-                          : DateFormat.yMMMM(language).format(date),
-                      style: secondary,
-                    ),
-                  ],
+                child: Text(
+                  _dayLabel(context),
+                  style: TextStyle(
+                    color: AppTheme.textPrimary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               Column(
@@ -104,6 +92,19 @@ class TransactionDayCard extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  String _dayLabel(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final now = DateTime.now();
+    final day = switch (DateUtils.dateOnly(date)) {
+      final d when d == DateUtils.dateOnly(now) => l10n.todayShort,
+      final d when d == DateTime(now.year, now.month, now.day - 1) => l10n.yesterdayShort,
+      _ => DateFormat.EEEE(Localizations.localeOf(context).languageCode).format(date),
+    };
+
+    // Tìm kiếm ra cả khoản của năm cũ nên khi đó phải ghi năm.
+    return '$day, ${date.year == now.year ? AppDateFormat.dayMonth(date) : AppDateFormat.date(date)}';
   }
 }
 
@@ -178,19 +179,21 @@ class _Card extends StatelessWidget {
   final Widget header;
   final List<Widget> rows;
 
-  const _Card({required this.header, required this.rows});
+  /// Tiêu đề nằm trên nền, chỉ các dòng mới nằm trong thẻ.
+  final bool headerOutside;
+
+  const _Card({required this.header, required this.rows, this.headerOutside = false});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+    final card = DecoratedBox(
       decoration: BoxDecoration(
         color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
-          Padding(padding: const EdgeInsets.all(12), child: header),
+          if (!headerOutside) Padding(padding: const EdgeInsets.all(12), child: header),
           for (final (index, row) in rows.indexed)
             DecoratedBox(
               decoration: BoxDecoration(
@@ -202,6 +205,18 @@ class _Card extends StatelessWidget {
             ),
         ],
       ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: headerOutside
+          ? Column(
+              children: [
+                Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 8), child: header),
+                card,
+              ],
+            )
+          : card,
     );
   }
 }

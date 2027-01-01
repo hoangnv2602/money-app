@@ -583,15 +583,14 @@ void main() {
 
     testWidgets('chọn theo tuần thì tab đổi thành tuần', (tester) async {
       await open(tester);
-      expect(find.text('THÁNG NÀY'), findsOneWidget);
+      expect(find.text('Tháng này'), findsOneWidget);
 
       await openMenu(tester);
       await tester.tap(find.text('Theo tuần'));
       await tester.pumpAndSettle();
 
-      expect(find.text('TUẦN NÀY'), findsOneWidget);
-      expect(find.text('TUẦN TRƯỚC'), findsOneWidget);
-      expect(find.text('THÁNG NÀY'), findsNothing);
+      expect(find.text('Tuần này'), findsOneWidget);
+      expect(find.text('Tháng này'), findsNothing);
     });
 
     /// Đổi nhãn thôi thì vô nghĩa — khoảng truy vấn phải đổi theo, nếu không màn hình
@@ -616,7 +615,7 @@ void main() {
       await tester.tap(find.text('Theo quý'));
       await tester.pumpAndSettle();
 
-      expect(find.text('QUÝ NÀY'), findsOneWidget);
+      expect(find.text('Quý này'), findsOneWidget);
 
       final now = DateTime.now();
       expectAskedFrom(DateTime(now.year, ((now.month - 1) ~/ 3) * 3 + 1));
@@ -627,7 +626,7 @@ void main() {
     testWidgets('đổi cách chia kỳ thì quay về kỳ đang diễn ra', (tester) async {
       await open(tester);
 
-      await tester.tap(find.text('THÁNG TRƯỚC'));
+      await tester.tap(find.byTooltip('Kỳ trước'));
       await tester.pumpAndSettle();
 
       await openMenu(tester);
@@ -674,8 +673,8 @@ void main() {
 
       expect(find.text('03/$month/${now.year} - 09/$month/${now.year}'), findsOneWidget);
       // Ba tab tháng nhường chỗ: khoảng tự đặt không có kỳ nào bên cạnh để vuốt sang.
-      expect(find.text('THÁNG NÀY'), findsNothing);
-      expect(find.text('TƯƠNG LAI'), findsNothing);
+      expect(find.text('Tháng này'), findsNothing);
+      expect(find.text('Tương lai'), findsNothing);
     });
 
     /// Mốc cuối phải là hết ngày, nếu không thì mất sạch giao dịch của chính ngày đó.
@@ -710,7 +709,7 @@ void main() {
       await tester.tap(find.text('Huỷ'));
       await tester.pumpAndSettle();
 
-      expect(find.text('THÁNG NÀY'), findsOneWidget);
+      expect(find.text('Tháng này'), findsOneWidget);
     });
   });
 }

@@ -324,7 +324,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moneyInsiderHelpText =>
+  String get spendingInsight => 'This month\'s insights';
+
+  @override
+  String get previousPeriod => 'Previous period';
+
+  @override
+  String get nextPeriod => 'Next period';
+
+  @override
+  String get choosePeriod => 'Choose period';
+
+  @override
+  String get spendingInsightHelpText =>
       'The category you spend the most on this month, your average daily spend, and a comparison with last month.';
 
   @override
@@ -464,10 +476,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noExpensesThisMonth => 'No expenses recorded this month';
 
   @override
-  String get countedTowardTotal => 'COUNTED TOWARD TOTAL';
+  String get countedTowardTotal => 'Counted toward total';
 
   @override
-  String get notCountedTowardTotal => 'NOT COUNTED TOWARD TOTAL';
+  String get notCountedTowardTotal => 'Not counted toward total';
 
   @override
   String get done => 'Done';
@@ -1598,6 +1610,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get freePlanShort => 'Free';
 
   @override
+  String get yesterdayShort => 'Yesterday';
+
+  @override
   String get todayShort => 'Today';
 
   @override
@@ -1898,7 +1913,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get acceptInvitation => 'Accept';
 
   @override
-  String get sharedWithMe => 'SHARED WITH YOU';
+  String get sharedWithMe => 'Shared with you';
 
   @override
   String get walletOwnerLabel => 'Owner';

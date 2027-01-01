@@ -267,7 +267,7 @@ void main() {
       expect(names, ['Ăn uống', 'Ăn sáng', 'Nhà cửa']);
     });
 
-    testWidgets('danh mục con có icon nhỏ hơn và tên thẳng hàng với cha', (tester) async {
+    testWidgets('danh mục con có icon nhỏ hơn và nằm dưới tên cha', (tester) async {
       await pumpHierarchy(tester);
 
       Size avatar(String icon) => tester.getSize(find.ancestor(
@@ -276,7 +276,7 @@ void main() {
           ));
 
       expect(avatar('free_breakfast').width, lessThan(avatar('restaurant').width));
-      expect(tester.getTopLeft(find.text('Ăn sáng')).dx, tester.getTopLeft(find.text('Ăn uống')).dx);
+      expect(tester.getTopLeft(find.text('Ăn sáng')).dy, greaterThan(tester.getBottomLeft(find.text('Ăn uống')).dy));
     });
 
     testWidgets('gõ tên cha ra cả con, gõ tên con thì con vẫn hiện một mình', (tester) async {

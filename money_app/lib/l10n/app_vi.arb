@@ -141,7 +141,11 @@
   "@percentVsLastMonth": {
     "placeholders": {"percent": {"type": "String"}}
   },
-  "moneyInsiderHelpText": "Danh mục bạn chi nhiều nhất trong tháng, mức chi trung bình mỗi ngày và so sánh với tháng trước.",
+  "spendingInsight": "Nhận xét tháng này",
+  "previousPeriod": "Kỳ trước",
+  "nextPeriod": "Kỳ sau",
+  "choosePeriod": "Chọn kỳ",
+  "spendingInsightHelpText": "Danh mục bạn chi nhiều nhất trong tháng, mức chi trung bình mỗi ngày và so sánh với tháng trước.",
 
   "reportThisMonth": "Báo cáo tháng này",
   "reportForMonth": "Báo cáo tháng {month}/{year}",
@@ -199,8 +203,8 @@
   "topSpending": "Chi tiêu nhiều nhất",
   "noExpensesThisMonth": "Tháng này chưa có khoản chi nào",
 
-  "countedTowardTotal": "TÍNH VÀO TỔNG",
-  "notCountedTowardTotal": "KHÔNG TÍNH VÀO TỔNG",
+  "countedTowardTotal": "Tính vào tổng",
+  "notCountedTowardTotal": "Không tính vào tổng",
   "done": "Xong",
   "edit": "Sửa",
   "grandTotal": "Tổng cộng",
@@ -720,6 +724,7 @@
   "accountGroupMoney": "Tiền của tôi",
   "accountGroupSecurity": "Bảo mật và cài đặt",
   "freePlanShort": "Miễn phí",
+  "yesterdayShort": "Hôm qua",
   "todayShort": "Hôm nay",
   "themeDark": "Tối",
   "themeSystem": "Theo hệ thống",
@@ -814,7 +819,7 @@
   "noInvitationsHint": "Khi có người mời bạn dùng chung ví, lời mời sẽ hiện ở đây.",
   "declineInvitation": "Từ chối",
   "acceptInvitation": "Đồng ý",
-  "sharedWithMe": "VÍ ĐƯỢC CHIA SẺ VỚI BẠN",
+  "sharedWithMe": "Ví được chia sẻ với bạn",
   "walletOwnerLabel": "Chủ ví",
   "yourPermissionLabel": "Quyền của bạn",
   "leaveWallet": "Rời ví này",

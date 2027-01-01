@@ -38,7 +38,7 @@ import '../widgets/credit_due_banner.dart';
 import '../widgets/daily_allowance_card.dart';
 import '../widgets/recent_transactions.dart';
 import '../widgets/quick_actions.dart';
-import '../widgets/money_insider.dart';
+import '../widgets/spending_insight.dart';
 import '../widgets/monthly_report.dart';
 import '../widgets/insight_comparison.dart';
 import '../widgets/top_spending.dart';
@@ -634,7 +634,7 @@ class _MainPageState extends State<MainPage> {
                   onSubscription: () => _openPage(const SubscriptionPage()),
                 ),
                 const SizedBox(height: 24),
-                const MoneyInsider(),
+                const SpendingInsight(),
                 const SizedBox(height: 24),
                 const MonthlyReport(),
                 const SizedBox(height: 24),

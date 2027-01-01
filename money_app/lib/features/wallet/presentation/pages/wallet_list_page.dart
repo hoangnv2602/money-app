@@ -531,6 +531,7 @@ class _WalletListPageContent extends StatelessWidget {
       now: DateTime.now(),
     );
     final isDone = goal.balance >= goal.targetAmount!;
+    final isOverdue = !isDone && daysLeft != null && daysLeft < 0;
     final note = isDone
         ? l10n.goalReached
         : daysLeft == null
@@ -615,8 +616,12 @@ class _WalletListPageContent extends StatelessWidget {
                               value: progress,
                               minHeight: 8,
                               backgroundColor: AppTheme.borderColor,
-                              valueColor: const AlwaysStoppedAnimation(
-                                AppTheme.successColor,
+                              valueColor: AlwaysStoppedAnimation(
+                                isDone
+                                    ? Colors.green
+                                    : isOverdue
+                                        ? Colors.red
+                                        : AppTheme.primaryColor,
                               ),
                             ),
                           ),

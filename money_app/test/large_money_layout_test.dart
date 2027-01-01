@@ -37,7 +37,7 @@ import 'package:money_app/features/home/presentation/pages/report_page.dart';
 import 'package:money_app/features/home/presentation/widgets/balance_card.dart';
 import 'package:money_app/features/home/presentation/widgets/daily_allowance_card.dart';
 import 'package:money_app/features/home/presentation/widgets/insight_comparison.dart';
-import 'package:money_app/features/home/presentation/widgets/money_insider.dart';
+import 'package:money_app/features/home/presentation/widgets/spending_insight.dart';
 import 'package:money_app/features/home/presentation/widgets/monthly_report.dart';
 import 'package:money_app/features/home/presentation/widgets/recent_transactions.dart';
 import 'package:money_app/features/home/presentation/widgets/top_spending.dart';
@@ -404,7 +404,7 @@ void main() {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: BlocProvider(
         create: (_) => sl<HomeCubit>()..load(),
-        child: scroll(const MoneyInsider()),
+        child: scroll(const SpendingInsight()),
       ),
     ));
     await tester.pumpAndSettle();

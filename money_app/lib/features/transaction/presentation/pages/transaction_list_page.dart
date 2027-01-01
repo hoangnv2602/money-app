@@ -36,6 +36,7 @@ import '../../../../core/settings/week_start_cubit.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../domain/repositories/transaction_repository.dart';
@@ -135,20 +136,6 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// Chỉ số kỳ lại đếm ngược (0 = tương lai) nên hai chiều phải quy đổi cho nhau.
   int _periodOf(int tabIndex) => _periodCount - 1 - tabIndex;
   int _tabOf(int periodIndex) => _periodCount - 1 - periodIndex;
-
-  /// Ba kỳ hiển thị trên thanh tab, xếp từ cũ (trái) sang mới (phải).
-  /// Cửa sổ trượt theo kỳ đang xem, nhưng dừng lại ở hai đầu để không vượt ra ngoài.
-  List<int> _visibleWindow() {
-    final p = _periodIndex;
-
-    // Sát mép mới nhất: cố định [Tháng trước | Tháng này | Tương lai].
-    if (p <= 1) return [2, 1, 0];
-
-    // Sát mép cũ nhất: giữ nguyên ba kỳ cuối.
-    if (p >= _periodCount - 1) return [p, p - 1, p - 2];
-
-    return [p + 1, p, p - 1];
-  }
 
   /// null = đang xem gộp mọi ví.
   ///
@@ -446,23 +433,14 @@ class _TransactionListPageState extends State<TransactionListPage>
               // Header
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                color: AppTheme.cardColor,
                 child: _selecting
                     ? _buildSelectionBar(l10n)
                     : (_searching ? _buildSearchBar(l10n) : _buildHeaderBar(l10n)),
               ),
 
-              // Balance & Period tabs
-              Container(
-                color: AppTheme.cardColor,
-                child: Column(
-                  children: [
-                    _buildBalanceSection(l10n),
-                    _buildPeriodTabs(l10n),
-                    _buildSummary(l10n),
-                  ],
-                ),
-              ),
+              _buildBalanceSection(l10n),
+              _buildPeriodBar(l10n),
+              _buildSummary(l10n),
               if (_typeFilter != TransactionTypeFilter.all)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
@@ -505,32 +483,120 @@ class _TransactionListPageState extends State<TransactionListPage>
     return l10n.selectedWalletFallback;
   }
 
-  /// Thanh kỳ: cuộn ngang, chạm để chọn, và vuốt nội dung bên dưới cũng đổi kỳ
-  /// (TabBar và TabBarView dùng chung một controller).
-  /// Thanh kỳ: luôn chỉ ba ô, trượt theo kỳ đang xem. Vuốt nội dung bên dưới vẫn đi
-  /// qua được mọi kỳ — thanh này chỉ là chỗ chạm nhanh và cho biết đang ở đâu.
-  Widget _buildPeriodTabs(AppLocalizations l10n) {
-    // Khoảng tuỳ chọn chỉ có đúng một kỳ: không có kỳ nào bên cạnh để vuốt sang, nên
-    // thay ba ô bằng chính khoảng đang xem, bấm vào để chọn lại.
+  /// Thanh kỳ: mũi tên sang kỳ kề, bấm vào tên kỳ để nhảy thẳng tới một kỳ xa. Vuốt nội
+  /// dung bên dưới cũng đổi kỳ.
+  Widget _buildPeriodBar(AppLocalizations l10n) {
+    // Khoảng tuỳ chọn chỉ có đúng một kỳ: không có kỳ nào bên cạnh để sang, nên hiện chính
+    // khoảng đang xem, bấm vào để chọn lại.
     if (_periodMode == PeriodMode.custom) return _buildCustomRangeBar();
 
-    final window = _visibleWindow();
+    final range = _rangeOf(_periodIndex);
+    final dates = switch (range) {
+      (start: final start?, end: final end?) when !DateUtils.isSameDay(start, end) =>
+        '${AppDateFormat.dayMonth(start)} - ${AppDateFormat.dayMonth(end)}',
+      _ => null,
+    };
 
-    return Container(
-      color: AppTheme.cardColor,
+    Widget arrow(IconData icon, String tooltip, int period) => IconButton(
+          tooltip: tooltip,
+          icon: Icon(icon),
+          color: AppTheme.textPrimary,
+          disabledColor: AppTheme.textSecondary.withValues(alpha: 0.3),
+          onPressed: period < 0 || period >= _periodCount
+              ? null
+              : () => _periodTabController.animateTo(_tabOf(period)),
+        );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
       child: Row(
         children: [
-          for (final period in window)
-            Expanded(child: _buildPeriodSlot(period)),
+          // Chỉ số kỳ tăng dần về quá khứ.
+          arrow(Icons.chevron_left, l10n.previousPeriod, _periodIndex + 1),
+          Expanded(
+            child: InkWell(
+              onTap: () => _choosePeriod(l10n),
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        _labelOf(_periodIndex),
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textPrimary,
+                        ),
+                      ),
+                    ),
+                    // Tuần và kỳ lương lệch ngày đã ghi sẵn ngày trong tên.
+                    if (dates != null && !_labelOf(_periodIndex).contains(' - ')) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        dates,
+                        style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                      ),
+                    ],
+                    const SizedBox(width: 4),
+                    Icon(Icons.expand_more, size: 18, color: AppTheme.textSecondary),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          arrow(Icons.chevron_right, l10n.nextPeriod, _periodIndex - 1),
         ],
       ),
     );
   }
 
+  Future<void> _choosePeriod(AppLocalizations l10n) async {
+    final period = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: AppTheme.cardColor,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+              child: Text(
+                l10n.choosePeriod,
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.textPrimary,
+                ),
+              ),
+            ),
+            Flexible(
+              child: ListView.builder(
+                shrinkWrap: true,
+                itemCount: _periodCount,
+                itemBuilder: (_, index) => ListTile(
+                  title: Text(_labelOf(index), style: TextStyle(color: AppTheme.textPrimary)),
+                  trailing: index == _periodIndex
+                      ? Icon(Icons.check, color: AppTheme.primaryColor)
+                      : null,
+                  onTap: () => Navigator.pop(sheet, index),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (period == null || !mounted || period >= _periodCount) return;
+    _periodTabController.animateTo(_tabOf(period));
+  }
+
   Widget _buildCustomRangeBar() {
-    return Container(
-      color: AppTheme.cardColor,
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
       child: Center(
         child: GestureDetector(
           onTap: () => _selectPeriodMode(PeriodMode.custom),
@@ -1137,8 +1203,12 @@ class _TransactionListPageState extends State<TransactionListPage>
 
             return Container(
               width: double.infinity,
-              color: AppTheme.backgroundColor,
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppTheme.cardColor,
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: mode == OverviewDisplayMode.balance
                   ? _buildBalanceSummary(l10n, loaded, unit)
                   : _buildMoneyInOutSummary(l10n, loaded, unit),
@@ -1172,7 +1242,9 @@ class _TransactionListPageState extends State<TransactionListPage>
           color: Colors.red,
           icon: Icons.north_east,
         ),
-        Divider(height: 17, color: AppTheme.borderColor),
+        const SizedBox(height: 10),
+        _buildFlowBar(income, expense),
+        const SizedBox(height: 10),
         MoneyRow(
           label: l10n.moneyDifference,
           amount: _signedMoney(net.abs(), unit, positive: net >= 0),
@@ -1202,6 +1274,23 @@ class _TransactionListPageState extends State<TransactionListPage>
           ),
         ],
       ],
+    );
+  }
+
+  /// Tỉ lệ tiền vào so với tiền ra; kỳ chưa có gì thì là vạch xám.
+  Widget _buildFlowBar(double income, double expense) {
+    final total = income + expense;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(3),
+      child: SizedBox(
+        height: 6,
+        child: LinearProgressIndicator(
+          value: total == 0 ? 0 : income / total,
+          color: Colors.green,
+          backgroundColor: total == 0 ? AppTheme.borderColor : Colors.red,
+        ),
+      ),
     );
   }
 
@@ -1430,43 +1519,6 @@ class _TransactionListPageState extends State<TransactionListPage>
     });
   }
 
-  Widget _buildPeriodSlot(int period) {
-    final isSelected = period == _periodIndex;
-
-    return InkWell(
-      onTap: () => _periodTabController.animateTo(_tabOf(period)),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-            child: Text(
-              // Viết hoa để ba kỳ trông như một dải điều hướng, không lẫn với nội dung.
-              _labelOf(period).toUpperCase(),
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12,
-                letterSpacing: 0.3,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? AppTheme.textPrimary : AppTheme.textSecondary,
-              ),
-            ),
-          ),
-          // Gạch chân ngắn hơn ô để chỉ đúng vào nhãn, không kéo dài sang hai bên.
-          Container(
-            height: 3,
-            margin: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: isSelected ? AppTheme.primaryColor : Colors.transparent,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildBalanceSection(AppLocalizations l10n) {
     return BlocBuilder<WalletCubit, WalletState>(
       builder: (context, state) {
@@ -1536,8 +1588,9 @@ class _TransactionListPageState extends State<TransactionListPage>
     required List<String> others,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(label,
               style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
@@ -1546,7 +1599,7 @@ class _TransactionListPageState extends State<TransactionListPage>
             main,
             style: TextStyle(
               color: AppTheme.textPrimary,
-              fontSize: 22,
+              fontSize: 26,
               fontWeight: FontWeight.bold,
             ),
           ),

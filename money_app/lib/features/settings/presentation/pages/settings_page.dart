@@ -35,8 +35,6 @@ class SettingsPage extends StatelessWidget {
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
         title: Text(l10n.settingsTitle),
-        backgroundColor: AppTheme.backgroundColor,
-        elevation: 0,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),

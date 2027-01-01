@@ -42,8 +42,6 @@ class _AppLockPageState extends State<AppLockPage> {
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
         title: Text(l10n.appLock),
-        backgroundColor: AppTheme.backgroundColor,
-        elevation: 0,
       ),
       body: BlocBuilder<AppLockCubit, AppLockState>(
         bloc: _cubit,

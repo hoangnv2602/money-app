@@ -323,7 +323,19 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get moneyInsiderHelpText =>
+  String get spendingInsight => 'Nhận xét tháng này';
+
+  @override
+  String get previousPeriod => 'Kỳ trước';
+
+  @override
+  String get nextPeriod => 'Kỳ sau';
+
+  @override
+  String get choosePeriod => 'Chọn kỳ';
+
+  @override
+  String get spendingInsightHelpText =>
       'Danh mục bạn chi nhiều nhất trong tháng, mức chi trung bình mỗi ngày và so sánh với tháng trước.';
 
   @override
@@ -465,10 +477,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get noExpensesThisMonth => 'Tháng này chưa có khoản chi nào';
 
   @override
-  String get countedTowardTotal => 'TÍNH VÀO TỔNG';
+  String get countedTowardTotal => 'Tính vào tổng';
 
   @override
-  String get notCountedTowardTotal => 'KHÔNG TÍNH VÀO TỔNG';
+  String get notCountedTowardTotal => 'Không tính vào tổng';
 
   @override
   String get done => 'Xong';
@@ -1591,6 +1603,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get freePlanShort => 'Miễn phí';
 
   @override
+  String get yesterdayShort => 'Hôm qua';
+
+  @override
   String get todayShort => 'Hôm nay';
 
   @override
@@ -1891,7 +1906,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get acceptInvitation => 'Đồng ý';
 
   @override
-  String get sharedWithMe => 'VÍ ĐƯỢC CHIA SẺ VỚI BẠN';
+  String get sharedWithMe => 'Ví được chia sẻ với bạn';
 
   @override
   String get walletOwnerLabel => 'Chủ ví';

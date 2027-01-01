@@ -10,8 +10,8 @@ import 'top_spending.dart';
 
 /// Điểm nhấn chi tiêu trong tháng: danh mục tốn nhiều nhất, trung bình mỗi ngày và
 /// so sánh với tháng trước. Toàn bộ số liệu do API tính (`/transactions/overview`).
-class MoneyInsider extends StatelessWidget {
-  const MoneyInsider({super.key});
+class SpendingInsight extends StatelessWidget {
+  const SpendingInsight({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +28,7 @@ class MoneyInsider extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  'Money Insider',
+                  l10n.spendingInsight,
                   style: TextStyle(
                     color: AppTheme.textPrimary,
                     fontSize: 16,
@@ -258,8 +258,8 @@ class MoneyInsider extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Money Insider'),
-        content: Text(l10n.moneyInsiderHelpText),
+        title: Text(l10n.spendingInsight),
+        content: Text(l10n.spendingInsightHelpText),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),

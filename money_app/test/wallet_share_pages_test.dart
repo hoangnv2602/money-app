@@ -376,7 +376,7 @@ void main() {
     addTearDown(home.close);
     await open(tester, WalletOverviewPage(homeCubit: home));
 
-    expect(find.text('VÍ ĐƯỢC CHIA SẺ VỚI BẠN'), findsOneWidget);
+    expect(find.text('Ví được chia sẻ với bạn'), findsOneWidget);
     expect(find.text('Của Lan'), findsNWidgets(2));
 
     // Bấm vào khoảng trống giữa tên và số tiền cũng phải mở được ví.

@@ -202,16 +202,14 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    // Đang ở "Tháng này": thanh kỳ là [Tháng trước | Tháng này | Tương lai].
-    expect(find.text('TƯƠNG LAI'), findsOneWidget);
+    expect(find.text('Tháng này'), findsOneWidget);
 
     final gesture = await tester.startGesture(const Offset(210, 600));
     await gesture.moveBy(const Offset(300, 0));
     await tester.pump();
 
-    // Đã qua nửa đường: kỳ hiện tại thành "Tháng trước" nên cửa sổ ba ô trượt theo và
-    // "Tương lai" rời khỏi thanh — trước đây phải thả tay xong mới thấy.
-    expect(find.text('TƯƠNG LAI'), findsNothing,
+    // Trước đây phải thả tay xong thanh kỳ mới đổi.
+    expect(find.text('Tháng trước'), findsOneWidget,
         reason: 'thanh kỳ phải đổi ngay khi vuốt qua nửa đường');
 
     await gesture.up();
@@ -565,7 +563,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('TƯƠNG LAI'));
+    await tester.tap(find.byTooltip('Kỳ sau'));
     await tester.pumpAndSettle();
 
     double topOf(String name) => tester.getTopLeft(find.text(name)).dy;
@@ -574,9 +572,7 @@ void main() {
     expect(topOf('Giữa'), lessThan(topOf('Xa nhất')));
   });
 
-  /// Phần đầu sổ giao dịch: viên thuốc chọn ví ở giữa, số dư to bên dưới, ba tab viết
-  /// hoa, rồi khối tổng thu/chi.
-  testWidgets('phần đầu có đủ viên thuốc ví, số dư, tab và khối tổng', (tester) async {
+  testWidgets('phần đầu có đủ viên thuốc ví, số dư, thanh kỳ và khối tổng', (tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -591,9 +587,16 @@ void main() {
     expect(find.text('Tất cả ví'), findsOneWidget);
     expect(find.text('Số dư'), findsOneWidget);
 
-    for (final tab in ['THÁNG TRƯỚC', 'THÁNG NÀY', 'TƯƠNG LAI']) {
-      expect(find.text(tab), findsOneWidget);
-    }
+    expect(find.text('Tháng này'), findsOneWidget);
+    expect(find.byTooltip('Kỳ trước'), findsOneWidget);
+
+    // Bấm tên kỳ thì chọn thẳng được kỳ khác.
+    await tester.tap(find.text('Tháng này'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tương lai'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chọn kỳ'), findsNothing);
+    expect(find.text('Tương lai'), findsOneWidget);
 
     expect(find.text('Tiền vào'), findsOneWidget);
     expect(find.text('Tiền ra'), findsOneWidget);

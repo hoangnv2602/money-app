@@ -662,11 +662,35 @@ abstract class AppLocalizations {
   /// **'{percent}% so với tháng trước'**
   String percentVsLastMonth(String percent);
 
-  /// No description provided for @moneyInsiderHelpText.
+  /// No description provided for @spendingInsight.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận xét tháng này'**
+  String get spendingInsight;
+
+  /// No description provided for @previousPeriod.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kỳ trước'**
+  String get previousPeriod;
+
+  /// No description provided for @nextPeriod.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kỳ sau'**
+  String get nextPeriod;
+
+  /// No description provided for @choosePeriod.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn kỳ'**
+  String get choosePeriod;
+
+  /// No description provided for @spendingInsightHelpText.
   ///
   /// In vi, this message translates to:
   /// **'Danh mục bạn chi nhiều nhất trong tháng, mức chi trung bình mỗi ngày và so sánh với tháng trước.'**
-  String get moneyInsiderHelpText;
+  String get spendingInsightHelpText;
 
   /// No description provided for @reportThisMonth.
   ///
@@ -929,13 +953,13 @@ abstract class AppLocalizations {
   /// No description provided for @countedTowardTotal.
   ///
   /// In vi, this message translates to:
-  /// **'TÍNH VÀO TỔNG'**
+  /// **'Tính vào tổng'**
   String get countedTowardTotal;
 
   /// No description provided for @notCountedTowardTotal.
   ///
   /// In vi, this message translates to:
-  /// **'KHÔNG TÍNH VÀO TỔNG'**
+  /// **'Không tính vào tổng'**
   String get notCountedTowardTotal;
 
   /// No description provided for @done.
@@ -2870,6 +2894,12 @@ abstract class AppLocalizations {
   /// **'Miễn phí'**
   String get freePlanShort;
 
+  /// No description provided for @yesterdayShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm qua'**
+  String get yesterdayShort;
+
   /// No description provided for @todayShort.
   ///
   /// In vi, this message translates to:
@@ -3419,7 +3449,7 @@ abstract class AppLocalizations {
   /// No description provided for @sharedWithMe.
   ///
   /// In vi, this message translates to:
-  /// **'VÍ ĐƯỢC CHIA SẺ VỚI BẠN'**
+  /// **'Ví được chia sẻ với bạn'**
   String get sharedWithMe;
 
   /// No description provided for @walletOwnerLabel.

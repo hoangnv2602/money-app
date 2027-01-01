@@ -4141,6 +4141,24 @@ abstract class AppLocalizations {
   /// **'Không ghi danh mục'**
   String get importCategoryUnnamed;
 
+  /// No description provided for @importSimilarNames.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên gần giống nhau'**
+  String get importSimilarNames;
+
+  /// No description provided for @importSimilarNamesHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật nếu đây là cùng một người, để sổ nợ không tách thành hai.'**
+  String get importSimilarNamesHelp;
+
+  /// No description provided for @importRecordAs.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi {name} thành {target}'**
+  String importRecordAs(String name, String target);
+
   /// No description provided for @importKeepBalance.
   ///
   /// In vi, this message translates to:

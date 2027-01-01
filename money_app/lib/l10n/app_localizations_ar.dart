@@ -2436,6 +2436,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get importCategoryUnnamed => 'لم تُذكر فئة';
 
   @override
+  String get importSimilarNames => 'أسماء متشابهة';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'فعّل هذا الخيار إذا كانا الشخص نفسه، حتى لا يقسمه دفتر الديون إلى شخصين.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'تسجيل $name باسم $target';
+  }
+
+  @override
   String get importKeepBalance => 'الإبقاء على أرصدة المحافظ';
 
   @override

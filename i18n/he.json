@@ -1731,6 +1731,9 @@
     "Rename {0} to {1}?": "לשנות את השם {0} ל-{1}?",
     "All loans and repayments under {0} will use the new name.": "כל ההלוואות וההחזרים על שם {0} יקבלו את השם החדש.",
     "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "כל ההלוואות וההחזרים על שם {0} יעברו אל {1}. כדאי למזג רק אם זה אותו אדם, כי אי אפשר לבטל את הפעולה.",
-    "Type the name of someone already in your debt book to merge the two.": "כדי למזג, יש להקליד שם של מישהו שכבר קיים בספר החובות."
+    "Type the name of someone already in your debt book to merge the two.": "כדי למזג, יש להקליד שם של מישהו שכבר קיים בספר החובות.",
+    "Similar names": "שמות דומים",
+    "Turn on if they are the same person, so the debt book doesn't split them in two.": "כדאי להפעיל אם זה אותו אדם, כדי שספר החובות לא יפצל אותו לשניים.",
+    "Record {0} as {1}": "לרשום את {0} בשם {1}"
   }
 }

@@ -2388,6 +2388,18 @@ class AppLocalizationsBg extends AppLocalizations {
   String get importCategoryUnnamed => 'Без посочена категория';
 
   @override
+  String get importSimilarNames => 'Сходни имена';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Включи, ако е един и същ човек, за да не го раздели тефтерът с дългове на двама.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'Записване на $name като $target';
+  }
+
+  @override
   String get importKeepBalance => 'Запазване на балансите на портфейлите';
 
   @override

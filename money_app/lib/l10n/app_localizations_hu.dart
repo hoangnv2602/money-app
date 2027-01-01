@@ -2392,6 +2392,18 @@ class AppLocalizationsHu extends AppLocalizations {
   String get importCategoryUnnamed => 'Nincs megadva kategória';
 
   @override
+  String get importSimilarNames => 'Hasonló nevek';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Kapcsold be, ha ugyanarról a személyről van szó, hogy az adósságnapló ne vegye két embernek.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'Rögzítés más néven: $name → $target';
+  }
+
+  @override
   String get importKeepBalance => 'Tárcaegyenlegek megtartása';
 
   @override

@@ -7,13 +7,14 @@ import { isShared, useWallets, type Wallet } from "@/modules/wallets"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, LoadError, Skeleton } from "@/shared/components/states"
 import { errorMessage } from "@/shared/lib/http"
-import { en, LOCALE, plural, t } from "@/shared/lib/i18n"
+import { en, language, LOCALE, plural, t } from "@/shared/lib/i18n"
 import { usePlanLimits } from "@/shared/lib/planLimits"
 import { useSessionUser } from "@/shared/lib/session"
 import { Button } from "@/shared/ui/button"
 import { BackToSettings } from "./BackToSettings"
 import { FileError } from "./cell"
 import { useAllTransactions, useImport, useUndoImport } from "./files.api"
+import { personKey, similarPeople } from "./importPeople"
 import { buildPlan } from "./importPlan"
 import { ImportPreview } from "./ImportPreview"
 import { parseRows } from "./importRows"
@@ -58,6 +59,8 @@ export function ImportPage() {
   const [fileError, setFileError] = useState<string | null>(null)
   const [walletChoices, setWalletChoices] = useState<Record<string, Wallet>>({})
   const [categoryChoices, setCategoryChoices] = useState<Record<string, Category | null>>({})
+  /** Khoá của những tên người dùng xác nhận là cùng một người. */
+  const [samePeople, setSamePeople] = useState<string[]>([])
   /** Null = chưa đụng tới, theo gợi ý. */
   const [keepChoice, setKeepChoice] = useState<boolean | null>(null)
   const [done, setDone] = useState<{ ids: string[]; count: number } | null>(null)
@@ -75,7 +78,14 @@ export function ImportPage() {
     return buildPlan({ ...parseRows(loaded.table, loaded.openedAt), wallets, categories, history, now: loaded.openedAt, walletChoices, categoryChoices })
   }, [loaded, done, wallets, categories, history, walletChoices, categoryChoices])
 
+  const people = useMemo(
+    () => (plan && history && wallets ? similarPeople(plan.transactions, history, new Set(wallets.map((wallet) => wallet.id)), language) : []),
+    [plan, history, wallets],
+  )
+  const personOf = (name: string) => people.find(({ key }) => key === personKey(name) && samePeople.includes(key))?.target ?? name
+
   const resetChoices = () => {
+    setSamePeople([])
     setWalletChoices({})
     setCategoryChoices({})
   }
@@ -181,7 +191,7 @@ export function ImportPage() {
         return id
       }
       importing.mutate(
-        { plan, keepBalance, groups: groupQuery.data, idOf },
+        { plan, keepBalance, groups: groupQuery.data, idOf, personOf },
         { onSuccess: (created) => setDone({ ids: created, count: plan.transactions.length }) },
       )
     }
@@ -193,6 +203,9 @@ export function ImportPage() {
         plan={plan}
         wallets={wallets}
         categories={categories}
+        people={people}
+        samePeople={samePeople}
+        personOf={personOf}
         keepBalance={keepBalance}
         pending={importing.isPending}
         blocked={blocked.length > 0}
@@ -214,6 +227,7 @@ export function ImportPage() {
         onCategory={(key, category) => {
           setCategoryChoices({ ...categoryChoices, [key]: category })
         }}
+        onSamePerson={(key, same) => setSamePeople(same ? [...samePeople, key] : samePeople.filter((item) => item !== key))}
         onKeepBalance={setKeepChoice}
         onImport={run}
       />

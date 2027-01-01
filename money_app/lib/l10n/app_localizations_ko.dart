@@ -2328,6 +2328,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get importCategoryUnnamed => '카테고리 미지정';
 
   @override
+  String get importSimilarNames => '비슷한 이름';
+
+  @override
+  String get importSimilarNamesHelp =>
+      '같은 사람이면 켜세요. 대여/차입 장부에서 두 사람으로 나뉘지 않습니다.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return '$name 대신 $target 이름으로 기록';
+  }
+
+  @override
   String get importKeepBalance => '지갑 잔액 유지';
 
   @override

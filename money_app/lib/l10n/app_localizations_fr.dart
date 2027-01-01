@@ -2403,6 +2403,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get importCategoryUnnamed => 'Aucune catégorie indiquée';
 
   @override
+  String get importSimilarNames => 'Noms similaires';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Activez cette option s’il s’agit de la même personne, pour que le carnet de dettes ne la sépare pas en deux.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'Enregistrer $name sous le nom $target';
+  }
+
+  @override
   String get importKeepBalance => 'Conserver les soldes des portefeuilles';
 
   @override

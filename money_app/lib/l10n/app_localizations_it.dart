@@ -2394,6 +2394,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get importCategoryUnnamed => 'Nessuna categoria indicata';
 
   @override
+  String get importSimilarNames => 'Nomi simili';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Attiva se si tratta della stessa persona, così il libro debiti non la divide in due.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'Registra $name come $target';
+  }
+
+  @override
   String get importKeepBalance => 'Mantieni i saldi dei portafogli';
 
   @override

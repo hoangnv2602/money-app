@@ -2415,6 +2415,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get importCategoryUnnamed => 'Категория не указана';
 
   @override
+  String get importSimilarNames => 'Похожие имена';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Включите, если это один и тот же человек, чтобы книга долгов не разделила его на двоих.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'Записать $name как $target';
+  }
+
+  @override
   String get importKeepBalance => 'Сохранить балансы кошельков';
 
   @override

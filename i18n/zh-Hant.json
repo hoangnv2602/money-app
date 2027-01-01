@@ -1731,6 +1731,9 @@
     "Rename {0} to {1}?": "將{0}重新命名為{1}？",
     "All loans and repayments under {0} will use the new name.": "{0}名下的所有借款和還款都會使用新名字。",
     "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "{0}名下的所有借款和還款都會移至{1}。此操作無法復原，請僅在確認是同一個人時合併。",
-    "Type the name of someone already in your debt book to merge the two.": "輸入借貸簿中已有的人名，即可將兩人合併。"
+    "Type the name of someone already in your debt book to merge the two.": "輸入借貸簿中已有的人名，即可將兩人合併。",
+    "Similar names": "相似的名字",
+    "Turn on if they are the same person, so the debt book doesn't split them in two.": "如果是同一個人，請開啟，以免借貸簿將其分成兩人。",
+    "Record {0} as {1}": "將{0}記為{1}"
   }
 }

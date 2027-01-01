@@ -1731,6 +1731,9 @@
     "Rename {0} to {1}?": "Naam {0} wijzigen in {1}?",
     "All loans and repayments under {0} will use the new name.": "Alle leningen en terugbetalingen van {0} krijgen de nieuwe naam.",
     "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "Alle leningen en terugbetalingen van {0} gaan naar {1}. Voeg alleen samen als het dezelfde persoon is, want dit kan niet ongedaan worden gemaakt.",
-    "Type the name of someone already in your debt book to merge the two.": "Typ de naam van iemand die al in je schuldenboek staat om de twee samen te voegen."
+    "Type the name of someone already in your debt book to merge the two.": "Typ de naam van iemand die al in je schuldenboek staat om de twee samen te voegen.",
+    "Similar names": "Vergelijkbare namen",
+    "Turn on if they are the same person, so the debt book doesn't split them in two.": "Zet aan als het dezelfde persoon is, zodat het schuldenboek er geen twee van maakt.",
+    "Record {0} as {1}": "{0} noteren als {1}"
   }
 }

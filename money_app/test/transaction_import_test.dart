@@ -124,6 +124,8 @@ class _Categories implements CategoryRepository {
 }
 
 class _Transactions implements TransactionRepository {
+  List<Transaction> history = const [];
+
   @override
   Future<List<Transaction>> getTransactions({
     String? walletId,
@@ -133,7 +135,7 @@ class _Transactions implements TransactionRepository {
     int pageSize = 50,
     bool forceRefresh = false,
   }) async =>
-      const [];
+      history;
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
@@ -368,6 +370,7 @@ void main() {
   group('màn nhập', () {
     late _Imports imports;
     late _Categories categories;
+    late _Transactions transactions;
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
@@ -381,7 +384,8 @@ void main() {
       sl.registerSingleton<CategoryRepository>(categories);
       limits = FakePlanLimits.premium();
       sl.registerSingleton<PlanLimitsStore>(limits);
-      sl.registerSingleton<TransactionRepository>(_Transactions());
+      transactions = _Transactions();
+      sl.registerSingleton<TransactionRepository>(transactions);
       sl.registerSingleton<TransactionImportRepository>(imports);
     });
     tearDown(() => sl.reset());
@@ -445,6 +449,27 @@ void main() {
       await tester.tap(find.text('Nhập 3 giao dịch'));
       await tester.pumpAndSettle();
       expect(imports.requests, hasLength(3));
+    });
+
+    testWidgets('tên gần giống người đã có thì hỏi, bật mới đổi', (tester) async {
+      transactions.history = [
+        _transaction(TransactionType.debtOut, 1, person: 'Hùng'),
+        // Ví người khác chia sẻ không nằm trong sổ nợ của mình.
+        _transaction(TransactionType.debtOut, 2, person: 'Mình', wallet: 'chung'),
+      ];
+      await open(
+          tester,
+          'Ngày;Số tiền;Danh mục;Người vay/cho vay\n01/02/2026;-50000;Cho vay;Hung\n'
+          '02/02/2026;-20000;Cho vay;Lan\n03/02/2026;10000;Thu nợ;Lân\n04/02/2026;-5000;Cho vay;Minh\n'
+          '05/02/2026;-7000;Ăn uống;Lân');
+      expect(find.textContaining(RegExp('^Ghi .+ thành ')), findsNWidgets(2));
+      expect(find.text('Ghi Lân thành Lan'), findsOneWidget);
+
+      await tester.tap(find.text('Ghi Hung thành Hùng'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Nhập 5 giao dịch'));
+      await tester.pumpAndSettle();
+      expect(imports.requests.skip(1).map((r) => r.counterparty), ['Hùng', 'Lan', 'Lân', 'Minh', null]);
     });
 
     testWidgets('file không đọc được thì báo lỗi, vẫn chọn lại được', (tester) async {

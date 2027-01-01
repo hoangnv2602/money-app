@@ -2379,6 +2379,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get importCategoryUnnamed => 'Kategori belirtilmemiş';
 
   @override
+  String get importSimilarNames => 'Benzer adlar';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Aynı kişiyse aç, böylece borç defteri onu iki kişiye bölmez.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return '$name adını $target olarak kaydet';
+  }
+
+  @override
   String get importKeepBalance => 'Cüzdan bakiyelerini koru';
 
   @override

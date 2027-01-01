@@ -2376,6 +2376,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importCategoryUnnamed => 'No category given';
 
   @override
+  String get importSimilarNames => 'Similar names';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Turn on if they are the same person, so the debt book doesn\'t split them in two.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'Record $name as $target';
+  }
+
+  @override
   String get importKeepBalance => 'Keep wallet balances';
 
   @override

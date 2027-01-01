@@ -2404,6 +2404,18 @@ class AppLocalizationsRo extends AppLocalizations {
   String get importCategoryUnnamed => 'Fără categorie indicată';
 
   @override
+  String get importSimilarNames => 'Nume asemănătoare';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Activează dacă este aceeași persoană, ca registrul de datorii să nu o împartă în două.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'Înregistrează $name ca $target';
+  }
+
+  @override
   String get importKeepBalance => 'Păstrează soldurile portofelelor';
 
   @override

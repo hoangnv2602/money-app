@@ -1731,6 +1731,9 @@
     "Rename {0} to {1}?": "إعادة تسمية {0} إلى {1}؟",
     "All loans and repayments under {0} will use the new name.": "ستحمل كل القروض والتسديدات المسجلة باسم {0} الاسم الجديد.",
     "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "ستنتقل كل القروض والتسديدات المسجلة باسم {0} إلى {1}. ادمج فقط إذا كانا الشخص نفسه، لأنه لا يمكن التراجع عن ذلك.",
-    "Type the name of someone already in your debt book to merge the two.": "اكتب اسم شخص موجود في دفتر الديون لدمج الاثنين."
+    "Type the name of someone already in your debt book to merge the two.": "اكتب اسم شخص موجود في دفتر الديون لدمج الاثنين.",
+    "Similar names": "أسماء متشابهة",
+    "Turn on if they are the same person, so the debt book doesn't split them in two.": "فعّل هذا الخيار إذا كانا الشخص نفسه، حتى لا يقسمه دفتر الديون إلى شخصين.",
+    "Record {0} as {1}": "تسجيل {0} باسم {1}"
   }
 }

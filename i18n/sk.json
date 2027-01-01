@@ -1731,6 +1731,9 @@
     "Rename {0} to {1}?": "Premenovať {0} na {1}?",
     "All loans and repayments under {0} will use the new name.": "Všetky pôžičky a splátky pod menom {0} dostanú nové meno.",
     "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "Všetky pôžičky a splátky pod menom {0} sa presunú pod meno {1}. Zlúčte ich len vtedy, ak ide o tú istú osobu, pretože sa to nedá vrátiť späť.",
-    "Type the name of someone already in your debt book to merge the two.": "Ak chcete dve osoby zlúčiť, napíšte meno niekoho, kto už je v knihe dlhov."
+    "Type the name of someone already in your debt book to merge the two.": "Ak chcete dve osoby zlúčiť, napíšte meno niekoho, kto už je v knihe dlhov.",
+    "Similar names": "Podobné mená",
+    "Turn on if they are the same person, so the debt book doesn't split them in two.": "Zapnite, ak ide o tú istú osobu, aby ju kniha dlhov nerozdelila na dve.",
+    "Record {0} as {1}": "Zapísať {0} ako {1}"
   }
 }

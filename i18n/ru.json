@@ -1731,6 +1731,9 @@
     "Rename {0} to {1}?": "Переименовать {0} в {1}?",
     "All loans and repayments under {0} will use the new name.": "Все займы и возвраты с именем {0} получат новое имя.",
     "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "Все займы и возвраты с именем {0} перейдут к имени {1}. Объединяйте, только если это один и тот же человек: отменить это нельзя.",
-    "Type the name of someone already in your debt book to merge the two.": "Введите имя человека, который уже есть в книге долгов, чтобы объединить их."
+    "Type the name of someone already in your debt book to merge the two.": "Введите имя человека, который уже есть в книге долгов, чтобы объединить их.",
+    "Similar names": "Похожие имена",
+    "Turn on if they are the same person, so the debt book doesn't split them in two.": "Включите, если это один и тот же человек, чтобы книга долгов не разделила его на двоих.",
+    "Record {0} as {1}": "Записать {0} как {1}"
   }
 }

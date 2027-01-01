@@ -2402,6 +2402,18 @@ class AppLocalizationsEl extends AppLocalizations {
   String get importCategoryUnnamed => 'Χωρίς κατηγορία';
 
   @override
+  String get importSimilarNames => 'Παρόμοια ονόματα';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Ενεργοποίησέ το αν είναι το ίδιο άτομο, ώστε το βιβλίο χρεών να μην το χωρίσει στα δύο.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'Καταχώριση: $name ως $target';
+  }
+
+  @override
   String get importKeepBalance => 'Διατήρηση υπολοίπων πορτοφολιών';
 
   @override

@@ -1731,6 +1731,9 @@
     "Rename {0} to {1}?": "Vols canviar el nom de {0} a {1}?",
     "All loans and repayments under {0} will use the new name.": "Tots els préstecs i pagaments de {0} passaran a tenir el nom nou.",
     "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "Tots els préstecs i pagaments de {0} passaran a {1}. Combina'ls només si són la mateixa persona, perquè no es pot desfer.",
-    "Type the name of someone already in your debt book to merge the two.": "Escriu el nom d'algú que ja sigui al llibre de deutes per combinar-los."
+    "Type the name of someone already in your debt book to merge the two.": "Escriu el nom d'algú que ja sigui al llibre de deutes per combinar-los.",
+    "Similar names": "Noms semblants",
+    "Turn on if they are the same person, so the debt book doesn't split them in two.": "Activa-ho si són la mateixa persona, perquè el llibre de deutes no la separi en dues.",
+    "Record {0} as {1}": "Registra {0} com a {1}"
   }
 }

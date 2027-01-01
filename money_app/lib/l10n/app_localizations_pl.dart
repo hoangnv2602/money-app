@@ -2418,6 +2418,18 @@ class AppLocalizationsPl extends AppLocalizations {
   String get importCategoryUnnamed => 'Nie podano kategorii';
 
   @override
+  String get importSimilarNames => 'Podobne imiona';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Włącz, jeśli to ta sama osoba, aby rejestr długów nie rozdzielił jej na dwie.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'Zapisz $name jako $target';
+  }
+
+  @override
   String get importKeepBalance => 'Zachowaj salda portfeli';
 
   @override

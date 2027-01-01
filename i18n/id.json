@@ -1731,6 +1731,9 @@
     "Rename {0} to {1}?": "Ganti nama {0} menjadi {1}?",
     "All loans and repayments under {0} will use the new name.": "Semua pinjaman dan pembayaran atas nama {0} akan memakai nama baru.",
     "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "Semua pinjaman dan pembayaran atas nama {0} akan dipindahkan ke {1}. Gabungkan hanya jika orangnya sama, karena tidak bisa dibatalkan.",
-    "Type the name of someone already in your debt book to merge the two.": "Ketik nama orang yang sudah ada di buku utang untuk menggabungkan keduanya."
+    "Type the name of someone already in your debt book to merge the two.": "Ketik nama orang yang sudah ada di buku utang untuk menggabungkan keduanya.",
+    "Similar names": "Nama yang mirip",
+    "Turn on if they are the same person, so the debt book doesn't split them in two.": "Aktifkan jika orangnya sama, agar buku utang tidak memisahkannya menjadi dua.",
+    "Record {0} as {1}": "Catat {0} sebagai {1}"
   }
 }

@@ -2413,6 +2413,18 @@ class AppLocalizationsUk extends AppLocalizations {
   String get importCategoryUnnamed => 'Категорію не вказано';
 
   @override
+  String get importSimilarNames => 'Схожі імена';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Увімкніть, якщо це та сама людина, щоб книга боргів не розділила її на двох.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'Записати $name як $target';
+  }
+
+  @override
   String get importKeepBalance => 'Зберегти баланси гаманців';
 
   @override

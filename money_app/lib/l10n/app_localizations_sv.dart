@@ -2385,6 +2385,18 @@ class AppLocalizationsSv extends AppLocalizations {
   String get importCategoryUnnamed => 'Ingen kategori angiven';
 
   @override
+  String get importSimilarNames => 'Liknande namn';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Slå på om det är samma person, så att skuldboken inte delar upp den i två.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'Registrera $name som $target';
+  }
+
+  @override
   String get importKeepBalance => 'Behåll plånböckernas saldon';
 
   @override

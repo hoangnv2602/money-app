@@ -2285,6 +2285,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get importCategoryUnnamed => 'Không ghi danh mục';
 
   @override
+  String get importSimilarNames => 'Tên gần giống nhau';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Bật nếu đây là cùng một người, để sổ nợ không tách thành hai.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'Ghi $name thành $target';
+  }
+
+  @override
   String get importKeepBalance => 'Giữ nguyên số dư ví';
 
   @override

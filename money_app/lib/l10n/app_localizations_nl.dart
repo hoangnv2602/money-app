@@ -2396,6 +2396,18 @@ class AppLocalizationsNl extends AppLocalizations {
   String get importCategoryUnnamed => 'Geen categorie opgegeven';
 
   @override
+  String get importSimilarNames => 'Vergelijkbare namen';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Zet aan als het dezelfde persoon is, zodat het schuldenboek er geen twee van maakt.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return '$name noteren als $target';
+  }
+
+  @override
   String get importKeepBalance => 'Saldo\'s van portemonnees behouden';
 
   @override

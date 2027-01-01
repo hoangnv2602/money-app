@@ -2307,6 +2307,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importCategoryUnnamed => '未指定分类';
 
   @override
+  String get importSimilarNames => '相似的名字';
+
+  @override
+  String get importSimilarNamesHelp => '如果是同一个人，请打开，以免借贷账本将其分成两人。';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return '将$name记为$target';
+  }
+
+  @override
   String get importKeepBalance => '保持钱包余额';
 
   @override
@@ -5820,6 +5831,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get importCategoryUnnamed => '未填類別';
+
+  @override
+  String get importSimilarNames => '相似的名字';
+
+  @override
+  String get importSimilarNamesHelp => '如果是同一個人，請開啟，以免借貸簿將其分成兩人。';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return '將$name記為$target';
+  }
 
   @override
   String get importKeepBalance => '維持錢包餘額';

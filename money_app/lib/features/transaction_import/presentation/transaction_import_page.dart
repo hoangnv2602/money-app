@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../core/plan/plan_limits.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/errors/app_exception.dart';
+import '../../../core/finance/debt_balance.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_date_format.dart';
 import '../../../core/utils/app_log.dart';
@@ -27,6 +28,7 @@ import '../../wallet/domain/repositories/wallet_repository.dart';
 import '../domain/import_category_group.dart';
 import '../domain/import_field.dart';
 import '../domain/import_issue.dart';
+import '../domain/import_person_match.dart';
 import '../domain/import_plan.dart';
 import '../domain/import_row.dart';
 import '../domain/import_row_parser.dart';
@@ -95,6 +97,11 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
   final _walletChoices = <String, Wallet>{};
   final _categoryChoices = <String, Category>{};
 
+  List<ImportPersonMatch> _people = const [];
+
+  /// Khoá của những tên người dùng xác nhận là cùng một người.
+  final _samePeople = <String>{};
+
   /// Null = chưa đụng tới, theo gợi ý của app.
   bool? _keepBalanceChoice;
   bool _showAllCategories = false;
@@ -125,6 +132,7 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
         _table = table;
         _walletChoices.clear();
         _categoryChoices.clear();
+        _samePeople.clear();
         _keepBalanceChoice = null;
         _showAllCategories = false;
         if (_wallets.isEmpty) {
@@ -147,6 +155,7 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
     final table = _table;
     if (table == null || !table.isReady) {
       _plan = null;
+      _people = const [];
       return;
     }
     final (rows, issues) = ImportRowParser.parse(table, now: DateTime.now());
@@ -159,6 +168,12 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
       defaultWallet: _wallets.where((w) => w.isDefault).firstOrNull ?? _wallets.first,
       walletChoices: _walletChoices,
       categoryChoices: _categoryChoices,
+    );
+    _people = ImportPersonMatch.find(
+      planned: _plan!.transactions,
+      history: _history,
+      ownWalletIds: {for (final w in _wallets) w.id},
+      language: appText.localeName,
     );
   }
 
@@ -236,6 +251,7 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
     AppLocalizations l10n,
   ) {
     final row = t.row;
+    final person = _personOf(row.person);
     return CreateTransactionRequest(
       walletId: t.walletId,
       categoryId: category?.id,
@@ -246,9 +262,15 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
       transactionType: t.type.value,
       transactionDate: row.date,
       note: row.note.isEmpty ? null : _clip(row.note, _maxNote),
-      counterparty: t.type.isDebt && row.person.isNotEmpty ? _clip(row.person, _maxPerson) : null,
+      counterparty: t.type.isDebt && person.isNotEmpty ? _clip(person, _maxPerson) : null,
       dueDate: t.type.isDebt ? row.dueDate : null,
     );
+  }
+
+  String _personOf(String name) {
+    final key = DebtBalance.keyOf(name);
+    if (!_samePeople.contains(key)) return name;
+    return _people.where((match) => match.key == key).firstOrNull?.target ?? name;
   }
 
   static String _clip(String text, int max) => text.length > max ? text.substring(0, max) : text;
@@ -314,6 +336,7 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
       _table = table.withColumn(field, picked < 0 ? null : picked);
       _walletChoices.clear();
       _categoryChoices.clear();
+      _samePeople.clear();
       _replan();
     });
   }
@@ -574,6 +597,36 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
               ),
           ],
         ),
+      ],
+      if (_people.isNotEmpty) ...[
+        _buildTitle(l10n.importSimilarNames),
+        FormCard(
+          children: [
+            for (final (index, match) in _people.indexed) ...[
+              if (index > 0) const FormDivider(),
+              Material(
+                type: MaterialType.transparency,
+                child: SwitchListTile(
+                  value: _samePeople.contains(match.key),
+                  onChanged: _busy
+                      ? null
+                      : (same) => setState(() => same
+                          ? _samePeople.add(match.key)
+                          : _samePeople.remove(match.key)),
+                  title: Text(
+                    l10n.importRecordAs(match.name, match.target),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        _buildNote(l10n.importSimilarNamesHelp),
       ],
       if (plan.transactions.isNotEmpty) ...[
         const SizedBox(height: 20),

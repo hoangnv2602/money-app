@@ -1731,6 +1731,9 @@
     "Rename {0} to {1}?": "Renomear {0} para {1}?",
     "All loans and repayments under {0} will use the new name.": "Todos os empréstimos e pagamentos de {0} passarão a ter o novo nome.",
     "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "Todos os empréstimos e pagamentos de {0} passarão para {1}. Junte apenas se for a mesma pessoa, porque não é possível desfazer.",
-    "Type the name of someone already in your debt book to merge the two.": "Escreva o nome de alguém que já esteja no caderno de dívidas para juntar os dois."
+    "Type the name of someone already in your debt book to merge the two.": "Escreva o nome de alguém que já esteja no caderno de dívidas para juntar os dois.",
+    "Similar names": "Nomes parecidos",
+    "Turn on if they are the same person, so the debt book doesn't split them in two.": "Ative se for a mesma pessoa, para que o caderno de dívidas não a divida em duas.",
+    "Record {0} as {1}": "Registrar {0} como {1}"
   }
 }

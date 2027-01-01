@@ -2403,6 +2403,18 @@ class AppLocalizationsSr extends AppLocalizations {
   String get importCategoryUnnamed => 'Категорија није наведена';
 
   @override
+  String get importSimilarNames => 'Слична имена';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Укључи ако је то иста особа, да је књига дугова не подели на две.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'Упиши $name као $target';
+  }
+
+  @override
   String get importKeepBalance => 'Задржи стања новчаника';
 
   @override

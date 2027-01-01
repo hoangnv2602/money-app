@@ -1731,6 +1731,9 @@
     "Rename {0} to {1}?": "Μετονομασία από {0} σε {1};",
     "All loans and repayments under {0} will use the new name.": "Όλα τα δάνεια και οι εξοφλήσεις με το όνομα {0} θα πάρουν το νέο όνομα.",
     "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "Όλα τα δάνεια και οι εξοφλήσεις με το όνομα {0} θα μεταφερθούν στο όνομα {1}. Κάνε συγχώνευση μόνο αν είναι το ίδιο άτομο, γιατί δεν αναιρείται.",
-    "Type the name of someone already in your debt book to merge the two.": "Γράψε το όνομα κάποιου που υπάρχει ήδη στο βιβλίο χρεών για να συγχωνευτούν."
+    "Type the name of someone already in your debt book to merge the two.": "Γράψε το όνομα κάποιου που υπάρχει ήδη στο βιβλίο χρεών για να συγχωνευτούν.",
+    "Similar names": "Παρόμοια ονόματα",
+    "Turn on if they are the same person, so the debt book doesn't split them in two.": "Ενεργοποίησέ το αν είναι το ίδιο άτομο, ώστε το βιβλίο χρεών να μην το χωρίσει στα δύο.",
+    "Record {0} as {1}": "Καταχώριση: {0} ως {1}"
   }
 }

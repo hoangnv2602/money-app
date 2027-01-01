@@ -1731,6 +1731,9 @@
     "Rename {0} to {1}?": "Átnevezed? {0} → {1}",
     "All loans and repayments under {0} will use the new name.": "{0} összes kölcsöne és törlesztése az új nevet kapja.",
     "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "{0} összes kölcsöne és törlesztése átkerül ide: {1}. Csak akkor vond össze őket, ha ugyanarról a személyről van szó, mert ez nem vonható vissza.",
-    "Type the name of someone already in your debt book to merge the two.": "Az összevonáshoz írd be valakinek a nevét, aki már szerepel az adósságnaplóban."
+    "Type the name of someone already in your debt book to merge the two.": "Az összevonáshoz írd be valakinek a nevét, aki már szerepel az adósságnaplóban.",
+    "Similar names": "Hasonló nevek",
+    "Turn on if they are the same person, so the debt book doesn't split them in two.": "Kapcsold be, ha ugyanarról a személyről van szó, hogy az adósságnapló ne vegye két embernek.",
+    "Record {0} as {1}": "Rögzítés más néven: {0} → {1}"
   }
 }

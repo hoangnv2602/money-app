@@ -2400,6 +2400,18 @@ class AppLocalizationsCa extends AppLocalizations {
   String get importCategoryUnnamed => 'Sense categoria indicada';
 
   @override
+  String get importSimilarNames => 'Noms semblants';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Activa-ho si són la mateixa persona, perquè el llibre de deutes no la separi en dues.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'Registra $name com a $target';
+  }
+
+  @override
   String get importKeepBalance => 'Mantén els saldos de les carteres';
 
   @override

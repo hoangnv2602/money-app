@@ -1731,6 +1731,9 @@
     "Rename {0} to {1}?": "{0} adı {1} olarak değiştirilsin mi?",
     "All loans and repayments under {0} will use the new name.": "{0} adına kayıtlı tüm borç ve geri ödemeler yeni adı alacak.",
     "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "{0} adına kayıtlı tüm borç ve geri ödemeler şu kişiye taşınacak: {1}. Yalnızca aynı kişiyse birleştir, çünkü bu işlem geri alınamaz.",
-    "Type the name of someone already in your debt book to merge the two.": "İki kişiyi birleştirmek için borç defterinde zaten bulunan birinin adını yaz."
+    "Type the name of someone already in your debt book to merge the two.": "İki kişiyi birleştirmek için borç defterinde zaten bulunan birinin adını yaz.",
+    "Similar names": "Benzer adlar",
+    "Turn on if they are the same person, so the debt book doesn't split them in two.": "Aynı kişiyse aç, böylece borç defteri onu iki kişiye bölmez.",
+    "Record {0} as {1}": "{0} adını {1} olarak kaydet"
   }
 }

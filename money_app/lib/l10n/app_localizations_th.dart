@@ -2351,6 +2351,18 @@ class AppLocalizationsTh extends AppLocalizations {
   String get importCategoryUnnamed => 'ไม่ได้ระบุหมวดหมู่';
 
   @override
+  String get importSimilarNames => 'ชื่อที่คล้ายกัน';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'เปิดหากเป็นคนเดียวกัน เพื่อไม่ให้สมุดหนี้แยกเป็นสองคน';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'บันทึก $name เป็น $target';
+  }
+
+  @override
   String get importKeepBalance => 'คงยอดเงินในกระเป๋าไว้';
 
   @override

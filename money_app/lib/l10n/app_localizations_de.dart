@@ -2403,6 +2403,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importCategoryUnnamed => 'Keine Kategorie angegeben';
 
   @override
+  String get importSimilarNames => 'Ähnliche Namen';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Aktiviere dies, wenn es dieselbe Person ist, damit das Schuldenbuch sie nicht doppelt führt.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return '$name als $target eintragen';
+  }
+
+  @override
   String get importKeepBalance => 'Salden der Wallets beibehalten';
 
   @override

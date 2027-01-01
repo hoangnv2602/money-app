@@ -2329,6 +2329,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importCategoryUnnamed => 'カテゴリの指定なし';
 
   @override
+  String get importSimilarNames => '似ている名前';
+
+  @override
+  String get importSimilarNamesHelp => '同じ人の場合はオンにすると、貸し借り帳で2人に分かれません。';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return '$nameを$targetとして記録';
+  }
+
+  @override
   String get importKeepBalance => 'ウォレットの残高を維持';
 
   @override

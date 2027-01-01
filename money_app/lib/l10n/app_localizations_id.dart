@@ -2375,6 +2375,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get importCategoryUnnamed => 'Tanpa kategori';
 
   @override
+  String get importSimilarNames => 'Nama yang mirip';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Aktifkan jika orangnya sama, agar buku utang tidak memisahkannya menjadi dua.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'Catat $name sebagai $target';
+  }
+
+  @override
   String get importKeepBalance => 'Pertahankan saldo dompet';
 
   @override

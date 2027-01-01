@@ -1731,6 +1731,9 @@
     "Rename {0} to {1}?": "{0}의 이름을 {1}(으)로 바꿀까요?",
     "All loans and repayments under {0} will use the new name.": "{0} 이름으로 된 모든 대여와 상환에 새 이름이 적용됩니다.",
     "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "{0} 이름으로 된 모든 대여와 상환이 {1}(으)로 옮겨집니다. 되돌릴 수 없으므로 같은 사람일 때만 합치세요.",
-    "Type the name of someone already in your debt book to merge the two.": "대여/차입 장부에 이미 있는 사람의 이름을 입력하면 두 사람을 합칩니다."
+    "Type the name of someone already in your debt book to merge the two.": "대여/차입 장부에 이미 있는 사람의 이름을 입력하면 두 사람을 합칩니다.",
+    "Similar names": "비슷한 이름",
+    "Turn on if they are the same person, so the debt book doesn't split them in two.": "같은 사람이면 켜세요. 대여/차입 장부에서 두 사람으로 나뉘지 않습니다.",
+    "Record {0} as {1}": "{0} 대신 {1} 이름으로 기록"
   }
 }

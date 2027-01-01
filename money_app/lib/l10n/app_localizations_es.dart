@@ -2396,6 +2396,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importCategoryUnnamed => 'Sin categoría indicada';
 
   @override
+  String get importSimilarNames => 'Nombres parecidos';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Actívalo si son la misma persona, para que el libro de deudas no la divida en dos.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'Registrar $name como $target';
+  }
+
+  @override
   String get importKeepBalance => 'Mantener los saldos de las billeteras';
 
   @override

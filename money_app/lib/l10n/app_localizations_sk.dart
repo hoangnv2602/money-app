@@ -2420,6 +2420,18 @@ class AppLocalizationsSk extends AppLocalizations {
   String get importCategoryUnnamed => 'Kategória neuvedená';
 
   @override
+  String get importSimilarNames => 'Podobné mená';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Zapnite, ak ide o tú istú osobu, aby ju kniha dlhov nerozdelila na dve.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'Zapísať $name ako $target';
+  }
+
+  @override
   String get importKeepBalance => 'Zachovať zostatky peňaženiek';
 
   @override

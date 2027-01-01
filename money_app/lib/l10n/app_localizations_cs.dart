@@ -2415,6 +2415,18 @@ class AppLocalizationsCs extends AppLocalizations {
   String get importCategoryUnnamed => 'Kategorie neuvedena';
 
   @override
+  String get importSimilarNames => 'Podobná jména';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'Zapněte, pokud jde o stejnou osobu, aby ji kniha dluhů nerozdělila na dvě.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'Zapsat $name jako $target';
+  }
+
+  @override
   String get importKeepBalance => 'Zachovat zůstatky peněženek';
 
   @override

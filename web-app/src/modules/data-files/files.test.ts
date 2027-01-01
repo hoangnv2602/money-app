@@ -7,6 +7,7 @@ import type { Wallet } from "@/modules/wallets"
 import { FileError } from "./cell.ts"
 import { writeCsv } from "./csv.ts"
 import { exportRows, matchesType } from "./exportRows.ts"
+import { similarPeople } from "./importPeople.ts"
 import { buildPlan } from "./importPlan.ts"
 import { parseAmount, parseRows } from "./importRows.ts"
 import { detectTable, isReady, withColumn } from "./importTable.ts"
@@ -149,4 +150,16 @@ test("không có dòng tiêu đề thì chọn cột bằng tay được", async
   const ready = withColumn(withColumn(table, "date", 0), "amount", 2)
   assert.equal(isReady(ready), true)
   assert.deepEqual(withColumn(ready, "note", 2).columns, { date: 0, note: 2 })
+})
+
+test("tên trong file gần giống người đã có thì hỏi lại", async () => {
+  const history = [tx(6, 1, 1, { counterparty: "Hùng" }), tx(6, 2, 1, { counterparty: "Mình", walletId: "chung" })]
+  const { transactions } = await plan(
+    "Ngày;Số tiền;Danh mục;Người vay/cho vay\n01/02/2026;-50000;Cho vay;Hung\n02/02/2026;-20000;Cho vay;Lan\n03/02/2026;10000;Thu nợ;Lân\n04/02/2026;-5000;Cho vay;Minh\n05/02/2026;-7000;Ăn uống;Lân",
+    history,
+  )
+  assert.deepEqual(
+    similarPeople(transactions, history, new Set(["w1", "w2"]), "vi").map(({ name, target }) => [name, target]),
+    [["Hung", "Hùng"], ["Lân", "Lan"]],
+  )
 })

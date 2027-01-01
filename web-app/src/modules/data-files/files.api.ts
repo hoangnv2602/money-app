@@ -35,15 +35,17 @@ interface ImportInput {
   groups: CategoryGroup[]
   /** Mã cố định cho từng dòng của file: bấm Nhập lại sau khi mạng chập chờn không ra hai khoản. */
   idOf: (key: string) => string
+  /** Tên sẽ ghi vào sổ nợ, sau khi người dùng xác nhận hai tên là một người. */
+  personOf: (name: string) => string
 }
 
 /** Trả về mã của mọi khoản đã ghi, để hoàn tác được. */
 export const useImport = () =>
-  useWrite(async ({ plan, keepBalance, groups, idOf }: ImportInput) => {
+  useWrite(async ({ plan, keepBalance, groups, idOf, personOf }: ImportInput) => {
     const created = await createCategories(plan, groups, idOf)
     const requests = [
       ...(keepBalance ? balanceFixes(plan, idOf) : []),
-      ...plan.transactions.map((planned) => requestOf(planned, planned.category ?? created.get(planned.newCategoryKey ?? ""), idOf)),
+      ...plan.transactions.map((planned) => requestOf(planned, planned.category ?? created.get(planned.newCategoryKey ?? ""), idOf, personOf)),
     ]
     await http.post<number>("/transactions/import", requests)
     return requests.map((request) => request.id)
@@ -70,7 +72,7 @@ async function createCategories(plan: ImportPlan, groups: CategoryGroup[], idOf:
   return created
 }
 
-function requestOf({ row, type, walletId }: PlannedTransaction, category: Category | undefined, idOf: ImportInput["idOf"]): ImportRequest {
+function requestOf({ row, type, walletId }: PlannedTransaction, category: Category | undefined, idOf: ImportInput["idOf"], personOf: ImportInput["personOf"]): ImportRequest {
   const isDebt = type === TransactionType.Debt || type === TransactionType.DebtOut
   const { dueDate } = row
   return {
@@ -82,7 +84,7 @@ function requestOf({ row, type, walletId }: PlannedTransaction, category: Catego
     transactionType: type,
     transactionDate: row.date.toISOString(),
     note: row.note.slice(0, MAX_NOTE) || undefined,
-    counterparty: (isDebt && row.person.slice(0, MAX_PERSON)) || undefined,
+    counterparty: (isDebt && personOf(row.person).slice(0, MAX_PERSON)) || undefined,
     dueDate: isDebt && dueDate ? new Date(Date.UTC(dueDate.getFullYear(), dueDate.getMonth(), dueDate.getDate())).toISOString() : undefined,
   }
 }

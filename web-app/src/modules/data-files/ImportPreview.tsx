@@ -13,6 +13,7 @@ import { Select } from "@/shared/ui/field"
 import { guessCurrency } from "@/shared/utils/currency"
 import { formatMoney, formatSigned } from "@/shared/utils/money"
 import { dayKey, formatDay } from "@/shared/utils/month"
+import type { PersonMatch } from "./importPeople"
 import type { ImportPlan } from "./importPlan"
 import { FIELDS, type FieldKey, type ImportTable } from "./importTable"
 
@@ -52,6 +53,9 @@ export function ImportPreview({
   plan,
   wallets,
   categories,
+  people,
+  samePeople,
+  personOf,
   keepBalance,
   pending,
   blocked,
@@ -60,6 +64,7 @@ export function ImportPreview({
   onColumn,
   onWallet,
   onCategory,
+  onSamePerson,
   onKeepBalance,
   onImport,
 }: {
@@ -69,6 +74,9 @@ export function ImportPreview({
   plan: ImportPlan | null
   wallets: Wallet[]
   categories: Category[]
+  people: PersonMatch[]
+  samePeople: string[]
+  personOf: (name: string) => string
   keepBalance: boolean
   pending: boolean
   blocked: boolean
@@ -78,6 +86,7 @@ export function ImportPreview({
   onWallet: (name: string, wallet: Wallet) => void
   /** Null = tạo danh mục mới. */
   onCategory: (key: string, category: Category | null) => void
+  onSamePerson: (key: string, same: boolean) => void
   onKeepBalance: (keep: boolean) => void
   onImport: () => void
 }) {
@@ -146,7 +155,7 @@ export function ImportPreview({
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{item.category?.name ?? group?.newName ?? t("Điều chỉnh số dư", "Balance adjustment")}</span>
                       <span className="block truncate text-xs text-muted">
-                        {[dateText(item.row.date), item.row.person, item.row.note].filter(Boolean).join(" • ")}
+                        {[dateText(item.row.date), personOf(item.row.person), item.row.note].filter(Boolean).join(" • ")}
                       </span>
                     </span>
                     <span className={`font-bold ${incoming ? "text-income" : "text-expense"}`}>
@@ -184,6 +193,21 @@ export function ImportPreview({
                     ))}
                 </Select>
               </Mapping>
+            ))}
+          </Card>
+        )}
+
+        {people.length > 0 && (
+          <Card className="flex flex-col gap-3">
+            <CardTitle>{t("Tên gần giống nhau", "Similar names")}</CardTitle>
+            <p className="text-sm text-muted">{t("Bật nếu đây là cùng một người, để sổ nợ không tách thành hai.", "Turn on if they are the same person, so the debt book doesn't split them in two.")}</p>
+            {people.map(({ key, name, target }) => (
+              <Toggle
+                key={key}
+                label={t(`Ghi ${name} thành ${target}`, en`Record ${name} as ${target}`)}
+                checked={samePeople.includes(key)}
+                onChange={(event) => onSamePerson(key, event.target.checked)}
+              />
             ))}
           </Card>
         )}

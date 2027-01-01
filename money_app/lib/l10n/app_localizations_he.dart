@@ -2384,6 +2384,18 @@ class AppLocalizationsHe extends AppLocalizations {
   String get importCategoryUnnamed => 'לא צוינה קטגוריה';
 
   @override
+  String get importSimilarNames => 'שמות דומים';
+
+  @override
+  String get importSimilarNamesHelp =>
+      'כדאי להפעיל אם זה אותו אדם, כדי שספר החובות לא יפצל אותו לשניים.';
+
+  @override
+  String importRecordAs(String name, String target) {
+    return 'לרשום את $name בשם $target';
+  }
+
+  @override
   String get importKeepBalance => 'שמירה על יתרות הארנקים';
 
   @override

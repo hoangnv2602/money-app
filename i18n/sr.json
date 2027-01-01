@@ -1731,6 +1731,9 @@
     "Rename {0} to {1}?": "Преименовати {0} у {1}?",
     "All loans and repayments under {0} will use the new name.": "Сви зајмови и отплате под именом {0} добиће ново име.",
     "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "Сви зајмови и отплате под именом {0} прећи ће на име {1}. Споји само ако је то иста особа, јер ово не може да се опозове.",
-    "Type the name of someone already in your debt book to merge the two.": "Упиши име некога ко је већ у књизи дугова да спојиш те две особе."
+    "Type the name of someone already in your debt book to merge the two.": "Упиши име некога ко је већ у књизи дугова да спојиш те две особе.",
+    "Similar names": "Слична имена",
+    "Turn on if they are the same person, so the debt book doesn't split them in two.": "Укључи ако је то иста особа, да је књига дугова не подели на две.",
+    "Record {0} as {1}": "Упиши {0} као {1}"
   }
 }

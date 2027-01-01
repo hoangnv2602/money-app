@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/event.dart';
 import '../cubit/event_cubit.dart';
@@ -52,17 +53,7 @@ class _EventListPageState extends State<EventListPage> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
-        title: Text(
-          l10n.events,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        centerTitle: true,
+        title: Text(l10n.events),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _create,
@@ -81,50 +72,16 @@ class _EventListPageState extends State<EventListPage> {
     );
   }
 
-  Widget _buildError(AppLocalizations l10n, String message) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.cloud_off, size: 48, color: AppTheme.textSecondary),
-            const SizedBox(height: 12),
-            Text(l10n.eventLoadFailed, style: TextStyle(color: AppTheme.textPrimary)),
-            const SizedBox(height: 4),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(onPressed: _cubit.loadEvents, child: Text(l10n.retry)),
-          ],
-        ),
+  Widget _buildError(AppLocalizations l10n, String message) => LoadError(
+        title: l10n.eventLoadFailed,
+        message: message,
+        onRetry: _cubit.loadEvents,
       );
 
-  Widget _buildEmpty(AppLocalizations l10n) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.luggage_outlined, size: 64, color: AppTheme.textSecondary),
-              const SizedBox(height: 16),
-              Text(
-                l10n.eventEmpty,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.eventExplanation,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppTheme.textSecondary),
-              ),
-            ],
-          ),
-        ),
+  Widget _buildEmpty(AppLocalizations l10n) => EmptyState(
+        icon: Icons.luggage_outlined,
+        title: l10n.eventEmpty,
+        message: l10n.eventExplanation,
       );
 
   Widget _buildList(
@@ -171,7 +128,7 @@ class _EventListPageState extends State<EventListPage> {
         padding: const EdgeInsets.only(bottom: 12),
         child: Material(
           color: AppTheme.cardColor,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => _open(event),

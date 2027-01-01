@@ -91,8 +91,6 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.backgroundColor,
-        elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: AppTheme.textPrimary),
           onPressed: () => Navigator.pop(context),
@@ -140,10 +138,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
 
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -183,7 +178,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
               // Chuyển tiền và điều chỉnh số dư để màu trung tính: không phải khoản thu hay chi.
               color: _transaction.isTransfer || _transaction.isAdjustment
                   ? AppTheme.textPrimary
-                  : (isOutgoing ? Colors.red : Colors.green),
+                  : (isOutgoing ? AppTheme.errorColor : AppTheme.successColor),
             ),
           ),
           const SizedBox(height: 16),
@@ -264,10 +259,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
 
   Widget _buildActions(AppLocalizations l10n) {
     return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Column(
         children: [
           if (!_transaction.isTransfer) ...[
@@ -283,7 +275,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
             _buildAction(
               Icons.delete_outline,
               l10n.deleteTransactionAction,
-              Colors.red,
+              AppTheme.errorColor,
               _confirmDelete,
               busy: _working,
             ),
@@ -339,6 +331,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
       isDismissible: false,
       enableDrag: false,
       backgroundColor: Colors.transparent,
+      showDragHandle: false,
       builder: (_) => AddTransactionSheet(existing: _transaction),
     );
 
@@ -419,6 +412,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
       isDismissible: false,
       enableDrag: false,
       backgroundColor: Colors.transparent,
+      showDragHandle: false,
       builder: (_) => AddTransactionSheet(template: _transaction),
     );
 
@@ -448,7 +442,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
+            child: Text(l10n.delete, style: const TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),

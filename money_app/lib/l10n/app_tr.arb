@@ -151,7 +151,7 @@
   "deleteWalletTitle": "“{name}” silinsin mi?",
   "deleteWalletMessage": "Bu cüzdandaki tüm işlemler de silinir ve geri getirilemez. Diğer cüzdanlara gönderilmiş transferler orada kalır.",
   "delete": "Sil",
-  "addWalletTitle": "Cüzdan Ekle",
+  "addWalletTitle": "Cüzdan ekle",
   "chooseWalletType": "Cüzdan türü seçin",
   "walletTypeCash": "Nakit",
   "walletTypeCashSubtitle": "Eldeki nakit",

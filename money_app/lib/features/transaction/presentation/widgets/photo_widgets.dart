@@ -19,7 +19,6 @@ Future<List<Uint8List>> pickPhotos(BuildContext context, {required int limit}) a
 
   final source = await showModalBottomSheet<ImageSource>(
     context: context,
-    backgroundColor: AppTheme.cardColor,
     builder: (sheetContext) => SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -251,13 +250,7 @@ class _PhotoViewerState extends State<_PhotoViewer> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
-        centerTitle: true,
-        title: Text(
-          l10n.photoCounter(_index + 1, widget.photos.length),
-          style: TextStyle(fontSize: 16, color: AppTheme.textPrimary),
-        ),
+        title: Text(l10n.photoCounter(_index + 1, widget.photos.length)),
       ),
       body: PageView(
         controller: _controller,

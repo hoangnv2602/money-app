@@ -7,6 +7,7 @@ import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/form_card.dart';
+import '../../../../core/widgets/form_save_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/requests/update_customer_request.dart';
@@ -67,8 +68,6 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
         leading: IconButton(
           icon: Text(
             l10n.cancel,
@@ -76,15 +75,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
           ),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(
-          l10n.accountInfo,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        centerTitle: true,
+        title: Text(l10n.accountInfo),
       ),
       body: Column(
         children: [
@@ -170,58 +161,12 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
     );
   }
 
-  Widget _buildSaveBar(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 10,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        child: SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            onPressed: _canSave ? _onSave : null,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primaryColor,
-              foregroundColor: Colors.white,
-              disabledBackgroundColor: AppTheme.textSecondary.withValues(
-                alpha: 0.1,
-              ),
-              disabledForegroundColor: AppTheme.textSecondary,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: _saving
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : Text(
-                    l10n.saveChanges,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildSaveBar(AppLocalizations l10n) =>
+      FormSaveBar(
+        label: l10n.saveChanges,
+        saving: _saving,
+        onPressed: _canSave ? _onSave : null,
+      );
 
   Future<void> _openDeleteAccount() async {
     // Trang mới nằm ngoài cây của sheet này nên phải mang theo đúng AuthCubit đang có:

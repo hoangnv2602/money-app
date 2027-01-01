@@ -13,6 +13,8 @@ import '../../../../core/utils/category_icons.dart';
 import '../../../../core/widgets/active_filter_tag.dart';
 import '../../../../core/widgets/option_menu.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
+import '../../../../core/widgets/status_view.dart';
+import '../../../../features/transaction/presentation/widgets/period_bar.dart';
 import '../../../category/domain/entities/category.dart';
 import '../../../category/domain/repositories/category_repository.dart';
 import '../../domain/entities/budget.dart';
@@ -104,17 +106,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: AppTheme.cardColor,
-          elevation: 0,
-          title: Text(
-            l10n.budgetTitle,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          centerTitle: true,
+          title: Text(l10n.budgetTitle),
           actions: [
             OptionMenuButton(options: () => _menuOptions(l10n)),
           ],
@@ -170,42 +162,16 @@ class _BudgetListPageState extends State<BudgetListPage> {
         final month = state is BudgetLoaded ? state.month : _budgetCubit.month;
         final year = state is BudgetLoaded ? state.year : _budgetCubit.year;
 
-        return Container(
-          color: AppTheme.cardColor,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              IconButton(
-                onPressed: () => _budgetCubit.shiftMonth(-1),
-                icon: Icon(Icons.chevron_left, color: AppTheme.textSecondary),
-                tooltip: l10n.previousMonth,
-              ),
-              Column(
-                children: [
-                  Text(
-                    l10n.monthSlashYear(month, year),
-                    style: TextStyle(
-                      color: AppTheme.textPrimary,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (MonthStart.day != 1)
-                    Text(
-                      '${AppDateFormat.date(DateTime(year, month, MonthStart.day))} - '
-                      '${AppDateFormat.date(DateTime(year, month + 1, MonthStart.day - 1))}',
-                      style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
-                    ),
-                ],
-              ),
-              IconButton(
-                onPressed: () => _budgetCubit.shiftMonth(1),
-                icon: Icon(Icons.chevron_right, color: AppTheme.textSecondary),
-                tooltip: l10n.nextMonth,
-              ),
-            ],
-          ),
+        return PeriodStepper(
+          label: l10n.monthSlashYear(month, year),
+          detail: MonthStart.day == 1
+              ? null
+              : '${AppDateFormat.dayMonth(DateTime(year, month, MonthStart.day))} - '
+                  '${AppDateFormat.dayMonth(DateTime(year, month + 1, MonthStart.day - 1))}',
+          previousTooltip: l10n.previousMonth,
+          nextTooltip: l10n.nextMonth,
+          onPrevious: () => _budgetCubit.shiftMonth(-1),
+          onNext: () => _budgetCubit.shiftMonth(1),
         );
       },
     );
@@ -219,24 +185,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
         }
 
         if (state is BudgetError) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.error_outline, size: 48, color: Colors.red[300]),
-                const SizedBox(height: 12),
-                Text(
-                  l10n.couldNotLoadBudgets,
-                  style: TextStyle(color: AppTheme.textSecondary),
-                ),
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: _loadBudgets,
-                  child: Text(l10n.retry),
-                ),
-              ],
-            ),
-          );
+          return LoadError(title: l10n.couldNotLoadBudgets, onRetry: _loadBudgets);
         }
 
         if (state is BudgetLoaded) {
@@ -251,41 +200,16 @@ class _BudgetListPageState extends State<BudgetListPage> {
     );
   }
 
-  Widget _buildEmptyState(AppLocalizations l10n) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.pie_chart, size: 64, color: AppTheme.textSecondary),
-          const SizedBox(height: 16),
-          Text(
-            l10n.noBudgetsYet,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.createBudgetToTrackSpending,
-            style: TextStyle(color: AppTheme.textSecondary),
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton.icon(
-            onPressed: _openBudgetForm,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.successColor,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            ),
-            icon: const Icon(Icons.add, size: 20),
-            label: Text(l10n.createBudget),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildEmptyState(AppLocalizations l10n) => EmptyState(
+        icon: Icons.pie_chart_outline,
+        title: l10n.noBudgetsYet,
+        message: l10n.createBudgetToTrackSpending,
+        action: ElevatedButton.icon(
+          onPressed: _openBudgetForm,
+          icon: const Icon(Icons.add, size: 20),
+          label: Text(l10n.createBudget),
+        ),
+      );
 
   /// Ngày đại diện cho tháng đang xem: hôm nay nếu là tháng này, không thì ngày đầu tháng.
   DateTime _anchor(BudgetLoaded state) {
@@ -345,17 +269,8 @@ class _BudgetListPageState extends State<BudgetListPage> {
             height: 50,
             child: ElevatedButton.icon(
               onPressed: _openBudgetForm,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.successColor,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
               icon: const Icon(Icons.add, size: 20),
-              label: Text(
-                l10n.createBudget,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-              ),
+              label: Text(l10n.createBudget),
             ),
           ),
         ],
@@ -446,10 +361,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -465,7 +377,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
                       size: const Size(100, 100),
                       painter: CircularProgressPainter(
                         progress: progress,
-                        progressColor: isOver ? Colors.red : AppTheme.primaryColor,
+                        progressColor: isOver ? AppTheme.errorColor : AppTheme.primaryColor,
                         backgroundColor: AppTheme.borderColor,
                         strokeWidth: 8,
                       ),
@@ -517,7 +429,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
                     MoneyRow(
                       label: l10n.spentLabel,
                       amount: AppMoneyFormat.decimal(spent),
-                      color: Colors.red,
+                      color: AppTheme.errorColor,
                       labelSize: 12,
                       amountSize: 14,
                     ),
@@ -525,7 +437,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
                     MoneyRow(
                       label: isOver ? l10n.overLimit : l10n.remaining,
                       amount: AppMoneyFormat.decimal(remaining.abs()),
-                      color: isOver ? Colors.red : Colors.green,
+                      color: isOver ? AppTheme.errorColor : AppTheme.successColor,
                       labelSize: 12,
                       amountSize: 14,
                     ),
@@ -571,10 +483,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -623,7 +532,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
+            child: Text(l10n.delete, style: const TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),

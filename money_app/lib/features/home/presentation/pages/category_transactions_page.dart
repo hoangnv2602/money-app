@@ -97,17 +97,7 @@ class _CategoryTransactionsPageState extends State<CategoryTransactionsPage> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
-        title: Text(
-          widget.title,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        centerTitle: true,
+        title: Text(widget.title),
       ),
       body: FutureBuilder<List<Transaction>>(
         future: _future,

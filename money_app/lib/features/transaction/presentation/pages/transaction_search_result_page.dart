@@ -8,6 +8,7 @@ import '../../../../core/finance/finance_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/entities/transaction_search_filter.dart';
@@ -69,17 +70,7 @@ class _TransactionSearchResultPageState extends State<TransactionSearchResultPag
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
-        centerTitle: true,
-        title: Text(
-          l10n.searchResults,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
+        title: Text(l10n.searchResults),
       ),
       body: _buildBody(l10n),
     );
@@ -87,21 +78,12 @@ class _TransactionSearchResultPageState extends State<TransactionSearchResultPag
 
   Widget _buildBody(AppLocalizations l10n) {
     if (_error case final error?) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(error, style: TextStyle(color: AppTheme.textSecondary)),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: () {
-                setState(() => _error = null);
-                _load();
-              },
-              child: Text(l10n.retry),
-            ),
-          ],
-        ),
+      return LoadError(
+        title: error,
+        onRetry: () {
+          setState(() => _error = null);
+          _load();
+        },
       );
     }
 
@@ -109,16 +91,7 @@ class _TransactionSearchResultPageState extends State<TransactionSearchResultPag
     if (found == null) return const Center(child: CircularProgressIndicator());
 
     if (found.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(
-            l10n.searchNothingFound,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: AppTheme.textSecondary),
-          ),
-        ),
-      );
+      return EmptyState(icon: Icons.search_off, message: l10n.searchNothingFound);
     }
 
     final days = groupByDay(found);
@@ -176,7 +149,7 @@ class _TransactionSearchResultPageState extends State<TransactionSearchResultPag
               MoneyRow(
                 label: l10n.moneyIn,
                 amount: AppMoneyFormat.signed(income, currency, positive: true),
-                color: Colors.green,
+                color: AppTheme.successColor,
                 icon: Icons.south_west,
               ),
             ],
@@ -185,7 +158,7 @@ class _TransactionSearchResultPageState extends State<TransactionSearchResultPag
               MoneyRow(
                 label: l10n.moneyOut,
                 amount: AppMoneyFormat.signed(expense, currency, positive: false),
-                color: Colors.red,
+                color: AppTheme.errorColor,
                 icon: Icons.north_east,
               ),
             ],

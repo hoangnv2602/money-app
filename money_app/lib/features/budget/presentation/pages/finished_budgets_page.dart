@@ -4,6 +4,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/category_icons.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../category/domain/entities/category.dart';
 import '../../domain/entities/budget.dart';
@@ -41,30 +42,20 @@ class _FinishedBudgetsPageState extends State<FinishedBudgetsPage> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
-        title: Text(
-          l10n.finishedBudgets,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        centerTitle: true,
+        title: Text(l10n.finishedBudgets),
       ),
       body: FutureBuilder<List<Budget>>(
         future: _budgets,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return _message(
-              AppException.from(snapshot.error!).message,
-              action: ElevatedButton(onPressed: _reload, child: Text(l10n.retry)),
+            return LoadError(
+              title: AppException.from(snapshot.error!).message,
+              onRetry: _reload,
             );
           }
           final budgets = snapshot.data;
           if (budgets == null) return const Center(child: CircularProgressIndicator());
-          if (budgets.isEmpty) return _message(l10n.noFinishedBudgets);
+          if (budgets.isEmpty) return EmptyState(icon: Icons.history, message: l10n.noFinishedBudgets);
 
           final months = <(int, int), List<Budget>>{};
           for (final b in budgets) {
@@ -89,30 +80,10 @@ class _FinishedBudgetsPageState extends State<FinishedBudgetsPage> {
     );
   }
 
-  Widget _message(String text, {Widget? action}) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                text,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppTheme.textSecondary, height: 1.4),
-              ),
-              if (action != null) ...[const SizedBox(height: 12), action],
-            ],
-          ),
-        ),
-      );
-
   Widget _monthCard(AppLocalizations l10n, String title, List<Budget> budgets) => Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-        decoration: BoxDecoration(
-          color: AppTheme.cardColor,
-          borderRadius: BorderRadius.circular(16),
-        ),
+        decoration: AppTheme.cardDecoration,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

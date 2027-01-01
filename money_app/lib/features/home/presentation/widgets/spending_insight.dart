@@ -52,17 +52,7 @@ class SpendingInsight extends StatelessWidget {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppTheme.cardColor,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
+              decoration: AppTheme.cardDecoration,
               child: _buildContent(context, l10n, state, overview, currencyCode),
             ),
           ],
@@ -208,14 +198,14 @@ class SpendingInsight extends StatelessWidget {
       children: [
         Icon(
           increased ? Icons.arrow_upward : Icons.arrow_downward,
-          color: increased ? Colors.red : Colors.green,
+          color: increased ? AppTheme.errorColor : AppTheme.successColor,
           size: 12,
         ),
         const SizedBox(width: 2),
         Text(
           l10n.percentVsLastMonth(percent),
           style: TextStyle(
-            color: increased ? Colors.red : Colors.green,
+            color: increased ? AppTheme.errorColor : AppTheme.successColor,
             fontSize: 10,
           ),
         ),

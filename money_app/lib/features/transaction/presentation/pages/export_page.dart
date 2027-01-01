@@ -14,6 +14,8 @@ import '../../../../core/utils/file_export.dart';
 import '../../../../core/utils/xlsx_writer.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/form_card.dart';
+import '../../../../core/widgets/sheet_header.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../category/domain/repositories/category_repository.dart';
 import '../../../wallet/domain/entities/wallet.dart';
@@ -144,7 +146,7 @@ class _ExportPageState extends State<ExportPage> {
     }
   }
 
-  Future<void> _choose<T>(List<(T, String)> options, T current, void Function(T) apply) =>
+  Future<void> _choose<T>(String title, List<(T, String)> options, T current, void Function(T) apply) =>
       showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
@@ -152,6 +154,7 @@ class _ExportPageState extends State<ExportPage> {
           child: ListView(
             shrinkWrap: true,
             children: [
+              SheetHeader(title),
               for (final (value, label) in options)
                 ListTile(
                   title: Text(label),
@@ -193,17 +196,7 @@ class _ExportPageState extends State<ExportPage> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
-        title: Text(
-          l10n.exportTitle,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        centerTitle: true,
+        title: Text(l10n.exportTitle),
       ),
       body: switch ((_loadError, _transactions)) {
         (final error?, _) => _buildError(l10n, error),
@@ -213,22 +206,8 @@ class _ExportPageState extends State<ExportPage> {
     );
   }
 
-  Widget _buildError(AppLocalizations l10n, String error) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.cloud_off, size: 48, color: AppTheme.textSecondary),
-              const SizedBox(height: 12),
-              Text(error,
-                  textAlign: TextAlign.center, style: TextStyle(color: AppTheme.textSecondary)),
-              const SizedBox(height: 12),
-              OutlinedButton(onPressed: _load, child: Text(l10n.retry)),
-            ],
-          ),
-        ),
-      );
+  Widget _buildError(AppLocalizations l10n, String error) =>
+      LoadError(title: error, onRetry: _load);
 
   Widget _buildForm(AppLocalizations l10n) {
     final ranges = [
@@ -263,6 +242,7 @@ class _ExportPageState extends State<ExportPage> {
             label: l10n.walletLabel,
             value: _wallet?.name ?? l10n.allWallets,
             onTap: () => _choose<Wallet?>(
+              l10n.walletLabel,
               [(null, l10n.allWallets), for (final w in _wallets) (w, w.name)],
               _wallet,
               (w) => _wallet = w,
@@ -273,7 +253,7 @@ class _ExportPageState extends State<ExportPage> {
             icon: Icons.date_range_outlined,
             label: l10n.exportRange,
             value: labelOf(ranges, _range),
-            onTap: () => _choose(ranges, _range, (r) => _range = r),
+            onTap: () => _choose(l10n.exportRange, ranges, _range, (r) => _range = r),
           ),
           if (_range == _Range.custom) ...[
             const FormDivider(),
@@ -296,14 +276,14 @@ class _ExportPageState extends State<ExportPage> {
             icon: Icons.swap_vert,
             label: l10n.exportType,
             value: labelOf(types, _type),
-            onTap: () => _choose(types, _type, (t) => _type = t),
+            onTap: () => _choose(l10n.exportType, types, _type, (t) => _type = t),
           ),
           const FormDivider(),
           FormFieldRow(
             icon: Icons.description_outlined,
             label: l10n.exportFormat,
             value: labelOf(formats, _format),
-            onTap: () => _choose(formats, _format, (f) => _format = f),
+            onTap: () => _choose(l10n.exportFormat, formats, _format, (f) => _format = f),
           ),
         ]),
         const SizedBox(height: 16),
@@ -317,12 +297,6 @@ class _ExportPageState extends State<ExportPage> {
           height: 50,
           child: ElevatedButton(
             onPressed: count == 0 || _exporting ? null : _export,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primaryColor,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
             child: Text(
               l10n.exportAction,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),

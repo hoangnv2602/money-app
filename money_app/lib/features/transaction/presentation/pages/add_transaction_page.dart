@@ -579,36 +579,19 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                               children: [
                                 // Chữ "Huỷ" thay cho dấu X: rõ nghĩa hơn, và cân với
                                 // nút "Lưu" ở cuối màn hình.
-                                // Bọc trong nút có nền: chữ trần lẫn vào tiêu đề, phải
-                                // nhìn kỹ mới biết chỗ nào bấm được.
                                 SizedBox(
                                   width: 92,
                                   child: Align(
                                     alignment: AlignmentDirectional.centerStart,
-                                    child: Material(
-                                      color: AppTheme.subtleColor,
-                                      borderRadius: BorderRadius.circular(20),
-                                      child: InkWell(
-                                        onTap: () =>
-                                            Navigator.maybePop(context),
-                                        borderRadius: BorderRadius.circular(20),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                            vertical: 8,
-                                          ),
-                                          child: FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            child: Text(
-                                              l10n.cancel,
-                                              style: TextStyle(
-                                                fontSize: 15,
-                                                fontWeight: FontWeight.w500,
-                                                color: AppTheme.textPrimary,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
+                                    child: TextButton(
+                                      onPressed: () => Navigator.maybePop(context),
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: AppTheme.textSecondary,
+                                        textStyle: const TextStyle(fontSize: 15),
+                                      ),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(l10n.cancel),
                                       ),
                                     ),
                                   ),
@@ -1272,16 +1255,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
         return Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppTheme.cardColor,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 10,
-                offset: const Offset(0, -4),
-              ),
-            ],
-          ),
+          decoration: AppTheme.bottomBarDecoration,
           child: SafeArea(
             child: SizedBox(
               width: double.infinity,

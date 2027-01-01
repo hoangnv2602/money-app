@@ -74,21 +74,11 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
       child: Scaffold(
         backgroundColor: AppTheme.cardColor,
         appBar: AppBar(
-          backgroundColor: AppTheme.cardColor,
-          elevation: 0,
           leading: IconButton(
             icon: Icon(Icons.arrow_back, color: AppTheme.textPrimary),
             onPressed: () => Navigator.pop(context, _controller.text),
           ),
-          title: Text(
-            widget.title ?? l10n.note,
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          centerTitle: true,
+          title: Text(widget.title ?? l10n.note),
         ),
         body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -101,10 +91,10 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
             maxLines: null,
             textAlignVertical: TextAlignVertical.top,
             textCapitalization: TextCapitalization.sentences,
-            style: TextStyle(fontSize: 17, color: AppTheme.textPrimary),
+            style: TextStyle(fontSize: 16, color: AppTheme.textPrimary),
             decoration: InputDecoration(
               hintText: widget.hint ?? l10n.enterNote,
-              hintStyle: TextStyle(fontSize: 17, color: AppTheme.textSecondary),
+              hintStyle: TextStyle(fontSize: 16, color: AppTheme.textSecondary),
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,

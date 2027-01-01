@@ -313,7 +313,6 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
     final current = table.columns[field] ?? -1;
     final picked = await showModalBottomSheet<int>(
       context: context,
-      backgroundColor: AppTheme.cardColor,
       isScrollControlled: true,
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
       builder: (context) => SafeArea(
@@ -388,7 +387,6 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
     final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppTheme.cardColor,
       isScrollControlled: true,
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
       builder: (_) => SafeArea(
@@ -450,7 +448,7 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
       Text(
         l10n.importIntro,
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
       ),
       const SizedBox(height: 12),
       Text(
@@ -475,7 +473,7 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
       Text(
         _undone ? l10n.importUndone : l10n.importDone(_importedCount),
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
       ),
       const SizedBox(height: 16),
       if (!_undone)

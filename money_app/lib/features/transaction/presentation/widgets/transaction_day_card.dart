@@ -186,10 +186,7 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final card = DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Column(
         children: [
           if (!headerOutside) Padding(padding: const EdgeInsets.all(12), child: header),
@@ -238,7 +235,7 @@ class _NetText extends StatelessWidget {
           fontWeight: FontWeight.w600,
           color: neutral
               ? AppTheme.textSecondary
-              : (amount >= 0 ? Colors.green : Colors.red),
+              : (amount >= 0 ? AppTheme.successColor : AppTheme.errorColor),
         ),
       );
 }
@@ -252,8 +249,8 @@ class _TypeIcon extends StatelessWidget {
     if (tx.categoryColor case final hex?) return parseCategoryColor(hex);
 
     return switch (tx.type) {
-      TransactionType.income => Colors.green,
-      TransactionType.expense => Colors.red,
+      TransactionType.income => AppTheme.successColor,
+      TransactionType.expense => AppTheme.errorColor,
       TransactionType.debt || TransactionType.debtOut => Colors.orange,
       TransactionType.transferOut || TransactionType.transferIn => Colors.blueGrey,
       TransactionType.adjustmentIncrease || TransactionType.adjustmentDecrease => Colors.purple,
@@ -350,7 +347,7 @@ class TransactionRow extends StatelessWidget {
                 // Khoản đứng ngoài thu chi để màu trung tính.
                 color: tx.isTransfer || tx.isAdjustment || tx.excludeFromReport
                     ? AppTheme.textSecondary
-                    : (isOutgoing ? Colors.red : Colors.green),
+                    : (isOutgoing ? AppTheme.errorColor : AppTheme.successColor),
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),

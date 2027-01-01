@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/finance/finance_service.dart';
+import '../../../../core/widgets/form_save_bar.dart';
+import '../../../../core/widgets/sheet_header.dart';
 import '../../../wallet/domain/services/wallet_categories.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_money_format.dart';
@@ -139,22 +141,12 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: AppTheme.cardColor,
-          elevation: 0,
-          title: Text(
-            switch ((widget.isBill, isEditing)) {
+          title: Text(switch ((widget.isBill, isEditing)) {
               (true, true) => l10n.billEdit,
               (true, false) => l10n.billAdd,
               (false, true) => l10n.editRecurringTransactionTitle,
               (false, false) => l10n.recurringTransactionTitle,
-            },
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          centerTitle: true,
+            }),
         ),
         body: Column(
           children: [
@@ -467,55 +459,16 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
     );
   }
 
-  Widget _buildSaveBar(BuildContext context, AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 10,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        child: SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            onPressed: _canSave ? () => _onSave(context) : null,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primaryColor,
-              foregroundColor: Colors.white,
-              disabledBackgroundColor: AppTheme.textSecondary.withValues(alpha: 0.1),
-              disabledForegroundColor: AppTheme.textSecondary,
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            child: _saving
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation(Colors.white),
-                    ),
-                  )
-                : Text(
-                    isEditing
-                        ? l10n.updateAction
-                        : widget.isBill
-                            ? l10n.billCreate
-                            : l10n.createRuleAction,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildSaveBar(BuildContext context, AppLocalizations l10n) =>
+      FormSaveBar(
+        label: isEditing
+            ? l10n.updateAction
+            : widget.isBill
+                ? l10n.billCreate
+                : l10n.createRuleAction,
+        saving: _saving,
+        onPressed: _canSave ? () => _onSave(context) : null,
+      );
 
   Future<void> _pickWallet(List<Wallet> wallets) async {
     final picked = await showWalletPicker(context: context, wallets: wallets, selected: _wallet);
@@ -571,8 +524,9 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
       builder: (ctx) => SafeArea(
         child: ListView(
           shrinkWrap: true,
-          children: RecurringFrequency.values
-              .map((f) => ListTile(
+          children: [
+            SheetHeader(AppLocalizations.of(ctx)!.repeatLabel),
+            ...RecurringFrequency.values.map((f) => ListTile(
                     title: Text(f.label),
                     trailing: f == _frequency
                         ? Icon(Icons.check, color: AppTheme.primaryColor)
@@ -584,8 +538,8 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
                         if (!f.isMonthBased) _dayOfMonth = null;
                       });
                     },
-                  ))
-              .toList(),
+                  )),
+          ],
         ),
       ),
     );

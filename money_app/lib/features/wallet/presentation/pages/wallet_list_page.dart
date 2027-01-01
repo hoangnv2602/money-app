@@ -97,18 +97,8 @@ class _WalletListPageContent extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
         automaticallyImplyLeading: false,
-        title: Text(
-          l10n.account,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        centerTitle: true,
+        title: Text(l10n.account),
         actions: [
           Builder(
             builder: (context) => IconButton(
@@ -143,7 +133,7 @@ class _WalletListPageContent extends StatelessWidget {
                   if (assistant.isAvailable)
                     _buildMenuItem(
                       icon: Icons.auto_awesome_outlined,
-                      iconColor: Colors.purple,
+                      iconColor: AppTheme.primaryColor,
                       label: l10n.assistant,
                       onTap: () => _push(context, const AssistantPage()),
                     ),
@@ -172,7 +162,7 @@ class _WalletListPageContent extends StatelessWidget {
                   if (_featuredGoal(state) == null)
                     _buildMenuItem(
                       icon: Icons.flag_outlined,
-                      iconColor: Colors.deepPurple,
+                      iconColor: AppTheme.primaryColor,
                       label: l10n.savingsGoals,
                       onTap: () => _openGoals(context),
                     ),
@@ -181,7 +171,7 @@ class _WalletListPageContent extends StatelessWidget {
                     bloc: sl<BankInboxCubit>(),
                     builder: (context, inbox) => _buildMenuItem(
                       icon: Icons.account_balance_outlined,
-                      iconColor: Colors.blue,
+                      iconColor: AppTheme.primaryColor,
                       label: l10n.bankInbox,
                       detail: inbox.items.isEmpty ? null : '${inbox.items.length}',
                       onTap: () => _push(context, const BankInboxPage()),
@@ -189,7 +179,7 @@ class _WalletListPageContent extends StatelessWidget {
                   ),
                   _buildMenuItem(
                     icon: Icons.handshake_outlined,
-                    iconColor: Colors.brown,
+                    iconColor: AppTheme.primaryColor,
                     label: l10n.debtBook,
                     onTap: () => _push(context, const DebtBookPage()),
                   ),
@@ -197,7 +187,7 @@ class _WalletListPageContent extends StatelessWidget {
                     bloc: sl<TravelModeCubit>(),
                     builder: (context, travelEventId) => _buildMenuItem(
                       icon: Icons.luggage_outlined,
-                      iconColor: Colors.indigo,
+                      iconColor: AppTheme.primaryColor,
                       label: l10n.events,
                       detail: travelEventId == null ? null : l10n.travelMode,
                       onTap: () => _push(context, const EventListPage()),
@@ -205,38 +195,38 @@ class _WalletListPageContent extends StatelessWidget {
                   ),
                   _buildMenuItem(
                     icon: Icons.category_outlined,
-                    iconColor: Colors.pink,
+                    iconColor: AppTheme.primaryColor,
                     label: l10n.category,
                     onTap: () => _push(context, const CategoryListPage()),
                   ),
                   _buildMenuItem(
                     icon: Icons.repeat,
-                    iconColor: Colors.teal,
+                    iconColor: AppTheme.primaryColor,
                     label: l10n.recurringTransactionTitle,
                     onTap: () =>
                         _push(context, const RecurringTransactionListPage()),
                   ),
                   _buildMenuItem(
                     icon: Icons.receipt_long_outlined,
-                    iconColor: Colors.deepOrange,
+                    iconColor: AppTheme.primaryColor,
                     label: l10n.bills,
                     onTap: () => _push(context, const BillListPage()),
                   ),
                   _buildMenuItem(
                     icon: Icons.notifications_outlined,
-                    iconColor: Colors.orange,
+                    iconColor: AppTheme.primaryColor,
                     label: l10n.reminders,
                     onTap: () => _push(context, const ReminderListPage()),
                   ),
                   _buildMenuItem(
                     icon: Icons.file_download_outlined,
-                    iconColor: Colors.green,
+                    iconColor: AppTheme.primaryColor,
                     label: l10n.exportFile,
                     onTap: () => _push(context, const ExportPage()),
                   ),
                   _buildMenuItem(
                     icon: Icons.file_upload_outlined,
-                    iconColor: Colors.teal,
+                    iconColor: AppTheme.primaryColor,
                     label: l10n.importFile,
                     onTap: () => _push(context, const TransactionImportPage()),
                   ),
@@ -249,7 +239,7 @@ class _WalletListPageContent extends StatelessWidget {
                       }))
                     _buildMenuItem(
                       icon: Icons.mark_email_unread_outlined,
-                      iconColor: Colors.orange,
+                      iconColor: AppTheme.primaryColor,
                       label: l10n.verifyEmail,
                       detail: l10n.emailNotVerified,
                       onTap: () => _verifyEmail(context),
@@ -262,7 +252,7 @@ class _WalletListPageContent extends StatelessWidget {
                   ),
                   _buildMenuItem(
                     icon: Icons.lock_outline,
-                    iconColor: Colors.blue,
+                    iconColor: AppTheme.primaryColor,
                     label: l10n.changePassword,
                     onTap: () => _openChangePassword(context),
                   ),
@@ -270,7 +260,7 @@ class _WalletListPageContent extends StatelessWidget {
                     bloc: sl<AppLockCubit>(),
                     builder: (context, state) => _buildMenuItem(
                       icon: Icons.phonelink_lock,
-                      iconColor: Colors.green,
+                      iconColor: AppTheme.primaryColor,
                       label: l10n.appLock,
                       detail: state.enabled ? l10n.appLockOn : l10n.appLockOff,
                       onTap: () => _push(context, const AppLockPage()),
@@ -278,13 +268,13 @@ class _WalletListPageContent extends StatelessWidget {
                   ),
                   _buildMenuItem(
                     icon: Icons.devices_outlined,
-                    iconColor: Colors.deepPurple,
+                    iconColor: AppTheme.primaryColor,
                     label: l10n.loggedInDevices,
                     onTap: () => _push(context, const DeviceListPage()),
                   ),
                   _buildMenuItem(
                     icon: Icons.settings_outlined,
-                    iconColor: Colors.teal,
+                    iconColor: AppTheme.primaryColor,
                     label: l10n.settingsTitle,
                     onTap: () => _push(context, const SettingsPage()),
                   ),
@@ -293,13 +283,13 @@ class _WalletListPageContent extends StatelessWidget {
                 _buildMenuGroup(l10n.accountGroupInfo, [
                   _buildMenuItem(
                     icon: Icons.help_outline,
-                    iconColor: Colors.blue,
+                    iconColor: AppTheme.primaryColor,
                     label: l10n.support,
                     onTap: () => _push(context, const SupportPage()),
                   ),
                   _buildMenuItem(
                     icon: Icons.info_outline,
-                    iconColor: Colors.blueGrey,
+                    iconColor: AppTheme.primaryColor,
                     label: l10n.aboutUs,
                     onTap: () => _push(context, const AboutPage()),
                   ),
@@ -313,7 +303,7 @@ class _WalletListPageContent extends StatelessWidget {
                     onPressed: () => _confirmLogout(context),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.cardColor,
-                      foregroundColor: Colors.red,
+                      foregroundColor: AppTheme.errorColor,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -364,10 +354,7 @@ class _WalletListPageContent extends StatelessWidget {
         return Container(
           width: double.infinity,
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppTheme.cardColor,
-            borderRadius: BorderRadius.circular(16),
-          ),
+          decoration: AppTheme.cardDecoration,
           child: Row(
             children: [
               Container(
@@ -398,7 +385,7 @@ class _WalletListPageContent extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 17,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.textPrimary,
                       ),
@@ -626,9 +613,9 @@ class _WalletListPageContent extends StatelessWidget {
                               backgroundColor: AppTheme.borderColor,
                               valueColor: AlwaysStoppedAnimation(
                                 isDone
-                                    ? Colors.green
+                                    ? AppTheme.successColor
                                     : isOverdue
-                                        ? Colors.red
+                                        ? AppTheme.errorColor
                                         : AppTheme.primaryColor,
                               ),
                             ),
@@ -767,7 +754,7 @@ class _WalletListPageContent extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.logout, style: const TextStyle(color: Colors.red)),
+            child: Text(l10n.logout, style: const TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),

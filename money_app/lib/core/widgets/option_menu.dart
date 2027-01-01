@@ -50,9 +50,9 @@ class OptionMenuButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      icon: Icon(Icons.more_vert, size: filled ? 20 : 24, color: AppTheme.textSecondary),
+      icon: Icon(Icons.more_vert, size: filled ? 20 : 24, color: filled ? AppTheme.textSecondary : AppTheme.textPrimary),
       tooltip: AppLocalizations.of(context)!.optionsTooltip,
-      style: filled ? IconButton.styleFrom(backgroundColor: AppTheme.subtleColor) : null,
+      style: filled ? IconButton.styleFrom(backgroundColor: AppTheme.cardColor) : null,
       constraints: filled ? const BoxConstraints.tightFor(width: 40, height: 40) : null,
       onPressed: () => _open(context),
     );

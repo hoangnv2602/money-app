@@ -9,6 +9,7 @@ import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/option_menu.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../transaction/presentation/pages/add_transaction_page.dart';
 import '../../domain/entities/recurring_transaction.dart';
@@ -54,6 +55,7 @@ class _BillListPageState extends State<BillListPage> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      showDragHandle: false,
       builder: (_) => AddTransactionSheet(bill: bill),
     );
     if (paid == true && mounted) await _cubit.billPaid(bill);
@@ -169,17 +171,7 @@ class _BillListPageState extends State<BillListPage> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
-        title: Text(
-          l10n.bills,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        centerTitle: true,
+        title: Text(l10n.bills),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openForm,
@@ -194,14 +186,10 @@ class _BillListPageState extends State<BillListPage> {
               l10n,
               recurringTransactions.where((r) => r.isBill).toList(),
             ),
-          RecurringTransactionError(:final message) => _buildMessage(
-            icon: Icons.cloud_off,
+          RecurringTransactionError(:final message) => LoadError(
             title: l10n.couldNotLoadList,
-            detail: message,
-            action: OutlinedButton(
-              onPressed: _cubit.loadRecurringTransactions,
-              child: Text(l10n.retry),
-            ),
+            message: message,
+            onRetry: _cubit.loadRecurringTransactions,
           ),
           _ => const Center(child: CircularProgressIndicator()),
         },
@@ -209,45 +197,12 @@ class _BillListPageState extends State<BillListPage> {
     );
   }
 
-  Widget _buildMessage({
-    required IconData icon,
-    required String title,
-    required String detail,
-    Widget? action,
-  }) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 56, color: AppTheme.textSecondary),
-          const SizedBox(height: 16),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            detail,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: AppTheme.textSecondary),
-          ),
-          if (action != null) ...[const SizedBox(height: 16), action],
-        ],
-      ),
-    ),
-  );
-
   Widget _buildList(AppLocalizations l10n, List<RecurringTransaction> bills) {
     if (bills.isEmpty) {
-      return _buildMessage(
+      return EmptyState(
         icon: Icons.receipt_long_outlined,
         title: l10n.billEmpty,
-        detail: l10n.billExplanation,
+        message: l10n.billExplanation,
       );
     }
 
@@ -333,7 +288,7 @@ class _BillListPageState extends State<BillListPage> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
         color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => _openForm(bill),

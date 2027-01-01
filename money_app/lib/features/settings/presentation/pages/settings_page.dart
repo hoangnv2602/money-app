@@ -13,6 +13,7 @@ import '../../../../core/settings/month_start_cubit.dart';
 import '../../../../core/settings/week_start_cubit.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
+import '../../../../core/widgets/sheet_header.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../assistant/domain/entities/assistant_status.dart';
 import '../../../assistant/presentation/ai_access.dart';
@@ -45,17 +46,14 @@ class SettingsPage extends StatelessWidget {
             _buildSectionLabel(l10n.displaySection),
             const SizedBox(height: 8),
             Container(
-              decoration: BoxDecoration(
-                color: AppTheme.cardColor,
-                borderRadius: BorderRadius.circular(16),
-              ),
+              decoration: AppTheme.cardDecoration,
               child: Column(
                 children: [
                   BlocBuilder<ThemeModeCubit, ThemeMode>(
                     bloc: sl<ThemeModeCubit>(),
                     builder: (context, mode) => _buildMenuItem(
                       icon: Icons.dark_mode_outlined,
-                      iconColor: Colors.deepPurple,
+                      iconColor: AppTheme.primaryColor,
                       label: l10n.theme,
                       trailing: _themeLabel(l10n, mode),
                       onTap: () => _pickTheme(context, mode),
@@ -69,7 +67,7 @@ class SettingsPage extends StatelessWidget {
 
                       return _buildMenuItem(
                         icon: Icons.language,
-                        iconColor: Colors.teal,
+                        iconColor: AppTheme.primaryColor,
                         label: l10n.language,
                         trailing: languageNames[locale.toLanguageTag()]!,
                         onTap: () => _pickLanguage(context, locale),
@@ -82,7 +80,7 @@ class SettingsPage extends StatelessWidget {
                     builder: (context, day) {
                       return _buildMenuItem(
                         icon: Icons.calendar_view_week_outlined,
-                        iconColor: Colors.orange,
+                        iconColor: AppTheme.primaryColor,
                         label: l10n.firstDayOfWeekLabel,
                         trailing: day == WeekStartDay.monday
                             ? l10n.weekdayMonday
@@ -97,7 +95,7 @@ class SettingsPage extends StatelessWidget {
                     builder: (context, day) {
                       return _buildMenuItem(
                         icon: Icons.event_outlined,
-                        iconColor: Colors.pink,
+                        iconColor: AppTheme.primaryColor,
                         label: l10n.firstDayOfMonthLabel,
                         trailing: l10n.dayNumber(day),
                         onTap: () => _pickMonthStart(context, day),
@@ -110,7 +108,7 @@ class SettingsPage extends StatelessWidget {
                     builder: (context, options) {
                       return _buildMenuItem(
                         icon: Icons.payments_outlined,
-                        iconColor: Colors.green,
+                        iconColor: AppTheme.primaryColor,
                         label: l10n.moneyDisplayStyleLabel,
                         trailing: AppMoneyFormat.decimal(_sampleAmount),
                         onTap: () => Navigator.push(
@@ -128,7 +126,7 @@ class SettingsPage extends StatelessWidget {
                     builder: (context, pattern) {
                       return _buildMenuItem(
                         icon: Icons.calendar_today_outlined,
-                        iconColor: Colors.indigo,
+                        iconColor: AppTheme.primaryColor,
                         label: l10n.dateFormatLabel,
                         trailing: _dateSample(pattern),
                         onTap: () => _pickDateFormat(context, pattern),
@@ -141,7 +139,7 @@ class SettingsPage extends StatelessWidget {
                     builder: (context, mode) {
                       return _buildMenuItem(
                         icon: Icons.dashboard_outlined,
-                        iconColor: Colors.blueGrey,
+                        iconColor: AppTheme.primaryColor,
                         label: l10n.overviewDisplayModeLabel,
                         trailing: _overviewModeLabel(l10n, mode),
                         onTap: () => _pickOverviewDisplayMode(context, mode),
@@ -156,7 +154,7 @@ class SettingsPage extends StatelessWidget {
                               _buildDivider(),
                               _buildMenuItem(
                                 icon: Icons.auto_awesome_outlined,
-                                iconColor: Colors.purple,
+                                iconColor: AppTheme.primaryColor,
                                 label: l10n.aiConsentSetting,
                                 trailing: status.hasConsented
                                     ? l10n.aiConsentOn
@@ -287,15 +285,12 @@ class SettingsPage extends StatelessWidget {
 
     await showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _sheetTitle(l10n.theme),
+            SheetHeader(l10n.theme),
             for (final mode in const [ThemeMode.light, ThemeMode.dark, ThemeMode.system])
               _optionTile(
                 label: _themeLabel(l10n, mode),
@@ -317,15 +312,12 @@ class SettingsPage extends StatelessWidget {
 
     await showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _sheetTitle(l10n.chooseLanguage),
+            SheetHeader(l10n.chooseLanguage),
             Flexible(
               child: ListView(
                 shrinkWrap: true,
@@ -354,15 +346,12 @@ class SettingsPage extends StatelessWidget {
 
     await showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _sheetTitle(l10n.firstDayOfWeekLabel),
+            SheetHeader(l10n.firstDayOfWeekLabel),
             _optionTile(
               label: l10n.weekdayMonday,
               selected: current == WeekStartDay.monday,
@@ -392,16 +381,13 @@ class SettingsPage extends StatelessWidget {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
       builder: (ctx) => SafeArea(
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _sheetTitle(l10n.firstDayOfMonthLabel),
+              SheetHeader(l10n.firstDayOfMonthLabel),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Text(
@@ -461,15 +447,12 @@ class SettingsPage extends StatelessWidget {
 
     await showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _sheetTitle(l10n.dateFormatLabel),
+            SheetHeader(l10n.dateFormatLabel),
             for (final pattern in AppDatePattern.values)
               _optionTile(
                 label: _dateSample(pattern),
@@ -500,15 +483,12 @@ class SettingsPage extends StatelessWidget {
 
     await showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _sheetTitle(l10n.chooseOverviewDisplayMode),
+            SheetHeader(l10n.chooseOverviewDisplayMode),
             for (final mode in OverviewDisplayMode.values)
               _optionTile(
                 label: _overviewModeLabel(l10n, mode),
@@ -524,14 +504,6 @@ class SettingsPage extends StatelessWidget {
       ),
     );
   }
-
-  Widget _sheetTitle(String text) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-        child: Text(
-          text,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-      );
 
   Widget _optionTile({
     required String label,

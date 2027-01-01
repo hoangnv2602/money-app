@@ -507,7 +507,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get delete => 'Delete';
 
   @override
-  String get addWalletTitle => 'Add Wallet';
+  String get addWalletTitle => 'Add wallet';
 
   @override
   String get chooseWalletType => 'Choose wallet type';
@@ -989,7 +989,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Create a budget to track your spending';
 
   @override
-  String get createBudget => 'Create Budget';
+  String get createBudget => 'Create budget';
 
   @override
   String get spentLabel => 'Spent';

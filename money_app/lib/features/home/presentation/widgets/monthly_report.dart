@@ -68,17 +68,7 @@ class MonthlyReport extends StatelessWidget {
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppTheme.cardColor,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
+                decoration: AppTheme.cardDecoration,
                 child: state is HomeLoading
                     ? const Center(
                         child: Padding(
@@ -95,7 +85,7 @@ class MonthlyReport extends StatelessWidget {
                               overview?.totalExpense ?? 0,
                               currencyCode,
                             ),
-                            color: Colors.red,
+                            color: AppTheme.errorColor,
                           ),
                           const SizedBox(height: 8),
                           MoneyRow(
@@ -104,7 +94,7 @@ class MonthlyReport extends StatelessWidget {
                               overview?.totalIncome ?? 0,
                               currencyCode,
                             ),
-                            color: Colors.green,
+                            color: AppTheme.successColor,
                           ),
                           Divider(height: 21, color: AppTheme.borderColor),
                           _buildNetRow(l10n, overview, currencyCode),
@@ -140,7 +130,7 @@ class MonthlyReport extends StatelessWidget {
         MoneyRow(
           label: isOverspent ? l10n.overspent : l10n.remainingThisMonth,
           amount: AppMoneyFormat.currency(net.abs(), currencyCode),
-          color: isOverspent ? Colors.red : AppTheme.textPrimary,
+          color: isOverspent ? AppTheme.errorColor : AppTheme.textPrimary,
         ),
         const SizedBox(height: 8),
         ClipRRect(
@@ -150,7 +140,7 @@ class MonthlyReport extends StatelessWidget {
             minHeight: 8,
             backgroundColor: AppTheme.borderColor,
             valueColor: AlwaysStoppedAnimation(
-              isOverspent ? Colors.red : AppTheme.primaryColor,
+              isOverspent ? AppTheme.errorColor : AppTheme.primaryColor,
             ),
           ),
         ),

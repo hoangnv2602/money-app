@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/picker_pill.dart';
+import '../../../../core/widgets/sheet_header.dart';
+import '../../../../core/widgets/status_view.dart';
+import '../../../../features/transaction/presentation/widgets/period_bar.dart';
 import '../report_refresh_mixin.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/finance/finance_service.dart';
@@ -550,17 +554,7 @@ class _GroupReportPageState extends State<GroupReportPage>
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
-        title: Text(
-          l10n.reportByGroupLabel,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        centerTitle: true,
+        title: Text(l10n.reportByGroupLabel),
         actions: [
           IconButton(
             icon: Icon(
@@ -575,11 +569,14 @@ class _GroupReportPageState extends State<GroupReportPage>
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                const SizedBox(height: 16),
-                Center(child: _buildGroupPill(l10n)),
-                const SizedBox(height: 16),
-                _buildPeriodTabs(),
-                const SizedBox(height: 16),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                    child: _buildGroupPill(l10n),
+                  ),
+                ),
+                _buildPeriodBar(),
                 Expanded(
                   child: TabBarView(
                     controller: _periodTabController,
@@ -622,25 +619,14 @@ class _GroupReportPageState extends State<GroupReportPage>
   Widget _buildGroupPill(AppLocalizations l10n) {
     final selected = _selected;
 
-    return GestureDetector(
-      onTap: _pickCategory,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: AppTheme.cardColor,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppTheme.borderColor),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
+    return PickerPill(
+      leading: Container(
               width: 22,
               height: 22,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: selected == null
-                    ? const Color(0xFFCBD5E1)
+                    ? AppTheme.borderColor
                     : parseCategoryColor(selected.color),
               ),
               child: selected == null
@@ -651,148 +637,26 @@ class _GroupReportPageState extends State<GroupReportPage>
                       size: 12,
                     ),
             ),
-            const SizedBox(width: 8),
-            Text(
-              selected?.name ?? l10n.chooseGroupLabel,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
-              ),
-            ),
-            const SizedBox(width: 4),
-            Icon(
-              Icons.unfold_more,
-              size: 16,
-              color: AppTheme.textSecondary,
-            ),
-          ],
-        ),
-      ),
+      label: selected?.name ?? l10n.chooseGroupLabel,
+      onTap: _pickCategory,
     );
   }
 
-  Widget _buildEmptyState(AppLocalizations l10n) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.inventory_2_outlined,
-            size: 64,
-            color: AppTheme.textSecondary.withValues(alpha: 0.4),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            l10n.chooseGroupToViewReport,
-            style: TextStyle(color: AppTheme.textSecondary),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildEmptyState(AppLocalizations l10n) => EmptyState(
+        icon: Icons.donut_small_outlined,
+        message: l10n.chooseGroupToViewReport,
+      );
 
-  /// Tối đa 3 kỳ, dàn đều hết chiều ngang màn hình — không cuộn. Cửa sổ trượt theo
-  /// kỳ đang chọn nhưng ghim lại ở hai đầu: mới nhất là kỳ hiện tại, cũ nhất là kỳ có
-  /// dữ liệu xa nhất ([_periodCount] đã tính theo giao dịch cũ nhất trong máy) — không
-  /// bao giờ hiện một kỳ chắc chắn trống ở rìa chỉ để cho đủ ba ô.
-  List<int> _visiblePeriodIndices() {
-    final minIndex = TransactionPeriod.current;
-    final maxIndex = _periodCount - 1;
-
-    if (maxIndex - minIndex + 1 <= 3) {
-      return [for (var i = maxIndex; i >= minIndex; i--) i];
-    }
-
-    final windowHigh = (_periodIndex + 1).clamp(minIndex + 2, maxIndex);
-    return [windowHigh, windowHigh - 1, windowHigh - 2];
-  }
-
-  Widget _buildPeriodTabs() {
-    if (_isSinglePeriodMode) return _buildSinglePeriodBar();
-
-    final now = DateTime.now();
-
-    return SizedBox(
-      height: 40,
-      child: Row(
-        children: [
-          for (final index in _visiblePeriodIndices())
-            Expanded(child: _buildPeriodTab(index, now)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSinglePeriodBar() {
-    final label = TransactionPeriod.label(
-      _mode,
-      0,
-      now: DateTime.now(),
-      custom: _customRange,
-    );
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Center(
-        child: GestureDetector(
-          onTap: () => _showTimeRangePicker(AppLocalizations.of(context)!),
-          behavior: HitTestBehavior.opaque,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.date_range, size: 18, color: AppTheme.primaryColor),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.primaryColor,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Icon(Icons.edit, size: 14, color: AppTheme.primaryColor),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPeriodTab(int index, DateTime now) {
-    final isSelected = index == _periodIndex;
-    final label = TransactionPeriod.label(
-      _mode,
-      index,
-      now: now,
-      firstWeekday: _firstWeekday,
-    );
-
-    return GestureDetector(
-      onTap: () => _selectPeriod(index),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              color: isSelected ? AppTheme.textPrimary : AppTheme.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Container(
-            height: 2,
-            width: 28,
-            color: isSelected ? AppTheme.primaryColor : Colors.transparent,
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildPeriodBar() => PeriodBar(
+        mode: _mode,
+        index: _periodIndex,
+        count: _periodCount,
+        firstIndex: TransactionPeriod.current,
+        custom: _customRange,
+        firstWeekday: _firstWeekday,
+        onSelected: _selectPeriod,
+        onEditRange: () => _showTimeRangePicker(AppLocalizations.of(context)!),
+      );
 
   String _periodModeLabel(AppLocalizations l10n, PeriodMode mode) => switch (mode) {
         PeriodMode.day => l10n.periodTypeDay,
@@ -807,25 +671,12 @@ class _GroupReportPageState extends State<GroupReportPage>
   void _showTimeRangePicker(AppLocalizations l10n) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-              child: Text(
-                l10n.timeRangeSheetTitle,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
-            ),
+            SheetHeader(l10n.timeRangeSheetTitle),
             for (final mode in PeriodMode.values)
               ListTile(
                 title: Text(_periodModeLabel(l10n, mode)),
@@ -875,8 +726,8 @@ class _GroupReportPageState extends State<GroupReportPage>
             ),
             child: Text(
               l10n.transactionListLink,
-              style: const TextStyle(
-                color: AppTheme.successColor,
+              style: TextStyle(
+                color: AppTheme.primaryColor,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
@@ -907,10 +758,7 @@ class _GroupReportPageState extends State<GroupReportPage>
   Widget _buildComparisonCard(AppLocalizations l10n, _GroupPeriodData data) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1135,10 +983,7 @@ class _GroupReportPageState extends State<GroupReportPage>
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppTheme.cardColor,
-          borderRadius: BorderRadius.circular(12),
-        ),
+        decoration: AppTheme.cardDecoration,
         child: Row(
           children: [
             Container(
@@ -1247,10 +1092,7 @@ class _GroupReportPageState extends State<GroupReportPage>
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: AppTheme.cardColor,
-          borderRadius: BorderRadius.circular(12),
-        ),
+        decoration: AppTheme.cardDecoration,
         child: Row(
           children: [
             Expanded(

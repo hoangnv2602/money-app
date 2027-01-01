@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/form_card.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/pages/verify_email_page.dart';
 import '../../domain/entities/wallet_invitation.dart';
@@ -35,19 +36,18 @@ class _WalletInvitationListPageState extends State<WalletInvitationListPage> {
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
         title: Text(l10n.walletInvitations),
-        backgroundColor: AppTheme.cardColor,
       ),
       body: BlocBuilder<WalletInvitationCubit, WalletInvitationState>(
         bloc: _cubit,
         builder: (context, state) => switch (state) {
           WalletInvitationLoaded() => _buildLoaded(l10n, state),
-          WalletInvitationError(needsEmailVerification: true) => _buildMessage(
+          WalletInvitationError(needsEmailVerification: true) => EmptyState(
               icon: Icons.mark_email_unread_outlined,
               title: l10n.verifyEmailToSeeInvitations,
-              hint: l10n.verifyEmailReason,
+              message: l10n.verifyEmailReason,
               action: FilledButton(onPressed: _verifyEmail, child: Text(l10n.verifyEmail)),
             ),
-          WalletInvitationError(:final message) => _buildMessage(
+          WalletInvitationError(:final message) => EmptyState(
               icon: Icons.cloud_off,
               title: message,
               action: OutlinedButton(onPressed: _cubit.load, child: Text(l10n.retry)),
@@ -74,10 +74,10 @@ class _WalletInvitationListPageState extends State<WalletInvitationListPage> {
             const SizedBox(height: 12),
           ],
           if (state.invitations.isEmpty)
-            _buildMessage(
+            EmptyState(
               icon: Icons.mark_email_read_outlined,
               title: l10n.noInvitationsTitle,
-              hint: l10n.noInvitationsHint,
+              message: l10n.noInvitationsHint,
             )
           else
             for (final invitation in state.invitations) ...[
@@ -160,37 +160,4 @@ class _WalletInvitationListPageState extends State<WalletInvitationListPage> {
     ]);
   }
 
-  Widget _buildMessage({
-    required IconData icon,
-    required String title,
-    String? hint,
-    Widget? action,
-  }) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 64),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 56, color: AppTheme.textSecondary),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
-            ),
-            if (hint != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                hint,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-              ),
-            ],
-            if (action != null) ...[const SizedBox(height: 16), action],
-          ],
-        ),
-      ),
-    );
-  }
 }

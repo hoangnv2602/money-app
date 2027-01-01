@@ -89,17 +89,7 @@ class _DebtTransactionsPageState extends State<DebtTransactionsPage> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
-        title: Text(
-          title,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        centerTitle: true,
+        title: Text(title),
       ),
       body: FutureBuilder<List<Transaction>>(
         future: _future,
@@ -149,10 +139,7 @@ class _DebtTransactionsPageState extends State<DebtTransactionsPage> {
       },
       child: Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppTheme.cardColor,
-          borderRadius: BorderRadius.circular(12),
-        ),
+        decoration: AppTheme.cardDecoration,
         child: Row(
           children: [
             Container(

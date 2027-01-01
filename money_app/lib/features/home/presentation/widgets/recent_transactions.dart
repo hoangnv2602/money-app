@@ -6,6 +6,7 @@ import '../../../../core/finance/finance_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/utils/category_icons.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../../transaction/domain/entities/transaction.dart';
 import '../../../transaction/presentation/pages/transaction_detail_page.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
@@ -74,17 +75,7 @@ class RecentTransactions extends StatelessWidget {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppTheme.cardColor,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
+                decoration: AppTheme.cardDecoration,
                 child: state is HomeLoading
                     ? const Center(
                         child: Padding(
@@ -110,17 +101,10 @@ class RecentTransactions extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyState(AppLocalizations l10n) {
-    return Center(
-      child: Column(
-        children: [
-          Icon(Icons.receipt_long_outlined, size: 48, color: AppTheme.textSecondary),
-          const SizedBox(height: 8),
-          Text(l10n.noTransactionsYet, style: TextStyle(color: AppTheme.textSecondary)),
-        ],
-      ),
-    );
-  }
+  Widget _buildEmptyState(AppLocalizations l10n) => EmptyState(
+        icon: Icons.receipt_long_outlined,
+        message: l10n.noTransactionsYet,
+      );
 
   Widget _buildTransactionItem(
     BuildContext context,
@@ -213,7 +197,7 @@ class RecentTransactions extends StatelessWidget {
   /// Chuyển tiền và điều chỉnh số dư mang màu trung tính vì không phải thu hay chi.
   Color _amountColor(Transaction tx) {
     if (tx.isTransfer || tx.isAdjustment) return AppTheme.textSecondary;
-    return tx.type.isOutgoing ? Colors.red : Colors.green;
+    return tx.type.isOutgoing ? AppTheme.errorColor : AppTheme.successColor;
   }
 
   Color _parseColor(String? hex, bool isTransfer) {

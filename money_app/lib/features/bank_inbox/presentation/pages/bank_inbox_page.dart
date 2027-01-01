@@ -7,6 +7,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_money_format.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../assistant/presentation/ai_access.dart';
 import '../../../transaction/presentation/pages/add_transaction_page.dart';
@@ -58,6 +59,7 @@ class _BankInboxPageState extends State<BankInboxPage> {
       isDismissible: false,
       enableDrag: false,
       backgroundColor: Colors.transparent,
+      showDragHandle: false,
       builder: (_) => AddTransactionSheet(template: BankInbox.toDraft(item, wallet)),
     );
     if (saved == true) await _finish(item);
@@ -113,7 +115,6 @@ class _BankInboxPageState extends State<BankInboxPage> {
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
         title: Text(l10n.bankInbox),
-        backgroundColor: AppTheme.cardColor,
       ),
       body: BlocBuilder<BankInboxCubit, BankInboxState>(
         bloc: _cubit,
@@ -135,14 +136,7 @@ class _BankInboxPageState extends State<BankInboxPage> {
                   child: Center(child: CircularProgressIndicator()),
                 )
               else if (state.items.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
-                  child: Text(
-                    l10n.bankInboxEmpty,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(height: 1.5, color: AppTheme.textSecondary),
-                  ),
-                )
+                EmptyState(icon: Icons.inbox_outlined, message: l10n.bankInboxEmpty)
               else
                 for (final item in state.items)
                   _BankItemCard(
@@ -213,10 +207,7 @@ class _BankItemCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

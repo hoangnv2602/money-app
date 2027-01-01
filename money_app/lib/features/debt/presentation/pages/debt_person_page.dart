@@ -14,6 +14,7 @@ import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../category/domain/repositories/category_repository.dart';
 import '../../../reminder/presentation/pages/reminder_form_page.dart';
@@ -204,17 +205,7 @@ class _DebtPersonPageState extends State<DebtPersonPage> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
-        title: Text(
-          _name ?? l10n.debtUnnamed,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        centerTitle: true,
+        title: Text(_name ?? l10n.debtUnnamed),
         actions: [
           if (_name != null)
             IconButton(
@@ -230,24 +221,13 @@ class _DebtPersonPageState extends State<DebtPersonPage> {
 
   Widget _buildBody(AppLocalizations l10n) {
     if (_error case final error?) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(error, style: TextStyle(color: AppTheme.textSecondary)),
-            const SizedBox(height: 12),
-            OutlinedButton(onPressed: _load, child: Text(l10n.retry)),
-          ],
-        ),
-      );
+      return LoadError(title: error, onRetry: _load);
     }
 
     final transactions = _transactions;
     if (transactions == null || _renaming) return const Center(child: CircularProgressIndicator());
     if (transactions.isEmpty) {
-      return Center(
-        child: Text(l10n.debtPersonEmpty, style: TextStyle(color: AppTheme.textSecondary)),
-      );
+      return EmptyState(icon: Icons.handshake_outlined, message: l10n.debtPersonEmpty);
     }
 
     final similar = _name == null
@@ -296,10 +276,7 @@ class _DebtPersonPageState extends State<DebtPersonPage> {
 
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

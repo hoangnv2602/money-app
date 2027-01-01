@@ -43,7 +43,6 @@ class _WalletShareFormPageState extends State<WalletShareFormPage> {
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
         title: Text(l10n.inviteByEmail),
-        backgroundColor: AppTheme.backgroundColor,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),

@@ -151,7 +151,7 @@
   "deleteWalletTitle": "Hapus “{name}”?",
   "deleteWalletMessage": "Semua transaksi di dompet ini ikut terhapus dan tidak dapat dipulihkan. Transfer yang sudah dikirim ke dompet lain tetap ada di sana.",
   "delete": "Hapus",
-  "addWalletTitle": "Tambah Dompet",
+  "addWalletTitle": "Tambah dompet",
   "chooseWalletType": "Pilih jenis dompet",
   "walletTypeCash": "Tunai",
   "walletTypeCashSubtitle": "Uang tunai di tangan",

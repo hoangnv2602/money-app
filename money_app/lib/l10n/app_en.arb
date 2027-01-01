@@ -170,7 +170,7 @@
   "deleteWalletMessage": "All transactions in this wallet are deleted with it and cannot be restored. Transfers already sent to other wallets stay there.",
   "delete": "Delete",
 
-  "addWalletTitle": "Add Wallet",
+  "addWalletTitle": "Add wallet",
   "chooseWalletType": "Choose wallet type",
   "walletTypeCash": "Cash",
   "walletTypeCashSubtitle": "Cash on hand",
@@ -310,7 +310,7 @@
   "couldNotLoadBudgets": "Couldn't load budgets",
   "noBudgetsYet": "No budgets yet",
   "createBudgetToTrackSpending": "Create a budget to track your spending",
-  "createBudget": "Create Budget",
+  "createBudget": "Create budget",
   "spentLabel": "Spent",
   "overLimit": "Over",
   "remaining": "Remaining",

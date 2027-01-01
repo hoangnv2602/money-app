@@ -383,7 +383,7 @@ void main() {
     await tester.tapAt(Offset(190, tester.getCenter(find.text('Quỹ xem')).dy));
     await tester.pumpAndSettle();
     expect(find.byType(WalletDetailPage), findsOneWidget);
-    await tester.tap(find.text('Đóng'));
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
     // Chế độ sửa chỉ bật tắt được ví của mình.

@@ -5,6 +5,7 @@ import '../../../../core/widgets/form_save_bar.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
+import '../../../../core/widgets/sheet_header.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/requests/create_wallet_request.dart';
 import '../../domain/requests/update_wallet_request.dart';
@@ -167,8 +168,6 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: AppTheme.textPrimary),
           // Navigator.pop thay vì context.pop() của go_router: màn này khi sửa ví được
@@ -176,11 +175,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
           // pop nhầm ngữ cảnh.
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(
-          _isEditing ? l10n.editWallet : l10n.addWalletTypeTitle(_typeDisplayName(l10n, _type)),
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
-        ),
-        centerTitle: true,
+        title: Text(_isEditing ? l10n.editWallet : l10n.addWalletTypeTitle(_typeDisplayName(l10n, _type))),
       ),
       body: Column(
         children: [
@@ -453,19 +448,12 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
 
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-              child: Text(
-                l10n.currencyLabel,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
-              ),
-            ),
+            SheetHeader(l10n.currencyLabel),
             _CurrencyOptionList(
               selectedCode: _selectedCurrency,
               onPicked: (code) {
@@ -505,50 +493,20 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
     );
   }
 
-  Widget _buildSaveButton(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 10, offset: const Offset(0, -4)),
-        ],
-      ),
-      child: SafeArea(
-        child: SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            onPressed: _canSave ? _onSave : null,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _canSave ? AppTheme.primaryColor : AppTheme.textSecondary.withValues(alpha: 0.3),
-              foregroundColor: Colors.white,
-              disabledBackgroundColor: AppTheme.textSecondary.withValues(alpha: 0.1),
-              disabledForegroundColor: AppTheme.textSecondary,
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            child: _saving
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Colors.white)),
-                  )
-                : Text(l10n.save, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildSaveButton(AppLocalizations l10n) =>
+      FormSaveBar(
+        label: l10n.save,
+        saving: _saving,
+        onPressed: _canSave ? _onSave : null,
+      );
 
   void _showBankPicker() {
     final l10n = AppLocalizations.of(context)!;
 
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       builder: (ctx) => Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -557,7 +515,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
               child: Container(width: 40, height: 4, decoration: BoxDecoration(color: AppTheme.borderColor, borderRadius: BorderRadius.circular(2))),
             ),
             const SizedBox(height: 16),
-            Text(l10n.linkService, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
+            SheetHeader(l10n.linkService, padding: EdgeInsets.zero),
             const SizedBox(height: 16),
             ...ListTile.divideTiles(
               context: ctx,

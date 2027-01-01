@@ -72,7 +72,21 @@ class _WalletDetailContent extends StatelessWidget {
 
             return Column(
               children: [
-                _buildHeader(context, wallet),
+                AppBar(
+                  // SafeArea bên ngoài đã chừa thanh trạng thái.
+                  primary: false,
+                  title: Text(l10n.walletLabel),
+                  actions: [
+                    if (!wallet.isShared)
+                      TextButton(
+                        onPressed: () => showFullScreenSheet(
+                          context: context,
+                          builder: (_) => WalletFormPage.edit(wallet),
+                        ),
+                        child: Text(l10n.edit),
+                      ),
+                  ],
+                ),
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -106,45 +120,6 @@ class _WalletDetailContent extends StatelessWidget {
             );
           },
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context, Wallet wallet) {
-    final l10n = AppLocalizations.of(context)!;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          _buildPill(
-            label: l10n.close,
-            onTap: () => Navigator.pop(context),
-          ),
-          if (!wallet.isShared)
-            _buildPill(
-              label: l10n.edit,
-              onTap: () => showFullScreenSheet(
-                context: context,
-                builder: (_) => WalletFormPage.edit(wallet),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPill({required String label, required VoidCallback onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: AppTheme.subtleColor,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(label, style: TextStyle(color: AppTheme.textPrimary, fontSize: 14)),
       ),
     );
   }
@@ -314,7 +289,6 @@ class _WalletDetailContent extends StatelessWidget {
       if (wallet.isActive) ...[
         FormFieldRow(
           icon: Icons.swap_horiz,
-          iconColor: AppTheme.successColor,
           label: l10n.action,
           value: wallet.isCredit ? l10n.payCredit : l10n.transferToAnotherWallet,
           onTap: () => showFullScreenSheet(
@@ -404,7 +378,7 @@ class _WalletDetailContent extends StatelessWidget {
       width: double.infinity,
       child: TextButton(
         onPressed: () => _confirmDelete(context, wallet),
-        child: Text(l10n.deleteWallet, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
+        child: Text(l10n.deleteWallet, style: const TextStyle(color: AppTheme.errorColor, fontWeight: FontWeight.w600)),
       ),
     );
   }
@@ -422,7 +396,7 @@ class _WalletDetailContent extends StatelessWidget {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
+            child: Text(l10n.delete, style: const TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),

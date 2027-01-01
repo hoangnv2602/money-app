@@ -67,7 +67,7 @@ class _PinPageState extends State<PinPage> {
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
-      appBar: AppBar(backgroundColor: AppTheme.backgroundColor, elevation: 0),
+      appBar: AppBar(),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

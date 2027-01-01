@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/widgets/sheet_header.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../../wallet_share/presentation/cubit/wallet_invitation_cubit.dart';
 import '../../../../core/plan/plan_limits.dart';
 import '../../../../core/di/injection.dart';
@@ -371,7 +373,7 @@ class _MainPageState extends State<MainPage> {
               child: Text(
                 label,
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 11,
                   color: isSelected ? AppTheme.primaryColor : AppTheme.textSecondary,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                 ),
@@ -420,6 +422,7 @@ class _MainPageState extends State<MainPage> {
       isDismissible: false,
       enableDrag: false,
       backgroundColor: Colors.transparent,
+      showDragHandle: false,
       builder: (_) => AddTransactionSheet(template: template, photos: photos),
     );
 
@@ -465,32 +468,13 @@ class _MainPageState extends State<MainPage> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         width: double.infinity,
-        decoration: BoxDecoration(
-          color: AppTheme.cardColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppTheme.borderColor,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              l10n.addNew,
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-            ),
+            SheetHeader(l10n.addNew, padding: EdgeInsets.zero),
             const SizedBox(height: 24),
             Wrap(
               alignment: WrapAlignment.spaceEvenly,
@@ -506,6 +490,7 @@ class _MainPageState extends State<MainPage> {
                       isDismissible: false,
                       enableDrag: false,
                       backgroundColor: Colors.transparent,
+                      showDragHandle: false,
                       builder: (_) => const AddTransactionSheet(),
                     ).then((_) => _reload());
                   },
@@ -579,31 +564,7 @@ class _MainPageState extends State<MainPage> {
           // Lỗi mạng/hết phiên: báo rõ và cho thử lại, thay vì hiện màn hình toàn số 0
           // trông như người dùng không có dữ liệu.
           if (state is HomeError) {
-            return ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                const SizedBox(height: 80),
-                Icon(
-                  Icons.cloud_off,
-                  size: 48,
-                  color: AppTheme.textSecondary,
-                ),
-                const SizedBox(height: 12),
-                Center(
-                  child: Text(
-                    l10n.couldNotLoadOverview,
-                    style: TextStyle(color: AppTheme.textSecondary),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Center(
-                  child: OutlinedButton(
-                    onPressed: _reload,
-                    child: Text(l10n.retry),
-                  ),
-                ),
-              ],
-            );
+            return LoadError(title: l10n.couldNotLoadOverview, onRetry: _reload);
           }
 
           if (_firstSync) return const Center(child: CircularProgressIndicator());

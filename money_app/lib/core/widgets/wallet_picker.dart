@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../features/wallet/domain/entities/wallet.dart';
 import '../theme/app_theme.dart';
+import 'sheet_header.dart';
 import '../utils/app_money_format.dart';
 import '../utils/category_icons.dart';
 import '../../l10n/app_localizations.dart';
@@ -42,9 +43,6 @@ Future<Wallet?> showWalletPicker({
     // Không giới hạn theo tỉ lệ mặc định (9/16 màn hình): người dùng có thể có nhiều
     // hơn một trang ví, danh sách phải tự cuộn thay vì tràn ra ngoài sheet.
     isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-    ),
     builder: (ctx) =>
         _WalletPickerSheet(wallets: wallets, selected: selected, title: title),
   );
@@ -76,29 +74,11 @@ class _WalletPickerSheet extends StatelessWidget {
       builder: (context, scrollController) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppTheme.borderColor,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  title ?? l10n.chooseWallet,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
+                SheetHeader(title ?? l10n.chooseWallet, padding: EdgeInsets.zero),
                 const SizedBox(height: 8),
                 if (wallets.isEmpty)
                   Padding(
@@ -148,7 +128,7 @@ class _WalletPickerSheet extends StatelessWidget {
       subtitle: Text(
         walletSubtitle(AppLocalizations.of(context)!, wallet),
         style: TextStyle(
-          color: wallet.balance < 0 ? Colors.red : AppTheme.textSecondary,
+          color: wallet.balance < 0 ? AppTheme.errorColor : AppTheme.textSecondary,
           fontSize: 13,
         ),
       ),

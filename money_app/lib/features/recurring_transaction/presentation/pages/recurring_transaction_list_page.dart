@@ -6,6 +6,7 @@ import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../domain/entities/recurring_transaction.dart';
 import '../cubit/recurring_transaction_cubit.dart';
 import 'recurring_transaction_form_page.dart';
@@ -58,17 +59,7 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: AppTheme.cardColor,
-          elevation: 0,
-          title: Text(
-            l10n.recurringTransactionTitle,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          centerTitle: true,
+          title: Text(l10n.recurringTransactionTitle),
         ),
         body: BlocBuilder<RecurringTransactionCubit, RecurringTransactionState>(
           builder: (context, state) {
@@ -77,21 +68,7 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
             }
 
             if (state is RecurringTransactionError) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.cloud_off, size: 48, color: AppTheme.textSecondary),
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.couldNotLoadList,
-                      style: TextStyle(color: AppTheme.textSecondary),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton(onPressed: _reload, child: Text(l10n.retry)),
-                  ],
-                ),
-              );
+              return LoadError(title: l10n.couldNotLoadList, onRetry: _reload);
             }
 
             final items =
@@ -105,7 +82,8 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
               onRefresh: _reload,
               child: ListView.separated(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
+                // Chừa chỗ cho nút nổi, không thì nó đè lên dòng cuối.
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                 itemCount: items.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (context, index) => _buildItem(l10n, items[index]),
@@ -122,40 +100,11 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
     );
   }
 
-  Widget _buildEmptyState(AppLocalizations l10n) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.repeat, size: 64, color: AppTheme.textSecondary),
-            const SizedBox(height: 16),
-            Text(
-              l10n.noRecurringTransactionsYet,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.recurringTransactionExplanation,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: AppTheme.textSecondary),
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: () => _openForm(),
-              icon: const Icon(Icons.add, size: 20),
-              label: Text(l10n.createRuleAction),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget _buildEmptyState(AppLocalizations l10n) => EmptyState(
+        icon: Icons.repeat,
+        title: l10n.noRecurringTransactionsYet,
+        message: l10n.recurringTransactionExplanation,
+      );
 
   Widget _buildItem(AppLocalizations l10n, RecurringTransaction item) {
     final isIncome = item.transactionType == 1;
@@ -163,7 +112,7 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
     // Material chứ không phải Container: nền của Container che mất hiệu ứng khi bấm.
     return Material(
       color: AppTheme.cardColor,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: Opacity(
         // Quy tắc đã tắt vẫn hiện nhưng làm mờ, để người dùng biết nó không còn chạy.
@@ -174,13 +123,13 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: (isIncome ? Colors.green : AppTheme.primaryColor)
+              color: (isIncome ? AppTheme.successColor : AppTheme.primaryColor)
                   .withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
               Icons.repeat,
-              color: isIncome ? Colors.green : AppTheme.primaryColor,
+              color: isIncome ? AppTheme.successColor : AppTheme.primaryColor,
               size: 20,
             ),
           ),
@@ -194,7 +143,7 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 15,
-                color: isIncome ? Colors.green : Colors.red,
+                color: isIncome ? AppTheme.successColor : AppTheme.errorColor,
               ),
             ),
           ),
@@ -251,7 +200,7 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
+            child: Text(l10n.delete, style: const TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),

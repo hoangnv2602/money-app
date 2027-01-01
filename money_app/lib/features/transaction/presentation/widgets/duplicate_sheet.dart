@@ -8,6 +8,7 @@ import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/form_save_bar.dart';
+import '../../../../core/widgets/sheet_header.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../event/domain/repositories/event_repository.dart';
 import '../../domain/entities/transaction.dart';
@@ -34,9 +35,6 @@ Future<DuplicateResult?> showDuplicateSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppTheme.backgroundColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (_) => _DuplicateSheet(source: source, currency: currency),
     );
 
@@ -131,18 +129,11 @@ class _DuplicateSheetState extends State<_DuplicateSheet> {
       children: [
         Flexible(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  l10n.duplicateTitle,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
+                SheetHeader(l10n.duplicateTitle, padding: EdgeInsets.zero),
                 const SizedBox(height: 12),
                 FormCard(
                   children: [

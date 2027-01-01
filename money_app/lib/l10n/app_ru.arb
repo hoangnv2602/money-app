@@ -151,7 +151,7 @@
   "deleteWalletTitle": "Удалить «{name}»?",
   "deleteWalletMessage": "Вместе с кошельком удалятся все его операции, восстановить их нельзя. Переводы, уже отправленные в другие кошельки, останутся там.",
   "delete": "Удалить",
-  "addWalletTitle": "Новый кошелёк",
+  "addWalletTitle": "Добавить кошелёк",
   "chooseWalletType": "Выберите тип кошелька",
   "walletTypeCash": "Наличные",
   "walletTypeCashSubtitle": "Деньги на руках",

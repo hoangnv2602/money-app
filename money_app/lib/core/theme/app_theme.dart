@@ -25,9 +25,9 @@ class AppTheme {
   static const Color errorColor = Color(0xFFEF4444);
   static const Color warningColor = Color(0xFFF59E0B);
 
-  static Color get backgroundColor => _pick(0xFFF8FAFC, 0xFF0F172A);
+  static Color get backgroundColor => _pick(0xFFF3F5FA, 0xFF0F172A);
 
-  /// Nền thẻ, thanh tiêu đề, bảng trượt.
+  /// Nền thẻ, bảng trượt.
   static Color get cardColor => _pick(0xFFFFFFFF, 0xFF1E293B);
 
   /// Nền ô nhập, dải chọn tab, vạch ngăn giữa các dòng.
@@ -37,15 +37,39 @@ class AppTheme {
   static Color get borderColor => _pick(0xFFE2E8F0, 0xFF3B4A61);
 
   static Color get textPrimary => _pick(0xFF1E293B, 0xFFF1F5F9);
-  static Color get textSecondary => _pick(0xFF64748B, 0xFF9FB0C7);
+  static Color get textSecondary => _pick(0xFF5B6980, 0xFF9FB0C7);
 
   /// Làm sáng các màu icon đậm (tím, chàm...) khi nền tối, không thì chìm vào nền thẻ.
   static Color onSurface(Color color) =>
       isDark ? Color.lerp(color, Colors.white, 0.35)! : color;
 
+  /// Khung thẻ duy nhất của app: không viền, không bóng. Đừng tự vẽ kiểu thẻ khác ở từng màn.
+  static BoxDecoration get cardDecoration =>
+      BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(cardRadius));
+
+  static const double cardRadius = 16;
+  static const double buttonRadius = 12;
+
+  /// Thanh nút ghim ở đáy màn hình.
+  static BoxDecoration get bottomBarDecoration => BoxDecoration(
+        color: cardColor,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      );
+
   static ThemeData get theme {
+    const buttonText = TextStyle(fontFamily: 'Roboto', fontSize: 15, fontWeight: FontWeight.w600);
+    final buttonShape =
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(buttonRadius));
+    const buttonPadding = EdgeInsets.symmetric(horizontal: 24, vertical: 14);
+
     OutlineInputBorder inputBorder(Color color, [double width = 1]) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(buttonRadius),
           borderSide: BorderSide(color: color, width: width),
         );
 
@@ -66,7 +90,9 @@ class AppTheme {
       ),
       scaffoldBackgroundColor: backgroundColor,
       appBarTheme: AppBarTheme(
-        backgroundColor: cardColor,
+        // Liền với nền trang: Tổng quan và Sổ giao dịch không có thanh tiêu đề, để thanh trắng
+        // là đổi tab thấy đầu màn hình nhấp nháy.
+        backgroundColor: backgroundColor,
         foregroundColor: textPrimary,
         elevation: 0,
         // Mặc định của Material 3 là ám thêm màu lên thanh tiêu đề khi nội dung cuộn bên dưới.
@@ -81,24 +107,85 @@ class AppTheme {
       ),
       // Không khai thì Material 3 tự pha nền hộp thoại và bảng trượt từ màu chủ đạo, ra
       // sắc khác hẳn nền thẻ của app.
-      dialogTheme: DialogThemeData(backgroundColor: cardColor),
-      bottomSheetTheme: BottomSheetThemeData(backgroundColor: cardColor),
+      dialogTheme: DialogThemeData(
+        backgroundColor: cardColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        titleTextStyle: TextStyle(
+          fontFamily: 'Roboto',
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: textPrimary,
+        ),
+        contentTextStyle: TextStyle(
+          fontFamily: 'Roboto',
+          fontSize: 14,
+          height: 1.4,
+          color: textSecondary,
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: cardColor,
+        showDragHandle: true,
+        dragHandleColor: borderColor,
+        dragHandleSize: const Size(40, 4),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: primaryColor,
+        foregroundColor: Colors.white,
+        elevation: 2,
+        highlightElevation: 4,
+        extendedTextStyle: buttonText,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(cardRadius)),
+      ),
+      dividerTheme: DividerThemeData(color: subtleColor, thickness: 1),
       popupMenuTheme: PopupMenuThemeData(color: cardColor),
       cardTheme: CardThemeData(
         color: cardColor,
-        elevation: 2,
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(cardRadius),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: primaryColor,
           foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          disabledBackgroundColor: textSecondary.withValues(alpha: 0.1),
+          disabledForegroundColor: textSecondary,
+          elevation: 0,
+          padding: buttonPadding,
+          textStyle: buttonText,
+          shape: buttonShape,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: primaryColor,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: textSecondary.withValues(alpha: 0.1),
+          disabledForegroundColor: textSecondary,
+          padding: buttonPadding,
+          textStyle: buttonText,
+          shape: buttonShape,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: primaryColor,
+          side: BorderSide(color: borderColor),
+          padding: buttonPadding,
+          textStyle: buttonText,
+          shape: buttonShape,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: primaryColor,
+          textStyle: buttonText.copyWith(fontSize: 14),
+          shape: buttonShape,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(

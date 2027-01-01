@@ -177,17 +177,7 @@ class _TransactionSearchPageState extends State<TransactionSearchPage> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
-        centerTitle: true,
-        title: Text(
-          l10n.advancedSearch,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
+        title: Text(l10n.advancedSearch),
         actions: [TextButton(onPressed: _reset, child: Text(l10n.searchResetFilters))],
       ),
       body: SafeArea(

@@ -151,7 +151,7 @@
   "deleteWalletTitle": "Видалити «{name}»?",
   "deleteWalletMessage": "Разом із гаманцем буде видалено всі його операції, відновити їх не можна. Перекази, вже надіслані в інші гаманці, залишаться там.",
   "delete": "Видалити",
-  "addWalletTitle": "Новий гаманець",
+  "addWalletTitle": "Додати гаманець",
   "chooseWalletType": "Виберіть тип гаманця",
   "walletTypeCash": "Готівка",
   "walletTypeCashSubtitle": "Гроші на руках",

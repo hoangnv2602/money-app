@@ -151,7 +151,7 @@
   "deleteWalletTitle": "Да се изтрие ли „{name}“?",
   "deleteWalletMessage": "Всички транзакции в портфейла се изтриват заедно с него и не могат да се възстановят. Сумите, вече прехвърлени в други портфейли, остават там.",
   "delete": "Изтриване",
-  "addWalletTitle": "Нов портфейл",
+  "addWalletTitle": "Добавяне на портфейл",
   "chooseWalletType": "Изберете вид портфейл",
   "walletTypeCash": "В брой",
   "walletTypeCashSubtitle": "Пари в брой",

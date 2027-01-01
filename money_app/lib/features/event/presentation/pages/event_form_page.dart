@@ -78,17 +78,7 @@ class _EventFormPageState extends State<EventFormPage> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
-        title: Text(
-          widget.event == null ? l10n.eventNew : l10n.eventEdit,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        centerTitle: true,
+        title: Text(widget.event == null ? l10n.eventNew : l10n.eventEdit),
       ),
       body: Column(
         children: [

@@ -5,6 +5,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/widgets/form_card.dart';
+import '../../../../core/widgets/form_save_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../cubit/auth_cubit.dart';
 
@@ -54,8 +55,6 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
         leading: IconButton(
           icon: Text(
             l10n.cancel,
@@ -63,15 +62,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
           ),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(
-          l10n.changePassword,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        centerTitle: true,
+        title: Text(l10n.changePassword),
       ),
       body: Column(
         children: [
@@ -147,12 +138,12 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.red.withValues(alpha: 0.08),
+                color: AppTheme.errorColor.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 _errorMessage!,
-                style: const TextStyle(fontSize: 13, color: Colors.red),
+                style: const TextStyle(fontSize: 13, color: AppTheme.errorColor),
               ),
             ),
           ],
@@ -166,58 +157,12 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     );
   }
 
-  Widget _buildSaveBar(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 10,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        child: SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            onPressed: _canSave ? _onSave : null,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primaryColor,
-              foregroundColor: Colors.white,
-              disabledBackgroundColor: AppTheme.textSecondary.withValues(
-                alpha: 0.1,
-              ),
-              disabledForegroundColor: AppTheme.textSecondary,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: _saving
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : Text(
-                    l10n.change,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildSaveBar(AppLocalizations l10n) =>
+      FormSaveBar(
+        label: l10n.change,
+        saving: _saving,
+        onPressed: _canSave ? _onSave : null,
+      );
 
   Future<void> _onSave() async {
     final l10n = AppLocalizations.of(context)!;
@@ -279,7 +224,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               l10n.logoutAllDevicesConfirm,
-              style: const TextStyle(color: Colors.red),
+              style: const TextStyle(color: AppTheme.errorColor),
             ),
           ),
         ],

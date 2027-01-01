@@ -50,17 +50,7 @@ class _PersonPickerPageState extends State<PersonPickerPage> {
       child: Scaffold(
         backgroundColor: AppTheme.cardColor,
         appBar: AppBar(
-          backgroundColor: AppTheme.cardColor,
-          elevation: 0,
-          title: Text(
-            l10n.debtPerson,
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          centerTitle: true,
+          title: Text(l10n.debtPerson),
           actions: [TextButton(onPressed: _close, child: Text(l10n.keypadDone))],
         ),
         body: Column(

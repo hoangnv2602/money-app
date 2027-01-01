@@ -508,7 +508,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get delete => 'Xoá';
 
   @override
-  String get addWalletTitle => 'Thêm Ví';
+  String get addWalletTitle => 'Thêm ví';
 
   @override
   String get chooseWalletType => 'Chọn loại ví';
@@ -958,7 +958,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tạo ngân sách để theo dõi chi tiêu';
 
   @override
-  String get createBudget => 'Tạo Ngân sách';
+  String get createBudget => 'Tạo ngân sách';
 
   @override
   String get spentLabel => 'Đã chi';
@@ -1428,7 +1428,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'So sánh tiền vào và tiền ra giữa hai kỳ liền nhau, chỉ mang tính tham khảo — không ảnh hưởng tới số dư hay các tổng đã lưu.';
 
   @override
-  String get settingsTitle => 'Cài Đặt';
+  String get settingsTitle => 'Cài đặt';
 
   @override
   String get displaySection => 'Hiển thị';

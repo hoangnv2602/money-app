@@ -2,6 +2,9 @@ import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/picker_pill.dart';
+import '../../../../core/widgets/sheet_header.dart';
+import '../../../../features/transaction/presentation/widgets/period_bar.dart';
 import '../report_refresh_mixin.dart';
 import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../core/utils/app_date_format.dart';
@@ -459,17 +462,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
-        title: Text(
-          l10n.reportPageTitle,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        centerTitle: true,
+        title: Text(l10n.reportPageTitle),
         actions: [
           IconButton(
             icon: Icon(
@@ -488,24 +481,24 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                const SizedBox(height: 16),
-                Center(child: _buildWalletPill(l10n)),
-                const SizedBox(height: 16),
-                Center(
+                // Cùng bố cục với đầu Sổ giao dịch: hai màn hay được mở qua lại.
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      _buildWalletPill(l10n),
+                      const SizedBox(height: 12),
                       Text(
                         l10n.balanceLabel,
-                        style: TextStyle(
-                          color: AppTheme.textSecondary,
-                          fontSize: 13,
-                        ),
+                        style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
                       ),
                       const SizedBox(height: 4),
                       MoneyText(
                         AppMoneyFormat.currency(_liveBalance, _currency),
                         style: TextStyle(
-                          fontSize: 24,
+                          fontSize: 28,
                           fontWeight: FontWeight.bold,
                           color: AppTheme.textPrimary,
                         ),
@@ -514,9 +507,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
-                _buildPeriodTabs(),
-                const SizedBox(height: 16),
+                _buildPeriodBar(),
                 Expanded(
                   child: TabBarView(
                     controller: _periodTabController,
@@ -598,10 +589,9 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
         if (count == 0) return const SizedBox.shrink();
 
         return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          padding: const EdgeInsets.only(top: 4),
           child: Text(
             l10n.reportExcludedNote(count),
-            textAlign: TextAlign.center,
             style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
           ),
         );
@@ -628,43 +618,14 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
             ? null
             : wallets.where((w) => w.id == _selectedWalletId).firstOrNull;
 
-        return GestureDetector(
-          onTap: () => _showWalletScopePicker(l10n, wallets),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(
-              color: AppTheme.cardColor,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppTheme.borderColor),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  selected == null
-                      ? Icons.public
-                      : Icons.account_balance_wallet_outlined,
-                  size: 16,
-                  color: AppTheme.primaryColor,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  selected?.name ?? l10n.overallTotal,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Icon(
-                  Icons.unfold_more,
-                  size: 16,
-                  color: AppTheme.textSecondary,
-                ),
-              ],
-            ),
+        return PickerPill(
+          leading: Icon(
+            selected == null ? Icons.public : Icons.account_balance_wallet_outlined,
+            size: 18,
+            color: AppTheme.primaryColor,
           ),
+          label: selected?.name ?? l10n.overallTotal,
+          onTap: () => _showWalletScopePicker(l10n, wallets),
         );
       },
     );
@@ -673,24 +634,14 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
   void _showWalletScopePicker(AppLocalizations l10n, List<Wallet> wallets) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
       builder: (sheetContext) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l10n.chooseWalletScopeTitle,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
+              SheetHeader(l10n.chooseWalletScopeTitle, padding: EdgeInsets.zero),
               const SizedBox(height: 8),
               ListTile(
                 leading: Container(
@@ -772,114 +723,16 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
     );
   }
 
-  /// Tối đa 3 kỳ, dàn đều hết chiều ngang màn hình — không cuộn. Cửa sổ trượt theo kỳ
-  /// đang chọn nhưng ghim lại ở hai đầu: mới nhất là kỳ hiện tại, cũ nhất là kỳ có dữ
-  /// liệu xa nhất ([_periodCount] đã tính theo giao dịch cũ nhất trong máy) — không bao
-  /// giờ hiện một kỳ chắc chắn trống ở rìa chỉ để cho đủ ba ô.
-  List<int> _visiblePeriodIndices() {
-    final minIndex = TransactionPeriod.current;
-    final maxIndex = _periodCount - 1;
-
-    if (maxIndex - minIndex + 1 <= 3) {
-      return [for (var i = maxIndex; i >= minIndex; i--) i];
-    }
-
-    final windowHigh = (_periodIndex + 1).clamp(minIndex + 2, maxIndex);
-    return [windowHigh, windowHigh - 1, windowHigh - 2];
-  }
-
-  Widget _buildPeriodTabs() {
-    // Khoảng tuỳ chọn và "Tất cả" chỉ có đúng một kỳ: không có kỳ nào bên cạnh để vuốt
-    // sang, nên thay ba ô bằng chính khoảng đang xem, bấm vào để chọn lại — giống hệt
-    // `transaction_list_page.dart`.
-    if (_isSinglePeriodMode) return _buildSinglePeriodBar();
-
-    final now = DateTime.now();
-
-    return SizedBox(
-      height: 40,
-      child: Row(
-        children: [
-          for (final index in _visiblePeriodIndices())
-            Expanded(child: _buildPeriodTab(index, now)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSinglePeriodBar() {
-    final label = TransactionPeriod.label(
-      _mode,
-      0,
-      now: DateTime.now(),
-      custom: _customRange,
-    );
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Center(
-        child: GestureDetector(
-          onTap: _showTimeRangePicker,
-          behavior: HitTestBehavior.opaque,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.date_range,
-                size: 18,
-                color: AppTheme.primaryColor,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.primaryColor,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Icon(Icons.edit, size: 14, color: AppTheme.primaryColor),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPeriodTab(int index, DateTime now) {
-    final isSelected = index == _periodIndex;
-    final label = TransactionPeriod.label(
-      _mode,
-      index,
-      now: now,
-      firstWeekday: _firstWeekday,
-    );
-
-    return GestureDetector(
-      onTap: () => _selectPeriod(index),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              color: isSelected ? AppTheme.textPrimary : AppTheme.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Container(
-            height: 2,
-            width: 28,
-            color: isSelected ? AppTheme.primaryColor : Colors.transparent,
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildPeriodBar() => PeriodBar(
+        mode: _mode,
+        index: _periodIndex,
+        count: _periodCount,
+        firstIndex: TransactionPeriod.current,
+        custom: _customRange,
+        firstWeekday: _firstWeekday,
+        onSelected: _selectPeriod,
+        onEditRange: _showTimeRangePicker,
+      );
 
   /// Nhãn hiển thị của mỗi lựa chọn trong sheet "Khoảng thời gian" — chuỗi ngắn kiểu
   /// "Tuần"/"Tháng" (không phải "Theo tuần" như [TransactionPeriod.modeLabel], vốn
@@ -900,25 +753,12 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
 
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-              child: Text(
-                l10n.timeRangeSheetTitle,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
-            ),
+            SheetHeader(l10n.timeRangeSheetTitle),
             for (final mode in PeriodMode.values)
               ListTile(
                 title: Text(_periodModeLabel(l10n, mode)),
@@ -969,10 +809,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -991,8 +828,8 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
                 onTap: () => _openNetIncomeDetail(periodIndex),
                 child: Text(
                   l10n.viewDetailsAction,
-                  style: const TextStyle(
-                    color: AppTheme.successColor,
+                  style: TextStyle(
+                    color: AppTheme.primaryColor,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1100,10 +937,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1225,10 +1059,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
   ) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1287,23 +1118,23 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
             onTap: () => _openGroupReport(periodIndex),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.donut_small_outlined,
-                  color: AppTheme.successColor,
+                  color: AppTheme.primaryColor,
                   size: 20,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     l10n.viewGroupReportAction,
-                    style: const TextStyle(
-                      color: AppTheme.successColor,
+                    style: TextStyle(
+                      color: AppTheme.primaryColor,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: AppTheme.successColor),
+                Icon(Icons.chevron_right, color: AppTheme.primaryColor),
               ],
             ),
           ),
@@ -1542,10 +1373,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
   ) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Column(
         children: [
           _buildDebtRow(

@@ -208,7 +208,7 @@ class _PinEntryState extends State<PinEntry> {
     filled: true,
     child: Text(
       digit,
-      style: TextStyle(fontSize: 26, fontWeight: FontWeight.w500, color: AppTheme.textPrimary),
+      style: TextStyle(fontSize: 28, fontWeight: FontWeight.w500, color: AppTheme.textPrimary),
     ),
   );
 

@@ -39,10 +39,7 @@ class MoneyDisplayStylePage extends StatelessWidget {
                 _buildPreview(),
                 const SizedBox(height: 20),
                 Container(
-                  decoration: BoxDecoration(
-                    color: AppTheme.cardColor,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                  decoration: AppTheme.cardDecoration,
                   child: Column(
                     children: [
                       _buildSwitchRow(
@@ -120,17 +117,14 @@ class MoneyDisplayStylePage extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 28),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: AppTheme.cardDecoration,
       alignment: Alignment.center,
       child: Text(
         AppMoneyFormat.decimal(_previewAmount),
         style: const TextStyle(
           fontSize: 28,
           fontWeight: FontWeight.bold,
-          color: Colors.red,
+          color: AppTheme.errorColor,
         ),
       ),
     );
@@ -193,10 +187,7 @@ class MoneyDisplayStylePage extends StatelessWidget {
 
   Widget _buildOptionCard(List<_OptionSpec> options) {
     return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Column(
         children: [
           for (var i = 0; i < options.length; i++) ...[

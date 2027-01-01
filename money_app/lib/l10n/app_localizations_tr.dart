@@ -508,7 +508,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get delete => 'Sil';
 
   @override
-  String get addWalletTitle => 'Cüzdan Ekle';
+  String get addWalletTitle => 'Cüzdan ekle';
 
   @override
   String get chooseWalletType => 'Cüzdan türü seçin';

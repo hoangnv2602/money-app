@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/utils/category_icons.dart';
@@ -57,85 +58,81 @@ class _BalanceCardState extends State<BalanceCard> {
             return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Balance amount with icons - no background
               Row(
                 children: [
                   Expanded(
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Flexible(
-                          child: MoneyText(
-                            // Chưa có số thì không hiện "0 đ": trông như mất hết tiền.
-                            overview == null
-                                ? '…'
-                                : _isBalanceVisible
-                                    ? AppMoneyFormat.currency(totalBalance, overview.currency)
-                                    : '●●●●●●●●',
-                            style: TextStyle(
-                              color: AppTheme.textPrimary,
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                // Nói rõ vì sao con số này nhỏ hơn tổng ở màn sổ giao dịch.
+                                excludedCount > 0
+                                    ? l10n.totalBalanceExcluding(excludedCount)
+                                    : l10n.totalBalance,
+                                style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+                              ),
                             ),
-                          ),
+                            const SizedBox(width: 4),
+                            GestureDetector(
+                              onTap: () => _showBalanceHelp(context),
+                              child: Icon(
+                                Icons.help_outline,
+                                color: AppTheme.textSecondary,
+                                size: 14,
+                              ),
+                            ),
+                          ],
                         ),
-                        // Toggle visibility icon - immediately after
-                        GestureDetector(
-                          onTap: () => setState(() => _isBalanceVisible = !_isBalanceVisible),
-                          child: Padding(
-                            padding: const EdgeInsetsDirectional.only(start: 8),
-                            child: Icon(
-                              _isBalanceVisible
-                                  ? Icons.visibility_off_outlined
-                                  : Icons.visibility_outlined,
-                              color: AppTheme.textSecondary,
-                              size: 22,
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: MoneyText(
+                                // Chưa có số thì không hiện "0 đ": trông như mất hết tiền.
+                                overview == null
+                                    ? '…'
+                                    : _isBalanceVisible
+                                        ? AppMoneyFormat.currency(totalBalance, overview.currency)
+                                        : '●●●●●●●●',
+                                style: TextStyle(
+                                  color: AppTheme.textPrimary,
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
-                          ),
+                            GestureDetector(
+                              onTap: () => setState(() => _isBalanceVisible = !_isBalanceVisible),
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.only(start: 8),
+                                child: Icon(
+                                  _isBalanceVisible
+                                      ? Icons.visibility_off_outlined
+                                      : Icons.visibility_outlined,
+                                  color: AppTheme.textSecondary,
+                                  size: 22,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  // Search icon
-                  GestureDetector(
-                    onTap: widget.onSearch,
-                    child: Icon(
-                      Icons.search,
-                      color: AppTheme.textSecondary,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  // Notification icon
-                  GestureDetector(
-                    onTap: widget.onReminders,
-                    child: Icon(
-                      Icons.notifications_outlined,
-                      color: AppTheme.textSecondary,
-                      size: 22,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              // Label with help icon
-              Row(
-                children: [
-                  Text(
-                    // Nói rõ vì sao con số này nhỏ hơn tổng ở màn sổ giao dịch.
-                    excludedCount > 0
-                        ? l10n.totalBalanceExcluding(excludedCount)
-                        : l10n.totalBalance,
-                    style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+                  const SizedBox(width: 8),
+                  CircleIconButton(
+                    icon: Icons.search,
+                    tooltip: l10n.searchTransactionsTooltip,
+                    onPressed: widget.onSearch,
                   ),
                   const SizedBox(width: 4),
-                  GestureDetector(
-                    onTap: () => _showBalanceHelp(context),
-                    child: Icon(
-                      Icons.help_outline,
-                      color: AppTheme.textSecondary,
-                      size: 14,
-                    ),
+                  CircleIconButton(
+                    icon: Icons.notifications_outlined,
+                    tooltip: l10n.remindersTitle,
+                    onPressed: widget.onReminders,
                   ),
                 ],
               ),
@@ -218,17 +215,7 @@ class _BalanceCardState extends State<BalanceCard> {
   }
 
   // Getter chứ không phải `static final`: tính một lần là giữ mãi màu của giao diện cũ.
-  static BoxDecoration get _cardDecoration => BoxDecoration(
-    color: AppTheme.cardColor,
-    borderRadius: BorderRadius.circular(12),
-    boxShadow: [
-      BoxShadow(
-        color: Colors.black.withValues(alpha: 0.05),
-        blurRadius: 10,
-        offset: const Offset(0, 2),
-      ),
-    ],
-  );
+  static BoxDecoration get _cardDecoration => AppTheme.cardDecoration;
 
   Widget _buildWalletCard(Wallet wallet, VoidCallback onTap) {
     final color = parseCategoryColor(wallet.color);
@@ -265,7 +252,7 @@ class _BalanceCardState extends State<BalanceCard> {
                 // Ẩn tổng mà vẫn để số dư từng ví thì cộng lại là ra.
                 _isBalanceVisible ? _formatBalance(wallet) : '●●●●●●',
                 style: TextStyle(
-                  color: wallet.balance >= 0 ? AppTheme.textPrimary : Colors.red,
+                  color: wallet.balance >= 0 ? AppTheme.textPrimary : AppTheme.errorColor,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),

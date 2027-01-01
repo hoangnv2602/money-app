@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/form_save_bar.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../cubit/transaction_cubit.dart';
@@ -80,17 +81,7 @@ class _BalanceAdjustmentPageState extends State<BalanceAdjustmentPage> {
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: AppTheme.cardColor,
-          elevation: 0,
-          title: Text(
-            l10n.balanceAdjustmentTitle,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          centerTitle: true,
+          title: Text(l10n.balanceAdjustmentTitle),
         ),
         body: BlocBuilder<WalletCubit, WalletState>(
           builder: (context, state) {
@@ -232,47 +223,12 @@ class _BalanceAdjustmentPageState extends State<BalanceAdjustmentPage> {
     );
   }
 
-  Widget _buildSaveBar(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 10,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        child: SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            onPressed: _canSave ? _onSave : null,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primaryColor,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            child: _saving
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation(Colors.white),
-                    ),
-                  )
-                : Text(l10n.save,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildSaveBar(AppLocalizations l10n) =>
+      FormSaveBar(
+        label: l10n.save,
+        saving: _saving,
+        onPressed: _canSave ? _onSave : null,
+      );
 
   Future<void> _pickWallet(List<Wallet> wallets) async {
     final l10n = AppLocalizations.of(context)!;

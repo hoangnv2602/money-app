@@ -75,17 +75,11 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
         leading: IconButton(
           icon: Text(l10n.close, style: TextStyle(color: AppTheme.textSecondary, fontSize: 15)),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(
-          l10n.addWalletTitle,
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
-        ),
-        centerTitle: true,
+        title: Text(l10n.addWalletTitle),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -106,7 +100,6 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
                     title: l10n.walletTypeCash,
                     subtitle: l10n.walletTypeCashSubtitle,
                     icon: Icons.account_balance_wallet_outlined,
-                    color: const Color(0xFF22C55E),
                   ),
                   const SizedBox(height: 12),
                   if (_bankAvailable) ...[
@@ -115,7 +108,6 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
                       title: l10n.walletTypeBank,
                       subtitle: l10n.walletTypeBankSubtitle,
                       icon: Icons.link,
-                      color: const Color(0xFF14B8A6),
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -124,7 +116,6 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
                     title: l10n.walletTypeEWallet,
                     subtitle: l10n.walletTypeEWalletSubtitle,
                     icon: Icons.account_balance_wallet,
-                    color: const Color(0xFFEC4899),
                   ),
                   const SizedBox(height: 12),
                   _buildWalletTypeCard(
@@ -132,7 +123,6 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
                     title: l10n.walletTypeCredit,
                     subtitle: l10n.walletTypeCreditSubtitle,
                     icon: Icons.credit_card,
-                    color: const Color(0xFF6366F1),
                   ),
                   const SizedBox(height: 12),
                   _buildWalletTypeCard(
@@ -140,7 +130,6 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
                     title: l10n.walletTypeSavings,
                     subtitle: l10n.walletTypeSavingsSubtitle,
                     icon: Icons.savings_outlined,
-                    color: const Color(0xFFEF4444),
                   ),
                 ],
               ),
@@ -172,7 +161,6 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
     required String title,
     required String subtitle,
     required IconData icon,
-    required Color color,
   }) {
     final isSelected = _selectedType == type;
 
@@ -181,38 +169,12 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         height: 96,
-        decoration: BoxDecoration(
-          color: isSelected ? color.withValues(alpha: 0.08) : AppTheme.cardColor,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? color : AppTheme.borderColor,
-            width: isSelected ? 1.5 : 1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: Stack(
-            children: [
-              // Vòng tròn trang trí phía sau — cùng màu với loại ví, chỉ để tạo chiều
-              // sâu cho khối, không mang thông tin gì nên đặt alpha rất thấp.
-              Positioned(
-                right: -24,
-                top: -30,
-                child: _decorativeCircle(color, 90),
-              ),
-              Positioned(
-                right: 30,
-                bottom: -36,
-                child: _decorativeCircle(color, 60),
-              ),
-              Padding(
+        decoration: isSelected
+            ? AppTheme.cardDecoration.copyWith(
+                border: Border.all(color: AppTheme.primaryColor, width: 1.5),
+              )
+            : AppTheme.cardDecoration,
+        child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
@@ -220,10 +182,10 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
                       width: 52,
                       height: 52,
                       decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(14),
+                        color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(icon, color: color, size: 26),
+                      child: Icon(icon, color: AppTheme.primaryColor, size: 26),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -235,7 +197,7 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
-                              color: isSelected ? color : AppTheme.textPrimary,
+                              color: isSelected ? AppTheme.primaryColor : AppTheme.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -252,26 +214,13 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
                     const SizedBox(width: 8),
                     Icon(
                       Icons.chevron_right,
-                      color: isSelected ? color : AppTheme.textSecondary.withValues(alpha: 0.5),
+                      color: isSelected ? AppTheme.primaryColor : AppTheme.textSecondary.withValues(alpha: 0.5),
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
-        ),
       ),
     );
   }
 
-  Widget _decorativeCircle(Color color, double size) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color.withValues(alpha: 0.06),
-      ),
-    );
-  }
 }

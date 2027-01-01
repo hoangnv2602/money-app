@@ -117,7 +117,7 @@ class AmountField extends StatelessWidget {
                         child: MoneyText(
                           AmountKeypad.format(expression),
                           style: TextStyle(
-                            fontSize: 26,
+                            fontSize: 28,
                             fontWeight: FontWeight.bold,
                             color: hasAmount ? AppTheme.textPrimary : AppTheme.textSecondary,
                           ),

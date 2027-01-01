@@ -27,6 +27,7 @@ Future<T?> showFullScreenSheet<T>({
     isDismissible: false,
     enableDrag: false,
     backgroundColor: Colors.transparent,
+    showDragHandle: false,
     builder: (sheetContext) => _FullScreenSheetBody(builder: builder),
   );
 }

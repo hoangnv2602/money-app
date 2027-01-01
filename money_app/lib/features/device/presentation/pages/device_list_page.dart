@@ -5,6 +5,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../domain/entities/customer_device.dart';
 import '../cubit/device_cubit.dart';
 import '../widgets/device_tile.dart';
@@ -34,7 +35,6 @@ class _DeviceListContent extends StatelessWidget {
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
         title: Text(l10n.loggedInDevices),
-        backgroundColor: AppTheme.cardColor,
       ),
       body: BlocBuilder<DeviceCubit, DeviceState>(
         builder: (context, state) {
@@ -43,8 +43,8 @@ class _DeviceListContent extends StatelessWidget {
           }
 
           if (state is DeviceError) {
-            return _ErrorView(
-              message: state.message,
+            return LoadError(
+              title: state.message,
               onRetry: () => context.read<DeviceCubit>().loadDevices(),
             );
           }
@@ -59,13 +59,14 @@ class _DeviceListContent extends StatelessWidget {
                 _QuotaCard(used: loaded.devices.devices.length, max: loaded.devices.maxDevices),
                 const SizedBox(height: 12),
                 if (loaded.devices.devices.isEmpty)
-                  const _EmptyView()
+                  EmptyState(
+                    icon: Icons.devices_other,
+                    title: l10n.noDevicesRecordedYet,
+                    message: l10n.pullToReloadHint,
+                  )
                 else
                   Container(
-                    decoration: BoxDecoration(
-                      color: AppTheme.cardColor,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+                    decoration: AppTheme.cardDecoration,
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     child: Column(
                       children: [
@@ -140,10 +141,7 @@ class _QuotaCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Row(
         children: [
           Icon(
@@ -208,65 +206,3 @@ class _ExplainerCard extends StatelessWidget {
   }
 }
 
-class _EmptyView extends StatelessWidget {
-  const _EmptyView();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48),
-      child: Column(
-        children: [
-          Icon(Icons.devices_other, size: 56, color: AppTheme.textSecondary),
-          const SizedBox(height: 12),
-          Text(
-            l10n.noDevicesRecordedYet,
-            style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.pullToReloadHint,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorView extends StatelessWidget {
-  final String message;
-  final VoidCallback onRetry;
-
-  const _ErrorView({required this.message, required this.onRetry});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.cloud_off, size: 56, color: AppTheme.textSecondary),
-            const SizedBox(height: 12),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: AppTheme.textSecondary),
-            ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh),
-              label: Text(AppLocalizations.of(context)!.retry),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

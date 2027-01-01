@@ -1060,7 +1060,7 @@ abstract class AppLocalizations {
   /// No description provided for @addWalletTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Thêm Ví'**
+  /// **'Thêm ví'**
   String get addWalletTitle;
 
   /// No description provided for @chooseWalletType.
@@ -1834,7 +1834,7 @@ abstract class AppLocalizations {
   /// No description provided for @createBudget.
   ///
   /// In vi, this message translates to:
-  /// **'Tạo Ngân sách'**
+  /// **'Tạo ngân sách'**
   String get createBudget;
 
   /// No description provided for @spentLabel.
@@ -2638,7 +2638,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Cài Đặt'**
+  /// **'Cài đặt'**
   String get settingsTitle;
 
   /// No description provided for @displaySection.

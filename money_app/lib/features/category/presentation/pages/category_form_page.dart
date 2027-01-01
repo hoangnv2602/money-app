@@ -9,6 +9,7 @@ import '../../../../core/utils/category_icons.dart';
 import '../../../../core/widgets/filter_chip_bar.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/form_save_bar.dart';
+import '../../../../core/widgets/sheet_header.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/category_group.dart';
@@ -215,6 +216,7 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
           child: ListView(
             shrinkWrap: true,
             children: [
+              SheetHeader(l10n.parentCategoryLabel),
               for (final option in [null, ...options])
                 ListTile(
                   leading: option == null
@@ -248,7 +250,6 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
 
     final picked = await showModalBottomSheet<CategoryGroup>(
       context: context,
-      backgroundColor: AppTheme.cardColor,
       isScrollControlled: true,
       builder: (ctx) => SafeArea(
         child: ConstrainedBox(
@@ -256,6 +257,7 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
           child: ListView(
             shrinkWrap: true,
             children: [
+              SheetHeader(AppLocalizations.of(ctx)!.chooseCategoryGroup),
               for (final group in _groupsOfType)
                 ListTile(
                   title: Text(systemName(group.name)),

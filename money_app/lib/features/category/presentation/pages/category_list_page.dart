@@ -7,6 +7,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../../core/widgets/option_menu.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../budget/domain/repositories/budget_repository.dart';
 import '../../../transaction/domain/repositories/transaction_repository.dart';
@@ -271,17 +272,9 @@ class _CategoryListPageState extends State<CategoryListPage> {
     );
   }
 
-  Widget _buildError(AppLocalizations l10n, String message) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(message, textAlign: TextAlign.center),
-            TextButton(
-              onPressed: () => _cubit.loadCategories(forceRefresh: true),
-              child: Text(l10n.retry),
-            ),
-          ],
-        ),
+  Widget _buildError(AppLocalizations l10n, String message) => LoadError(
+        title: message,
+        onRetry: () => _cubit.loadCategories(forceRefresh: true),
       );
 
   Widget _buildList(AppLocalizations l10n, List<Category> all) {

@@ -28,8 +28,12 @@ class QuickActions extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.quickActions, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 16),
+        Text(l10n.quickActions, style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.textPrimary,
+          )),
+        const SizedBox(height: 8),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -38,7 +42,6 @@ class QuickActions extends StatelessWidget {
                 child: _buildActionButton(
                   icon: Icons.bolt_outlined,
                   label: l10n.quickEntry,
-                  color: AppTheme.primaryColor,
                   onTap: onQuickEntry,
                 ),
               ),
@@ -47,7 +50,6 @@ class QuickActions extends StatelessWidget {
                 child: _buildActionButton(
                   icon: Icons.flag_outlined,
                   label: l10n.goals,
-                  color: AppTheme.secondaryColor,
                   onTap: onGoals,
                 ),
               ),
@@ -56,7 +58,6 @@ class QuickActions extends StatelessWidget {
                 child: _buildActionButton(
                   icon: Icons.notifications_none,
                   label: l10n.reminders,
-                  color: AppTheme.warningColor,
                   onTap: onReminders,
                 ),
               ),
@@ -65,7 +66,6 @@ class QuickActions extends StatelessWidget {
                 child: _buildActionButton(
                   icon: Icons.workspace_premium,
                   label: l10n.proPlan,
-                  color: const Color(0xFFB8860B),
                   onTap: onSubscription,
                 ),
               ),
@@ -79,7 +79,6 @@ class QuickActions extends StatelessWidget {
   Widget _buildActionButton({
     required IconData icon,
     required String label,
-    required Color color,
     required VoidCallback onTap,
   }) {
     return InkWell(
@@ -87,10 +86,10 @@ class QuickActions extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(16)),
+        decoration: AppTheme.cardDecoration,
         child: Column(
           children: [
-            Icon(icon, color: color, size: 28),
+            Icon(icon, color: AppTheme.primaryColor, size: 24),
             const SizedBox(height: 8),
             // Tiếng Đức, tiếng Nga có từ dài hơn cả ô: xuống dòng ở dấu cách rồi thu nhỏ, chứ không bẻ đôi từ.
             FittedBox(
@@ -98,7 +97,11 @@ class QuickActions extends StatelessWidget {
               child: Text(
                 label.length > 10 ? label.replaceFirst(' ', '\n') : label,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12),
+                style: TextStyle(
+                  color: AppTheme.textPrimary,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
+                ),
               ),
             ),
           ],

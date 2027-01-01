@@ -7,6 +7,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_date_format.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../assistant/presentation/ai_access.dart';
@@ -99,21 +100,12 @@ class _BankLinkPageState extends State<BankLinkPage> {
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
-      appBar: AppBar(title: Text(l10n.bankLinks), backgroundColor: AppTheme.cardColor),
+      appBar: AppBar(title: Text(l10n.bankLinks)),
       body: BlocBuilder<BankLinkCubit, BankLinkState>(
         bloc: _cubit,
         builder: (context, state) => switch (state) {
           BankLinkLoading() => const Center(child: CircularProgressIndicator()),
-          BankLinkError(:final message) => Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(message, textAlign: TextAlign.center),
-                  const SizedBox(height: 12),
-                  OutlinedButton(onPressed: _cubit.load, child: Text(l10n.retry)),
-                ],
-              ),
-            ),
+          BankLinkError(:final message) => LoadError(title: message, onRetry: _cubit.load),
           BankLinkLoaded(:final links) => ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -206,7 +198,7 @@ class _BankLinkGuidePage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
-      appBar: AppBar(title: Text(link.walletName), backgroundColor: AppTheme.cardColor),
+      appBar: AppBar(title: Text(link.walletName)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -253,7 +245,7 @@ class _CopyFieldState extends State<_CopyField> {
   @override
   Widget build(BuildContext context) => Material(
         color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: ListTile(
           title: Text(

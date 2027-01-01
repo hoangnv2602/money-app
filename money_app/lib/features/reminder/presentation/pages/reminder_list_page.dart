@@ -6,6 +6,7 @@ import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../domain/entities/reminder.dart';
 import '../cubit/reminder_cubit.dart';
 import 'reminder_form_page.dart';
@@ -56,17 +57,7 @@ class _ReminderListPageState extends State<ReminderListPage> {
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: AppTheme.cardColor,
-          elevation: 0,
-          title: Text(
-            l10n.remindersTitle,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          centerTitle: true,
+          title: Text(l10n.remindersTitle),
         ),
         body: BlocBuilder<ReminderCubit, ReminderState>(
           builder: (context, state) {
@@ -75,21 +66,7 @@ class _ReminderListPageState extends State<ReminderListPage> {
             }
 
             if (state is ReminderError) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.cloud_off, size: 48, color: AppTheme.textSecondary),
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.couldNotLoadReminders,
-                      style: TextStyle(color: AppTheme.textSecondary),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton(onPressed: _reload, child: Text(l10n.retry)),
-                  ],
-                ),
-              );
+              return LoadError(title: l10n.couldNotLoadReminders, onRetry: _reload);
             }
 
             if (state is! ReminderLoaded || state.reminders.isEmpty) {
@@ -100,7 +77,8 @@ class _ReminderListPageState extends State<ReminderListPage> {
               onRefresh: _reload,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
+                // Chừa chỗ cho nút nổi, không thì nó đè lên dòng cuối.
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                 children: [
                   if (state.pending.isNotEmpty) ...[
                     _buildSectionTitle(l10n.sectionCount(l10n.toDoSection, state.pending.length)),
@@ -139,40 +117,11 @@ class _ReminderListPageState extends State<ReminderListPage> {
     );
   }
 
-  Widget _buildEmptyState(AppLocalizations l10n) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.notifications_none, size: 64, color: AppTheme.textSecondary),
-            const SizedBox(height: 16),
-            Text(
-              l10n.noRemindersYet,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.reminderListExplanation,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: AppTheme.textSecondary),
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: () => _openForm(),
-              icon: const Icon(Icons.add, size: 20),
-              label: Text(l10n.createReminderAction),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget _buildEmptyState(AppLocalizations l10n) => EmptyState(
+        icon: Icons.notifications_none,
+        title: l10n.noRemindersYet,
+        message: l10n.reminderListExplanation,
+      );
 
   Widget _buildTile(AppLocalizations l10n, Reminder reminder) {
     final color = _color(reminder);
@@ -180,10 +129,7 @@ class _ReminderListPageState extends State<ReminderListPage> {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Opacity(
         opacity: done ? 0.6 : 1,
         child: ListTile(
@@ -194,7 +140,7 @@ class _ReminderListPageState extends State<ReminderListPage> {
               reminder.isSent
                   ? Icons.check_circle
                   : Icons.radio_button_unchecked,
-              color: reminder.isSent ? Colors.green : color,
+              color: reminder.isSent ? AppTheme.successColor : color,
             ),
             onPressed: () => _cubit.toggleDone(reminder),
           ),
@@ -214,7 +160,7 @@ class _ReminderListPageState extends State<ReminderListPage> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: reminder.isOverdue ? FontWeight.w600 : FontWeight.normal,
-                  color: reminder.isOverdue ? Colors.red : AppTheme.textSecondary,
+                  color: reminder.isOverdue ? AppTheme.errorColor : AppTheme.textSecondary,
                 ),
               ),
               if (reminder.message?.isNotEmpty == true)
@@ -286,7 +232,7 @@ class _ReminderListPageState extends State<ReminderListPage> {
 
   Color _color(Reminder reminder) {
     if (!reminder.isActive) return AppTheme.textSecondary;
-    if (reminder.isOverdue) return Colors.red;
+    if (reminder.isOverdue) return AppTheme.errorColor;
     return AppTheme.primaryColor;
   }
 
@@ -302,7 +248,7 @@ class _ReminderListPageState extends State<ReminderListPage> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
+            child: Text(l10n.delete, style: const TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),

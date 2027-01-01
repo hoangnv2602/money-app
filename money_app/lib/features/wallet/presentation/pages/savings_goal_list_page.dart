@@ -8,6 +8,7 @@ import '../../../../core/finance/finance_calculator.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../../core/utils/money.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../domain/entities/wallet.dart';
 import '../cubit/wallet_cubit.dart';
 import 'wallet_form_page.dart';
@@ -62,17 +63,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: AppTheme.cardColor,
-          elevation: 0,
-          title: Text(
-            l10n.savingsGoals,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          centerTitle: true,
+          title: Text(l10n.savingsGoals),
         ),
         body: BlocBuilder<WalletCubit, WalletState>(
           builder: (context, state) {
@@ -81,21 +72,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
             }
 
             if (state is WalletError) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.cloud_off, size: 48, color: AppTheme.textSecondary),
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.couldNotLoadGoals,
-                      style: TextStyle(color: AppTheme.textSecondary),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton(onPressed: _reload, child: Text(l10n.retry)),
-                  ],
-                ),
-              );
+              return LoadError(title: l10n.couldNotLoadGoals, onRetry: _reload);
             }
 
             final goals = state is WalletLoaded
@@ -107,7 +84,8 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
               onRefresh: _reload,
               child: ListView.separated(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
+                // Chừa chỗ cho nút nổi, không thì nó đè lên dòng cuối.
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                 itemCount: goals.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (context, index) => _buildGoalCard(l10n, goals[index]),
@@ -124,40 +102,11 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
     );
   }
 
-  Widget _buildEmptyState(AppLocalizations l10n) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.flag_outlined, size: 64, color: AppTheme.textSecondary),
-            const SizedBox(height: 16),
-            Text(
-              l10n.noGoalsYet,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.goalExplanation,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: AppTheme.textSecondary),
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: () => _openForm(),
-              icon: const Icon(Icons.add, size: 20),
-              label: Text(l10n.createGoal),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget _buildEmptyState(AppLocalizations l10n) => EmptyState(
+        icon: Icons.flag_outlined,
+        title: l10n.noGoalsYet,
+        message: l10n.goalExplanation,
+      );
 
   Widget _buildGoalCard(AppLocalizations l10n, Wallet wallet) {
     final currentAmount = Money.toStorage(wallet.balance);
@@ -185,10 +134,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppTheme.cardColor,
-          borderRadius: BorderRadius.circular(12),
-        ),
+        decoration: AppTheme.cardDecoration,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -290,8 +236,8 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
   }
 
   Color _statusColor(int status) => switch (status) {
-        2 => Colors.green,
-        3 => Colors.red,
+        2 => AppTheme.successColor,
+        3 => AppTheme.errorColor,
         _ => AppTheme.primaryColor,
       };
 
@@ -319,7 +265,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
+            child: Text(l10n.delete, style: const TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),

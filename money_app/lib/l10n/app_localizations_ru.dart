@@ -510,7 +510,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get delete => 'Удалить';
 
   @override
-  String get addWalletTitle => 'Новый кошелёк';
+  String get addWalletTitle => 'Добавить кошелёк';
 
   @override
   String get chooseWalletType => 'Выберите тип кошелька';

@@ -53,7 +53,6 @@ class _WalletOverviewContent extends StatefulWidget {
 class _WalletOverviewContentState extends State<_WalletOverviewContent> {
   static Color get _background => AppTheme.backgroundColor;
   static Color get _cardBackground => AppTheme.cardColor;
-  static Color get _cardBorder => AppTheme.borderColor;
   static Color get _dividerColor => AppTheme.subtleColor;
   static Color get _textPrimary => AppTheme.textPrimary;
   static Color get _textSecondary => AppTheme.textSecondary;
@@ -156,7 +155,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppTheme.primaryColor.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -195,8 +194,8 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
       child: Text(
         label,
         style: TextStyle(
-          color: _textPrimary,
-          fontSize: 15,
+          color: _textSecondary,
+          fontSize: 13,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -208,21 +207,13 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
     if (wallets.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: _cardBackground,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: _cardBorder),
-        ),
+        decoration: AppTheme.cardDecoration,
         child: Text(l10n.noWalletsYet, style: TextStyle(color: _textSecondary)),
       );
     }
 
     return Container(
-      decoration: BoxDecoration(
-        color: _cardBackground,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _cardBorder),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: _editMode && all != null
           ? _buildReorderable(wallets, all)
           : Column(
@@ -335,11 +326,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
 
   Widget _buildActionsCard(BuildContext context, AppLocalizations l10n) {
     return Container(
-      decoration: BoxDecoration(
-        color: _cardBackground,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _cardBorder),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Column(
         children: [
           _buildActionRow(
@@ -416,7 +403,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
+            child: Text(l10n.delete, style: const TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),

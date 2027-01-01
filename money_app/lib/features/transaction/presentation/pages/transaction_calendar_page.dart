@@ -11,6 +11,7 @@ import '../../../../core/settings/week_start_cubit.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/utils/money.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/repositories/transaction_repository.dart';
@@ -94,17 +95,7 @@ class _TransactionCalendarPageState extends State<TransactionCalendarPage> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
-        centerTitle: true,
-        title: Text(
-          l10n.calendarTitle,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
+        title: Text(l10n.calendarTitle),
       ),
       body: _buildBody(l10n),
     );
@@ -112,21 +103,12 @@ class _TransactionCalendarPageState extends State<TransactionCalendarPage> {
 
   Widget _buildBody(AppLocalizations l10n) {
     if (_error case final error?) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(error, style: TextStyle(color: AppTheme.textSecondary)),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: () {
-                setState(() => _error = null);
-                _load();
-              },
-              child: Text(l10n.retry),
-            ),
-          ],
-        ),
+      return LoadError(
+        title: error,
+        onRetry: () {
+          setState(() => _error = null);
+          _load();
+        },
       );
     }
 
@@ -203,10 +185,7 @@ class _TransactionCalendarPageState extends State<TransactionCalendarPage> {
 
     return Container(
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Column(
         children: [
           Row(
@@ -306,7 +285,7 @@ class _TransactionCalendarPageState extends State<TransactionCalendarPage> {
                       fontWeight: FontWeight.w600,
                       color: net == 0
                           ? AppTheme.textSecondary
-                          : (net > 0 ? Colors.green : Colors.red),
+                          : (net > 0 ? AppTheme.successColor : AppTheme.errorColor),
                     ),
                   ),
                 )

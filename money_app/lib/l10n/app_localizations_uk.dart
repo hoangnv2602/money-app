@@ -511,7 +511,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get delete => 'Видалити';
 
   @override
-  String get addWalletTitle => 'Новий гаманець';
+  String get addWalletTitle => 'Додати гаманець';
 
   @override
   String get chooseWalletType => 'Виберіть тип гаманця';

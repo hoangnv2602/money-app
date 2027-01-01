@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/settings/date_format_cubit.dart';
 import '../../../core/finance/finance_service.dart';
+import '../../../core/widgets/sheet_header.dart';
 import '../../wallet/domain/services/wallet_categories.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/errors/app_exception.dart';
@@ -51,10 +52,6 @@ Future<QuickEntryResult?> showQuickEntrySheet(BuildContext context) =>
     showModalBottomSheet<QuickEntryResult>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.cardColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (_) => const QuickEntrySheet(),
     );
 
@@ -318,20 +315,12 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                l10n.quickEntry,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
+              SheetHeader(l10n.quickEntry, padding: EdgeInsets.zero),
               const SizedBox(height: 16),
               TextField(
                 controller: _controller,

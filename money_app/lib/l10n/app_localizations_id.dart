@@ -513,7 +513,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get delete => 'Hapus';
 
   @override
-  String get addWalletTitle => 'Tambah Dompet';
+  String get addWalletTitle => 'Tambah dompet';
 
   @override
   String get chooseWalletType => 'Pilih jenis dompet';

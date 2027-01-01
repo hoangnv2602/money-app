@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/finance/finance_service.dart';
+import '../../../../core/widgets/form_save_bar.dart';
 import '../../../wallet/domain/services/wallet_categories.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -119,17 +120,7 @@ class _TransferPageState extends State<TransferPage> {
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: AppTheme.cardColor,
-          elevation: 0,
-          title: Text(
-            l10n.transfer,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          centerTitle: true,
+          title: Text(l10n.transfer),
         ),
         body: BlocBuilder<WalletCubit, WalletState>(
           builder: (context, state) {
@@ -457,7 +448,7 @@ class _TransferPageState extends State<TransferPage> {
             fontSize: 13,
             fontWeight: FontWeight.w600,
             // Số dư âm sau khi chuyển vẫn cho phép, chỉ cảnh báo bằng màu.
-            color: after < 0 ? Colors.red : AppTheme.textPrimary,
+            color: after < 0 ? AppTheme.errorColor : AppTheme.textPrimary,
           ),
         ),
       ],
@@ -487,49 +478,12 @@ class _TransferPageState extends State<TransferPage> {
     );
   }
 
-  Widget _buildSaveBar(BuildContext context, AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 10,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        child: SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            onPressed: _canSave ? () => _onSave(context) : null,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primaryColor,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            child: _saving
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation(Colors.white),
-                    ),
-                  )
-                : Text(
-                    l10n.transfer,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildSaveBar(BuildContext context, AppLocalizations l10n) =>
+      FormSaveBar(
+        label: l10n.transfer,
+        saving: _saving,
+        onPressed: _canSave ? () => _onSave(context) : null,
+      );
 
   Future<void> _pickWallet(
     List<Wallet> wallets, {

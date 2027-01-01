@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/sheet_header.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Chọn một ngày trong tháng (1-31), không gắn với tháng nào nên không dùng lịch được.
@@ -8,25 +9,14 @@ Future<int?> showDayOfMonthPicker(BuildContext context, {required String title, 
     showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.cardColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
       builder: (context) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
+              SheetHeader(title, padding: EdgeInsets.zero),
               const SizedBox(height: 4),
               Text(
                 AppLocalizations.of(context)!.dayOfMonthNote,

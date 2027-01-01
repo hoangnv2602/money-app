@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:money_app/core/theme/app_theme.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -199,7 +200,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<Text>(find.text('-1.000.000 đ')).style?.color, Colors.red);
+    expect(tester.widget<Text>(find.text('-1.000.000 đ')).style?.color, AppTheme.errorColor);
   });
 
   testWidgets('có đủ ba hành động: Sửa, Sao chép, Xoá', (tester) async {

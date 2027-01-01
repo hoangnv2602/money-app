@@ -216,7 +216,7 @@
   "deleteWalletMessage": "Mọi giao dịch trong ví này cũng bị xoá theo và không khôi phục được. Khoản đã chuyển sang ví khác vẫn còn ở ví kia.",
   "delete": "Xoá",
 
-  "addWalletTitle": "Thêm Ví",
+  "addWalletTitle": "Thêm ví",
   "chooseWalletType": "Chọn loại ví",
   "walletTypeCash": "Tiền mặt",
   "walletTypeCashSubtitle": "Tiền mặt cầm tay",
@@ -438,7 +438,7 @@
   "couldNotLoadBudgets": "Không thể tải ngân sách",
   "noBudgetsYet": "Chưa có ngân sách",
   "createBudgetToTrackSpending": "Tạo ngân sách để theo dõi chi tiêu",
-  "createBudget": "Tạo Ngân sách",
+  "createBudget": "Tạo ngân sách",
   "spentLabel": "Đã chi",
   "overLimit": "Vượt",
   "remaining": "Còn lại",
@@ -664,7 +664,7 @@
   "noPreviousPeriodToCompare": "Chưa có dữ liệu kỳ trước để so sánh",
   "insightHelpText": "So sánh tiền vào và tiền ra giữa hai kỳ liền nhau, chỉ mang tính tham khảo — không ảnh hưởng tới số dư hay các tổng đã lưu.",
 
-  "settingsTitle": "Cài Đặt",
+  "settingsTitle": "Cài đặt",
   "displaySection": "Hiển thị",
   "systemSection": "Hệ thống",
   "databaseSection": "Cơ sở dữ liệu",

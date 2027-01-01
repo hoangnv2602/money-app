@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
 /// Khung thẻ trắng bo góc dùng chung cho các form (ví, ngân sách, mục tiêu, định kỳ,
-/// chuyển tiền) — cùng kiểu viền/bo góc với thẻ lớn ở màn Thêm giao dịch.
+/// chuyển tiền) — cùng kiểu với mọi thẻ khác trong app.
 ///
 /// Trước đây mỗi form tự vẽ [Container] riêng: có nơi bo góc 12 không viền, có nơi bo
 /// góc 12 kèm viền — trông rời rạc và mỗi form một vẻ. Đặt các trường trong cùng một
@@ -16,11 +16,7 @@ class FormCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.borderColor),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Column(children: children),
     );
   }

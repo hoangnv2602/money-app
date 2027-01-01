@@ -9,6 +9,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/widgets/app_date_picker.dart';
+import '../../../../core/widgets/form_save_bar.dart';
+import '../../../../core/widgets/sheet_header.dart';
 import '../../../category/domain/entities/category.dart';
 import '../../../category/domain/repositories/category_repository.dart';
 import '../../../category/presentation/pages/category_picker_page.dart';
@@ -196,19 +198,12 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: AppTheme.cardColor,
-          elevation: 0,
           leading: IconButton(
             icon: Text(l10n.cancel,
                 style: TextStyle(color: AppTheme.textSecondary, fontSize: 15)),
             onPressed: () => Navigator.of(context).pop(),
           ),
-          title: Text(
-            isEditing ? l10n.editBudget : l10n.addBudget,
-            style: TextStyle(
-                fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
-          ),
-          centerTitle: true,
+          title: Text(isEditing ? l10n.editBudget : l10n.addBudget),
         ),
         body: Column(
           children: [
@@ -341,19 +336,12 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
   Future<void> _pickPeriodType(AppLocalizations l10n) async {
     final picked = await showModalBottomSheet<BudgetPeriodType>(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-              child: Text(l10n.choosePeriodType,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            ),
+            SheetHeader(l10n.choosePeriodType),
             for (final type in BudgetPeriodType.values)
               ListTile(
                 title: Text(_periodTypeLabel(l10n, type)),
@@ -502,67 +490,24 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     );
   }
 
-  Widget _buildSaveButton(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 10,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        child: SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            onPressed: _canSave ? _onSave : null,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primaryColor,
-              foregroundColor: Colors.white,
-              disabledBackgroundColor: AppTheme.textSecondary.withValues(alpha: 0.1),
-              disabledForegroundColor: AppTheme.textSecondary,
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            child: _saving
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                  )
-                : Text(
-                    isEditing ? l10n.saveChanges : l10n.save,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildSaveButton(AppLocalizations l10n) =>
+      FormSaveBar(
+        label: isEditing ? l10n.saveChanges : l10n.save,
+        saving: _saving,
+        onPressed: _canSave ? _onSave : null,
+      );
 
   Future<void> _pickScope(AppLocalizations l10n) async {
     if (_loadingCategories) return;
 
     final picked = await showModalBottomSheet<_Scope>(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-              child: Text(l10n.budgetScopeTitle,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            ),
+            SheetHeader(l10n.budgetScopeTitle),
             for (final (scope, title, help) in [
               (_Scope.total, l10n.overallTotal, l10n.budgetScopeTotalHelp),
               (_Scope.categories, l10n.chooseCategory, l10n.budgetScopeCategoriesHelp),

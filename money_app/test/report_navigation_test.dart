@@ -105,6 +105,14 @@ class _Home implements HomeRepository {
 
 /// Đường đi từ Tổng quan vào báo cáo: bấm vào đâu thì phải tới đúng thứ vừa bấm, không
 /// bắt chọn lại từ đầu.
+/// Mũi tên cuối dòng, không tính mũi tên sang kỳ sau ở thanh kỳ.
+Finder _rowArrows() => find.byElementPredicate((element) {
+      final widget = element.widget;
+      return widget is Icon &&
+          widget.icon == Icons.chevron_right &&
+          element.findAncestorWidgetOfExactType<IconButton>() == null;
+    });
+
 void main() {
   late AppDatabase db;
 
@@ -201,7 +209,7 @@ void main() {
     await open(tester, const ReportPage());
     for (final (icon, isIncome) in [(0, true), (1, false)]) {
       // Hai mũi tên đầu là hai ô Khoản thu, Khoản chi.
-      await tester.tap(find.byIcon(Icons.chevron_right).at(icon));
+      await tester.tap(_rowArrows().at(icon));
       await settle(tester);
       final page =
           tester.widget<CategoryBreakdownDetailPage>(find.byType(CategoryBreakdownDetailPage));
@@ -215,7 +223,7 @@ void main() {
 
   testWidgets('chi tiết khoản chi: danh sách giao dịch gồm cả danh mục con đã gộp', (tester) async {
     await open(tester, const ReportPage());
-    await tester.tap(find.byIcon(Icons.chevron_right).at(1));
+    await tester.tap(_rowArrows().at(1));
     await settle(tester);
     await tester.tap(find.text('Danh sách giao dịch'));
     await tester.pump();

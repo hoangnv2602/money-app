@@ -12,6 +12,7 @@ import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../transaction/presentation/pages/add_transaction_page.dart';
 import '../widgets/debt_due_label.dart';
@@ -77,17 +78,7 @@ class _DebtBookPageState extends State<DebtBookPage> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.cardColor,
-        elevation: 0,
-        title: Text(
-          l10n.debtBook,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        centerTitle: true,
+        title: Text(l10n.debtBook),
       ),
       body: _buildBody(l10n),
       floatingActionButton: FloatingActionButton.extended(
@@ -102,16 +93,7 @@ class _DebtBookPageState extends State<DebtBookPage> {
     final debts = _debts;
 
     if (_error case final error?) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(error, style: TextStyle(color: AppTheme.textSecondary)),
-            const SizedBox(height: 12),
-            OutlinedButton(onPressed: _load, child: Text(l10n.retry)),
-          ],
-        ),
-      );
+      return LoadError(title: error, onRetry: _load);
     }
     if (debts == null) return const Center(child: CircularProgressIndicator());
 
@@ -153,19 +135,9 @@ class _DebtBookPageState extends State<DebtBookPage> {
     );
   }
 
-  Widget _buildEmpty(AppLocalizations l10n) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
-        child: Column(
-          children: [
-            Icon(Icons.handshake_outlined, size: 48, color: AppTheme.textSecondary),
-            const SizedBox(height: 12),
-            Text(
-              l10n.debtBookEmpty,
-              textAlign: TextAlign.center,
-              style: TextStyle(height: 1.4, color: AppTheme.textSecondary),
-            ),
-          ],
-        ),
+  Widget _buildEmpty(AppLocalizations l10n) => EmptyState(
+        icon: Icons.handshake_outlined,
+        message: l10n.debtBookEmpty,
       );
 
   Widget _buildSummary(AppLocalizations l10n, String currency, List<DebtBalance> debts) {
@@ -177,10 +149,7 @@ class _DebtBookPageState extends State<DebtBookPage> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Column(
         children: [
           MoneyRow(

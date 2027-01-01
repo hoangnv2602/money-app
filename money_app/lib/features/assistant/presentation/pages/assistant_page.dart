@@ -55,7 +55,6 @@ class _AssistantViewState extends State<_AssistantView> {
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
         title: Text(l10n.assistant),
-        backgroundColor: AppTheme.cardColor,
       ),
       body: SafeArea(
         child: BlocBuilder<AssistantCubit, AssistantState>(
@@ -108,7 +107,7 @@ class _AssistantViewState extends State<_AssistantView> {
               padding: const EdgeInsets.only(bottom: 12),
               child: Material(
                 color: AppTheme.cardColor,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
                 clipBehavior: Clip.antiAlias,
                 child: ListTile(
                   title: Text(

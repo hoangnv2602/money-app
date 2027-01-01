@@ -99,6 +99,10 @@ và nhận 400 từ mọi endpoint.
 - Màu: lấy từ `AppTheme` (`cardColor`, `subtleColor`, `borderColor`, `textPrimary`...), **đừng viết
   `Colors.white` hay `Color(0xFF...)` cho nền và viền** — giao diện tối sẽ ra ô trắng. Các màu này là
   getter nên không đặt trong `const`, cũng đừng cất vào `static final`/field: đổi giao diện là kẹt màu cũ. `Colors.white` chỉ dùng cho chữ/icon nằm trên nền màu.
+- Kiểu dáng chung nằm trong `AppTheme`, màn hình **đừng khai lại**: thanh tiêu đề, nút, bảng trượt (có sẵn thanh kéo), hộp thoại. Thẻ
+  dùng `AppTheme.cardDecoration` (không viền, không bóng), nút Lưu của form dùng `FormSaveBar`, tiêu đề bảng trượt `SheetHeader`, danh sách
+  trống `EmptyState`, lỗi tải `LoadError`, ô chọn ví ở đầu màn `PickerPill`, thanh kỳ `PeriodBar`/`PeriodStepper`, nút tròn `CircleIconButton`.
+- Nút, đường dẫn và icon menu chỉ dùng `primaryColor`. Xanh lá và đỏ chỉ dành cho tiền vào, tiền ra (đỏ thêm cho việc xoá). Nhãn viết hoa chữ đầu câu, không viết hoa từng từ.
 - Font: Roboto đóng gói trong `assets/fonts/`, khai báo ở `pubspec.yaml`, bật ở `AppTheme.theme`.
   Không có bản SemiBold nên `FontWeight.w600` render ra Bold.
 

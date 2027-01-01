@@ -196,17 +196,7 @@ class _ComparisonCard extends StatelessWidget {
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppTheme.cardColor,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+        decoration: AppTheme.cardDecoration,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -237,7 +227,7 @@ class _ComparisonCard extends StatelessWidget {
             const SizedBox(height: 16),
             _MetricComparison(
               label: l10n.moneyIn,
-              color: Colors.green,
+              color: AppTheme.successColor,
               currentLabel: currentLabel,
               previousLabel: previousLabel,
               currentValue: current.income,
@@ -249,7 +239,7 @@ class _ComparisonCard extends StatelessWidget {
             const SizedBox(height: 16),
             _MetricComparison(
               label: l10n.moneyOut,
-              color: Colors.red,
+              color: AppTheme.errorColor,
               currentLabel: currentLabel,
               previousLabel: previousLabel,
               currentValue: current.expense,
@@ -357,7 +347,7 @@ class _MetricComparison extends StatelessWidget {
     final isGood = increased == increaseIsGood;
     final badgeColor = change == 0
         ? AppTheme.textSecondary
-        : (isGood ? Colors.green : Colors.red);
+        : (isGood ? AppTheme.successColor : AppTheme.errorColor);
 
     return Row(
       mainAxisSize: MainAxisSize.min,

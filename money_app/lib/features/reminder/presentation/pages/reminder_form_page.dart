@@ -7,6 +7,8 @@ import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/form_save_bar.dart';
+import '../../../../core/widgets/sheet_header.dart';
 import '../../../budget/presentation/cubit/budget_cubit.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../domain/entities/reminder.dart';
@@ -112,17 +114,7 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
       child: Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          backgroundColor: AppTheme.cardColor,
-          elevation: 0,
-          title: Text(
-            isEditing ? l10n.editReminder : l10n.newReminder,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          centerTitle: true,
+          title: Text(isEditing ? l10n.editReminder : l10n.newReminder),
         ),
         body: Column(
           children: [
@@ -276,40 +268,12 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
     ]);
   }
 
-  Widget _buildSaveBar(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      color: AppTheme.cardColor,
-      child: SafeArea(
-        child: SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            onPressed: _canSave ? _onSave : null,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primaryColor,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            child: _saving
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation(Colors.white),
-                    ),
-                  )
-                : Text(
-                    isEditing ? l10n.updateAction : l10n.createReminderAction,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildSaveBar(AppLocalizations l10n) =>
+      FormSaveBar(
+        label: isEditing ? l10n.updateAction : l10n.createReminderAction,
+        saving: _saving,
+        onPressed: _canSave ? _onSave : null,
+      );
 
   Future<void> _pickDate() async {
     final picked = await showAppDatePicker(
@@ -355,8 +319,11 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
       builder: (ctx) => SafeArea(
         child: ListView(
           shrinkWrap: true,
-          children: options
-              .map((o) => ListTile(
+          children: [
+            SheetHeader(_type == 1
+                ? AppLocalizations.of(ctx)!.relatedBudgetLabel
+                : AppLocalizations.of(ctx)!.relatedGoalLabel),
+            ...options.map((o) => ListTile(
                     title: Text(o.name),
                     trailing: o.id == _relatedId
                         ? Icon(Icons.check, color: AppTheme.primaryColor)
@@ -368,8 +335,8 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
                         _relatedName = o.name;
                       });
                     },
-                  ))
-              .toList(),
+                  )),
+          ],
         ),
       ),
     );

@@ -510,7 +510,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get delete => 'Изтриване';
 
   @override
-  String get addWalletTitle => 'Нов портфейл';
+  String get addWalletTitle => 'Добавяне на портфейл';
 
   @override
   String get chooseWalletType => 'Изберете вид портфейл';

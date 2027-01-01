@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../../core/widgets/option_menu.dart';
+import '../../../../core/widgets/status_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../../domain/entities/wallet_share.dart';
@@ -41,7 +42,6 @@ class _WalletShareContent extends StatelessWidget {
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
         title: Text(l10n.shareWallet),
-        backgroundColor: AppTheme.cardColor,
       ),
       body: BlocBuilder<WalletShareCubit, WalletShareState>(
         builder: (context, state) => switch (state) {
@@ -167,50 +167,14 @@ class _WalletShareContent extends StatelessWidget {
     );
   }
 
-  Widget _buildEmpty(AppLocalizations l10n) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48),
-      child: Column(
-        children: [
-          Icon(Icons.group_add_outlined, size: 56, color: AppTheme.textSecondary),
-          const SizedBox(height: 12),
-          Text(
-            l10n.shareEmptyTitle,
-            style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.shareEmptyHint,
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildEmpty(AppLocalizations l10n) => EmptyState(
+        icon: Icons.group_add_outlined,
+        title: l10n.shareEmptyTitle,
+        message: l10n.shareEmptyHint,
+      );
 
-  Widget _buildError(BuildContext context, AppLocalizations l10n, String message) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: AppTheme.textSecondary),
-            ),
-            const SizedBox(height: 16),
-            OutlinedButton(
-              onPressed: () => context.read<WalletShareCubit>().load(),
-              child: Text(l10n.retry),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget _buildError(BuildContext context, AppLocalizations l10n, String message) =>
+      LoadError(title: message, onRetry: () => context.read<WalletShareCubit>().load());
 
   Future<void> _openForm(BuildContext context) {
     // Sheet nằm ngoài cây widget của trang này nên phải mang cubit theo.

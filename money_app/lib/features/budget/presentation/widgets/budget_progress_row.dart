@@ -31,11 +31,11 @@ class BudgetProgressRow extends StatelessWidget {
     final pace = BudgetOverview.pace(budget, now);
     final isOver = pace == BudgetPace.over;
     final barColor = switch (pace) {
-      BudgetPace.over => Colors.red,
+      BudgetPace.over => AppTheme.errorColor,
       BudgetPace.fast => AppTheme.warningColor,
       BudgetPace.onTrack => AppTheme.successColor,
     };
-    final tileColor = isOver ? Colors.red : color;
+    final tileColor = isOver ? AppTheme.errorColor : color;
     final small = TextStyle(fontSize: 11, color: AppTheme.textSecondary);
 
     return Padding(
@@ -80,7 +80,7 @@ class BudgetProgressRow extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: isOver ? Colors.red : AppTheme.textSecondary,
+                      color: isOver ? AppTheme.errorColor : AppTheme.textSecondary,
                     ),
                   ),
                 ),

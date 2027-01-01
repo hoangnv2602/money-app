@@ -173,15 +173,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
           icon: Icon(Icons.arrow_back, color: AppTheme.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          l10n.chooseCategory,
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        centerTitle: true,
+        title: Text(l10n.chooseCategory),
         actions: [
           OptionMenuButton(
             options: () => [
@@ -256,12 +248,6 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
               onPressed: _picked.isEmpty
                   ? null
                   : () => Navigator.pop(context, _picked.values.toList()),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primaryColor,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
               child: Text(
                 l10n.doneWithCount(_picked.length),
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),

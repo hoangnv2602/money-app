@@ -4,6 +4,7 @@ import '../di/injection.dart';
 import '../errors/app_exception.dart';
 import '../exchange_rate/exchange_rate_service.dart';
 import '../theme/app_theme.dart';
+import 'sheet_header.dart';
 import '../utils/app_log.dart';
 import '../utils/app_money_format.dart';
 import '../../features/currency/domain/repositories/currency_repository.dart';
@@ -26,9 +27,6 @@ Future<double?> showCurrencyConverterSheet({
   return showModalBottomSheet<double>(
     context: context,
     isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-    ),
     builder: (_) => _CurrencyConverterSheet(targetCurrency: targetCurrency),
   );
 }
@@ -108,21 +106,13 @@ class _CurrencyConverterSheetState extends State<_CurrencyConverterSheet> {
         padding: EdgeInsetsDirectional.only(
           start: 20,
           end: 20,
-          top: 20,
           bottom: 20 + MediaQuery.of(context).viewInsets.bottom,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.convertCurrencyTitle,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
-              ),
-            ),
+            SheetHeader(l10n.convertCurrencyTitle, padding: EdgeInsets.zero),
             const SizedBox(height: 16),
             Text(l10n.convertFromLabel,
                 style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
@@ -177,12 +167,6 @@ class _CurrencyConverterSheetState extends State<_CurrencyConverterSheet> {
                     : (converted == null
                         ? _fetchRate
                         : () => Navigator.pop(context, converted)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primaryColor,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: AppTheme.textSecondary.withValues(alpha: 0.1),
-                  disabledForegroundColor: AppTheme.textSecondary,
-                ),
                 child: _loading
                     ? const SizedBox(
                         width: 20,

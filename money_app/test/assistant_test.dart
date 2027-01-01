@@ -122,6 +122,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.asked, hasLength(1));
     expect(find.text('Nhà cửa nhiều nhất.'), findsOneWidget);
+    expect(find.bySemanticsLabel('Nhà cửa nhiều nhất.'), findsOneWidget);
 
     repository.premium = false;
     await tester.enterText(find.byType(TextField), 'Câu nữa');

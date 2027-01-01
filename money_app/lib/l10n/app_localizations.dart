@@ -5444,6 +5444,18 @@ abstract class AppLocalizations {
   /// **'App sẽ đọc thông báo của các app ngân hàng và ví điện tử để tìm khoản tiền vào, tiền ra, kể cả khi app đang đóng.\n\nThông báo chỉ nằm trên máy này, không gửi lên máy chủ. App không giữ thông báo có mã OTP và không đọc thông báo của app khác.\n\nỞ màn hình tiếp theo, hãy bật app này trong danh sách của Android.'**
   String get bankReadDisclosure;
 
+  /// No description provided for @bankReadOffTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngừng đọc thông báo'**
+  String get bankReadOffTitle;
+
+  /// No description provided for @bankReadOffBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các khoản chưa ghi lấy từ thông báo sẽ bị xoá. Giao dịch đã ghi vào sổ vẫn còn nguyên.'**
+  String get bankReadOffBody;
+
   /// No description provided for @bankLinks.
   ///
   /// In vi, this message translates to:

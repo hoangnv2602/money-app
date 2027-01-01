@@ -200,12 +200,14 @@ class _Bubble extends StatelessWidget {
           color: mine ? AppTheme.primaryColor : AppTheme.cardColor,
           borderRadius: BorderRadius.circular(16),
         ),
-        child: SelectableText(
-          message.text,
-          style: TextStyle(
-            fontSize: 15,
-            height: 1.45,
-            color: mine ? Colors.white : AppTheme.textPrimary,
+        child: SelectionArea(
+          child: Text(
+            message.text,
+            style: TextStyle(
+              fontSize: 15,
+              height: 1.45,
+              color: mine ? Colors.white : AppTheme.textPrimary,
+            ),
           ),
         ),
       ),

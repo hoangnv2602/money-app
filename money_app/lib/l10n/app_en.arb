@@ -1016,6 +1016,8 @@
   "bankReadTitle": "Read bank notifications",
   "bankReadSubtitle": "Processed on this device",
   "bankReadDisclosure": "The app will read notifications from banking and e-wallet apps to find money coming in and going out, even when the app is closed.\n\nNotifications stay on this device and are never sent to the server. The app does not keep notifications with OTP codes and ignores other apps.\n\nOn the next screen, turn on this app in the Android list.",
+  "bankReadOffTitle": "Stop reading notifications",
+  "bankReadOffBody": "Items from notifications that you have not recorded will be deleted. Recorded transactions stay.",
   "bankLinks": "Bank links",
   "bankLinksSubtitle": "Receive transactions through SePay",
   "bankLinkIntro": "SePay is a service that tracks balance changes. You open an account and connect your bank there. This app never asks for or sees your bank password.",

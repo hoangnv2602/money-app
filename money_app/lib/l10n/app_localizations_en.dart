@@ -3116,6 +3116,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'The app will read notifications from banking and e-wallet apps to find money coming in and going out, even when the app is closed.\n\nNotifications stay on this device and are never sent to the server. The app does not keep notifications with OTP codes and ignores other apps.\n\nOn the next screen, turn on this app in the Android list.';
 
   @override
+  String get bankReadOffTitle => 'Stop reading notifications';
+
+  @override
+  String get bankReadOffBody =>
+      'Items from notifications that you have not recorded will be deleted. Recorded transactions stay.';
+
+  @override
   String get bankLinks => 'Bank links';
 
   @override

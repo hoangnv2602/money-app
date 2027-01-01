@@ -72,29 +72,37 @@ class _BankInboxPageState extends State<BankInboxPage> {
   }
 
   Future<void> _toggleReading(bool on) async {
-    if (!on) return _cubit.stopReading();
-
     final l10n = AppLocalizations.of(context)!;
+    if (!on) {
+      final losesItems = _cubit.state.items.any((i) => i.source == BankItemSource.notification);
+      if (losesItems && !await _confirm(l10n.bankReadOffTitle, l10n.bankReadOffBody, l10n.turnOff)) return;
+      return _cubit.stopReading();
+    }
+
+    if (!await _confirm(l10n.bankReadTitle, l10n.bankReadDisclosure, l10n.agree)) return;
+    await _cubit.startReading();
+    await _cubit.load();
+  }
+
+  Future<bool> _confirm(String title, String body, String action) async {
     final accepted = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.bankReadTitle),
-        content: SingleChildScrollView(child: Text(l10n.bankReadDisclosure)),
+        title: Text(title),
+        content: SingleChildScrollView(child: Text(body)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.agree),
+            child: Text(action),
           ),
         ],
       ),
     );
-    if (accepted != true) return;
-    await _cubit.startReading();
-    await _cubit.load();
+    return accepted == true;
   }
 
   @override

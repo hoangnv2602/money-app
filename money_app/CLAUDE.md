@@ -249,6 +249,7 @@ mỗi lượt đồng bộ.
 `features/quick_entry/` đọc câu "cà phê 35k hôm qua" ngay tại máy, không gọi mạng. Nó nhận ra danh mục
 có sẵn bằng **tên** (`CategoryGuesser._keywords`, và "Thu nợ"/"Trả nợ" ở sổ nợ), nên đổi tên danh mục hệ
 thống bên `api/` thì phải đổi theo ở đây, không thì nó thôi đoán mà không báo gì.
+Bản web có bản sao ở `web-app/src/modules/transactions/` (`quickEntry.ts`, `guessCategory.ts`), cùng bộ câu thử.
 
 ## Sự kiện và chế độ du lịch
 

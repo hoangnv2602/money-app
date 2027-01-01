@@ -23,7 +23,7 @@
 nhập và xuất file, chế độ du lịch, ngày bắt đầu tháng, đăng ký, quên và đổi mật khẩu, quản lý tài khoản và thiết bị, thêm bỏ
 ảnh, điều chỉnh số dư, mã QR khi chuyển khoản mua gói, báo cáo theo
 tháng/quý/năm/khoảng tự chọn, báo cáo từng danh mục, gộp và sắp xếp danh mục, bật/tắt danh mục theo ví,
-sao chép và xoá nhiều giao dịch, phí chuyển tiền, quy đổi tiền khi nhập, gợi ý danh mục, sắp xếp ví.
+sao chép và xoá nhiều giao dịch, phí chuyển tiền, quy đổi tiền khi nhập, gợi ý danh mục, sắp xếp ví, ghi nhanh.
 
 ## Phải hỏi trước khi làm
 

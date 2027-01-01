@@ -20,6 +20,8 @@ import { CategoryHint } from "./CategoryHint"
 import { CurrencyConverter } from "./CurrencyConverter"
 import { DeleteTransaction } from "./DeleteTransaction"
 import { NewPhotos, TransactionPhotos } from "./TransactionPhotos"
+import { QuickEntryLine } from "./QuickEntryLine"
+import type { QuickEntry } from "./quickEntry"
 import { transactionSchema, type Tab, type TransactionForm } from "./transaction.schema"
 import { useSaveTransaction, type NewPhoto, type Transaction, type TransactionDraft } from "./transactions.api"
 
@@ -114,6 +116,18 @@ export function TransactionFormBody({
   )
   const options = useMemo(() => toOptions(choices), [toOptions, choices])
 
+  // Mở từ hoá đơn, sổ nợ hay sao chép thì các ô đã có sẵn nội dung.
+  const quick = !existing && !draft?.title && !draft?.tab
+  const fillFrom = (entry: QuickEntry, category?: Category) => {
+    const options = { shouldDirty: true, shouldValidate: true }
+    if (entry.amount > 0) setValue("amount", String(entry.amount), options)
+    setValue("date", dayKey(entry.date), options)
+    setValue("note", entry.note, options)
+    setValue("counterparty", entry.person ?? "")
+    if (category) setValue("tab", tabOf(category.transactionType))
+    setValue("categoryId", category?.id ?? "", category && options)
+  }
+
   const dropUnfitCategory = (nextTab: Tab, nextWallet?: Wallet) => {
     const current = categories.find((c) => c.id === categoryId)
     if (current && !fits(current, nextTab, nextWallet)) setValue("categoryId", "")
@@ -181,6 +195,13 @@ export function TransactionFormBody({
         )
       }
     >
+        {quick && (
+          <QuickEntryLine
+            currency={wallet?.currency ?? "VND"}
+            categories={categories.filter((c) => c.isActive && fits(c, tabOf(c.transactionType), wallet))}
+            onRead={fillFrom}
+          />
+        )}
         <Segmented
           label="Loại giao dịch"
           options={TABS}
@@ -188,12 +209,13 @@ export function TransactionFormBody({
           field={register("tab", { onChange: (event) => dropUnfitCategory(event.target.value, wallet) })}
         />
 
-        <AmountField control={control} name="amount" label="Số tiền" currency={wallet?.currency ?? "VND"} error={errors.amount?.message} autoFocus large />
+        <AmountField control={control} name="amount" label="Số tiền" currency={wallet?.currency ?? "VND"} error={errors.amount?.message} autoFocus={!quick} large />
         <CurrencyConverter currency={wallet?.currency ?? "VND"} onConverted={(amount) => setValue("amount", amount, { shouldDirty: true, shouldValidate: true })} />
 
         <Field label="Danh mục" error={errors.categoryId?.message}>
           {(props) => (
-            <Select {...props} {...register("categoryId")}>
+            // Gắn `value` để ô chọn theo kịp khi loại giao dịch và danh mục đổi cùng lúc.
+            <Select {...props} {...register("categoryId")} value={categoryId}>
               <option value="">Chọn danh mục</option>
               {options.map((option) => (
                 <option key={option.id} value={option.id}>

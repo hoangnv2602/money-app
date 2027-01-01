@@ -24,8 +24,14 @@ class QuickEntryLanguage {
   /// "14.3." là ngày 14 tháng 3.
   final bool dotted;
 
-  /// Viết liền không dấu cách, như tiếng Nhật.
+  /// Viết liền không dấu cách, như tiếng Nhật, Hàn, Trung, Thái.
   final bool joined;
+
+  /// Chữ dính sau ngày, bỏ cùng với ngày: "昨日の".
+  final String dayTail;
+
+  /// "上周三" là thứ Tư của tuần trước, không phải thứ Tư gần nhất.
+  final String lastWeek;
   final Map<String, List<String>> keywords;
 
   const QuickEntryLanguage({
@@ -43,5 +49,7 @@ class QuickEntryLanguage {
     this.spaced = false,
     this.dotted = false,
     this.joined = false,
+    this.dayTail = '',
+    this.lastWeek = '',
   });
 }

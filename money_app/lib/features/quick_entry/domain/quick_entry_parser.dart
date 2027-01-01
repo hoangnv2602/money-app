@@ -97,8 +97,26 @@ class QuickEntryParser {
   ];
 
   /// [money] là đoạn số tiền trong câu: "40 €", "R\$ 20".
-  static List<String> _currenciesIn(String money) =>
-      _typedCurrencies.where((item) => item.$1.hasMatch(money)).firstOrNull?.$2 ?? const [];
+  static List<String> _currenciesIn(String money) {
+    final text = money.replaceAllMapped(_regex(r'(\d)\s*[km](?!\p{L})'), (m) => '${m[1]} ');
+    return _typedCurrencies.where((item) => item.$1.hasMatch(text)).firstOrNull?.$2 ?? const [];
+  }
+
+  static const _spacedNumber = r'\d{1,3}(?:\s\d{3})+(?:[.,]\d+)?(?!\d)|\d+(?:[.,]\d+)*';
+  static final _symbolPatterns = <String, RegExp>{};
+
+  /// "40 zł", "Rp 50.000", "1 500 руб": ký hiệu tiền của mọi nước, câu viết bằng thứ tiếng nào cũng nhận.
+  static RegExp _symbolAmount(String currency) {
+    final own = quickEntrySymbolsByWallet[currency];
+    final also = own == null ? '' : '|$own';
+    return _symbolPatterns.putIfAbsent(
+      also,
+      () => _regex(
+        '$_start(?:(?:$quickEntrySymbolsBefore$also)\\s*(\\d+(?:[.,]\\d+)*)(k|m)?'
+        '|($_spacedNumber)\\s*(k)?\\s*(?:$quickEntrySymbolsAfter$also))$_end',
+      ),
+    );
+  }
 
   static String _capitalize(String text) =>
       text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
@@ -116,7 +134,9 @@ class QuickEntryParser {
       DateTime at(int year) => DateTime(year, month, day, now.hour, now.minute, now.second);
       bool isReal(DateTime date) => date.day == day && date.month == month;
 
-      var date = at(year == null ? now.year : int.parse(year));
+      // Người Thái ghi năm Phật lịch: 2568 là 2025.
+      final typedYear = int.parse(year ?? '0');
+      var date = at(year == null ? now.year : (typedYear > 2400 ? typedYear - 543 : typedYear));
       // Không ghi năm thì hiểu là lần gần nhất đã qua: đầu tháng 1 ghi bù cho 28/12.
       if (isReal(date) && year == null && date.isAfter(now)) date = at(now.year - 1);
       return isReal(date) ? date : null;
@@ -174,7 +194,12 @@ class QuickEntryParser {
     LocalEntryRules? local,
   ) {
     (String, double, List<String>) result(Match match, double amount) {
-      final typed = _currenciesIn(match.group(0)!);
+      // "8万円": chữ đứng sát ký hiệu thì xét riêng ký hiệu.
+      final typed = _currenciesIn(
+        local != null && local.language.joined
+            ? '${match.group(1) ?? ''} ${match.group(6) ?? ''}'
+            : match.group(0)!,
+      );
       // Gõ "\$4.50" khi ví đang chọn là ví tiền đồng thì phần lẻ vẫn có nghĩa.
       final isDong = typed.isEmpty ? currency == 'VND' : typed.contains('VND');
       return (
@@ -184,14 +209,32 @@ class QuickEntryParser {
       );
     }
 
+    // "12块5" là mười hai đồng rưỡi.
+    if (local != null && local.language.joined) {
+      text = text.replaceAllMapped(
+        _regex(r'(\d)\s*([块塊])(\d)[毛角]?(?![\d.,])'),
+        (m) => '${m[1]}.${m[3]}${m[2]}',
+      );
+    }
+
     final found = local?.takeAmount(text, (text, isScaled) => _number(text, isScaled: isScaled));
     if (found != null) return result(found.$1, found.$2);
     // Tiếng Nhật không có ranh giới từ nên không dùng được các mẫu bên dưới.
     if (local != null && local.language.joined) return (text, 0, const []);
 
     // Có nhiều số thì số kèm đơn vị mới là tiền ("2 ly cà phê 70k"), không thì lấy số cuối.
-    final match = _symbolFirst.allMatches(text).lastOrNull ??
-        _withUnit.allMatches(text).lastOrNull ??
+    final unitMatch =
+        _symbolFirst.allMatches(text).lastOrNull ?? _withUnit.allMatches(text).lastOrNull;
+    final typed = _symbolAmount(currency).allMatches(text).lastOrNull;
+    if (typed != null && typed.start >= (unitMatch?.start ?? 0)) {
+      final scale = switch ((typed.group(2) ?? typed.group(4))?.toLowerCase()) {
+        'k' => 1000,
+        'm' => 1000000,
+        _ => 1,
+      };
+      return result(typed, _number((typed.group(1) ?? typed.group(3))!, isScaled: scale > 1) * scale);
+    }
+    final match = unitMatch ??
         (local?.bare ?? _bare).allMatches(text).lastOrNull;
     if (match == null) return (text, 0, const []);
 

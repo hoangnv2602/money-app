@@ -2256,11 +2256,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get quickEntry => 'Catat cepat';
 
   @override
-  String get quickEntryHint => 'mis. coffee 4.50';
+  String get quickEntryHint => 'mis. kopi 25rb';
 
   @override
   String get quickEntryExamples =>
-      'Ketik satu baris berisi jumlah dan aplikasi akan memilih kategorinya:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'Ketik satu baris berisi jumlah dan aplikasi akan memilih kategorinya:\n• makan siang 35rb kemarin\n• bensin 50rb hari senin\n• pinjamkan 200rb ke Budi';
 
   @override
   String get quickEntryNoAmount => 'Belum ada jumlah';

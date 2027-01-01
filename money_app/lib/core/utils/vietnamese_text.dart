@@ -23,14 +23,16 @@ class VietnameseText {
   static String fold(String text) =>
       text.toLowerCase().split('').map((c) => _plain[c] ?? c).join();
 
+  static final _joinedScript = RegExp('[\u0e00-\u0e7f\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]');
+
   static bool containsPhrase(String text, String phrase, {bool ignoreAccents = false}) {
+    // Nhật, Trung, Hàn, Thái viết liền hoặc dính trợ từ, không có ranh giới từ.
+    if (_joinedScript.hasMatch(phrase)) return text.toLowerCase().contains(phrase.toLowerCase().trim());
+
     final haystack = ignoreAccents ? fold(text) : text.toLowerCase();
     var needle = phrase.toLowerCase().trim();
     if (fold(haystack) == haystack) needle = fold(needle);
     if (needle.isEmpty) return false;
-
-    // Tiếng Nhật viết liền, không có ranh giới từ.
-    if (RegExp('[\u3040-\u30ff\u4e00-\u9fff]').hasMatch(needle)) return haystack.contains(needle);
 
     // Tiếng châu Âu thì nhận cả số nhiều: "2 cafés".
     return RegExp(
@@ -39,7 +41,7 @@ class VietnameseText {
     ).hasMatch(haystack);
   }
 
-  static Set<String> words(String text) => RegExp(r'[\p{L}\d]+', unicode: true)
+  static Set<String> words(String text) => RegExp(r'[\p{L}\p{M}\d]+', unicode: true)
       .allMatches(fold(text))
       .map((m) => m.group(0)!)
       .toSet();

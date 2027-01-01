@@ -2234,11 +2234,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get quickEntry => 'บันทึกด่วน';
 
   @override
-  String get quickEntryHint => 'เช่น coffee 4.50';
+  String get quickEntryHint => 'เช่น กาแฟ 65';
 
   @override
   String get quickEntryExamples =>
-      'พิมพ์หนึ่งบรรทัดพร้อมจำนวนเงิน แล้วแอปจะเลือกหมวดหมู่ให้:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'พิมพ์หนึ่งบรรทัดพร้อมจำนวนเงิน แล้วแอปจะเลือกหมวดหมู่ให้:\n• ข้าวเที่ยง 60 เมื่อวาน\n• แท็กซี่ 120 วันจันทร์\n• ให้สมชายยืม 500';
 
   @override
   String get quickEntryNoAmount => 'ยังไม่มีจำนวนเงิน';

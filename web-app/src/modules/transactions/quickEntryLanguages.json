@@ -67,9 +67,14 @@
       ]
     ],
     [
-      "us\\$|usd",
+      "us\\$|usd|美元|美金|달러|ドル|ดอลลาร์",
       [
-        "USD"
+        "USD",
+        "CAD",
+        "AUD",
+        "NZD",
+        "SGD",
+        "HKD"
       ]
     ],
     [
@@ -115,7 +120,7 @@
       ]
     ],
     [
-      "hk\\$|hkd",
+      "hk\\$|hkd|港币|港幣|港元",
       [
         "HKD"
       ]
@@ -127,7 +132,7 @@
       ]
     ],
     [
-      "nt\\$|twd",
+      "nt\\$|twd|台币|台幣|新台幣",
       [
         "TWD"
       ]
@@ -149,7 +154,7 @@
       ]
     ],
     [
-      "dollars?|d[oó]lar(?:es)?|bucks?",
+      "dollars?|d[oó]lar(?:es)?|dollar[oi]|bucks?",
       [
         "USD",
         "CAD",
@@ -176,9 +181,15 @@
       ]
     ],
     [
-      "€|euros?|euronen|eur|balles|pavos",
+      "€|euros?|euri|euronen|eur|balles|pavos|欧元|歐元|유로|ユーロ|ยูโร",
       [
         "EUR"
+      ]
+    ],
+    [
+      "e£|egp|le|جنيه|ج\\.م\\.?",
+      [
+        "EGP"
       ]
     ],
     [
@@ -189,7 +200,7 @@
       ]
     ],
     [
-      "円",
+      "円|yen|jpy|日元|日圓|日币|日幣|엔|เยน",
       [
         "JPY"
       ]
@@ -202,24 +213,177 @@
       ]
     ],
     [
-      "₹",
+      "yuan|rmb|cny|人民币|人民幣|위안|หยวน",
+      [
+        "CNY"
+      ]
+    ],
+    [
+      "元|块钱|块|塊錢|塊",
+      [
+        "CNY",
+        "TWD",
+        "HKD"
+      ]
+    ],
+    [
+      "₹|rs\\.?|rupees?|inr",
       [
         "INR"
       ]
     ],
     [
-      "francs?|franken|chf",
+      "francs?|franken|franchi|chf|fr\\.",
       [
         "CHF"
       ]
     ],
     [
-      "đồng|dong|đ|vnd",
+      "đồng|dong|đ|₫|vnd",
       [
         "VND"
       ]
+    ],
+    [
+      "₩|won|krw|원|韩元|韓元|ウォン|วอน",
+      [
+        "KRW"
+      ]
+    ],
+    [
+      "฿|baht|thb|บาท|泰铢|泰銖|바트|バーツ",
+      [
+        "THB"
+      ]
+    ],
+    [
+      "rp\\.?|rupiah|perak|idr",
+      [
+        "IDR"
+      ]
+    ],
+    [
+      "rm|ringgit|myr",
+      [
+        "MYR"
+      ]
+    ],
+    [
+      "₱|piso|php",
+      [
+        "PHP"
+      ]
+    ],
+    [
+      "zł|zl|złotych|złote|pln",
+      [
+        "PLN"
+      ]
+    ],
+    [
+      "kč|korun|koruny|czk",
+      [
+        "CZK"
+      ]
+    ],
+    [
+      "kr\\.?|kroner|kronor",
+      [
+        "SEK",
+        "NOK",
+        "DKK"
+      ]
+    ],
+    [
+      "sek",
+      [
+        "SEK"
+      ]
+    ],
+    [
+      "nok",
+      [
+        "NOK"
+      ]
+    ],
+    [
+      "dkk",
+      [
+        "DKK"
+      ]
+    ],
+    [
+      "ft|forint|huf",
+      [
+        "HUF"
+      ]
+    ],
+    [
+      "lei|leu|ron",
+      [
+        "RON"
+      ]
+    ],
+    [
+      "₺|tl|liras?",
+      [
+        "TRY"
+      ]
+    ],
+    [
+      "₽|руб(?:лей|ля|ль)?\\.?|р\\.?|rub",
+      [
+        "RUB"
+      ]
+    ],
+    [
+      "₴|грн\\.?|гривень|гривен|гривні|uah",
+      [
+        "UAH"
+      ]
+    ],
+    [
+      "₪|nis|ils|shekels?|שקל|שקלים|ש\"ח",
+      [
+        "ILS"
+      ]
+    ],
+    [
+      "rsd|дин\\.?|динара?|dinara?",
+      [
+        "RSD"
+      ]
+    ],
+    [
+      "aed|dhs?|dirhams?|درهم|د\\.إ\\.?",
+      [
+        "AED"
+      ]
+    ],
+    [
+      "sar|riyals?|ريال|ر\\.س\\.?",
+      [
+        "SAR"
+      ]
+    ],
+    [
+      "r|rand|zar",
+      [
+        "ZAR"
+      ]
     ]
   ],
+  "symbols": {
+    "before": "₩|฿|₽|₴|₺|₪|₱|₫|¥|₹|rp\\.?|rm|rs\\.?|kr\\.?|fr\\.|s/\\.?|chf|idr|thb|krw|myr|php|pln|czk|huf|sek|nok|dkk|rub|uah|ils|rsd|aed|sar|egp|zar|inr|jpy|cny|rmb|twd|hkd|sgd|aud|cad|nzd|mxn|brl|usd|eur|gbp|vnd",
+    "after": "₩|฿|₽|₴|₺|₪|₱|₫|¥|₹|won|원|baht|บาท|rupiah|rp|ringgit|rm|piso|pesos?|złotych|złote|zł|zl|kč|korun|koruny|kroner|kronor|kr\\.?|forint|lei|leu|tl|liras?|руб(?:лей|ля|ль)?\\.?|грн\\.?|гривень|гривен|гривні|shekels?|nis|שקלים|שקל|ש\"ח|динара?|дин\\.?|dinara?|dirhams?|dhs?|درهم|د\\.إ\\.?|riyals?|ريال|ر\\.س\\.?|جنيه|ج\\.م\\.?|rand|rupees?|rs\\.?|yen|円|yuan|rmb|元|francs?|franken|chf|reais|soles|idr|thb|krw|myr|php|pln|czk|huf|sek|nok|dkk|rub|uah|ils|rsd|aed|sar|egp|zar|inr|jpy|cny|twd|hkd|sgd|aud|cad|nzd|mxn|brl",
+    "byWallet": {
+      "ZAR": "r",
+      "HUF": "ft",
+      "RUB": "р\\.?",
+      "RON": "ron",
+      "EGP": "le"
+    }
+  },
   "es": {
     "debts": [
       [
@@ -1244,8 +1408,11 @@
       ]
     ],
     "joined": true,
-    "scales": {},
-    "money": "円",
+    "scales": {
+      "万": 10000,
+      "千": 1000
+    },
+    "money": "円|ドル|ユーロ|ウォン|元|バーツ",
     "days": [
       [
         "一昨日|おととい|おとつい",
@@ -1454,6 +1621,1444 @@
         "キャッシュバック",
         "お年玉",
         "お祝い金"
+      ]
+    },
+    "dayTail": "(?:の(?:朝|昼|夜)?)?",
+    "lastWeek": "先週"
+  },
+  "it": {
+    "debts": [
+      [
+        "^(\\p{L}+(?:\\s+\\p{L}+){0,3}?)\\s+mi\\s+ha\\s+prestato(?:\\s+(?:per)\\s.*)?$",
+        "Đi vay"
+      ],
+      [
+        "^(\\p{L}+(?:\\s+\\p{L}+){0,3}?)\\s+mi\\s+ha\\s+(?:restituito|ridato|ripagato)(?:\\s+(?:per)\\s.*)?$",
+        "Thu nợ"
+      ],
+      [
+        "^(?:ho\\s+)?prestat[oi]\\s+(?:soldi\\s+)?(?:ad?|al|alla)\\s+(\\p{L}+(?:\\s+\\p{L}+){0,3}?)(?:\\s+(?:per)\\s.*)?$",
+        "Cho vay"
+      ],
+      [
+        "^(?:ho\\s+)?pres[oi]\\s+in\\s+prestito\\s+(?:soldi\\s+)?(?:da|dal|dalla)\\s+(\\p{L}+(?:\\s+\\p{L}+){0,3}?)(?:\\s+(?:per)\\s.*)?$",
+        "Đi vay"
+      ],
+      [
+        "^(?:ho\\s+)?(?:restituit[oi]|ridat[oi])\\s+(?:soldi\\s+)?(?:ad?|al|alla)\\s+(\\p{L}+(?:\\s+\\p{L}+){0,3}?)(?:\\s+(?:per)\\s.*)?$",
+        "Trả nợ"
+      ],
+      [
+        "^(?:ho\\s+)?pagato\\s+(?:il\\s+)?debito\\s+(?:ad?|con|di|al|alla)\\s+(\\p{L}+(?:\\s+\\p{L}+){0,3}?)(?:\\s+(?:per)\\s.*)?$",
+        "Trả nợ"
+      ]
+    ],
+    "scales": {
+      "mila": 1000,
+      "mille": 1000,
+      "milioni": 1000000,
+      "milione": 1000000
+    },
+    "money": "€|euro|euri|franchi|chf|dollar[oi]|eur|usd",
+    "days": [
+      [
+        "(?:l[’']\\s*)?altro\\s*ieri|avantieri|ieri\\s+l[’']altro",
+        2
+      ],
+      [
+        "ieri(?:\\s+(?:sera|mattina|pomeriggio|notte))?|stanotte\\s+scorsa",
+        1
+      ],
+      [
+        "oggi|stamattina|stasera",
+        0
+      ]
+    ],
+    "weekdays": [
+      "luned[iì]",
+      "marted[iì]",
+      "mercoled[iì]",
+      "gioved[iì]",
+      "venerd[iì]",
+      "sabato",
+      "domenica"
+    ],
+    "before": "il|lo|di|del",
+    "lastBefore": "scors[oa]",
+    "lastAfter": "scors[oa]|passat[oa]",
+    "months": [
+      "gennaio",
+      "febbraio",
+      "marzo",
+      "aprile",
+      "maggio",
+      "giugno",
+      "luglio",
+      "agosto",
+      "settembre",
+      "ottobre",
+      "novembre",
+      "dicembre"
+    ],
+    "dangling": "per|a|di|da",
+    "keywords": {
+      "Ăn sáng": [
+        "colazione",
+        "cornetto",
+        "cornetti",
+        "brioche",
+        "cappuccino"
+      ],
+      "Ăn uống": [
+        "pranzo",
+        "cena",
+        "mangiare",
+        "caffè",
+        "birra",
+        "birre",
+        "vino",
+        "tè",
+        "ristorante",
+        "trattoria",
+        "pizzeria",
+        "panino",
+        "panini",
+        "gelato",
+        "aperitivo",
+        "spritz",
+        "mensa",
+        "merenda",
+        "kebab",
+        "sushi",
+        "cibo",
+        "asporto",
+        "deliveroo",
+        "just eat",
+        "glovo"
+      ],
+      "Đi chợ": [
+        "spesa",
+        "supermercato",
+        "mercato",
+        "alimentari",
+        "verdura",
+        "verdure",
+        "frutta",
+        "carne",
+        "pesce",
+        "pane",
+        "panificio",
+        "latte",
+        "uova",
+        "riso",
+        "pasta",
+        "esselunga",
+        "conad",
+        "coop",
+        "eurospin"
+      ],
+      "Di chuyển": [
+        "benzina",
+        "gasolio",
+        "diesel",
+        "treno",
+        "biglietto del treno",
+        "trenitalia",
+        "italo",
+        "autobus",
+        "tram",
+        "aereo",
+        "volo",
+        "voli",
+        "biglietto aereo",
+        "parcheggio",
+        "pedaggio",
+        "autostrada",
+        "telepass",
+        "meccanico",
+        "autolavaggio",
+        "monopattino"
+      ],
+      "Mua sắm": [
+        "vestiti",
+        "scarpe",
+        "camicia",
+        "maglietta",
+        "maglia",
+        "pantaloni",
+        "gonna",
+        "vestito",
+        "borsa",
+        "trucco",
+        "trucchi",
+        "vinted"
+      ],
+      "Hoá đơn & Tiện ích": [
+        "luce",
+        "bolletta",
+        "bollette",
+        "bolletta della luce",
+        "elettricità",
+        "acqua",
+        "bolletta dell'acqua",
+        "telefono",
+        "cellulare",
+        "ricarica telefono",
+        "abbonamento",
+        "canone"
+      ],
+      "Nhà cửa": [
+        "affitto",
+        "mutuo",
+        "mobili",
+        "condominio",
+        "spese condominiali",
+        "leroy merlin"
+      ],
+      "Sức khoẻ": [
+        "farmacia",
+        "medicina",
+        "medicine",
+        "farmaci",
+        "medico",
+        "dottore",
+        "dentista",
+        "ospedale",
+        "palestra",
+        "ticket sanitario",
+        "visita medica",
+        "analisi"
+      ],
+      "Giải trí": [
+        "cinema",
+        "film",
+        "concerto",
+        "teatro",
+        "videogioco",
+        "videogiochi",
+        "hotel",
+        "albergo",
+        "vacanza",
+        "vacanze",
+        "viaggio",
+        "festa",
+        "museo",
+        "discoteca"
+      ],
+      "Giáo dục": [
+        "retta",
+        "tasse universitarie",
+        "libro",
+        "libri",
+        "corso",
+        "scuola",
+        "università",
+        "lezioni",
+        "ripetizioni"
+      ],
+      "Con cái": [
+        "pannolini",
+        "giocattolo",
+        "giocattoli",
+        "asilo",
+        "asilo nido",
+        "babysitter",
+        "tata"
+      ],
+      "Đầu tư": [
+        "azioni",
+        "borsa valori",
+        "fondo di investimento",
+        "btp",
+        "criptovalute"
+      ],
+      "Lương": [
+        "stipendio",
+        "busta paga",
+        "salario"
+      ],
+      "Thưởng": [
+        "tredicesima",
+        "quattordicesima",
+        "premio di produzione"
+      ],
+      "Thu nhập khác": [
+        "rimborso",
+        "interessi",
+        "venduto",
+        "regalo ricevuto"
+      ]
+    }
+  },
+  "id": {
+    "debts": [
+      [
+        "^(?:saya\\s+|aku\\s+)?(?:me)?minjam(?:kan|in)\\s+(?:uang\\s+|duit\\s+)?(?:ke|kepada|pada)?\\s*(\\p{L}+(?:\\s+\\p{L}+){0,3}?)(?:\\s+(?:untuk|buat)\\s.*)?$",
+        "Cho vay"
+      ],
+      [
+        "^(?:saya\\s+|aku\\s+)?pinjam(?:kan|in)\\s+(?:uang\\s+|duit\\s+)?(?:(?:ke|kepada|pada)\\s+)?(\\p{L}+(?:\\s+\\p{L}+){0,3}?)(?:\\s+(?:untuk|buat)\\s.*)?$",
+        "Cho vay"
+      ],
+      [
+        "^(?:saya\\s+|aku\\s+)?(?:pinjam|meminjam|minjam|utang|hutang|ngutang)\\s+(?:uang\\s+|duit\\s+)?(?:dari|ke|sama|kepada)\\s+(\\p{L}+(?:\\s+\\p{L}+){0,3}?)(?:\\s+(?:untuk|buat)\\s.*)?$",
+        "Đi vay"
+      ],
+      [
+        "^(?:saya\\s+|aku\\s+)?(?:bayar|lunasi|melunasi)\\s+h?utang\\s+(?:(?:ke|kepada|sama)\\s+)?(\\p{L}+(?:\\s+\\p{L}+){0,3}?)(?:\\s+(?:untuk|buat)\\s.*)?$",
+        "Trả nợ"
+      ],
+      [
+        "^(?:saya\\s+|aku\\s+)?(?:kembalikan|mengembalikan|balikin)\\s+(?:uang\\s+|duit\\s+)(?:(?:ke|kepada|sama)\\s+)?(\\p{L}+(?:\\s+\\p{L}+){0,3}?)(?:\\s+(?:untuk|buat)\\s.*)?$",
+        "Trả nợ"
+      ],
+      [
+        "^(?!saya\\s|aku\\s)(\\p{L}+(?:\\s+\\p{L}+){0,3}?)\\s+(?:bayar\\s+h?utang|lunasi\\s+h?utang|mengembalikan\\s+(?:uang|duit)|balikin\\s+(?:uang|duit))(?:\\s+(?:untuk|buat)\\s.*)?$",
+        "Thu nợ"
+      ],
+      [
+        "^(?!saya\\s|aku\\s|bayar\\s)(\\p{L}+(?:\\s+\\p{L}+){0,3}?)\\s+(?:pinjam|meminjam|minjam)(?:\\s+(?:uang|duit))?(?:\\s+(?:untuk|buat)\\s.*)?$",
+        "Cho vay"
+      ]
+    ],
+    "scales": {
+      "ribu": 1000,
+      "rb": 1000,
+      "rebu": 1000,
+      "juta": 1000000,
+      "jt": 1000000
+    },
+    "money": "rupiah|rp|perak|idr|ringgit|d[o]lar|usd|euro",
+    "days": [
+      [
+        "kemarin\\s+lusa|kemaren\\s+lusa|(?:dua|2)\\s+hari\\s+(?:yang\\s+)?lalu",
+        2
+      ],
+      [
+        "kemar[ie]n(?:\\s+(?:pagi|siang|sore|malam))?|tadi\\s+malam|semalam",
+        1
+      ],
+      [
+        "hari\\s+ini|tadi\\s+(?:pagi|siang|sore)|tadi|malam\\s+ini",
+        0
+      ]
+    ],
+    "weekdays": [
+      "senin",
+      "selasa",
+      "rabu",
+      "kamis",
+      "jum[’']?at",
+      "sabtu",
+      "minggu(?!\\s+(?:lalu|ini|depan))|(?<=hari\\s)minggu"
+    ],
+    "before": "(?:pada\\s+)?(?:hari|tanggal|tgl)|pada",
+    "lastBefore": "",
+    "lastAfter": "lalu|kemarin|kemaren",
+    "months": [
+      "januari",
+      "februari",
+      "maret",
+      "april",
+      "mei",
+      "juni",
+      "juli",
+      "agustus",
+      "september",
+      "oktober",
+      "november|nopember",
+      "desember"
+    ],
+    "dangling": "di|untuk|buat|seharga|sebesar",
+    "keywords": {
+      "Ăn sáng": [
+        "sarapan",
+        "bubur ayam",
+        "nasi uduk",
+        "lontong sayur"
+      ],
+      "Ăn uống": [
+        "makan",
+        "makan siang",
+        "makan malam",
+        "makanan",
+        "nasi",
+        "nasi goreng",
+        "nasi padang",
+        "kopi",
+        "teh",
+        "es teh",
+        "mie ayam",
+        "bakso",
+        "sate",
+        "warteg",
+        "warung",
+        "restoran",
+        "rumah makan",
+        "jajan",
+        "camilan",
+        "martabak",
+        "gorengan",
+        "boba",
+        "gofood",
+        "grabfood",
+        "shopeefood",
+        "ayam geprek",
+        "minum",
+        "rokok"
+      ],
+      "Đi chợ": [
+        "belanja bulanan",
+        "supermarket",
+        "pasar",
+        "sayur",
+        "sayuran",
+        "buah",
+        "daging",
+        "ikan",
+        "telur",
+        "beras",
+        "susu",
+        "minyak goreng",
+        "roti",
+        "indomaret",
+        "alfamart",
+        "galon",
+        "sembako",
+        "hypermart"
+      ],
+      "Di chuyển": [
+        "bensin",
+        "pertamax",
+        "pertalite",
+        "solar",
+        "gojek",
+        "goride",
+        "gocar",
+        "ojek",
+        "ojol",
+        "angkot",
+        "kereta",
+        "tiket kereta",
+        "krl",
+        "mrt",
+        "transjakarta",
+        "pesawat",
+        "tiket pesawat",
+        "parkir",
+        "tol",
+        "e-toll",
+        "bengkel",
+        "servis motor",
+        "servis mobil",
+        "cuci mobil",
+        "cuci motor",
+        "travel"
+      ],
+      "Mua sắm": [
+        "baju",
+        "kaos",
+        "celana",
+        "sepatu",
+        "sandal",
+        "tas",
+        "jilbab",
+        "hijab",
+        "kosmetik",
+        "skincare",
+        "tokopedia",
+        "shopee",
+        "lazada",
+        "tiktok shop",
+        "belanja online"
+      ],
+      "Hoá đơn & Tiện ích": [
+        "listrik",
+        "token listrik",
+        "pln",
+        "air",
+        "pdam",
+        "tagihan",
+        "pulsa",
+        "paket data",
+        "kuota",
+        "indihome",
+        "telepon",
+        "bpjs",
+        "gas elpiji",
+        "langganan"
+      ],
+      "Nhà cửa": [
+        "sewa rumah",
+        "kontrakan",
+        "kos",
+        "kost",
+        "kosan",
+        "uang kos",
+        "cicilan rumah",
+        "kpr",
+        "perabot",
+        "furnitur",
+        "renovasi rumah"
+      ],
+      "Sức khoẻ": [
+        "obat",
+        "apotek",
+        "dokter",
+        "dokter gigi",
+        "rumah sakit",
+        "klinik",
+        "periksa",
+        "vitamin",
+        "fitness"
+      ],
+      "Giải trí": [
+        "bioskop",
+        "nonton",
+        "film",
+        "konser",
+        "game",
+        "hotel",
+        "liburan",
+        "jalan-jalan",
+        "wisata",
+        "tiket masuk",
+        "top up game"
+      ],
+      "Giáo dục": [
+        "spp",
+        "uang sekolah",
+        "uang kuliah",
+        "kuliah",
+        "buku",
+        "kursus",
+        "les",
+        "sekolah",
+        "seminar"
+      ],
+      "Con cái": [
+        "popok",
+        "pampers",
+        "susu formula",
+        "mainan",
+        "penitipan anak",
+        "pengasuh",
+        "uang jajan anak"
+      ],
+      "Đầu tư": [
+        "saham",
+        "reksadana",
+        "reksa dana",
+        "deposito",
+        "emas antam",
+        "kripto"
+      ],
+      "Lương": [
+        "gaji",
+        "gajian",
+        "upah"
+      ],
+      "Thưởng": [
+        "thr",
+        "bonus"
+      ],
+      "Thu nhập khác": [
+        "refund",
+        "bunga bank",
+        "jual barang",
+        "angpao",
+        "dikasih",
+        "hadiah uang"
+      ]
+    }
+  },
+  "ko": {
+    "debts": [
+      [
+        "^([\\p{L}]+?)(?:씨|님)?(?:에게|한테)\\s*(?:돈을?\\s*)?(?:빌려\\s*(?:주|줬|줌|준|줘)|꿔\\s*(?:주|줬|줌))",
+        "Cho vay"
+      ],
+      [
+        "^([\\p{L}]+?)(?:씨|님)?(?:에게서?|한테서?|로부터)\\s*(?:돈을?\\s*)?(?:빌[렸림린려]|꿨|꿈)",
+        "Đi vay"
+      ],
+      [
+        "^([\\p{L}]+?)(?:씨|님)?(?:에게서|한테서|로부터|에게|한테)\\s*(?:돈을?\\s*)?(?:돌려\\s*받|받)",
+        "Thu nợ"
+      ],
+      [
+        "^([\\p{L}]+?)(?:씨|님)?(?:에게|한테)\\s*(?:돈을?\\s*|빚을?\\s*)?(?:갚|돌려\\s*(?:주|줬|줌|준))",
+        "Trả nợ"
+      ],
+      [
+        "^([\\p{L}]+?)(?:씨|님)?(?:이가|가|이)\\s+(?:돈을?\\s*|빚을?\\s*)?(?:갚|돌려\\s*(?:주|줬|줌|준))",
+        "Thu nợ"
+      ]
+    ],
+    "joined": true,
+    "lastWeek": "(?:지난|저번)\\s*주",
+    "scales": {
+      "만": 10000,
+      "천": 1000
+    },
+    "money": "원|달러|유로|엔|위안|바트",
+    "dayTail": "(?:\\s*밤)?(?:에|의)?(?!\\p{L})",
+    "days": [
+      [
+        "그저께|그제|엊그제|그끄저께",
+        2
+      ],
+      [
+        "어제|어젯밤|어저께",
+        1
+      ],
+      [
+        "오늘",
+        0
+      ]
+    ],
+    "weekdays": [
+      "월(?:요일|욜)",
+      "화(?:요일|욜)",
+      "수(?:요일|욜)",
+      "목(?:요일|욜)",
+      "금(?:요일|욜)",
+      "토(?:요일|욜)",
+      "일(?:요일|욜)"
+    ],
+    "before": "",
+    "lastBefore": "지난\\s*주|지난|저번\\s*주|저번",
+    "lastAfter": "",
+    "months": [],
+    "dangling": "에서|에|를",
+    "keywords": {
+      "Ăn sáng": [
+        "아침밥",
+        "아침 식사",
+        "아침식사",
+        "토스트"
+      ],
+      "Ăn uống": [
+        "점심",
+        "저녁",
+        "밥",
+        "식사",
+        "커피",
+        "카페",
+        "음료",
+        "치킨",
+        "피자",
+        "햄버거",
+        "김밥",
+        "라면",
+        "떡볶이",
+        "국밥",
+        "냉면",
+        "삼겹살",
+        "불고기",
+        "고깃집",
+        "회식",
+        "술집",
+        "술값",
+        "맥주",
+        "소주",
+        "간식",
+        "디저트",
+        "아이스크림",
+        "케이크",
+        "배달",
+        "배민",
+        "배달의민족",
+        "요기요",
+        "쿠팡이츠",
+        "스타벅스",
+        "스벅",
+        "맥도날드",
+        "편의점 도시락",
+        "외식",
+        "식당"
+      ],
+      "Đi chợ": [
+        "마트",
+        "장보기",
+        "시장",
+        "식료품",
+        "채소",
+        "야채",
+        "과일",
+        "고기",
+        "생선",
+        "계란",
+        "달걀",
+        "우유",
+        "쌀",
+        "빵",
+        "이마트",
+        "홈플러스",
+        "코스트코",
+        "마켓컬리",
+        "쿠팡프레시",
+        "편의점",
+        "생필품",
+        "다이소"
+      ],
+      "Di chuyển": [
+        "주유",
+        "기름값",
+        "휘발유",
+        "버스",
+        "지하철",
+        "택시",
+        "기차",
+        "기차표",
+        "비행기",
+        "항공권",
+        "주차",
+        "주차비",
+        "톨게이트",
+        "통행료",
+        "하이패스",
+        "세차",
+        "정비",
+        "교통비",
+        "교통카드",
+        "카카오택시"
+      ],
+      "Mua sắm": [
+        "옷",
+        "신발",
+        "운동화",
+        "셔츠",
+        "바지",
+        "치마",
+        "가방",
+        "화장품",
+        "올리브영",
+        "쿠팡",
+        "무신사",
+        "쇼핑",
+        "책상"
+      ],
+      "Hoá đơn & Tiện ích": [
+        "전기세",
+        "전기요금",
+        "수도세",
+        "수도요금",
+        "가스비",
+        "관리비",
+        "통신비",
+        "휴대폰 요금",
+        "핸드폰 요금",
+        "폰요금",
+        "인터넷",
+        "공과금",
+        "넷플릭스",
+        "유튜브",
+        "구독료"
+      ],
+      "Nhà cửa": [
+        "월세",
+        "전세",
+        "방세",
+        "집세",
+        "주택대출",
+        "가구",
+        "인테리어",
+        "이케아"
+      ],
+      "Sức khoẻ": [
+        "약국",
+        "약값",
+        "감기약",
+        "병원",
+        "병원비",
+        "치과",
+        "진료",
+        "헬스장",
+        "헬스",
+        "필라테스",
+        "요가",
+        "건강검진",
+        "영양제"
+      ],
+      "Giải trí": [
+        "영화",
+        "콘서트",
+        "공연",
+        "노래방",
+        "게임",
+        "호텔",
+        "숙소",
+        "여행",
+        "놀이공원",
+        "전시회",
+        "피시방"
+      ],
+      "Giáo dục": [
+        "등록금",
+        "학비",
+        "수업료",
+        "책",
+        "책값",
+        "교재",
+        "학원",
+        "학원비",
+        "강의",
+        "과외"
+      ],
+      "Con cái": [
+        "기저귀",
+        "분유",
+        "장난감",
+        "어린이집",
+        "유치원",
+        "베이비시터"
+      ],
+      "Đầu tư": [
+        "주식",
+        "펀드",
+        "적금",
+        "비트코인",
+        "코인 투자"
+      ],
+      "Lương": [
+        "월급",
+        "급여",
+        "알바비"
+      ],
+      "Thưởng": [
+        "보너스",
+        "상여금",
+        "성과급"
+      ],
+      "Thu nhập khác": [
+        "환불",
+        "이자",
+        "중고 판매",
+        "당근 판매",
+        "용돈 받음",
+        "세뱃돈",
+        "캐시백"
+      ]
+    }
+  },
+  "zh": {
+    "debts": [
+      [
+        "^(?:我)?借\\s*(?:[钱錢]\\s*)?[给給]\\s*(?:了)?([\\p{L}·]+?)(?:的?[钱錢])?(?:\\s.*)?$",
+        "Cho vay"
+      ],
+      [
+        "^([\\p{L}·]+?)(?:向|找|跟|问|問)我借",
+        "Cho vay"
+      ],
+      [
+        "^(?:我)?(?:向|找|跟|问|問|[从從])([\\p{L}·]+?)(?:那里|那裡|那儿|那)?借",
+        "Đi vay"
+      ],
+      [
+        "^([\\p{L}·]+?)借(?:[给給]我|我)",
+        "Đi vay"
+      ],
+      [
+        "^([\\p{L}·]+?)[还還](?:了?我|了?[钱錢]|[给給]我|了)",
+        "Thu nợ"
+      ],
+      [
+        "^(?:我)?[还還]\\s*了?(?:[钱錢]\\s*)?[给給]?\\s*(?!信用卡|花[呗唄]|房|[车車]|[贷貸]|款|[书書]|[银銀]行|[有是要没])([\\p{L}·]+?)(?:的?[钱錢])?(?:\\s.*)?$",
+        "Trả nợ"
+      ]
+    ],
+    "joined": true,
+    "lastWeek": "上",
+    "scales": {
+      "万|萬": 10000,
+      "千": 1000
+    },
+    "money": "人民[币幣]|美[元金]|欧元|歐元|日[元圓币幣]|港[元币幣]|新?台[币幣]|[韩韓]元|泰[铢銖]|元|[块塊](?:[钱錢]|(?!\\p{L})|(?=[买買吃打坐去]))",
+    "dayTail": "的?",
+    "days": [
+      [
+        "前天(?:晚上|早上|上午|中午|下午)?|前晚",
+        2
+      ],
+      [
+        "昨[天日](?:晚上|早上|上午|中午|下午)?|昨晚",
+        1
+      ],
+      [
+        "今[天日](?:晚上|早上|上午|中午|下午)?|今早|今晚|刚才|剛才",
+        0
+      ]
+    ],
+    "weekdays": [
+      "(?:周|週|星期|礼拜|禮拜)一",
+      "(?:周|週|星期|礼拜|禮拜)二",
+      "(?:周|週|星期|礼拜|禮拜)三",
+      "(?:周|週|星期|礼拜|禮拜)四",
+      "(?:周|週|星期|礼拜|禮拜)五",
+      "(?:周|週|星期|礼拜|禮拜)六",
+      "(?:周|週|星期|礼拜|禮拜)[日天]"
+    ],
+    "before": "",
+    "lastBefore": "上[个個]?|[这這][个個]?",
+    "lastAfter": "",
+    "months": [],
+    "dangling": "花了|用了|付了|一共|共花",
+    "keywords": {
+      "Ăn sáng": [
+        "早餐",
+        "早饭",
+        "早飯",
+        "早点",
+        "早點",
+        "豆浆",
+        "豆漿",
+        "包子",
+        "油条",
+        "油條"
+      ],
+      "Ăn uống": [
+        "午餐",
+        "午饭",
+        "午飯",
+        "晚餐",
+        "晚饭",
+        "晚飯",
+        "夜宵",
+        "宵夜",
+        "吃饭",
+        "吃飯",
+        "饭",
+        "飯",
+        "外卖",
+        "外賣",
+        "咖啡",
+        "奶茶",
+        "火锅",
+        "火鍋",
+        "烧烤",
+        "燒烤",
+        "面条",
+        "麵",
+        "拉面",
+        "饺子",
+        "餃子",
+        "餐厅",
+        "餐廳",
+        "餐馆",
+        "聚餐",
+        "零食",
+        "蛋糕",
+        "冰淇淋",
+        "啤酒",
+        "白酒",
+        "酒吧",
+        "茶",
+        "饮料",
+        "飲料",
+        "披萨",
+        "披薩",
+        "汉堡",
+        "漢堡",
+        "便当",
+        "便當",
+        "星巴克",
+        "麦当劳",
+        "麥當勞",
+        "肯德基",
+        "美团",
+        "饿了么",
+        "瑞幸",
+        "小吃"
+      ],
+      "Đi chợ": [
+        "买菜",
+        "買菜",
+        "菜市场",
+        "菜市場",
+        "超市",
+        "蔬菜",
+        "水果",
+        "苹果",
+        "蘋果",
+        "牛肉",
+        "猪肉",
+        "豬肉",
+        "鸡肉",
+        "雞肉",
+        "肉",
+        "鱼",
+        "魚",
+        "鸡蛋",
+        "雞蛋",
+        "牛奶",
+        "大米",
+        "面包",
+        "麵包",
+        "盒马",
+        "便利店",
+        "便利商店",
+        "全聯",
+        "家樂福",
+        "日用品"
+      ],
+      "Di chuyển": [
+        "打车",
+        "打車",
+        "滴滴",
+        "出租车",
+        "計程車",
+        "的士",
+        "地铁",
+        "地鐵",
+        "捷運",
+        "公交",
+        "公車",
+        "高铁",
+        "高鐵",
+        "火车票",
+        "火車票",
+        "机票",
+        "機票",
+        "加油",
+        "油费",
+        "油費",
+        "停车",
+        "停車",
+        "停车费",
+        "停車費",
+        "过路费",
+        "過路費",
+        "高速费",
+        "洗车",
+        "洗車",
+        "修车",
+        "修車",
+        "共享单车",
+        "悠遊卡",
+        "八達通",
+        "车票",
+        "車票"
+      ],
+      "Mua sắm": [
+        "衣服",
+        "鞋",
+        "鞋子",
+        "裤子",
+        "褲子",
+        "裙子",
+        "衬衫",
+        "襯衫",
+        "包包",
+        "化妆品",
+        "化妝品",
+        "口红",
+        "口紅",
+        "淘宝",
+        "淘寶",
+        "京东",
+        "拼多多",
+        "天猫",
+        "蝦皮",
+        "购物",
+        "購物"
+      ],
+      "Hoá đơn & Tiện ích": [
+        "电费",
+        "電費",
+        "水费",
+        "水費",
+        "水电费",
+        "水電費",
+        "燃气费",
+        "瓦斯費",
+        "话费",
+        "話費",
+        "手机费",
+        "手機費",
+        "電話費",
+        "网费",
+        "網路費",
+        "宽带",
+        "物业费",
+        "账单",
+        "帳單",
+        "会员费",
+        "會員費",
+        "订阅",
+        "訂閱"
+      ],
+      "Nhà cửa": [
+        "房租",
+        "租金",
+        "房贷",
+        "房貸",
+        "家具",
+        "傢俱",
+        "装修",
+        "裝修",
+        "宜家"
+      ],
+      "Sức khoẻ": [
+        "药",
+        "藥",
+        "药店",
+        "藥局",
+        "医院",
+        "醫院",
+        "看病",
+        "看医生",
+        "看醫生",
+        "牙医",
+        "牙醫",
+        "体检",
+        "體檢",
+        "健身房",
+        "健身",
+        "挂号",
+        "掛號"
+      ],
+      "Giải trí": [
+        "电影",
+        "電影",
+        "唱歌",
+        "演唱会",
+        "演唱會",
+        "游戏",
+        "遊戲",
+        "酒店",
+        "旅馆",
+        "飯店住宿",
+        "旅游",
+        "旅遊",
+        "旅行",
+        "门票",
+        "門票",
+        "景点",
+        "博物馆"
+      ],
+      "Giáo dục": [
+        "学费",
+        "學費",
+        "书",
+        "書",
+        "课程",
+        "課程",
+        "培训",
+        "補習",
+        "补习班",
+        "補習班",
+        "教材",
+        "网课"
+      ],
+      "Con cái": [
+        "尿布",
+        "纸尿裤",
+        "尿不湿",
+        "奶粉",
+        "玩具",
+        "幼儿园",
+        "幼兒園",
+        "托儿所",
+        "保姆"
+      ],
+      "Đầu tư": [
+        "股票",
+        "基金",
+        "理财",
+        "理財",
+        "定投",
+        "比特币",
+        "比特幣"
+      ],
+      "Lương": [
+        "工资",
+        "工資",
+        "薪水",
+        "薪资",
+        "薪資",
+        "发工资",
+        "發薪"
+      ],
+      "Thưởng": [
+        "奖金",
+        "獎金",
+        "年终奖",
+        "年終獎金"
+      ],
+      "Thu nhập khác": [
+        "退款",
+        "利息",
+        "返现",
+        "红包",
+        "紅包",
+        "压岁钱",
+        "壓歲錢",
+        "卖二手",
+        "賣二手"
+      ]
+    }
+  },
+  "th": {
+    "debts": [
+      [
+        "^(?:ผม|ฉัน)?ให้\\s*([\\p{L}\\p{M}]+?)\\s*(?:ยืม|กู้)",
+        "Cho vay"
+      ],
+      [
+        "^(?:ผม|ฉัน)?(?:ยืม|กู้)\\s*(?:เงิน)?\\s*(?:จาก|ของ)?\\s*(?!รถ|ของ)([\\p{L}\\p{M}]+?)(?:\\s.*)?$",
+        "Đi vay"
+      ],
+      [
+        "^(?:ผม|ฉัน)?(?:คืนเงิน|ใช้หนี้|จ่ายหนี้|คืน)\\s*(?:ให้|แก่)?\\s*(?!ของ|สินค้า|รถ|ห้อง|ภาษี)([\\p{L}\\p{M}]+?)(?:\\s.*)?$",
+        "Trả nợ"
+      ],
+      [
+        "^([\\p{L}\\p{M}]+?)\\s*(?:คืนเงิน|ใช้หนี้|จ่ายหนี้|ใช้คืน)",
+        "Thu nợ"
+      ],
+      [
+        "^([\\p{L}\\p{M}]+?)\\s*(?:ขอ)?ยืมเงิน",
+        "Cho vay"
+      ]
+    ],
+    "joined": true,
+    "scales": {
+      "พัน": 1000,
+      "หมื่น": 10000,
+      "แสน": 100000,
+      "ล้าน": 1000000
+    },
+    "money": "บาท|ดอลลาร์|ยูโร|เยน|วอน|หยวน",
+    "dayTail": "(?:นี้)?",
+    "days": [
+      [
+        "เมื่อวานซืน(?:นี้)?|วานซืน",
+        2
+      ],
+      [
+        "เมื่อวาน(?:นี้|เย็น|เช้า)?|เมื่อคืน(?:นี้)?",
+        1
+      ],
+      [
+        "วันนี้|เมื่อเช้า(?:นี้)?|เช้านี้|เย็นนี้|คืนนี้",
+        0
+      ]
+    ],
+    "weekdays": [
+      "(?:เมื่อ)?วันจันทร์",
+      "(?:เมื่อ)?วันอังคาร",
+      "(?:เมื่อ)?วันพุธ",
+      "(?:เมื่อ)?วันพฤหัส(?:บดี)?",
+      "(?:เมื่อ)?วันศุกร์",
+      "(?:เมื่อ)?วันเสาร์",
+      "(?:เมื่อ)?วันอาทิตย์"
+    ],
+    "before": "(?:เมื่อ)?วันที่",
+    "lastBefore": "",
+    "lastAfter": "ที่แล้ว|ที่ผ่านมา|ก่อน",
+    "months": [
+      "มกราคม|มกรา|ม\\.?ค\\.?",
+      "กุมภาพันธ์|กุมภา|ก\\.?พ\\.?",
+      "มีนาคม|มีนา|มี\\.?ค\\.?",
+      "เมษายน|เมษา|เม\\.?ย\\.?",
+      "พฤษภาคม|พฤษภา|พ\\.?ค\\.?",
+      "มิถุนายน|มิถุนา|มิ\\.?ย\\.?",
+      "กรกฎาคม|กรกฎา|ก\\.?ค\\.?",
+      "สิงหาคม|สิงหา|ส\\.?ค\\.?",
+      "กันยายน|กันยา|ก\\.?ย\\.?",
+      "ตุลาคม|ตุลา|ต\\.?ค\\.?",
+      "พฤศจิกายน|พฤศจิกา|พ\\.?ย\\.?",
+      "ธันวาคม|ธันวา|ธ\\.?ค\\.?"
+    ],
+    "dangling": "ราคา|จ่ายไป|รวม|หมดไป",
+    "keywords": {
+      "Ăn sáng": [
+        "อาหารเช้า",
+        "มื้อเช้า",
+        "ข้าวเช้า",
+        "โจ๊ก",
+        "ปาท่องโก๋"
+      ],
+      "Ăn uống": [
+        "อาหาร",
+        "ข้าว",
+        "ข้าวเที่ยง",
+        "ข้าวกลางวัน",
+        "ข้าวเย็น",
+        "มื้อเที่ยง",
+        "มื้อเย็น",
+        "กาแฟ",
+        "ชานม",
+        "ชาเย็น",
+        "ชาเขียว",
+        "ก๋วยเตี๋ยว",
+        "ส้มตำ",
+        "หมูกระทะ",
+        "หมูปิ้ง",
+        "ชาบู",
+        "บุฟเฟ่ต์",
+        "พิซซ่า",
+        "ขนม",
+        "ไอติม",
+        "ไอศกรีม",
+        "เค้ก",
+        "เบียร์",
+        "เหล้า",
+        "ร้านอาหาร",
+        "กินข้าว",
+        "เครื่องดื่ม",
+        "น้ำดื่ม",
+        "แกร็บฟู้ด",
+        "ไลน์แมน",
+        "สตาร์บัคส์"
+      ],
+      "Đi chợ": [
+        "ตลาด",
+        "ซูเปอร์มาร์เก็ต",
+        "ซุปเปอร์",
+        "ผลไม้",
+        "ผักสด",
+        "ค่าผัก",
+        "ซื้อผัก",
+        "เนื้อหมู",
+        "เนื้อวัว",
+        "เนื้อสัตว์",
+        "ไข่ไก่",
+        "นมสด",
+        "ข้าวสาร",
+        "ขนมปัง",
+        "เซเว่น",
+        "บิ๊กซี",
+        "โลตัส",
+        "แม็คโคร",
+        "ของใช้ในบ้าน",
+        "ของสด"
+      ],
+      "Di chuyển": [
+        "น้ำมัน",
+        "เติมน้ำมัน",
+        "ค่าน้ำมัน",
+        "แท็กซี่",
+        "รถเมล์",
+        "รถไฟ",
+        "รถไฟฟ้า",
+        "บีทีเอส",
+        "วินมอเตอร์ไซค์",
+        "ค่าวิน",
+        "ค่ารถ",
+        "ตั๋วเครื่องบิน",
+        "เครื่องบิน",
+        "ตั๋วรถไฟ",
+        "ที่จอดรถ",
+        "ค่าจอดรถ",
+        "ทางด่วน",
+        "ล้างรถ",
+        "ซ่อมรถ",
+        "แกร็บ",
+        "โบลท์"
+      ],
+      "Mua sắm": [
+        "เสื้อ",
+        "เสื้อผ้า",
+        "กางเกง",
+        "กระโปรง",
+        "รองเท้า",
+        "กระเป๋า",
+        "เครื่องสำอาง",
+        "ลิปสติก",
+        "ช้อปปี้",
+        "ลาซาด้า",
+        "ช้อปปิ้ง"
+      ],
+      "Hoá đơn & Tiện ích": [
+        "ค่าไฟ",
+        "ค่าน้ำ",
+        "ค่าเน็ต",
+        "ค่าอินเทอร์เน็ต",
+        "ค่าโทรศัพท์",
+        "ค่ามือถือ",
+        "เติมเงินมือถือ",
+        "ค่าแก๊ส",
+        "บิล",
+        "เน็ตฟลิกซ์",
+        "ค่าส่วนกลาง"
+      ],
+      "Nhà cửa": [
+        "ค่าเช่า",
+        "ค่าเช่าบ้าน",
+        "ค่าห้อง",
+        "ค่าหอ",
+        "ผ่อนบ้าน",
+        "เฟอร์นิเจอร์",
+        "ซ่อมบ้าน",
+        "อิเกีย"
+      ],
+      "Sức khoẻ": [
+        "ค่ายา",
+        "ซื้อยา",
+        "ร้านขายยา",
+        "ยาแก้",
+        "โรงพยาบาล",
+        "หาหมอ",
+        "ค่าหมอ",
+        "คลินิก",
+        "ทำฟัน",
+        "หมอฟัน",
+        "ฟิตเนส",
+        "วิตามิน",
+        "ตรวจสุขภาพ"
+      ],
+      "Giải trí": [
+        "ดูหนัง",
+        "หนังโรง",
+        "คอนเสิร์ต",
+        "คาราโอเกะ",
+        "เกม",
+        "โรงแรม",
+        "เที่ยว",
+        "ท่องเที่ยว",
+        "ที่พัก",
+        "สวนสนุก"
+      ],
+      "Giáo dục": [
+        "ค่าเทอม",
+        "ค่าเรียน",
+        "หนังสือ",
+        "คอร์ส",
+        "เรียนพิเศษ",
+        "ติวเตอร์"
+      ],
+      "Con cái": [
+        "ผ้าอ้อม",
+        "นมผง",
+        "ของเล่น",
+        "เนอสเซอรี่",
+        "พี่เลี้ยงเด็ก",
+        "ค่าขนมลูก"
+      ],
+      "Đầu tư": [
+        "หุ้น",
+        "กองทุน",
+        "ซื้อทอง",
+        "คริปโต",
+        "บิตคอยน์"
+      ],
+      "Lương": [
+        "เงินเดือน",
+        "ค่าแรง"
+      ],
+      "Thưởng": [
+        "โบนัส"
+      ],
+      "Thu nhập khác": [
+        "เงินคืน",
+        "คืนภาษี",
+        "ดอกเบี้ย",
+        "ขายของ",
+        "อั่งเปา",
+        "แคชแบ็ก"
       ]
     }
   }

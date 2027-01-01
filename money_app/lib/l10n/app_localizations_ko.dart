@@ -2211,11 +2211,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get quickEntry => '빠른 입력';
 
   @override
-  String get quickEntryHint => '예: coffee 4.50';
+  String get quickEntryHint => '예: 커피 4500';
 
   @override
   String get quickEntryExamples =>
-      '금액을 넣어 한 줄로 입력하면 앱이 카테고리를 골라 줍니다:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      '금액을 넣어 한 줄로 입력하면 앱이 카테고리를 골라 줍니다:\n• 점심 12000원 어제\n• 택시 8500 월요일\n• 민수에게 5만원 빌려줌';
 
   @override
   String get quickEntryNoAmount => '아직 금액이 없습니다';

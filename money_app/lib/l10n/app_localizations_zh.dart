@@ -2190,11 +2190,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get quickEntry => '快速记账';
 
   @override
-  String get quickEntryHint => '例如 coffee 4.50';
+  String get quickEntryHint => '例如 咖啡 28';
 
   @override
   String get quickEntryExamples =>
-      '输入一行带金额的文字，应用会自动选择分类：\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      '输入一行带金额的文字，应用会自动选择分类：\n• 昨天午饭35元\n• 打车 42 周一\n• 借给小明200元';
 
   @override
   String get quickEntryNoAmount => '还没有金额';
@@ -5677,11 +5677,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get quickEntry => '快速記帳';
 
   @override
-  String get quickEntryHint => '例如 coffee 4.50';
+  String get quickEntryHint => '例如 咖啡 90';
 
   @override
   String get quickEntryExamples =>
-      '輸入一行包含金額的文字，App 會自動選擇類別：\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      '輸入一行包含金額的文字，App 會自動選擇類別：\n• 昨天午餐120元\n• 計程車 250 週一\n• 借給小明200元';
 
   @override
   String get quickEntryNoAmount => '還沒有金額';

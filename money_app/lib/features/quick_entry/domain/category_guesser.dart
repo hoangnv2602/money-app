@@ -3,6 +3,7 @@ import '../../transaction/domain/entities/transaction.dart';
 import '../../../core/locale/app_text.dart';
 import '../../../core/locale/system_names.dart';
 import '../../../core/utils/vietnamese_text.dart';
+import 'local_entry_rules.dart';
 import 'quick_entry_languages.dart';
 
 /// Đoán danh mục từ câu ghi nhanh. Không chắc thì trả null để người dùng tự chọn.
@@ -94,7 +95,7 @@ class CategoryGuesser {
     required List<Transaction> history,
     String? language,
   }) {
-    final local = quickEntryLanguages[language ?? appText.localeName];
+    final local = LocalEntryRules.languageOf(language ?? appText.localeName);
     if (note.trim().isEmpty) return null;
 
     final byId = {for (final c in categories.where((c) => c.isActive)) c.id: c};

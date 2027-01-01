@@ -33,26 +33,43 @@ class LocalEntryRules {
 
   /// Null là thứ tiếng chưa có từ vựng riêng.
   static LocalEntryRules? of(String code) =>
-      _cache.putIfAbsent(code, () => quickEntryLanguages[code] == null ? null : _build(quickEntryLanguages[code]!));
+      _cache.putIfAbsent(code, () {
+        final language = languageOf(code);
+        return language == null ? null : _build(language);
+      });
+
+  /// "zh_Hant", "pt_BR" dùng chung từ vựng với "zh", "pt".
+  static QuickEntryLanguage? languageOf(String code) =>
+      quickEntryLanguages[code.split(RegExp('[-_]')).first];
 
   static const _start = r'(?<![\p{L}\d.,/])';
   static const _never = '(?!)';
   static RegExp _regex(String pattern) => RegExp(pattern, unicode: true, caseSensitive: false);
 
-  static final _japaneseDate = _regex(
-    r'(?<![\d/])(?:(\d{4})\s*[年/]\s*)?(\d{1,2})\s*(?:月\s*(\d{1,2})\s*日|/\s*(\d{1,2}))(?![\d/])の?',
+  /// "3月14日", "3월 14일", "2025/3/14".
+  static final _eastAsianDate = _regex(
+    r'(?<![\d/])(?:(\d{4})\s*[年년/]\s*)?(\d{1,2})\s*(?:[月월]\s*(\d{1,2})\s*[日일号號]|/\s*(\d{1,2}))(?![\d/])[のに에]?',
   );
-  // "8万5千円", "1万2000円", "1.5万", "¥850".
-  static final _japaneseAmount = _regex(
-    r'([¥$€£])?\s*(\d[\d,]*(?:\.\d+)?)(?:\s*(万|千)(?:(\d[\d,]*)(千)?)?)?\s*(円)?',
-  );
+
+  /// "8万5千円", "1万2000円", "1만 2천원", "1.5万", "¥850", "NT\$120".
+  /// Nhóm: ký hiệu đứng trước, số, hàng, phần còn lại, hàng của phần còn lại, đơn vị đứng sau.
+  static RegExp _joinedAmount(QuickEntryLanguage data) {
+    final scales = data.scales.keys.join('|');
+    const before = '(?<!\\p{L})(?:[a-z]{0,2}\\\$|$quickEntrySymbolsBefore)|[\$€£¥₩฿]';
+    final rest = '(?:\\s+(?=\\d[\\d,]*\\s*(?:$scales|${data.money})))?(\\d[\\d,]*)\\s*($scales)?';
+    return _regex(
+      '($before)?\\s*(\\d[\\d,]*(?:\\.\\d+)?)(?:\\s*($scales|k(?![a-z]))(?:$rest)?)?'
+      '\\s*(${data.money}|(?:$quickEntrySymbolsAfter)(?!\\p{L}))?',
+    );
+  }
 
   static LocalEntryRules _build(QuickEntryLanguage data) {
     final start = data.joined ? '' : _start;
     final end = data.joined ? '' : r'(?![\p{L}\d])';
-    final dayEnd = data.joined ? '(?:の(?:朝|昼|夜)?)?' : end;
+    final dayEnd = data.joined ? data.dayTail : end;
     final gap = data.joined ? r'\s*' : r'\s+';
-    final before = data.joined ? '' : '(?:(?:${data.before})\\s+)?';
+    final before = data.before.isEmpty ? '' : '(?:(?:${data.before})$gap)?';
+    final letter = data.joined ? '' : r'\p{L}';
     final number = data.spaced
         ? r'\d{1,3}(?:\s\d{3})+(?:[.,]\d+)?(?!\d)|\d+(?:[.,]\d+)*'
         : r'\d+(?:[.,]\d+)*';
@@ -69,13 +86,13 @@ class LocalEntryRules {
       data.months.isEmpty
           ? null
           : _regex(
-              '$start$before(\\d{1,2})(?:er|\\.|º)?\\s+(?:de\\s+)?(?:${anyOf(data.months)})'
-              '(?:\\s+(?:de\\s+)?(20\\d{2}))?$end',
+              '$start$before(?<!\\d)(\\d{1,2})(?:er|\\.|º)?$gap(?:de\\s+)?(?:${anyOf(data.months)})'
+              '(?:$gap(?:de\\s+)?(2[05]\\d{2}))?$end',
             ),
-      _regex('(?<![\\p{L}\\d/.,])$before(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}))?(?![\\p{L}\\d/])'),
+      _regex('(?<![$letter\\d/.,])$before(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}))?(?![$letter\\d/])'),
       data.dotted ? _regex('$_start$before(\\d{1,2})\\.(\\d{1,2})\\.(\\d{4})?(?!\\d)') : null,
-      _regex(
-        '$_start(?:[a-z]{0,2}[\$€£]\\s*|s/\\.?\\s*)?($number)\\s*(?:€(\\d{2})'
+      data.joined ? _joinedAmount(data) : _regex(
+        '$_start(?:(?:[a-z]{0,2}[\$€£]|$quickEntrySymbolsBefore)\\s*)?($number)\\s*(?:€(\\d{2})'
         '|(${[...data.scales.keys, 'k'].join('|')})(?:\\s*(?:de\\s+)?(?:${data.money}))?'
         '|(?:${data.money}))$end',
       ),
@@ -86,7 +103,7 @@ class LocalEntryRules {
     );
   }
 
-  /// Chữ số và ký hiệu rộng của bàn phím Nhật: "８５０" thành "850".
+  /// Chữ số và ký hiệu của bàn phím châu Á: "８５０", "๘๕๐" thành "850".
   String prepare(String text) => !language.joined
       ? text
       : String.fromCharCodes([
@@ -97,6 +114,12 @@ class LocalEntryRules {
               0xa5
             else if (code == 0x3000)
               0x20
+            else if (code == 0x3001)
+              0x2c
+            else if (code == 0x3002)
+              0x2e
+            else if (code >= 0xe50 && code <= 0xe59)
+              code - 0xe50 + 0x30
             else
               code,
         ]);
@@ -120,6 +143,10 @@ class LocalEntryRules {
       final weekday = _firstGroup(match, 2, 7);
       final days = (now.weekday - weekday) % 7;
       final isLast = match.group(1) != null || match.group(9) != null;
+      if (language.lastWeek.isNotEmpty &&
+          _regex('^(?:${language.lastWeek})').hasMatch(match.group(1) ?? '')) {
+        return (without(text, match), daysAgo(now.weekday - weekday + 7));
+      }
       return (without(text, match), daysAgo(days == 0 && isLast ? 7 : days));
     }
 
@@ -132,12 +159,12 @@ class LocalEntryRules {
     bool monthFirst,
     DateTime? Function(int day, int month, String? year) calendarDay,
   ) {
-    if (language.joined) {
-      final match = _japaneseDate.firstMatch(text);
+    if (_monthName == null) {
+      final match = _eastAsianDate.firstMatch(text);
       if (match == null) return (null, null);
       return (match, calendarDay(int.parse(match.group(3) ?? match.group(4)!), int.parse(match.group(2)!), match.group(1)));
     }
-    if (_monthName?.firstMatch(text) case final match?) {
+    if (_monthName.firstMatch(text) case final match?) {
       return (match, calendarDay(int.parse(match.group(1)!), _firstGroup(match, 2, 12), match.group(14)));
     }
     final match = _dotted?.firstMatch(text) ?? _dayMonth.firstMatch(text);
@@ -153,27 +180,30 @@ class LocalEntryRules {
 
   /// [number] đọc "1.250" và "12,5". Trả null khi câu không có đơn vị nào của thứ tiếng này.
   (Match, double)? takeAmount(String text, double Function(String text, bool isScaled) number) {
-    if (language.joined) return _takeJapaneseAmount(text);
+    if (language.joined) return _takeJoinedAmount(text);
     final match = _amount.allMatches(text).lastOrNull;
     if (match == null) return null;
-    final unit = match.group(3) ?? '';
-    final scale = unit.toLowerCase() == 'k'
-        ? 1000
-        : _scales.where((item) => item.$1.hasMatch(unit)).firstOrNull?.$2 ?? 1;
+    final scale = _scaleOf(match.group(3));
     final amount = number(match.group(1)!, scale > 1) * scale + int.parse(match.group(2) ?? '0') / 100;
     return (match, amount);
   }
 
-  (Match, double)? _takeJapaneseAmount(String text) {
-    final all = _japaneseAmount.allMatches(text).toList();
+  num _scaleOf(String? unit) => switch (unit) {
+        null => 1,
+        'k' || 'K' => 1000,
+        _ => _scales.where((item) => item.$1.hasMatch(unit)).firstOrNull?.$2 ?? 1,
+      };
+
+  (Match, double)? _takeJoinedAmount(String text) {
+    final all = _amount.allMatches(text).toList();
     final match =
         all.where((m) => m.group(1) != null || m.group(3) != null || m.group(6) != null).lastOrNull ??
             all.lastOrNull;
     if (match == null) return null;
     double number(String? part) => double.parse((part ?? '0').replaceAll(',', ''));
-    final scale = switch (match.group(3)) { '万' => 10000, '千' => 1000, _ => 1 };
+    final scale = _scaleOf(match.group(3));
     // "1万5" là một vạn rưỡi.
-    final restScale = match.group(5) != null ? 1000 : (match.group(4)?.length == 1 ? scale / 10 : 1);
+    final restScale = match.group(5) != null ? _scaleOf(match.group(5)) : (match.group(4)?.length == 1 ? scale / 10 : 1);
     return (match, number(match.group(2)) * scale + number(match.group(4)) * restScale);
   }
 }

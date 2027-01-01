@@ -2274,11 +2274,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get quickEntry => 'Inserimento rapido';
 
   @override
-  String get quickEntryHint => 'es. coffee 4.50';
+  String get quickEntryHint => 'es. caffè 1,20';
 
   @override
   String get quickEntryExamples =>
-      'Scrivi una riga con un importo e l\'app sceglie la categoria:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'Scrivi una riga con un importo e l\'app sceglie la categoria:\n• pranzo 12 ieri\n• benzina 40 lunedì\n• prestato 20 a Anna';
 
   @override
   String get quickEntryNoAmount => 'Ancora nessun importo';

@@ -1,8 +1,8 @@
 "use client"
 
-import { ArrowDownLeft, ArrowUpRight, CalendarDays, Search } from "lucide-react"
+import { ArrowDownLeft, ArrowUpRight, CalendarDays, ListChecks, Search } from "lucide-react"
 import Link from "next/link"
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { useWallets } from "@/modules/wallets"
 import { MonthNav, useUrlFilters } from "@/shared/components/MonthNav"
 import { PageHeader } from "@/shared/components/PageHeader"
@@ -13,9 +13,10 @@ import { formatMoney, formatSigned } from "@/shared/utils/money"
 import { monthKey, monthSpan } from "@/shared/utils/month"
 import { Pager } from "./Pager"
 import { useTransactionDialog } from "./TransactionDialog"
+import { SelectionBar } from "./SelectionBar"
 import { TransactionList } from "./TransactionList"
 import { TransferButton } from "./TransferButton"
-import { useTotals, useTransactions, type TransactionTotals } from "./transactions.api"
+import { useTotals, useTransactions, type Transaction, type TransactionTotals } from "./transactions.api"
 
 const Line = ({ label, value, tone, icon }: { label: string; value: string; tone?: string; icon?: ReactNode }) => (
   <div className="flex flex-wrap justify-between gap-x-3 text-sm">
@@ -70,6 +71,16 @@ export function TransactionsPage() {
   const query = useTransactions(month, walletId, page)
   const totals = useTotals(month, walletId)
 
+  const [selected, setSelected] = useState<Set<string> | null>(null)
+  const toggle = ({ id }: Transaction) =>
+    setSelected((current) => {
+      const next = new Set(current)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
+  // Đổi tháng, ví hay trang thì khoản đã chọn không còn trên màn hình; xoá thứ không nhìn thấy là nguy hiểm.
+  const visible = selected && (query.data?.items ?? []).filter((tx) => selected.has(tx.id)).map((tx) => tx.id)
+
   const mixed = !walletId && !!totals.data && !!wallets?.some((w) => w.sharePermission == null && w.currency !== totals.data.currency)
 
   return (
@@ -94,6 +105,16 @@ export function TransactionsPage() {
         <IconLink href={`/transactions/calendar?month=${monthKey(month)}${walletId ? `&walletId=${walletId}` : ""}`} label="Xem theo lịch">
           <CalendarDays className="size-4" />
         </IconLink>
+        <button
+          type="button"
+          aria-label="Chọn nhiều giao dịch"
+          title="Chọn nhiều giao dịch"
+          aria-pressed={!!selected}
+          onClick={() => setSelected(selected ? null : new Set())}
+          className="grid size-11 place-items-center rounded-xl bg-card shadow-card hover:bg-subtle aria-pressed:bg-primary aria-pressed:text-white"
+        >
+          <ListChecks className="size-4" />
+        </button>
         <TransferButton fromWalletId={walletId} />
         <MonthNav month={month} onChange={(key) => set({ month: key, page: null })} />
       </PageHeader>
@@ -110,7 +131,8 @@ export function TransactionsPage() {
                 </Card>
               ) : (
                 <>
-                  <TransactionList items={items} />
+                  {visible && <SelectionBar ids={visible} onDone={() => setSelected(null)} />}
+                  <TransactionList items={items} selection={visible ? { ids: new Set(visible), toggle } : undefined} />
                   <Pager page={page} total={total} onChange={(next) => set({ page: String(next) })} />
                 </>
               )

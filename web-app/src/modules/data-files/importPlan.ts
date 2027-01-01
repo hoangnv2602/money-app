@@ -4,7 +4,7 @@ import type { Wallet } from "@/modules/wallets"
 import { isIncoming, TransactionType } from "../../shared/lib/transactionType.ts"
 import { dayKey } from "../../shared/utils/month.ts"
 import { fold } from "../../shared/utils/vietnamese.ts"
-import { categoryGuesser } from "./guessCategory.ts"
+import { categoryGuesser } from "../transactions/guessCategory.ts"
 import type { ImportIssue, ImportRow } from "./importRows.ts"
 
 /** Các dòng cùng một tên danh mục lạ và cùng chiều tiền, xếp chung một chỗ. */

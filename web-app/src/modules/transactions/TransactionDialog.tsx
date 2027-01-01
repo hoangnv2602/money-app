@@ -27,7 +27,7 @@ export function useTransactionDialog(): DialogApi {
 }
 
 /** Trong ví người khác chia sẻ thì chỉ động được vào khoản do chính mình ghi. */
-const canChange = (tx: Transaction, wallet: Wallet) => canWrite(wallet) && (!isShared(wallet) || !tx.createdByName)
+export const canChange = (tx: Transaction, wallet: Wallet) => canWrite(wallet) && (!isShared(wallet) || !tx.createdByName)
 
 const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "full", timeStyle: "short" })
 
@@ -99,6 +99,7 @@ export function TransactionDialogProvider({ children }: { children: ReactNode })
               wallets={wallets}
               categories={categories}
               onDone={close}
+              onCopy={(draft) => open({ draft })}
             />
           )
         ) : (

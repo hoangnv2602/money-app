@@ -58,6 +58,8 @@ Loại tiền của giao dịch nằm ở **ví**, không có trong `Transaction
 - Module sự kiện không import module giao dịch, vì form giao dịch đã cần danh sách sự kiện. Trang chi tiết ghép hai bên ở `app/`.
 
 - Ô chọn danh mục lấy danh sách qua `useCategoryOptions()`, để theo đúng cách xếp người dùng chọn.
+- Tỉ giá (`shared/lib/exchangeRate.ts`) chỉ để điền sẵn ô số tiền, không dùng để cộng số đã lưu.
+- Từ khoá đoán danh mục nằm ở `transactions/guessCategory.ts`, dùng chung cho form và nhập file.
 - Trang báo cáo: client chỉ tính **mốc ngày** (`reportPeriod.ts`), số tiền lấy từ `/transactions/report` và `/transactions/cash-flow`.
   Biểu đồ vẽ thu hướng lên, chi hướng xuống vì xanh và đỏ của app không phân biệt được với người mù màu.
 

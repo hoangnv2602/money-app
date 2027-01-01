@@ -373,10 +373,12 @@ public class DemoDataSeeder
         list.Add(Tx(thisMonth.AddDays(11), CashWalletId, FoodCategoryId, 188_000m, TransactionType.Expense, now, "Cà thẻ: mắm nha trang 584"));
         list.Add(Tx(thisMonth.AddDays(12), CashWalletId, FoodCategoryId, 680_000m, TransactionType.Expense, now, "Ăn tối gia đình"));
         list.Add(Tx(thisMonth.AddDays(13), EWalletId, HealthCategoryId, 350_000m, TransactionType.Expense, now, "Mua thuốc"));
-        list.Add(Tx(thisMonth.AddDays(14), CashWalletId, BorrowCategoryId, 2_000_000m, TransactionType.Debt, now, "Mượn tiền mặt", "Minh", thisMonth.AddMonths(1).AddDays(9)));
-        list.Add(Tx(thisMonth.AddDays(16), BankWalletId, RepayDebtCategoryId, 1_000_000m, TransactionType.DebtOut, now, "Trả bớt", "Minh"));
-        list.Add(Tx(thisMonth.AddDays(17), BankWalletId, CollectDebtCategoryId, 500_000m, TransactionType.Debt, now, "Trả lại một phần", "Lan"));
-        list.Add(Tx(thisMonth.AddDays(2), BankWalletId, LendMoneyCategoryId, 1_500_000m, TransactionType.DebtOut, now, "Cho mượn đóng học phí", "Lan", thisMonth.AddDays(24)));
+        // Tính lùi từ hôm nay chứ không theo ngày trong tháng: chạy đầu tháng thì sổ nợ toàn khoản ở tương lai,
+        // mà khoản tương lai chưa tính vào số còn nợ nên màn hình trống trơn.
+        list.Add(Tx(now.AddDays(-12), CashWalletId, BorrowCategoryId, 2_000_000m, TransactionType.Debt, now, "Mượn tiền mặt", "Minh", now.Date.AddDays(24)));
+        list.Add(Tx(now.AddDays(-5), BankWalletId, RepayDebtCategoryId, 1_000_000m, TransactionType.DebtOut, now, "Trả bớt", "Minh"));
+        list.Add(Tx(now.AddDays(-3), BankWalletId, CollectDebtCategoryId, 500_000m, TransactionType.Debt, now, "Trả lại một phần", "Lan"));
+        list.Add(Tx(now.AddDays(-15), BankWalletId, LendMoneyCategoryId, 1_500_000m, TransactionType.DebtOut, now, "Cho mượn đóng học phí", "Lan", now.Date.AddDays(9)));
         list.Add(Tx(thisMonth.AddDays(15), CashWalletId, KidsCategoryId, 290_000m, TransactionType.Expense, now, "Đồ chơi cho con"));
         list.Add(Tx(thisMonth.AddDays(9), EWalletId, EntertainCategoryId, 240_000m, TransactionType.Expense, now, "Vé xem phim"));
 

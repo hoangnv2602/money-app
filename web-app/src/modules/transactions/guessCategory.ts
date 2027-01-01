@@ -1,5 +1,5 @@
 import type { Category } from "@/modules/categories"
-import type { Transaction } from "@/modules/transactions"
+import type { Transaction } from "./transactions.api"
 import { containsPhrase, fold, wordsOf } from "../../shared/utils/vietnamese.ts"
 
 /** Bản sao của `CategoryGuesser._keywords` bên app: tra theo tên danh mục có sẵn, đổi tên bên `api/` thì đổi cả hai. */

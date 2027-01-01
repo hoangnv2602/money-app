@@ -1,6 +1,7 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import { Copy } from "lucide-react"
 import { useMemo, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
@@ -11,9 +12,12 @@ import { AmountField } from "@/shared/components/AmountField"
 import { FormLayout, Toggle } from "@/shared/components/FormDialog"
 import { NO_DATE, NO_ID } from "@/shared/lib/clearValues"
 import { isDebt, TransactionType } from "@/shared/lib/transactionType"
+import { Button } from "@/shared/ui/button"
 import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
 import { dayKey, withDay } from "@/shared/utils/month"
+import { CategoryHint } from "./CategoryHint"
+import { CurrencyConverter } from "./CurrencyConverter"
 import { DeleteTransaction } from "./DeleteTransaction"
 import { NewPhotos, TransactionPhotos } from "./TransactionPhotos"
 import { transactionSchema, type Tab, type TransactionForm } from "./transaction.schema"
@@ -27,18 +31,33 @@ const TABS: { value: Tab; label: string }[] = [
 
 const tabOf = (type: number): Tab => (type === TransactionType.Income ? "income" : isDebt(type) ? "debt" : "expense")
 
+/** Bản sao ghi cho hôm nay, không mang theo ảnh và hạn trả. */
+const draftFrom = (tx: Transaction): TransactionDraft => ({
+  title: "Sao chép giao dịch",
+  tab: tabOf(tx.transactionType),
+  walletId: tx.walletId,
+  categoryId: tx.categoryId ?? undefined,
+  amount: tx.amount,
+  note: tx.note ?? undefined,
+  counterparty: tx.counterparty ?? undefined,
+  excludeFromReport: tx.excludeFromReport,
+  eventId: tx.eventId ?? undefined,
+})
+
 export function TransactionFormBody({
   existing,
   draft,
   wallets,
   categories,
   onDone,
+  onCopy,
 }: {
   existing?: Transaction
   draft?: TransactionDraft
   wallets: Wallet[]
   categories: Category[]
   onDone: () => void
+  onCopy: (draft: TransactionDraft) => void
 }) {
   // Ví đang ẩn vẫn phải có mặt khi sửa giao dịch của chính nó, không thì ô chọn ví ra trống.
   const usable = wallets.filter((w) => canWrite(w) && (w.isActive || w.id === existing?.walletId))
@@ -64,12 +83,12 @@ export function TransactionFormBody({
       note: existing?.note ?? draft?.note ?? "",
       counterparty: existing?.counterparty ?? draft?.counterparty ?? "",
       dueDate: existing?.dueDate?.slice(0, 10) ?? "",
-      excludeFromReport: existing?.excludeFromReport ?? false,
-      eventId: existing?.eventId ?? travelId,
+      excludeFromReport: existing?.excludeFromReport ?? draft?.excludeFromReport ?? false,
+      eventId: existing?.eventId ?? draft?.eventId ?? travelId,
     },
   })
   const { errors, isDirty } = formState
-  const [tab, walletId, date, categoryId, eventId] = useWatch({ control, name: ["tab", "walletId", "date", "categoryId", "eventId"] })
+  const [tab, walletId, date, categoryId, eventId, note] = useWatch({ control, name: ["tab", "walletId", "date", "categoryId", "eventId", "note"] })
   const wallet = wallets.find((w) => w.id === walletId)
 
   const { data: events } = useEvents()
@@ -77,7 +96,7 @@ export function TransactionFormBody({
     // Sự kiện là của chủ ví: ghi vào ví người khác chia sẻ thì server bỏ qua nó.
     inWallet && !isShared(inWallet)
       ? (events ?? []).filter(
-          (event) => event.id === existing?.eventId || (!isFinished(event) && (!event.walletId || event.walletId === inWallet.id)),
+          (event) => event.id === (existing?.eventId ?? draft?.eventId) || (!isFinished(event) && (!event.walletId || event.walletId === inWallet.id)),
         )
       : []
   const eventOptions = eventsIn(wallet)
@@ -89,13 +108,11 @@ export function TransactionFormBody({
     (category.id === existing?.categoryId || !inWallet?.hiddenCategoryIds.includes(category.id))
 
   const toOptions = useCategoryOptions()
-  const options = useMemo(
-    () =>
-      toOptions(
-        categories.filter((c) => fits(c, tab, wallet) && (c.isActive || c.id === existing?.categoryId)),
-      ),
-    [categories, tab, wallet, existing?.categoryId, toOptions],
+  const choices = useMemo(
+    () => categories.filter((c) => fits(c, tab, wallet) && (c.isActive || c.id === existing?.categoryId)),
+    [categories, tab, wallet, existing?.categoryId],
   )
+  const options = useMemo(() => toOptions(choices), [toOptions, choices])
 
   const dropUnfitCategory = (nextTab: Tab, nextWallet?: Wallet) => {
     const current = categories.find((c) => c.id === categoryId)
@@ -153,7 +170,16 @@ export function TransactionFormBody({
       error={save.error}
       pending={save.isPending}
       disabled={!!existing && !isDirty}
-      extra={existing && <DeleteTransaction tx={existing} onDone={onDone} />}
+      extra={
+        existing && (
+          <>
+            <DeleteTransaction tx={existing} onDone={onDone} />
+            <Button variant="outline" onClick={() => onCopy(draftFrom(existing))}>
+              <Copy /> Sao chép
+            </Button>
+          </>
+        )
+      }
     >
         <Segmented
           label="Loại giao dịch"
@@ -163,6 +189,7 @@ export function TransactionFormBody({
         />
 
         <AmountField control={control} name="amount" label="Số tiền" currency={wallet?.currency ?? "VND"} error={errors.amount?.message} autoFocus large />
+        <CurrencyConverter currency={wallet?.currency ?? "VND"} onConverted={(amount) => setValue("amount", amount, { shouldDirty: true, shouldValidate: true })} />
 
         <Field label="Danh mục" error={errors.categoryId?.message}>
           {(props) => (
@@ -231,6 +258,9 @@ export function TransactionFormBody({
         )}
 
         <Field label="Ghi chú">{(props) => <Input {...props} {...register("note")} />}</Field>
+        {!categoryId && (
+          <CategoryHint note={note} categories={choices} onPick={(category) => setValue("categoryId", category.id, { shouldDirty: true, shouldValidate: true })} />
+        )}
         <Toggle
           label="Không tính vào báo cáo"
           hint="Vẫn trừ hoặc cộng vào số dư ví, nhưng không vào thu chi, ngân sách và báo cáo."

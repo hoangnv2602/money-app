@@ -1,22 +1,31 @@
 "use client"
 
-import { ArrowLeftRight, Scale } from "lucide-react"
+import { ArrowLeftRight, Check, Scale } from "lucide-react"
 import { CategoryIcon } from "@/modules/categories"
 import { isIncoming } from "@/shared/lib/transactionType"
 import { cn } from "@/shared/utils/cn"
 import { formatSigned } from "@/shared/utils/money"
 import { dayKey } from "@/shared/utils/month"
 import { useWallets } from "@/modules/wallets"
-import { useTransactionDialog } from "./TransactionDialog"
+import { canChange, useTransactionDialog } from "./TransactionDialog"
 import { subtitleOf, titleOf, type Transaction } from "./transactions.api"
 
 const weekday = new Intl.DateTimeFormat("vi-VN", { weekday: "long" })
 
-export function TransactionRow({ tx, showDate = false }: { tx: Transaction; showDate?: boolean }) {
+/** Đang chọn nhiều khoản: bấm một dòng là chọn nó thay vì mở ra. */
+export interface Selection {
+  ids: Set<string>
+  toggle: (tx: Transaction) => void
+}
+
+export function TransactionRow({ tx, showDate = false, selection }: { tx: Transaction; showDate?: boolean; selection?: Selection }) {
   const { openTransaction } = useTransactionDialog()
   const { data: wallets } = useWallets()
   // Loại tiền nằm ở ví. Chưa tải xong ví thì để trống chứ không đoán là VND.
-  const currency = wallets?.find((wallet) => wallet.id === tx.walletId)?.currency
+  const wallet = wallets?.find((item) => item.id === tx.walletId)
+  const currency = wallet?.currency
+  const locked = !!selection && !(wallet && canChange(tx, wallet))
+  const selected = selection?.ids.has(tx.id)
   const incoming = isIncoming(tx.transactionType)
   const neutral = tx.isTransfer || tx.isAdjustment
   const Neutral = tx.isTransfer ? ArrowLeftRight : Scale
@@ -24,9 +33,16 @@ export function TransactionRow({ tx, showDate = false }: { tx: Transaction; show
   return (
     <button
       type="button"
-      onClick={() => openTransaction(tx)}
-      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-subtle"
+      onClick={() => (selection ? selection.toggle(tx) : openTransaction(tx))}
+      disabled={locked}
+      aria-pressed={selection && selected}
+      className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-subtle disabled:opacity-50", selected && "bg-primary/10")}
     >
+      {selection && (
+        <span aria-hidden className={cn("grid size-5 shrink-0 place-items-center rounded-md border", selected && "border-primary bg-primary text-white")}>
+          {selected && <Check className="size-3.5" />}
+        </span>
+      )}
       {neutral ? (
         <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-subtle text-muted">
           <Neutral className="size-5" />
@@ -48,7 +64,7 @@ export function TransactionRow({ tx, showDate = false }: { tx: Transaction; show
 }
 
 /** Gom theo ngày. Không ghi tổng từng ngày: một ngày có thể nằm vắt qua hai trang, và có thể có hai loại tiền. */
-export function TransactionList({ items }: { items: Transaction[] }) {
+export function TransactionList({ items, selection }: { items: Transaction[]; selection?: Selection }) {
   const days = Map.groupBy(items, (tx) => dayKey(new Date(tx.transactionDate)))
   return (
     <div className="flex flex-col gap-4">
@@ -66,7 +82,7 @@ export function TransactionList({ items }: { items: Transaction[] }) {
               </span>
             </h3>
             {transactions.map((tx) => (
-              <TransactionRow key={tx.id} tx={tx} />
+              <TransactionRow key={tx.id} tx={tx} selection={selection} />
             ))}
           </section>
         )

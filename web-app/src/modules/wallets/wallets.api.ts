@@ -19,6 +19,7 @@ export interface Wallet {
   note?: string | null
   isDefault: boolean
   isActive: boolean
+  sortOrder?: number | null
   excludeFromTotal: boolean
   targetAmount?: number | null
   targetDate?: string | null
@@ -75,6 +76,7 @@ export interface UpdateWalletInput {
   paymentDueDay?: number
   isActive?: boolean
   hiddenCategoryIds?: string[]
+  sortOrder?: number
 }
 
 export interface CreateWalletInput extends UpdateWalletInput {
@@ -88,4 +90,11 @@ export interface CreateWalletInput extends UpdateWalletInput {
 export const useCreateWallet = () => useWrite((input: CreateWalletInput) => http.post<Wallet>("/wallets", input))
 export const useUpdateWallet = () =>
   useWrite(({ id, input }: { id: string; input: UpdateWalletInput }) => http.put<Wallet>(`/wallets/${id}`, input))
+/** `wallets` là thứ tự mới, chỉ gửi những ví đổi chỗ. */
+export const useReorderWallets = () =>
+  useWrite(async (wallets: Wallet[]) => {
+    for (const [sortOrder, wallet] of wallets.entries()) {
+      if (wallet.sortOrder !== sortOrder) await http.put(`/wallets/${wallet.id}`, { sortOrder })
+    }
+  })
 export const useDeleteWallet = (id: string) => useWrite<void, unknown>(() => http.delete(`/wallets/${id}`))

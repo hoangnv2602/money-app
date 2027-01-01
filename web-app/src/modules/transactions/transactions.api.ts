@@ -1,7 +1,7 @@
 "use client"
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { http } from "@/shared/lib/http"
+import { ApiError, http } from "@/shared/lib/http"
 import { withQuery } from "@/shared/lib/query"
 import { isDebt, TransactionType } from "@/shared/lib/transactionType"
 import { useWrite } from "@/shared/lib/useWrite"
@@ -65,7 +65,7 @@ export interface TransactionInput {
   billDueDate?: string
 }
 
-/** Điền sẵn form thêm giao dịch, khi mở từ hoá đơn hay sổ nợ. */
+/** Điền sẵn form thêm giao dịch, khi mở từ hoá đơn, sổ nợ hay khi sao chép. */
 export interface TransactionDraft {
   title?: string
   done?: string
@@ -75,6 +75,8 @@ export interface TransactionDraft {
   amount?: number
   note?: string
   counterparty?: string
+  excludeFromReport?: boolean
+  eventId?: string
   billId?: string
   billDueDate?: string
 }
@@ -138,6 +140,21 @@ export const useSaveTransaction = () =>
 
 export const useDeleteTransaction = (id: string) => useWrite<void, unknown>(() => http.delete(`/transactions/${id}`))
 
+/** Xoá từng khoản một; trả số khoản không xoá được. */
+export const useDeleteTransactions = () =>
+  useWrite(async (ids: string[]) => {
+    let failed = 0
+    for (const id of ids) {
+      try {
+        await http.delete(`/transactions/${id}`)
+      } catch (error) {
+        // Chọn cả hai vế của một lần chuyển tiền: xoá vế đầu là vế kia đi theo.
+        if (!(error instanceof ApiError && error.status === 404)) failed++
+      }
+    }
+    return failed
+  })
+
 export interface TransferInput {
   /** Hai mã sinh sẵn, để gửi lại không thành hai lần chuyển. */
   outgoingId: string
@@ -151,4 +168,13 @@ export interface TransferInput {
   note?: string
 }
 
-export const useCreateTransfer = () => useWrite((input: TransferInput) => http.post("/transactions/transfer", input))
+/** Phí là một khoản chi riêng, ghi sau khi chuyển xong: phí hỏng thì nói riêng, đừng báo là chưa chuyển được tiền. */
+export const useCreateTransfer = () =>
+  useWrite(async ({ fee, ...input }: TransferInput & { fee?: TransactionInput & { id: string } }) => {
+    await http.post("/transactions/transfer", input)
+    if (!fee) return { feeFailed: false }
+    return http.post("/transactions", fee).then(
+      () => ({ feeFailed: false }),
+      () => ({ feeFailed: true }),
+    )
+  })

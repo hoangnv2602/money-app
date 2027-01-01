@@ -1,15 +1,17 @@
 "use client"
 
-import { LogOut, Pencil, Plus, Scale, UserPlus } from "lucide-react"
+import { ArrowDown, ArrowUp, LogOut, Pencil, Plus, Scale, UserPlus } from "lucide-react"
 import Link from "next/link"
 import { useState, type ReactNode } from "react"
+import { toast } from "sonner"
 import { Invitations, LeaveDialog, ShareDialog } from "@/modules/sharing"
 import { Empty, ProgressBar, QueryView } from "@/shared/components/states"
 import { PageHeader } from "@/shared/components/PageHeader"
+import { errorMessage } from "@/shared/lib/http"
 import { Button } from "@/shared/ui/button"
 import { OptionMenu } from "@/shared/ui/menu"
 import { formatMoney } from "@/shared/utils/money"
-import { isShared, useWallets, type Wallet } from "./wallets.api"
+import { isShared, useReorderWallets, useWallets, type Wallet } from "./wallets.api"
 import { TotalBalance } from "./TotalBalance"
 import { AdjustBalanceDialog } from "./AdjustBalanceDialog"
 import { WalletDialog } from "./WalletDialog"
@@ -17,8 +19,10 @@ import { WalletIcon } from "./WalletIcon"
 
 type Action = "edit" | "adjust" | "share" | "leave"
 type OnAction = (wallet: Wallet, action: Action) => void
+/** Đổi chỗ hai ví cạnh nhau trong cùng nhóm. */
+type OnSwap = (wallet: Wallet, other: Wallet) => void
 
-function WalletCard({ wallet, onAction }: { wallet: Wallet; onAction: OnAction }) {
+function WalletCard({ wallet, onAction, before, after, onSwap }: { wallet: Wallet; onAction: OnAction; before?: Wallet; after?: Wallet; onSwap?: OnSwap }) {
   const notes = [
     wallet.isDefault && "Mặc định",
     !wallet.isActive && "Đã lưu trữ",
@@ -64,6 +68,8 @@ function WalletCard({ wallet, onAction }: { wallet: Wallet; onAction: OnAction }
                 { label: "Sửa ví", icon: <Pencil />, onSelect: () => onAction(wallet, "edit") },
                 { label: "Điều chỉnh số dư", icon: <Scale />, onSelect: () => onAction(wallet, "adjust") },
                 { label: "Chia sẻ ví", icon: <UserPlus />, onSelect: () => onAction(wallet, "share") },
+                ...(onSwap && before ? [{ label: "Đưa lên trước", icon: <ArrowUp />, onSelect: () => onSwap(wallet, before) }] : []),
+                ...(onSwap && after ? [{ label: "Đưa ra sau", icon: <ArrowDown />, onSelect: () => onSwap(wallet, after) }] : []),
               ]
         }
       />
@@ -72,13 +78,13 @@ function WalletCard({ wallet, onAction }: { wallet: Wallet; onAction: OnAction }
   )
 }
 
-const Group = ({ title, wallets, onAction }: { title: string; wallets: Wallet[]; onAction: OnAction }) =>
+const Group = ({ title, wallets, onAction, onSwap }: { title: string; wallets: Wallet[]; onAction: OnAction; onSwap?: OnSwap }) =>
   wallets.length > 0 && (
     <section className="flex flex-col gap-2.5">
       <h2 className="text-xs font-bold tracking-wide text-muted uppercase">{title}</h2>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {wallets.map((wallet) => (
-          <WalletCard key={wallet.id} wallet={wallet} onAction={onAction} />
+        {wallets.map((wallet, index) => (
+          <WalletCard key={wallet.id} wallet={wallet} onAction={onAction} before={wallets[index - 1]} after={wallets[index + 1]} onSwap={onSwap} />
         ))}
       </div>
     </section>
@@ -90,6 +96,7 @@ export function WalletsPage({ actions }: { actions?: ReactNode }) {
   const [target, setTarget] = useState<{ wallet?: Wallet; action: Action } | null>(null)
   const act: OnAction = (wallet, action) => setTarget({ wallet, action })
   const close = () => setTarget(null)
+  const reorder = useReorderWallets()
   return (
     <>
       <PageHeader title="Ví của tôi">
@@ -105,11 +112,16 @@ export function WalletsPage({ actions }: { actions?: ReactNode }) {
           {(wallets) => {
             const own = wallets.filter((wallet) => !isShared(wallet))
             const active = own.filter((wallet) => wallet.isActive)
+            const swap: OnSwap = (wallet, other) => {
+              if (reorder.isPending) return
+              const moved = active.map((item) => (item.id === wallet.id ? other : item.id === other.id ? wallet : item))
+              reorder.mutate(moved, { onError: (error) => toast.error(errorMessage(error)) })
+            }
             return (
               <>
                 {own.length === 0 && <Empty>Chưa có ví nào. Bấm Thêm ví để tạo ví đầu tiên.</Empty>}
-                <Group title="Tính vào tổng" wallets={active.filter((wallet) => !wallet.excludeFromTotal)} onAction={act} />
-                <Group title="Không tính vào tổng" wallets={active.filter((wallet) => wallet.excludeFromTotal)} onAction={act} />
+                <Group title="Tính vào tổng" wallets={active.filter((wallet) => !wallet.excludeFromTotal)} onAction={act} onSwap={swap} />
+                <Group title="Không tính vào tổng" wallets={active.filter((wallet) => wallet.excludeFromTotal)} onAction={act} onSwap={swap} />
                 <Group title="Ví người khác chia sẻ" wallets={wallets.filter(isShared)} onAction={act} />
                 <Group title="Đã lưu trữ" wallets={own.filter((wallet) => !wallet.isActive)} onAction={act} />
               </>

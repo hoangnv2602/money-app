@@ -427,14 +427,14 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: hasText && !_saving ? _editMore : null,
-                      child: Text(l10n.quickEntryEditMore),
+                      child: FittedBox(fit: BoxFit.scaleDown, child: Text(l10n.quickEntryEditMore)),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: ElevatedButton(
                       onPressed: canSave ? _save : null,
-                      child: Text(l10n.save),
+                      child: FittedBox(fit: BoxFit.scaleDown, child: Text(l10n.save)),
                     ),
                   ),
                 ],

@@ -32,6 +32,12 @@ class QuickEntryLanguage {
 
   /// "上周三" là thứ Tư của tuần trước, không phải thứ Tư gần nhất.
   final String lastWeek;
+
+  /// "március 14.": tháng đứng trước ngày.
+  final bool monthFirst;
+
+  /// Đưa tên người về dạng gốc: "Annának" bỏ đuôi còn "Anná", tên thật là "Anna".
+  final List<List<String>> nameFix;
   final Map<String, List<String>> keywords;
 
   const QuickEntryLanguage({
@@ -51,5 +57,7 @@ class QuickEntryLanguage {
     this.joined = false,
     this.dayTail = '',
     this.lastWeek = '',
+    this.monthFirst = false,
+    this.nameFix = const [],
   });
 }

@@ -2266,11 +2266,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get quickEntry => 'Snabbinmatning';
 
   @override
-  String get quickEntryHint => 't.ex. coffee 4.50';
+  String get quickEntryHint => 't.ex. kaffe 45';
 
   @override
   String get quickEntryExamples =>
-      'Skriv en rad med ett belopp så väljer appen kategori:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'Skriv en rad med ett belopp så väljer appen kategori:\n• lunch 120 igår\n• bensin 600 i måndags\n• lånade ut 200 till Anna';
 
   @override
   String get quickEntryNoAmount => 'Inget belopp än';

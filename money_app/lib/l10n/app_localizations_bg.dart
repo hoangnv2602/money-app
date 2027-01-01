@@ -2268,11 +2268,11 @@ class AppLocalizationsBg extends AppLocalizations {
   String get quickEntry => 'Бързо въвеждане';
 
   @override
-  String get quickEntryHint => 'напр. coffee 4.50';
+  String get quickEntryHint => 'напр. кафе 2,50';
 
   @override
   String get quickEntryExamples =>
-      'Напишете ред със сума и приложението избира категорията:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'Напишете ред със сума и приложението избира категорията:\n• обяд 8 вчера\n• бензин 50 в понеделник\n• дадох назаем на Иван 50';
 
   @override
   String get quickEntryNoAmount => 'Още няма сума';

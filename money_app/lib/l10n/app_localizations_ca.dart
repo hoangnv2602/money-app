@@ -2280,11 +2280,11 @@ class AppLocalizationsCa extends AppLocalizations {
   String get quickEntry => 'Entrada ràpida';
 
   @override
-  String get quickEntryHint => 'p. ex. coffee 4.50';
+  String get quickEntryHint => 'p. ex. cafè 1,50';
 
   @override
   String get quickEntryExamples =>
-      'Escriu una línia amb un import i l\'app tria la categoria:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'Escriu una línia amb un import i l\'app tria la categoria:\n• dinar 12 ahir\n• benzina 40 dilluns\n• deixat 20 a Anna';
 
   @override
   String get quickEntryNoAmount => 'Encara no hi ha cap import';

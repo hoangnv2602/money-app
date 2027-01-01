@@ -4,15 +4,54 @@ class VietnameseText {
   const VietnameseText._();
 
   static const _groups = {
-    'a': 'àáảãạăằắẳẵặâầấẩẫậäå',
-    'e': 'èéẻẽẹêềếểễệë',
-    'i': 'ìíỉĩịîï',
-    'o': 'òóỏõọôồốổỗộơờớởỡợö',
-    'u': 'ùúủũụưừứửữựüû',
-    'y': 'ỳýỷỹỵ',
-    'd': 'đ',
-    'c': 'ç',
-    'n': 'ñ',
+    'a': 'àáâãäåāăąǎǟǡǻȁȃȧḁạảấầẩẫậắằẳẵặ',
+    'b': 'ḃḅḇ',
+    'c': 'çćĉċčḉ',
+    'd': 'ďḋḍḏḑḓđ',
+    'e': 'èéêëēĕėęěȅȇȩḕḗḙḛḝẹẻẽếềểễệ',
+    'f': 'ḟ',
+    'g': 'ĝğġģǧǵḡ',
+    'h': 'ĥȟḣḥḧḩḫẖ',
+    'i': 'ìíîïĩīĭįǐȉȋḭḯỉịı',
+    'j': 'ĵǰ',
+    'k': 'ķǩḱḳḵ',
+    'l': 'ĺļľḷḹḻḽł',
+    'm': 'ḿṁṃ',
+    'n': 'ñńņňǹṅṇṉṋ',
+    'o': 'òóôõöōŏőơǒǫǭȍȏȫȭȯȱṍṏṑṓọỏốồổỗộớờởỡợø',
+    'p': 'ṕṗ',
+    'r': 'ŕŗřȑȓṙṛṝṟ',
+    's': 'śŝşšșṡṣṥṧṩ',
+    't': 'ţťțṫṭṯṱẗ',
+    'u': 'ùúûüũūŭůűųưǔǖǘǚǜȕȗṳṵṷṹṻụủứừửữự',
+    'v': 'ṽṿ',
+    'w': 'ŵẁẃẅẇẉẘ',
+    'x': 'ẋẍ',
+    'y': 'ýÿŷȳẏẙỳỵỷỹ',
+    'z': 'źżžẑẓẕ',
+    'æ': 'ǣǽ',
+    'ø': 'ǿ',
+    'ſ': 'ẛ',
+    'ʒ': 'ǯ',
+    'ʹ': 'ʹ',
+    'α': 'ά',
+    'ε': 'έ',
+    'η': 'ή',
+    'ι': 'ΐίϊ',
+    'ο': 'ό',
+    'υ': 'ΰϋύ',
+    'ω': 'ώ',
+    'ϒ': 'ϓϔ',
+    'г': 'ѓ',
+    'е': 'ѐё',
+    'и': 'йѝ',
+    'к': 'ќ',
+    'у': 'ў',
+    'і': 'ї',
+    'ا': 'آأإ',
+    'ه': 'ة',
+    'و': 'ؤ',
+    'ي': 'ئى',
   };
 
   static final _plain = {
@@ -21,10 +60,21 @@ class VietnameseText {
   };
 
   static String fold(String text) =>
-      text.toLowerCase().split('').map((c) => _plain[c] ?? c).join();
+      text.toLowerCase().replaceAll(_marks, '').split('').map((c) => _plain[c] ?? c).join();
+
+  /// Dấu đứng riêng một ký tự: "İ" của tiếng Thổ viết thường ra hai ký tự, tiếng Ả Rập có dấu nguyên âm.
+  static final _marks = RegExp('[\u0300-\u036f\u064b-\u065f\u0670]');
+
+  /// Mạo từ, giới từ viết dính đầu từ: "הקפה", "بالكهرباء".
+  static String _prefixOf(String needle) => RegExp('[\u0590-\u05ff]').hasMatch(needle)
+      ? '[הבלומשכ]{0,2}'
+      : RegExp('[\u0600-\u06ff]').hasMatch(needle)
+          ? '(?:[وفبكل]?ال|لل|[وبل])?'
+          : '';
 
   static final _joinedScript = RegExp('[\u0e00-\u0e7f\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]');
 
+  /// Từ khoá kết thúc bằng `*` là gốc từ: "продукт*" khớp "продукты".
   static bool containsPhrase(String text, String phrase, {bool ignoreAccents = false}) {
     // Nhật, Trung, Hàn, Thái viết liền hoặc dính trợ từ, không có ranh giới từ.
     if (_joinedScript.hasMatch(phrase)) return text.toLowerCase().contains(phrase.toLowerCase().trim());
@@ -34,9 +84,12 @@ class VietnameseText {
     if (fold(haystack) == haystack) needle = fold(needle);
     if (needle.isEmpty) return false;
 
+    final isStem = ignoreAccents && needle.endsWith('*');
+    if (isStem) needle = needle.substring(0, needle.length - 1);
     // Tiếng châu Âu thì nhận cả số nhiều: "2 cafés".
     return RegExp(
-      '(?<![\\p{L}\\d])${RegExp.escape(needle)}${ignoreAccents ? '(?:e?s)?' : ''}(?![\\p{L}\\d])',
+      '(?<![\\p{L}\\d])${ignoreAccents ? _prefixOf(needle) : ''}${RegExp.escape(needle)}'
+      '${isStem ? r'\p{L}*' : ignoreAccents ? '(?:e?s)?' : ''}(?![\\p{L}\\d])',
       unicode: true,
     ).hasMatch(haystack);
   }

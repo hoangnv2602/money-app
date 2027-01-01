@@ -2318,11 +2318,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quickEntry => 'إدخال سريع';
 
   @override
-  String get quickEntryHint => 'مثال: coffee 4.50';
+  String get quickEntryHint => 'مثال: قهوة 15';
 
   @override
   String get quickEntryExamples =>
-      'عند كتابة سطر فيه مبلغ، يختار التطبيق الفئة:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'عند كتابة سطر فيه مبلغ، يختار التطبيق الفئة:\n• غداء 40 أمس\n• بنزين 100 يوم الاثنين\n• أقرضت أحمد 200';
 
   @override
   String get quickEntryNoAmount => 'لا يوجد مبلغ بعد';

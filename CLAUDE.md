@@ -154,9 +154,9 @@ cho cả ba dự án. Thêm hay đổi một câu tiếng Anh thì `node i18n/bu
 `node i18n/build.mjs` sinh lại `web-app/src/messages`, `app_<mã>.arb`, `translated_names.dart` và `Localization/Messages` bên API (đừng
 sửa tay các file đó), cuối cùng `flutter gen-l10n`. Thiếu câu nào thì câu đó hiện tiếng Anh và `yarn test` bên web báo đỏ.
 
-Ghi nhanh hiểu tiếng Việt, Anh, Tây Ban Nha, Bồ Đào Nha, Pháp, Đức, Ý, Indonesia, Nhật, Hàn, Trung, Thái, và ký hiệu tiền của mọi loại
-tiền app hỗ trợ. Từ vựng (trừ Việt, Anh) và bảng ký hiệu tiền nằm ở
-`i18n/quick-entry/languages.json`, câu thử ở `cases.json` và `currency-cases.json` (chọn ví theo loại tiền) cạnh đó; app và web đọc chung hai file này. Thêm thứ tiếng thì thêm vào hai file,
+Ghi nhanh hiểu đủ 29 thứ tiếng và ký hiệu tiền của mọi loại tiền app hỗ trợ. Từ vựng (trừ Việt, Anh) và bảng ký hiệu tiền nằm ở
+`i18n/quick-entry/languages.json`, câu thử ở `cases.json` và `currency-cases.json` (chọn ví theo loại tiền) cạnh đó; app và web đọc chung.
+Từ khoá kết thúc bằng `*` là gốc từ, dùng cho tiếng có biến đuôi; đừng để gốc quá ngắn ("gr*" trúng cả "gruszki"). Sửa từ vựng thì thêm câu thử,
 chạy `node i18n/build.mjs`, và đổi câu ví dụ trong `i18n/<mã>.json` sang thứ tiếng đó.
 
 Mỗi câu phải viết trọn, đừng ghép từ mảnh đã dịch ("hạn " + "sau 2 ngày"): tiếng khác đảo trật tự và chia từ khác. Câu có số đếm thì

@@ -2259,11 +2259,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get quickEntry => 'Hızlı giriş';
 
   @override
-  String get quickEntryHint => 'örn. coffee 4.50';
+  String get quickEntryHint => 'örn. kahve 85';
 
   @override
   String get quickEntryExamples =>
-      'Tutar içeren bir satır yazın, kategoriyi uygulama seçsin:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'Tutar içeren bir satır yazın, kategoriyi uygulama seçsin:\n• dün öğle yemeği 250\n• benzin 1500 pazartesi\n• Ali\'ye 500 borç verdim';
 
   @override
   String get quickEntryNoAmount => 'Henüz tutar yok';

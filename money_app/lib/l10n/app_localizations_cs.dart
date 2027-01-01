@@ -2296,11 +2296,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get quickEntry => 'Rychlý zápis';
 
   @override
-  String get quickEntryHint => 'např. coffee 4.50';
+  String get quickEntryHint => 'např. káva 65';
 
   @override
   String get quickEntryExamples =>
-      'Napište řádek s částkou a aplikace vybere kategorii:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'Napište řádek s částkou a aplikace vybere kategorii:\n• oběd 180 včera\n• benzin 900 v pondělí\n• půjčeno Petr 500';
 
   @override
   String get quickEntryNoAmount => 'Zatím bez částky';

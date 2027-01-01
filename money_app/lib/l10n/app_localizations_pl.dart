@@ -2297,11 +2297,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get quickEntry => 'Szybki wpis';
 
   @override
-  String get quickEntryHint => 'np. coffee 4.50';
+  String get quickEntryHint => 'np. kawa 12';
 
   @override
   String get quickEntryExamples =>
-      'Wpisz wiersz z kwotą, a aplikacja dobierze kategorię:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'Wpisz wiersz z kwotą, a aplikacja dobierze kategorię:\n• obiad 35 wczoraj\n• paliwo 200 w poniedziałek\n• pożyczyłem Anna 100';
 
   @override
   String get quickEntryNoAmount => 'Brak kwoty';

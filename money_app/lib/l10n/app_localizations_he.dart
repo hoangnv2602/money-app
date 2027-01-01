@@ -2266,11 +2266,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get quickEntry => 'הזנה מהירה';
 
   @override
-  String get quickEntryHint => 'למשל: coffee 4.50';
+  String get quickEntryHint => 'למשל: קפה 15';
 
   @override
   String get quickEntryExamples =>
-      'כותבים שורה עם סכום והאפליקציה בוחרת את הקטגוריה:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'כותבים שורה עם סכום והאפליקציה בוחרת את הקטגוריה:\n• ארוחת צהריים 55 אתמול\n• דלק 200 ביום שני\n• הלוויתי לדני 100';
 
   @override
   String get quickEntryNoAmount => 'אין עדיין סכום';

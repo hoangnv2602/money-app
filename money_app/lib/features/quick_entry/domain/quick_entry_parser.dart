@@ -65,7 +65,8 @@ class QuickEntryParser {
     bool monthFirst = false,
     String? language,
   }) {
-    final local = LocalEntryRules.of(language ?? appText.localeName);
+    final code = language ?? appText.localeName;
+    final local = LocalEntryRules.of(code);
     // Bỏ ngày trước: "15/12" mà đọc sau thì 12 bị coi là số tiền.
     final (withoutDate, date) = _takeDate(local?.prepare(text) ?? text, now, monthFirst, local);
     final (rest, amount, currencies) = _takeAmount(withoutDate, currency, local);
@@ -81,14 +82,14 @@ class QuickEntryParser {
           amount: amount,
           currencies: currencies,
           date: date,
-          note: _capitalize(note),
+          note: _capitalize(note, code),
           debtCategory: category,
-          person: person.split(' ').map(_capitalize).join(' '),
+          person: (local?.nameOf(person) ?? person).split(' ').map((part) => _capitalize(part, code)).join(' '),
         );
       }
     }
 
-    return QuickEntry(amount: amount, currencies: currencies, date: date, note: _capitalize(note));
+    return QuickEntry(amount: amount, currencies: currencies, date: date, note: _capitalize(note, code));
   }
 
   static final _typedCurrencies = [
@@ -118,8 +119,10 @@ class QuickEntryParser {
     );
   }
 
-  static String _capitalize(String text) =>
-      text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+  /// Tiếng Thổ: "i" viết hoa là "İ".
+  static String _capitalize(String text, String language) => text.isEmpty
+      ? text
+      : (language == 'tr' && text[0] == 'i' ? 'İ' : text[0].toUpperCase()) + text.substring(1);
 
   static (String, DateTime) _takeDate(
     String text,

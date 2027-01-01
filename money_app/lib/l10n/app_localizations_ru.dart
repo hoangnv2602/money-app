@@ -2296,11 +2296,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get quickEntry => 'Быстрый ввод';
 
   @override
-  String get quickEntryHint => 'например: coffee 4.50';
+  String get quickEntryHint => 'например: кофе 250';
 
   @override
   String get quickEntryExamples =>
-      'Введите строку с суммой, и приложение подберёт категорию:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'Введите строку с суммой, и приложение подберёт категорию:\n• обед 450 вчера\n• бензин 2000 в понедельник\n• одолжил Иван 1000';
 
   @override
   String get quickEntryNoAmount => 'Суммы пока нет';

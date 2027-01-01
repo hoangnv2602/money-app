@@ -56,6 +56,24 @@
     ["ja", ["USD", "JPY"], false, "JPY", "家賃8万円", 80000, "JPY", null],
     ["it", ["CHF", "EUR"], false, "EUR", "pranzo 15 euro", 15, "EUR", null],
     ["vi", ["VND"], false, "VND", "cà phê 40 chf", 40, "VND", "CHF"],
-    ["en", ["USD"], false, "USD", "2 pens 5", 5, "USD", null]
+    ["en", ["USD"], false, "USD", "2 pens 5", 5, "USD", null],
+    ["he", ["USD", "ILS"], false, "ILS", "שכר דירה 4,500 ש\"ח", 4500, "ILS", null],
+    ["he", ["ILS"], false, "ILS", "קפה 5 דולר", 5, "ILS", "USD"],
+    ["ar", ["USD", "SAR"], false, "SAR", "قهوة ١٥ ريال", 15, "SAR", null],
+    ["ar", ["AED"], false, "AED", "قهوة 15 جنيه", 15, "AED", "EGP"],
+    ["ru", ["USD", "RUB"], false, "RUB", "такси 2 тысячи рублей", 2000, "RUB", null],
+    ["ru", ["RUB"], false, "RUB", "отель 50 долларов", 50, "RUB", "USD"],
+    ["uk", ["USD", "UAH"], false, "UAH", "кава 65 гривень", 65, "UAH", null],
+    ["sr", ["EUR", "RSD"], false, "RSD", "кафа 180 динара", 180, "RSD", null],
+    ["pl", ["EUR", "PLN"], false, "PLN", "czynsz 2 500 zł", 2500, "PLN", null],
+    ["cs", ["EUR", "CZK"], false, "CZK", "oběd 180 korun", 180, "CZK", null],
+    ["sk", ["CZK"], false, "CZK", "káva 2,50 eur", 2.5, "CZK", "EUR"],
+    ["hu", ["EUR", "HUF"], false, "HUF", "ebéd 2 500 Ft", 2500, "HUF", null],
+    ["ro", ["EUR", "RON"], false, "RON", "cafea 12 lei", 12, "RON", null],
+    ["tr", ["EUR", "TRY"], false, "TRY", "kira 15 bin lira", 15000, "TRY", null],
+    ["bg", ["RON"], false, "EUR", "кафе 2,50 евро", 2.5, "RON", "EUR"],
+    ["el", ["USD"], false, "EUR", "καφές 3,50 ευρώ", 3.5, "USD", "EUR"],
+    ["sv", ["EUR", "SEK"], false, "SEK", "hyra 8 500 kronor", 8500, "SEK", null],
+    ["nl", ["USD", "EUR"], false, "EUR", "koffie € 3,50", 3.5, "EUR", null]
   ]
 }

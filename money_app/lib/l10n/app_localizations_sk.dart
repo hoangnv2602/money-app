@@ -2300,11 +2300,11 @@ class AppLocalizationsSk extends AppLocalizations {
   String get quickEntry => 'Rýchly zápis';
 
   @override
-  String get quickEntryHint => 'napr. coffee 4.50';
+  String get quickEntryHint => 'napr. káva 2,50';
 
   @override
   String get quickEntryExamples =>
-      'Napíšte riadok so sumou a aplikácia vyberie kategóriu:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'Napíšte riadok so sumou a aplikácia vyberie kategóriu:\n• obed 7 včera\n• benzín 40 v pondelok\n• požičané Peter 50';
 
   @override
   String get quickEntryNoAmount => 'Zatiaľ bez sumy';

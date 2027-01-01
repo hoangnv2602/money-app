@@ -2284,11 +2284,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get quickEntry => 'Adăugare rapidă';
 
   @override
-  String get quickEntryHint => 'de ex. coffee 4.50';
+  String get quickEntryHint => 'de ex. cafea 12';
 
   @override
   String get quickEntryExamples =>
-      'Scrie un rând cu o sumă și aplicația alege categoria:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'Scrie un rând cu o sumă și aplicația alege categoria:\n• prânz 35 ieri\n• benzină 200 luni\n• împrumutat 100 lui Andrei';
 
   @override
   String get quickEntryNoAmount => 'Nicio sumă încă';

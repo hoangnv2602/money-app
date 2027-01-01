@@ -2272,11 +2272,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get quickEntry => 'Gyors bevitel';
 
   @override
-  String get quickEntryHint => 'pl. coffee 4.50';
+  String get quickEntryHint => 'pl. kávé 800';
 
   @override
   String get quickEntryExamples =>
-      'Írj be egy sort összeggel, és az app kiválasztja a kategóriát:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'Írj be egy sort összeggel, és az app kiválasztja a kategóriát:\n• ebéd 2500 tegnap\n• benzin 15000 hétfőn\n• kölcsönadtam Péternek 5000';
 
   @override
   String get quickEntryNoAmount => 'Még nincs összeg';

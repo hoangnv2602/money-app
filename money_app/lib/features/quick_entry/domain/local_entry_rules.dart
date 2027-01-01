@@ -7,6 +7,7 @@ class LocalEntryRules {
   final List<(RegExp, int)> _days;
   final RegExp _weekday;
   final RegExp? _monthName;
+  final RegExp? _monthDay;
   final RegExp _dayMonth;
   final RegExp? _dotted;
   final RegExp _amount;
@@ -20,6 +21,7 @@ class LocalEntryRules {
     this._days,
     this._weekday,
     this._monthName,
+    this._monthDay,
     this._dayMonth,
     this._dotted,
     this._amount,
@@ -89,6 +91,9 @@ class LocalEntryRules {
               '$start$before(?<!\\d)(\\d{1,2})(?:er|\\.|º)?$gap(?:de\\s+)?(?:${anyOf(data.months)})'
               '(?:$gap(?:de\\s+)?(2[05]\\d{2}))?$end',
             ),
+      data.monthFirst
+          ? _regex('$start(?:${anyOf(data.months)})\\s+(\\d{1,2})(?:\\.|-?\\p{L}{2,3}(?!\\p{L}))?$end')
+          : null,
       _regex('(?<![$letter\\d/.,])$before(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}))?(?![$letter\\d/])'),
       data.dotted ? _regex('$_start$before(\\d{1,2})\\.(\\d{1,2})\\.(\\d{4})?(?!\\d)') : null,
       data.joined ? _joinedAmount(data) : _regex(
@@ -103,12 +108,11 @@ class LocalEntryRules {
     );
   }
 
-  /// Chữ số và ký hiệu của bàn phím châu Á: "８５０", "๘๕๐" thành "850".
-  String prepare(String text) => !language.joined
-      ? text
-      : String.fromCharCodes([
+  /// Chữ số và ký hiệu của bàn phím châu Á, Ả Rập: "８５０", "๘๕๐", "٨٥٠" thành "850".
+  String prepare(String text) => String.fromCharCodes([
           for (final code in text.runes)
-            if (code >= 0xff01 && code <= 0xff5e)
+            if (!_isMark(code))
+              if (code >= 0xff01 && code <= 0xff5e)
               code - 0xfee0
             else if (code == 0xffe5)
               0xa5
@@ -120,9 +124,25 @@ class LocalEntryRules {
               0x2e
             else if (code >= 0xe50 && code <= 0xe59)
               code - 0xe50 + 0x30
+            else if ((code >= 0x660 && code <= 0x669) || (code >= 0x6f0 && code <= 0x6f9))
+              code % 16 + 0x30
+            else if (code == 0x66b)
+              0x2e
+            else if (code == 0x66c || code == 0x60c)
+              0x2c
             else
               code,
-        ]);
+        ]).replaceAllMapped(_gluedPreposition, (m) => '${m[1]} ');
+
+  /// Ký tự ẩn chỉ hướng viết, bàn phím Ả Rập và Do Thái hay chèn vào.
+  static bool _isMark(int code) =>
+      code == 0x200e || code == 0x200f || (code >= 0x2066 && code <= 0x2069);
+
+  /// "ב50", "ب300": giới từ viết dính vào số.
+  static final _gluedPreposition = _regex(r'(?<!\p{L})([בب])-?(?=\d)');
+
+  String nameOf(String name) =>
+      language.nameFix.fold(name, (text, fix) => text.replaceFirst(_regex(fix[0]), fix[1]));
 
   String without(String text, Match match) =>
       text.replaceRange(match.start, match.end, language.joined ? '' : ' ');
@@ -163,6 +183,10 @@ class LocalEntryRules {
       final match = _eastAsianDate.firstMatch(text);
       if (match == null) return (null, null);
       return (match, calendarDay(int.parse(match.group(3) ?? match.group(4)!), int.parse(match.group(2)!), match.group(1)));
+    }
+    if (_monthDay?.firstMatch(text) case final match?) {
+      final date = calendarDay(int.parse(match.group(13)!), _firstGroup(match, 1, 12), null);
+      if (date != null) return (match, date);
     }
     if (_monthName.firstMatch(text) case final match?) {
       return (match, calendarDay(int.parse(match.group(1)!), _firstGroup(match, 2, 12), match.group(14)));

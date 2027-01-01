@@ -255,5 +255,239 @@
       ["還小明300元", 300, "2026-12-31", "還小明", "Trả nợ", "小明"],
       ["計程車 250 週一", 250, "2026-12-28", "計程車", "Di chuyển", null]
     ]
+  },
+  "nl": {
+    "currency": "EUR",
+    "cases": [
+      ["koffie 3,50 € gisteren", 3.5, "2026-12-30", "Koffie", "Ăn uống", null],
+      ["lunch 12 gisteren", 12, "2026-12-30", "Lunch", "Ăn uống", null],
+      ["tanken 60 op maandag", 60, "2026-12-28", "Tanken", "Di chuyển", null],
+      ["20 aan Anna geleend", 20, "2026-12-31", "Aan Anna geleend", "Cho vay", "Anna"],
+      ["huur 1.250 €", 1250, "2026-12-31", "Huur", "Nhà cửa", null],
+      ["boodschappen 62,30 eergisteren", 62.3, "2026-12-29", "Boodschappen", "Đi chợ", null],
+      ["dokter 20 op 14 maart", 20, "2026-03-14", "Dokter", "Sức khoẻ", null],
+      ["van Paul 50 geleend", 50, "2026-12-31", "Van Paul geleend", "Đi vay", "Paul"],
+      ["Anna heeft 20 terugbetaald", 20, "2026-12-31", "Anna heeft terugbetaald", "Thu nợ", "Anna"]
+    ]
+  },
+  "sv": {
+    "currency": "SEK",
+    "cases": [
+      ["kaffe 45 kr igår", 45, "2026-12-30", "Kaffe", "Ăn uống", null],
+      ["lunch 120 igår", 120, "2026-12-30", "Lunch", "Ăn uống", null],
+      ["bensin 600 i måndags", 600, "2026-12-28", "Bensin", "Di chuyển", null],
+      ["lånade ut 200 till Anna", 200, "2026-12-31", "Lånade ut till Anna", "Cho vay", "Anna"],
+      ["hyra 8 500 kr", 8500, "2026-12-31", "Hyra", "Nhà cửa", null],
+      ["handla mat 450 i förrgår", 450, "2026-12-29", "Handla mat", "Đi chợ", null],
+      ["läkare 200 14 mars", 200, "2026-03-14", "Läkare", "Sức khoẻ", null],
+      ["lånade 500 av Erik", 500, "2026-12-31", "Lånade av Erik", "Đi vay", "Erik"]
+    ]
+  },
+  "ca": {
+    "currency": "EUR",
+    "cases": [
+      ["cafè 1,50 € ahir", 1.5, "2026-12-30", "Cafè", "Ăn uống", null],
+      ["dinar 12 ahir", 12, "2026-12-30", "Dinar", "Ăn uống", null],
+      ["benzina 40 dilluns", 40, "2026-12-28", "Benzina", "Di chuyển", null],
+      ["deixat 20 a Anna", 20, "2026-12-31", "Deixat a Anna", "Cho vay", "Anna"],
+      ["lloguer 1.250 €", 1250, "2026-12-31", "Lloguer", "Nhà cửa", null],
+      ["farmàcia 12 el 14 d'abril", 12, "2026-04-14", "Farmàcia", "Sức khoẻ", null],
+      ["l'Anna m'ha tornat 20", 20, "2026-12-31", "L'Anna m'ha tornat", "Thu nợ", "Anna"]
+    ]
+  },
+  "ro": {
+    "currency": "RON",
+    "cases": [
+      ["cafea 12 lei ieri", 12, "2026-12-30", "Cafea", "Ăn uống", null],
+      ["prânz 35 ieri", 35, "2026-12-30", "Prânz", "Ăn uống", null],
+      ["benzină 200 luni", 200, "2026-12-28", "Benzină", "Di chuyển", null],
+      ["împrumutat 100 lui Andrei", 100, "2026-12-31", "Împrumutat lui Andrei", "Cho vay", "Andrei"],
+      ["chirie 1.800 lei", 1800, "2026-12-31", "Chirie", "Nhà cửa", null],
+      ["mașină 15 mii de lei", 15000, "2026-12-31", "Mașină", null, null],
+      ["abonament 3 luni 100", 100, "2026-12-31", "Abonament 3 luni", "Hoá đơn & Tiện ích", null],
+      ["cumparaturi 150 alaltaieri", 150, "2026-12-29", "Cumparaturi", "Đi chợ", null],
+      ["doctor 200 14 martie", 200, "2026-03-14", "Doctor", "Sức khoẻ", null]
+    ]
+  },
+  "pl": {
+    "currency": "PLN",
+    "cases": [
+      ["kawa 12 zł wczoraj", 12, "2026-12-30", "Kawa", "Ăn uống", null],
+      ["obiad 35 wczoraj", 35, "2026-12-30", "Obiad", "Ăn uống", null],
+      ["paliwo 200 w poniedziałek", 200, "2026-12-28", "Paliwo", "Di chuyển", null],
+      ["pożyczyłem Anna 100", 100, "2026-12-31", "Pożyczyłem Anna", "Cho vay", "Anna"],
+      ["czynsz 2 500 zł", 2500, "2026-12-31", "Czynsz", "Nhà cửa", null],
+      ["zakupy w Biedronce 120 przedwczoraj", 120, "2026-12-29", "Zakupy w Biedronce", "Đi chợ", null],
+      ["lekarz 200 14 marca", 200, "2026-03-14", "Lekarz", "Sức khoẻ", null],
+      ["kino 30 w zeszły czwartek", 30, "2026-12-24", "Kino", "Giải trí", null],
+      ["auto 15 tys zł", 15000, "2026-12-31", "Auto", null, null],
+      ["sroda obiad 20", 20, "2026-12-30", "Obiad", "Ăn uống", null],
+      ["Anna oddała mi 100", 100, "2026-12-31", "Anna oddała mi", "Thu nợ", "Anna"],
+      ["gruszki 8", 8, "2026-12-31", "Gruszki", null, null]
+    ]
+  },
+  "cs": {
+    "currency": "CZK",
+    "cases": [
+      ["káva 65 Kč včera", 65, "2026-12-30", "Káva", "Ăn uống", null],
+      ["oběd 180 včera", 180, "2026-12-30", "Oběd", "Ăn uống", null],
+      ["benzin 900 v pondělí", 900, "2026-12-28", "Benzin", "Di chuyển", null],
+      ["půjčeno Petr 500", 500, "2026-12-31", "Půjčeno Petr", "Cho vay", "Petr"],
+      ["nájem 12 500 Kč", 12500, "2026-12-31", "Nájem", "Nhà cửa", null],
+      ["nakup potravin 450 predevcirem", 450, "2026-12-29", "Nakup potravin", "Đi chợ", null],
+      ["lékař 300 14. března", 300, "2026-03-14", "Lékař", "Sức khoẻ", null],
+      ["Petr mi vrátil 500", 500, "2026-12-31", "Petr mi vrátil", "Thu nợ", "Petr"],
+      ["botanická zahrada 120", 120, "2026-12-31", "Botanická zahrada", null, null]
+    ]
+  },
+  "sk": {
+    "currency": "EUR",
+    "cases": [
+      ["káva 2,50 € včera", 2.5, "2026-12-30", "Káva", "Ăn uống", null],
+      ["obed 7 včera", 7, "2026-12-30", "Obed", "Ăn uống", null],
+      ["benzín 40 v pondelok", 40, "2026-12-28", "Benzín", "Di chuyển", null],
+      ["požičané Peter 50", 50, "2026-12-31", "Požičané Peter", "Cho vay", "Peter"],
+      ["nájom 650 €", 650, "2026-12-31", "Nájom", "Nhà cửa", null],
+      ["potraviny 45,20 predvčerom", 45.2, "2026-12-29", "Potraviny", "Đi chợ", null],
+      ["lieky 12 14. marca", 12, "2026-03-14", "Lieky", "Sức khoẻ", null],
+      ["Peter mi vrátil 50", 50, "2026-12-31", "Peter mi vrátil", "Thu nợ", "Peter"]
+    ]
+  },
+  "hu": {
+    "currency": "HUF",
+    "cases": [
+      ["kávé 800 Ft tegnap", 800, "2026-12-30", "Kávé", "Ăn uống", null],
+      ["ebéd 2500 tegnap", 2500, "2026-12-30", "Ebéd", "Ăn uống", null],
+      ["benzin 15000 hétfőn", 15000, "2026-12-28", "Benzin", "Di chuyển", null],
+      ["kölcsönadtam Péternek 5000", 5000, "2026-12-31", "Kölcsönadtam Péternek", "Cho vay", "Péter"],
+      ["albérlet 150 ezer Ft", 150000, "2026-12-31", "Albérlet", "Nhà cửa", null],
+      ["bevásárlás 12 500 Ft tegnapelőtt", 12500, "2026-12-29", "Bevásárlás", "Đi chợ", null],
+      ["gyógyszer 3000 március 14.", 3000, "2026-03-14", "Gyógyszer", "Sức khoẻ", null],
+      ["kölcsönadtam Annának 5000", 5000, "2026-12-31", "Kölcsönadtam Annának", "Cho vay", "Anna"],
+      ["Annától kölcsönkértem 5000", 5000, "2026-12-31", "Annától kölcsönkértem", "Đi vay", "Anna"],
+      ["Péter visszaadta 5000", 5000, "2026-12-31", "Péter visszaadta", "Thu nợ", "Péter"]
+    ]
+  },
+  "tr": {
+    "currency": "TRY",
+    "cases": [
+      ["dün kahve 85 TL", 85, "2026-12-30", "Kahve", "Ăn uống", null],
+      ["dün öğle yemeği 250", 250, "2026-12-30", "Öğle yemeği", "Ăn uống", null],
+      ["benzin 1500 pazartesi", 1500, "2026-12-28", "Benzin", "Di chuyển", null],
+      ["Ali'ye 500 borç verdim", 500, "2026-12-31", "Ali'ye borç verdim", "Cho vay", "Ali"],
+      ["kira 15 bin TL", 15000, "2026-12-31", "Kira", "Nhà cửa", null],
+      ["market 1.250,50 önceki gün", 1250.5, "2026-12-29", "Market", "Đi chợ", null],
+      ["ilaç 300 14 Mart", 300, "2026-03-14", "İlaç", "Sức khoẻ", null],
+      ["pazar alışverişi 400", 400, "2026-12-31", "Pazar alışverişi", "Đi chợ", null],
+      ["Ali'den 500 borç aldım", 500, "2026-12-31", "Ali'den borç aldım", "Đi vay", "Ali"],
+      ["Ali borcunu ödedi 500", 500, "2026-12-31", "Ali borcunu ödedi", "Thu nợ", "Ali"]
+    ]
+  },
+  "ru": {
+    "currency": "RUB",
+    "cases": [
+      ["кофе 250 ₽ вчера", 250, "2026-12-30", "Кофе", "Ăn uống", null],
+      ["обед 450 вчера", 450, "2026-12-30", "Обед", "Ăn uống", null],
+      ["бензин 2000 в понедельник", 2000, "2026-12-28", "Бензин", "Di chuyển", null],
+      ["одолжил Иван 1000", 1000, "2026-12-31", "Одолжил Иван", "Cho vay", "Иван"],
+      ["аренда 45 000 руб.", 45000, "2026-12-31", "Аренда", "Nhà cửa", null],
+      ["продукты 1 500 позавчера", 1500, "2026-12-29", "Продукты", "Đi chợ", null],
+      ["врач 2 тыс 14 марта", 2000, "2026-03-14", "Врач", "Sức khoẻ", null],
+      ["кино 400 в прошлый четверг", 400, "2026-12-24", "Кино", "Giải trí", null],
+      ["занял у Ивана 1000", 1000, "2026-12-31", "Занял у Ивана", "Đi vay", "Ивана"],
+      ["Иван вернул 1000", 1000, "2026-12-31", "Иван вернул", "Thu nợ", "Иван"],
+      ["вернул Анне 500", 500, "2026-12-31", "Вернул Анне", "Trả nợ", "Анне"],
+      ["зарплата 90 тысяч", 90000, "2026-12-31", "Зарплата", "Lương", null],
+      ["отдал в ремонт 3000", 3000, "2026-12-31", "Отдал в ремонт", null, null],
+      ["вернул билеты 3000", 3000, "2026-12-31", "Вернул билеты", null, null],
+      ["заправился на 2000", 2000, "2026-12-31", "Заправился", "Di chuyển", null],
+      ["вернул долг Ивану 500", 500, "2026-12-31", "Вернул долг Ивану", "Trả nợ", "Ивану"]
+    ]
+  },
+  "uk": {
+    "currency": "UAH",
+    "cases": [
+      ["кава 65 грн вчора", 65, "2026-12-30", "Кава", "Ăn uống", null],
+      ["обід 180 вчора", 180, "2026-12-30", "Обід", "Ăn uống", null],
+      ["бензин 1500 у понеділок", 1500, "2026-12-28", "Бензин", "Di chuyển", null],
+      ["позичив Іван 500", 500, "2026-12-31", "Позичив Іван", "Cho vay", "Іван"],
+      ["оренда 12 000 грн", 12000, "2026-12-31", "Оренда", "Nhà cửa", null],
+      ["продукти 850 позавчора", 850, "2026-12-29", "Продукти", "Đi chợ", null],
+      ["ліки 300 14 березня", 300, "2026-03-14", "Ліки", "Sức khoẻ", null],
+      ["Іван повернув 500", 500, "2026-12-31", "Іван повернув", "Thu nợ", "Іван"],
+      ["віддав у ремонт 300", 300, "2026-12-31", "Віддав у ремонт", null, null]
+    ]
+  },
+  "bg": {
+    "currency": "EUR",
+    "cases": [
+      ["кафе 2,50 € вчера", 2.5, "2026-12-30", "Кафе", "Ăn uống", null],
+      ["обяд 8 вчера", 8, "2026-12-30", "Обяд", "Ăn uống", null],
+      ["бензин 50 в понеделник", 50, "2026-12-28", "Бензин", "Di chuyển", null],
+      ["дадох назаем на Иван 50", 50, "2026-12-31", "Дадох назаем на Иван", "Cho vay", "Иван"],
+      ["наем 450 €", 450, "2026-12-31", "Наем", "Nhà cửa", null],
+      ["лекарства 12 14 март", 12, "2026-03-14", "Лекарства", "Sức khoẻ", null],
+      ["Иван ми върна 50", 50, "2026-12-31", "Иван ми върна", "Thu nợ", "Иван"]
+    ]
+  },
+  "sr": {
+    "currency": "RSD",
+    "cases": [
+      ["kafa 180 din juče", 180, "2026-12-30", "Kafa", "Ăn uống", null],
+      ["ručak 900 juče", 900, "2026-12-30", "Ručak", "Ăn uống", null],
+      ["gorivo 5000 u ponedeljak", 5000, "2026-12-28", "Gorivo", "Di chuyển", null],
+      ["pozajmljeno Marko 2000", 2000, "2026-12-31", "Pozajmljeno Marko", "Cho vay", "Marko"],
+      ["kirija 35 hiljada", 35000, "2026-12-31", "Kirija", "Nhà cửa", null],
+      ["кафа 180 дин јуче", 180, "2026-12-30", "Кафа", "Ăn uống", null],
+      ["лекови 900 14. марта", 900, "2026-03-14", "Лекови", "Sức khoẻ", null],
+      ["Марко ми је вратио 2000", 2000, "2026-12-31", "Марко ми је вратио", "Thu nợ", "Марко"],
+      ["vratio Marko 2000", 2000, "2026-12-31", "Vratio Marko", "Trả nợ", "Marko"]
+    ]
+  },
+  "el": {
+    "currency": "EUR",
+    "cases": [
+      ["καφές 3,50 € χθες", 3.5, "2026-12-30", "Καφές", "Ăn uống", null],
+      ["μεσημεριανό 12 χθες", 12, "2026-12-30", "Μεσημεριανό", "Ăn uống", null],
+      ["βενζίνη 40 τη Δευτέρα", 40, "2026-12-28", "Βενζίνη", "Di chuyển", null],
+      ["δάνεισα 20 στην Άννα", 20, "2026-12-31", "Δάνεισα στην Άννα", "Cho vay", "Άννα"],
+      ["ενοίκιο 1.250 €", 1250, "2026-12-31", "Ενοίκιο", "Nhà cửa", null],
+      ["σουπερ μαρκετ 45,20 προχθες", 45.2, "2026-12-29", "Σουπερ μαρκετ", "Đi chợ", null],
+      ["φαρμακείο 12 14 Μαρτίου", 12, "2026-03-14", "Φαρμακείο", "Sức khoẻ", null],
+      ["η Άννα μου επέστρεψε 20", 20, "2026-12-31", "Η Άννα μου επέστρεψε", "Thu nợ", "Άννα"]
+    ]
+  },
+  "he": {
+    "currency": "ILS",
+    "cases": [
+      ["קפה 15 ₪ אתמול", 15, "2026-12-30", "קפה", "Ăn uống", null],
+      ["ארוחת צהריים 55 אתמול", 55, "2026-12-30", "ארוחת צהריים", "Ăn uống", null],
+      ["דלק 200 ביום שני", 200, "2026-12-28", "דלק", "Di chuyển", null],
+      ["הלוויתי לדני 100", 100, "2026-12-31", "הלוויתי לדני", "Cho vay", "דני"],
+      ["שכר דירה 4,500 ש\"ח", 4500, "2026-12-31", "שכר דירה", "Nhà cửa", null],
+      ["סופר ב-320 שלשום", 320, "2026-12-29", "סופר", "Đi chợ", null],
+      ["קניות בסופר ב50", 50, "2026-12-31", "קניות בסופר", "Đi chợ", null],
+      ["תרופות 60 14 במרץ", 60, "2026-03-14", "תרופות", "Sức khoẻ", null],
+      ["דני החזיר לי 100", 100, "2026-12-31", "דני החזיר לי", "Thu nợ", "דני"]
+    ]
+  },
+  "ar": {
+    "currency": "SAR",
+    "cases": [
+      ["قهوة 15 ريال أمس", 15, "2026-12-30", "قهوة", "Ăn uống", null],
+      ["غداء 40 أمس", 40, "2026-12-30", "غداء", "Ăn uống", null],
+      ["بنزين 100 يوم الاثنين", 100, "2026-12-28", "بنزين", "Di chuyển", null],
+      ["أقرضت أحمد 200", 200, "2026-12-31", "أقرضت أحمد", "Cho vay", "أحمد"],
+      ["إيجار ٢٬٥٠٠ ريال", 2500, "2026-12-31", "إيجار", "Nhà cửa", null],
+      ["مقاضي ١٢٫٥ أول أمس", 12.5, "2026-12-29", "مقاضي", "Đi chợ", null],
+      ["فاتورة الكهرباء ب300 ريال", 300, "2026-12-31", "فاتورة الكهرباء", "Hoá đơn & Tiện ích", null],
+      ["الغداء 40", 40, "2026-12-31", "الغداء", "Ăn uống", null],
+      ["دواء 60 14 مارس", 60, "2026-03-14", "دواء", "Sức khoẻ", null],
+      ["استلفت من محمد 500", 500, "2026-12-31", "استلفت من محمد", "Đi vay", "محمد"],
+      ["أحمد سدد 200", 200, "2026-12-31", "أحمد سدد", "Thu nợ", "أحمد"],
+      ["سددت لأحمد 200", 200, "2026-12-31", "سددت لأحمد", "Trả nợ", "أحمد"],
+      ["سيارة 15 ألف", 15000, "2026-12-31", "سيارة", null, null],
+      ["رجعت من السفر تاكسي 50", 50, "2026-12-31", "رجعت من السفر تاكسي", "Di chuyển", null]
+    ]
   }
 }

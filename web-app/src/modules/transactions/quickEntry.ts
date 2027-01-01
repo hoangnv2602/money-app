@@ -72,6 +72,10 @@ interface LanguageData {
   dayTail?: string
   /** "上周三" là thứ Tư của tuần trước, không phải thứ Tư gần nhất. */
   lastWeek?: string
+  /** "március 14.": tháng đứng trước ngày. */
+  monthFirst?: boolean
+  /** Đưa tên người về dạng gốc: "Annának" bỏ đuôi còn "Anná", tên thật là "Anna". */
+  nameFix?: string[][]
   keywords: Record<string, string[]>
 }
 
@@ -103,6 +107,7 @@ function compile(data: LanguageData) {
     weekday: regex(`${start}${before}(?:(${data.lastBefore || NEVER})${gap})?(?:${anyOf(data.weekdays)})(?:${gap}(${data.lastAfter || NEVER}))?${dayEnd}`),
     lastWeek: data.lastWeek ? regex(`^(?:${data.lastWeek})`) : null,
     monthName: data.months.length === 0 ? null : regex(String.raw`${start}${before}(?<!\d)(\d{1,2})(?:er|\.|º)?${gap}(?:de\s+)?(?:${anyOf(data.months)})(?:${gap}(?:de\s+)?(2[05]\d{2}))?${end}`),
+    monthDay: data.monthFirst ? regex(String.raw`${start}(?:${anyOf(data.months)})\s+(\d{1,2})(?:\.|-?\p{L}{2,3}(?!\p{L}))?${end}`) : null,
     dayFirst: data.months.length === 0 ? null : regex(String.raw`(?<![${data.joined ? "" : String.raw`\p{L}`}\d/.,])${before}(\d{1,2})/(\d{1,2})(?:/(\d{4}))?(?![${data.joined ? "" : String.raw`\p{L}`}\d/])`),
     dotted: data.dotted ? regex(String.raw`${START}${before}(\d{1,2})\.(\d{1,2})\.(\d{4})?(?!\d)`) : null,
     amount: data.joined ? joinedAmount(data) : regex(
@@ -110,6 +115,7 @@ function compile(data: LanguageData) {
     bare: data.joined ? null : regex(String.raw`${START}(?:s/\.?\s*)?(${number})(?![\p{L}\d/])`, "giu"),
     dangling: regex(data.joined ? `(?:${data.dangling})$` : String.raw`\s+(?:${data.dangling})$`),
     debts: data.debts.map(([pattern, name]) => [regex(pattern), name] as const),
+    nameOf: (name: string) => (data.nameFix ?? []).reduce((text, [pattern, ending]) => text.replace(regex(pattern), ending), name),
     scaleOf: (unit: string) => (/^k$/i.test(unit) ? 1e3 : (scales.find((scale) => scale.pattern.test(unit))?.value ?? 1)),
   }
 }
@@ -154,10 +160,13 @@ const EAST_ASIAN_DATE = regex(String.raw`(?<![\d/])(?:(\d{4})\s*[年년/]\s*)?(\
 
 type Amount = [rest: string, amount: number, currencies?: string[]]
 
-/** Chữ số và ký hiệu của bàn phím châu Á: "８５０", "๘๕๐" thành "850". */
+/** Chữ số và ký hiệu của bàn phím châu Á, Ả Rập: "８５０", "๘๕๐", "٨٥٠" thành "850". */
 const narrow = (text: string) =>
   text.replace(/[\uff01-\uff5e]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0xfee0)).replaceAll("￥", "¥").replaceAll("\u3000", " ").replaceAll("、", ",").replaceAll("。", ".")
-    .replace(/[\u0e50-\u0e59]/g, (digit) => String(digit.charCodeAt(0) - 0xe50))
+    .replace(/[\u0e50-\u0e59\u0660-\u0669\u06f0-\u06f9]/g, (digit) => String(digit.charCodeAt(0) % 16))
+    .replaceAll("٫", ".").replaceAll("٬", ",").replaceAll("،", ",").replace(/[\u200e\u200f\u2066-\u2069]/g, "")
+    // "ב50", "ب300": giới từ viết dính vào số.
+    .replace(/(?<!\p{L})([בب])-?(?=\d)/gu, "$1 ")
 
 function takeJoinedAmount(sentence: string, local: Language): Amount {
   // "12块5" là mười hai đồng rưỡi.
@@ -172,7 +181,8 @@ function takeJoinedAmount(sentence: string, local: Language): Amount {
   return [text.slice(0, match.index) + text.slice(match.index + match[0].length), number(match[2]) * scale + rest, currenciesIn(`${match[1] ?? ""} ${match[6] ?? ""}`)]
 }
 
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+/** Tiếng Thổ: "i" viết hoa là "İ". */
+const capitalize = (text: string, language: string) => (language === "tr" && text.startsWith("i") ? "İ" : text.charAt(0).toUpperCase()) + text.slice(1)
 const without = (text: string, match: RegExpExecArray | RegExpMatchArray) =>
   `${text.slice(0, match.index)} ${text.slice(match.index! + match[0].length)}`
 
@@ -208,6 +218,9 @@ function takeDate(text: string, now: Date, monthFirst: boolean, local: Language 
       const date = match && calendarDay(Number(match[3] ?? match[4]), Number(match[2]), match[1])
       if (date) return [cut(match), date]
     } else {
+      const written = local.monthDay?.exec(text)
+      const writtenDate = written && calendarDay(Number(written[13]), written.slice(1, 13).findIndex(Boolean) + 1)
+      if (writtenDate) return [cut(written), writtenDate]
       const named = local.monthName?.exec(text)
       const numeric = local.dotted?.exec(text) ?? local.dayFirst?.exec(text)
       const date = named
@@ -301,16 +314,16 @@ export function parseQuickEntry(text: string, now: Date, currency = "VND", month
   const local = languageOf(language)
   // Gõ trên máy Mac có thể ra dấu tách rời, khi đó "hôm" không khớp "hôm".
   // Bỏ ngày trước: "15/12" mà đọc sau thì 12 bị coi là số tiền.
-  const [withoutDate, date] = takeDate(local?.joined ? narrow(text.normalize("NFC")) : text.normalize("NFC"), now, monthFirst, local)
+  const [withoutDate, date] = takeDate(local ? narrow(text.normalize("NFC")) : text.normalize("NFC"), now, monthFirst, local)
   const [rest, amount, typed] = takeAmount(withoutDate, currency, local)
   const trimmed = rest.replace(/\s+/g, " ").replace(/^[\s,.;:-]+|[\s,.;:-]+$/g, "")
   // "café por 4 €" còn lại "café por".
   const note = local ? trimmed.replace(local.dangling, "") : trimmed
-  const entry = { amount, currencies: typed, date, note: capitalize(note) }
+  const entry = { amount, currencies: typed, date, note: capitalize(note, language) }
 
   for (const [pattern, debtCategory] of [...(local?.debts ?? []), ...DEBTS]) {
     const person = pattern.exec(note)?.[1]
-    if (person) return { ...entry, debtCategory, person: person.split(" ").map(capitalize).join(" ") }
+    if (person) return { ...entry, debtCategory, person: (local?.nameOf(person) ?? person).split(" ").map((part) => capitalize(part, language)).join(" ") }
   }
   return entry
 }

@@ -2294,11 +2294,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get quickEntry => 'Швидке введення';
 
   @override
-  String get quickEntryHint => 'наприклад: coffee 4.50';
+  String get quickEntryHint => 'наприклад: кава 65';
 
   @override
   String get quickEntryExamples =>
-      'Введіть рядок із сумою, і застосунок підбере категорію:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'Введіть рядок із сумою, і застосунок підбере категорію:\n• обід 180 вчора\n• бензин 1500 у понеділок\n• позичив Іван 500';
 
   @override
   String get quickEntryNoAmount => 'Суми ще немає';

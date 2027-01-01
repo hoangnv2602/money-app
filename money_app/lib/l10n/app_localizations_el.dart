@@ -2282,11 +2282,11 @@ class AppLocalizationsEl extends AppLocalizations {
   String get quickEntry => 'Γρήγορη καταχώριση';
 
   @override
-  String get quickEntryHint => 'π.χ. coffee 4.50';
+  String get quickEntryHint => 'π.χ. καφές 3,50';
 
   @override
   String get quickEntryExamples =>
-      'Γράψε μια γραμμή με ένα ποσό και η εφαρμογή βρίσκει την κατηγορία:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'Γράψε μια γραμμή με ένα ποσό και η εφαρμογή βρίσκει την κατηγορία:\n• μεσημεριανό 12 χθες\n• βενζίνη 40 τη Δευτέρα\n• δάνεισα 20 στην Άννα';
 
   @override
   String get quickEntryNoAmount => 'Δεν υπάρχει ποσό ακόμη';

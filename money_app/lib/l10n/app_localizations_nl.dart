@@ -2276,11 +2276,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get quickEntry => 'Snelle invoer';
 
   @override
-  String get quickEntryHint => 'bijv. coffee 4.50';
+  String get quickEntryHint => 'bijv. koffie 3,50';
 
   @override
   String get quickEntryExamples =>
-      'Typ een regel met een bedrag en de app kiest de categorie:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'Typ een regel met een bedrag en de app kiest de categorie:\n• lunch 12 gisteren\n• tanken 60 op maandag\n• 20 aan Anna geleend';
 
   @override
   String get quickEntryNoAmount => 'Nog geen bedrag';

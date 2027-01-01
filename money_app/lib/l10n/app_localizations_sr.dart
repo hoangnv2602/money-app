@@ -2284,11 +2284,11 @@ class AppLocalizationsSr extends AppLocalizations {
   String get quickEntry => 'Брзи унос';
 
   @override
-  String get quickEntryHint => 'нпр. coffee 4.50';
+  String get quickEntryHint => 'нпр. kafa 180';
 
   @override
   String get quickEntryExamples =>
-      'Упишите ред са износом и апликација бира категорију:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'Упишите ред са износом и апликација бира категорију:\n• ručak 900 juče\n• gorivo 5000 u ponedeljak\n• pozajmljeno Marko 2000';
 
   @override
   String get quickEntryNoAmount => 'Још нема износа';

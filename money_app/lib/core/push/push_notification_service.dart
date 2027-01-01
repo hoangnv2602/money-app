@@ -74,8 +74,7 @@ class PushNotificationService {
     // Dart không bắt được và app thoát ngay lúc mở.
     if (_isPlaceholderConfig) {
       AppLog.info(
-        'firebase_options.dart còn là file giữ chỗ (apiKey rỗng) — chạy `flutterfire '
-        'configure` để bật push notification thật.',
+        'Bản build này không có cấu hình Firebase nên không có push. Xem docs/phat-hanh.md.',
       );
       return;
     }
@@ -100,11 +99,8 @@ class PushNotificationService {
       sound: false,
     );
 
-    final token = await FirebaseMessaging.instance.getToken();
-    if (token != null) {
-      sl<DeviceIdentity>().fcmToken = token;
-      await _pushTokenIfLoggedIn(token);
-    }
+    // Không chờ: `main` đợi hàm này rồi mới vẽ app, mà lấy token phải gọi mạng.
+    unawaited(_loadToken());
 
     FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
       sl<DeviceIdentity>().fcmToken = newToken;
@@ -116,6 +112,19 @@ class PushNotificationService {
 
     final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
     if (initialMessage != null) _navigateFromData(initialMessage.data);
+  }
+
+  /// Lấy token hỏng là chuyện thường: máy mất mạng, Android không có dịch vụ Google, hay bản iOS ký bằng tài khoản
+  /// Apple miễn phí (không có quyền push). Lúc đó app vẫn phải mở được, chỉ không có push.
+  Future<void> _loadToken() async {
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+      if (token == null) return;
+      sl<DeviceIdentity>().fcmToken = token;
+      await _pushTokenIfLoggedIn(token);
+    } catch (e) {
+      AppLog.info('Chưa lấy được mã nhận push: $e');
+    }
   }
 
   bool get _isPlaceholderConfig => DefaultFirebaseOptions.currentPlatform.apiKey.isEmpty;

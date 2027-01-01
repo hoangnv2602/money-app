@@ -79,3 +79,8 @@ build/
 .env
 .env.*
 !.env.example
+
+# File tải từ Firebase
+GoogleService-Info.plist
+google-services.json
+*firebase-adminsdk*.json

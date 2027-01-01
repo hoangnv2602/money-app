@@ -177,6 +177,19 @@ void main() {
       expect(guess('Gas station'), 'Di chuyển');
     });
 
+    test('danh mục tự tạo trùng từ khoá của danh mục có sẵn thì danh mục tự tạo thắng', () {
+      final own = category('Cà phê', isSystem: false);
+      for (final list in [
+        [...categories, own],
+        [own, ...categories],
+      ]) {
+        String? pick(String note) =>
+            CategoryGuesser.guess(note, categories: list, history: const [])?.name;
+        expect(pick('cà phê với khách'), 'Cà phê');
+        expect(pick('ăn trưa'), 'Ăn uống');
+      }
+    });
+
     test('không nhận một phần của từ, không chắc thì để trống', () {
       expect(guess('Căng tin'), isNull);
       expect(guess('Linh tinh'), isNull);

@@ -55,7 +55,7 @@
   "support": "Hỗ trợ",
   "aboutUs": "Về ứng dụng",
   "logout": "Đăng xuất",
-  "appVersion": "Version {version}",
+  "appVersion": "Phiên bản {version}",
   "@appVersion": {
     "placeholders": {"version": {"type": "String"}}
   },

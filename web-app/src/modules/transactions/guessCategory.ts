@@ -107,12 +107,14 @@ export function categoryGuesser(categories: Category[], history: Transaction[], 
     const same = byNote.get(fold(note))
     if (same) return same
 
-    // Cụm dài hơn nói rõ hơn: "tiền nước" thắng "nước", "đi chợ" thắng "ăn".
+    // Cụm dài hơn nói rõ hơn: "tiền nước" thắng "nước", "đi chợ" thắng "ăn". Dài bằng nhau thì danh mục người dùng
+    // tự tạo thắng: đã lập riêng "Cà phê" là không muốn cà phê rơi vào "Ăn uống".
     let best: Category | null = null
     let bestLength = 0
     for (const category of active.values()) {
       for (const phrase of [category.name, ...(category.isSystem ? keywordsOf(category.name, language) : [])]) {
-        if (phrase.length > bestLength && containsPhrase(note, phrase, ignoreAccents)) {
+        const better = phrase.length > bestLength || (phrase.length === bestLength && !category.isSystem && best?.isSystem)
+        if (better && containsPhrase(note, phrase, ignoreAccents)) {
           best = category
           bestLength = phrase.length
         }

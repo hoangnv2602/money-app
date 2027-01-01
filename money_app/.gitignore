@@ -43,3 +43,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Cấu hình Firebase của riêng mình, repo công khai nên không đưa lên.
+/firebase.json
+GoogleService-Info.plist
+google-services.json

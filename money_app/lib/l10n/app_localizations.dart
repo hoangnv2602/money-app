@@ -424,7 +424,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersion.
   ///
   /// In vi, this message translates to:
-  /// **'Version {version}'**
+  /// **'Phiên bản {version}'**
   String appVersion(String version);
 
   /// No description provided for @defaultUserName.

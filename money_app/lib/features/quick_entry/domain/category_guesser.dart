@@ -110,7 +110,8 @@ class CategoryGuesser {
       if (VietnameseText.fold(t.note!.trim()) == folded) return byId[t.categoryId];
     }
 
-    // Cụm dài hơn nói rõ hơn: "tiền nước" thắng "nước", "đi chợ" thắng "ăn".
+    // Cụm dài hơn nói rõ hơn: "tiền nước" thắng "nước", "đi chợ" thắng "ăn". Dài bằng nhau thì danh mục người dùng
+    // tự tạo thắng: đã lập riêng "Cà phê" là không muốn cà phê rơi vào "Ăn uống".
     Category? best;
     var bestLength = 0;
     for (final category in byId.values) {
@@ -130,7 +131,9 @@ class CategoryGuesser {
         ],
       ];
       for (final phrase in phrases) {
-        if (phrase.length > bestLength && VietnameseText.containsPhrase(note, phrase, ignoreAccents: local != null)) {
+        final better = phrase.length > bestLength ||
+            (phrase.length == bestLength && !category.isSystem && best!.isSystem);
+        if (better && VietnameseText.containsPhrase(note, phrase, ignoreAccents: local != null)) {
           best = category;
           bestLength = phrase.length;
         }

@@ -14,6 +14,25 @@
 Địa chỉ khai với cửa hàng: `<WEB_URL>/privacy` và `<WEB_URL>/terms`. Nội dung nằm ở `web-app/src/modules/legal/`, cần người rành
 luật xem lại trước khi đăng.
 
+## Firebase
+
+Repo công khai nên khoá Firebase không nằm trong code. App đọc từ `money_app/firebase.json` (git bỏ qua), truyền bằng
+`--dart-define-from-file=firebase.json`; giá trị lấy từ `GoogleService-Info.plist` và `google-services.json` tải ở Firebase:
+
+```json
+{
+  "FIREBASE_PROJECT_ID": "...",
+  "FIREBASE_SENDER_ID": "...",
+  "FIREBASE_IOS_API_KEY": "...",
+  "FIREBASE_IOS_APP_ID": "...",
+  "FIREBASE_ANDROID_API_KEY": "...",
+  "FIREBASE_ANDROID_APP_ID": "..."
+}
+```
+
+Máy chủ gửi thông báo bằng khoá riêng, đặt ở biến môi trường `Firebase__ServiceAccountJson`. iPhone chỉ nhận được push khi app ký bằng tài
+khoản Apple Developer trả phí, có bật Push Notifications và đã đưa khoá APNs lên Firebase.
+
 ## Khoá ký Android
 
 Tạo một lần, để **ngoài repo** và sao lưu ở ít nhất hai nơi:

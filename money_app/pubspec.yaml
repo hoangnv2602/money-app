@@ -73,6 +73,8 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
   # Chỉ dùng trong test migration: dựng lại schema cũ bằng SQL thô trước khi mở app.
   sqlite3: ^2.4.6
   flutter_lints: ^6.0.0

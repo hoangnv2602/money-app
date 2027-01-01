@@ -147,7 +147,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String appVersion(String version) {
-    return 'Version $version';
+    return 'Phiên bản $version';
   }
 
   @override

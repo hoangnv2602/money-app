@@ -1,11 +1,6 @@
-// File giữ chỗ — CHƯA phải cấu hình Firebase thật.
-//
-// Chạy `flutterfire configure` ở thư mục money_app/ (sau khi `dart pub global activate
-// flutterfire_cli`) để nó ghi đè file này bằng cấu hình thật của Firebase project, sinh theo
-// đúng khuôn dạng flutterfire luôn tạo (class DefaultFirebaseOptions, một FirebaseOptions cho
-// mỗi nền tảng). Tới lúc đó, PushNotificationService.initialize() tự phát hiện cấu hình giữ
-// chỗ này (apiKey rỗng) và bỏ qua Firebase một cách an toàn — app vẫn chạy bình thường, chỉ
-// không có push.
+// Cấu hình Firebase truyền vào lúc build: `--dart-define-from-file=firebase.json` (xem docs/phat-hanh.md). Repo công khai nên
+// không ghi thẳng khoá vào đây. Thiếu thì apiKey rỗng, PushNotificationService bỏ qua Firebase và app chạy bình thường,
+// chỉ không có push.
 library;
 
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
@@ -31,7 +26,7 @@ class DefaultFirebaseOptions {
   }
 
   /// `apiKey` rỗng là cờ báo "chưa cấu hình" — xem
-  /// `PushNotificationService._isPlaceholder`.
+  /// `PushNotificationService._isPlaceholderConfig`.
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: '',
     appId: '',
@@ -40,17 +35,17 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: '',
-    appId: '',
-    messagingSenderId: '',
-    projectId: '',
+    apiKey: String.fromEnvironment('FIREBASE_ANDROID_API_KEY'),
+    appId: String.fromEnvironment('FIREBASE_ANDROID_APP_ID'),
+    messagingSenderId: String.fromEnvironment('FIREBASE_SENDER_ID'),
+    projectId: String.fromEnvironment('FIREBASE_PROJECT_ID'),
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: '',
-    appId: '',
-    messagingSenderId: '',
-    projectId: '',
+    apiKey: String.fromEnvironment('FIREBASE_IOS_API_KEY'),
+    appId: String.fromEnvironment('FIREBASE_IOS_APP_ID'),
+    messagingSenderId: String.fromEnvironment('FIREBASE_SENDER_ID'),
+    projectId: String.fromEnvironment('FIREBASE_PROJECT_ID'),
     iosBundleId: 'com.supperapp.moneyApp',
   );
 

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../../core/utils/category_icons.dart';
 import '../../../wallet/domain/services/wallet_categories.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/di/injection.dart';
@@ -629,7 +628,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                               // (_onSave đọc `_selectedCategory!.type`, không đọc tab).
                               if (!_isEditing) _buildTabBar(l10n),
                               _buildAmountInput(l10n),
-                              ?_buildFrequentCategories(),
                               _buildCategoryRow(l10n),
                               ?_buildSuggestion(l10n),
                               _buildWalletSelector(l10n),
@@ -812,63 +810,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         currency: _currency,
       );
     });
-  }
-
-  /// Danh mục hay dùng nhất, chạm một cái là chọn: đa số khoản chi hằng ngày chỉ xoay quanh
-  /// vài danh mục, mở cả màn chọn cho mỗi ly cà phê là thừa.
-  Widget? _buildFrequentCategories() {
-    if (_selectedCategory != null) return null;
-
-    final counts = <String, int>{};
-    for (final tx in _history) {
-      if (tx.categoryId case final id?) counts[id] = (counts[id] ?? 0) + 1;
-    }
-    final frequent = _usableCategories
-        .where((c) => c.isActive && _tabOf(c.type) == _selectedTabIndex && counts[c.id] != null)
-        .toList()
-      ..sort((a, b) => counts[b.id]!.compareTo(counts[a.id]!));
-    if (frequent.isEmpty) return null;
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Row(
-        children: [
-          for (final (index, category) in frequent.take(8).indexed) ...[
-            if (index > 0) const SizedBox(width: 8),
-            Semantics(
-              button: true,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(20),
-                onTap: () => setState(() => _selectedCategory = category),
-                child: Container(
-                  height: 40,
-                  padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 14, 0),
-                  decoration: BoxDecoration(
-                    color: parseCategoryColor(category.color).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    children: [
-                      CategoryAvatar(category: category, size: 28),
-                      const SizedBox(width: 8),
-                      Text(
-                        category.label,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: AppTheme.textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
   }
 
   Widget _buildCategoryRow(AppLocalizations l10n) {

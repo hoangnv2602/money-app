@@ -83,6 +83,20 @@ test("chiều tiền: theo nhãn, theo dấu, không có gì thì theo danh mụ
   assert.deepEqual(await types("Ngày;Số tiền;Danh mục\n1/2/2026;5;Lương\n1/2/2026;5;an uong\n1/2/2026;5;Lạ"), [1, 2, 2])
 })
 
+test("file Money Lover: nhận cột loại tiền, chuyển giữa hai ví không thành thu chi", async () => {
+  const lines = [
+    "Id\tNgày\tNhóm\tSố tiền\tĐơn vị tiền tệ\tGhi chú\tVí",
+    "1\t01/02/2026\tChi sang sổ...\t-5000.00\tVND\t\tTiền mặt",
+    "2\t01/02/2026\tThu từ sổ...\t5000.00\tVND\t\tTiền mặt",
+    "3\t02/02/2026\tĂn uống\t-7.50\tUSD\tphở\tVí USD",
+    "4\t02/02/2026\tĂn uống\t-9.00\tUSD\t\tTiền mặt",
+  ]
+  const result = await plan(lines.join("\n"))
+  assert.deepEqual(result.transactions.map((t) => [t.row.kind, t.type]), [["transfer", 8], ["transfer", 7], ["normal", 2]])
+  assert.deepEqual(result.categoryGroups, [])
+  assert.deepEqual(result.issues.map((issue) => issue.line), [5])
+})
+
 test("không trộn USD vào ví VND, khoản tương lai chưa đổi số dư", async () => {
   const mixed = await plan("Ngày;Số tiền;Ví;Đơn vị tiền\n1/2/2026;5000;tien mat;đ\n1/2/2026;5;Ví USD;USD\n1/2/2026;7;Ví lạ;USD\n1/2/2026;8000;Ví khác;VND")
   assert.deepEqual(mixed.transactions.map((t) => t.walletId), ["w1", "w2", "w1"])

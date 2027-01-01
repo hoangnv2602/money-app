@@ -12,7 +12,7 @@ export const FIELDS = [
   { key: "type", label: t("Loại (thu/chi)", "Type (income/expense)"), names: ["loai giao dich", "loai", "thu chi", "transaction type", "type"] },
   { key: "category", label: t("Danh mục", "Category"), names: ["danh muc", "hang muc con", "hang muc", "hang muc cha", "nhom", "category", "subcategory"] },
   { key: "wallet", label: t("Ví", "Wallet"), names: ["vi", "tai khoan", "ten vi", "wallet", "account"] },
-  { key: "currency", label: t("Loại tiền", "Currency"), names: ["don vi tien", "loai tien", "tien te", "currency"] },
+  { key: "currency", label: t("Loại tiền", "Currency"), names: ["don vi tien", "don vi tien te", "loai tien", "tien te", "currency"] },
   { key: "note", label: t("Ghi chú", "Note"), names: ["ghi chu", "dien giai", "noi dung", "mo ta", "note", "notes", "description", "memo"] },
   { key: "person", label: t("Người vay/cho vay", "Borrower/Lender"), names: ["nguoi vay cho vay", "nguoi vay", "nguoi cho vay", "doi tuong", "borrower lender", "person", "with"] },
   { key: "dueDate", label: t("Hạn trả", "Due date"), names: ["han tra", "ngay hen tra", "due date"] },

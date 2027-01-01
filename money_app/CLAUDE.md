@@ -185,9 +185,8 @@ Tên thiết bị hiện chỉ tới mức nền tảng ("Android", "Web (macOS)
 đăng nhập mở `showDeviceLimitSheet` để người dùng chọn máy muốn đăng xuất rồi đăng nhập lại với
 `revokeDeviceId`. Đừng tự chọn hộ — đăng xuất nhầm là người dùng mất phiên đang dùng.
 
-`FcmToken` hiện luôn null: app chưa có Firebase. Khi thêm `firebase_messaging`, đặt token vào
-`DeviceIdentity.fcmToken` và gọi `DeviceRepository.updateFcmToken` mỗi lần Firebase làm mới — token
-xoay vòng ngoài luồng đăng nhập, chờ tới lần đăng nhập sau là mất thông báo suốt thời gian đó.
+`FcmToken` chỉ có khi build kèm `--dart-define-from-file=firebase.json` (xem `docs/phat-hanh.md`). Firebase đổi token ngoài luồng
+đăng nhập, nên mỗi lần đổi phải gọi `DeviceRepository.updateFcmToken`.
 
 ## Lưu trữ cục bộ (SQLite qua Drift)
 
@@ -276,6 +275,8 @@ Phí chuyển tiền là một khoản chi riêng, ghi sau khi chuyển xong; s�
 - Đổi tên cột hay nhãn loại giao dịch trong `TransactionCsvExporter` thì sửa cả `ImportField` và
   `_typeOf`: file app xuất ra phải nhập lại được mà không sinh thêm giao dịch.
 - Chuyển ví trong file được ghi thành **điều chỉnh số dư**, vì hai vế phải do server ghép.
+- File Money Lover (UTF-16, ngăn bằng tab) không có cột loại giao dịch: chuyển ví nhận ra bằng tên danh mục
+  (`_transferCategories`, bản web là `TRANSFER_CATEGORIES`).
 - Bản web có bản sao của bốn bước này ở `web-app/src/modules/data-files/`, sửa quy tắc thì sửa cả hai.
 - Tên người gần giống người đã có (`ImportPersonMatch`, bản web là `importPeople.ts`) thì hỏi ở bước xem trước, mặc định giữ nguyên tên trong file.
 - Ghi nhiều bản ghi một lượt thì dùng `SyncDao.queueNew` trong một database transaction.

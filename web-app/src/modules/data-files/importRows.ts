@@ -70,7 +70,9 @@ export function parseRows(table: ImportTable, now: Date): { rows: ImportRow[]; i
       return
     }
 
-    const [kind, labelSaysOutgoing] = typeOf(text(row, "type"))
+    const byLabel = typeOf(text(row, "type"))
+    const unlabelled = byLabel[0] === "normal" && byLabel[1] === null
+    const [kind, labelSaysOutgoing] = (unlabelled && TRANSFER_CATEGORIES.get(normalizeName(text(row, "category")))) || byLabel
     rows.push({
       line,
       date,
@@ -121,6 +123,14 @@ function kindOf(type: number): [ImportKind, boolean | null] {
   // Nhãn không cho biết chiều tiền, dấu của số tiền mới cho biết.
   return [isDebt(type) ? "debt" : "adjustment", null]
 }
+
+/** Money Lover không có cột loại giao dịch, chuyển tiền giữa hai ví chỉ nhận ra được bằng tên danh mục. */
+const TRANSFER_CATEGORIES = new Map<string, [ImportKind, boolean | null]>([
+  ["chi sang so", ["transfer", true]],
+  ["thu tu so", ["transfer", false]],
+  ["outgoing transfer", ["transfer", true]],
+  ["incoming transfer", ["transfer", false]],
+])
 
 function typeOf(label: string): [ImportKind, boolean | null] {
   const name = normalizeName(label)

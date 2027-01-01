@@ -248,6 +248,22 @@ void main() {
         [TransactionType.income, TransactionType.expense, TransactionType.expense]);
   });
 
+  test('file Money Lover: nhận cột loại tiền, chuyển giữa hai ví không thành thu chi', () {
+    const header = 'Id\tNgày\tNhóm\tSố tiền\tĐơn vị tiền tệ\tGhi chú\tVí\n';
+    final plan = _plan('${header}1\t01/02/2026\tChi sang sổ...\t-5000.00\tVND\t\tTiền mặt\n'
+        '2\t01/02/2026\tThu từ sổ...\t5000.00\tVND\t\tTiền mặt\n'
+        '3\t02/02/2026\tĂn uống\t-7.50\tUSD\tphở\tVí USD\n'
+        '4\t02/02/2026\tĂn uống\t-9.00\tUSD\t\tTiền mặt');
+
+    expect([for (final t in plan.transactions) t.type], [
+      TransactionType.adjustmentDecrease,
+      TransactionType.adjustmentIncrease,
+      TransactionType.expense,
+    ]);
+    expect(plan.categoryGroups, isEmpty);
+    expect(plan.issues.single.line, 5);
+  });
+
   test('ví và loại tiền: không trộn USD vào ví VND', () {
     final plan = _plan('Ngày;Số tiền;Ví;Đơn vị tiền\n'
         '1/2/2026;5000;tien mat;đ\n1/2/2026;5;Ví USD;USD\n1/2/2026;7;Ví lạ;USD\n1/2/2026;8000;Ví khác;VND');

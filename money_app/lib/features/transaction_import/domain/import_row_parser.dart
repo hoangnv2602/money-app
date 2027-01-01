@@ -61,7 +61,11 @@ class ImportRowParser {
         continue;
       }
 
-      final (kind, labelSaysOutgoing) = _typeOf(text(row, ImportField.type));
+      final category = text(row, ImportField.category);
+      final (kind, labelSaysOutgoing) = switch (_typeOf(text(row, ImportField.type))) {
+        (ImportKind.normal, null) => _transferCategories[ImportTable.normalize(category)] ?? (ImportKind.normal, null),
+        final found => found,
+      };
       rows.add(ImportRow(
         line: line,
         date: date,
@@ -70,7 +74,7 @@ class ImportRowParser {
             columnSaysOutgoing ??
             (hasSigns || kind != ImportKind.normal ? signed < 0 : null),
         kind: kind,
-        category: text(row, ImportField.category),
+        category: category,
         wallet: text(row, ImportField.wallet),
         currency: _currencyOf(text(row, ImportField.currency)),
         note: text(row, ImportField.note),
@@ -101,6 +105,14 @@ class ImportRowParser {
         // Nhãn không cho biết chiều tiền, dấu của số tiền mới cho biết.
         _ => (type.isDebt ? ImportKind.debt : ImportKind.adjustment, null),
       };
+
+  /// Money Lover không có cột loại giao dịch, chuyển tiền giữa hai ví chỉ nhận ra được bằng tên danh mục.
+  static const _transferCategories = <String, (ImportKind, bool?)>{
+    'chi sang so': (ImportKind.transfer, true),
+    'thu tu so': (ImportKind.transfer, false),
+    'outgoing transfer': (ImportKind.transfer, true),
+    'incoming transfer': (ImportKind.transfer, false),
+  };
 
   static (ImportKind, bool?) _typeOf(String label) {
     final name = ImportTable.normalize(label);

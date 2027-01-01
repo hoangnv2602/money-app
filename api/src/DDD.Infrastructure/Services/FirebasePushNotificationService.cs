@@ -42,6 +42,8 @@ public class FirebasePushNotificationService : IPushNotificationService
         {
             Tokens = deviceTokens.ToList(),
             Notification = new Notification { Title = title, Body = body },
+            // Mức thường thì Android giữ lại tới khi máy thức, nhắc nhở tới muộn cả giờ.
+            Android = new AndroidConfig { Priority = Priority.High },
             Data = data as IReadOnlyDictionary<string, string> ?? data?.ToDictionary(kv => kv.Key, kv => kv.Value)
         };
 

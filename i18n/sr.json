@@ -1737,6 +1737,9 @@
     "Record {0} as {1}": "Упиши {0} као {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "Отварањем налога прихватате Услове коришћења и Политику приватности.",
     "Terms of use": "Услови коришћења",
-    "Privacy policy": "Политика приватности"
+    "Privacy policy": "Политика приватности",
+    "This browser doesn't support notifications.": "Овај прегледач не подржава обавештења.",
+    "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "Обавештења су блокирана за овај сајт. Дозволите их у подешавањима прегледача, па поново учитајте страницу.",
+    "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "Примајте у овом прегледачу подсетнике, рачуне који доспевају, упозорења о буџету и промене у заједничким новчаницима."
   }
 }

@@ -8,6 +8,7 @@ import { useEffect, type ReactNode } from "react"
 import { APP_NAME } from "@/configs/constants"
 import { useAssistantStatus } from "@/modules/assistant"
 import { useLogout } from "@/modules/auth"
+import { PushListener } from "@/modules/notifications"
 import { TransactionDialogProvider, useTransactionDialog } from "@/modules/transactions"
 import { t } from "@/shared/lib/i18n"
 import { useAuthStatus, useSessionUser } from "@/shared/lib/session"
@@ -160,6 +161,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <TransactionDialogProvider>
+      <PushListener />
       <div className="lg:flex">
         <Sidebar />
         <MobileBars />

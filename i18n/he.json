@@ -1737,6 +1737,9 @@
     "Record {0} as {1}": "לרשום את {0} בשם {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "ביצירת חשבון, הנך מסכים/ה לתנאי השימוש ולמדיניות הפרטיות.",
     "Terms of use": "תנאי השימוש",
-    "Privacy policy": "מדיניות הפרטיות"
+    "Privacy policy": "מדיניות הפרטיות",
+    "This browser doesn't support notifications.": "הדפדפן הזה לא תומך בהתראות.",
+    "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "ההתראות חסומות באתר הזה. יש לאפשר אותן בהגדרות הדפדפן ולטעון את הדף מחדש.",
+    "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "קבלת תזכורות, חשבונות לתשלום, התראות תקציב ועדכונים בארנקים משותפים בדפדפן הזה."
   }
 }

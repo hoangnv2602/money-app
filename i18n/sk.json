@@ -1737,6 +1737,9 @@
     "Record {0} as {1}": "Zapísať {0} ako {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "Vytvorením účtu súhlasíte s Podmienkami používania a Zásadami ochrany súkromia.",
     "Terms of use": "Podmienky používania",
-    "Privacy policy": "Zásady ochrany súkromia"
+    "Privacy policy": "Zásady ochrany súkromia",
+    "This browser doesn't support notifications.": "Tento prehliadač nepodporuje upozornenia.",
+    "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "Upozornenia sú pre túto stránku zablokované. Povoľte ich v nastaveniach prehliadača a načítajte stránku znova.",
+    "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "Dostávajte v tomto prehliadači pripomienky, splatné účty, upozornenia na rozpočet a zmeny v zdieľaných peňaženkách."
   }
 }

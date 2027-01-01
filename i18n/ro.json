@@ -1737,6 +1737,9 @@
     "Record {0} as {1}": "Înregistrează {0} ca {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "Prin crearea unui cont, accepți Termenii de utilizare și Politica de confidențialitate.",
     "Terms of use": "Termeni de utilizare",
-    "Privacy policy": "Politica de confidențialitate"
+    "Privacy policy": "Politica de confidențialitate",
+    "This browser doesn't support notifications.": "Acest browser nu acceptă notificări.",
+    "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "Notificările sunt blocate pentru acest site. Permite-le din setările browserului, apoi reîncarcă pagina.",
+    "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "Primește în acest browser mementouri, facturi scadente, alerte de buget și modificări în portofelele comune."
   }
 }

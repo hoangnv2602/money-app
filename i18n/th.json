@@ -1737,6 +1737,9 @@
     "Record {0} as {1}": "บันทึก {0} เป็น {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "การสร้างบัญชีถือว่าคุณยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว",
     "Terms of use": "ข้อกำหนดการใช้งาน",
-    "Privacy policy": "นโยบายความเป็นส่วนตัว"
+    "Privacy policy": "นโยบายความเป็นส่วนตัว",
+    "This browser doesn't support notifications.": "เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน",
+    "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "การแจ้งเตือนของเว็บไซต์นี้ถูกบล็อก โปรดอนุญาตในการตั้งค่าเบราว์เซอร์แล้วโหลดหน้าใหม่",
+    "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "รับการเตือนความจำ บิลที่ถึงกำหนด การเตือนงบประมาณ และการเปลี่ยนแปลงในกระเป๋าที่ใช้ร่วมกันบนเบราว์เซอร์นี้"
   }
 }

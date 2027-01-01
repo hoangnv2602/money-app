@@ -1737,6 +1737,9 @@
     "Record {0} as {1}": "Catat {0} sebagai {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "Dengan membuat akun, Anda menyetujui Ketentuan penggunaan dan Kebijakan privasi.",
     "Terms of use": "Ketentuan penggunaan",
-    "Privacy policy": "Kebijakan privasi"
+    "Privacy policy": "Kebijakan privasi",
+    "This browser doesn't support notifications.": "Browser ini tidak mendukung notifikasi.",
+    "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "Notifikasi diblokir untuk situs ini. Izinkan di pengaturan browser, lalu muat ulang halaman.",
+    "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "Terima pengingat, tagihan jatuh tempo, peringatan anggaran, dan perubahan dompet bersama di browser ini."
   }
 }

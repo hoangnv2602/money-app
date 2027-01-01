@@ -1737,6 +1737,9 @@
     "Record {0} as {1}": "{0} noteren als {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "Door een account aan te maken ga je akkoord met de Gebruiksvoorwaarden en het Privacybeleid.",
     "Terms of use": "Gebruiksvoorwaarden",
-    "Privacy policy": "Privacybeleid"
+    "Privacy policy": "Privacybeleid",
+    "This browser doesn't support notifications.": "Deze browser ondersteunt geen meldingen.",
+    "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "Meldingen zijn geblokkeerd voor deze site. Sta ze toe in de browserinstellingen en laad de pagina opnieuw.",
+    "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "Ontvang in deze browser herinneringen, openstaande rekeningen, budgetwaarschuwingen en wijzigingen in gedeelde portemonnees."
   }
 }

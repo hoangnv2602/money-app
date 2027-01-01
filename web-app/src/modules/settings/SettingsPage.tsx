@@ -5,6 +5,7 @@ import { useTheme } from "next-themes"
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { ConsentSetting } from "@/modules/assistant"
+import { PushSetting } from "@/modules/notifications"
 import { LegalLinks } from "@/shared/components/LegalLinks"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Section } from "@/shared/components/states"
@@ -86,6 +87,7 @@ export function SettingsPage() {
             <p className="text-xs text-muted">{t("Những cài đặt này chỉ lưu trên trình duyệt đang dùng.", "These settings are only saved in this browser.")}</p>
           </Card>
         </Section>
+        <PushSetting />
         <ConsentSetting />
         <Section title={t("Dữ liệu", "Data")}>
           <Card className="p-2">

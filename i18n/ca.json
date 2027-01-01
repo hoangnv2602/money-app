@@ -1737,6 +1737,9 @@
     "Record {0} as {1}": "Registra {0} com a {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "En crear un compte, acceptes les Condicions d'ús i la Política de privadesa.",
     "Terms of use": "Condicions d'ús",
-    "Privacy policy": "Política de privadesa"
+    "Privacy policy": "Política de privadesa",
+    "This browser doesn't support notifications.": "Aquest navegador no admet notificacions.",
+    "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "Les notificacions estan bloquejades per a aquest lloc. Permet-les a la configuració del navegador i torna a carregar la pàgina.",
+    "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "Rep en aquest navegador recordatoris, factures pendents, avisos de pressupost i canvis a les carteres compartides."
   }
 }

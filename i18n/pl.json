@@ -1737,6 +1737,9 @@
     "Record {0} as {1}": "Zapisz {0} jako {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "Tworząc konto, akceptujesz Warunki korzystania i Politykę prywatności.",
     "Terms of use": "Warunki korzystania",
-    "Privacy policy": "Polityka prywatności"
+    "Privacy policy": "Polityka prywatności",
+    "This browser doesn't support notifications.": "Ta przeglądarka nie obsługuje powiadomień.",
+    "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "Powiadomienia są zablokowane dla tej witryny. Zezwól na nie w ustawieniach przeglądarki i odśwież stronę.",
+    "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "Otrzymuj w tej przeglądarce przypomnienia, informacje o rachunkach do zapłaty, alerty budżetowe i zmiany we wspólnych portfelach."
   }
 }

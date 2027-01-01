@@ -1737,6 +1737,9 @@
     "Record {0} as {1}": "تسجيل {0} باسم {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "بإنشاء حساب، فإنك توافق على شروط الاستخدام وسياسة الخصوصية.",
     "Terms of use": "شروط الاستخدام",
-    "Privacy policy": "سياسة الخصوصية"
+    "Privacy policy": "سياسة الخصوصية",
+    "This browser doesn't support notifications.": "هذا المتصفح لا يدعم الإشعارات.",
+    "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "الإشعارات محظورة لهذا الموقع. اسمح بها في إعدادات المتصفح ثم أعد تحميل الصفحة.",
+    "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "تلقَّ في هذا المتصفح التذكيرات والفواتير المستحقة وتنبيهات الميزانية وتحديثات المحافظ المشتركة."
   }
 }

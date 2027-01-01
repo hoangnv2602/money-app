@@ -80,4 +80,6 @@ Mã QR chuyển khoản do server dựng sẵn (`qrContent`), ở đây chỉ v�
   gỡ khỏi danh sách chờ. Đọc thông báo của app ngân hàng chỉ có ở app Android.
 - `/privacy` và `/terms` vẽ ở server để máy duyệt của cửa hàng đọc được. Trang khác nằm trong `BrowserOnly` (layout của `(main)` và `(auth)`),
   nhóm trang mới dùng `t()` thì cũng phải bọc.
+- Thông báo đẩy (`modules/notifications/`) nhận ở `public/push-sw.js`, file này chạy riêng nên không import được gì. Máy chủ thêm `type` mới thì
+  thêm trang cần mở vào `routeOf` ở đó. Thiếu biến `NEXT_PUBLIC_FIREBASE_*` thì mục bật thông báo tự ẩn.
 - Đừng viết `useEffect(() => el.scrollIntoView())`: trình duyệt mới trả về Promise, React tưởng là hàm dọn dẹp và trang vỡ.

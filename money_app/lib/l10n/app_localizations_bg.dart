@@ -2866,11 +2866,15 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String transactionCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count транзакции',
-      one: '$count транзакция',
+      other: '$countString транзакции',
+      one: '$countString транзакция',
     );
     return '$_temp0';
   }

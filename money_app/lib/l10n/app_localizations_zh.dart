@@ -2757,10 +2757,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String transactionCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 笔交易',
+      other: '$countString 笔交易',
     );
     return '$_temp0';
   }
@@ -6298,10 +6302,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String transactionCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 筆交易',
+      other: '$countString 筆交易',
     );
     return '$_temp0';
   }

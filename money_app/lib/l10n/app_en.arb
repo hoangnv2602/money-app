@@ -884,7 +884,7 @@
   "sortByName": "By name",
   "sortByFrequency": "Most used",
   "transactionCount": "{count, plural, one{1 transaction} other{{count} transactions}}",
-  "@transactionCount": {"placeholders": {"count": {"type": "int"}}},
+  "@transactionCount": {"placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "endOfDayBalance": "End-of-day balance",
   "viewMode": "View as",
   "viewByTransaction": "By transaction",

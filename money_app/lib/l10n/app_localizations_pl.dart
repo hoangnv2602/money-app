@@ -2924,13 +2924,17 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String transactionCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count transakcji',
-      many: '$count transakcji',
-      few: '$count transakcje',
-      one: '$count transakcja',
+      other: '$countString transakcji',
+      many: '$countString transakcji',
+      few: '$countString transakcje',
+      one: '$countString transakcja',
     );
     return '$_temp0';
   }

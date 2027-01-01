@@ -362,7 +362,10 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
   }
 
   String _trendLabel(DateTime start) => switch (_mode) {
-    PeriodMode.month => DateFormat.MMM(appText.localeName).format(start).replaceFirst('thg ', 'T'),
+    // Sáu nhãn nằm sát nhau dưới biểu đồ, tên tháng tiếng Việt viết đủ là dính vào nhau.
+    PeriodMode.month => appText.localeName == 'vi'
+        ? 'T${start.month}'
+        : DateFormat.MMM(appText.localeName).format(start),
     PeriodMode.quarter => 'Q${(start.month - 1) ~/ 3 + 1}',
     PeriodMode.year => '${start.year}',
     _ => AppDateFormat.dayMonth(start),

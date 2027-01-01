@@ -2919,13 +2919,17 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String transactionCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count операции',
-      many: '$count операций',
-      few: '$count операции',
-      one: '$count операция',
+      other: '$countString операции',
+      many: '$countString операций',
+      few: '$countString операции',
+      one: '$countString операция',
     );
     return '$_temp0';
   }

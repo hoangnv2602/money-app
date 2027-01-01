@@ -786,10 +786,16 @@ class _TransactionListPageState extends State<TransactionListPage>
             MenuChoice(
               label: label,
               selected: byCategory == _byCategory,
-              onTap: () => setState(() {
-                _byCategory = byCategory;
-                _autoLoadedAt = null;
-              }),
+              onTap: () {
+                setState(() {
+                  _byCategory = byCategory;
+                  _autoLoadedAt = null;
+                });
+                // Hai cách xếp khác hẳn nhau, giữ chỗ cuộn cũ là rơi vào giữa danh sách lạ.
+                for (final controller in _scrollControllers.values) {
+                  if (controller.hasClients) controller.jumpTo(0);
+                }
+              },
             ),
         ],
       ),

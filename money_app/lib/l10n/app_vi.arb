@@ -1087,7 +1087,7 @@
   "sortByName": "Theo tên",
   "sortByFrequency": "Hay dùng nhất",
   "transactionCount": "{count} giao dịch",
-  "@transactionCount": {"placeholders": {"count": {"type": "int"}}},
+  "@transactionCount": {"placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "endOfDayBalance": "Số dư cuối ngày",
   "viewMode": "Cách hiển thị",
   "viewByTransaction": "Theo giao dịch",

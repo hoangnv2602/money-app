@@ -2696,7 +2696,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String transactionCount(int count) {
-    return '$count giao dịch';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString giao dịch';
   }
 
   @override

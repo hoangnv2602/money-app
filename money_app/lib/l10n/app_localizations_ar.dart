@@ -2963,12 +2963,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String transactionCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count معاملة',
-      many: '$count معاملة',
-      few: '$count معاملات',
+      other: '$countString معاملة',
+      many: '$countString معاملة',
+      few: '$countString معاملات',
       two: 'معاملتان',
       one: 'معاملة واحدة',
       zero: 'لا معاملات',

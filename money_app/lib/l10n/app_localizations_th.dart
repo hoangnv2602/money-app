@@ -2816,10 +2816,14 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String transactionCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count รายการ',
+      other: '$countString รายการ',
     );
     return '$_temp0';
   }

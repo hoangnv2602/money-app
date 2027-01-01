@@ -2784,10 +2784,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String transactionCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '거래 $count건',
+      other: '거래 $countString건',
     );
     return '$_temp0';
   }

@@ -118,11 +118,23 @@ export const useTotals = (month: Month, walletId: string | null) =>
     queryFn: () => http.get<TransactionTotals>(withQuery("/transactions/totals", { ...monthRange(month), walletId })),
   })
 
+export interface NewPhoto {
+  id: string
+  blob: Blob
+}
+
+export const photoPath = (transactionId: string, photoId: string) => `/transactions/${transactionId}/photos/${photoId}`
+
 /** `newId` sinh một lần cho mỗi lần mở form: bấm Lưu lại sau khi mạng chập chờn không ra hai khoản. */
 export const useSaveTransaction = () =>
-  useWrite(({ id, newId, input }: { id?: string; newId: string; input: TransactionInput }) =>
-    id ? http.put<Transaction>(`/transactions/${id}`, input) : http.post<Transaction>("/transactions", { id: newId, ...input }),
-  )
+  useWrite(async ({ id, newId, input, photos = [] }: { id?: string; newId: string; input: TransactionInput; photos?: NewPhoto[] }) => {
+    if (id) await http.put(`/transactions/${id}`, input)
+    else await http.post("/transactions", { id: newId, ...input })
+
+    // Giao dịch đã ghi rồi: ảnh hỏng thì nói riêng, đừng để form báo là chưa lưu được.
+    const sent = await Promise.allSettled(photos.map((photo) => http.putBlob(photoPath(id ?? newId, photo.id), photo.blob)))
+    return { failedPhotos: sent.filter((result) => result.status === "rejected").length }
+  })
 
 export const useDeleteTransaction = (id: string) => useWrite<void, unknown>(() => http.delete(`/transactions/${id}`))
 

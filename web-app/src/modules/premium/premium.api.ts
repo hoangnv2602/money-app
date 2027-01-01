@@ -36,6 +36,8 @@ export interface TransferInfo {
   /** Null khi công ty chưa nhận chuyển khoản. */
   bankAccount: { bankName: string; accountNumber: string; accountName: string } | null
   latestOrder: TransferOrder | null
+  /** Nội dung mã QR server đã dựng sẵn, chỉ việc vẽ. */
+  qrContent?: string | null
 }
 
 export const usePlans = () =>

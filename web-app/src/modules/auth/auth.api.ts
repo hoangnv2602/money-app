@@ -1,8 +1,10 @@
 "use client"
 
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { http } from "@/shared/lib/http"
+import { withQuery } from "@/shared/lib/query"
 import { getDeviceId, getSession, setSession, type SessionUser } from "@/shared/lib/session"
+import { useWrite } from "@/shared/lib/useWrite"
 
 interface LoginResponse {
   accessToken: string
@@ -24,12 +26,13 @@ function deviceName() {
   return system ? `${browser} (${system})` : browser
 }
 
-export function useLogin() {
+/** Đăng nhập và đăng ký đều trả về một phiên dùng được ngay. */
+function useStartSession<T extends object>(path: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: async (input: LoginInput) => {
+    mutationFn: async (input: T) => {
       const data = await http.post<LoginResponse>(
-        "/auth/login",
+        path,
         { ...input, device: { deviceId: getDeviceId(), deviceName: deviceName(), platform: "web" } },
         { auth: false },
       )
@@ -40,6 +43,83 @@ export function useLogin() {
       setSession({ accessToken: data.accessToken, refreshToken: data.refreshToken, user: { id, email, fullName } })
     },
   })
+}
+
+export const useLogin = () => useStartSession<LoginInput>("/auth/login")
+
+export interface RegisterInput {
+  email: string
+  code: string
+  password: string
+  fullName: string
+}
+
+export const useRegister = () => useStartSession<RegisterInput>("/auth/register")
+
+interface CodeSent {
+  resendAfterSeconds: number
+  alreadyVerified: boolean
+}
+
+export const useSendRegistrationCode = () =>
+  useMutation({ mutationFn: (email: string) => http.post<CodeSent>("/auth/register/code", { email }, { auth: false }) })
+
+export const useForgotPassword = () =>
+  useMutation({ mutationFn: (email: string) => http.post("/auth/forgot-password", { email }, { auth: false }) })
+
+export const useResetPassword = () =>
+  useMutation({ mutationFn: (input: { token: string; newPassword: string }) => http.post("/auth/reset-password", input, { auth: false }) })
+
+export interface Profile {
+  email: string
+  fullName: string
+  phoneNumber?: string | null
+  emailVerified: boolean
+}
+
+export const useProfile = () =>
+  useQuery({ queryKey: ["profile"], queryFn: async () => (await http.get<{ customer: Profile }>("/auth/me")).customer })
+
+export const useUpdateProfile = () =>
+  useWrite(async (input: { fullName: string; phoneNumber: string }) => {
+    const { customer } = await http.put<{ customer: Profile }>("/auth/profile", input)
+    const session = getSession()
+    if (session) setSession({ ...session, user: { ...session.user, fullName: customer.fullName } })
+  })
+
+export const useSendEmailCode = () => useWrite<void, CodeSent>(() => http.post<CodeSent>("/auth/email-verification", {}))
+export const useConfirmEmail = () => useWrite((code: string) => http.post("/auth/email-verification/confirm", { code }))
+
+export const useChangePassword = () =>
+  useMutation({
+    mutationFn: (input: { currentPassword: string; newPassword: string; logoutAllDevices: boolean }) => http.post("/auth/change-password", input),
+  })
+
+export const useDeleteAccount = () =>
+  useMutation({ mutationFn: (password: string) => http.post("/auth/delete-account", { password }) })
+
+export interface Device {
+  id: string
+  deviceName?: string | null
+  daysSinceLastSeen: number
+  isCurrentDevice: boolean
+}
+
+export const useDevices = () =>
+  useQuery({
+    queryKey: ["devices"],
+    queryFn: () => http.get<{ devices: Device[]; maxDevices: number }>(withQuery("/devices", { deviceId: getDeviceId() })),
+  })
+
+export const useRevokeDevice = (id: string) => useWrite<void, unknown>(() => http.delete(`/devices/${id}`))
+
+/** Rời phiên ở trình duyệt này mà không gọi server: dùng khi server đã huỷ phiên rồi. */
+export function useEndSession() {
+  const client = useQueryClient()
+  return () => {
+    setSession(null)
+    client.clear()
+  }
 }
 
 export function useLogout() {

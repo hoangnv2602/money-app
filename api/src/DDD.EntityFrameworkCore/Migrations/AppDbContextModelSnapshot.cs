@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231151415_RecurringBills";
+    public override string LastMigrationId => "20270101012700_BankAccountBankBin";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -581,6 +581,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(30)
                     .HasColumnType("character varying(30)");
+
+                b.Property<string>("BankBin")
+                    .HasMaxLength(6)
+                    .HasColumnType("character varying(6)");
 
                 b.Property<string>("BankName")
                     .IsRequired()

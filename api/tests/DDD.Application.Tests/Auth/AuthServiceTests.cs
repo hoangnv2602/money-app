@@ -195,6 +195,19 @@ public class AuthServiceTests
         Email = email, Password = "Test@12345", FullName = "New User", Code = "123456", Device = TestDevice
     };
 
+    [Theory]
+    [InlineData("12345", "New User")]
+    [InlineData("Test@12345", "  ")]
+    public async Task Đăng_ký_mật_khẩu_ngắn_hoặc_thiếu_tên_thì_bị_từ_chối(string password, string fullName)
+    {
+        var request = RegisterOf("new@test.local");
+        request.Password = password;
+        request.FullName = fullName;
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().RegisterAsync(request));
+        await _customers.DidNotReceive().AddAsync(Arg.Any<Customer>());
+    }
+
     [Fact]
     public async Task Đăng_ký_đúng_mã_thì_tạo_tài_khoản_đã_xác_minh_và_bỏ_mã()
     {

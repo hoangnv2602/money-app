@@ -286,8 +286,15 @@ public class AuthService : IAuthService
     {
         var email = ValidateEmail(request.Email);
         var password = request.Password;
-        var fullName = request.FullName;
-        var phoneNumber = request.PhoneNumber;
+        var fullName = (request.FullName ?? string.Empty).Trim();
+        var phoneNumber = request.PhoneNumber?.Trim();
+
+        if (fullName.Length is 0 or > 100)
+            throw new ArgumentException("Họ tên phải có từ 1 đến 100 ký tự.");
+        if (string.IsNullOrWhiteSpace(password) || password.Length < 6)
+            throw new ArgumentException("Mật khẩu phải có ít nhất 6 ký tự.");
+        if (phoneNumber?.Length > 20)
+            throw new ArgumentException("Số điện thoại không được dài quá 20 ký tự.");
 
         var device = RequireDevice(request.Device);
 
@@ -684,8 +691,11 @@ public class AuthService : IAuthService
             CreatedAt = now
         });
 
-        var separator = _authOptions.ResetPasswordUrl.Contains('?') ? "&" : "?";
-        var resetLink = $"{_authOptions.ResetPasswordUrl}{separator}token={Uri.EscapeDataString(rawToken)}";
+        var page = userType == AccountType.Customer && !string.IsNullOrWhiteSpace(_authOptions.CustomerResetPasswordUrl)
+            ? _authOptions.CustomerResetPasswordUrl
+            : _authOptions.ResetPasswordUrl;
+        var separator = page.Contains('?') ? "&" : "?";
+        var resetLink = $"{page}{separator}token={Uri.EscapeDataString(rawToken)}";
 
         await _emailService.SendPasswordResetEmailAsync(
             normalizedEmail, resetLink, _authOptions.PasswordResetTokenLifetimeMinutes);

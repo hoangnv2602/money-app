@@ -15,9 +15,9 @@ import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
 import { dayKey, withDay } from "@/shared/utils/month"
 import { DeleteTransaction } from "./DeleteTransaction"
-import { TransactionPhotos } from "./TransactionPhotos"
+import { NewPhotos, TransactionPhotos } from "./TransactionPhotos"
 import { transactionSchema, type Tab, type TransactionForm } from "./transaction.schema"
-import { useSaveTransaction, type Transaction, type TransactionDraft } from "./transactions.api"
+import { useSaveTransaction, type NewPhoto, type Transaction, type TransactionDraft } from "./transactions.api"
 
 const TABS: { value: Tab; label: string }[] = [
   { value: "expense", label: "Khoản chi" },
@@ -47,6 +47,7 @@ export function TransactionFormBody({
 
   const save = useSaveTransaction()
   const [newId] = useState(() => crypto.randomUUID())
+  const [photos, setPhotos] = useState<NewPhoto[]>([])
   const [openedAt] = useState(() => (existing ? new Date(existing.transactionDate) : new Date()))
 
   const travel = useTravelEvent()
@@ -112,6 +113,7 @@ export function TransactionFormBody({
       {
         id: existing?.id,
         newId,
+        photos,
         input: {
           walletId: form.walletId,
           categoryId: category.id,
@@ -131,8 +133,9 @@ export function TransactionFormBody({
         },
       },
       {
-        onSuccess: () => {
-          toast.success(existing ? "Đã lưu thay đổi." : (draft?.done ?? "Đã thêm giao dịch."))
+        onSuccess: ({ failedPhotos }) => {
+          if (failedPhotos > 0) toast.error(`Giao dịch đã lưu, nhưng ${failedPhotos} ảnh chưa gửi được. Mở lại giao dịch để thêm.`)
+          else toast.success(existing ? "Đã lưu thay đổi." : (draft?.done ?? "Đã thêm giao dịch."))
           onDone()
         },
       },
@@ -232,7 +235,7 @@ export function TransactionFormBody({
           hint="Vẫn trừ hoặc cộng vào số dư ví, nhưng không vào thu chi, ngân sách và báo cáo."
           {...register("excludeFromReport")}
         />
-        {existing && <TransactionPhotos tx={existing} />}
+        {existing ? <TransactionPhotos tx={existing} editable /> : <NewPhotos photos={photos} onChange={setPhotos} />}
     </FormLayout>
   )
 }

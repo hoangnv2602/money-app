@@ -22,6 +22,13 @@ public class MailSettingsValidatorTests
     public void Địa_chỉ_đặt_lại_mật_khẩu_phải_là_https_thật(string url) =>
         Assert.Single(MailSettingsValidator.Validate(Valid(), url));
 
+    [Theory]
+    [InlineData(null, 0)]
+    [InlineData("https://app.example.com/reset-password", 0)]
+    [InlineData("http://localhost:3001/reset-password", 1)]
+    public void Trang_đặt_lại_mật_khẩu_của_khách_được_bỏ_trống_nhưng_không_được_sai(string? url, int errors) =>
+        Assert.Equal(errors, MailSettingsValidator.Validate(Valid(), ResetUrl, url).Count);
+
     [Fact]
     public void Từng_mục_thiếu_hoặc_sai_đều_bị_báo()
     {

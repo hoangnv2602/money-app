@@ -47,8 +47,8 @@ dotnet user-secrets set "Email:Password" "<pass>"
 Nội dung thư nằm ở `src/DDD.Infrastructure/Emails/EmailTemplates.cs`, khung chung ở `EmailLayout.cs`. Chữ do
 người dùng tự gõ (tên, tên ví) phải qua `Encode`/`Unlinked` trước khi đưa vào thư.
 
-Link trong mail trỏ tới `JWT:ResetPasswordUrl` (mặc định
-`http://localhost:3000/reset-password`, là trang của web-admin).
+Link đặt lại mật khẩu của quản trị viên trỏ tới `JWT:ResetPasswordUrl` (web-admin, `:3000`), của khách hàng trỏ tới
+`JWT:CustomerResetPasswordUrl` (web-app, `:3001`).
 
 ### Staging / Production
 
@@ -63,6 +63,7 @@ môi trường, thiếu là app không khởi động được (báo lỗi rõ r
 | `Email__Username`, `Email__Password` | Tài khoản SMTP |
 | `Email__FromAddress` | Địa chỉ gửi, thuộc tên miền đã xác thực SPF/DKIM với nhà cung cấp mail |
 | `JWT__ResetPasswordUrl` | Trang đặt lại mật khẩu của web-admin, bắt buộc `https` |
+| `JWT__CustomerResetPasswordUrl` | Trang đặt lại mật khẩu của web-app. Bỏ trống thì khách hàng cũng dùng trang của web-admin |
 | `Storage__PhotoPath` | Thư mục giữ ảnh đính kèm giao dịch. Phải là ổ đĩa còn lại sau khi triển khai bản mới, và phải sao lưu cùng DB. Chạy nhiều instance thì các instance phải dùng chung thư mục này |
 | `Redis__ConnectionString` | Chỉ đặt khi chạy nhiều instance; để trống thì SignalR dùng in-memory |
 | `Cors__AllowedOrigins__0` | Origin của web-admin |

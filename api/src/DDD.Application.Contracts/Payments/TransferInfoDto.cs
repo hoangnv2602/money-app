@@ -7,4 +7,7 @@ public class TransferInfoDto
 
     /// <summary>Đơn gần nhất của khách, null khi chưa mua lần nào.</summary>
     public TransferOrderDto? LatestOrder { get; set; }
+
+    /// <summary>Nội dung mã QR của đơn đang chờ chuyển tiền, client chỉ việc vẽ ra. Null khi không có gì để quét.</summary>
+    public string? QrContent { get; set; }
 }

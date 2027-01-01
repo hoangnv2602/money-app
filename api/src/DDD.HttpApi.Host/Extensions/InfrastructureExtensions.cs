@@ -101,7 +101,8 @@ public static class InfrastructureExtensions
 
         if (environment.IsProduction())
         {
-            var mailErrors = MailSettingsValidator.Validate(emailOptions, configuration["JWT:ResetPasswordUrl"]);
+            var mailErrors = MailSettingsValidator.Validate(
+                emailOptions, configuration["JWT:ResetPasswordUrl"], configuration["JWT:CustomerResetPasswordUrl"]);
             if (mailErrors.Count > 0)
                 throw new InvalidOperationException(
                     "Chưa cấu hình xong phần gửi mail (xem api/README.md):\n- " + string.Join("\n- ", mailErrors));

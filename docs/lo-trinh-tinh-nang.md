@@ -20,7 +20,8 @@
 ## Bản web
 
 Đã có thêm: sự kiện, hoá đơn, lịch giao dịch, tìm nâng cao, sổ nợ, mục tiêu, nhắc nhở, giao dịch định kỳ, chia sẻ ví,
-nhập và xuất file, chế độ du lịch, ngày bắt đầu tháng.
+nhập và xuất file, chế độ du lịch, ngày bắt đầu tháng, đăng ký, quên và đổi mật khẩu, quản lý tài khoản và thiết bị, thêm bỏ
+ảnh, điều chỉnh số dư, mã QR khi chuyển khoản mua gói.
 
 ## Phải hỏi trước khi làm
 

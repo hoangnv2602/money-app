@@ -43,7 +43,10 @@ public class PaymentService : IPaymentService
         return new TransferInfoDto
         {
             BankAccount = account is { IsEnabled: true } ? MapAccount(account) : null,
-            LatestOrder = order == null ? null : MapOrder(order)
+            LatestOrder = order == null ? null : MapOrder(order),
+            QrContent = account is { IsEnabled: true, BankBin: { } bankBin } && order is { Status: TransferOrderStatus.Pending }
+                ? VietQr.Content(bankBin, account.AccountNumber, order.Amount, order.Code)
+                : null
         };
     }
 
@@ -112,8 +115,13 @@ public class PaymentService : IPaymentService
         if (number.Length is < 4 or > 30 || !number.All(char.IsAsciiLetterOrDigit))
             throw new ArgumentException("Số tài khoản phải từ 4 đến 30 chữ số hoặc chữ cái.");
 
+        var bankBin = string.IsNullOrWhiteSpace(request.BankBin) ? null : request.BankBin.Trim();
+        if (bankBin != null && (bankBin.Length != 6 || !bankBin.All(char.IsAsciiDigit)))
+            throw new ArgumentException("Mã ngân hàng phải gồm đúng 6 chữ số.");
+
         var account = new BankAccount
         {
+            BankBin = bankBin,
             BankName = Require(request.BankName, "tên ngân hàng"),
             AccountNumber = number,
             AccountName = Require(request.AccountName, "tên chủ tài khoản"),
@@ -195,6 +203,7 @@ public class PaymentService : IPaymentService
     private static BankAccountDto MapAccount(BankAccount account) => new()
     {
         BankName = account.BankName,
+        BankBin = account.BankBin,
         AccountNumber = account.AccountNumber,
         AccountName = account.AccountName,
         IsEnabled = account.IsEnabled,

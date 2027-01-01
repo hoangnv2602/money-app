@@ -1,6 +1,7 @@
 "use client"
 
 import { Copy } from "lucide-react"
+import { QRCodeSVG } from "qrcode.react"
 import { toast } from "sonner"
 import { Card, CardTitle } from "@/shared/components/states"
 import { errorMessage } from "@/shared/lib/http"
@@ -32,13 +33,28 @@ function Row({ label, value, copy }: { label: string; value: string; copy?: stri
   )
 }
 
-export function TransferCard({ order, account }: { order: TransferOrder; account: NonNullable<TransferInfo["bankAccount"]> }) {
+export function TransferCard({
+  order,
+  account,
+  qrContent,
+}: {
+  order: TransferOrder
+  account: NonNullable<TransferInfo["bankAccount"]>
+  qrContent?: string | null
+}) {
   const report = useReportTransferred()
   const reported = order.status === OrderStatus.Reported
 
   return (
     <Card>
       <CardTitle>Chuyển khoản mua {order.planName}</CardTitle>
+      {qrContent && (
+        <div className="mb-4 flex flex-col items-center gap-2">
+          {/* Nền trắng cả khi giao diện tối: nhiều app ngân hàng không đọc được mã đảo màu. */}
+          <QRCodeSVG value={qrContent} size={208} marginSize={4} title="Mã QR chuyển khoản" className="rounded-xl bg-white" />
+          <p className="text-center text-xs text-muted">Quét bằng app ngân hàng, số tiền và nội dung được điền sẵn.</p>
+        </div>
+      )}
       <dl>
         <Row label="Ngân hàng" value={account.bankName} />
         <Row label="Số tài khoản" value={account.accountNumber} copy={account.accountNumber} />

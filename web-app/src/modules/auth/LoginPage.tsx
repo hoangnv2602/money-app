@@ -1,6 +1,7 @@
 "use client"
 
-import { Lock, Mail, WalletMinimal } from "lucide-react"
+import { Lock, Mail } from "lucide-react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { ApiError } from "@/shared/lib/http"
@@ -8,9 +9,8 @@ import { useAuthStatus } from "@/shared/lib/session"
 import type { LoginDevice } from "@/shared/lib/types"
 import { Button } from "@/shared/ui/button"
 import { Field, IconInput } from "@/shared/ui/field"
+import { AuthCard, authLink, lastSeen } from "./AuthCard"
 import { useLogin } from "./auth.api"
-
-const lastSeen = (days: number) => (days <= 0 ? "Dùng hôm nay" : `Dùng ${days} ngày trước`)
 
 export function LoginPage() {
   const router = useRouter()
@@ -27,11 +27,7 @@ export function LoginPage() {
   const devices: LoginDevice[] = blocked?.devices ?? []
 
   return (
-    <main className="grid min-h-dvh place-items-center p-4">
-      <div className="w-full max-w-sm">
-        <WalletMinimal aria-hidden className="mx-auto mb-6 size-16 text-primary" />
-        <h1 className="text-center text-2xl font-bold">{blocked ? "Đã đủ số thiết bị" : "Chào mừng trở lại"}</h1>
-        {!blocked && <p className="mt-1 text-center text-sm text-muted">Đăng nhập để quản lý tài chính</p>}
+    <AuthCard title={blocked ? "Đã đủ số thiết bị" : "Chào mừng trở lại"} subtitle={blocked ? undefined : "Đăng nhập để quản lý tài chính"}>
 
         {blocked ? (
           <div className="mt-2 flex flex-col gap-4">
@@ -85,10 +81,16 @@ export function LoginPage() {
             <Button type="submit" disabled={login.isPending} className="h-11">
               {login.isPending ? "Đang đăng nhập…" : "Đăng nhập"}
             </Button>
-            <p className="text-center text-xs text-muted">Chưa có tài khoản hoặc quên mật khẩu? Hãy dùng app điện thoại.</p>
+            <div className="flex flex-wrap justify-between gap-2 text-sm">
+              <Link href="/forgot-password" className={authLink}>
+                Quên mật khẩu?
+              </Link>
+              <Link href="/register" className={authLink}>
+                Tạo tài khoản
+              </Link>
+            </div>
           </form>
         )}
-      </div>
-    </main>
+    </AuthCard>
   )
 }

@@ -9,7 +9,8 @@ namespace DDD.Abstractions.Infrastructure;
 public static class MailSettingsValidator
 {
     /// <returns>Danh sách lỗi; rỗng là dùng được.</returns>
-    public static IReadOnlyList<string> Validate(EmailOptions email, string? resetPasswordUrl)
+    public static IReadOnlyList<string> Validate(
+        EmailOptions email, string? resetPasswordUrl, string? customerResetPasswordUrl = null)
     {
         var errors = new List<string>();
 
@@ -29,10 +30,15 @@ public static class MailSettingsValidator
         if (!string.IsNullOrWhiteSpace(email.Password) && !email.UseSsl)
             errors.Add("Email__UseSsl: phải bật khi có mật khẩu, nếu không mật khẩu đi qua mạng không mã hoá.");
 
-        if (!Uri.TryCreate(resetPasswordUrl, UriKind.Absolute, out var url)
-            || url.Scheme != Uri.UriSchemeHttps || url.IsLoopback)
+        if (!IsPublicHttps(resetPasswordUrl))
             errors.Add("JWT__ResetPasswordUrl: phải là địa chỉ https của trang đặt lại mật khẩu.");
+
+        if (!string.IsNullOrWhiteSpace(customerResetPasswordUrl) && !IsPublicHttps(customerResetPasswordUrl))
+            errors.Add("JWT__CustomerResetPasswordUrl: phải là địa chỉ https, hoặc bỏ trống.");
 
         return errors;
     }
+
+    private static bool IsPublicHttps(string? value) =>
+        Uri.TryCreate(value, UriKind.Absolute, out var url) && url.Scheme == Uri.UriSchemeHttps && !url.IsLoopback;
 }

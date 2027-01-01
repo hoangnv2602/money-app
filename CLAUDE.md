@@ -119,7 +119,8 @@ trang `/payments` của web admin. **Trong app không được nhắc tới vi�
 chuyện đó.
 
 Khách bấm "Tôi đã chuyển khoản" không mở gì cả; gói chỉ mở khi quản trị xác nhận (`PaymentService.ConfirmAsync`). Mã
-đơn trong nội dung chuyển khoản là thứ duy nhất nối khoản tiền với khách.
+đơn trong nội dung chuyển khoản là thứ duy nhất nối khoản tiền với khách. Mã QR do API dựng (`VietQr`) từ mã ngân hàng chọn ở
+trang `/payments`; không chọn ngân hàng trong danh sách thì khách chỉ thấy thông tin dạng chữ.
 
 ## Ngôn ngữ
 

@@ -45,7 +45,7 @@ function Detail({ tx, wallet, onDone }: { tx: Transaction; wallet: Wallet; onDon
             ? "Bạn chỉ xem được giao dịch này."
             : tx.isTransfer
               ? "Lần chuyển tiền gồm hai vế nên không sửa riêng được. Muốn đổi thì xoá rồi tạo lại."
-              : "Khoản điều chỉnh số dư chỉ sửa được trên app điện thoại."}
+              : "Khoản điều chỉnh không sửa được. Muốn đổi thì xoá rồi điều chỉnh lại số dư ở trang Ví."}
         </p>
       </div>
       {changeable && (

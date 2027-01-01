@@ -3,6 +3,7 @@ import { z } from "zod"
 const text = (what: string) => z.string().trim().min(1, `${what} is required`).max(100, "At most 100 characters")
 
 export const bankAccountSchema = z.object({
+  bankBin: z.string(),
   bankName: text("Bank name"),
   accountNumber: z
     .string()

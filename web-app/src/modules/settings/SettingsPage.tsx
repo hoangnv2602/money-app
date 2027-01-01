@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronRight, Download, FileUp } from "lucide-react"
+import { ChevronRight, Download, FileUp, UserRound } from "lucide-react"
 import { useTheme } from "next-themes"
 import Link from "next/link"
 import type { ReactNode } from "react"
@@ -38,6 +38,9 @@ export function SettingsPage() {
     <>
       <PageHeader title="Cài đặt" />
       <div className="flex max-w-2xl flex-col gap-6">
+        <Card className="p-2">
+          <LinkRow href="/settings/account" icon={<UserRound />} label="Tài khoản" hint="Hồ sơ, mật khẩu, thiết bị đang đăng nhập" />
+        </Card>
         <Section title="Hiển thị">
           <Card className="flex flex-col gap-5">
             <div className="flex flex-col gap-2">

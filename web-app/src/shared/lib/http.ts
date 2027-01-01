@@ -22,22 +22,24 @@ export class ApiError extends Error {
 interface Options {
   method?: "GET" | "POST" | "PUT" | "DELETE"
   body?: unknown
+  /** Gửi thẳng nội dung này thay vì JSON, dùng cho ảnh. */
+  blob?: Blob
   /** false cho đăng nhập: 401 ở đó là sai mật khẩu, không phải hết phiên. */
   auth?: boolean
 }
 
-async function send(path: string, { method = "GET", body, auth = true }: Options): Promise<Response> {
+async function send(path: string, { method = "GET", body, blob, auth = true }: Options): Promise<Response> {
   const token = auth ? getSession()?.accessToken : undefined
   try {
     return await fetch(`${API_BASE_URL}/api${path}`, {
       method,
       headers: {
-        "Content-Type": "application/json",
+        "Content-Type": blob?.type || "application/json",
         // Server dựa vào đây để báo cho các máy khác mà không báo lại chính máy vừa ghi.
         "X-Device-Id": getDeviceId(),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: blob ?? (body === undefined ? undefined : JSON.stringify(body)),
     })
   } catch {
     throw new ApiError("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.", 0)
@@ -122,6 +124,9 @@ export const http = {
   post: async <T>(path: string, body: unknown, options?: Pick<Options, "auth">) =>
     (await request(path, { method: "POST", body, ...options }))?.data as T,
   put: async <T>(path: string, body: unknown) => (await request(path, { method: "PUT", body }))?.data as T,
+  putBlob: async (path: string, blob: Blob) => {
+    await requestRaw(path, { method: "PUT", blob })
+  },
   delete: async (path: string) => {
     await request(path, { method: "DELETE" })
   },

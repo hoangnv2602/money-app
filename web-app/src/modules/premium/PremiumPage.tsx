@@ -60,7 +60,7 @@ export function PremiumPage() {
       <QueryView query={plans}>
         {(list) => (
           <QueryView query={info}>
-            {({ bankAccount, latestOrder }) => {
+            {({ bankAccount, latestOrder, qrContent }) => {
               if (!bankAccount || list.length === 0) {
                 return (
                   <Card>
@@ -102,7 +102,7 @@ export function PremiumPage() {
                   </div>
                   {open && (
                     <div className="order-first xl:order-none">
-                      <TransferCard key={open.id} order={open} account={bankAccount} />
+                      <TransferCard key={open.id} order={open} account={bankAccount} qrContent={qrContent} />
                     </div>
                   )}
                 </div>

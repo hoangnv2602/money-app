@@ -44,6 +44,8 @@ Loại tiền của giao dịch nằm ở **ví**, không có trong `Transaction
 - Màu lấy từ `styles/globals.css`, khớp `AppTheme` của app. Thẻ dùng `Card` (bóng nhẹ, không viền), mục có tiêu đề nằm ngoài thẻ dùng `Section`. Icon danh mục khớp `category_icons.dart`.
 - Chữ hiển thị bằng tiếng Việt. Lỗi hiện nguyên `error.message` của API.
 
+- Callback đưa vào `mutate(..., { onSuccess })` không chạy nếu component đã gỡ. Ghi xong là mọi query tải lại, nên đừng đặt
+  `key` theo dữ liệu vừa ghi lên form đang gọi.
 - Hộp thoại xoá phải nằm **ngoài** phần dựng từ danh sách: xoá xong là mọi query tải lại, hộp thoại nằm trong đó sẽ mất
   trước khi `onSuccess` kịp chạy (xem `EventPage`).
 - Hoá đơn và giao dịch định kỳ chung module `recurring` và form `RuleDialog`, phân biệt bằng `isBill`.
@@ -55,5 +57,7 @@ Loại tiền của giao dịch nằm ở **ví**, không có trong `Transaction
 - Lịch gom ngày theo giờ Việt Nam ở server, nên danh sách của một ngày cắt bằng `dayStart`/`dayEnd`.
 - Module sự kiện không import module giao dịch, vì form giao dịch đã cần danh sách sự kiện. Trang chi tiết ghép hai bên ở `app/`.
 
-Ảnh của giao dịch cần kèm token nên tải qua `http.getBlob`, không đặt thẳng địa chỉ API vào `<img>`. Web chỉ xem; thêm và bỏ
-ảnh làm trên app.
+Ảnh của giao dịch cần kèm token nên tải qua `http.getBlob`, không đặt thẳng địa chỉ API vào `<img>`. Ảnh gửi lên
+phải qua `resizePhoto`. Giao dịch mới thì gửi ảnh sau khi giao dịch đã lưu; ảnh hỏng thì báo riêng, không báo là chưa lưu.
+
+Mã QR chuyển khoản do server dựng sẵn (`qrContent`), ở đây chỉ vẽ. Đừng dùng dịch vụ tạo QR bên ngoài.

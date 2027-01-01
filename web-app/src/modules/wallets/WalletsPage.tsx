@@ -1,6 +1,6 @@
 "use client"
 
-import { LogOut, Pencil, Plus, UserPlus } from "lucide-react"
+import { LogOut, Pencil, Plus, Scale, UserPlus } from "lucide-react"
 import Link from "next/link"
 import { useState, type ReactNode } from "react"
 import { Invitations, LeaveDialog, ShareDialog } from "@/modules/sharing"
@@ -11,10 +11,11 @@ import { OptionMenu } from "@/shared/ui/menu"
 import { formatMoney } from "@/shared/utils/money"
 import { isShared, useWallets, type Wallet } from "./wallets.api"
 import { TotalBalance } from "./TotalBalance"
+import { AdjustBalanceDialog } from "./AdjustBalanceDialog"
 import { WalletDialog } from "./WalletDialog"
 import { WalletIcon } from "./WalletIcon"
 
-type Action = "edit" | "share" | "leave"
+type Action = "edit" | "adjust" | "share" | "leave"
 type OnAction = (wallet: Wallet, action: Action) => void
 
 function WalletCard({ wallet, onAction }: { wallet: Wallet; onAction: OnAction }) {
@@ -61,6 +62,7 @@ function WalletCard({ wallet, onAction }: { wallet: Wallet; onAction: OnAction }
             ? [{ label: "Rời ví này", icon: <LogOut />, danger: true, onSelect: () => onAction(wallet, "leave") }]
             : [
                 { label: "Sửa ví", icon: <Pencil />, onSelect: () => onAction(wallet, "edit") },
+                { label: "Điều chỉnh số dư", icon: <Scale />, onSelect: () => onAction(wallet, "adjust") },
                 { label: "Chia sẻ ví", icon: <UserPlus />, onSelect: () => onAction(wallet, "share") },
               ]
         }
@@ -116,6 +118,7 @@ export function WalletsPage({ actions }: { actions?: ReactNode }) {
         </QueryView>
       </div>
       {target?.action === "edit" && <WalletDialog existing={target.wallet} onClose={close} />}
+      {target?.action === "adjust" && target.wallet && <AdjustBalanceDialog wallet={target.wallet} onClose={close} />}
       {target?.action === "share" && target.wallet && <ShareDialog wallet={target.wallet} onClose={close} />}
       {target?.action === "leave" && target.wallet && <LeaveDialog wallet={target.wallet} onClose={close} />}
     </>

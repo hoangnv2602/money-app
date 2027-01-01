@@ -7,6 +7,10 @@ public class BankAccount
 
     public Guid Id { get; set; } = SingletonId;
     public string BankName { get; set; } = string.Empty;
+
+    /// <summary>Mã ngân hàng sáu số của NAPAS, để dựng mã QR. Null thì khách chỉ thấy thông tin dạng chữ.</summary>
+    public string? BankBin { get; set; }
+
     public string AccountNumber { get; set; } = string.Empty;
     public string AccountName { get; set; } = string.Empty;
 

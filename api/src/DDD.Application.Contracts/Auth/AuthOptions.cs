@@ -19,4 +19,10 @@ public class AuthOptions
     /// Link gửi trong mail là "{ResetPasswordUrl}?token=...".
     /// </summary>
     public string ResetPasswordUrl { get; set; } = "http://localhost:3000/reset-password";
+
+    /// <summary>
+    /// Trang đặt lại mật khẩu cho khách hàng, nằm ở bản web của họ. Bỏ trống thì dùng chung
+    /// <see cref="ResetPasswordUrl"/> của trang quản trị.
+    /// </summary>
+    public string? CustomerResetPasswordUrl { get; set; }
 }

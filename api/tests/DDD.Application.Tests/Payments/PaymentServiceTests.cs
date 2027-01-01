@@ -98,6 +98,19 @@ public class PaymentServiceTests
     }
 
     [Theory]
+    [InlineData(TransferOrderStatus.Pending, "970436", true)]
+    [InlineData(TransferOrderStatus.Pending, null, false)]
+    [InlineData(TransferOrderStatus.Reported, "970436", false)]
+    public async Task Chi_don_chua_chuyen_tien_moi_co_ma_qr(TransferOrderStatus status, string? bankBin, bool hasQr)
+    {
+        _payments.GetBankAccountAsync().Returns(
+            new BankAccount { IsEnabled = true, AccountNumber = "0000000000", BankBin = bankBin });
+        ExistingOrder(status);
+
+        Assert.Equal(hasQr, (await CreateService().GetTransferInfoAsync(_customerId)).QrContent != null);
+    }
+
+    [Theory]
     [InlineData(false, SubscriptionPlanCategories.App)]
     [InlineData(true, SubscriptionPlanCategories.BankLinking)]
     public async Task Goi_da_tat_hoac_goi_lien_ket_ngan_hang_thi_khong_ban(bool active, string category)

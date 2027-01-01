@@ -1,5 +1,7 @@
 export interface BankAccountDto {
   bankName: string
+  /** Null thì khách không thấy mã QR. */
+  bankBin?: string | null
   accountNumber: string
   accountName: string
   isEnabled: boolean

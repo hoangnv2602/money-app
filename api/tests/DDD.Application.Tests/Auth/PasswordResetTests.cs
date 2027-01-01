@@ -57,6 +57,22 @@ public class PasswordResetTests
             Arg.Any<int>(), Arg.Any<CancellationToken>());
     }
 
+    [Theory]
+    [InlineData(false, "http://localhost:3001/reset-password?token=")]
+    [InlineData(true, "http://localhost:3000/reset-password?token=")]
+    public async Task Link_đặt_lại_mật_khẩu_mở_đúng_trang_của_từng_loại_tài_khoản(bool isAdmin, string expected)
+    {
+        const string email = "user@test.local";
+        _options.CustomerResetPasswordUrl = "http://localhost:3001/reset-password";
+        _admins.GetByEmailAsync(email).Returns(isAdmin ? new Admin { Email = email } : null);
+        _customers.GetByEmailAsync(email).Returns(Customer(email));
+
+        await CreateService().ForgotPasswordAsync(email);
+
+        await _emailService.Received(1).SendPasswordResetEmailAsync(
+            email, Arg.Is<string>(link => link.StartsWith(expected)), Arg.Any<int>(), Arg.Any<CancellationToken>());
+    }
+
     [Fact]
     public async Task Forgot_password_never_stores_the_raw_token()
     {

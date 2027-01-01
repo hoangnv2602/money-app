@@ -1,3 +1,5 @@
+import '../../../core/locale/app_text.dart';
+import 'local_entry_rules.dart';
 import 'quick_entry.dart';
 
 /// Đọc câu kiểu "cà phê 35k hôm qua". Hàm thuần, chạy tại máy nên không cần mạng.
@@ -15,7 +17,7 @@ class QuickEntryParser {
     '(?:(\\d{1,3})|\\s*(rưỡi|ruoi))?$_end',
   );
   // "$12.50", "£1.5k". "m" chỉ là triệu khi đứng sau ký hiệu tiền: "vải 5m" là năm mét.
-  static final _symbolFirst = _regex('$_start[\$€£¥₹]\\s*(\\d+(?:[.,]\\d+)*)(k|m)?$_end');
+  static final _symbolFirst = _regex('$_start[a-z]{0,2}[\$€£¥₹]\\s*(\\d+(?:[.,]\\d+)*)(k|m)?$_end');
   static final _bare = _regex('$_start(\\d+(?:[.,]\\d+)*)(?![\\p{L}\\d/])');
 
   static final _relativeDay = _regex(
@@ -53,21 +55,26 @@ class QuickEntryParser {
   static RegExp _regex(String pattern) =>
       RegExp(pattern, unicode: true, caseSensitive: false);
 
+  /// [language] bỏ trống thì theo ngôn ngữ đang chọn; câu tiếng Việt và tiếng Anh thì lúc nào cũng đọc được.
   /// [monthFirst]: "3/14" là 14 tháng 3, theo kiểu ngày người dùng chọn.
   static QuickEntry parse(
     String text, {
     required DateTime now,
     String currency = 'VND',
     bool monthFirst = false,
+    String? language,
   }) {
+    final local = LocalEntryRules.of(language ?? appText.localeName);
     // Bỏ ngày trước: "15/12" mà đọc sau thì 12 bị coi là số tiền.
-    final (withoutDate, date) = _takeDate(text, now, monthFirst);
-    final (rest, amount) = _takeAmount(withoutDate, currency);
-    final note = rest
+    final (withoutDate, date) = _takeDate(local?.prepare(text) ?? text, now, monthFirst, local);
+    final (rest, amount) = _takeAmount(withoutDate, currency, local);
+    final trimmed = rest
         .replaceAll(RegExp(r'\s+'), ' ')
         .replaceAll(RegExp(r'^[\s,.;:\-]+|[\s,.;:\-]+$'), '');
+    // "café por 4 €" còn lại "café por".
+    final note = local == null ? trimmed : trimmed.replaceFirst(local.dangling, '');
 
-    for (final (pattern, category) in _debts) {
+    for (final (pattern, category) in [...?local?.debts, ..._debts]) {
       if (pattern.firstMatch(note)?.group(1) case final person?) {
         return QuickEntry(
           amount: amount,
@@ -85,10 +92,33 @@ class QuickEntryParser {
   static String _capitalize(String text) =>
       text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
 
-  static (String, DateTime) _takeDate(String text, DateTime now, bool monthFirst) {
+  static (String, DateTime) _takeDate(
+    String text,
+    DateTime now,
+    bool monthFirst,
+    LocalEntryRules? local,
+  ) {
     DateTime daysAgo(int days) =>
         DateTime(now.year, now.month, now.day - days, now.hour, now.minute, now.second);
     String without(Match match) => text.replaceRange(match.start, match.end, ' ');
+    DateTime? calendarDay(int day, int month, String? year) {
+      DateTime at(int year) => DateTime(year, month, day, now.hour, now.minute, now.second);
+      bool isReal(DateTime date) => date.day == day && date.month == month;
+
+      var date = at(year == null ? now.year : int.parse(year));
+      // Không ghi năm thì hiểu là lần gần nhất đã qua: đầu tháng 1 ghi bù cho 28/12.
+      if (isReal(date) && year == null && date.isAfter(now)) date = at(now.year - 1);
+      return isReal(date) ? date : null;
+    }
+
+    final found = local?.takeDate(
+      text,
+      now: now,
+      monthFirst: monthFirst,
+      daysAgo: daysAgo,
+      calendarDay: calendarDay,
+    );
+    if (found != null) return found;
 
     if (_relativeDay.firstMatch(text) case final match?) {
       final days = switch (match.group(2)?.toLowerCase()) {
@@ -120,24 +150,25 @@ class QuickEntryParser {
     if (_calendarDay.firstMatch(text) case final match?) {
       final day = int.parse(match.group(monthFirst ? 2 : 1)!);
       final month = int.parse(match.group(monthFirst ? 1 : 2)!);
-      final givenYear = int.tryParse(match.group(3) ?? '');
-      var date = DateTime(givenYear ?? now.year, month, day, now.hour, now.minute, now.second);
-      final isReal = date.day == day && date.month == month;
-      // Không ghi năm thì hiểu là lần gần nhất đã qua: đầu tháng 1 ghi bù cho 28/12.
-      if (isReal && givenYear == null && date.isAfter(now)) {
-        date = DateTime(now.year - 1, month, day, now.hour, now.minute, now.second);
-      }
-      if (isReal && date.day == day) return (without(match), date);
+      final date = calendarDay(day, month, match.group(3));
+      if (date != null) return (without(match), date);
     }
 
     return (text, now);
   }
 
-  static (String, double) _takeAmount(String text, String currency) {
+  static (String, double) _takeAmount(
+    String text,
+    String currency,
+    LocalEntryRules? local,
+  ) {
+    final found = local?.takeAmount(text, (text, isScaled) => _number(text, isScaled: isScaled));
+    if (found != null) return currency == 'VND' ? (found.$1, found.$2.roundToDouble()) : found;
+
     // Có nhiều số thì số kèm đơn vị mới là tiền ("2 ly cà phê 70k"), không thì lấy số cuối.
     final match = _symbolFirst.allMatches(text).lastOrNull ??
         _withUnit.allMatches(text).lastOrNull ??
-        _bare.allMatches(text).lastOrNull;
+        (local?.bare ?? _bare).allMatches(text).lastOrNull;
     if (match == null) return (text, 0);
 
     final hasUnit = match.groupCount > 1;
@@ -165,7 +196,8 @@ class QuickEntryParser {
   }
 
   /// "35.000" và "1,250,000" là dấu phân cách nghìn; "1,5" là số lẻ.
-  static double _number(String text, {required bool isScaled}) {
+  static double _number(String source, {required bool isScaled}) {
+    final text = source.replaceAll(RegExp(r'\s'), '');
     final groups = text.split(RegExp('[.,]'));
     if (groups.length == 1) return double.parse(text);
 

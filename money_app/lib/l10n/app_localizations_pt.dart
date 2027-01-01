@@ -2265,11 +2265,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get quickEntry => 'Lançamento rápido';
 
   @override
-  String get quickEntryHint => 'ex.: coffee 4.50';
+  String get quickEntryHint => 'ex.: café 4,50';
 
   @override
   String get quickEntryExamples =>
-      'Digite uma linha com um valor e o app escolhe a categoria:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'Digite uma linha com um valor e o app escolhe a categoria:\n• almoço 12 ontem\n• gasolina 40 na segunda\n• emprestei 20 para Ana';
 
   @override
   String get quickEntryNoAmount => 'Ainda sem valor';

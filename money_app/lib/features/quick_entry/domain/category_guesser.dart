@@ -1,7 +1,9 @@
 import '../../category/domain/entities/category.dart';
 import '../../transaction/domain/entities/transaction.dart';
+import '../../../core/locale/app_text.dart';
 import '../../../core/locale/system_names.dart';
 import '../../../core/utils/vietnamese_text.dart';
+import 'quick_entry_languages.dart';
 
 /// Đoán danh mục từ câu ghi nhanh. Không chắc thì trả null để người dùng tự chọn.
 class CategoryGuesser {
@@ -90,7 +92,9 @@ class CategoryGuesser {
     String note, {
     required List<Category> categories,
     required List<Transaction> history,
+    String? language,
   }) {
+    final local = quickEntryLanguages[language ?? appText.localeName];
     if (note.trim().isEmpty) return null;
 
     final byId = {for (final c in categories.where((c) => c.isActive)) c.id: c};
@@ -112,13 +116,20 @@ class CategoryGuesser {
       final phrases = [
         category.name,
         if (category.isSystem) ...[
+          systemName(category.name),
+          // Từ tiếng Việt bỏ dấu ra "an", "ta", "ca": người Đức, người Tây Ban Nha gõ câu nào cũng trúng.
+          if (local == null)
+            ...?_keywords[category.name]
+          else ...[
+            ...?local.keywords[category.name],
+            ...?quickEntryCommonKeywords[category.name],
+          ],
           ?englishCategoryName(category.name),
-          ...?_keywords[category.name],
           ...?_englishKeywords[category.name],
         ],
       ];
       for (final phrase in phrases) {
-        if (phrase.length > bestLength && VietnameseText.containsPhrase(note, phrase)) {
+        if (phrase.length > bestLength && VietnameseText.containsPhrase(note, phrase, ignoreAccents: local != null)) {
           best = category;
           bestLength = phrase.length;
         }

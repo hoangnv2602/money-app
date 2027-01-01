@@ -4,13 +4,15 @@ class VietnameseText {
   const VietnameseText._();
 
   static const _groups = {
-    'a': 'àáảãạăằắẳẵặâầấẩẫậ',
-    'e': 'èéẻẽẹêềếểễệ',
-    'i': 'ìíỉĩị',
-    'o': 'òóỏõọôồốổỗộơờớởỡợ',
-    'u': 'ùúủũụưừứửữự',
+    'a': 'àáảãạăằắẳẵặâầấẩẫậäå',
+    'e': 'èéẻẽẹêềếểễệë',
+    'i': 'ìíỉĩịîï',
+    'o': 'òóỏõọôồốổỗộơờớởỡợö',
+    'u': 'ùúủũụưừứửữựüû',
     'y': 'ỳýỷỹỵ',
     'd': 'đ',
+    'c': 'ç',
+    'n': 'ñ',
   };
 
   static final _plain = {
@@ -21,14 +23,18 @@ class VietnameseText {
   static String fold(String text) =>
       text.toLowerCase().split('').map((c) => _plain[c] ?? c).join();
 
-  static bool containsPhrase(String text, String phrase) {
-    var haystack = text.toLowerCase();
+  static bool containsPhrase(String text, String phrase, {bool ignoreAccents = false}) {
+    final haystack = ignoreAccents ? fold(text) : text.toLowerCase();
     var needle = phrase.toLowerCase().trim();
     if (fold(haystack) == haystack) needle = fold(needle);
     if (needle.isEmpty) return false;
 
+    // Tiếng Nhật viết liền, không có ranh giới từ.
+    if (RegExp('[\u3040-\u30ff\u4e00-\u9fff]').hasMatch(needle)) return haystack.contains(needle);
+
+    // Tiếng châu Âu thì nhận cả số nhiều: "2 cafés".
     return RegExp(
-      '(?<![\\p{L}\\d])${RegExp.escape(needle)}(?![\\p{L}\\d])',
+      '(?<![\\p{L}\\d])${RegExp.escape(needle)}${ignoreAccents ? '(?:e?s)?' : ''}(?![\\p{L}\\d])',
       unicode: true,
     ).hasMatch(haystack);
   }

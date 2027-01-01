@@ -2278,11 +2278,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get quickEntry => 'Saisie rapide';
 
   @override
-  String get quickEntryHint => 'ex. : coffee 4.50';
+  String get quickEntryHint => 'p. ex. café 4,50';
 
   @override
   String get quickEntryExamples =>
-      'Tapez une ligne avec un montant et l’app choisit la catégorie :\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      'Tapez une ligne avec un montant et l’app choisit la catégorie :\n• déjeuner 12 hier\n• essence 40 lundi\n• prêté 20 à Anne';
 
   @override
   String get quickEntryNoAmount => 'Pas encore de montant';

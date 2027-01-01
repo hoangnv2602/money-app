@@ -1,7 +1,9 @@
 import type { Category } from "@/modules/categories"
 import type { Transaction } from "./transactions.api"
+import { language as currentLanguage } from "../../shared/lib/i18n.ts"
 import { containsPhrase, fold, wordsOf } from "../../shared/utils/vietnamese.ts"
-import { ENGLISH_NAMES } from "../../shared/utils/systemNames.ts"
+import { ENGLISH_NAMES, systemName } from "../../shared/utils/systemNames.ts"
+import { keywordsIn } from "./quickEntry.ts"
 
 /** Bản sao của `CategoryGuesser._keywords` bên app: tra theo tên danh mục có sẵn, đổi tên bên `api/` thì đổi cả hai. */
 const KEYWORDS: Record<string, string[]> = {
@@ -76,14 +78,20 @@ const ENGLISH_KEYWORDS: Record<string, string[]> = {
   ],
 }
 
-const keywordsOf = (name: string) => [
-  ENGLISH_NAMES[name] ?? name,
-  ...(KEYWORDS[name] ?? []),
-  ...(ENGLISH_KEYWORDS[name] ?? []),
-]
+const keywordsOf = (name: string, language: string) => {
+  const local = keywordsIn(language, name)
+  return [
+    systemName(name),
+    // Từ tiếng Việt bỏ dấu ra "an", "ta", "ca": người Đức, người Tây Ban Nha gõ câu nào cũng trúng.
+    ...(local ?? KEYWORDS[name] ?? []),
+    ENGLISH_NAMES[name] ?? name,
+    ...(ENGLISH_KEYWORDS[name] ?? []),
+  ]
+}
 
 /** Chuẩn bị một lần cho cả file: dò lại nghìn khoản cũ cho từng dòng thì trình duyệt đứng hình. */
-export function categoryGuesser(categories: Category[], history: Transaction[]) {
+export function categoryGuesser(categories: Category[], history: Transaction[], language = currentLanguage) {
+  const ignoreAccents = keywordsIn(language, "") !== null
   const active = new Map(categories.filter((c) => c.isActive).map((c) => [c.id, c]))
   const byNote = new Map<string, Category>()
   for (const tx of [...history].sort((a, b) => b.transactionDate.localeCompare(a.transactionDate))) {
@@ -103,8 +111,8 @@ export function categoryGuesser(categories: Category[], history: Transaction[]) 
     let best: Category | null = null
     let bestLength = 0
     for (const category of active.values()) {
-      for (const phrase of [category.name, ...(category.isSystem ? keywordsOf(category.name) : [])]) {
-        if (phrase.length > bestLength && containsPhrase(note, phrase)) {
+      for (const phrase of [category.name, ...(category.isSystem ? keywordsOf(category.name, language) : [])]) {
+        if (phrase.length > bestLength && containsPhrase(note, phrase, ignoreAccents)) {
           best = category
           bestLength = phrase.length
         }

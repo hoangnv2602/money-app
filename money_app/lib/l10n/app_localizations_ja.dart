@@ -2207,11 +2207,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get quickEntry => 'クイック入力';
 
   @override
-  String get quickEntryHint => '例：coffee 4.50';
+  String get quickEntryHint => '例：コーヒー 450';
 
   @override
   String get quickEntryExamples =>
-      '金額を含めて1行入力すると、カテゴリが自動で選ばれます：\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
+      '金額を含めて1行入力すると、カテゴリが自動で選ばれます：\n• 昨日 ランチ 850円\n• 電車 320 月曜日\n• アンに2000円貸した';
 
   @override
   String get quickEntryNoAmount => '金額がまだありません';

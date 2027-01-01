@@ -69,6 +69,24 @@ for (const { code, name, date, shortDate, decimal, group, messages } of language
   dart.push(`  '${code}': {\n${entries.map(([key, text]) => `    ${dartText(key)}: ${dartText(text)},`).join("\n")}\n  },`)
   console.log(`${code}: còn ${[...all].filter((key) => !(key in messages)).length}/${all.size} câu chưa dịch`)
 }
+// Ghi nhanh: từ vựng của từng thứ tiếng, app và web dùng chung.
+const quickEntry = JSON.parse(readFileSync(join(ROOT, "i18n/quick-entry/languages.json"), "utf8"))
+writeFileSync(join(ROOT, "web-app/src/modules/transactions/quickEntryLanguages.json"), json(quickEntry))
+const dartValue = (value) =>
+  typeof value === "string" ? dartText(value)
+  : Array.isArray(value) ? `[${value.map(dartValue).join(", ")}]`
+  : typeof value === "object" ? `{${Object.entries(value).map(([key, item]) => `${dartText(key)}: ${dartValue(item)}`).join(", ")}}`
+  : String(value)
+const { common, ...quickLanguages } = quickEntry
+writeFileSync(
+  join(ROOT, "money_app/lib/features/quick_entry/domain/quick_entry_languages.dart"),
+  `// Sinh bởi i18n/build.mjs từ i18n/quick-entry/languages.json, đừng sửa tay.\n// dart format off\nimport 'quick_entry_language.dart';\n\n/// Tên hãng, từ dùng chung cho mọi thứ tiếng dưới đây.\nconst quickEntryCommonKeywords = <String, List<String>>${dartValue(common)};\n\nconst quickEntryLanguages = <String, QuickEntryLanguage>{\n${Object.entries(quickLanguages)
+    .map(([code, { debts, ...rest }]) => {
+      const fields = Object.entries(rest).filter(([, value]) => value !== "").map(([name, value]) => `    ${name}: ${dartValue(value)},`)
+      return `  '${code}': QuickEntryLanguage(\n    debts: [${debts.map(([pattern, name]) => `(${dartText(pattern)}, ${dartText(name)})`).join(", ")}],\n${fields.join("\n")}\n  ),`
+    })
+    .join("\n")}\n};\n`,
+)
 writeFileSync(
   join(ROOT, "money_app/lib/core/locale/translated_names.dart"),
   `// Sinh bởi i18n/build.mjs, đừng sửa tay.\n\n/// Tên có sẵn (tra theo tên tiếng Anh) và tên loại tiền (tra theo mã) ở các thứ tiếng khác.\nconst translatedNames = <String, Map<String, String>>{\n${dart.join("\n")}\n};\n\n/// Tên mỗi thứ tiếng viết bằng chính nó, theo thứ tự hiện ở Cài đặt.\nconst languageNames = {\n${names.map(({ code, name }) => `  '${code}': ${dartText(name)},`).join("\n")}\n};\n`,

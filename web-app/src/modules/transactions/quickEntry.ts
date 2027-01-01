@@ -1,3 +1,6 @@
+import { language as currentLanguage } from "../../shared/lib/i18n.ts"
+import LANGUAGES from "./quickEntryLanguages.json" with { type: "json" }
+
 /** Bản sao của `QuickEntryParser` bên app, sửa quy tắc thì sửa cả hai. Đọc câu kiểu "cà phê 35k hôm qua". */
 export interface QuickEntry {
   /** 0 = chưa thấy số tiền. */
@@ -19,7 +22,7 @@ const WITH_UNIT = regex(
   "giu",
 )
 // "$12.50", "£1.5k". "m" chỉ là triệu khi đứng sau ký hiệu tiền: "vải 5m" là năm mét.
-const SYMBOL_FIRST = regex(String.raw`${START}[$€£¥₹]\s*(\d+(?:[.,]\d+)*)(k|m)?${END}`, "giu")
+const SYMBOL_FIRST = regex(String.raw`${START}[a-z]{0,2}[$€£¥₹]\s*(\d+(?:[.,]\d+)*)(k|m)?${END}`, "giu")
 const BARE = regex(String.raw`${START}(\d+(?:[.,]\d+)*)(?![\p{L}\d/])`, "giu")
 
 const RELATIVE_DAY = regex(String.raw`${START}(?:(hôm|hom)\s+(nay|qua|kia)|(sáng|trưa|chiều|tối)\s+qua)${END}`)
@@ -46,14 +49,127 @@ const DEBTS: [RegExp, string][] = [
   [regex(String.raw`^${NAME}\s+(?:paid\s+(?:me\s+)?back|repaid(?:\s+me)?)${REASON}`), "Thu nợ"],
 ]
 
+interface LanguageData {
+  debts: string[][]
+  scales: Record<string, number>
+  money: string
+  days: (string | number)[][]
+  weekdays: string[]
+  before: string
+  lastBefore: string
+  lastAfter: string
+  months: string[]
+  dangling: string
+  /** "1 250 €": nghìn cách nhau bằng dấu cách. */
+  spaced?: boolean
+  /** "14.3." là ngày 14 tháng 3. */
+  dotted?: boolean
+  /** Viết liền không dấu cách, như tiếng Nhật. */
+  joined?: boolean
+  keywords: Record<string, string[]>
+}
+
+const NEVER = "(?!)"
+const anyOf = (list: string[]) => list.map((item) => `(${item})`).join("|")
+
+/** Dựng biểu thức cho một thứ tiếng từ `i18n/quick-entry/languages.json`. */
+function compile(data: LanguageData) {
+  const [start, end, gap] = data.joined ? ["", "", String.raw`\s*`] : [START, END, String.raw`\s+`]
+  const before = data.joined ? "" : String.raw`(?:(?:${data.before})\s+)?`
+  const number = data.spaced ? String.raw`\d{1,3}(?:\s\d{3})+(?:[.,]\d+)?(?!\d)|\d+(?:[.,]\d+)*` : String.raw`\d+(?:[.,]\d+)*`
+  const scales = Object.entries(data.scales).map(([pattern, value]) => ({ pattern: regex(`^(?:${pattern})$`), value }))
+  return {
+    joined: data.joined ?? false,
+    days: data.days.map(([pattern, days]) => [regex(`${start}(?:${pattern})${data.joined ? "(?:の(?:朝|昼|夜)?)?" : end}`), Number(days)] as const),
+    weekday: regex(`${start}${before}(?:(${data.lastBefore || NEVER})${gap})?(?:${anyOf(data.weekdays)})(?:${gap}(${data.lastAfter || NEVER}))?${data.joined ? "(?:の(?:朝|昼|夜)?)?" : end}`),
+    monthName: data.months.length === 0 ? null : regex(String.raw`${start}${before}(\d{1,2})(?:er|\.|º)?\s+(?:de\s+)?(?:${anyOf(data.months)})(?:\s+(?:de\s+)?(20\d{2}))?${end}`),
+    dayFirst: data.joined ? null : regex(String.raw`(?<![\p{L}\d/.,])${before}(\d{1,2})/(\d{1,2})(?:/(\d{4}))?(?![\p{L}\d/])`),
+    dotted: data.dotted ? regex(String.raw`${START}${before}(\d{1,2})\.(\d{1,2})\.(\d{4})?(?!\d)`) : null,
+    amount: data.joined ? null : regex(
+      String.raw`${START}(?:[a-z]{0,2}[$€£]\s*|s/\.?\s*)?(${number})\s*(?:€(\d{2})|(${Object.keys(data.scales).join("|")}|k)(?:\s*(?:de\s+)?(?:${data.money}))?|(?:${data.money}))${END}`, "giu"),
+    bare: data.joined ? null : regex(String.raw`${START}(?:s/\.?\s*)?(${number})(?![\p{L}\d/])`, "giu"),
+    dangling: regex(data.joined ? `(?:${data.dangling})$` : String.raw`\s+(?:${data.dangling})$`),
+    debts: data.debts.map(([pattern, name]) => [regex(pattern), name] as const),
+    scaleOf: (unit: string) => (/^k$/i.test(unit) ? 1e3 : (scales.find((scale) => scale.pattern.test(unit))?.value ?? 1)),
+  }
+}
+type Language = ReturnType<typeof compile>
+
+const { common, ...languages } = LANGUAGES
+const dataOf = (code: string) => (languages as unknown as Record<string, LanguageData | undefined>)[code]
+const compiled = new Map<string, Language | null>()
+function languageOf(code: string): Language | null {
+  if (!compiled.has(code)) compiled.set(code, dataOf(code) ? compile(dataOf(code)!) : null)
+  return compiled.get(code)!
+}
+
+/** Từ khoá đoán danh mục, null là thứ tiếng chưa có từ vựng riêng. */
+export const keywordsIn = (code: string, name: string) => {
+  const data = dataOf(code)
+  return data ? [...(data.keywords[name] ?? []), ...((common as Record<string, string[]>)[name] ?? [])] : null
+}
+
+const JAPANESE_DATE = regex(String.raw`(?<![\d/])(?:(\d{4})\s*[年/]\s*)?(\d{1,2})\s*(?:月\s*(\d{1,2})\s*日|/\s*(\d{1,2}))(?![\d/])の?`)
+// "8万5千円", "1万2000円", "1.5万", "¥850".
+const JAPANESE_AMOUNT = regex(String.raw`([¥$€£])?\s*(\d[\d,]*(?:\.\d+)?)(?:\s*(万|千)(?:(\d[\d,]*)(千)?)?)?\s*(円)?`, "gu")
+
+/** Chữ số và ký hiệu rộng của bàn phím Nhật: "８５０" thành "850". */
+const narrow = (text: string) =>
+  text.replace(/[\uff01-\uff5e]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0xfee0)).replaceAll("￥", "¥").replaceAll("\u3000", " ")
+
+function takeJapaneseAmount(text: string): [string, number] {
+  const all = [...text.matchAll(JAPANESE_AMOUNT)]
+  const match = all.filter((item) => item[1] || item[3] || item[6]).at(-1) ?? all.at(-1)
+  if (!match) return [text, 0]
+  const number = (part: string | undefined) => Number((part ?? "0").replaceAll(",", ""))
+  const scale = match[3] === "万" ? 1e4 : match[3] === "千" ? 1e3 : 1
+  // "1万5" là một vạn rưỡi.
+  const rest = number(match[4]) * (match[5] ? 1e3 : match[4]?.length === 1 ? scale / 10 : 1)
+  return [text.slice(0, match.index) + text.slice(match.index + match[0].length), number(match[2]) * scale + rest]
+}
+
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 const without = (text: string, match: RegExpExecArray | RegExpMatchArray) =>
   `${text.slice(0, match.index)} ${text.slice(match.index! + match[0].length)}`
 
-function takeDate(text: string, now: Date, monthFirst: boolean): [string, Date] {
+function takeDate(text: string, now: Date, monthFirst: boolean, local: Language | null): [string, Date] {
   const at = (year: number, month: number, day: number) =>
     new Date(year, month, day, now.getHours(), now.getMinutes(), now.getSeconds())
   const daysAgo = (days: number) => at(now.getFullYear(), now.getMonth(), now.getDate() - days)
+
+  // Không ghi năm thì hiểu là lần gần nhất đã qua: đầu tháng 1 ghi bù cho 28/12.
+  const calendarDay = (day: number, month: number, year?: string) => {
+    const real = (date: Date) => date.getDate() === day && date.getMonth() === month - 1
+    let date = at(year ? Number(year) : now.getFullYear(), month - 1, day)
+    if (real(date) && !year && date > now) date = at(now.getFullYear() - 1, month - 1, day)
+    return real(date) ? date : null
+  }
+
+  if (local) {
+    const cut = (match: RegExpExecArray) => (local.joined ? text.slice(0, match.index) + text.slice(match.index + match[0].length) : without(text, match))
+    for (const [pattern, days] of local.days) {
+      const match = pattern.exec(text)
+      if (match) return [cut(match), daysAgo(days)]
+    }
+    const weekday = local.weekday.exec(text)
+    if (weekday) {
+      const target = (weekday.slice(2, 9).findIndex(Boolean) + 1) % 7
+      const days = (now.getDay() - target + 7) % 7
+      return [cut(weekday), daysAgo(days === 0 && (weekday[1] || weekday[9]) ? 7 : days)]
+    }
+    if (local.joined) {
+      const match = JAPANESE_DATE.exec(text)
+      const date = match && calendarDay(Number(match[3] ?? match[4]), Number(match[2]), match[1])
+      if (date) return [cut(match), date]
+    } else {
+      const named = local.monthName?.exec(text)
+      const numeric = local.dotted?.exec(text) ?? local.dayFirst?.exec(text)
+      const date = named
+        ? calendarDay(Number(named[1]), named.slice(2, 14).findIndex(Boolean) + 1, named[14])
+        : numeric && calendarDay(Number(numeric[monthFirst ? 2 : 1]), Number(numeric[monthFirst ? 1 : 2]), numeric[3])
+      if (date) return [cut((named ?? numeric)!), date]
+    }
+  }
 
   const relative = RELATIVE_DAY.exec(text)
   if (relative) return [without(text, relative), daysAgo({ nay: 0, kia: 2 }[relative[2]?.toLowerCase()] ?? 1)]
@@ -76,12 +192,8 @@ function takeDate(text: string, now: Date, monthFirst: boolean): [string, Date] 
 
   const calendar = CALENDAR_DAY.exec(text)
   if (calendar) {
-    const [day, month] = [Number(calendar[monthFirst ? 2 : 1]), Number(calendar[monthFirst ? 1 : 2])]
-    const real = (date: Date) => date.getDate() === day && date.getMonth() === month - 1
-    let date = at(calendar[3] ? Number(calendar[3]) : now.getFullYear(), month - 1, day)
-    // Không ghi năm thì hiểu là lần gần nhất đã qua: đầu tháng 1 ghi bù cho 28/12.
-    if (real(date) && !calendar[3] && date > now) date = at(now.getFullYear() - 1, month - 1, day)
-    if (real(date)) return [without(text, calendar), date]
+    const date = calendarDay(Number(calendar[monthFirst ? 2 : 1]), Number(calendar[monthFirst ? 1 : 2]), calendar[3])
+    if (date) return [without(text, calendar), date]
   }
   return [text, now]
 }
@@ -96,17 +208,25 @@ function toNumber(text: string, scaled: boolean): number {
   return Number(`${groups.slice(0, -1).join("")}.${groups.at(-1)}`)
 }
 
-function takeAmount(text: string, currency: string): [string, number] {
+function takeAmount(text: string, currency: string, local: Language | null): [string, number] {
+  if (local?.joined) return takeJapaneseAmount(text)
+  const localMatch = local?.amount && [...text.matchAll(local.amount)].at(-1)
+  if (local && localMatch) {
+    const scale = local.scaleOf(localMatch[3] ?? "")
+    const amount = toNumber(localMatch[1].replace(/\s/g, ""), scale > 1) * scale + Number(localMatch[2] ?? 0) / 100
+    return [without(text, localMatch), currency === "VND" ? Math.round(amount) : Math.round(amount * 100) / 100]
+  }
+
   // Có nhiều số thì số kèm đơn vị mới là tiền ("2 ly cà phê 70k"), không thì lấy số cuối.
   const unitMatch = [...text.matchAll(WITH_UNIT)].at(-1)
   const symbolMatch = [...text.matchAll(SYMBOL_FIRST)].at(-1)
-  const match = symbolMatch ?? unitMatch ?? [...text.matchAll(BARE)].at(-1)
+  const match = symbolMatch ?? unitMatch ?? [...text.matchAll(local?.bare ?? BARE)].at(-1)
   if (!match) return [text, 0]
 
   const unit = (symbolMatch ?? unitMatch)?.[2]?.toLowerCase() ?? ""
   const scale = /^(k|ngh[iì]n|ng[aà]n)$/.test(unit) ? 1e3 : /^(tr|triệu|trieu|củ|m)$/.test(unit) ? 1e6 : /^(tỷ|tỉ|ty)$/.test(unit) ? 1e9 : 1
 
-  let amount = toNumber(match[1], scale > 1) * scale
+  let amount = toNumber(match[1].replace(/\s/g, ""), scale > 1) * scale
   if (unitMatch && !symbolMatch && scale > 1) {
     // "1tr2" là 1,2 triệu, "1tr250" là 1,25 triệu.
     if (unitMatch[3]) amount += Number(`0.${unitMatch[3]}`) * scale
@@ -119,15 +239,18 @@ function takeAmount(text: string, currency: string): [string, number] {
 }
 
 /** `monthFirst`: "3/14" là 14 tháng 3, như ở Mỹ. */
-export function parseQuickEntry(text: string, now: Date, currency = "VND", monthFirst = false): QuickEntry {
+export function parseQuickEntry(text: string, now: Date, currency = "VND", monthFirst = false, language = currentLanguage): QuickEntry {
+  const local = languageOf(language)
   // Gõ trên máy Mac có thể ra dấu tách rời, khi đó "hôm" không khớp "hôm".
   // Bỏ ngày trước: "15/12" mà đọc sau thì 12 bị coi là số tiền.
-  const [withoutDate, date] = takeDate(text.normalize("NFC"), now, monthFirst)
-  const [rest, amount] = takeAmount(withoutDate, currency)
-  const note = rest.replace(/\s+/g, " ").replace(/^[\s,.;:-]+|[\s,.;:-]+$/g, "")
+  const [withoutDate, date] = takeDate(local?.joined ? narrow(text.normalize("NFC")) : text.normalize("NFC"), now, monthFirst, local)
+  const [rest, amount] = takeAmount(withoutDate, currency, local)
+  const trimmed = rest.replace(/\s+/g, " ").replace(/^[\s,.;:-]+|[\s,.;:-]+$/g, "")
+  // "café por 4 €" còn lại "café por".
+  const note = local ? trimmed.replace(local.dangling, "") : trimmed
   const entry = { amount, date, note: capitalize(note) }
 
-  for (const [pattern, debtCategory] of DEBTS) {
+  for (const [pattern, debtCategory] of [...(local?.debts ?? []), ...DEBTS]) {
     const person = pattern.exec(note)?.[1]
     if (person) return { ...entry, debtCategory, person: person.split(" ").map(capitalize).join(" ") }
   }

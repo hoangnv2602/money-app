@@ -260,9 +260,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     if (category == null) return null;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(68, 0, 16, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(68, 0, 16, 8),
       child: Align(
-        alignment: Alignment.centerLeft,
+        alignment: AlignmentDirectional.centerStart,
         child: ActionChip(
           backgroundColor: AppTheme.subtleColor,
           side: BorderSide(color: AppTheme.borderColor),
@@ -581,7 +581,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                                 SizedBox(
                                   width: 92,
                                   child: Align(
-                                    alignment: Alignment.centerLeft,
+                                    alignment: AlignmentDirectional.centerStart,
                                     child: Material(
                                       color: AppTheme.subtleColor,
                                       borderRadius: BorderRadius.circular(20),
@@ -594,12 +594,15 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                                             horizontal: 16,
                                             vertical: 8,
                                           ),
-                                          child: Text(
-                                            l10n.cancel,
-                                            style: TextStyle(
-                                              fontSize: 15,
-                                              fontWeight: FontWeight.w500,
-                                              color: AppTheme.textPrimary,
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              l10n.cancel,
+                                              style: TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w500,
+                                                color: AppTheme.textPrimary,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -1160,7 +1163,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       DateUtils.dateOnly(_selectedDate).isAfter(DateTime.now());
 
   Widget _buildFutureHint(AppLocalizations l10n) => Padding(
-    padding: const EdgeInsets.fromLTRB(68, 0, 16, 8),
+    padding: const EdgeInsetsDirectional.fromSTEB(68, 0, 16, 8),
     child: Text(
       l10n.futureTransactionHint,
       style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),

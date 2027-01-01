@@ -148,9 +148,9 @@ class PhotoStrip extends StatelessWidget {
                 ),
               ),
               if (onRemove case final onRemove?)
-                Positioned(
+                PositionedDirectional(
                   top: -10,
-                  right: -10,
+                  end: -10,
                   child: IconButton(
                     onPressed: () => onRemove(index),
                     tooltip: l10n.removePhoto,

@@ -8,7 +8,7 @@ import { ConfirmDialog } from "@/shared/components/ConfirmDialog"
 import { Toggle } from "@/shared/components/FormDialog"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, QueryView, Section } from "@/shared/components/states"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { Field, Input } from "@/shared/ui/field"
 import { FormError, lastSeen, MIN_PASSWORD } from "./AuthCard"
@@ -94,7 +94,7 @@ function EmailStatus({ profile }: { profile: Profile }) {
             disabled={left > 0 || send.isPending}
             onClick={() => send.mutate(undefined, { onSuccess: ({ resendAfterSeconds }) => startCountdown(resendAfterSeconds) })}
           >
-            {left > 0 ? t(`Gửi lại mã sau ${left} giây`, `Resend code in ${left} seconds`) : send.isSuccess ? t("Gửi lại mã", "Resend code") : t("Gửi mã xác minh", "Send verification code")}
+            {left > 0 ? t(`Gửi lại mã sau ${left} giây`, en`Resend code in ${left} seconds`) : send.isSuccess ? t("Gửi lại mã", "Resend code") : t("Gửi mã xác minh", "Send verification code")}
           </Button>
         </form>
       )}
@@ -123,7 +123,7 @@ function PasswordForm() {
         event.preventDefault()
         const problem =
           form.next.length < MIN_PASSWORD
-            ? t(`Mật khẩu phải có ít nhất ${MIN_PASSWORD} ký tự.`, `Password must be at least ${MIN_PASSWORD} characters.`)
+            ? t(`Mật khẩu phải có ít nhất ${MIN_PASSWORD} ký tự.`, en`Password must be at least ${MIN_PASSWORD} characters.`)
             : form.next !== form.repeat
               ? t("Hai lần nhập mật khẩu không giống nhau.", "The two passwords don't match.")
               : undefined
@@ -166,7 +166,7 @@ function RevokeDialog({ device, onClose }: { device: Device; onClose: () => void
   return (
     <ConfirmDialog
       title={t("Đăng xuất thiết bị", "Log out device")}
-      message={t(`Đăng xuất ${device.deviceName || "thiết bị này"}? Giao dịch chưa kịp đồng bộ trên máy đó sẽ gửi lên khi đăng nhập lại.`, `Log out ${device.deviceName || "this device"}? Transactions not yet synced on that device will be sent the next time it logs in.`)}
+      message={t(`Đăng xuất ${device.deviceName || "thiết bị này"}? Giao dịch chưa kịp đồng bộ trên máy đó sẽ gửi lên khi đăng nhập lại.`, en`Log out ${device.deviceName || t("thiết bị này", "this device")}? Transactions not yet synced on that device will be sent the next time it logs in.`)}
       action={t("Đăng xuất", "Log out")}
       danger
       pending={revoke.isPending}
@@ -233,7 +233,7 @@ export function AccountPage() {
   return (
     <>
       <Link href="/settings" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="size-4" />{t(" Cài đặt", " Settings")}
+        <ArrowLeft className="size-4" /> {t("Cài đặt", "Settings")}
       </Link>
       <PageHeader title={t("Tài khoản", "Account")} />
       <div className="grid items-start gap-6 lg:grid-cols-2">
@@ -271,7 +271,7 @@ export function AccountPage() {
                         </li>
                       ))}
                     </ul>
-                    <p className="text-xs text-muted">{t(`Đang dùng ${data.devices.length}/${data.maxDevices} thiết bị của gói.`, `Using ${data.devices.length} of the ${data.maxDevices} devices in your plan.`)}</p>
+                    <p className="text-xs text-muted">{t(`Đang dùng ${data.devices.length}/${data.maxDevices} thiết bị của gói.`, en`Using ${data.devices.length} of the ${data.maxDevices} devices in your plan.`)}</p>
                   </>
                 )}
               </QueryView>

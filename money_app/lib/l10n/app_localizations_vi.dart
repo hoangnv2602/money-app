@@ -72,12 +72,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chooseLanguage => 'Chọn ngôn ngữ';
 
   @override
-  String get languageVietnamese => 'Tiếng Việt';
-
-  @override
-  String get languageEnglish => 'English';
-
-  @override
   String get chooseWallet => 'Chọn ví';
 
   @override
@@ -2515,8 +2509,15 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String creditDueTitle(String name, String when) {
-    return '$name: hạn trả $when';
+  String creditDueIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'hạn trả sau $days ngày',
+      one: 'hạn trả ngày mai',
+      zero: 'hạn trả hôm nay',
+    );
+    return '$_temp0';
   }
 
   @override

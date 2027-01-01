@@ -5,6 +5,7 @@ import 'import_table.dart';
 import 'table_reader.dart';
 import 'xlsx_reader.dart';
 import '../../../core/locale/app_text.dart';
+import '../../transaction/domain/entities/transaction.dart';
 
 /// Đọc từng dòng của bảng. Dòng hỏng thì báo lại chứ không bỏ qua im lặng.
 class ImportRowParser {
@@ -94,11 +95,23 @@ class ImportRowParser {
     return (parseAmount(moneyIn) ?? parseAmount(moneyOut), null);
   }
 
+  static (ImportKind, bool?) _kindOf(TransactionType type) => switch (type) {
+        TransactionType.income || TransactionType.expense => (ImportKind.normal, type.isOutgoing),
+        _ when type.isTransfer => (ImportKind.transfer, type.isOutgoing),
+        // Nhãn không cho biết chiều tiền, dấu của số tiền mới cho biết.
+        _ => (type.isDebt ? ImportKind.debt : ImportKind.adjustment, null),
+      };
+
   static (ImportKind, bool?) _typeOf(String label) {
     final name = ImportTable.normalize(label);
     bool has(String pattern) => RegExp('\\b($pattern)\\b').hasMatch(name);
 
     if (name.isEmpty) return (ImportKind.normal, null);
+    if (!const {'vi', 'en'}.contains(appText.localeName)) {
+      for (final type in TransactionType.values) {
+        if (ImportTable.normalize(type.displayName) == name) return _kindOf(type);
+      }
+    }
     if (has('dieu chinh|adjustment')) return (ImportKind.adjustment, null);
     if (has('chuyen di|transfer out')) return (ImportKind.transfer, true);
     if (has('nhan ve|transfer in')) return (ImportKind.transfer, false);

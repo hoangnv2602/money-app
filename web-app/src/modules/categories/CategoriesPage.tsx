@@ -5,7 +5,7 @@ import { useState } from "react"
 import { useUrlFilters } from "@/shared/components/MonthNav"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { useSessionUser } from "@/shared/lib/session"
 import { TransactionType } from "@/shared/lib/transactionType"
 import { Button } from "@/shared/ui/button"
@@ -47,7 +47,7 @@ export function CategoriesPage() {
               </span>
             </span>
             <OptionMenu
-              label={t(`Tuỳ chọn cho danh mục ${c.name}`, `Options for ${systemName(c.name)}`)}
+              label={t(`Tuỳ chọn cho danh mục ${c.name}`, en`Options for ${systemName(c.name)}`)}
               options={[
                 ...(c.isSystem ? [] : [{ label: t("Sửa danh mục", "Edit category"), icon: <Pencil />, onSelect: () => setEditing({ category: c }) }]),
                 { label: t("Chọn ví dùng danh mục này", "Choose wallets that use this category"), icon: <WalletMinimal />, onSelect: () => setTarget({ category: c, action: "wallets" }) },
@@ -87,7 +87,7 @@ export function CategoriesPage() {
           <option value="use">{t("Hay dùng trước", "Most used first")}</option>
         </Select>
         <Button className="h-11" onClick={() => setEditing({})}>
-          <Plus />{t(" Thêm danh mục", " Add category")}
+          <Plus /> {t("Thêm danh mục", "Add category")}
         </Button>
       </PageHeader>
       <QueryView query={query} rows={8}>

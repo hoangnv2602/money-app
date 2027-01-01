@@ -8,7 +8,7 @@ import { useWallets } from "@/modules/wallets"
 import { EditButton, Toggle } from "@/shared/components/FormDialog"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { EventDialog } from "./EventDialog"
 import { eventDates, isFinished, useEvents, type Event } from "./events.api"
 import { EventTotals } from "./EventsPage"
@@ -25,7 +25,7 @@ export function EventPage({ id, children }: { id: string; children: ReactNode })
   return (
     <>
       <Link href="/events" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="size-4" />{t(" Sự kiện", " Events")}
+        <ArrowLeft className="size-4" /> {t("Sự kiện", "Events")}
       </Link>
       <QueryView query={query}>
         {(events) => {
@@ -48,7 +48,7 @@ export function EventPage({ id, children }: { id: string; children: ReactNode })
                 <Card className="order-first flex flex-col gap-3 lg:sticky lg:top-8 lg:order-last">
                   <p className="text-sm text-muted">
                     {eventDates(event)}
-                    {wallet && <span className="block">{t(`Ví ${wallet.name}`, `${wallet.name} wallet`)}</span>}
+                    {wallet && <span className="block">{t(`Ví ${wallet.name}`, en`${wallet.name} wallet`)}</span>}
                   </p>
                   <EventTotals eventId={event.id} />
                   <p className="text-xs text-muted">{t("Khoản ghi trước cho những ngày tới chưa tính vào tổng.", "Transactions dated in the future aren't counted in the totals yet.")}</p>

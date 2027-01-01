@@ -9,8 +9,8 @@ export const Input = ({ className, ...props }: ComponentProps<"input">) => (
 )
 
 export const IconInput = ({ icon, ...props }: ComponentProps<"input"> & { icon: ReactNode }) => (
-  <span className="relative block text-muted [&>svg]:absolute [&>svg]:top-1/2 [&>svg]:left-3.5 [&>svg]:size-5 [&>svg]:-translate-y-1/2">
-    <Input {...props} className="h-12 pl-11 text-foreground" />
+  <span className="relative block text-muted [&>svg]:absolute [&>svg]:top-1/2 [&>svg]:start-3.5 [&>svg]:size-5 [&>svg]:-translate-y-1/2">
+    <Input {...props} className="h-12 ps-11 text-foreground" />
     {icon}
   </span>
 )

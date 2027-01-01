@@ -1,6 +1,7 @@
 import '../../../core/utils/vietnamese_text.dart';
 import 'import_field.dart';
 import '../../../core/locale/app_text.dart';
+import '../../transaction/domain/services/transaction_csv_exporter.dart';
 
 /// Bảng đã biết dòng tiêu đề nằm đâu và cột nào là gì.
 class ImportTable {
@@ -66,8 +67,8 @@ class ImportTable {
     final names = [for (final cell in row) cell is String ? normalize(cell) : ''];
     final found = <ImportField, int>{};
     for (final field in ImportField.values) {
-      for (final name in field.names) {
-        final index = names.indexOf(name);
+      for (final name in [...field.names, _ownHeader(field)]) {
+        final index = name.isEmpty ? -1 : names.indexOf(name);
         if (index >= 0 && !found.containsValue(index)) {
           found[field] = index;
           break;
@@ -83,9 +84,26 @@ class ImportTable {
     return found;
   }
 
+  /// Tên cột trong file chính app này xuất ra, ở thứ tiếng đang dùng.
+  static String _ownHeader(ImportField field) {
+    const exported = [
+      ImportField.date,
+      ImportField.wallet,
+      ImportField.type,
+      ImportField.category,
+      ImportField.amount,
+      ImportField.currency,
+      ImportField.note,
+      ImportField.person,
+      ImportField.dueDate,
+    ];
+    final index = exported.indexOf(field);
+    return index < 0 ? '' : normalize(TransactionCsvExporter.header[index]);
+  }
+
   /// "Số tiền (VND)" thành "so tien".
   static String normalize(String text) => VietnameseText.fold(text)
       .replaceAll(RegExp(r'\([^)]*\)'), ' ')
-      .replaceAll(RegExp(r'[^a-z0-9]+'), ' ')
+      .replaceAll(RegExp(r'[^\p{L}\p{M}\p{N}]+', unicode: true), ' ')
       .trim();
 }

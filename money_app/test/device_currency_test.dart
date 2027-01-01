@@ -16,7 +16,8 @@ void main() {
       const Locale('de', 'DE'): 'EUR',
       const Locale('ja', 'JP'): 'JPY',
       // Chưa hỗ trợ tiền Peru.
-      const Locale('es', 'PE'): 'USD',
+      const Locale('es', 'PE'): 'PEN',
+      const Locale('es', 'EC'): 'USD',
     };
     cases.forEach((locale, code) => expect(DeviceCurrency.of(locale), code, reason: '$locale'));
   });

@@ -10,7 +10,7 @@ import { isShared, useWallets, type Wallet } from "@/modules/wallets"
 import { AmountField } from "@/shared/components/AmountField"
 import { DeleteButton, FormDialog, FormLayout } from "@/shared/components/FormDialog"
 import { LoadError, Skeleton } from "@/shared/components/states"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { isDebt, TransactionType } from "@/shared/lib/transactionType"
 import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
@@ -243,14 +243,14 @@ function EditForm({ rule, onDone }: { rule: RecurringRule; onDone: () => void })
             {(props) => (
               <Select {...props} {...register("dayOfMonth")}>
                 {Array.from({ length: 31 }, (_, index) => (
-                  <option key={index} value={index + 1}>{t(`Ngày ${index + 1}`, `Day ${index + 1}`)}</option>
+                  <option key={index} value={index + 1}>{t(`Ngày ${index + 1}`, en`Day ${index + 1}`)}</option>
                 ))}
               </Select>
             )}
           </Field>
         )}
       </div>
-      <p className="text-xs text-muted">{t(`${[rule.categoryName, rule.walletName].filter(Boolean).join(" • ")}. Danh mục và ví không đổi được; muốn đổi thì xoá rồi tạo lại.`, `${[systemName(rule.categoryName ?? ""), rule.walletName].filter(Boolean).join(" • ")}. The category and wallet can't be changed. To change them, delete this and create a new one.`)}</p>
+      <p className="text-xs text-muted">{t(`${[rule.categoryName, rule.walletName].filter(Boolean).join(" • ")}. Danh mục và ví không đổi được; muốn đổi thì xoá rồi tạo lại.`, en`${[systemName(rule.categoryName ?? ""), rule.walletName].filter(Boolean).join(" • ")}. The category and wallet can't be changed. To change them, delete this and create a new one.`)}</p>
     </FormLayout>
   )
 }

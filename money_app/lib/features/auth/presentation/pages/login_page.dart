@@ -233,7 +233,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     if (_isLogin)
                       Align(
-                        alignment: Alignment.centerRight,
+                        alignment: AlignmentDirectional.centerEnd,
                         child: TextButton(
                           onPressed: _openForgotPassword,
                           child: Text(l10n.forgotPassword),

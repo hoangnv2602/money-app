@@ -71,10 +71,10 @@ function Sidebar() {
   const { openNew } = useTransactionDialog()
 
   return (
-    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r bg-card p-4 lg:flex">
+    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-e bg-card p-4 lg:flex">
       <p className="px-3 py-2 text-lg font-bold text-primary">{APP_NAME}</p>
       <Button className="my-4" onClick={() => openNew()}>
-        <Plus />{t(" Thêm giao dịch", " Add transaction")}
+        <Plus /> {t("Thêm giao dịch", "Add transaction")}
       </Button>
       <nav aria-label={t("Menu chính", "Main menu")} className="-mx-1 flex flex-1 flex-col gap-1 overflow-y-auto px-1">
         {[...NAV, ...more].map(({ href, label, icon: Icon }) => {

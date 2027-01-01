@@ -9,7 +9,7 @@ import { ReminderDialog } from "@/modules/reminders"
 import { TransactionList, useTransactionDialog } from "@/modules/transactions"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { TransactionType } from "@/shared/lib/transactionType"
 import { Button } from "@/shared/ui/button"
 import { formatMoney } from "@/shared/utils/money"
@@ -49,13 +49,13 @@ function Balance({ debt }: { debt: Debt }) {
             {theyOwe ? t("Ghi thu nợ", "Record collection") : t("Ghi trả nợ", "Record repayment")}
           </Button>
           <Button variant="outline" className="flex-1" onClick={() => setReminding(true)}>
-            <Bell />{t(" Đặt nhắc", " Set reminder")}
+            <Bell /> {t("Đặt nhắc", "Set reminder")}
           </Button>
         </div>
       )}
       {reminding && (
         <ReminderDialog
-          initialTitle={`${theyOwe ? t("Thu nợ", "Collect from") : t("Trả nợ", "Repay")} ${debt.name}: ${text}`}
+          initialTitle={theyOwe ? t(`Thu nợ ${debt.name}: ${text}`, en`Collect from ${debt.name}: ${text}`) : t(`Trả nợ ${debt.name}: ${text}`, en`Repay ${debt.name}: ${text}`)}
           initialDay={debt.dueDate?.slice(0, 10)}
           onClose={() => setReminding(false)}
         />
@@ -75,7 +75,7 @@ export function DebtPersonPage() {
   return (
     <>
       <Link href="/debts" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="size-4" />{t(" Sổ nợ", " Debt book")}
+        <ArrowLeft className="size-4" /> {t("Sổ nợ", "Debt book")}
       </Link>
       <PageHeader title={name || t("Chưa ghi tên", "No name")} />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">

@@ -4,7 +4,7 @@ import { useUpdateWallet, useWallets } from "@/modules/wallets"
 import { Toggle } from "@/shared/components/FormDialog"
 import { QueryView } from "@/shared/components/states"
 import { errorMessage } from "@/shared/lib/http"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { Dialog } from "@/shared/ui/dialog"
 import { systemName } from "@/shared/utils/systemNames"
 import type { Category } from "./categories.api"
@@ -16,7 +16,7 @@ export function CategoryWalletsDialog({ category, categories, onClose }: { categ
   const save = useUpdateWallet()
 
   return (
-    <Dialog open onClose={onClose} title={t(`Ví dùng ${category.name}`, `Wallets using ${systemName(category.name)}`)}>
+    <Dialog open onClose={onClose} title={t(`Ví dùng ${category.name}`, en`Wallets using ${systemName(category.name)}`)}>
       <div className="flex flex-col gap-4 overflow-y-auto p-5">
         <p className="text-sm text-muted">{t("Tắt ở ví nào thì danh mục không hiện khi ghi giao dịch mới vào ví đó. Giao dịch cũ và báo cáo không đổi.", "Turn a wallet off and this category won't appear when you record new transactions in it. Existing transactions and reports don't change.")}</p>
         <QueryView query={wallets}>

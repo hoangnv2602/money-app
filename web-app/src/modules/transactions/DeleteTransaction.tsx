@@ -7,7 +7,7 @@ import { useDeleteTransaction, type Transaction } from "./transactions.api"
 export function DeleteTransaction({ tx, onDone }: { tx: Transaction; onDone: () => void }) {
   return (
     <DeleteButton
-      question={t(`${tx.isTransfer ? "Xoá cả hai vế của lần chuyển tiền này?" : "Xoá giao dịch này?"} Số dư ví sẽ tính lại.`, `${tx.isTransfer ? "Delete both sides of this transfer?" : "Delete this transaction?"} Wallet balances will be recalculated.`)}
+      question={`${tx.isTransfer ? t("Xoá cả hai vế của lần chuyển tiền này?", "Delete both sides of this transfer?") : t("Xoá giao dịch này?", "Delete this transaction?")} ${t("Số dư ví sẽ tính lại.", "Wallet balances will be recalculated.")}`}
       done={t("Đã xoá giao dịch.", "Transaction deleted.")}
       remove={useDeleteTransaction(tx.id)}
       onDone={onDone}

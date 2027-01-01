@@ -8,7 +8,7 @@ import { Invitations, LeaveDialog, ShareDialog } from "@/modules/sharing"
 import { Empty, ProgressBar, QueryView } from "@/shared/components/states"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { errorMessage } from "@/shared/lib/http"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { OptionMenu } from "@/shared/ui/menu"
 import { formatMoney } from "@/shared/utils/money"
@@ -28,7 +28,8 @@ function WalletCard({ wallet, onAction, before, after, onSwap }: { wallet: Walle
   const notes = [
     wallet.isDefault && t("Mặc định", "Default"),
     !wallet.isActive && t("Đã lưu trữ", "Archived"),
-    isShared(wallet) && t(`Của ${wallet.ownerName ?? "người khác"}, ${wallet.sharePermission === 1 ? "chỉ xem" : "được ghi"}`, `From ${wallet.ownerName ?? "someone else"}, ${wallet.sharePermission === 1 ? "view only" : "can record"}`),
+    isShared(wallet) && t(`Của ${wallet.ownerName ?? "người khác"}`, en`From ${wallet.ownerName ?? t("người khác", "someone else")}`),
+    isShared(wallet) && (wallet.sharePermission === 1 ? t("chỉ xem", "view only") : t("được ghi", "can record")),
   ].filter(Boolean)
 
   return (
@@ -39,25 +40,31 @@ function WalletCard({ wallet, onAction, before, after, onSwap }: { wallet: Walle
     >
       <span className="flex items-center gap-3">
         <WalletIcon wallet={wallet} solid />
-        <span className="min-w-0 flex-1 pr-8">
+        <span className="min-w-0 flex-1 pe-8">
           <span className="block truncate font-bold">{wallet.name}</span>
           <span className="block wrap-anywhere">{formatMoney(wallet.balance, wallet.currency)}</span>
         </span>
       </span>
       {wallet.targetAmount != null && (
         <span className="flex flex-col gap-1.5">
-          <ProgressBar percent={wallet.progressPercent ?? 0} color={wallet.color} label={t(`Mục tiêu ${wallet.name}`, `${wallet.name} goal`)} />
-          <span className="text-xs text-muted">{t(`${Math.round(wallet.progressPercent ?? 0)}% của ${formatMoney(wallet.targetAmount, wallet.currency)}`, `${Math.round(wallet.progressPercent ?? 0)}% of ${formatMoney(wallet.targetAmount, wallet.currency)}`)}</span>
+          <ProgressBar percent={wallet.progressPercent ?? 0} color={wallet.color} label={t(`Mục tiêu ${wallet.name}`, en`${wallet.name} goal`)} />
+          <span className="text-xs text-muted">{t(`${Math.round(wallet.progressPercent ?? 0)}% của ${formatMoney(wallet.targetAmount, wallet.currency)}`, en`${Math.round(wallet.progressPercent ?? 0)}% of ${formatMoney(wallet.targetAmount, wallet.currency)}`)}</span>
         </span>
       )}
       {wallet.creditLimit != null && (
-        <span className="text-xs text-muted">{t(`Còn dùng được ${formatMoney(wallet.availableCredit ?? 0, wallet.currency)} / ${formatMoney(wallet.creditLimit, wallet.currency)}${wallet.nextDueDate ? `, hạn trả tới ${formatDay(wallet.nextDueDate)}` : ""}`, `${formatMoney(wallet.availableCredit ?? 0, wallet.currency)} of ${formatMoney(wallet.creditLimit, wallet.currency)} available${wallet.nextDueDate ? `, next due ${formatDay(wallet.nextDueDate)}` : ""}`)}</span>
+        <span className="text-xs text-muted">
+          {t(
+            `Còn dùng được ${formatMoney(wallet.availableCredit ?? 0, wallet.currency)} / ${formatMoney(wallet.creditLimit, wallet.currency)}`,
+            en`${formatMoney(wallet.availableCredit ?? 0, wallet.currency)} of ${formatMoney(wallet.creditLimit, wallet.currency)} available`,
+          )}
+          {wallet.nextDueDate && `, ${t(`hạn trả tới ${formatDay(wallet.nextDueDate)}`, en`next due ${formatDay(wallet.nextDueDate)}`)}`}
+        </span>
       )}
       {notes.length > 0 && <span className="text-xs text-muted">{notes.join(" • ")}</span>}
     </Link>
-    <span className="absolute top-3 right-2">
+    <span className="absolute top-3 end-2">
       <OptionMenu
-        label={t(`Tuỳ chọn cho ví ${wallet.name}`, `Options for ${wallet.name}`)}
+        label={t(`Tuỳ chọn cho ví ${wallet.name}`, en`Options for ${wallet.name}`)}
         options={
           isShared(wallet)
             ? [{ label: t("Rời ví này", "Leave this wallet"), icon: <LogOut />, danger: true, onSelect: () => onAction(wallet, "leave") }]
@@ -99,7 +106,7 @@ export function WalletsPage({ actions }: { actions?: ReactNode }) {
       <PageHeader title={t("Ví của tôi", "My wallets")}>
         {actions}
         <Button className="h-11" onClick={() => setTarget({ action: "edit" })}>
-          <Plus />{t(" Thêm ví", " Add wallet")}
+          <Plus /> {t("Thêm ví", "Add wallet")}
         </Button>
       </PageHeader>
       <div className="flex flex-col gap-6">

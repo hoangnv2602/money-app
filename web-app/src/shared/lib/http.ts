@@ -1,5 +1,5 @@
 import { API_BASE_URL } from "@/configs/constants"
-import { language, t } from "@/shared/lib/i18n"
+import { en, language, t } from "@/shared/lib/i18n"
 import { getDeviceId, getSession, setSession } from "./session"
 import type { ApiErrorBody, Paged } from "./types"
 
@@ -103,7 +103,7 @@ async function requestRaw(path: string, options: Options = {}): Promise<Response
   if (!response.ok) {
     const envelope = await readEnvelope(response)
     throw new ApiError(
-      envelope?.error?.message ?? t(`Có lỗi xảy ra (mã ${response.status}). Vui lòng thử lại.`, `Something went wrong (code ${response.status}). Please try again.`),
+      envelope?.error?.message ?? t(`Có lỗi xảy ra (mã ${response.status}). Vui lòng thử lại.`, en`Something went wrong (code ${response.status}). Please try again.`),
       response.status,
       envelope?.error,
     )

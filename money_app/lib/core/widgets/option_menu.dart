@@ -93,21 +93,22 @@ class _MenuOverlay extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final top = math.max(anchor.top, safe.top + 4);
-        final right = math.max(box.maxWidth - anchor.right, 8.0);
+        final isRtl = Directionality.of(context) == TextDirection.rtl;
+        final end = math.max(isRtl ? anchor.left : box.maxWidth - anchor.right, 8.0);
 
         return Stack(
           children: [
-            Positioned(
+            PositionedDirectional(
               top: top,
-              right: right,
+              end: end,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: math.min(290, box.maxWidth - right - 8),
+                  maxWidth: math.min(290, box.maxWidth - end - 8),
                   // Màn hình thấp thì cuộn trong menu thay vì tràn ra ngoài.
                   maxHeight: math.max(120, box.maxHeight - top - safe.bottom - 8),
                 ),
                 child: ScaleTransition(
-                  alignment: Alignment.topRight,
+                  alignment: isRtl ? Alignment.topLeft : Alignment.topRight,
                   scale: Tween(begin: 0.85, end: 1.0).animate(
                     CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
                   ),
@@ -173,7 +174,7 @@ class _MenuPanelState extends State<_MenuPanel> {
             child: AnimatedSize(
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOutCubic,
-              alignment: Alignment.topRight,
+              alignment: AlignmentDirectional.topEnd,
               child: SingleChildScrollView(
                 key: ValueKey(expanded?.label),
                 padding: const EdgeInsets.symmetric(vertical: 10),
@@ -223,7 +224,7 @@ class _MenuPanelState extends State<_MenuPanel> {
     if (_onlyChoices) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 6),
-        child: Align(alignment: Alignment.centerLeft, child: title),
+        child: Align(alignment: AlignmentDirectional.centerStart, child: title),
       );
     }
 
@@ -233,7 +234,7 @@ class _MenuPanelState extends State<_MenuPanel> {
       child: InkWell(
         onTap: () => setState(() => _expanded = null),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 20, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 20, 10),
           child: Row(
             children: [
               Icon(Icons.chevron_left, size: 22, color: AppTheme.textSecondary),

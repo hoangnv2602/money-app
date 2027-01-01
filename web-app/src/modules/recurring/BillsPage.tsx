@@ -8,7 +8,7 @@ import { ConfirmDialog } from "@/shared/components/ConfirmDialog"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
 import { errorMessage } from "@/shared/lib/http"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { OptionMenu, type MenuOption } from "@/shared/ui/menu"
 import { formatMoney } from "@/shared/utils/money"
@@ -43,18 +43,18 @@ type Ask = { bill: RecurringRule; kind: "skip" | "delete" }
 function BillRow({ bill, options }: { bill: RecurringRule; options: MenuOption[] }) {
   const { openNew } = useTransactionDialog()
   return (
-    <li className="flex items-center gap-2 rounded-2xl bg-card py-3 pr-2 pl-4 shadow-card">
+    <li className="flex items-center gap-2 rounded-2xl bg-card py-3 pe-2 ps-4 shadow-card">
       <div className="min-w-0 flex-1">
         <p className="font-medium wrap-anywhere">{bill.description}</p>
         <p className="font-bold">{formatMoney(bill.amount, bill.walletCurrency ?? "")}</p>
         {bill.isActive && (
-          <p className={`text-xs ${bill.daysUntilNextRun < 0 ? "text-expense" : "text-muted"}`}>{t(`Hạn ${localDay(bill.nextRunDate)}, ${dueWhen(bill.daysUntilNextRun)}`, `Due ${localDay(bill.nextRunDate)}, ${dueWhen(bill.daysUntilNextRun)}`)}</p>
+          <p className={`text-xs ${bill.daysUntilNextRun < 0 ? "text-expense" : "text-muted"}`}>{t(`Hạn ${localDay(bill.nextRunDate)}, ${dueWhen(bill.daysUntilNextRun)}`, en`Due ${localDay(bill.nextRunDate)}, ${dueWhen(bill.daysUntilNextRun)}`)}</p>
         )}
         <p className="text-xs text-muted">{[frequencyLabel(bill.frequency), systemName(bill.categoryName ?? ""), bill.walletName].filter(Boolean).join(" • ")}</p>
-        {bill.lastRunDate && <p className="text-xs text-muted">{t(`Kỳ gần nhất đã xong: ${localDay(bill.lastRunDate)}`, `Last period done: ${localDay(bill.lastRunDate)}`)}</p>}
+        {bill.lastRunDate && <p className="text-xs text-muted">{t(`Kỳ gần nhất đã xong: ${localDay(bill.lastRunDate)}`, en`Last period done: ${localDay(bill.lastRunDate)}`)}</p>}
       </div>
       {bill.isActive && <Button onClick={() => openNew(payment(bill))}>{t("Trả", "Pay")}</Button>}
-      <OptionMenu label={t(`Tuỳ chọn cho ${bill.description}`, `Options for ${bill.description}`)} options={options} />
+      <OptionMenu label={t(`Tuỳ chọn cho ${bill.description}`, en`Options for ${bill.description}`)} options={options} />
     </li>
   )
 }
@@ -69,7 +69,7 @@ function AskDialog({ ask: { bill, kind }, onClose }: { ask: Ask; onClose: () => 
 
   return kind === "skip" ? (
     <ConfirmDialog
-      title={t(`Bỏ qua kỳ ${localDay(bill.nextRunDate)}?`, `Skip the ${localDay(bill.nextRunDate)} period?`)}
+      title={t(`Bỏ qua kỳ ${localDay(bill.nextRunDate)}?`, en`Skip the ${localDay(bill.nextRunDate)} period?`)}
       message={t("Hoá đơn chuyển sang kỳ sau và không ghi khoản chi nào.", "The bill moves to the next period and no expense is recorded.")}
       action={t("Bỏ qua", "Skip")}
       pending={update.isPending}
@@ -80,7 +80,7 @@ function AskDialog({ ask: { bill, kind }, onClose }: { ask: Ask; onClose: () => 
   ) : (
     <ConfirmDialog
       title={t("Xoá hoá đơn?", "Delete bill?")}
-      message={t(`Xoá “${bill.description}”? Các khoản đã trả vẫn còn trong sổ.`, `Delete “${bill.description}”? Payments you've made stay in your books.`)}
+      message={t(`Xoá “${bill.description}”? Các khoản đã trả vẫn còn trong sổ.`, en`Delete “${bill.description}”? Payments you've made stay in your books.`)}
       action={t("Xoá", "Delete")}
       danger
       pending={remove.isPending}
@@ -113,7 +113,7 @@ export function BillsPage() {
     <>
       <PageHeader title={t("Hoá đơn", "Bills")}>
         <Button className="h-11" onClick={() => setEditing({})}>
-          <Plus />{t(" Thêm hoá đơn", " Add bill")}
+          <Plus /> {t("Thêm hoá đơn", "Add bill")}
         </Button>
       </PageHeader>
       <QueryView query={query}>
@@ -132,7 +132,7 @@ export function BillsPage() {
                     <h2 className="font-bold">
                       {TITLES[group.key]} ({group.bills.length})
                     </h2>
-                    <div className="text-right text-sm font-bold text-muted">
+                    <div className="text-end text-sm font-bold text-muted">
                       {group.totals.map((total) => (
                         <p key={total.currency}>{formatMoney(total.amount, total.currency)}</p>
                       ))}

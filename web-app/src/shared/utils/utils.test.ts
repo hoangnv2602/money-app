@@ -104,8 +104,8 @@ test("tháng bắt đầu từ ngày khác ngày 1 gọi tên theo ngày đầu"
 })
 
 test("đoán loại tiền theo nước của trình duyệt", () => {
-  const guesses = ["vi", "vi-VN", "en", "en-US", "de-DE", "ja-JP", "es-PE", "zh-Hant-TW"].map((language) => guessCurrency(language))
-  assert.deepEqual(guesses, ["VND", "VND", "USD", "USD", "EUR", "JPY", "USD", "TWD"])
+  const guesses = ["vi", "vi-VN", "en", "en-US", "de-DE", "ja-JP", "es-PE", "ru", "zh-Hant-TW"].map((language) => guessCurrency(language))
+  assert.deepEqual(guesses, ["VND", "VND", "USD", "USD", "EUR", "JPY", "PEN", "RUB", "TWD"])
 })
 
 test("loại tiền chính: ví mặc định trước, không có thì ví lâu nhất", () => {

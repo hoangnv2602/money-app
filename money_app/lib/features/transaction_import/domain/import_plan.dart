@@ -65,7 +65,7 @@ class ImportPlan {
     final byName = <String, List<Category>>{};
     for (final c in categories) {
       // File xuất lúc app để tiếng Anh ghi tên tiếng Anh của danh mục có sẵn.
-      for (final name in {c.name, if (c.isSystem) englishCategoryName(c.name) ?? c.name}) {
+      for (final name in {c.name, if (c.isSystem) ...[englishCategoryName(c.name) ?? c.name, c.label]}) {
         byName.putIfAbsent(_key(name), () => []).add(c);
       }
     }

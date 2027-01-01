@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../utils/app_log.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
@@ -31,6 +32,11 @@ class AppRouter {
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/',
     debugLogDiagnostics: true,
+    // Liên kết cũ hay sai thì về màn đầu, thay cho trang "Page Not Found" chữ tiếng Anh của go_router.
+    onException: (context, state, router) {
+      AppLog.error('Không có màn nào ở ${state.uri}');
+      router.go('/');
+    },
     routes: [
       // Splash
       GoRoute(

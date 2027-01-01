@@ -6,7 +6,7 @@ import { useCallback, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog"
 import { errorMessage, http } from "@/shared/lib/http"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { resizePhoto } from "@/shared/lib/resizePhoto"
 import { useWrite } from "@/shared/lib/useWrite"
 import { photoPath, type NewPhoto } from "./transactions.api"
@@ -54,7 +54,7 @@ function Strip({ count, children, onAdd, pending }: { count: number; children: R
   const input = useRef<HTMLInputElement>(null)
   const pick = async (files: File[]) => {
     const room = MAX_PHOTOS - count
-    if (files.length > room) toast.error(t(`Mỗi giao dịch giữ tối đa ${MAX_PHOTOS} ảnh.`, `Each transaction can have at most ${MAX_PHOTOS} photos.`))
+    if (files.length > room) toast.error(t(`Mỗi giao dịch giữ tối đa ${MAX_PHOTOS} ảnh.`, en`Each transaction can have at most ${MAX_PHOTOS} photos.`))
     try {
       onAdd?.(await Promise.all(files.slice(0, room).map(resizePhoto)))
     } catch {
@@ -102,7 +102,7 @@ const Removable = ({ label, onRemove, children }: { label: string; onRemove?: ()
     {onRemove && (
       <button
         type="button"
-        aria-label={t(`Bỏ ${label.toLowerCase()}`, `Remove ${label.toLowerCase()}`)}
+        aria-label={t(`Bỏ ${label.toLowerCase()}`, en`Remove ${label.toLowerCase()}`)}
         onClick={onRemove}
         className="absolute -top-1.5 -right-1.5 grid size-6 place-items-center rounded-full bg-foreground text-background"
       >
@@ -116,8 +116,8 @@ const Removable = ({ label, onRemove, children }: { label: string; onRemove?: ()
 export const NewPhotos = ({ photos, onChange }: { photos: NewPhoto[]; onChange: (photos: NewPhoto[]) => void }) => (
   <Strip count={photos.length} onAdd={(added) => onChange([...photos, ...added.map((blob) => ({ id: crypto.randomUUID(), blob }))])}>
     {photos.map((photo, index) => (
-      <Removable key={photo.id} label={t(`Ảnh ${index + 1}`, `Photo ${index + 1}`)} onRemove={() => onChange(photos.filter((item) => item !== photo))}>
-        <Thumb blob={photo.blob} label={t(`Ảnh ${index + 1}`, `Photo ${index + 1}`)} />
+      <Removable key={photo.id} label={t(`Ảnh ${index + 1}`, en`Photo ${index + 1}`)} onRemove={() => onChange(photos.filter((item) => item !== photo))}>
+        <Thumb blob={photo.blob} label={t(`Ảnh ${index + 1}`, en`Photo ${index + 1}`)} />
       </Removable>
     ))}
   </Strip>
@@ -151,8 +151,8 @@ export function TransactionPhotos({ tx, editable }: { tx: { id: string; photoIds
     <>
       <Strip count={ids.length} pending={add.isPending} onAdd={editable ? (blobs) => void upload(blobs) : undefined}>
         {ids.map((id, index) => (
-          <Removable key={id} label={t(`Ảnh ${index + 1}`, `Photo ${index + 1}`)} onRemove={editable ? () => setRemoving(id) : undefined}>
-            <SavedPhoto transactionId={tx.id} photoId={id} label={t(`Ảnh ${index + 1}/${ids.length}`, `Photo ${index + 1}/${ids.length}`)} />
+          <Removable key={id} label={t(`Ảnh ${index + 1}`, en`Photo ${index + 1}`)} onRemove={editable ? () => setRemoving(id) : undefined}>
+            <SavedPhoto transactionId={tx.id} photoId={id} label={t(`Ảnh ${index + 1}/${ids.length}`, en`Photo ${index + 1}/${ids.length}`)} />
           </Removable>
         ))}
       </Strip>

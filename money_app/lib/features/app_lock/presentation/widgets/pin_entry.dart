@@ -190,6 +190,7 @@ class _PinEntryState extends State<PinEntry> {
   }
 
   Widget _row(List<Widget> keys) => Row(
+    textDirection: TextDirection.ltr,
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
       for (final key in keys)

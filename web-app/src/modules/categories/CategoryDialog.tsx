@@ -7,7 +7,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
 import { DeleteButton, FormDialog, FormLayout, FormNotice, Toggle } from "@/shared/components/FormDialog"
-import { language, t } from "@/shared/lib/i18n"
+import { en, language, t } from "@/shared/lib/i18n"
 import { usePlanLimits } from "@/shared/lib/planLimits"
 import { TransactionType } from "@/shared/lib/transactionType"
 import { Field, Input, Select } from "@/shared/ui/field"
@@ -156,7 +156,7 @@ export function CategoryDialog({
             })}
           />
         )}
-        {blocked && <FormNotice>{t("Gói miễn phí không tự tạo được danh mục chi. Bạn vẫn dùng được các danh mục có sẵn. ", "You can't create expense categories on the free plan. You can still use the built-in ones. ")}<Link href="/premium" className="font-medium text-primary underline">{t("Xem gói Premium", "See Premium plans")}</Link></FormNotice>}
+        {blocked && <FormNotice>{t("Gói miễn phí không tự tạo được danh mục chi. Bạn vẫn dùng được các danh mục có sẵn.", "You can't create expense categories on the free plan. You can still use the built-in ones.")}{" "}<Link href="/premium" className="font-medium text-primary underline">{t("Xem gói Premium", "See Premium plans")}</Link></FormNotice>}
         <div className="flex items-end gap-3">
           <CategoryIcon icon={icon} color={color} className="size-11" />
           <div className="flex-1">
@@ -221,7 +221,7 @@ export function CategoryDialog({
           <div className="flex flex-wrap gap-2.5">
             {COLORS.map((value) => (
               <label key={value} className={`${swatch} size-8 rounded-full ring-offset-2 ring-offset-card`} style={{ backgroundColor: value }}>
-                <input type="radio" value={value} aria-label={t(`Màu ${value}`, `Color ${value}`)} className="sr-only" {...register("color")} />
+                <input type="radio" value={value} aria-label={t(`Màu ${value}`, en`Color ${value}`)} className="sr-only" {...register("color")} />
               </label>
             ))}
           </div>

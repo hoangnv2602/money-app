@@ -365,7 +365,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
             _buildRow(parent),
             if (children.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(_textStart, 0, 12, 12),
+                padding: const EdgeInsetsDirectional.fromSTEB(_textStart, 0, 12, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -424,7 +424,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 6, 12, 6),
+              padding: const EdgeInsetsDirectional.fromSTEB(8, 6, 12, 6),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -458,7 +458,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 60),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 16, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 16, 10),
           child: Row(
             children: [
               CategoryAvatar(category: category),

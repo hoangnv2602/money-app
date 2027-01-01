@@ -9,7 +9,7 @@ import { z } from "zod"
 import { AmountField } from "@/shared/components/AmountField"
 import { DeleteButton, FormDialog, FormLayout, FormNotice, Toggle } from "@/shared/components/FormDialog"
 import { NO_DATE } from "@/shared/lib/clearValues"
-import { t } from "@/shared/lib/i18n"
+import { en, plural, t } from "@/shared/lib/i18n"
 import { usePlanLimits } from "@/shared/lib/planLimits"
 import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
@@ -164,7 +164,7 @@ export function WalletDialog({ existing, initialType = WalletType.Cash, onClose 
         disabled={full || (!!existing && !isDirty)}
         extra={existing && <DeleteWallet wallet={existing} onDone={onClose} />}
       >
-        {full && <FormNotice>{t("Gói miễn phí tạo được tối đa ", "The free plan allows up to ")}{max}{t(" ví. Cần gói Premium để tạo thêm. ", " wallets. You need Premium to create more. ")}<Link href="/premium" className="font-medium text-primary underline">{t("Xem gói Premium", "See Premium plans")}</Link></FormNotice>}
+        {full && <FormNotice>{t(`Gói miễn phí tạo được tối đa ${max} ví. Cần gói Premium để tạo thêm.`, en`The free plan allows up to ${plural(max, "wallet")}. You need Premium to create more.`)}{" "}<Link href="/premium" className="font-medium text-primary underline">{t("Xem gói Premium", "See Premium plans")}</Link></FormNotice>}
         {!existing && <Segmented label={t("Loại ví", "Wallet type")} options={TYPES} value={type} field={register("type")} />}
         <Field label={t("Tên ví", "Wallet name")} error={errors.name?.message}>
           {(props) => <Input {...props} autoFocus {...register("name")} />}
@@ -209,7 +209,7 @@ export function WalletDialog({ existing, initialType = WalletType.Cash, onClose 
                     <Select {...props} {...register(name)}>
                       <option value="0">{t("Chưa đặt", "Not set")}</option>
                       {DAYS.map((day) => (
-                        <option key={day} value={day}>{t(`Ngày ${day} hằng tháng`, `Day ${day} of each month`)}</option>
+                        <option key={day} value={day}>{t(`Ngày ${day} hằng tháng`, en`Day ${day} of each month`)}</option>
                       ))}
                     </Select>
                   )}

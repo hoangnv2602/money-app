@@ -332,5 +332,5 @@ String compactAmount(double amount, String language) {
     _ => (value, ''),
   };
   final sign = amount == 0 ? '' : (amount > 0 ? '+' : '-');
-  return '$sign${format.format(scaled)}$unit';
+  return AppMoneyFormat.leftToRight('$sign${format.format(scaled)}$unit');
 }

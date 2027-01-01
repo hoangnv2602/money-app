@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
 import { errorMessage } from "@/shared/lib/http"
-import { t } from "@/shared/lib/i18n"
+import { en, plural, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { cn } from "@/shared/utils/cn"
 import { useAiGate } from "./AiGate"
@@ -108,7 +108,10 @@ function Chat() {
           <SendHorizontal />
         </Button>
       </form>
-      <p className="text-xs text-muted">{t(`AI có thể trả lời sai, hãy kiểm tra lại số quan trọng.${ask.data ? ` Còn ${ask.data.questionsLeft} câu hôm nay.` : ""}`, `AI can be wrong, so double-check important numbers.${ask.data ? ` ${ask.data.questionsLeft} questions left today.` : ""}`)}</p>
+      <p className="text-xs text-muted">
+        {t("AI có thể trả lời sai, hãy kiểm tra lại số quan trọng.", "AI can be wrong, so double-check important numbers.")}
+        {ask.data && ` ${t(`Còn ${ask.data.questionsLeft} câu hôm nay.`, en`${plural(ask.data.questionsLeft, "question")} left today.`)}`}
+      </p>
       {gate}
     </Card>
   )

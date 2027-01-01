@@ -1,8 +1,10 @@
 import type { Metadata } from "next"
 import localFont from "next/font/local"
+import Script from "next/script"
 import type { ReactNode } from "react"
 import { APP_NAME } from "@/configs/constants"
 import { Providers } from "@/core/providers/Providers"
+import { isRightToLeft } from "@/shared/lib/i18n"
 import { serverLanguage, serverText } from "@/shared/lib/serverLanguage"
 import "@/styles/globals.css"
 
@@ -23,9 +25,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
+  const language = await serverLanguage()
   return (
-    <html lang={await serverLanguage()} suppressHydrationWarning className={`${roboto.variable} antialiased`}>
+    <html lang={language} dir={isRightToLeft(language) ? "rtl" : "ltr"} suppressHydrationWarning className={`${roboto.variable} antialiased`}>
       <body>
+        {language !== "vi" && language !== "en" && <Script src={`/messages/${language}`} strategy="beforeInteractive" />}
         <Providers>{children}</Providers>
       </body>
     </html>

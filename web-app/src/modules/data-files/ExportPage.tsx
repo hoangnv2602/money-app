@@ -5,7 +5,7 @@ import { useState } from "react"
 import { useWallets } from "@/modules/wallets"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, QueryView } from "@/shared/components/states"
-import { LOCALE, plural, t } from "@/shared/lib/i18n"
+import { en, LOCALE, plural, t } from "@/shared/lib/i18n"
 import { useMonthStart } from "@/shared/lib/monthStart"
 import { Button } from "@/shared/ui/button"
 import { Field, Input, Select } from "@/shared/ui/field"
@@ -145,11 +145,11 @@ export function ExportPage() {
               <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
                 <p aria-live="polite" className="text-sm text-muted">
                   {selected.length > 0
-                    ? t(`Sẽ xuất ${selected.length.toLocaleString(LOCALE)} giao dịch.`, `${plural(selected.length, "transaction")} will be exported.`)
+                    ? t(`Sẽ xuất ${selected.length.toLocaleString(LOCALE)} giao dịch.`, en`${plural(selected.length, "transaction")} will be exported.`)
                     : t("Không có giao dịch nào khớp với lựa chọn này.", "No transactions match these choices.")}
                 </p>
                 <Button className="h-11" disabled={selected.length === 0} onClick={() => void run()}>
-                  <Download />{t(" Xuất file", " Export file")}
+                  <Download /> {t("Xuất file", "Export file")}
                 </Button>
               </div>
               {failed && (

@@ -6,7 +6,7 @@ import '../../../../core/locale/app_text.dart';
 class TransactionCsvExporter {
   const TransactionCsvExporter._();
 
-  static List<String> get _header => [
+  static List<String> get header => [
     appText.quickEntryDate,
     appText.walletLabel,
     appText.csvType,
@@ -50,7 +50,7 @@ class TransactionCsvExporter {
       ..sort((a, b) => b.transactionDate.compareTo(a.transactionDate));
 
     return [
-      _header,
+      header,
       for (final t in sorted)
         [
           t.transactionDate.toLocal(),
@@ -89,7 +89,7 @@ class TransactionCsvExporter {
   static String _formatDate(DateTime date) {
     final local = date.toLocal();
     String two(int n) => n.toString().padLeft(2, '0');
-    // Bản tiếng Anh ghi năm trước: 03/04 mỗi nước đọc một kiểu.
+    // Bản tiếng nước ngoài ghi năm trước: 03/04 mỗi nước đọc một kiểu.
     return appText.localeName == 'vi'
         ? '${two(local.day)}/${two(local.month)}/${local.year}'
         : '${local.year}-${two(local.month)}-${two(local.day)}';

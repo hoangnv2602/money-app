@@ -71,7 +71,7 @@ export function FormLayout({
       </div>
       <footer className="flex items-center gap-3 border-t p-4">
         {extra}
-        <Button type="submit" className="ml-auto min-w-28" disabled={pending || disabled}>
+        <Button type="submit" className="ms-auto min-w-28" disabled={pending || disabled}>
           {pending ? t("Đang lưu…", "Saving…") : submitLabel}
         </Button>
       </footer>
@@ -96,7 +96,7 @@ export function DeleteButton({
   if (!asking) {
     return (
       <Button variant="danger" onClick={() => setAsking(true)}>
-        <Trash2 />{t(" Xoá", " Delete")}
+        <Trash2 /> {t("Xoá", "Delete")}
       </Button>
     )
   }

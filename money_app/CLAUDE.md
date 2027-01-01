@@ -85,7 +85,8 @@ và nhận 400 từ mọi endpoint.
 ## Quy ước giao diện
 
 - Chữ hiển thị: đặt trong `lib/l10n/app_vi.arb` và `app_en.arb`, kể cả state rỗng và thông điệp lỗi, đừng viết cứng
-  trong code (`test/english_text_test.dart` bắt lỗi này). Không có `BuildContext` thì dùng `appText`.
+  trong code (`test/english_text_test.dart` bắt lỗi này). Các file `.arb` khác do `i18n/build.mjs` sinh ra. Căn lề dùng
+  `EdgeInsetsDirectional`, `AlignmentDirectional`, `TextAlign.start`. Không có `BuildContext` thì dùng `appText`.
 - Tên danh mục, gói, loại tiền có sẵn do server trả bằng tiếng Việt và là khoá để ghi nhanh, nhập file, sổ nợ tìm đúng
   danh mục. Hiện ra thì dùng `category.label` hoặc `systemName(...)`, so sánh thì dùng `category.name`.
 - Mặc định theo vùng (ngôn ngữ, loại tiền, kiểu ngày, kiểu số, đầu tuần) lấy từ `DeviceLocale`. Test luôn chạy như máy

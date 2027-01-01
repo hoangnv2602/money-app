@@ -21,7 +21,7 @@ class ActiveFilterTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment: Alignment.centerLeft,
+      alignment: AlignmentDirectional.centerStart,
       child: InputChip(
         label: Text(label),
         labelStyle: TextStyle(

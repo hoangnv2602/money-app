@@ -2,7 +2,7 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { ApiError, http } from "@/shared/lib/http"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { withQuery } from "@/shared/lib/query"
 import { isDebt, TransactionType } from "@/shared/lib/transactionType"
 import { useWrite } from "@/shared/lib/useWrite"
@@ -97,7 +97,7 @@ export function subtitleOf(tx: Transaction): string {
   const counter = tx.counterWalletName?.trim()
   const text = tx.note?.trim() || (tx.isTransfer ? "" : tx.description.trim())
   return [
-    tx.isTransfer && counter && `${tx.transactionType === TransactionType.TransferOut ? t("Đến", "To") : t("Từ", "From")} ${counter}`,
+    tx.isTransfer && counter && (tx.transactionType === TransactionType.TransferOut ? t(`Đến ${counter}`, en`To ${counter}`) : t(`Từ ${counter}`, en`From ${counter}`)),
     isDebt(tx.transactionType) && tx.counterparty,
     text !== titleOf(tx) && text,
     tx.walletName,

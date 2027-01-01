@@ -6,4 +6,8 @@
     reference cả DDD.Domain — reference cả Domain là mở đường cho DTO nhận entity.
   -->
 
+  <ItemGroup>
+    <EmbeddedResource Include="Localization/Messages/*.json" LogicalName="Messages.%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
 
 import '../di/injection.dart';
-import '../locale/locale_cubit.dart';
+import '../locale/app_text.dart';
 import '../settings/money_format_cubit.dart';
 import 'device_currency.dart';
 
@@ -25,8 +25,12 @@ class AppMoneyFormat {
     if (!_options.showCurrencyUnit || currencyCode.isEmpty) return body;
 
     final unit = currencyCode == 'VND' ? 'đ' : currencyCode;
-    return '$body $unit';
+    return leftToRight('$body $unit');
   }
+
+  /// Giữa câu viết từ phải sang trái (Ả Rập, Do Thái), dấu trừ và đơn vị tiền bị đảo chỗ: "-50 USD" thành "USD 50-".
+  static String leftToRight(String text) =>
+      Bidi.isRtlLanguage(appText.localeName) ? '\u2066$text\u2069' : text;
 
   /// Số trung bình. Tiền đồng, yên... không có phần lẻ, mà phép chia thì gần như luôn ra số lẻ.
   static String average(double amount, String currencyCode) =>
@@ -58,7 +62,7 @@ class AppMoneyFormat {
     if (!positive) return currency(-magnitude, currencyCode);
 
     final text = currency(magnitude, currencyCode);
-    return _options.negativeStyle == NegativeAmountStyle.defaultColor ? '+$text' : text;
+    return _options.negativeStyle == NegativeAmountStyle.defaultColor ? leftToRight('+$text') : text;
   }
 
   /// Rút gọn số lớn khi bật `abbreviate`, ví dụ 2.300.000 → (2.3, " triệu"). Không rút
@@ -71,12 +75,11 @@ class AppMoneyFormat {
     return (absAmount, '');
   }
 
-  /// Hậu tố rút gọn theo ngôn ngữ đang chọn — chữ tiếng Việt cần khoảng trắng phía
-  /// trước ("2,3 triệu"), còn "M"/"B" tiếng Anh thì dính liền số theo quy ước thông
-  /// thường ("2.3M").
-  static bool get _isEnglish => sl<LocaleCubit>().state.languageCode == 'en';
-  static String get _millionSuffix => _isEnglish ? 'M' : ' triệu';
-  static String get _billionSuffix => _isEnglish ? 'B' : ' tỷ';
+  /// Hậu tố rút gọn: chữ tiếng Việt cần khoảng trắng phía trước ("2,3 triệu"), còn "M"/"B" dùng
+  /// chung cho các thứ tiếng khác thì dính liền số ("2.3M").
+  static bool get _isVietnamese => appText.localeName == 'vi';
+  static String get _millionSuffix => _isVietnamese ? ' triệu' : 'M';
+  static String get _billionSuffix => _isVietnamese ? ' tỷ' : 'B';
 
   static String _applySign(bool isNegative, String magnitude) {
     return switch (_options.negativeStyle) {

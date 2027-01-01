@@ -10,7 +10,7 @@ import { useCategories, useCategoryOptions } from "@/modules/categories"
 import { isShared, useWallets } from "@/modules/wallets"
 import { AmountField } from "@/shared/components/AmountField"
 import { DeleteButton, FormDialog, FormLayout, Toggle } from "@/shared/components/FormDialog"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { useSessionUser } from "@/shared/lib/session"
 import { TransactionType } from "@/shared/lib/transactionType"
 import { Field, Input } from "@/shared/ui/field"
@@ -165,7 +165,7 @@ export function BudgetDialog({ existing, month, onClose }: { existing?: Budget; 
   }
 
   return (
-    <FormDialog title={existing ? t(`Sửa ngân sách ${budgetName(existing)}`, `Edit ${budgetName(existing)} budget`) : t("Thêm ngân sách", "Add budget")} onClose={onClose}>
+    <FormDialog title={existing ? t(`Sửa ngân sách ${budgetName(existing)}`, en`Edit ${budgetName(existing)} budget`) : t("Thêm ngân sách", "Add budget")} onClose={onClose}>
       <FormLayout
         onSubmit={submit}
         error={save.error ?? walletsError}
@@ -197,7 +197,7 @@ export function BudgetDialog({ existing, month, onClose }: { existing?: Budget; 
             {errors.categoryIds && <p className="text-xs text-expense">{errors.categoryIds.message}</p>}
           </div>
         )}
-        {children.length > 0 && <p className="text-xs text-muted">{t(`Tính cả khoản chi ở danh mục con: ${children.join(", ")}`, `Includes spending in subcategories: ${children.join(", ")}`)}</p>}
+        {children.length > 0 && <p className="text-xs text-muted">{t(`Tính cả khoản chi ở danh mục con: ${children.join(", ")}`, en`Includes spending in subcategories: ${children.join(", ")}`)}</p>}
 
         <AmountField control={control} name="amount" label={t("Hạn mức", "Limit")} currency={currency} error={errors.amount?.message} autoFocus large />
 

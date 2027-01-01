@@ -1,7 +1,9 @@
 import { isBlank, type Cell } from "./cell.ts"
+import { TYPE_NAMES } from "./exportRows.ts"
 import { normalizeName, type FieldKey, type ImportTable } from "./importTable.ts"
 import { dateFromSerial } from "./xlsx.ts"
-import { t } from "../../shared/lib/i18n.ts"
+import { language, t } from "../../shared/lib/i18n.ts"
+import { isDebt, TransactionType } from "../../shared/lib/transactionType.ts"
 
 /** Chuyển ví và điều chỉnh số dư làm đổi số dư nhưng không phải thu hay chi. */
 export type ImportKind = "normal" | "debt" | "transfer" | "adjustment"
@@ -113,8 +115,18 @@ const KINDS: [pattern: RegExp, kind: ImportKind, isOutgoing: boolean | null][] =
   [/\b(chi|chi tieu|tien ra|expense|debit)\b/, "normal", true],
 ]
 
+function kindOf(type: number): [ImportKind, boolean | null] {
+  if (type === TransactionType.Income || type === TransactionType.Expense) return ["normal", type === TransactionType.Expense]
+  if (type === TransactionType.TransferOut || type === TransactionType.TransferIn) return ["transfer", type === TransactionType.TransferOut]
+  // Nhãn không cho biết chiều tiền, dấu của số tiền mới cho biết.
+  return [isDebt(type) ? "debt" : "adjustment", null]
+}
+
 function typeOf(label: string): [ImportKind, boolean | null] {
   const name = normalizeName(label)
+  const own = Object.entries(TYPE_NAMES).find(([, text]) => normalizeName(text) === name)
+  if (own && language !== "vi" && language !== "en") return kindOf(Number(own[0]))
+
   const match = KINDS.find(([pattern]) => pattern.test(name))
   return match ? [match[1], match[2]] : ["normal", null]
 }

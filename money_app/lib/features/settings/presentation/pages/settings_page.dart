@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/locale/locale_cubit.dart';
+import '../../../../core/locale/translated_names.dart';
 import '../../../../core/settings/date_format_cubit.dart';
 import '../../../../core/settings/money_format_cubit.dart';
 import '../../../../core/settings/overview_display_mode_cubit.dart';
@@ -70,7 +71,7 @@ class SettingsPage extends StatelessWidget {
                         icon: Icons.language,
                         iconColor: Colors.teal,
                         label: l10n.language,
-                        trailing: _languageLabel(l10n, locale),
+                        trailing: languageNames[locale.toLanguageTag()]!,
                         onTap: () => _pickLanguage(context, locale),
                       );
                     },
@@ -206,7 +207,7 @@ class SettingsPage extends StatelessWidget {
 
   Widget _buildSectionLabel(String text) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4),
+      padding: const EdgeInsetsDirectional.only(start: 4),
       child: Text(
         text,
         style: TextStyle(
@@ -311,12 +312,6 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
-  String _languageLabel(AppLocalizations l10n, Locale locale) =>
-      switch (locale.languageCode) {
-        'en' => l10n.languageEnglish,
-        _ => l10n.languageVietnamese,
-      };
-
   Future<void> _pickLanguage(BuildContext context, Locale current) async {
     final l10n = AppLocalizations.of(context)!;
 
@@ -331,21 +326,21 @@ class SettingsPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _sheetTitle(l10n.chooseLanguage),
-            _optionTile(
-              label: l10n.languageVietnamese,
-              selected: current.languageCode == 'vi',
-              onTap: () {
-                sl<LocaleCubit>().setLocale(const Locale('vi'));
-                Navigator.pop(ctx);
-              },
-            ),
-            _optionTile(
-              label: l10n.languageEnglish,
-              selected: current.languageCode == 'en',
-              onTap: () {
-                sl<LocaleCubit>().setLocale(const Locale('en'));
-                Navigator.pop(ctx);
-              },
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final MapEntry(key: tag, value: name) in languageNames.entries)
+                    _optionTile(
+                      label: name,
+                      selected: current.toLanguageTag() == tag,
+                      onTap: () {
+                        sl<LocaleCubit>().setLocaleTag(tag);
+                        Navigator.pop(ctx);
+                      },
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: 8),
           ],

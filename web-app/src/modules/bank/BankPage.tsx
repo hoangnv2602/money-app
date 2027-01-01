@@ -45,7 +45,7 @@ export function BankPage() {
                         </span>
                         {item.content && <span className="line-clamp-2 text-xs wrap-anywhere text-muted">{item.content}</span>}
                       </span>
-                      <span className="ml-auto flex gap-2">
+                      <span className="ms-auto flex gap-2">
                         <Button
                           variant="outline"
                           disabled={skip.isPending}

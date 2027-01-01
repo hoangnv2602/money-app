@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { ApiError } from "@/shared/lib/http"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { useAuthStatus } from "@/shared/lib/session"
 import type { LoginDevice } from "@/shared/lib/types"
 import { Button } from "@/shared/ui/button"
@@ -32,7 +32,7 @@ export function LoginPage() {
 
         {blocked ? (
           <div className="mt-2 flex flex-col gap-4">
-            <p className="text-center text-sm text-muted">{t(`Gói của bạn cho phép ${blocked.maxDevices} thiết bị. Chọn một thiết bị để đăng xuất rồi vào bằng trình duyệt này.`, `Your plan allows ${blocked.maxDevices} devices. Choose one to log out, then continue in this browser.`)}</p>
+            <p className="text-center text-sm text-muted">{t(`Gói của bạn cho phép ${blocked.maxDevices} thiết bị. Chọn một thiết bị để đăng xuất rồi vào bằng trình duyệt này.`, en`Your plan allows ${blocked.maxDevices} devices. Choose one to log out, then continue in this browser.`)}</p>
             <ul className="flex flex-col gap-2">
               {devices.map((device) => (
                 <li key={device.id} className="flex items-center gap-3 rounded-xl bg-card p-3 text-sm shadow-card">

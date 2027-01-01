@@ -53,7 +53,7 @@ export function EventsPage() {
   const [creating, setCreating] = useState(false)
   const add = (
     <Button className="h-11" onClick={() => setCreating(true)}>
-      <Plus />{t(" Thêm sự kiện", " Add event")}
+      <Plus /> {t("Thêm sự kiện", "Add event")}
     </Button>
   )
 

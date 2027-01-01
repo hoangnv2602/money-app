@@ -1,4 +1,4 @@
-import { language } from "../lib/i18n.ts"
+import { language, LOCALE, t } from "../lib/i18n.ts"
 
 /** Bản sao của `system_names.dart` bên app: danh mục và loại tiền có sẵn do server cấp bằng tiếng Việt, chỉ dịch lúc hiện ra. */
 export const ENGLISH_NAMES: Record<string, string> = {
@@ -34,40 +34,9 @@ export const ENGLISH_NAMES: Record<string, string> = {
   "Mở khoá liên kết tài khoản ngân hàng vào ví": "Link bank accounts to your wallets",
 }
 
-export const ENGLISH_CURRENCIES: Record<string, string> = {
-  VND: "Vietnamese dong",
-  USD: "US dollar",
-  EUR: "Euro",
-  GBP: "British pound",
-  JPY: "Japanese yen",
-  KRW: "South Korean won",
-  CNY: "Chinese yuan",
-  TWD: "New Taiwan dollar",
-  HKD: "Hong Kong dollar",
-  SGD: "Singapore dollar",
-  THB: "Thai baht",
-  MYR: "Malaysian ringgit",
-  IDR: "Indonesian rupiah",
-  PHP: "Philippine peso",
-  INR: "Indian rupee",
-  AUD: "Australian dollar",
-  NZD: "New Zealand dollar",
-  CAD: "Canadian dollar",
-  CHF: "Swiss franc",
-  SEK: "Swedish krona",
-  NOK: "Norwegian krone",
-  DKK: "Danish krone",
-  PLN: "Polish zloty",
-  CZK: "Czech koruna",
-  TRY: "Turkish lira",
-  AED: "UAE dirham",
-  SAR: "Saudi riyal",
-  ZAR: "South African rand",
-  BRL: "Brazilian real",
-  MXN: "Mexican peso",
-}
-
 /** Tên để hiện ra. So sánh hay tra danh mục thì vẫn dùng tên gốc. */
-export const systemName = (name: string) => (language === "vi" ? name : (ENGLISH_NAMES[name] ?? name))
+export const systemName = (name: string) => (ENGLISH_NAMES[name] ? t(name, ENGLISH_NAMES[name]) : name)
 
-export const currencyName = (code: string, name: string) => (language === "vi" ? name : (ENGLISH_CURRENCIES[code] ?? name))
+const currencies = new Intl.DisplayNames(LOCALE, { type: "currency" })
+
+export const currencyName = (code: string, name: string) => (language === "vi" ? name : (currencies.of(code) ?? name))

@@ -24,8 +24,6 @@
 
   "language": "Ngôn ngữ",
   "chooseLanguage": "Chọn ngôn ngữ",
-  "languageVietnamese": "Tiếng Việt",
-  "languageEnglish": "English",
 
   "chooseWallet": "Chọn ví",
   "noWalletsYetCreateOne": "Chưa có ví nào. Hãy tạo ví trước!",
@@ -1023,8 +1021,8 @@
   "dayOfMonthNote": "Tháng không có ngày này thì tính vào ngày cuối tháng.",
   "creditDueWhen": "{days, plural, =0{hôm nay} =1{ngày mai} other{sau {days} ngày}}",
   "@creditDueWhen": {"placeholders": {"days": {"type": "int"}}},
-  "creditDueTitle": "{name}: hạn trả {when}",
-  "@creditDueTitle": {"placeholders": {"name": {"type": "String"}, "when": {"type": "String"}}},
+  "creditDueIn": "{days, plural, =0{hạn trả hôm nay} =1{hạn trả ngày mai} other{hạn trả sau {days} ngày}}",
+  "@creditDueIn": {"placeholders": {"days": {"type": "int"}}},
   "creditOwedAmount": "Đang nợ {amount}",
   "@creditOwedAmount": {"placeholders": {"amount": {"type": "String"}}},
   "nextDueDate": "Hạn trả tới",

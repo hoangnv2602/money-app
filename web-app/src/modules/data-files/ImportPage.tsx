@@ -7,7 +7,7 @@ import { isShared, useWallets, type Wallet } from "@/modules/wallets"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, LoadError, Skeleton } from "@/shared/components/states"
 import { errorMessage } from "@/shared/lib/http"
-import { LOCALE, plural, t } from "@/shared/lib/i18n"
+import { en, LOCALE, plural, t } from "@/shared/lib/i18n"
 import { usePlanLimits } from "@/shared/lib/planLimits"
 import { useSessionUser } from "@/shared/lib/session"
 import { Button } from "@/shared/ui/button"
@@ -136,13 +136,13 @@ export function ImportPage() {
       return (
         <Message
           icon={undone ? <Undo2 /> : <CircleCheck />}
-          title={undone ? t("Đã hoàn tác. Danh mục mới tạo vẫn được giữ lại.", "Import undone. New categories were kept.") : t(`Đã nhập ${done.count.toLocaleString(LOCALE)} giao dịch`, `Imported ${plural(done.count, "transaction")}`)}
+          title={undone ? t("Đã hoàn tác. Danh mục mới tạo vẫn được giữ lại.", "Import undone. New categories were kept.") : t(`Đã nhập ${done.count.toLocaleString(LOCALE)} giao dịch`, en`Imported ${plural(done.count, "transaction")}`)}
         >
           {undoing.error && <Alert>{errorMessage(undoing.error)}</Alert>}
           <div className="flex flex-wrap justify-center gap-3">
             {!undone && (
               <Button variant="outline" disabled={undoing.isPending} onClick={() => undoing.mutate(done.ids)}>
-                <Undo2 />{t(" Hoàn tác", " Undo")}
+                <Undo2 /> {t("Hoàn tác", "Undo")}
               </Button>
             )}
             <Button onClick={restart}>{t("Nhập file khác", "Import another file")}</Button>
@@ -201,7 +201,7 @@ export function ImportPage() {
             {fileError && <Alert>{fileError}</Alert>}
             {importing.error && <Alert>{errorMessage(importing.error)}</Alert>}
             {blocked.length > 0 && (
-              <Alert>{t(`Gói miễn phí không tạo thêm được danh mục chi tiêu (${blocked.map((group) => group.newName).join(", ")}). Hãy chọn danh mục có sẵn cho các nhóm này.`, `You can't create more expense categories on the free plan (${blocked.map((group) => group.newName).join(", ")}). Please choose existing categories for these groups.`)}</Alert>
+              <Alert>{t(`Gói miễn phí không tạo thêm được danh mục chi tiêu (${blocked.map((group) => group.newName).join(", ")}). Hãy chọn danh mục có sẵn cho các nhóm này.`, en`You can't create more expense categories on the free plan (${blocked.map((group) => group.newName).join(", ")}). Please choose existing categories for these groups.`)}</Alert>
             )}
           </>
         }

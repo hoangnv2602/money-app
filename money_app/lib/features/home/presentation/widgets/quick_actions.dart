@@ -28,49 +28,49 @@ class QuickActions extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.quickActions,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
+        Text(l10n.quickActions, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: _buildActionButton(
-                icon: Icons.bolt_outlined,
-                label: l10n.quickEntry,
-                color: AppTheme.primaryColor,
-                onTap: onQuickEntry,
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _buildActionButton(
+                  icon: Icons.bolt_outlined,
+                  label: l10n.quickEntry,
+                  color: AppTheme.primaryColor,
+                  onTap: onQuickEntry,
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildActionButton(
-                icon: Icons.flag_outlined,
-                label: l10n.goals,
-                color: AppTheme.secondaryColor,
-                onTap: onGoals,
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildActionButton(
+                  icon: Icons.flag_outlined,
+                  label: l10n.goals,
+                  color: AppTheme.secondaryColor,
+                  onTap: onGoals,
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildActionButton(
-                icon: Icons.notifications_none,
-                label: l10n.reminders,
-                color: AppTheme.warningColor,
-                onTap: onReminders,
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildActionButton(
+                  icon: Icons.notifications_none,
+                  label: l10n.reminders,
+                  color: AppTheme.warningColor,
+                  onTap: onReminders,
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildActionButton(
-                icon: Icons.workspace_premium,
-                label: l10n.proPlan,
-                color: const Color(0xFFB8860B),
-                onTap: onSubscription,
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildActionButton(
+                  icon: Icons.workspace_premium,
+                  label: l10n.proPlan,
+                  color: const Color(0xFFB8860B),
+                  onTap: onSubscription,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );
@@ -86,21 +86,19 @@ class QuickActions extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(16),
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(16)),
         child: Column(
           children: [
             Icon(icon, color: color, size: 28),
             const SizedBox(height: 8),
-            Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
+            // Tiếng Đức, tiếng Nga có từ dài hơn cả ô: xuống dòng ở dấu cách rồi thu nhỏ, chứ không bẻ đôi từ.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label.length > 10 ? label.replaceFirst(' ', '\n') : label,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12),
               ),
             ),
           ],

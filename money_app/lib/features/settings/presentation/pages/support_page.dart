@@ -44,7 +44,7 @@ class SupportPage extends StatelessWidget {
                         color: AppTheme.textPrimary,
                       ),
                     ),
-                    expandedAlignment: Alignment.centerLeft,
+                    expandedAlignment: AlignmentDirectional.centerStart,
                     childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     children: [
                       Text(

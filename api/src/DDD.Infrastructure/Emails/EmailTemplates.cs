@@ -236,11 +236,7 @@ public static class EmailTemplates
                 """));
     }
 
-    private static string Money(decimal amount)
-    {
-        var text = amount.ToString("#,0", CultureInfo.InvariantCulture);
-        return Lang.Pick(text.Replace(',', '.'), text) + " đ";
-    }
+    private static string Money(decimal amount) => amount.ToString("#,0", Lang.Numbers) + " đ";
 
     private static string Encode(string value) => WebUtility.HtmlEncode(value);
 
@@ -255,6 +251,6 @@ public static class EmailTemplates
 
     private static string Duration(int minutes) =>
         minutes % 60 == 0
-            ? Lang.Pick($"{minutes / 60} giờ", minutes == 60 ? "1 hour" : $"{minutes / 60} hours")
+            ? minutes == 60 ? Lang.Pick("1 giờ", "1 hour") : Lang.Pick($"{minutes / 60} giờ", $"{minutes / 60} hours")
             : Lang.Pick($"{minutes} phút", $"{minutes} minutes");
 }

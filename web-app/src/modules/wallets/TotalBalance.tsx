@@ -1,7 +1,7 @@
 "use client"
 
 import { QueryView } from "@/shared/components/states"
-import { plural, t } from "@/shared/lib/i18n"
+import { en, plural, t } from "@/shared/lib/i18n"
 import { guessCurrency } from "@/shared/utils/currency"
 import { formatMoney } from "@/shared/utils/money"
 import { useWalletSummary } from "./wallets.api"
@@ -19,7 +19,11 @@ export function TotalBalance() {
               {formatMoney(item.total, item.currency)}
             </p>
           ))}
-          <p className="text-sm text-muted">{t(`Tổng số dư${excludedWalletCount > 0 ? ` (chưa gồm ${excludedWalletCount} ví không tính vào tổng)` : ""}`, `Total balance${excludedWalletCount > 0 ? ` (excluding ${plural(excludedWalletCount, "hidden wallet")})` : ""}`)}</p>
+          <p className="text-sm text-muted">
+            {t("Tổng số dư", "Total balance")}
+            {excludedWalletCount > 0 &&
+              ` (${t(`chưa gồm ${excludedWalletCount} ví không tính vào tổng`, en`excluding ${plural(excludedWalletCount, "hidden wallet")}`)})`}
+          </p>
           {totals.length > 1 && (
             <p className="text-sm text-muted">
               {totals

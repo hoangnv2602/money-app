@@ -13,7 +13,11 @@ public partial class LangTests
     [InlineData("vi", "vi")]
     [InlineData("vi-VN,vi;q=0.9,en;q=0.8", "vi")]
     [InlineData("en-US,en;q=0.9,vi;q=0.8", "en")]
-    [InlineData("fr-FR", "en")]
+    [InlineData("ja-JP,ja;q=0.9", "ja")]
+    [InlineData("zh-CN", "zh")]
+    [InlineData("zh-TW", "zh-Hant")]
+    [InlineData("zh_Hant", "zh-Hant")]
+    [InlineData("is-IS", "en")]
     [InlineData("*", null)]
     [InlineData("", null)]
     [InlineData(null, null)]
@@ -73,8 +77,39 @@ public partial class LangTests
         {
             var all = string.Join('\n', email.Subject, email.Html, email.Text).Replace("Chi Gọn", "").Replace(" đ", "");
             Assert.DoesNotMatch(VietnameseLetter(), all);
-            Assert.Contains("<html lang=\"en\">", email.Html);
+            Assert.Contains("<html lang=\"en\" dir=\"ltr\">", email.Html);
         });
+    }
+
+    public static TheoryData<string> OtherLanguages => [.. Lang.Supported.Except(["vi", "en"])];
+
+    [Theory]
+    [MemberData(nameof(OtherLanguages))]
+    public void Thu_tieng_khac_dich_du_thu_va_dien_dung_gia_tri(string code)
+    {
+        var english = Render("en");
+        var translated = Render(code);
+
+        Assert.Contains($"<html lang=\"{code}\"", translated.Html);
+        Assert.Contains("012345", translated.Text);
+        Assert.Contains("15", translated.Text);
+        Assert.NotEqual(english.Subject, translated.Subject);
+        Assert.NotEqual(english.Text, translated.Text);
+        Assert.DoesNotContain("{0}", translated.Html + translated.Text + translated.Subject);
+
+        static EmailContent Render(string code)
+        {
+            using var _ = Lang.Use(code);
+            return EmailTemplates.VerificationCode("012345", 15);
+        }
+    }
+
+    [Fact]
+    public void Gia_tri_nguoi_dung_go_khong_bi_dien_tiep()
+    {
+        using var _ = Lang.Use("en");
+        string name = "{1}", wallet = "Cash";
+        Assert.Equal("{1} shared Cash", Lang.Pick("", $"{name} shared {wallet}"));
     }
 
     /// <summary>Viết câu báo lỗi mà quên bản tiếng Anh thì người dùng nước ngoài nhận một câu không đọc được.</summary>

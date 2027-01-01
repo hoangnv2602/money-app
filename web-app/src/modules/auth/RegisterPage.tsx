@@ -4,7 +4,7 @@ import { KeyRound, Lock, Mail, User } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { useAuthStatus } from "@/shared/lib/session"
 import { Button } from "@/shared/ui/button"
 import { Field, IconInput } from "@/shared/ui/field"
@@ -43,7 +43,7 @@ export function RegisterPage() {
 
   if (waiting) {
     return (
-      <AuthCard title={t("Nhập mã xác minh", "Enter the verification code")} subtitle={t(`Mã 6 số đã gửi tới ${email}`, `We sent a 6-digit code to ${email}`)}>
+      <AuthCard title={t("Nhập mã xác minh", "Enter the verification code")} subtitle={t(`Mã 6 số đã gửi tới ${email}`, en`We sent a 6-digit code to ${email}`)}>
         <form
           className="mt-6 flex flex-col gap-4"
           onSubmit={(event) => {
@@ -63,7 +63,7 @@ export function RegisterPage() {
               {t("Sửa thông tin", "Edit details")}
             </Button>
             <Button variant="ghost" disabled={left > 0 || sendCode.isPending} onClick={send}>
-              {left > 0 ? t(`Gửi lại mã sau ${left} giây`, `Resend code in ${left} seconds`) : t("Gửi lại mã", "Resend code")}
+              {left > 0 ? t(`Gửi lại mã sau ${left} giây`, en`Resend code in ${left} seconds`) : t("Gửi lại mã", "Resend code")}
             </Button>
           </div>
         </form>
@@ -78,7 +78,7 @@ export function RegisterPage() {
         onSubmit={(event) => {
           event.preventDefault()
           const problems = {
-            password: form.password.length < MIN_PASSWORD ? t(`Mật khẩu phải có ít nhất ${MIN_PASSWORD} ký tự.`, `Password must be at least ${MIN_PASSWORD} characters.`) : undefined,
+            password: form.password.length < MIN_PASSWORD ? t(`Mật khẩu phải có ít nhất ${MIN_PASSWORD} ký tự.`, en`Password must be at least ${MIN_PASSWORD} characters.`) : undefined,
             repeat: form.repeat !== form.password ? t("Hai lần nhập mật khẩu không giống nhau.", "The two passwords don't match.") : undefined,
           }
           setInvalid(problems)

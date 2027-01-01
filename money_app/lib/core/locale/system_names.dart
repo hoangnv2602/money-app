@@ -1,16 +1,23 @@
 import 'app_text.dart';
+import 'translated_names.dart';
 
 /// Danh mục, gói và loại tiền có sẵn do server cấp bằng tiếng Việt, và tên tiếng Việt đó còn là khoá để ghi nhanh, nhập file
 /// và sổ nợ tìm đúng danh mục. Vì vậy chỉ dịch lúc **hiện ra**, không đổi dữ liệu đã lưu.
 /// Tên không có trong bảng (người dùng tự đặt) thì giữ nguyên.
 String systemName(String name) =>
-    appText.localeName == 'vi' ? name : _categories[name] ?? name;
+    appText.localeName == 'vi' ? name : _translated(_categories[name]) ?? name;
+
+/// [key] là tên tiếng Anh, hoặc mã loại tiền.
+String? _translated(String? key) =>
+    translatedNames[appText.localeName.replaceAll('_', '-')]?[key] ?? key;
 
 /// Tên tiếng Anh, không phụ thuộc ngôn ngữ đang chọn. Null với danh mục người dùng tự đặt.
 String? englishCategoryName(String name) => _categories[name];
 
 String currencyName(String code, String serverName) =>
-    appText.localeName == 'vi' ? serverName : _currencies[code] ?? serverName;
+    appText.localeName == 'vi'
+        ? serverName
+        : translatedNames[appText.localeName.replaceAll('_', '-')]?[code] ?? _currencies[code] ?? serverName;
 
 const _categories = {
   'Lương': 'Salary',
@@ -78,4 +85,15 @@ const _currencies = {
   'ZAR': 'South African rand',
   'BRL': 'Brazilian real',
   'MXN': 'Mexican peso',
+  'RUB': 'Russian ruble',
+  'UAH': 'Ukrainian hryvnia',
+  'HUF': 'Hungarian forint',
+  'RON': 'Romanian leu',
+  'RSD': 'Serbian dinar',
+  'ILS': 'Israeli shekel',
+  'EGP': 'Egyptian pound',
+  'ARS': 'Argentine peso',
+  'CLP': 'Chilean peso',
+  'COP': 'Colombian peso',
+  'PEN': 'Peruvian sol',
 };

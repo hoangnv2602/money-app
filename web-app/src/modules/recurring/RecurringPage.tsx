@@ -4,7 +4,7 @@ import { Plus, Repeat } from "lucide-react"
 import { useState } from "react"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { isIncoming } from "@/shared/lib/transactionType"
 import { Button } from "@/shared/ui/button"
 import { cn } from "@/shared/utils/cn"
@@ -21,7 +21,7 @@ function RuleCard({ rule, onEdit }: { rule: RecurringRule; onEdit: () => void })
       <button
         type="button"
         onClick={onEdit}
-        className={cn("flex h-full w-full items-center gap-3 rounded-2xl bg-card p-4 text-left shadow-card transition hover:ring-2 hover:ring-primary/40", !rule.isActive && "opacity-60")}
+        className={cn("flex h-full w-full items-center gap-3 rounded-2xl bg-card p-4 text-start shadow-card transition hover:ring-2 hover:ring-primary/40", !rule.isActive && "opacity-60")}
       >
         <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-xl", incoming ? "bg-income/10 text-income" : "bg-primary/10 text-primary")}>
           <Repeat className="size-5" />
@@ -33,7 +33,7 @@ function RuleCard({ rule, onEdit }: { rule: RecurringRule; onEdit: () => void })
           </span>
           <span className="block text-xs text-muted">{[frequencyLabel(rule.frequency), systemName(rule.categoryName ?? ""), rule.walletName].filter(Boolean).join(" • ")}</span>
           <span className="block text-xs text-muted">
-            {rule.isActive ? t(`Lần tới: ${formatDay(dayKey(new Date(rule.nextRunDate)))}`, `Next: ${formatDay(dayKey(new Date(rule.nextRunDate)))}`) : t("Đã dừng", "Stopped")}
+            {rule.isActive ? t(`Lần tới: ${formatDay(dayKey(new Date(rule.nextRunDate)))}`, en`Next: ${formatDay(dayKey(new Date(rule.nextRunDate)))}`) : t("Đã dừng", "Stopped")}
           </span>
         </span>
       </button>
@@ -49,7 +49,7 @@ export function RecurringPage() {
     <>
       <PageHeader title={t("Giao dịch định kỳ", "Recurring transactions")}>
         <Button className="h-11" onClick={() => setEditing({})}>
-          <Plus />{t(" Thêm định kỳ", " Add recurring")}
+          <Plus /> {t("Thêm định kỳ", "Add recurring")}
         </Button>
       </PageHeader>
       <QueryView query={query}>

@@ -4,7 +4,7 @@ import { Plus } from "lucide-react"
 import { useState } from "react"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, ProgressBar, QueryView } from "@/shared/components/states"
-import { plural, t } from "@/shared/lib/i18n"
+import { en, plural, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { formatMoney } from "@/shared/utils/money"
 import { isShared, useWallets, WalletType, type Wallet } from "./wallets.api"
@@ -22,9 +22,9 @@ function hintOf(goal: Wallet): string {
   if (goal.goalStatus === 2) return t("Đã đạt mục tiêu", "Goal reached")
   const days = goal.daysLeft
   return [
-    t(`còn thiếu ${formatMoney(goal.remainingAmount ?? 0, goal.currency)}`, `${formatMoney(goal.remainingAmount ?? 0, goal.currency)} to go`),
-    days != null && (days < 0 ? t(`quá hạn ${-days} ngày`, `${plural(-days, "day")} overdue`) : t(`còn ${days} ngày`, `${plural(days, "day")} left`)),
-    goal.monthlyContributionNeeded != null && t(`cần ${formatMoney(goal.monthlyContributionNeeded, goal.currency)}/tháng`, `${formatMoney(goal.monthlyContributionNeeded, goal.currency)} a month needed`),
+    t(`còn thiếu ${formatMoney(goal.remainingAmount ?? 0, goal.currency)}`, en`${formatMoney(goal.remainingAmount ?? 0, goal.currency)} to go`),
+    days != null && (days < 0 ? t(`quá hạn ${-days} ngày`, en`${plural(-days, "day")} overdue`) : t(`còn ${days} ngày`, en`${plural(days, "day")} left`)),
+    goal.monthlyContributionNeeded != null && t(`cần ${formatMoney(goal.monthlyContributionNeeded, goal.currency)}/tháng`, en`${formatMoney(goal.monthlyContributionNeeded, goal.currency)} a month needed`),
   ]
     .filter(Boolean)
     .join(" • ")
@@ -34,14 +34,14 @@ const GoalCard = ({ goal, onEdit }: { goal: Wallet; onEdit: () => void }) => {
   const status = STATUS[goal.goalStatus ?? 1]
   return (
     <li>
-      <button type="button" onClick={onEdit} className="flex h-full w-full flex-col gap-3 rounded-2xl bg-card p-5 text-left shadow-card transition hover:ring-2 hover:ring-primary/40">
+      <button type="button" onClick={onEdit} className="flex h-full w-full flex-col gap-3 rounded-2xl bg-card p-5 text-start shadow-card transition hover:ring-2 hover:ring-primary/40">
         <span className="flex w-full items-center gap-3">
           <WalletIcon wallet={goal} />
           <span className="min-w-0 flex-1 truncate font-medium">{goal.name}</span>
           <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${status.className}`}>{status.label}</span>
         </span>
         <span className="w-full">
-          <ProgressBar percent={goal.progressPercent ?? 0} color={status.color} label={t(`Tiến độ ${goal.name}`, `${goal.name} progress`)} />
+          <ProgressBar percent={goal.progressPercent ?? 0} color={status.color} label={t(`Tiến độ ${goal.name}`, en`${goal.name} progress`)} />
         </span>
         <span className="flex w-full flex-wrap justify-between gap-x-3 text-sm">
           <span>
@@ -64,7 +64,7 @@ export function GoalsPage() {
     <>
       <PageHeader title={t("Mục tiêu tiết kiệm", "Savings goals")}>
         <Button className="h-11" onClick={() => setEditing({})}>
-          <Plus />{t(" Thêm mục tiêu", " Add goal")}
+          <Plus /> {t("Thêm mục tiêu", "Add goal")}
         </Button>
       </PageHeader>
       <QueryView query={query}>

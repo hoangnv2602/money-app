@@ -4,7 +4,7 @@ import { useWallets } from "@/modules/wallets"
 import { MonthNav, useUrlFilters } from "@/shared/components/MonthNav"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, QueryView } from "@/shared/components/states"
-import { language, plural, t } from "@/shared/lib/i18n"
+import { en, language, LOCALE, plural, t } from "@/shared/lib/i18n"
 import { Select } from "@/shared/ui/field"
 import { cn } from "@/shared/utils/cn"
 import { formatCompact, formatMoney, formatSigned } from "@/shared/utils/money"
@@ -13,8 +13,10 @@ import { BackToLedger } from "./BackToLedger"
 import { SearchResults } from "./SearchResults"
 import { useCalendar, type CalendarDay } from "./search.api"
 
+const weekday = new Intl.DateTimeFormat(LOCALE, { weekday: "short" })
+// 1/1/2024 là thứ Hai.
 const WEEKDAYS =
-  language === "vi" ? ["T2", "T3", "T4", "T5", "T6", "T7", "CN"] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+  language === "vi" ? ["T2", "T3", "T4", "T5", "T6", "T7", "CN"] : Array.from({ length: 7 }, (_, index) => weekday.format(new Date(2024, 0, 1 + index)))
 
 const toneOf = (net: number) => (net === 0 ? "text-muted" : net > 0 ? "text-income" : "text-expense")
 
@@ -26,7 +28,7 @@ function DayCell({ day, info, currency, selected, onSelect }: { day: string; inf
       aria-pressed={selected}
       aria-label={[
         formatDay(day),
-        info ? t(`${info.transactionCount} giao dịch`, `${plural(info.transactionCount, "transaction")}`) : t("không có giao dịch", "no transactions"),
+        info ? t(`${info.transactionCount} giao dịch`, en`${plural(info.transactionCount, "transaction")}`) : t("không có giao dịch", "no transactions"),
         net != null && formatSigned(net, currency, net > 0),
       ].filter(Boolean).join(", ")}
       onClick={onSelect}
@@ -105,7 +107,7 @@ export function CalendarPage() {
                   ))}
                 </div>
                 {calendar.hasOtherCurrency && (
-                  <p className="mt-3 text-xs text-muted">{t(`Ô ngày chỉ hiện số bằng ${calendar.currency}. Bấm vào ngày để xem đủ các khoản.`, `Each day only shows ${calendar.currency} amounts. Click a day to see everything.`)}</p>
+                  <p className="mt-3 text-xs text-muted">{t(`Ô ngày chỉ hiện số bằng ${calendar.currency}. Bấm vào ngày để xem đủ các khoản.`, en`Each day only shows ${calendar.currency} amounts. Click a day to see everything.`)}</p>
                 )}
               </>
             )}
@@ -115,7 +117,7 @@ export function CalendarPage() {
           {query.data && <DaySummary info={query.data.days.find((item) => item.date === selected)} currency={query.data.currency} />}
           <SearchResults
             filter={{ walletId, startDate: dayStart(selected), endDate: dayEnd(selected) }}
-            empty={t(`Không có giao dịch trong ngày ${formatDay(selected)}.`, `No transactions on ${formatDay(selected)}.`)}
+            empty={t(`Không có giao dịch trong ngày ${formatDay(selected)}.`, en`No transactions on ${formatDay(selected)}.`)}
           />
         </div>
       </div>

@@ -147,8 +147,15 @@ người dùng bấm ghi vào sổ. Đừng tự ghi hộ: ngân hàng báo cả
 
 ## Ngôn ngữ
 
-Chữ hiển thị cho người dùng (app, thông điệp lỗi, thông báo, email) luôn có **cả tiếng Việt lẫn tiếng Anh**; trang quản trị và
-email cho quản trị chỉ có tiếng Việt. Client gửi `Accept-Language` theo ngôn ngữ đang chọn. Bên API viết
+Người dùng chọn được 29 thứ tiếng (bằng Money Lover). Trong code chỉ viết **tiếng Việt và tiếng Anh** (app, thông điệp lỗi, thông báo,
+email); trang quản trị và email cho quản trị chỉ có tiếng Việt. 27 thứ tiếng còn lại nằm ở `i18n/<mã>.json`, khoá là câu tiếng Anh, chung
+cho cả ba dự án. Thêm hay đổi một câu tiếng Anh thì `node i18n/build.mjs missing es` liệt kê câu thiếu, dịch vào cả 27 file, rồi
+`node i18n/build.mjs` sinh lại `web-app/src/messages`, `app_<mã>.arb`, `translated_names.dart` và `Localization/Messages` bên API (đừng
+sửa tay các file đó), cuối cùng `flutter gen-l10n`. Thiếu câu nào thì câu đó hiện tiếng Anh và `yarn test` bên web báo đỏ.
+
+Mỗi câu phải viết trọn, đừng ghép từ mảnh đã dịch ("hạn " + "sau 2 ngày"): tiếng khác đảo trật tự và chia từ khác. Câu có số đếm thì
+dùng dạng số nhiều. Ả Rập và Do Thái viết từ phải sang trái: canh lề dùng `start`/`end`, không dùng trái/phải.
+Client gửi `Accept-Language` theo ngôn ngữ đang chọn. Bên API viết
 `Lang.Pick("câu tiếng Việt", "English text")`; gửi cho người khác người đang gọi thì bọc trong `Lang.Use(ngôn ngữ người nhận)`
 (`Customer.Language`, client báo lần gần nhất).
 

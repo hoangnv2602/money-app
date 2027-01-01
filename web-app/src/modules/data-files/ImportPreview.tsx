@@ -6,7 +6,7 @@ import { useCategoryOptions, type Category } from "@/modules/categories"
 import type { Wallet } from "@/modules/wallets"
 import { Toggle } from "@/shared/components/FormDialog"
 import { Card, CardTitle } from "@/shared/components/states"
-import { formatCount, plural, t } from "@/shared/lib/i18n"
+import { en, formatCount, plural, t } from "@/shared/lib/i18n"
 import { isIncoming } from "@/shared/lib/transactionType"
 import { Button } from "@/shared/ui/button"
 import { Select } from "@/shared/ui/field"
@@ -101,35 +101,35 @@ export function ImportPreview({
                   ? t("Hãy cho biết cột nào là ngày và cột nào là số tiền.", "Tell us which column is the date and which is the amount.")
                   : total === 0
                     ? t("Không có giao dịch nào mới để nhập.", "There are no new transactions to import.")
-                    : t(`${count(total)} giao dịch, từ ${dateText(new Date(from))} đến ${dateText(new Date(to))}`, `${plural(total, "transaction")}, from ${dateText(new Date(from))} to ${dateText(new Date(to))}`)}
+                    : t(`${count(total)} giao dịch, từ ${dateText(new Date(from))} đến ${dateText(new Date(to))}`, en`${plural(total, "transaction")}, from ${dateText(new Date(from))} to ${dateText(new Date(to))}`)}
               </p>
             </div>
             <Button variant="outline" disabled={pending} onClick={onOtherFile}>
               {t("Chọn file khác", "Choose another file")}
             </Button>
           </div>
-          {plan && plan.duplicates > 0 && <p className="text-sm text-muted">{t(`${count(plan.duplicates)} giao dịch đã có trong sổ nên bỏ qua.`, `Skipped ${plural(plan.duplicates, "transaction")} already in your books.`)}</p>}
+          {plan && plan.duplicates > 0 && <p className="text-sm text-muted">{t(`${count(plan.duplicates)} giao dịch đã có trong sổ nên bỏ qua.`, en`Skipped ${plural(plan.duplicates, "transaction")} already in your books.`)}</p>}
           {plan?.transactions.some((item) => item.row.kind === "transfer") && (
             <p className="text-sm text-muted">{t("Khoản chuyển ví được ghi thành điều chỉnh số dư, không tính là thu hay chi.", "Transfers are recorded as balance adjustments and don't count as income or expense.")}</p>
           )}
           {plan && plan.issues.length > 0 && (
             <details className="rounded-xl bg-warning/10 px-3.5 py-2.5 text-sm">
               <summary className="cursor-pointer font-medium">
-                <TriangleAlert aria-hidden className="mr-1.5 inline size-4 text-warning" />
-                {count(plan.issues.length)}{t(" dòng không nhập được", " rows couldn't be imported")}
+                <TriangleAlert aria-hidden className="me-1.5 inline size-4 text-warning" />
+                {t(`${count(plan.issues.length)} dòng không nhập được`, en`${plural(plan.issues.length, "row")} couldn't be imported`)}
               </summary>
               <ul className="mt-2 max-h-56 overflow-y-auto">
                 {plan.issues.slice(0, MAX_ISSUES).map((issue) => (
-                  <li key={issue.line}>{t(`Dòng ${issue.line}: ${issue.reason}`, `Row ${issue.line}: ${issue.reason}`)}</li>
+                  <li key={issue.line}>{t(`Dòng ${issue.line}: ${issue.reason}`, en`Row ${issue.line}: ${issue.reason}`)}</li>
                 ))}
-                {plan.issues.length > MAX_ISSUES && <li>{t(`và ${count(plan.issues.length - MAX_ISSUES)} dòng nữa`, `and ${count(plan.issues.length - MAX_ISSUES)} more rows`)}</li>}
+                {plan.issues.length > MAX_ISSUES && <li>{t(`và ${count(plan.issues.length - MAX_ISSUES)} dòng nữa`, en`and ${count(plan.issues.length - MAX_ISSUES)} more rows`)}</li>}
               </ul>
             </details>
           )}
           {alerts}
           {total > 0 && (
             <Button className="h-11 self-start" disabled={pending || blocked} onClick={onImport}>
-              {pending ? t("Đang nhập…", "Importing…") : t(`Nhập ${count(total)} giao dịch`, `Import ${plural(total, "transaction")}`)}
+              {pending ? t("Đang nhập…", "Importing…") : t(`Nhập ${count(total)} giao dịch`, en`Import ${plural(total, "transaction")}`)}
             </Button>
           )}
         </Card>
@@ -156,7 +156,7 @@ export function ImportPreview({
                 )
               })}
             </ul>
-            {total > SAMPLE && <p className="pt-2 text-xs text-muted">{t(`và ${count(total - SAMPLE)} giao dịch nữa`, `and ${count(total - SAMPLE)} more transactions`)}</p>}
+            {total > SAMPLE && <p className="pt-2 text-xs text-muted">{t(`và ${count(total - SAMPLE)} giao dịch nữa`, en`and ${count(total - SAMPLE)} more transactions`)}</p>}
           </Card>
         )}
       </div>
@@ -201,7 +201,7 @@ export function ImportPreview({
                 .filter((wallet) => plan.balanceChanges.has(wallet.id))
                 .map((wallet) => (
                   <div key={wallet.id} className="flex flex-wrap justify-between gap-x-3">
-                    <dt className="text-muted">{t(`Số dư sau khi nhập · ${wallet.name}`, `Balance after import · ${wallet.name}`)}</dt>
+                    <dt className="text-muted">{t(`Số dư sau khi nhập · ${wallet.name}`, en`Balance after import · ${wallet.name}`)}</dt>
                     <dd className="font-bold">
                       {formatMoney(wallet.balance + (keepBalance ? 0 : (plan.balanceChanges.get(wallet.id) ?? 0)), wallet.currency)}
                     </dd>
@@ -218,13 +218,13 @@ export function ImportPreview({
               <Mapping
                 key={group.key}
                 label={group.name || t("Không ghi danh mục", "No category given")}
-                hint={t(`${count(group.count)} khoản ${group.isOutgoing ? "chi" : "thu"}`, `${plural(group.count, group.isOutgoing ? "expense" : "income item")}`)}
+                hint={t(`${count(group.count)} khoản ${group.isOutgoing ? "chi" : "thu"}`, en`${plural(group.count, "transaction")}`)}
               >
                 <Select
                   value={group.category?.id ?? ""}
                   onChange={(event) => onCategory(group.key, categories.find((item) => item.id === event.target.value) ?? null)}
                 >
-                  <option value="">{t(`Tạo mới “${group.newName}”`, `Create “${group.newName}”`)}</option>
+                  <option value="">{t(`Tạo mới “${group.newName}”`, en`Create “${group.newName}”`)}</option>
                   {toOptions(categories.filter((c) => c.isActive && isIncoming(c.transactionType) !== group.isOutgoing)).map((option) => (
                     <option key={option.id} value={option.id}>
                       {option.label}
@@ -234,7 +234,7 @@ export function ImportPreview({
               </Mapping>
             ))}
             {!showAll && plan.categoryGroups.length > SHORT_LIST && (
-              <Button variant="outline" onClick={() => setShowAll(true)}>{t(`Xem tất cả (${plan.categoryGroups.length})`, `See all (${plan.categoryGroups.length})`)}</Button>
+              <Button variant="outline" onClick={() => setShowAll(true)}>{t(`Xem tất cả (${plan.categoryGroups.length})`, en`See all (${plan.categoryGroups.length})`)}</Button>
             )}
           </Card>
         )}

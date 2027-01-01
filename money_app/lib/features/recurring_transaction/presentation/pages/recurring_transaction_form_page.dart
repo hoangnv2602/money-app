@@ -227,7 +227,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                 child: Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     l10n.billFirstDue,
                     style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),

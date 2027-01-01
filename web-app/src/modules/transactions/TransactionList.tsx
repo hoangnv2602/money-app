@@ -2,11 +2,11 @@
 
 import { ArrowLeftRight, Check, Scale } from "lucide-react"
 import { CategoryIcon } from "@/modules/categories"
-import { LOCALE, monthName, t } from "@/shared/lib/i18n"
+import { LOCALE } from "@/shared/lib/i18n"
 import { isIncoming } from "@/shared/lib/transactionType"
 import { cn } from "@/shared/utils/cn"
 import { formatSigned } from "@/shared/utils/money"
-import { dayKey, shortDay } from "@/shared/utils/month"
+import { dayKey, monthLabel, shortDay } from "@/shared/utils/month"
 import { useWallets } from "@/modules/wallets"
 import { canChange, useTransactionDialog } from "./TransactionDialog"
 import { subtitleOf, titleOf, type Transaction } from "./transactions.api"
@@ -37,7 +37,7 @@ export function TransactionRow({ tx, showDate = false, selection }: { tx: Transa
       onClick={() => (selection ? selection.toggle(tx) : openTransaction(tx))}
       disabled={locked}
       aria-pressed={selection && selected}
-      className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-subtle disabled:opacity-50", selected && "bg-primary/10")}
+      className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start hover:bg-subtle disabled:opacity-50", selected && "bg-primary/10")}
     >
       {selection && (
         <span aria-hidden className={cn("grid size-5 shrink-0 place-items-center rounded-md border", selected && "border-primary bg-primary text-white")}>
@@ -77,7 +77,7 @@ export function TransactionList({ items, selection }: { items: Transaction[]; se
               <span className="min-w-10 text-4xl leading-none font-bold">{date.getDate()}</span>
               <span className="text-xs text-muted">
                 <span className="block first-letter:uppercase">{weekday.format(date)}</span>
-                <span className="block">{t(`Tháng ${date.getMonth() + 1} ${date.getFullYear()}`, `${monthName(date.getMonth() + 1)} ${date.getFullYear()}`)}</span>
+                <span className="block">{monthLabel({ year: date.getFullYear(), month: date.getMonth() + 1 })}</span>
               </span>
             </h3>
             {transactions.map((tx) => (

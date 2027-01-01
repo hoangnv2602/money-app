@@ -1,7 +1,7 @@
 import { CalendarDays } from "lucide-react"
 import { EditButton } from "@/shared/components/FormDialog"
 import { Card } from "@/shared/components/states"
-import { plural, t } from "@/shared/lib/i18n"
+import { en, plural, t } from "@/shared/lib/i18n"
 import { formatMoney } from "@/shared/utils/money"
 import { dayKey } from "@/shared/utils/month"
 import type { Budget } from "./budgets.api"
@@ -49,7 +49,7 @@ export function BudgetRing({ budget, onEdit }: { budget: Budget; onEdit: () => v
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
           <h3 className="text-sm text-muted">{[budget.name, budget.walletName].filter(Boolean).join(" • ")}</h3>
-          <span className="-mt-2 -mr-2"><EditButton label={t(`Sửa ngân sách ${budget.name}`, `Edit ${budgetName(budget)} budget`)} onClick={onEdit} /></span>
+          <span className="-mt-2 -me-2"><EditButton label={t(`Sửa ngân sách ${budget.name}`, en`Edit ${budgetName(budget)} budget`)} onClick={onEdit} /></span>
           </div>
           <p className="mb-2 text-xl font-bold wrap-anywhere">{formatMoney(budget.amount, budget.currency)}</p>
           <dl className="flex flex-col gap-1 text-sm">
@@ -68,7 +68,7 @@ export function BudgetRing({ budget, onEdit }: { budget: Budget; onEdit: () => v
       </div>
       {days !== null && (
         <p className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary/10 px-3 py-2 text-sm font-bold text-primary">
-          <CalendarDays aria-hidden className="size-4" /> {t(`Còn ${days} ngày`, `${plural(days, "day")} left`)}
+          <CalendarDays aria-hidden className="size-4" /> {t(`Còn ${days} ngày`, en`${plural(days, "day")} left`)}
         </p>
       )}
     </Card>

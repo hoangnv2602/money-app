@@ -59,8 +59,8 @@ const two = (value: number) => String(value).padStart(2, "0")
 
 function textOf(cell: Cell): string {
   if (cell === null) return ""
-  // Bản tiếng Anh ghi năm trước: 03/04 mỗi nước đọc một kiểu.
-  if (cell instanceof Date && language === "en") return `${cell.getFullYear()}-${two(cell.getMonth() + 1)}-${two(cell.getDate())}`
+  // Bản tiếng nước ngoài ghi năm trước: 03/04 mỗi nước đọc một kiểu.
+  if (cell instanceof Date && language !== "vi") return `${cell.getFullYear()}-${two(cell.getMonth() + 1)}-${two(cell.getDate())}`
   if (cell instanceof Date) return `${two(cell.getDate())}/${two(cell.getMonth() + 1)}/${cell.getFullYear()}`
   // Không phân cách nghìn: "150.000" dễ bị đọc nhầm thành số thập phân khi mở CSV.
   if (typeof cell === "number") return Number.isInteger(cell) ? String(cell) : cell.toFixed(2)

@@ -5,7 +5,7 @@ import { toast } from "sonner"
 import { AmountInput } from "@/shared/components/AmountInput"
 import { FormDialog, FormLayout } from "@/shared/components/FormDialog"
 import { http } from "@/shared/lib/http"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { TransactionType } from "@/shared/lib/transactionType"
 import { useWrite } from "@/shared/lib/useWrite"
 import { Field, Input } from "@/shared/ui/field"
@@ -42,7 +42,7 @@ export function AdjustBalanceDialog({ wallet, onClose }: { wallet: Wallet; onClo
   const change = amount === "" ? 0 : (Math.round(actual * 100) - Math.round(wallet.balance * 100)) / 100
 
   return (
-    <FormDialog title={t(`Điều chỉnh số dư ${wallet.name}`, `Adjust ${wallet.name} balance`)} onClose={onClose}>
+    <FormDialog title={t(`Điều chỉnh số dư ${wallet.name}`, en`Adjust ${wallet.name} balance`)} onClose={onClose}>
       <FormLayout
         error={save.error}
         pending={save.isPending}
@@ -58,15 +58,15 @@ export function AdjustBalanceDialog({ wallet, onClose }: { wallet: Wallet; onClo
         }}
       >
         <p className="text-sm text-muted">
-          {t("Số dư đang ghi: ", "Recorded balance: ")}<span className="font-bold text-foreground">{formatMoney(wallet.balance, wallet.currency)}</span>
+          {t("Số dư đang ghi:", "Recorded balance:")}{" "}<span className="font-bold text-foreground">{formatMoney(wallet.balance, wallet.currency)}</span>
         </p>
         {isCredit && <Segmented label={t("Thẻ đang nợ hay còn dư", "Card is owed or in credit")} options={SIGNS} value={sign} onSelect={setSign} />}
-        <Field label={t(`Số dư thực tế (${wallet.currency === "VND" ? "đ" : wallet.currency})`, `Actual balance (${wallet.currency === "VND" ? "đ" : wallet.currency})`)}>
+        <Field label={`${t("Số dư thực tế", "Actual balance")} (${wallet.currency === "VND" ? "đ" : wallet.currency})`}>
           {(props) => <AmountInput {...props} autoFocus value={amount} currency={wallet.currency} onChange={setAmount} className="h-14 text-2xl font-bold" />}
         </Field>
         {amount !== "" && (
           <p aria-live="polite" className="text-sm">
-            {change === 0 ? t("Số dư đã khớp, không cần điều chỉnh.", "The balance already matches. Nothing to adjust.") : t(`Chênh lệch: ${formatSigned(Math.abs(change), wallet.currency, change > 0)}`, `Difference: ${formatSigned(Math.abs(change), wallet.currency, change > 0)}`)}
+            {change === 0 ? t("Số dư đã khớp, không cần điều chỉnh.", "The balance already matches. Nothing to adjust.") : t(`Chênh lệch: ${formatSigned(Math.abs(change), wallet.currency, change > 0)}`, en`Difference: ${formatSigned(Math.abs(change), wallet.currency, change > 0)}`)}
           </p>
         )}
         <Field label={t("Ghi chú", "Note")}>{(props) => <Input {...props} maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} />}</Field>

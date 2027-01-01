@@ -290,7 +290,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(68, 0, 16, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(68, 0, 16, 12),
       child: Text(
         text,
         style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),

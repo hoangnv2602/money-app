@@ -1196,8 +1196,8 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
                     color: color,
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  alignment: Alignment.centerLeft,
-                  padding: const EdgeInsets.only(left: 10),
+                  alignment: AlignmentDirectional.centerStart,
+                  padding: const EdgeInsetsDirectional.only(start: 10),
                   child: Text(
                     label,
                     style: const TextStyle(

@@ -28,7 +28,7 @@ internal static class EmailLayout
     /// <param name="noteHtml">Chữ nhỏ cuối thẻ, thường là "không phải bạn thì làm gì".</param>
     public static string Render(string title, string preview, string contentHtml, string noteHtml) => $"""
         <!DOCTYPE html>
-        <html lang="{Lang.Current}">
+        <html lang="{Lang.Current}" dir="{(Lang.IsRightToLeft ? "rtl" : "ltr")}">
         <head>
           <meta charset="utf-8">
           <meta name="viewport" content="width=device-width,initial-scale=1">

@@ -128,9 +128,8 @@ public class BudgetService : IBudgetService
         if (overlap != null)
             throw new InvalidOperationException(
                 Lang.Pick(
-                    $"Đã có ngân sách \"{overlap.Name}\" ({currency}) trùng danh mục trong khoảng ",
-                    $"The budget \"{Lang.Name(overlap.Name)}\" ({currency}) already covers the same categories during ")
-                + $"{Lang.Date(overlap.StartDate)} - {Lang.Date(overlap.EndDate)}.");
+                    $"Đã có ngân sách \"{overlap.Name}\" ({currency}) trùng danh mục trong khoảng {Lang.Date(overlap.StartDate)} - {Lang.Date(overlap.EndDate)}.",
+                    $"The budget \"{Lang.Name(overlap.Name)}\" ({currency}) already covers the same categories during {Lang.Date(overlap.StartDate)} - {Lang.Date(overlap.EndDate)}."));
 
         var spent = await _transactionRepository.GetSpentAmountAsync(budget, _guard.Zone);
 

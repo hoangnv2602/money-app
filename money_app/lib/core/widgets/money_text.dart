@@ -24,10 +24,10 @@ class MoneyText extends StatelessWidget {
       ),
       child: Padding(
         // Có chữ đứng trước thì chừa một khoảng, không thì tên dài dính liền vào số.
-        padding: EdgeInsets.only(left: maxShare < 1 ? 8 : 0),
+        padding: EdgeInsetsDirectional.only(start: maxShare < 1 ? 8 : 0),
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: Text(text, maxLines: 1, style: style),
         ),
       ),
@@ -89,7 +89,7 @@ class MoneyRow extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: MoneyText(
               amount,
               style: TextStyle(color: color, fontSize: amountSize, fontWeight: FontWeight.w600),

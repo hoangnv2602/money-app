@@ -7,7 +7,7 @@ import { useWallets } from "@/modules/wallets"
 import { MonthNav, useUrlFilters } from "@/shared/components/MonthNav"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, CardTitle, Empty, QueryView } from "@/shared/components/states"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { Select } from "@/shared/ui/field"
 import { formatMoney, formatSigned } from "@/shared/utils/money"
@@ -57,7 +57,7 @@ function Totals({ totals, mixed }: { totals: TransactionTotals; mixed: boolean }
       {lines.map((line) => (
         <Line key={line.label} label={line.label} value={formatSigned(line.amount, currency, line.incoming)} tone="text-muted" />
       ))}
-      {mixed && <p className="text-xs text-muted">{t(`Chỉ tính giao dịch bằng ${currency}. Chọn từng ví để xem loại tiền khác.`, `Only ${currency} transactions are counted. Choose a single wallet to see other currencies.`)}</p>}
+      {mixed && <p className="text-xs text-muted">{t(`Chỉ tính giao dịch bằng ${currency}. Chọn từng ví để xem loại tiền khác.`, en`Only ${currency} transactions are counted. Choose a single wallet to see other currencies.`)}</p>}
     </dl>
   )
 }
@@ -126,7 +126,7 @@ export function TransactionsPage() {
             {({ items, total }) =>
               total === 0 ? (
                 <Card>
-                  <Empty action={<Button onClick={() => openNew({ walletId })}>{t("Thêm giao dịch", "Add transaction")}</Button>}>{t(`Chưa có giao dịch nào trong tháng ${month.month}/${month.year}.`, `No transactions in ${monthLabel(month)}.`)}</Empty>
+                  <Empty action={<Button onClick={() => openNew({ walletId })}>{t("Thêm giao dịch", "Add transaction")}</Button>}>{t(`Chưa có giao dịch nào trong tháng ${month.month}/${month.year}.`, en`No transactions in ${monthLabel(month)}.`)}</Empty>
                 </Card>
               ) : (
                 <>

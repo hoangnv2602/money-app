@@ -105,9 +105,9 @@ class _CurrencyConverterSheetState extends State<_CurrencyConverterSheet> {
 
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.only(
-          left: 20,
-          right: 20,
+        padding: EdgeInsetsDirectional.only(
+          start: 20,
+          end: 20,
           top: 20,
           bottom: 20 + MediaQuery.of(context).viewInsets.bottom,
         ),

@@ -6,7 +6,7 @@ import { toast } from "sonner"
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog"
 import { Empty, QueryView } from "@/shared/components/states"
 import { errorMessage } from "@/shared/lib/http"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { Dialog } from "@/shared/ui/dialog"
 import { Field, Input, Select } from "@/shared/ui/field"
@@ -49,7 +49,7 @@ function InviteForm({ walletId }: { walletId: string }) {
           </Select>
         )}
       </Field>
-      <p className="text-xs text-muted">{t(`${PERMISSIONS.find((item) => item.value === permission)?.hint} Người đó nhận được email, và thấy lời mời khi đăng nhập bằng đúng email này.`, `${PERMISSIONS.find((item) => item.value === permission)?.hint} They get an email, and see the invitation when they log in with this same email.`)}</p>
+      <p className="text-xs text-muted">{t(`${PERMISSIONS.find((item) => item.value === permission)?.hint} Người đó nhận được email, và thấy lời mời khi đăng nhập bằng đúng email này.`, en`${PERMISSIONS.find((item) => item.value === permission)?.hint} They get an email, and see the invitation when they log in with this same email.`)}</p>
       <Button type="submit" disabled={invite.isPending || !email.trim()}>
         {invite.isPending ? t("Đang gửi…", "Sending…") : t("Gửi lời mời", "Send invitation")}
       </Button>
@@ -69,8 +69,8 @@ export function ShareDialog({ wallet, onClose }: { wallet: { id: string; name: s
         title={removing.isAccepted ? t("Gỡ khỏi ví?", "Remove from wallet?") : t("Huỷ lời mời?", "Cancel invitation?")}
         message={
           removing.isAccepted
-            ? t(`${removing.name ?? removing.email} sẽ không còn thấy ví này. Những giao dịch người đó đã ghi vẫn được giữ lại.`, `${removing.name ?? removing.email} will no longer see this wallet. Transactions they recorded are kept.`)
-            : t(`Lời mời gửi tới ${removing.email} sẽ không còn hiệu lực.`, `The invitation sent to ${removing.email} will no longer work.`)
+            ? t(`${removing.name ?? removing.email} sẽ không còn thấy ví này. Những giao dịch người đó đã ghi vẫn được giữ lại.`, en`${removing.name ?? removing.email} will no longer see this wallet. Transactions they recorded are kept.`)
+            : t(`Lời mời gửi tới ${removing.email} sẽ không còn hiệu lực.`, en`The invitation sent to ${removing.email} will no longer work.`)
         }
         action={removing.isAccepted ? t("Gỡ", "Remove") : t("Huỷ lời mời", "Cancel invitation")}
         danger
@@ -83,7 +83,7 @@ export function ShareDialog({ wallet, onClose }: { wallet: { id: string; name: s
   }
 
   return (
-    <Dialog open onClose={onClose} title={t(`Chia sẻ ví ${wallet.name}`, `Share ${wallet.name}`)}>
+    <Dialog open onClose={onClose} title={t(`Chia sẻ ví ${wallet.name}`, en`Share ${wallet.name}`)}>
       <div className="flex flex-col gap-5 overflow-y-auto p-5">
         <InviteForm walletId={wallet.id} />
         <div className="border-t pt-4">
@@ -102,7 +102,7 @@ export function ShareDialog({ wallet, onClose }: { wallet: { id: string; name: s
                         </span>
                       </span>
                       <OptionMenu
-                        label={t(`Tuỳ chọn cho ${share.name ?? share.email}`, `Options for ${share.name ?? share.email}`)}
+                        label={t(`Tuỳ chọn cho ${share.name ?? share.email}`, en`Options for ${share.name ?? share.email}`)}
                         options={[
                           {
                             label: share.permission === 1 ? t("Đổi thành được ghi giao dịch", "Allow recording transactions") : t("Đổi thành chỉ xem", "Change to view only"),

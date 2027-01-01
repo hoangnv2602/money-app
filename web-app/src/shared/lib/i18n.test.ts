@@ -3,10 +3,10 @@ import { readdirSync, readFileSync } from "node:fs"
 import { test } from "node:test"
 
 // Mỗi file test chạy một tiến trình riêng, nên giả làm trình duyệt Mỹ ở đây không ảnh hưởng file khác.
-Object.assign(globalThis, { document: { cookie: "" } })
+Object.assign(globalThis, { document: { documentElement: { lang: "en" } } })
 Object.defineProperty(globalThis, "navigator", { value: { language: "en-US" } })
 
-const { pickLanguage, plural, t } = await import("./i18n.ts")
+const { en, fill, pickLanguage, plural, t, translate } = await import("./i18n.ts")
 const money = await import("../utils/money.ts")
 const month = await import("../utils/month.ts")
 const { periodLabel, PeriodType } = await import("../utils/period.ts")
@@ -19,8 +19,19 @@ const { parseRows } = await import("../../modules/data-files/importRows.ts")
 test("chọn ngôn ngữ: đã lưu, rồi tới trình duyệt", () => {
   assert.equal(pickLanguage("vi", "en-US"), "vi")
   assert.equal(pickLanguage(undefined, "vi-VN,vi;q=0.9,en;q=0.8"), "vi")
-  assert.equal(pickLanguage(undefined, "fr-FR,fr;q=0.9"), "en")
+  assert.equal(pickLanguage(undefined, "fr-FR,fr;q=0.9"), "fr")
+  assert.equal(pickLanguage(undefined, "zh-TW"), "zh-Hant")
+  assert.equal(pickLanguage(undefined, "is-IS"), "en")
   assert.equal(pickLanguage("xx", "en"), "en")
+})
+
+test("bản dịch chia số nhiều theo từng thứ tiếng, giá trị người dùng gõ giữ nguyên", () => {
+  const message = en`${plural(3, "day")} left in ${"{0}"}`
+  assert.equal(message.key, "{0, plural, one{# day} other{# days}} left in {1}")
+  const russian = { [message.key]: "{1}: осталось {0, plural, one{# день} few{# дня} many{# дней} other{# дня}}" }
+  assert.equal(translate("ru", russian, "", message), "{0}: осталось 3 дня")
+  assert.equal(fill("{0, plural, =0{none} one{# day} other{# days}}", [0], "en"), "none")
+  assert.equal(translate("ru", {}, "", "Hello"), "Hello")
 })
 
 test("số tiền kiểu tiếng Anh: gõ gì hiện nấy", () => {
@@ -37,8 +48,8 @@ test("ngày kiểu Mỹ", () => {
   assert.equal(month.monthLabel({ year: 2026, month: 12 }), "Dec 2026")
   assert.equal(month.monthSpan({ year: 2026, month: 12, startDay: 25 }), "12/25 - 1/24")
   assert.equal(periodLabel(PeriodType.Quarter, "2026-05-03", 1), "Q2 2026")
-  assert.equal(plural(1, "day"), "1 day")
-  assert.equal(plural(1200, "day"), "1,200 days")
+  assert.equal(t("", en`${plural(1, "day")} left`), "1 day left")
+  assert.equal(t("", en`${plural(1200, "day")} left`), "1,200 days left")
   assert.equal(systemName("Ăn uống"), "Food & drinks")
 })
 
@@ -81,4 +92,15 @@ test("chữ hiện ra phải có cả hai thứ tiếng", () => {
         .map((text) => `${file}: ${text.trim()}`),
     )
   assert.deepEqual(missing, [])
+})
+
+test("mọi thứ tiếng dịch đủ câu của cả ba dự án", async () => {
+  const folder = new URL("../../../../i18n/", import.meta.url)
+  const { allKeys } = await import(new URL("sources.mjs", folder).href)
+  const keys: string[] = [...allKeys()]
+  for (const file of readdirSync(folder).filter((name) => name.endsWith(".json"))) {
+    const { messages } = JSON.parse(readFileSync(new URL(file, folder), "utf8"))
+    // Thiếu thì dịch vào i18n/<mã>.json rồi chạy `node i18n/build.mjs`.
+    assert.deepEqual(keys.filter((key) => !messages[key]), [], file)
+  }
 })

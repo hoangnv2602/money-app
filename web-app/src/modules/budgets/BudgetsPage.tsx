@@ -7,7 +7,7 @@ import { EditButton } from "@/shared/components/FormDialog"
 import { MonthNav, useUrlFilters } from "@/shared/components/MonthNav"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, CardTitle, Empty, QueryView } from "@/shared/components/states"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { monthLabel } from "@/shared/utils/month"
 import { BudgetDialog } from "./BudgetDialog"
@@ -26,7 +26,7 @@ export function BudgetsPage() {
       <PageHeader title={t("Ngân sách", "Budget")}>
         <MonthNav month={month} onChange={(key) => set({ month: key })} />
         <Button className="h-11" onClick={() => setEditing({})}>
-          <Plus />{t(" Thêm ngân sách", " Add budget")}
+          <Plus /> {t("Thêm ngân sách", "Add budget")}
         </Button>
       </PageHeader>
       <QueryView query={query}>
@@ -34,7 +34,7 @@ export function BudgetsPage() {
           if (budgets.length === 0) {
             return (
               <Card>
-                <Empty>{t(`Không có ngân sách nào trong tháng ${month.month}/${month.year}. Ngân sách lặp lại chỉ được tạo khi tới kỳ mới.`, `No budgets in ${monthLabel(month)}. Repeating budgets are only created when the new period starts.`)}</Empty>
+                <Empty>{t(`Không có ngân sách nào trong tháng ${month.month}/${month.year}. Ngân sách lặp lại chỉ được tạo khi tới kỳ mới.`, en`No budgets in ${monthLabel(month)}. Repeating budgets are only created when the new period starts.`)}</Empty>
               </Card>
             )
           }
@@ -60,7 +60,7 @@ export function BudgetsPage() {
                         <div className="min-w-0 flex-1">
                           <BudgetRow budget={budget} category={categories?.find((c) => c.id === budget.categoryId)} />
                         </div>
-                        <EditButton label={t(`Sửa ngân sách ${budgetName(budget)}`, `Edit ${budgetName(budget)} budget`)} onClick={() => setEditing({ budget })} />
+                        <EditButton label={t(`Sửa ngân sách ${budgetName(budget)}`, en`Edit ${budgetName(budget)} budget`)} onClick={() => setEditing({ budget })} />
                       </li>
                     ))}
                   </ul>

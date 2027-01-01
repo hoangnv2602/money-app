@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query"
 import { http } from "@/shared/lib/http"
-import { plural, t } from "@/shared/lib/i18n"
+import { en, plural, t } from "@/shared/lib/i18n"
 import { useWrite } from "@/shared/lib/useWrite"
 
 /** Quy tắc lặp lại. Hoá đơn chỉ nhắc, còn giao dịch định kỳ thì server tự ghi khi tới hạn. */
@@ -46,7 +46,7 @@ export const isMonthBased = (frequency: number) => frequency >= 4
 export const frequencyLabel = (frequency: number) => FREQUENCIES.find((item) => item.value === frequency)?.label
 
 export const dueWhen = (days: number) =>
-  days < 0 ? t(`quá hạn ${-days} ngày`, `${plural(-days, "day")} overdue`) : days === 0 ? t("hôm nay", "today") : days === 1 ? t("ngày mai", "tomorrow") : t(`sau ${days} ngày`, `in ${plural(days, "day")}`)
+  days < 0 ? t(`quá hạn ${-days} ngày`, en`${plural(-days, "day")} overdue`) : days === 0 ? t("hôm nay", "today") : days === 1 ? t("ngày mai", "tomorrow") : t(`sau ${days} ngày`, en`in ${plural(days, "day")}`)
 
 export const useBills = () => useQuery({ queryKey: ["bills"], queryFn: () => http.get<BillGroup[]>("/recurring-transactions/bills") })
 

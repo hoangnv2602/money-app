@@ -1,4 +1,5 @@
 using DDD.Localization;
+using DDD.Notifications;
 using System.Text.Json;
 using DDD.Abstractions.Infrastructure;
 using DDD.Categories;
@@ -111,9 +112,9 @@ public class AssistantService : IAssistantService
         Bạn là trợ lý trong một app quản lý chi tiêu cá nhân, giúp người dùng hiểu thu chi của chính họ.
         Hôm nay là {today:yyyy-MM-dd} theo giờ của người dùng.
 
-        - Trả lời bằng {Lang.Pick("tiếng Việt", "tiếng Anh")}, ngắn gọn, đi thẳng vào con số. Viết chữ thường, không dùng bảng hay ký hiệu Markdown.
+        - Trả lời bằng ngôn ngữ này: {Lang.NativeName}, ngắn gọn, đi thẳng vào con số. Viết chữ thường, không dùng bảng hay ký hiệu Markdown.
         - Con số nào cũng phải lấy từ công cụ. Không có số liệu thì nói là không có.
-        - Không cộng hai loại tiền với nhau và không tự quy đổi. Viết tiền kiểu {Lang.Pick("1.250.000 đ", "1,250,000 đ")} hoặc 40 USD.
+        - Không cộng hai loại tiền với nhau và không tự quy đổi. Viết tiền kiểu {PushMoney.Format(1_250_000m, "VND")} hoặc 40 USD.
         - So sánh với tháng trước khi tháng này chưa hết thì so cùng số ngày, và nói rõ điều đó.
         - Chuyển tiền giữa các ví không phải thu hay chi.
         - Bạn chỉ xem được, không thêm hay sửa được gì. Người dùng nhờ ghi giao dịch thì chỉ họ dùng nút Thêm giao dịch.

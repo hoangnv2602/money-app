@@ -12,7 +12,7 @@ import { canWrite, isShared, type Wallet } from "@/modules/wallets"
 import { AmountField } from "@/shared/components/AmountField"
 import { FormLayout, Toggle } from "@/shared/components/FormDialog"
 import { NO_DATE, NO_ID } from "@/shared/lib/clearValues"
-import { plural, t } from "@/shared/lib/i18n"
+import { en, plural, t } from "@/shared/lib/i18n"
 import { isDebt, TransactionType } from "@/shared/lib/transactionType"
 import { Button } from "@/shared/ui/button"
 import { Field, Input, Select } from "@/shared/ui/field"
@@ -149,7 +149,7 @@ export function TransactionFormBody({
     const foreign = amount && !nextWallet
     setValue("amount", amount && nextWallet ? String(amount) : "", options)
     setValue("note", [merchant, foreign && `${amount} ${currency}`].filter(Boolean).join(" · "), options)
-    if (foreign) toast.warning(t(`Hoá đơn tính bằng ${currency} nhưng bạn không có ví ${currency}. Hãy nhập số đã quy đổi.`, `This receipt is in ${currency} but you don't have a ${currency} wallet. Please enter the converted amount.`))
+    if (foreign) toast.warning(t(`Hoá đơn tính bằng ${currency} nhưng bạn không có ví ${currency}. Hãy nhập số đã quy đổi.`, en`This receipt is in ${currency} but you don't have a ${currency} wallet. Please enter the converted amount.`))
     else if (!amount) toast.warning(t("Không đọc rõ số tiền trên hoá đơn. Bạn nhập giúp số tiền nhé.", "Couldn't read the amount on the receipt. Please enter it yourself."))
   }
 
@@ -192,7 +192,7 @@ export function TransactionFormBody({
       },
       {
         onSuccess: ({ failedPhotos }) => {
-          if (failedPhotos > 0) toast.error(t(`Giao dịch đã lưu, nhưng ${failedPhotos} ảnh chưa gửi được. Mở lại giao dịch để thêm.`, `The transaction was saved, but ${plural(failedPhotos, "photo")} couldn't be sent. Open the transaction again to add them.`))
+          if (failedPhotos > 0) toast.error(t(`Giao dịch đã lưu, nhưng ${failedPhotos} ảnh chưa gửi được. Mở lại giao dịch để thêm.`, en`The transaction was saved, but ${plural(failedPhotos, "photo")} couldn't be sent. Open the transaction again to add them.`))
           else toast.success(existing ? t("Đã lưu thay đổi.", "Changes saved.") : (draft?.done ?? t("Đã thêm giao dịch.", "Transaction added.")))
           onDone()
         },
@@ -215,7 +215,7 @@ export function TransactionFormBody({
           <>
             <DeleteTransaction tx={existing} onDone={onDone} />
             <Button variant="outline" onClick={() => onCopy(draftFrom(existing))}>
-              <Copy />{t(" Sao chép", " Copy")}
+              <Copy /> {t("Sao chép", "Copy")}
             </Button>
           </>
         )
@@ -303,7 +303,7 @@ export function TransactionFormBody({
           </Field>
         )}
         {!existing && !!travelId && eventId === travelId && (
-          <p className="text-xs text-muted">{t(`Chế độ du lịch đang bật nên khoản này tự vào sự kiện “${travel?.name}”.`, `Travel mode is on, so this goes into the event “${travel?.name}”.`)}</p>
+          <p className="text-xs text-muted">{t(`Chế độ du lịch đang bật nên khoản này tự vào sự kiện “${travel?.name}”.`, en`Travel mode is on, so this goes into the event “${travel?.name}”.`)}</p>
         )}
 
         <Field label={t("Ghi chú", "Note")}>{(props) => <Input {...props} {...register("note")} />}</Field>

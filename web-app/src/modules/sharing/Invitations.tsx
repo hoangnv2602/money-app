@@ -4,7 +4,7 @@ import { Mail } from "lucide-react"
 import Link from "next/link"
 import { toast } from "sonner"
 import { errorMessage } from "@/shared/lib/http"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { permissionLabel, useAcceptInvitation, useDeleteShare, useInvitations } from "./sharing.api"
 
@@ -31,8 +31,8 @@ export function Invitations() {
     <section key={invitation.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-primary/10 p-4">
       <Mail aria-hidden className="size-5 shrink-0 text-primary" />
       <div className="min-w-48 flex-1">
-        <p className="text-sm font-bold">{t(`Lời mời dùng chung ví ${invitation.walletName}`, `Invitation to share the wallet ${invitation.walletName}`)}</p>
-        <p className="text-xs text-muted">{t(`${invitation.ownerName} (${invitation.ownerEmail}) mời bạn, quyền: ${permissionLabel(invitation.permission)?.toLowerCase()}`, `${invitation.ownerName} (${invitation.ownerEmail}) invited you. Permission: ${permissionLabel(invitation.permission)?.toLowerCase()}`)}</p>
+        <p className="text-sm font-bold">{t(`Lời mời dùng chung ví ${invitation.walletName}`, en`Invitation to share the wallet ${invitation.walletName}`)}</p>
+        <p className="text-xs text-muted">{t(`${invitation.ownerName} (${invitation.ownerEmail}) mời bạn, quyền: ${permissionLabel(invitation.permission)?.toLowerCase()}`, en`${invitation.ownerName} (${invitation.ownerEmail}) invited you. Permission: ${permissionLabel(invitation.permission)?.toLowerCase()}`)}</p>
       </div>
       <div className="flex gap-2">
         <Button variant="outline" disabled={busy} onClick={() => decline.mutate(invitation.id, { onError })}>

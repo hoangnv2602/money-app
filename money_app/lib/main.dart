@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 import 'app.dart';
 import 'core/di/injection.dart';
 import 'core/home_screen_widget/home_screen_widget.dart';
@@ -16,10 +17,9 @@ Future<void> main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  // Nạp dữ liệu tên thứ/tháng cho cả hai ngôn ngữ app hỗ trợ — chỉ nạp 'vi' thì đổi
-  // sang tiếng Anh vẫn hiện thứ/tháng bằng tiếng Việt ở những chỗ dùng DateFormat.
-  await initializeDateFormatting('vi');
-  await initializeDateFormatting('en');
+  // Tên thứ và tháng của mọi thứ tiếng. Số tiền luôn viết bằng chữ số 0-9 nên ngày cũng vậy.
+  await initializeDateFormatting();
+  DateFormat.useNativeDigitsByDefaultFor('ar', false);
 
   // Initialize dependency injection
   await initializeDependencies();

@@ -154,7 +154,7 @@ class MoneyDisplayStylePage extends StatelessWidget {
 
   Widget _buildSectionLabel(String text) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4),
+      padding: const EdgeInsetsDirectional.only(start: 4),
       child: Text(
         text,
         style: TextStyle(

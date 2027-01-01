@@ -13,7 +13,7 @@ import { FormDialog, FormLayout } from "@/shared/components/FormDialog"
 import { QueryView } from "@/shared/components/states"
 import { useConvert } from "@/shared/lib/exchangeRate"
 import { errorMessage } from "@/shared/lib/http"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { TransactionType } from "@/shared/lib/transactionType"
 import { Button } from "@/shared/ui/button"
 import { Field, Input, Select } from "@/shared/ui/field"
@@ -153,7 +153,7 @@ function TransferForm({ wallets, fromWalletId, onDone }: { wallets: Wallet[]; fr
         <>
           <AmountField control={control} name="received" label={t("Số tiền nhận", "Amount received")} currency={currencyOf(to) ?? guessCurrency()} error={errors.received?.message} />
           <p className="text-xs text-muted">
-            {t("Hai ví khác loại tiền (", "The wallets use different currencies (")}{currencyOf(from)} → {currencyOf(to)}{t(") nên phải nhập số tiền thực nhận.", "), so please enter the amount received.")}{" "}
+            {t(`Hai ví khác loại tiền (${currencyOf(from)} → ${currencyOf(to)}) nên phải nhập số tiền thực nhận.`, en`The wallets use different currencies (${currencyOf(from)} → ${currencyOf(to)}), so please enter the amount received.`)}{" "}
             {Number(amount) > 0 && (
               <button
                 type="button"
@@ -219,7 +219,7 @@ export function TransferButton({ fromWalletId }: { fromWalletId?: string | null 
   return (
     <>
       <Button variant="outline" className="h-11" onClick={() => setOpen(true)}>
-        <ArrowLeftRight />{t(" Chuyển tiền", " Transfer")}
+        <ArrowLeftRight /> {t("Chuyển tiền", "Transfer")}
       </Button>
       {open && (
         <FormDialog title={t("Chuyển tiền", "Transfer")} onClose={() => setOpen(false)}>

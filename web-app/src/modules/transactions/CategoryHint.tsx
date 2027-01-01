@@ -12,11 +12,10 @@ export function CategoryHint({ note, categories, onPick }: { note: string; categ
   return (
     category && (
       <p className="-mt-2 text-sm text-muted">
-        {t("Có phải danh mục", "Is the category")}{" "}
+        {t("Danh mục gợi ý:", "Suggested category:")}{" "}
         <button type="button" className="font-medium text-primary hover:underline" onClick={() => onPick(category)}>
           {systemName(category.name)}
         </button>
-        ?
       </p>
     )
   )

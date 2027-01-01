@@ -9,7 +9,7 @@ import { isShared, useWallets } from "@/modules/wallets"
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog"
 import { Card, QueryView, Section } from "@/shared/components/states"
 import { errorMessage } from "@/shared/lib/http"
-import { LOCALE, t } from "@/shared/lib/i18n"
+import { en, LOCALE, t } from "@/shared/lib/i18n"
 import { usePlanLimits } from "@/shared/lib/planLimits"
 import { Button } from "@/shared/ui/button"
 import { Dialog } from "@/shared/ui/dialog"
@@ -29,7 +29,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
       <Button
         variant="outline"
         className="px-3"
-        aria-label={t(`Sao chép ${label.toLowerCase()}`, `Copy ${label.toLowerCase()}`)}
+        aria-label={t(`Sao chép ${label.toLowerCase()}`, en`Copy ${label.toLowerCase()}`)}
         onClick={() =>
           navigator.clipboard.writeText(value).then(
             () => setCopied(true),
@@ -45,9 +45,9 @@ function CopyField({ label, value }: { label: string; value: string }) {
 
 /** Khoá chỉ hiện một lần nên hộp thoại này chỉ đóng bằng nút. */
 const Guide = ({ link, onClose }: { link: BankLink; onClose: () => void }) => (
-  <Dialog open onClose={onClose} title={t(`Nối ví ${link.walletName} với SePay`, `Connect ${link.walletName} to SePay`)}>
+  <Dialog open onClose={onClose} title={t(`Nối ví ${link.walletName} với SePay`, en`Connect ${link.walletName} to SePay`)}>
     <div className="flex flex-col gap-4 overflow-y-auto p-5 text-sm">
-      <ol className="flex list-decimal flex-col gap-2 pl-5">
+      <ol className="flex list-decimal flex-col gap-2 ps-5">
         <li>{t("Mở tài khoản ở sepay.vn rồi thêm tài khoản ngân hàng của bạn.", "Create an account at sepay.vn and add your bank account there.")}</li>
         <li>{t("Vào mục WebHooks, bấm Thêm webhook, chọn cả sự kiện có tiền vào và có tiền ra.", "Go to WebHooks, click Add webhook, and choose both money-in and money-out events.")}</li>
         <li>{t("Dán địa chỉ nhận bên dưới vào ô gọi tới URL.", "Paste the receiving address below into the call URL field.")}</li>
@@ -100,7 +100,7 @@ export function BankLinks() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{link.walletName}</span>
                       <span className="block text-xs text-muted">
-                        {link.lastReceivedAt ? t(`Nhận gần nhất: ${dateFormat.format(new Date(link.lastReceivedAt))}`, `Last received: ${dateFormat.format(new Date(link.lastReceivedAt))}`) : t("Chưa nhận được giao dịch nào", "No transactions received yet")}
+                        {link.lastReceivedAt ? t(`Nhận gần nhất: ${dateFormat.format(new Date(link.lastReceivedAt))}`, en`Last received: ${dateFormat.format(new Date(link.lastReceivedAt))}`) : t("Chưa nhận được giao dịch nào", "No transactions received yet")}
                       </span>
                     </span>
                     <span className="flex gap-2">

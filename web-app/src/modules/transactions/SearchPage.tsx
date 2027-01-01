@@ -9,7 +9,7 @@ import { CurrencyTotals } from "@/shared/components/CurrencyTotals"
 import { useUrlFilters } from "@/shared/components/MonthNav"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
-import { plural, t } from "@/shared/lib/i18n"
+import { en, plural, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { Field, Input, Select } from "@/shared/ui/field"
 import { guessCurrency } from "@/shared/utils/currency"
@@ -124,7 +124,7 @@ function SearchForm({ initial, onSearch }: { initial: Draft; onSearch: (draft: D
       </Field>
       <div className="flex flex-wrap items-center justify-end gap-2 sm:col-span-2 lg:col-span-4">
         {error && (
-          <p role="alert" className="mr-auto text-sm text-expense">
+          <p role="alert" className="me-auto text-sm text-expense">
             {error}
           </p>
         )}
@@ -132,7 +132,7 @@ function SearchForm({ initial, onSearch }: { initial: Draft; onSearch: (draft: D
           {t("Xoá điều kiện", "Clear filters")}
         </Button>
         <Button type="submit" disabled={!!error}>
-          <Search />{t(" Tìm", " Search")}
+          <Search /> {t("Tìm", "Search")}
         </Button>
       </div>
     </form>
@@ -146,7 +146,7 @@ function Summary({ filter }: { filter: SearchFilter }) {
       <QueryView query={query} rows={2}>
         {({ transactionCount, totals, hasUncounted }) => (
           <>
-            <h2 className="font-bold">{t(`${transactionCount} giao dịch`, `${plural(transactionCount, "transaction")}`)}</h2>
+            <h2 className="font-bold">{t(`${transactionCount} giao dịch`, en`${plural(transactionCount, "transaction")}`)}</h2>
             <CurrencyTotals totals={totals} incomeLabel={t("Tiền vào", "Money in")} expenseLabel={t("Tiền ra", "Money out")} />
             {hasUncounted && (
               <p className="text-xs text-muted">

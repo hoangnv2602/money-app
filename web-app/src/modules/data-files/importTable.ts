@@ -1,6 +1,7 @@
 import { fold } from "../../shared/utils/vietnamese.ts"
 import type { Cell, Table } from "./cell.ts"
-import { t } from "../../shared/lib/i18n.ts"
+import { HEADER } from "./exportRows.ts"
+import { en, t } from "../../shared/lib/i18n.ts"
 
 /** Những thông tin nhận từ file. Tên cột so sau khi bỏ dấu, xếp từ rõ nghĩa nhất. */
 export const FIELDS = [
@@ -36,7 +37,7 @@ export const isReady = ({ columns }: ImportTable) =>
 export const normalizeName = (text: string) =>
   fold(text)
     .replace(/\([^)]*\)/g, " ")
-    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim()
 
 /** Phần mềm khác hay chèn tên báo cáo lên trên, nên tìm dòng tiêu đề trong 20 dòng đầu. */
@@ -55,7 +56,7 @@ export function detectTable(table: Table): ImportTable {
   const width = table.reduce((max, row) => Math.max(max, row.length), 0)
   const header = table[headerIndex] ?? []
   return {
-    headers: Array.from({ length: width }, (_, index) => String(header[index] ?? "").trim() || t(`Cột ${index + 1}`, `Column ${index + 1}`)),
+    headers: Array.from({ length: width }, (_, index) => String(header[index] ?? "").trim() || t(`Cột ${index + 1}`, en`Column ${index + 1}`)),
     rows: table.slice(headerIndex + 1),
     firstLine: headerIndex + 2,
     columns,
@@ -69,12 +70,18 @@ export function withColumn(table: ImportTable, field: FieldKey, column: number |
   return { ...table, columns }
 }
 
+/** Tên cột trong file chính trang này xuất ra, ở thứ tiếng đang dùng. */
+function ownHeader(key: FieldKey): string {
+  const index = (["date", "wallet", "type", "category", "amount", "currency", "note", "person", "dueDate"] as FieldKey[]).indexOf(key)
+  return index < 0 ? "" : normalizeName(HEADER[index])
+}
+
 function matchColumns(row: Cell[]): Columns {
   const names = row.map((cell) => (typeof cell === "string" ? normalizeName(cell) : ""))
   const found: Columns = {}
   for (const field of FIELDS) {
-    for (const name of field.names) {
-      const index = names.indexOf(name)
+    for (const name of [...field.names, ownHeader(field.key)]) {
+      const index = name ? names.indexOf(name) : -1
       if (index >= 0 && !Object.values(found).includes(index)) {
         found[field.key] = index
         break

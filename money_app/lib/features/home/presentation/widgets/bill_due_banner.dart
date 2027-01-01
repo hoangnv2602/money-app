@@ -42,7 +42,7 @@ class _BillDueBannerState extends State<BillDueBanner> {
     final days = first.daysUntilDue(now);
     final headline = days < 0
         ? '${first.description}: ${billWhen(l10n, days)}'
-        : l10n.creditDueTitle(first.description, billWhen(l10n, days));
+        : '${first.description}: ${l10n.creditDueIn(days)}';
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),

@@ -5,7 +5,7 @@ import { useAssistantStatus } from "@/modules/assistant"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
 import { errorMessage } from "@/shared/lib/http"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { formatMoney } from "@/shared/utils/money"
 import { dayKey, formatDay } from "@/shared/utils/month"
@@ -13,13 +13,13 @@ import { systemName } from "@/shared/utils/systemNames"
 import { OrderStatus, useCreateOrder, useMySubscription, usePlans, useTransferInfo, type Plan } from "./premium.api"
 import { TransferCard } from "./TransferCard"
 
-const duration = (days: number) => (days >= 365 ? t("năm", "year") : days >= 28 && days <= 31 ? t("tháng", "month") : t(`${days} ngày`, `${days} days`))
+const duration = (days: number) => (days >= 365 ? t("năm", "year") : days >= 28 && days <= 31 ? t("tháng", "month") : t(`${days} ngày`, en`${days} days`))
 
 function PlanCard({ plan, current, disabled, onBuy }: { plan: Plan; current: boolean; disabled: boolean; onBuy: () => void }) {
   const price = plan.discountedPrice ?? plan.price
   const hasAi = useAssistantStatus().data?.isAvailable
   const perks = [
-    t(`${plan.maxDevices} thiết bị cùng lúc`, `${plan.maxDevices} devices at the same time`),
+    t(`${plan.maxDevices} thiết bị cùng lúc`, en`${plan.maxDevices} devices at the same time`),
     t("Không giới hạn số ví", "Unlimited wallets"),
     t("Tự tạo danh mục chi", "Create your own expense categories"),
     t("Tự nhận giao dịch từ ngân hàng", "Receive transactions from your bank"),
@@ -63,7 +63,7 @@ export function PremiumPage() {
         <Card className="mb-6">
           <p className="text-sm text-muted">{t("Đang dùng", "Active")}</p>
           <p className="font-bold">{systemName(subscription.planName)}</p>
-          <p className="text-sm text-muted">{t(`Đến hết ngày ${formatDay(dayKey(new Date(subscription.endDate)))}. Mua thêm thì cộng nối tiếp, không mất ngày còn lại.`, `Until ${formatDay(dayKey(new Date(subscription.endDate)))}. If you buy more, the time is added on and you don't lose remaining days.`)}</p>
+          <p className="text-sm text-muted">{t(`Đến hết ngày ${formatDay(dayKey(new Date(subscription.endDate)))}. Mua thêm thì cộng nối tiếp, không mất ngày còn lại.`, en`Until ${formatDay(dayKey(new Date(subscription.endDate)))}. If you buy more, the time is added on and you don't lose remaining days.`)}</p>
         </Card>
       )}
       <QueryView query={plans}>
@@ -83,7 +83,7 @@ export function PremiumPage() {
                 <div className="grid items-start gap-6 xl:grid-cols-[1fr_26rem]">
                   <div className="flex flex-col gap-3">
                     {latestOrder?.status === OrderStatus.Rejected && (
-                      <p role="status" className="rounded-xl bg-expense/10 px-3.5 py-2.5 text-sm">{t(`Chưa thấy tiền của đơn ${latestOrder.code}. Nếu bạn đã chuyển, hãy liên hệ hỗ trợ và đưa mã này.`, `We haven't seen the payment for order ${latestOrder.code}. If you've already paid, contact support with this code.`)}</p>
+                      <p role="status" className="rounded-xl bg-expense/10 px-3.5 py-2.5 text-sm">{t(`Chưa thấy tiền của đơn ${latestOrder.code}. Nếu bạn đã chuyển, hãy liên hệ hỗ trợ và đưa mã này.`, en`We haven't seen the payment for order ${latestOrder.code}. If you've already paid, contact support with this code.`)}</p>
                     )}
                     {create.error && (
                       <p role="alert" className="text-sm text-expense">

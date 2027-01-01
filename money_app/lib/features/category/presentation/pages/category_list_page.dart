@@ -314,7 +314,7 @@ class _CategoryListPageState extends State<CategoryListPage> {
   }
 
   Widget _buildLabel(String text) => Padding(
-        padding: const EdgeInsets.only(left: 4, bottom: 8),
+        padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
         child: Text(
           text,
           style: TextStyle(
@@ -345,7 +345,7 @@ class _CategoryListPageState extends State<CategoryListPage> {
     return Opacity(
       opacity: category.isActive ? 1 : 0.5,
       child: ListTile(
-        contentPadding: const EdgeInsets.only(left: 16, right: 4),
+        contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 4),
         onTap: () => category.isSystem ? _openWallets(category) : _openForm(category),
         leading: Container(
           width: 36,

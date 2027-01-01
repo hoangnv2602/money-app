@@ -35,7 +35,7 @@ class SwitchCard extends StatelessWidget {
         children: [
           if (label case final label?)
             Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 8),
+              padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
               child: Text(
                 label,
                 style: TextStyle(
@@ -54,7 +54,7 @@ class SwitchCard extends StatelessWidget {
                 for (final (index, row) in rows.indexed) ...[
                   if (index > 0) Divider(height: 1, indent: 64, color: AppTheme.subtleColor),
                   SwitchListTile(
-                    contentPadding: EdgeInsets.only(left: row.indented ? 36 : 16, right: 8),
+                    contentPadding: EdgeInsetsDirectional.only(start: row.indented ? 36 : 16, end: 8),
                     secondary: row.leading,
                     title: Text(
                       row.title,

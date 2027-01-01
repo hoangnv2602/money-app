@@ -338,7 +338,7 @@ class _BillListPageState extends State<BillListPage> {
         child: InkWell(
           onTap: () => _openForm(bill),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 4, 12),
             child: Row(
               children: [
                 Expanded(

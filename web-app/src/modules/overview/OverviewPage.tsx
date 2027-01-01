@@ -9,7 +9,7 @@ import { CategoryIcon, useCategories } from "@/modules/categories"
 import { Invitations } from "@/modules/sharing"
 import { TransactionRow, type Transaction } from "@/modules/transactions"
 import { isShared, TotalBalance, useWallets, WalletIcon } from "@/modules/wallets"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { guessCurrency } from "@/shared/utils/currency"
 import { MonthNav, useUrlFilters } from "@/shared/components/MonthNav"
 import { PageHeader } from "@/shared/components/PageHeader"
@@ -155,10 +155,10 @@ export function OverviewPage() {
                             <ProgressBar
                               percent={item.percent}
                               color={item.categoryColor || "var(--primary)"}
-                              label={t(`Tỉ lệ chi của ${item.categoryName}`, `${systemName(item.categoryName)} share of spending`)}
+                              label={t(`Tỉ lệ chi của ${item.categoryName}`, en`${systemName(item.categoryName)} share of spending`)}
                             />
                           </div>
-                          <div className="min-w-24 text-right">
+                          <div className="min-w-24 text-end">
                             <p className="text-sm font-bold">{formatMoney(item.amount, data.currency)}</p>
                             <p className="text-xs text-muted">{Math.round(item.percent)}%</p>
                           </div>
@@ -186,7 +186,7 @@ export function OverviewPage() {
           </Section>
         </div>
         <div className="flex min-w-0 flex-col gap-6">
-          <Section title={t(`Tháng ${month.month}/${month.year}`, `${monthLabel(month)}`)}>
+          <Section title={t(`Tháng ${month.month}/${month.year}`, en`${monthLabel(month)}`)}>
             <Card>
               <QueryView query={query} rows={2}>
                 {(data) => (

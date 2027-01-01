@@ -146,7 +146,7 @@ class AmountField extends StatelessWidget {
   Widget _buildConvertButton(BuildContext context) => GestureDetector(
         onTap: onConvertTap,
         child: Padding(
-          padding: const EdgeInsets.only(left: 8),
+          padding: const EdgeInsetsDirectional.only(start: 8),
           child: Tooltip(
             message: AppLocalizations.of(context)!.convertCurrencyTooltip,
             child: Icon(Icons.currency_exchange,
@@ -158,7 +158,7 @@ class AmountField extends StatelessWidget {
   Widget _buildClearButton() => GestureDetector(
         onTap: onClear,
         child: Padding(
-          padding: EdgeInsets.only(left: 8),
+          padding: EdgeInsetsDirectional.only(start: 8),
           child: Icon(Icons.cancel, size: 22, color: AppTheme.textSecondary),
         ),
       );
@@ -238,7 +238,7 @@ class _BlinkingCursor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 3),
+      padding: const EdgeInsetsDirectional.only(start: 3),
       child: Container(
         width: 2,
         height: height,

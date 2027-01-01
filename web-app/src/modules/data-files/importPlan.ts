@@ -6,8 +6,8 @@ import { dayKey } from "../../shared/utils/month.ts"
 import { fold } from "../../shared/utils/vietnamese.ts"
 import { categoryGuesser } from "../transactions/guessCategory.ts"
 import type { ImportIssue, ImportRow } from "./importRows.ts"
-import { t } from "../../shared/lib/i18n.ts"
-import { ENGLISH_NAMES } from "../../shared/utils/systemNames.ts"
+import { en, t } from "../../shared/lib/i18n.ts"
+import { ENGLISH_NAMES, systemName } from "../../shared/utils/systemNames.ts"
 
 /** Các dòng cùng một tên danh mục lạ và cùng chiều tiền, xếp chung một chỗ. */
 export interface CategoryGroup {
@@ -75,8 +75,8 @@ export function buildPlan({ rows, issues, wallets, categories, history, now, wal
   const groups = new Map<string, CategoryGroup>()
   const byName = new Map<string, Category[]>()
   for (const category of categories) {
-    // File xuất từ bản tiếng Anh ghi tên danh mục có sẵn bằng tiếng Anh.
-    const names = category.isSystem ? [category.name, ENGLISH_NAMES[category.name] ?? category.name] : [category.name]
+    // File xuất từ bản tiếng nước ngoài ghi tên danh mục có sẵn bằng thứ tiếng đó.
+    const names = category.isSystem ? [category.name, ENGLISH_NAMES[category.name] ?? category.name, systemName(category.name)] : [category.name]
     for (const key of new Set(names.map(keyOf))) byName.set(key, [...(byName.get(key) ?? []), category])
   }
   const usable = { out: categories.filter((c) => isOutgoing(c.transactionType)), in: categories.filter((c) => isIncoming(c.transactionType)) }
@@ -98,7 +98,7 @@ export function buildPlan({ rows, issues, wallets, categories, history, now, wal
     walletOf.set(row.wallet, wallet)
 
     if (row.currency && row.currency !== wallet.currency) {
-      problems.push({ line: row.line, reason: t(`Tiền ${row.currency} không nhập được vào ví ${wallet.currency}`, `${row.currency} amounts can't be imported into a ${wallet.currency} wallet`) })
+      problems.push({ line: row.line, reason: t(`Tiền ${row.currency} không nhập được vào ví ${wallet.currency}`, en`${row.currency} amounts can't be imported into a ${wallet.currency} wallet`) })
       continue
     }
 

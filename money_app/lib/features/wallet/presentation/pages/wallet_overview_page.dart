@@ -191,7 +191,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
 
   Widget _buildSectionLabel(String label) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4),
+      padding: const EdgeInsetsDirectional.only(start: 4),
       child: Text(
         label,
         style: TextStyle(
@@ -257,7 +257,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
             handle: ReorderableDragStartListener(
               index: index,
               child: Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsetsDirectional.only(end: 12),
                 child: Icon(Icons.drag_handle, color: _textSecondary),
               ),
             ),

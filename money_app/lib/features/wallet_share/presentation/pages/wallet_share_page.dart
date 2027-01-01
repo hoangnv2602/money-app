@@ -109,7 +109,7 @@ class _WalletShareContent extends StatelessWidget {
     final small = TextStyle(fontSize: 12, color: AppTheme.textSecondary);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 4, 12),
       child: Row(
         children: [
           LeadingIconChip(

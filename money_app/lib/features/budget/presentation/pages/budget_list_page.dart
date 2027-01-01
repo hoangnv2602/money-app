@@ -383,7 +383,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
     return [
       if (showCurrency)
         Padding(
-          padding: const EdgeInsets.only(bottom: 8, left: 4),
+          padding: const EdgeInsetsDirectional.only(bottom: 8, start: 4),
           child: Text(
             currency,
             style: TextStyle(

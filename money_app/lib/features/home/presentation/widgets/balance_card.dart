@@ -82,7 +82,7 @@ class _BalanceCardState extends State<BalanceCard> {
                         GestureDetector(
                           onTap: () => setState(() => _isBalanceVisible = !_isBalanceVisible),
                           child: Padding(
-                            padding: const EdgeInsets.only(left: 8),
+                            padding: const EdgeInsetsDirectional.only(start: 8),
                             child: Icon(
                               _isBalanceVisible
                                   ? Icons.visibility_off_outlined
@@ -145,7 +145,7 @@ class _BalanceCardState extends State<BalanceCard> {
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
                     otherBalances
-                        .map((b) => '${AppMoneyFormat.decimal(b.total)} ${b.currency}')
+                        .map((b) => AppMoneyFormat.leftToRight('${AppMoneyFormat.decimal(b.total)} ${b.currency}'))
                         .join('  •  '),
                     style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
                   ),

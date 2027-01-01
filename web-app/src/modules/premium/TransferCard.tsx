@@ -5,7 +5,7 @@ import { QRCodeSVG } from "qrcode.react"
 import { toast } from "sonner"
 import { Card, CardTitle } from "@/shared/components/states"
 import { errorMessage } from "@/shared/lib/http"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { formatMoney } from "@/shared/utils/money"
 import { systemName } from "@/shared/utils/systemNames"
@@ -19,7 +19,7 @@ function Row({ label, value, copy }: { label: string; value: string; copy?: stri
       {copy && (
         <button
           type="button"
-          aria-label={t(`Sao chép ${label.toLowerCase()}`, `Copy ${label.toLowerCase()}`)}
+          aria-label={t(`Sao chép ${label.toLowerCase()}`, en`Copy ${label.toLowerCase()}`)}
           className="shrink-0 rounded-lg p-2 text-primary hover:bg-subtle"
           onClick={() =>
             navigator.clipboard.writeText(copy).then(
@@ -49,7 +49,7 @@ export function TransferCard({
 
   return (
     <Card>
-      <CardTitle>{t(`Chuyển khoản mua ${order.planName}`, `Bank transfer for ${systemName(order.planName)}`)}</CardTitle>
+      <CardTitle>{t(`Chuyển khoản mua ${order.planName}`, en`Bank transfer for ${systemName(order.planName)}`)}</CardTitle>
       {qrContent && (
         <div className="mb-4 flex flex-col items-center gap-2">
           {/* Nền trắng cả khi giao diện tối: nhiều app ngân hàng không đọc được mã đảo màu. */}

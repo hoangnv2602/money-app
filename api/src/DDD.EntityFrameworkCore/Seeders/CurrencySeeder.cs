@@ -53,6 +53,17 @@ public class CurrencySeeder
             new Currency { Code = "ZAR", Name = "Rand Nam Phi", Symbol = "R", SortOrder = 28 },
             new Currency { Code = "BRL", Name = "Real Brazil", Symbol = "R$", SortOrder = 29 },
             new Currency { Code = "MXN", Name = "Peso Mexico", Symbol = "MX$", SortOrder = 30 },
+            new Currency { Code = "RUB", Name = "Rúp Nga", Symbol = "₽", SortOrder = 31 },
+            new Currency { Code = "UAH", Name = "Hryvnia Ukraina", Symbol = "₴", SortOrder = 32 },
+            new Currency { Code = "HUF", Name = "Forint Hungary", Symbol = "Ft", SortOrder = 33 },
+            new Currency { Code = "RON", Name = "Leu Romania", Symbol = "lei", SortOrder = 34 },
+            new Currency { Code = "RSD", Name = "Dinar Serbia", Symbol = "дин.", SortOrder = 35 },
+            new Currency { Code = "ILS", Name = "Shekel Israel", Symbol = "₪", SortOrder = 36 },
+            new Currency { Code = "EGP", Name = "Bảng Ai Cập", Symbol = "E£", SortOrder = 37 },
+            new Currency { Code = "ARS", Name = "Peso Argentina", Symbol = "AR$", SortOrder = 38 },
+            new Currency { Code = "CLP", Name = "Peso Chile", Symbol = "CL$", SortOrder = 39 },
+            new Currency { Code = "COP", Name = "Peso Colombia", Symbol = "CO$", SortOrder = 40 },
+            new Currency { Code = "PEN", Name = "Sol Peru", Symbol = "S/", SortOrder = 41 },
         };
 
         var existingCodes = await _context.Currencies.Select(c => c.Code).ToListAsync(cancellationToken);

@@ -236,7 +236,7 @@ class _ReminderListPageState extends State<ReminderListPage> {
             ],
           ),
           trailing: Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsetsDirectional.only(end: 8),
             child: Text(
               l10n.holdToDeleteMultiline,
               textAlign: TextAlign.center,

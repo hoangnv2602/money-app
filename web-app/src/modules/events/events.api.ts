@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query"
 import type { CurrencyTotal } from "@/shared/components/CurrencyTotals"
 import { http } from "@/shared/lib/http"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { useWrite } from "@/shared/lib/useWrite"
 import { dayKey, formatDay } from "@/shared/utils/month"
 
@@ -20,7 +20,7 @@ export interface Event {
 export const dayOf = (date: string) => date.slice(0, 10)
 export const isFinished = (event: Event) => !!event.endDate && dayOf(event.endDate) < dayKey(new Date())
 export const eventDates = ({ startDate, endDate }: Event) =>
-  endDate ? `${formatDay(dayOf(startDate))} – ${formatDay(dayOf(endDate))}` : t(`Từ ${formatDay(dayOf(startDate))}`, `From ${formatDay(dayOf(startDate))}`)
+  endDate ? `${formatDay(dayOf(startDate))} – ${formatDay(dayOf(endDate))}` : t(`Từ ${formatDay(dayOf(startDate))}`, en`From ${formatDay(dayOf(startDate))}`)
 
 export const useEvents = () => useQuery({ queryKey: ["events"], queryFn: () => http.get<Event[]>("/events") })
 

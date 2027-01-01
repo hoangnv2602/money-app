@@ -638,7 +638,7 @@ class _TransactionListPageState extends State<TransactionListPage>
         ],
         Expanded(
           child: Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: _buildWalletPill(l10n),
           ),
         ),
@@ -1265,7 +1265,7 @@ class _TransactionListPageState extends State<TransactionListPage>
         if (_otherCurrenciesNote(l10n, unit) case final note?) ...[
           const SizedBox(height: 8),
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Text(
               note,
               style: TextStyle(
@@ -1328,7 +1328,7 @@ class _TransactionListPageState extends State<TransactionListPage>
             if (_otherCurrenciesNote(l10n, unit) case final note?) ...[
               const SizedBox(height: 8),
               Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: Text(
                   note,
                   style: TextStyle(

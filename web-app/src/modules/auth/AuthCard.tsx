@@ -1,14 +1,14 @@
 import { Logo } from "@/core/layouts/Logo"
 import type { ReactNode } from "react"
 import { errorMessage } from "@/shared/lib/http"
-import { plural, t } from "@/shared/lib/i18n"
+import { en, plural, t } from "@/shared/lib/i18n"
 
 export const authLink = "font-medium text-primary hover:underline"
 
 /** Server đòi đúng từng này; kiểm ở đây để khỏi chờ một lượt gửi. */
 export const MIN_PASSWORD = 6
 
-export const lastSeen = (days: number) => (days <= 0 ? t("Dùng hôm nay", "Used today") : t(`Dùng ${days} ngày trước`, `Used ${plural(days, "day")} ago`))
+export const lastSeen = (days: number) => (days <= 0 ? t("Dùng hôm nay", "Used today") : t(`Dùng ${days} ngày trước`, en`Used ${plural(days, "day")} ago`))
 
 export const AuthCard = ({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) => (
   <main className="grid min-h-dvh place-items-center p-4">

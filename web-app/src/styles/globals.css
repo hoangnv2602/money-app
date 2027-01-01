@@ -69,3 +69,8 @@
     outline-offset: 2px;
   }
 }
+
+/* Trang viết từ phải sang trái thì mũi tên "lùi", "tiến" cũng quay ngược. */
+[dir="rtl"] :is(.lucide-chevron-left, .lucide-chevron-right, .lucide-arrow-left, .lucide-arrow-right) {
+  transform: scaleX(-1);
+}

@@ -7,7 +7,7 @@ import type { ReactNode } from "react"
 import { ConsentSetting } from "@/modules/assistant"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Section } from "@/shared/components/states"
-import { language, setLanguage, t, type Language } from "@/shared/lib/i18n"
+import { en, language, LANGUAGES, setLanguage, t } from "@/shared/lib/i18n"
 import { setMonthStart, useMonthStart } from "@/shared/lib/monthStart"
 import { Field, Select } from "@/shared/ui/field"
 import { currentMonth, MAX_START_DAY, monthSpan } from "@/shared/utils/month"
@@ -50,18 +50,24 @@ export function SettingsPage() {
                 {(props) => (
                   <Select {...props} value={startDay} onChange={(event) => setMonthStart(Number(event.target.value))}>
                     {Array.from({ length: MAX_START_DAY }, (_, index) => (
-                      <option key={index} value={index + 1}>{t(`Ngày ${index + 1}`, `Day ${index + 1}`)}</option>
+                      <option key={index} value={index + 1}>{t(`Ngày ${index + 1}`, en`Day ${index + 1}`)}</option>
                     ))}
                   </Select>
                 )}
               </Field>
-              <p className="text-xs text-muted">{t(`${span ? `Tháng này tính ${span}. ` : ""}Áp dụng cho Tổng quan, Sổ giao dịch và ngân sách tháng tạo mới. Ngân sách đã tạo giữ nguyên kỳ cũ.`, `${span ? `This month runs ${span}. ` : ""}Applies to Overview, Transactions and new monthly budgets. Existing budgets keep their period.`)}</p>
+              <p className="text-xs text-muted">
+                {span && `${t(`Tháng này tính ${span}.`, en`This month runs ${span}.`)} `}
+                {t("Áp dụng cho Tổng quan, Sổ giao dịch và ngân sách tháng tạo mới. Ngân sách đã tạo giữ nguyên kỳ cũ.", "Applies to Overview, Transactions and new monthly budgets. Existing budgets keep their period.")}
+              </p>
             </div>
             <Field label={t("Ngôn ngữ", "Language")}>
               {(props) => (
-                <Select {...props} value={language} onChange={(event) => setLanguage(event.target.value as Language)}>
-                  <option value="vi">Tiếng Việt</option>
-                  <option value="en">English</option>
+                <Select {...props} value={language} onChange={(event) => setLanguage(event.target.value)}>
+                  {LANGUAGES.map(({ code, name }) => (
+                    <option key={code} value={code} lang={code}>
+                      {name}
+                    </option>
+                  ))}
                 </Select>
               )}
             </Field>

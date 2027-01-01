@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useTransactionDialog } from "@/modules/transactions"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView, Section } from "@/shared/components/states"
-import { plural, t } from "@/shared/lib/i18n"
+import { en, plural, t } from "@/shared/lib/i18n"
 import { withQuery } from "@/shared/lib/query"
 import { Button } from "@/shared/ui/button"
 import { cn } from "@/shared/utils/cn"
@@ -41,7 +41,7 @@ export function DebtsPage() {
     <>
       <PageHeader title={t("Sổ nợ", "Debt book")}>
         <Button className="h-11" onClick={() => openNew({ tab: "debt" })}>
-          <Plus />{t(" Ghi khoản vay nợ", " Add debt")}
+          <Plus /> {t("Ghi khoản vay nợ", "Add debt")}
         </Button>
       </PageHeader>
       <QueryView query={query}>
@@ -76,7 +76,7 @@ export function DebtsPage() {
                 <Link href="/debts/person" className="flex items-center gap-3 rounded-2xl bg-warning/10 p-4 hover:bg-warning/15">
                   <UserX aria-hidden className="size-5 shrink-0 text-warning" />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold">{t(`${unnamedCount} khoản chưa ghi tên người`, `${plural(unnamedCount, "item")} without a name`)}</span>
+                    <span className="block text-sm font-bold">{t(`${unnamedCount} khoản chưa ghi tên người`, en`${plural(unnamedCount, "item")} without a name`)}</span>
                     <span className="block text-xs text-muted">{t("Thêm tên để khoản này được tính vào sổ nợ", "Add a name so it counts in the debt book")}</span>
                   </span>
                   <ChevronRight aria-hidden className="size-4 text-muted" />

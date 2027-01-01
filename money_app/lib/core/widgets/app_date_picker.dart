@@ -140,9 +140,9 @@ class _AppDatePickerDialogState extends State<AppDatePickerDialog> {
             if (_pickingMonth) _buildMonthGrid() else _buildDayGrid(),
             const SizedBox(height: 4),
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: Padding(
-                padding: const EdgeInsets.only(left: 4, bottom: 4),
+                padding: const EdgeInsetsDirectional.only(start: 4, bottom: 4),
                 child: Material(
                   color: AppTheme.subtleColor,
                   borderRadius: BorderRadius.circular(20),

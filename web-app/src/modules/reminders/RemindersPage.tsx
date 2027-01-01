@@ -6,7 +6,7 @@ import { toast } from "sonner"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView, Section } from "@/shared/components/states"
 import { errorMessage } from "@/shared/lib/http"
-import { LOCALE, t } from "@/shared/lib/i18n"
+import { en, LOCALE, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { cn } from "@/shared/utils/cn"
 import { ReminderDialog } from "./ReminderDialog"
@@ -23,13 +23,13 @@ function Row({ reminder, onEdit }: { reminder: Reminder; onEdit: () => void }) {
     <li className="flex items-center gap-3 rounded-xl px-3 hover:bg-subtle">
       <input
         type="checkbox"
-        aria-label={t(`Đã xong: ${reminder.title}`, `Done: ${reminder.title}`)}
+        aria-label={t(`Đã xong: ${reminder.title}`, en`Done: ${reminder.title}`)}
         checked={reminder.isSent}
         disabled={update.isPending}
         onChange={toggle}
         className="size-5 shrink-0 accent-primary"
       />
-      <button type="button" onClick={onEdit} className="min-w-0 flex-1 py-2.5 text-left">
+      <button type="button" onClick={onEdit} className="min-w-0 flex-1 py-2.5 text-start">
         <span className={cn("block text-sm font-medium wrap-anywhere", reminder.isSent && "text-muted line-through")}>{reminder.title}</span>
         <span className={cn("block text-xs", reminder.isOverdue ? "text-expense" : "text-muted")}>
           {[timeFormat.format(new Date(reminder.remindAt)), reminder.isOverdue && t("quá hạn", "overdue"), reminder.reminderTypeName, reminder.relatedName]
@@ -50,7 +50,7 @@ export function RemindersPage() {
     <>
       <PageHeader title={t("Nhắc nhở", "Reminders")}>
         <Button className="h-11" onClick={() => setEditing({})}>
-          <Plus />{t(" Thêm nhắc nhở", " Add reminder")}
+          <Plus /> {t("Thêm nhắc nhở", "Add reminder")}
         </Button>
       </PageHeader>
       <QueryView query={query}>

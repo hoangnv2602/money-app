@@ -3,7 +3,7 @@
 import { Mail } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { Field, IconInput } from "@/shared/ui/field"
 import { AuthCard, authLink, FormError } from "./AuthCard"
@@ -23,7 +23,7 @@ export function ForgotPasswordPage() {
       <AuthCard title={t("Kiểm tra hộp thư", "Check your inbox")}>
         <div className="mt-4 flex flex-col gap-6">
           {/* Không nói email có tồn tại hay không, kẻo thành công cụ dò xem ai đã đăng ký. */}
-          <p className="text-center text-sm text-muted">{t(`Nếu ${email.trim()} có tài khoản, bạn sẽ nhận được liên kết đặt lại mật khẩu. Không thấy thì xem cả mục thư rác.`, `If ${email.trim()} has an account, you'll get a password reset link. If you don't see it, check your spam folder.`)}</p>
+          <p className="text-center text-sm text-muted">{t(`Nếu ${email.trim()} có tài khoản, bạn sẽ nhận được liên kết đặt lại mật khẩu. Không thấy thì xem cả mục thư rác.`, en`If ${email.trim()} has an account, you'll get a password reset link. If you don't see it, check your spam folder.`)}</p>
           {back}
         </div>
       </AuthCard>

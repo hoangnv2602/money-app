@@ -1,5 +1,5 @@
-import { dayKey, formatDay, type Month } from "../../shared/utils/month.ts"
-import { monthName, t } from "../../shared/lib/i18n.ts"
+import { dayKey, formatDay, type Month, monthLabel } from "../../shared/utils/month.ts"
+import { en, t } from "../../shared/lib/i18n.ts"
 
 export type PeriodUnit = "month" | "quarter" | "year" | "custom"
 
@@ -57,7 +57,7 @@ export function reportPeriod(unit: Exclude<PeriodUnit, "custom">, current: Month
   return {
     from,
     to: addDays(end, -1),
-    label: unit === "month" ? t(`Tháng ${first.month}/${first.year}`, `${monthName(first.month)} ${first.year}`) : unit === "quarter" ? t(`Quý ${(first.month - 1) / 3 + 1}/${first.year}`, `Q${(first.month - 1) / 3 + 1} ${first.year}`) : t(`Năm ${first.year}`, `${first.year}`),
+    label: unit === "month" ? monthLabel(first) : unit === "quarter" ? t(`Quý ${(first.month - 1) / 3 + 1}/${first.year}`, en`Q${(first.month - 1) / 3 + 1} ${first.year}`) : t(`Năm ${first.year}`, en`${first.year}`),
     parts: unit === "month" ? weeks(from, end) : months(from, end),
     partUnit: unit === "month" ? "week" : "month",
     trend: Array.from({ length: TREND[unit] + 1 }, (_, index) => addMonths(from, (index + 1 - TREND[unit]) * length)),

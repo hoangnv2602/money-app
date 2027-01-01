@@ -7,7 +7,7 @@ public static class BudgetAlertMessage
 {
     public static string Title(Budget budget) => Lang.Pick(
         $"Ngân sách {budget.Name}",
-        $"{(budget.IsRemaining ? "Remaining categories" : Lang.Name(budget.Name))} budget");
+        $"{(budget.IsRemaining ? Lang.Pick("Các danh mục còn lại", "Remaining categories") : Lang.Name(budget.Name))} budget");
 
     public static string Body(Budget budget, decimal spent)
     {

@@ -17,6 +17,8 @@ class DeviceCurrency {
     'TH': 'THB', 'MY': 'MYR', 'ID': 'IDR', 'PH': 'PHP', 'IN': 'INR', 'AU': 'AUD', 'NZ': 'NZD', 'CA': 'CAD',
     'CH': 'CHF', 'LI': 'CHF', 'SE': 'SEK', 'NO': 'NOK', 'DK': 'DKK', 'PL': 'PLN', 'CZ': 'CZK', 'TR': 'TRY',
     'AE': 'AED', 'SA': 'SAR', 'ZA': 'ZAR', 'BR': 'BRL', 'MX': 'MXN',
+    'RU': 'RUB', 'UA': 'UAH', 'HU': 'HUF', 'RO': 'RON', 'RS': 'RSD', 'IL': 'ILS',
+    'EG': 'EGP', 'AR': 'ARS', 'CL': 'CLP', 'CO': 'COP', 'PE': 'PEN',
   };
 
   static String get code => of(DeviceLocale.current);
@@ -29,7 +31,7 @@ class DeviceCurrency {
   }
 
   /// Loại tiền không dùng phần lẻ: chia trung bình ra "1.234,56 đ" thì không ai trả được.
-  static bool hasDecimals(String code) => !const {'VND', 'JPY', 'KRW', 'IDR'}.contains(code);
+  static bool hasDecimals(String code) => !const {'VND', 'JPY', 'KRW', 'IDR', 'CLP'}.contains(code);
 
   /// [primary] đứng đầu, còn lại theo bảng chữ cái.
   static int compare(String a, String b, String primary) {

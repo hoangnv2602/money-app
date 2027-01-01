@@ -51,15 +51,15 @@ export function FlowChart({
         ))}
       </dl>
       <div className="flex gap-2" onMouseLeave={() => setActive(null)}>
-        <div aria-hidden className="flex w-10 shrink-0 flex-col text-right text-[11px] leading-none text-muted">
+        <div aria-hidden className="flex w-10 shrink-0 flex-col text-end text-[11px] leading-none text-muted">
           {sides.map((side, index) => (
             <div key={side} className={cn("relative h-24", index === 1 && "h-24")}>
               {side === "income" || only ? (
-                <span className="absolute top-0 right-0">{axis(max)}</span>
+                <span className="absolute top-0 end-0">{axis(max)}</span>
               ) : (
-                <span className="absolute right-0 bottom-0">{axis(max)}</span>
+                <span className="absolute end-0 bottom-0">{axis(max)}</span>
               )}
-              {index === 0 && <span className="absolute right-0 -bottom-1.5">0</span>}
+              {index === 0 && <span className="absolute end-0 -bottom-1.5">0</span>}
             </div>
           ))}
         </div>
@@ -96,12 +96,12 @@ export function FlowChart({
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-xs text-muted">{t("Xem dạng bảng", "View as table")}</summary>
         <div className="mt-2 overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-start text-xs">
             <thead className="text-muted">
               <tr>
-                <th className="py-1.5 pr-3 font-medium">{t("Thời gian", "Period")}</th>
+                <th className="py-1.5 pe-3 font-medium">{t("Thời gian", "Period")}</th>
                 {sides.map((side) => (
-                  <th key={side} className="py-1.5 pl-3 text-right font-medium">
+                  <th key={side} className="py-1.5 ps-3 text-end font-medium">
                     {SIDES[side].label}
                   </th>
                 ))}
@@ -110,9 +110,9 @@ export function FlowChart({
             <tbody>
               {periods.map((period) => (
                 <tr key={period.from} className="border-t">
-                  <td className="py-1.5 pr-3">{spanOf(period)}</td>
+                  <td className="py-1.5 pe-3">{spanOf(period)}</td>
                   {sides.map((side) => (
-                    <td key={side} className="py-1.5 pl-3 text-right tabular-nums">
+                    <td key={side} className="py-1.5 ps-3 text-end tabular-nums">
                       {formatMoney(period[side], currency)}
                     </td>
                   ))}

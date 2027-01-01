@@ -152,7 +152,7 @@ class BudgetBar extends StatelessWidget {
       height: 14,
       child: LayoutBuilder(
         builder: (context, constraints) => Stack(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
@@ -164,8 +164,8 @@ class BudgetBar extends StatelessWidget {
               ),
             ),
             if (marker case final m?)
-              Positioned(
-                left: (constraints.maxWidth * m - 1).clamp(0.0, constraints.maxWidth - 2),
+              PositionedDirectional(
+                start: (constraints.maxWidth * m - 1).clamp(0.0, constraints.maxWidth - 2),
                 top: 0,
                 bottom: 0,
                 child: Container(width: 2, color: AppTheme.textPrimary),

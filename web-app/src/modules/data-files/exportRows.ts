@@ -4,10 +4,10 @@ import type { Table } from "./cell.ts"
 import { t } from "../../shared/lib/i18n.ts"
 import { systemName } from "../../shared/utils/systemNames.ts"
 
-const HEADER = [t("Ngày", "Date"), t("Ví", "Wallet"), t("Loại giao dịch", "Transaction type"), t("Danh mục", "Category"), t("Số tiền", "Amount"), t("Đơn vị tiền", "Currency"), t("Ghi chú", "Note"), t("Người vay/cho vay", "Borrower/Lender"), t("Hạn trả", "Due date")]
+export const HEADER = [t("Ngày", "Date"), t("Ví", "Wallet"), t("Loại giao dịch", "Transaction type"), t("Danh mục", "Category"), t("Số tiền", "Amount"), t("Đơn vị tiền", "Currency"), t("Ghi chú", "Note"), t("Người vay/cho vay", "Borrower/Lender"), t("Hạn trả", "Due date")]
 
-/** Trùng với nhãn trong file app xuất ra, và `KINDS` ở `importRows.ts` phải đọc lại được. */
-const TYPE_NAMES: Record<number, string> = {
+/** Trùng với nhãn trong file app xuất ra. `importRows.ts` đọc lại được vì so thẳng với bảng này. */
+export const TYPE_NAMES: Record<number, string> = {
   [TransactionType.Income]: t("Thu nhập", "Income"),
   [TransactionType.Expense]: t("Chi tiêu", "Expense"),
   [TransactionType.Debt]: t("Vay/Nợ", "Debt"),

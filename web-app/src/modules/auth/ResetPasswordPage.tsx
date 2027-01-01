@@ -4,7 +4,7 @@ import { Lock } from "lucide-react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { useState } from "react"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { Field, IconInput } from "@/shared/ui/field"
 import { AuthCard, authLink, FormError, MIN_PASSWORD } from "./AuthCard"
@@ -50,7 +50,7 @@ export function ResetPasswordPage() {
           event.preventDefault()
           const problem =
             password.length < MIN_PASSWORD
-              ? t(`Mật khẩu phải có ít nhất ${MIN_PASSWORD} ký tự.`, `Password must be at least ${MIN_PASSWORD} characters.`)
+              ? t(`Mật khẩu phải có ít nhất ${MIN_PASSWORD} ký tự.`, en`Password must be at least ${MIN_PASSWORD} characters.`)
               : password !== repeat
                 ? t("Hai lần nhập mật khẩu không giống nhau.", "The two passwords don't match.")
                 : undefined

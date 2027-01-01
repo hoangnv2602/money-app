@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { toast } from "sonner"
 import { FormDialog, FormLayout } from "@/shared/components/FormDialog"
-import { t } from "@/shared/lib/i18n"
+import { en, t } from "@/shared/lib/i18n"
 import { Field, Select } from "@/shared/ui/field"
 import { systemName } from "@/shared/utils/systemNames"
 import { useMergeCategory, type Category } from "./categories.api"
@@ -28,7 +28,7 @@ export function MergeDialog({ source, categories, onClose }: { source: Category;
   const target = targets.find((c) => c.id === targetId)
 
   return (
-    <FormDialog title={t(`Gộp danh mục ${source.name}`, `Merge ${systemName(source.name)}`)} onClose={onClose}>
+    <FormDialog title={t(`Gộp danh mục ${source.name}`, en`Merge ${systemName(source.name)}`)} onClose={onClose}>
       <FormLayout
         error={merge.error}
         pending={merge.isPending}
@@ -38,7 +38,7 @@ export function MergeDialog({ source, categories, onClose }: { source: Category;
           event.preventDefault()
           merge.mutate(targetId, {
             onSuccess: () => {
-              toast.success(t(`Đã gộp vào ${target?.name}.`, `Merged into ${systemName(target?.name ?? "")}.`))
+              toast.success(t(`Đã gộp vào ${target?.name}.`, en`Merged into ${systemName(target?.name ?? "")}.`))
               onClose()
             },
           })
@@ -56,7 +56,12 @@ export function MergeDialog({ source, categories, onClose }: { source: Category;
             </Select>
           )}
         </Field>
-        <p className="text-sm">{t(`Mọi giao dịch, giao dịch định kỳ, ngân sách${hasChildren ? ", danh mục con" : ""} của ${source.name} sẽ chuyển sang ${target?.name ?? "danh mục được chọn"}, rồi ${source.name} bị xoá. Ngân sách nào trùng kỳ với ngân sách của danh mục kia thì bị bỏ.`, `All transactions, recurring transactions${hasChildren ? ", budgets and subcategories" : " and budgets"} in ${systemName(source.name)} will move to ${target ? systemName(target.name) : "the chosen category"}, and ${systemName(source.name)} will be deleted. Budgets that overlap with the other category's budgets for the same period are removed.`)}</p>
+        <p className="text-sm">
+          {t(
+            `Mọi giao dịch, giao dịch định kỳ, ngân sách và danh mục con của ${source.name} sẽ chuyển sang ${target?.name ?? "danh mục được chọn"}, rồi ${source.name} bị xoá. Ngân sách nào trùng kỳ với ngân sách của danh mục kia thì bị bỏ.`,
+            en`All transactions, recurring transactions, budgets and subcategories in ${systemName(source.name)} will move to ${target ? systemName(target.name) : t("danh mục được chọn", "the chosen category")}, and ${systemName(source.name)} will be deleted. Budgets that overlap with the other category's budgets for the same period are removed.`,
+          )}
+        </p>
         <p className="text-sm font-medium text-expense">{t("Việc này không hoàn tác được.", "This can't be undone.")}</p>
       </FormLayout>
     </FormDialog>

@@ -426,7 +426,7 @@ class _MetricComparison extends StatelessWidget {
         SizedBox(
           width: 84,
           child: Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: MoneyText(
               AppMoneyFormat.currency(value, currencyCode),
               style: TextStyle(

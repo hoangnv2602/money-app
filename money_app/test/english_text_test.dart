@@ -44,8 +44,8 @@ void main() {
       const Locale('vi'): ('vi', AppDatePattern.dmySlash, ',', WeekStartDay.monday),
       const Locale('en', 'US'): ('en', AppDatePattern.mdySlash, '.', WeekStartDay.sunday),
       const Locale('en', 'GB'): ('en', AppDatePattern.dmySlash, '.', WeekStartDay.monday),
-      const Locale('de', 'DE'): ('en', AppDatePattern.dmySlash, ',', WeekStartDay.monday),
-      const Locale('ja', 'JP'): ('en', AppDatePattern.ymd, '.', WeekStartDay.sunday),
+      const Locale('de', 'DE'): ('de', AppDatePattern.dmySlash, ',', WeekStartDay.monday),
+      const Locale('ja', 'JP'): ('ja', AppDatePattern.ymd, '.', WeekStartDay.sunday),
     };
     for (final MapEntry(key: device, value: (language, date, decimal, week)) in cases.entries) {
       final prefs = await on(device);
@@ -107,7 +107,7 @@ void main() {
   test('không viết cứng chữ tiếng Việt ngoài bộ dịch', () {
     const keepsVietnamese = {
       // Từ khoá để đọc câu tiếng Việt và tên danh mục do server cấp.
-      'category_guesser.dart', 'quick_entry_parser.dart', 'vietnamese_text.dart', 'system_names.dart',
+      'category_guesser.dart', 'quick_entry_parser.dart', 'vietnamese_text.dart', 'system_names.dart', 'translated_names.dart',
       'import_row_parser.dart', 'import_plan.dart', 'bank_notification_parser.dart', 'debt_person_page.dart',
       'transfer_page.dart',
       // Đã chọn theo ngôn ngữ ngay tại chỗ.

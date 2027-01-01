@@ -173,36 +173,40 @@ class AmountKeypad extends StatelessWidget {
   Widget build(BuildContext context) {
     final suggestions = suggestionsFor(expression);
 
-    return Container(
-      color: AppTheme.subtleColor,
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (suggestions.isNotEmpty) _buildSuggestions(suggestions),
-            _buildRow(['C', '÷', '×', '⌫']),
-            _buildRow(['7', '8', '9', '-']),
-            _buildRow(['4', '5', '6', '+']),
-            // XONG cao bằng hai hàng, giống bàn phím máy tính.
-            IntrinsicHeight(
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Column(
-                      children: [
-                        _buildRow(['1', '2', '3']),
-                        _buildRow(['0', '000', '.']),
-                      ],
+    // Người đọc từ phải sang trái vẫn dùng bàn phím số 7-8-9 từ trái sang.
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Container(
+        color: AppTheme.subtleColor,
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (suggestions.isNotEmpty) _buildSuggestions(suggestions),
+              _buildRow(['C', '÷', '×', '⌫']),
+              _buildRow(['7', '8', '9', '-']),
+              _buildRow(['4', '5', '6', '+']),
+              // XONG cao bằng hai hàng, giống bàn phím máy tính.
+              IntrinsicHeight(
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: Column(
+                        children: [
+                          _buildRow(['1', '2', '3']),
+                          _buildRow(['0', '000', '.']),
+                        ],
+                      ),
                     ),
-                  ),
-                  Expanded(child: _buildDone(context)),
-                ],
+                    Expanded(child: _buildDone(context)),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

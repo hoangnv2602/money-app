@@ -139,7 +139,7 @@ class _AssistantViewState extends State<_AssistantView> {
 
   Widget _buildInput(AppLocalizations l10n, AssistantState state) => Container(
         color: AppTheme.cardColor,
-        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -192,9 +192,9 @@ class _Bubble extends StatelessWidget {
     final mine = message.fromUser;
 
     return Align(
-      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
       child: Container(
-        margin: EdgeInsets.only(top: 6, bottom: 6, left: mine ? 48 : 0, right: mine ? 0 : 24),
+        margin: EdgeInsetsDirectional.only(top: 6, bottom: 6, start: mine ? 48 : 0, end: mine ? 0 : 24),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: mine ? AppTheme.primaryColor : AppTheme.cardColor,

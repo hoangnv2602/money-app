@@ -404,6 +404,7 @@
   "applyAction": "Appliquer",
   "checkRateAction": "Voir le taux",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "Converti depuis {amount} à un taux de référence.",
   "convertHelperNote": "Simple suggestion lors de la saisie du montant : elle n’est pas appliquée automatiquement aux soldes ni aux totaux.",
   "insightWeekTitle": "Cette semaine et la semaine dernière",
   "insightMonthTitle": "Ce mois-ci et le mois dernier",

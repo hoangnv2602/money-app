@@ -642,6 +642,7 @@
   "The transaction was saved, but {0, plural, one{# photo} other{# photos}} couldn't be sent. Open the transaction again to add them.": "De transactie is opgeslagen, maar {0, plural, one{# foto kon} other{# foto's konden}} niet worden verstuurd. Open de transactie opnieuw om ze toe te voegen.",
   "Transaction added.": "Transactie toegevoegd.",
   "Copy": "Kopiëren",
+  "Converted from {0} at a reference rate.": "Omgerekend van {0} tegen een referentiekoers.",
   "Borrower or lender": "Lener of uitlener",
   "Due date (optional)": "Vervaldatum (optioneel)",
   "This date is in the future, so it isn't counted in your balance or budgets yet.": "Deze datum ligt in de toekomst en telt dus nog niet mee in je saldo of budgetten.",

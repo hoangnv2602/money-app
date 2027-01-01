@@ -404,6 +404,7 @@
   "applyAction": "適用",
   "checkRateAction": "レートを確認",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "{amount}から参考レートで換算しました。",
   "convertHelperNote": "金額入力時の目安です。残高や合計に自動で反映されることはありません。",
   "insightWeekTitle": "今週と先週の比較",
   "insightMonthTitle": "今月と先月の比較",

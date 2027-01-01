@@ -1479,6 +1479,11 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Prepočítané z $amount podľa orientačného kurzu.';
+  }
+
+  @override
   String get convertHelperNote =>
       'Ide len o návrh pri zadávaní sumy. Do zostatkov ani súčtov sa nepremieta automaticky.';
 

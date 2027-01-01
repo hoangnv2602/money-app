@@ -642,6 +642,7 @@
   "The transaction was saved, but {0, plural, one{# photo} other{# photos}} couldn't be sent. Open the transaction again to add them.": "Η συναλλαγή αποθηκεύτηκε, αλλά {0, plural, one{# φωτογραφία δεν στάλθηκε} other{# φωτογραφίες δεν στάλθηκαν}}. Άνοιξε ξανά τη συναλλαγή για να τις προσθέσεις.",
   "Transaction added.": "Η συναλλαγή προστέθηκε.",
   "Copy": "Αντιγραφή",
+  "Converted from {0} at a reference rate.": "Μετατροπή από {0} με ενδεικτική ισοτιμία.",
   "Borrower or lender": "Οφειλέτης ή δανειστής",
   "Due date (optional)": "Προθεσμία (προαιρετικά)",
   "This date is in the future, so it isn't counted in your balance or budgets yet.": "Η ημερομηνία είναι μελλοντική, οπότε δεν μετρά ακόμη στο υπόλοιπο ή στους προϋπολογισμούς σου.",

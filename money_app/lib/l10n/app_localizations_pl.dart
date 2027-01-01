@@ -1477,6 +1477,11 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Przeliczono z $amount po kursie orientacyjnym.';
+  }
+
+  @override
   String get convertHelperNote =>
       'To tylko podpowiedź przy wpisywaniu kwoty. Nie zmienia automatycznie sald ani sum.';
 

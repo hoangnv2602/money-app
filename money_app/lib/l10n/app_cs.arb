@@ -404,6 +404,7 @@
   "applyAction": "Použít",
   "checkRateAction": "Zjistit kurz",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "Přepočteno z {amount} podle orientačního kurzu.",
   "convertHelperNote": "Jde jen o návrh při zadávání částky. Do zůstatků ani součtů se nepromítá automaticky.",
   "insightWeekTitle": "Tento týden a minulý týden",
   "insightMonthTitle": "Tento měsíc a minulý měsíc",

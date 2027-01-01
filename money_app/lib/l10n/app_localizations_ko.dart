@@ -1426,6 +1426,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return '$amount에서 참고 환율로 환산했습니다.';
+  }
+
+  @override
   String get convertHelperNote => '금액 입력을 돕는 참고용이며 잔액이나 합계에 자동으로 적용되지 않습니다.';
 
   @override

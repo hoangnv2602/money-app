@@ -1463,6 +1463,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Convertido desde $amount con un tipo de cambio de referencia.';
+  }
+
+  @override
   String get convertHelperNote =>
       'Es solo una sugerencia al ingresar el monto: no se aplica automáticamente a los saldos ni a los totales.';
 

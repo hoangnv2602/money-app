@@ -404,6 +404,7 @@
   "applyAction": "Alkalmazás",
   "checkRateAction": "Árfolyam megnézése",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "Átváltva ebből: {amount}, tájékoztató árfolyamon.",
   "convertHelperNote": "Csak javaslat az összeg beírásához, az egyenlegeket és az összesítéseket nem módosítja automatikusan.",
   "insightWeekTitle": "Ez a hét és az előző hét",
   "insightMonthTitle": "Ez a hónap és az előző hónap",

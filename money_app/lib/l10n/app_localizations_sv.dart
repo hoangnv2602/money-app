@@ -1458,6 +1458,11 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Omräknat från $amount till en referenskurs.';
+  }
+
+  @override
   String get convertHelperNote =>
       'Bara ett förslag när du anger beloppet – det används inte automatiskt för saldon eller summor.';
 

@@ -1459,6 +1459,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'הומר מ-$amount לפי שער ייחוס.';
+  }
+
+  @override
   String get convertHelperNote =>
       'זו רק הצעה בזמן הזנת הסכום. היא לא מוחלת אוטומטית על יתרות או סכומים כוללים.';
 

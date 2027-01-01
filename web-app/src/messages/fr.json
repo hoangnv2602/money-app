@@ -642,6 +642,7 @@
   "The transaction was saved, but {0, plural, one{# photo} other{# photos}} couldn't be sent. Open the transaction again to add them.": "La transaction a été enregistrée, mais {0, plural, one{# photo n’a pas pu être envoyée} other{# photos n’ont pas pu être envoyées}}. Rouvrez la transaction pour les ajouter.",
   "Transaction added.": "Transaction ajoutée.",
   "Copy": "Copier",
+  "Converted from {0} at a reference rate.": "Converti depuis {0} à un taux de référence.",
   "Borrower or lender": "Emprunteur ou prêteur",
   "Due date (optional)": "Échéance (facultatif)",
   "This date is in the future, so it isn't counted in your balance or budgets yet.": "Cette date est dans le futur, ceci n’est donc pas encore compté dans votre solde ni vos budgets.",

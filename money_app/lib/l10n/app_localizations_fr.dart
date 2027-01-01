@@ -1465,6 +1465,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Converti depuis $amount à un taux de référence.';
+  }
+
+  @override
   String get convertHelperNote =>
       'Simple suggestion lors de la saisie du montant : elle n’est pas appliquée automatiquement aux soldes ni aux totaux.';
 

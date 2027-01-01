@@ -404,6 +404,7 @@
   "applyAction": "应用",
   "checkRateAction": "查询汇率",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "按参考汇率从 {amount} 换算。",
   "convertHelperNote": "仅作为输入金额时的参考，不会自动应用到余额或总额。",
   "insightWeekTitle": "本周与上周对比",
   "insightMonthTitle": "本月与上月对比",

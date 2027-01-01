@@ -404,6 +404,7 @@
   "applyAction": "Примени",
   "checkRateAction": "Провери курс",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "Прерачунато из {amount} по референтном курсу.",
   "convertHelperNote": "Само предлог при уносу износа — не примењује се аутоматски на стања ни збирове.",
   "insightWeekTitle": "Ова недеља у односу на прошлу",
   "insightMonthTitle": "Овај месец у односу на прошли",

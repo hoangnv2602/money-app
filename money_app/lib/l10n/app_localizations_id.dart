@@ -1450,6 +1450,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Dikonversi dari $amount dengan kurs referensi.';
+  }
+
+  @override
   String get convertHelperNote =>
       'Hanya saran saat memasukkan jumlah. Tidak diterapkan otomatis ke saldo atau total.';
 

@@ -1453,6 +1453,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return '$amount tutarından referans kurla çevrildi.';
+  }
+
+  @override
   String get convertHelperNote =>
       'Yalnızca tutar girerken bir öneridir; bakiyelere veya toplamlara otomatik uygulanmaz.';
 

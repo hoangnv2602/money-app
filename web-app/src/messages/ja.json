@@ -642,6 +642,7 @@
   "The transaction was saved, but {0, plural, one{# photo} other{# photos}} couldn't be sent. Open the transaction again to add them.": "取引は保存しましたが、{0, plural, other{写真#枚}}を送信できませんでした。取引をもう一度開いて追加してください。",
   "Transaction added.": "取引を追加しました。",
   "Copy": "コピー",
+  "Converted from {0} at a reference rate.": "{0}から参考レートで換算しました。",
   "Borrower or lender": "借り手または貸し手",
   "Due date (optional)": "期日（任意）",
   "This date is in the future, so it isn't counted in your balance or budgets yet.": "この日付は未来のため、残高と予算にはまだ含まれません。",

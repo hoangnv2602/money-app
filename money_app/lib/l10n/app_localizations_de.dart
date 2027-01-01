@@ -1465,6 +1465,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Umgerechnet von $amount zu einem Referenzkurs.';
+  }
+
+  @override
   String get convertHelperNote =>
       'Nur ein Vorschlag bei der Betragseingabe. Salden und Summen werden dadurch nicht automatisch geändert.';
 

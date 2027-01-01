@@ -1723,6 +1723,7 @@
     "due in {0, plural, one{# day} other{# days}}": "срок след {0, plural, one{# ден} other{# дни}}",
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{срок днес} =1{срок утре} other{срок след # дни}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{днес} =1{утре} other{след # дни}}",
-    "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Средно за предходния месец} other{Средно за предходните # месеца}}"
+    "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Средно за предходния месец} other{Средно за предходните # месеца}}",
+    "Converted from {0} at a reference rate.": "Превалутирано от {0} по ориентировъчен курс."
   }
 }

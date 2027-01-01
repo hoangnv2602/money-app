@@ -642,6 +642,7 @@
   "The transaction was saved, but {0, plural, one{# photo} other{# photos}} couldn't be sent. Open the transaction again to add them.": "La transacció s'ha desat, però {0, plural, one{no s'ha pogut enviar # foto} other{no s'han pogut enviar # fotos}}. Torna a obrir la transacció per afegir-les.",
   "Transaction added.": "Transacció afegida.",
   "Copy": "Copia",
+  "Converted from {0} at a reference rate.": "Convertit des de {0} amb un tipus de canvi de referència.",
   "Borrower or lender": "Deutor o creditor",
   "Due date (optional)": "Venciment (opcional)",
   "This date is in the future, so it isn't counted in your balance or budgets yet.": "Aquesta data és futura, així que encara no compta al saldo ni als pressupostos.",

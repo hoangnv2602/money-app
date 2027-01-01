@@ -1465,6 +1465,11 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Convertit des de $amount amb un tipus de canvi de referència.';
+  }
+
+  @override
   String get convertHelperNote =>
       'Només és un suggeriment en introduir l\'import: no s\'aplica automàticament als saldos ni als totals.';
 

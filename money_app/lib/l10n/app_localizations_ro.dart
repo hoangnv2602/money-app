@@ -1469,6 +1469,11 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Convertit din $amount la un curs de referință.';
+  }
+
+  @override
   String get convertHelperNote =>
       'Doar o sugestie la introducerea sumei — nu se aplică automat soldurilor sau totalurilor.';
 

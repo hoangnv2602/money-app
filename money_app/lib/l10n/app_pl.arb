@@ -404,6 +404,7 @@
   "applyAction": "Zastosuj",
   "checkRateAction": "Sprawdź kurs",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "Przeliczono z {amount} po kursie orientacyjnym.",
   "convertHelperNote": "To tylko podpowiedź przy wpisywaniu kwoty. Nie zmienia automatycznie sald ani sum.",
   "insightWeekTitle": "Ten tydzień a poprzedni",
   "insightMonthTitle": "Ten miesiąc a poprzedni",

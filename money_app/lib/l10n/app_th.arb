@@ -404,6 +404,7 @@
   "applyAction": "ใช้",
   "checkRateAction": "ดูอัตรา",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "แปลงจาก {amount} ตามอัตราอ้างอิง",
   "convertHelperNote": "เป็นเพียงคำแนะนำขณะกรอกจำนวนเงิน ไม่ได้นำไปใช้กับยอดเงินหรือยอดรวมโดยอัตโนมัติ",
   "insightWeekTitle": "สัปดาห์นี้เทียบกับสัปดาห์ที่แล้ว",
   "insightMonthTitle": "เดือนนี้เทียบกับเดือนที่แล้ว",

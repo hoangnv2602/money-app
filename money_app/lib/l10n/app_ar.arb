@@ -404,6 +404,7 @@
   "applyAction": "تطبيق",
   "checkRateAction": "عرض سعر الصرف",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "تم التحويل من {amount} بسعر صرف مرجعي.",
   "convertHelperNote": "مجرد اقتراح عند إدخال المبلغ، ولا يُطبَّق تلقائيًا على الأرصدة أو الإجماليات.",
   "insightWeekTitle": "هذا الأسبوع مقابل الماضي",
   "insightMonthTitle": "هذا الشهر مقابل الماضي",

@@ -1723,6 +1723,7 @@
     "due in {0, plural, one{# day} other{# days}}": "{0, plural, one{son güne # gün kaldı} other{son güne # gün kaldı}}",
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{son gün bugün} =1{son gün yarın} other{son güne # gün kaldı}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{bugün} =1{yarın} other{# gün sonra}}",
-    "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Önceki # ayın ortalaması} other{Önceki # ayın ortalaması}}"
+    "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Önceki # ayın ortalaması} other{Önceki # ayın ortalaması}}",
+    "Converted from {0} at a reference rate.": "{0} tutarından referans kurla çevrildi."
   }
 }

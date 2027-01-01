@@ -642,6 +642,7 @@
   "The transaction was saved, but {0, plural, one{# photo} other{# photos}} couldn't be sent. Open the transaction again to add them.": "거래는 저장했지만 {0, plural, other{사진 #장}}을 보내지 못했습니다. 거래를 다시 열어 추가하세요.",
   "Transaction added.": "거래를 추가했습니다.",
   "Copy": "복사",
+  "Converted from {0} at a reference rate.": "{0}에서 참고 환율로 환산했습니다.",
   "Borrower or lender": "빌린 사람 또는 빌려준 사람",
   "Due date (optional)": "기한(선택)",
   "This date is in the future, so it isn't counted in your balance or budgets yet.": "미래 날짜라서 아직 잔액이나 예산에 포함되지 않습니다.",

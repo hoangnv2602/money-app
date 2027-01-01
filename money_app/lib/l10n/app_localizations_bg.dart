@@ -1457,6 +1457,11 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Превалутирано от $amount по ориентировъчен курс.';
+  }
+
+  @override
   String get convertHelperNote =>
       'Само подсказка при въвеждане на сумата: не се прилага автоматично към баланси или общи суми.';
 

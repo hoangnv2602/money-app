@@ -642,6 +642,7 @@
   "The transaction was saved, but {0, plural, one{# photo} other{# photos}} couldn't be sent. Open the transaction again to add them.": "A tranzakciót mentettük, de {0, plural, one{# fotót} other{# fotót}} nem sikerült elküldeni. A hozzáadáshoz nyisd meg újra a tranzakciót.",
   "Transaction added.": "Tranzakció hozzáadva.",
   "Copy": "Másolás",
+  "Converted from {0} at a reference rate.": "Átváltva ebből: {0}, tájékoztató árfolyamon.",
   "Borrower or lender": "Adós vagy hitelező",
   "Due date (optional)": "Határidő (nem kötelező)",
   "This date is in the future, so it isn't counted in your balance or budgets yet.": "Ez a dátum a jövőben van, ezért még nem számít bele az egyenlegedbe és a költségkereteidbe.",

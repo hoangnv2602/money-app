@@ -1458,6 +1458,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Átváltva ebből: $amount, tájékoztató árfolyamon.';
+  }
+
+  @override
   String get convertHelperNote =>
       'Csak javaslat az összeg beírásához, az egyenlegeket és az összesítéseket nem módosítja automatikusan.';
 

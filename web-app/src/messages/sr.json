@@ -642,6 +642,7 @@
   "The transaction was saved, but {0, plural, one{# photo} other{# photos}} couldn't be sent. Open the transaction again to add them.": "Трансакција је сачувана, али {0, plural, one{# фотографија није послата} few{# фотографије нису послате} other{# фотографија није послато}}. Поново отворите трансакцију да бисте их додали.",
   "Transaction added.": "Трансакција је додата.",
   "Copy": "Копирај",
+  "Converted from {0} at a reference rate.": "Прерачунато из {0} по референтном курсу.",
   "Borrower or lender": "Дужник или зајмодавац",
   "Due date (optional)": "Рок (опционо)",
   "This date is in the future, so it isn't counted in your balance or budgets yet.": "Овај датум је у будућности, па се још не рачуна у стање ни буџете.",

@@ -1439,6 +1439,11 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'แปลงจาก $amount ตามอัตราอ้างอิง';
+  }
+
+  @override
   String get convertHelperNote =>
       'เป็นเพียงคำแนะนำขณะกรอกจำนวนเงิน ไม่ได้นำไปใช้กับยอดเงินหรือยอดรวมโดยอัตโนมัติ';
 

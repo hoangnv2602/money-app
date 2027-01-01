@@ -642,6 +642,7 @@
   "The transaction was saved, but {0, plural, one{# photo} other{# photos}} couldn't be sent. Open the transaction again to add them.": "İşlem kaydedildi ancak {0, plural, one{# fotoğraf} other{# fotoğraf}} gönderilemedi. Eklemek için işlemi tekrar açın.",
   "Transaction added.": "İşlem eklendi.",
   "Copy": "Kopyala",
+  "Converted from {0} at a reference rate.": "{0} tutarından referans kurla çevrildi.",
   "Borrower or lender": "Borç alan veya veren",
   "Due date (optional)": "Son ödeme tarihi (isteğe bağlı)",
   "This date is in the future, so it isn't counted in your balance or budgets yet.": "Bu tarih ileride olduğundan bakiyenize veya bütçelerinize henüz katılmaz.",

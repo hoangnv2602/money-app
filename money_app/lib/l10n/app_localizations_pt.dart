@@ -1458,6 +1458,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Convertido de $amount por uma taxa de referência.';
+  }
+
+  @override
   String get convertHelperNote =>
       'É só uma sugestão ao digitar o valor: não é aplicada automaticamente aos saldos ou totais.';
 

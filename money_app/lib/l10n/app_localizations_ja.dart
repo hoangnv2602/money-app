@@ -1428,6 +1428,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return '$amountから参考レートで換算しました。';
+  }
+
+  @override
   String get convertHelperNote => '金額入力時の目安です。残高や合計に自動で反映されることはありません。';
 
   @override

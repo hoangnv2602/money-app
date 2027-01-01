@@ -1,6 +1,7 @@
 import '../../../core/locale/app_text.dart';
 import 'local_entry_rules.dart';
 import 'quick_entry.dart';
+import 'quick_entry_languages.dart';
 
 /// Đọc câu kiểu "cà phê 35k hôm qua". Hàm thuần, chạy tại máy nên không cần mạng.
 class QuickEntryParser {
@@ -67,7 +68,7 @@ class QuickEntryParser {
     final local = LocalEntryRules.of(language ?? appText.localeName);
     // Bỏ ngày trước: "15/12" mà đọc sau thì 12 bị coi là số tiền.
     final (withoutDate, date) = _takeDate(local?.prepare(text) ?? text, now, monthFirst, local);
-    final (rest, amount) = _takeAmount(withoutDate, currency, local);
+    final (rest, amount, currencies) = _takeAmount(withoutDate, currency, local);
     final trimmed = rest
         .replaceAll(RegExp(r'\s+'), ' ')
         .replaceAll(RegExp(r'^[\s,.;:\-]+|[\s,.;:\-]+$'), '');
@@ -78,6 +79,7 @@ class QuickEntryParser {
       if (pattern.firstMatch(note)?.group(1) case final person?) {
         return QuickEntry(
           amount: amount,
+          currencies: currencies,
           date: date,
           note: _capitalize(note),
           debtCategory: category,
@@ -86,8 +88,17 @@ class QuickEntryParser {
       }
     }
 
-    return QuickEntry(amount: amount, date: date, note: _capitalize(note));
+    return QuickEntry(amount: amount, currencies: currencies, date: date, note: _capitalize(note));
   }
+
+  static final _typedCurrencies = [
+    for (final (pattern, codes) in quickEntryCurrencies)
+      (_regex('(?<!\\p{L})(?:$pattern)(?!\\p{L})'), codes),
+  ];
+
+  /// [money] là đoạn số tiền trong câu: "40 €", "R\$ 20".
+  static List<String> _currenciesIn(String money) =>
+      _typedCurrencies.where((item) => item.$1.hasMatch(money)).firstOrNull?.$2 ?? const [];
 
   static String _capitalize(String text) =>
       text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
@@ -157,19 +168,32 @@ class QuickEntryParser {
     return (text, now);
   }
 
-  static (String, double) _takeAmount(
+  static (String, double, List<String>) _takeAmount(
     String text,
     String currency,
     LocalEntryRules? local,
   ) {
+    (String, double, List<String>) result(Match match, double amount) {
+      final typed = _currenciesIn(match.group(0)!);
+      // Gõ "\$4.50" khi ví đang chọn là ví tiền đồng thì phần lẻ vẫn có nghĩa.
+      final isDong = typed.isEmpty ? currency == 'VND' : typed.contains('VND');
+      return (
+        local?.without(text, match) ?? text.replaceRange(match.start, match.end, ' '),
+        isDong ? amount.roundToDouble() : (amount * 100).round() / 100,
+        typed,
+      );
+    }
+
     final found = local?.takeAmount(text, (text, isScaled) => _number(text, isScaled: isScaled));
-    if (found != null) return currency == 'VND' ? (found.$1, found.$2.roundToDouble()) : found;
+    if (found != null) return result(found.$1, found.$2);
+    // Tiếng Nhật không có ranh giới từ nên không dùng được các mẫu bên dưới.
+    if (local != null && local.language.joined) return (text, 0, const []);
 
     // Có nhiều số thì số kèm đơn vị mới là tiền ("2 ly cà phê 70k"), không thì lấy số cuối.
     final match = _symbolFirst.allMatches(text).lastOrNull ??
         _withUnit.allMatches(text).lastOrNull ??
         (local?.bare ?? _bare).allMatches(text).lastOrNull;
-    if (match == null) return (text, 0);
+    if (match == null) return (text, 0, const []);
 
     final hasUnit = match.groupCount > 1;
     final unit = hasUnit ? (match.group(2) ?? '').toLowerCase() : '';
@@ -191,8 +215,7 @@ class QuickEntryParser {
     // "Cà phê 35" là 35 nghìn: không có khoản nào dưới một nghìn đồng.
     if (!hasUnit && currency == 'VND' && amount < 1000) amount *= 1000;
 
-    final rounded = currency == 'VND' ? amount.roundToDouble() : (amount * 100).round() / 100;
-    return (text.replaceRange(match.start, match.end, ' '), rounded);
+    return result(match, amount);
   }
 
   /// "35.000" và "1,250,000" là dấu phân cách nghìn; "1,5" là số lẻ.

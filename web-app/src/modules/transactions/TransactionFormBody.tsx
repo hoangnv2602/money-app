@@ -12,19 +12,22 @@ import { canWrite, isShared, type Wallet } from "@/modules/wallets"
 import { AmountField } from "@/shared/components/AmountField"
 import { FormLayout, Toggle } from "@/shared/components/FormDialog"
 import { NO_DATE, NO_ID } from "@/shared/lib/clearValues"
+import { useConvert } from "@/shared/lib/exchangeRate"
+import { errorMessage } from "@/shared/lib/http"
 import { en, plural, t } from "@/shared/lib/i18n"
 import { isDebt, TransactionType } from "@/shared/lib/transactionType"
 import { Button } from "@/shared/ui/button"
 import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
 import { guessCurrency } from "@/shared/utils/currency"
+import { formatMoney } from "@/shared/utils/money"
 import { dayKey, withDay } from "@/shared/utils/month"
 import { CategoryHint } from "./CategoryHint"
 import { CurrencyConverter } from "./CurrencyConverter"
 import { DeleteTransaction } from "./DeleteTransaction"
 import { NewPhotos, TransactionPhotos } from "./TransactionPhotos"
 import { QuickEntryLine } from "./QuickEntryLine"
-import type { QuickEntry } from "./quickEntry"
+import { walletFor, type QuickEntry } from "./quickEntry"
 import { transactionSchema, type Tab, type TransactionForm } from "./transaction.schema"
 import { useSaveTransaction, type NewPhoto, type Transaction, type TransactionDraft } from "./transactions.api"
 
@@ -77,7 +80,11 @@ export function TransactionFormBody({
   const travel = useTravelEvent()
   const travelId = !existing && travel && initialWallet && !isShared(initialWallet) && (!travel.walletId || travel.walletId === initialWallet.id) ? travel.id : ""
 
-  const { control, register, handleSubmit, setValue, formState } = useForm<TransactionForm>({
+  const convert = useConvert()
+  const [converted, setConverted] = useState<{ original: string; amount: string; walletId: string } | null>(null)
+  const [walletPicked, setWalletPicked] = useState(!!draft?.walletId)
+
+  const { control, register, handleSubmit, setValue, getValues, formState } = useForm<TransactionForm>({
     resolver: zodResolver(transactionSchema),
     defaultValues: {
       tab: existing ? tabOf(existing.transactionType) : (draft?.tab ?? "expense"),
@@ -93,7 +100,7 @@ export function TransactionFormBody({
     },
   })
   const { errors, isDirty } = formState
-  const [tab, walletId, date, categoryId, eventId, note] = useWatch({ control, name: ["tab", "walletId", "date", "categoryId", "eventId", "note"] })
+  const [tab, walletId, date, categoryId, eventId, note, amount] = useWatch({ control, name: ["tab", "walletId", "date", "categoryId", "eventId", "note", "amount"] })
   const wallet = wallets.find((w) => w.id === walletId)
 
   const { data: events } = useEvents()
@@ -121,14 +128,47 @@ export function TransactionFormBody({
 
   // Mở từ hoá đơn, sổ nợ hay sao chép thì các ô đã có sẵn nội dung.
   const quick = !existing && !draft?.title && !draft?.tab
-  const fillFrom = (entry: QuickEntry, category?: Category) => {
+  const fillFrom = (entry: QuickEntry, guessed?: Category) => {
     const options = { shouldDirty: true, shouldValidate: true }
-    if (entry.amount > 0) setValue("amount", String(entry.amount), options)
+    const own = usable.filter((w) => !isShared(w) && w.isActive)
+    const { wallet: target, from } = wallet
+      ? walletFor(entry.currencies, wallet, own, walletPicked, guessCurrency())
+      : { wallet, from: undefined }
+    const category = guessed && fits(guessed, tabOf(guessed.transactionType), target) ? guessed : undefined
+
+    setConverted(null)
+    if (target && target.id !== walletId) {
+      setValue("walletId", target.id, options)
+      dropUnfitEvent(target)
+    }
     setValue("date", dayKey(entry.date), options)
     setValue("note", entry.note, options)
     setValue("counterparty", entry.person ?? "")
     if (category) setValue("tab", tabOf(category.transactionType))
     setValue("categoryId", category?.id ?? "", category && options)
+    if (entry.amount <= 0) return
+    if (!from || !target) return setValue("amount", String(entry.amount), options)
+
+    // Để trống trong lúc chờ tỉ giá: lưu "40 €" thành 40 đ là sai hàng chục nghìn lần.
+    setValue("amount", "")
+    const original = formatMoney(entry.amount, from)
+    // Trong lúc chờ mà người dùng đã tự nhập số hoặc đổi ví thì thôi.
+    const untouched = () => getValues("walletId") === target.id && !getValues("amount")
+    convert.mutate(
+      { amount: entry.amount, from, to: target.currency },
+      {
+        onSuccess: (amount) => {
+          if (!untouched()) return
+          setValue("amount", amount, options)
+          setConverted({ original, amount, walletId: target.id })
+        },
+        onError: (error) => {
+          if (!untouched()) return
+          if (getValues("note") === entry.note) setValue("note", [entry.note, original].filter(Boolean).join(" · "), options)
+          toast.error(errorMessage(error))
+        },
+      },
+    )
   }
 
   const fillFromReceipt = (receipt: Receipt, photo: Blob) => {
@@ -158,9 +198,14 @@ export function TransactionFormBody({
     if (current && !fits(current, nextTab, nextWallet)) setValue("categoryId", "")
   }
 
-  const changeWallet = (next?: Wallet) => {
-    dropUnfitCategory(tab, next)
+  const dropUnfitEvent = (next?: Wallet) => {
     if (eventId && events && !eventsIn(next).some((event) => event.id === eventId)) setValue("eventId", "", { shouldDirty: true })
+  }
+
+  const changeWallet = (next?: Wallet) => {
+    setWalletPicked(true)
+    dropUnfitCategory(tab, next)
+    dropUnfitEvent(next)
   }
 
   const submit = handleSubmit((form) => {
@@ -237,6 +282,9 @@ export function TransactionFormBody({
         />
 
         <AmountField control={control} name="amount" label={t("Số tiền", "Amount")} currency={wallet?.currency ?? guessCurrency()} error={errors.amount?.message} autoFocus={!quick} large />
+        {converted && converted.amount === amount && converted.walletId === walletId && (
+          <p role="status" className="-mt-2 text-xs text-muted">{t(`Quy đổi từ ${converted.original} theo tỉ giá tham khảo.`, en`Converted from ${converted.original} at a reference rate.`)}</p>
+        )}
         <CurrencyConverter currency={wallet?.currency ?? guessCurrency()} onConverted={(amount) => setValue("amount", amount, { shouldDirty: true, shouldValidate: true })} />
 
         <Field label={t("Danh mục", "Category")} error={errors.categoryId?.message}>

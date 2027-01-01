@@ -1723,6 +1723,7 @@
     "due in {0, plural, one{# day} other{# days}}": "{0, plural, one{# nap múlva esedékes} other{# nap múlva esedékes}}",
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{ma esedékes} =1{holnap esedékes} other{# nap múlva esedékes}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{ma} =1{holnap} other{# nap múlva}}",
-    "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Az előző hónap átlaga} other{Az előző # hónap átlaga}}"
+    "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Az előző hónap átlaga} other{Az előző # hónap átlaga}}",
+    "Converted from {0} at a reference rate.": "Átváltva ebből: {0}, tájékoztató árfolyamon."
   }
 }

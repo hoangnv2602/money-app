@@ -1452,6 +1452,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Converted from $amount at a reference rate.';
+  }
+
+  @override
   String get convertHelperNote =>
       'Only a suggestion while entering the amount — it isn\'t applied automatically to balances or totals.';
 

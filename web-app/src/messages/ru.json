@@ -642,6 +642,7 @@
   "The transaction was saved, but {0, plural, one{# photo} other{# photos}} couldn't be sent. Open the transaction again to add them.": "Операция сохранена, но не удалось отправить {0, plural, one{# фото} few{# фото} many{# фото} other{# фото}}. Откройте операцию снова, чтобы добавить их.",
   "Transaction added.": "Операция добавлена.",
   "Copy": "Копировать",
+  "Converted from {0} at a reference rate.": "Пересчитано из {0} по справочному курсу.",
   "Borrower or lender": "Должник или кредитор",
   "Due date (optional)": "Срок возврата (необязательно)",
   "This date is in the future, so it isn't counted in your balance or budgets yet.": "Эта дата в будущем, поэтому операция пока не учтена в балансе и бюджетах.",

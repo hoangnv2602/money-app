@@ -642,6 +642,7 @@
   "The transaction was saved, but {0, plural, one{# photo} other{# photos}} couldn't be sent. Open the transaction again to add them.": "交易已儲存，但 {0, plural, other{# 張照片}}無法傳送。請重新開啟該交易來新增。",
   "Transaction added.": "交易已新增。",
   "Copy": "複製",
+  "Converted from {0} at a reference rate.": "按參考匯率從 {0} 換算。",
   "Borrower or lender": "借款人或出借人",
   "Due date (optional)": "到期日（選填）",
   "This date is in the future, so it isn't counted in your balance or budgets yet.": "這個日期在未來，所以還不會計入餘額或預算。",

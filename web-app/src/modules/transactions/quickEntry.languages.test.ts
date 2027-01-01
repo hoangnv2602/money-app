@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { dayKey } from "../../shared/utils/month.ts"
 import { categoryGuesser } from "./guessCategory.ts"
-import { parseQuickEntry } from "./quickEntry.ts"
+import { parseQuickEntry, walletFor } from "./quickEntry.ts"
 
 type Row = [text: string, amount: number, day: string, note: string, category: string | null, person: string | null]
 // App đọc cùng file này, nên hai bản phải ra cùng kết quả.
@@ -27,3 +27,15 @@ for (const [language, { currency, cases }] of Object.entries(languages)) {
     assert.deepEqual(cases.map(read), cases)
   })
 }
+
+test("loại tiền người dùng gõ chọn đúng ví hoặc đem đi quy đổi", () => {
+  type CurrencyRow = [language: string, wallets: string[], keep: boolean, home: string, text: string, amount: number, wallet: string, from: string | null]
+  const { cases }: { cases: CurrencyRow[] } = JSON.parse(readFileSync(new URL("../../../../i18n/quick-entry/currency-cases.json", import.meta.url), "utf8"))
+  const read = ([language, codes, keep, home, text]: CurrencyRow) => {
+    const wallets = codes.map((currency, index) => ({ currency, isDefault: index === 0 }))
+    const entry = parseQuickEntry(text, new Date(2026, 11, 31, 14, 30), codes[0], false, language)
+    const { wallet, from } = walletFor(entry.currencies, wallets[0], wallets, keep, home)
+    return [language, codes, keep, home, text, entry.amount, wallet.currency, from ?? null]
+  }
+  assert.deepEqual(cases.map(read), cases)
+})

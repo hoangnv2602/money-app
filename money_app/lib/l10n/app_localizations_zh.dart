@@ -1417,6 +1417,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return '按参考汇率从 $amount 换算。';
+  }
+
+  @override
   String get convertHelperNote => '仅作为输入金额时的参考，不会自动应用到余额或总额。';
 
   @override
@@ -4896,6 +4901,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String convertResultLabel(String amount, String currency) {
     return '≈ $amount $currency';
+  }
+
+  @override
+  String convertedFromNote(String amount) {
+    return '按參考匯率從 $amount 換算。';
   }
 
   @override

@@ -1461,6 +1461,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Omgerekend van $amount tegen een referentiekoers.';
+  }
+
+  @override
   String get convertHelperNote =>
       'Alleen een suggestie bij het invullen van het bedrag. Saldo\'s en totalen worden er niet automatisch door aangepast.';
 

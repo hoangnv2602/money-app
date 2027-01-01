@@ -1723,6 +1723,7 @@
     "due in {0, plural, one{# day} other{# days}}": "vervalt over {0, plural, one{# dag} other{# dagen}}",
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{vervalt vandaag} =1{vervalt morgen} other{vervalt over # dagen}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{vandaag} =1{morgen} other{over # dagen}}",
-    "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Gemiddelde van de vorige maand} other{Gemiddelde van de vorige # maanden}}"
+    "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Gemiddelde van de vorige maand} other{Gemiddelde van de vorige # maanden}}",
+    "Converted from {0} at a reference rate.": "Omgerekend van {0} tegen een referentiekoers."
   }
 }

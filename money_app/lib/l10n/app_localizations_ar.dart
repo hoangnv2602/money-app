@@ -1491,6 +1491,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'تم التحويل من $amount بسعر صرف مرجعي.';
+  }
+
+  @override
   String get convertHelperNote =>
       'مجرد اقتراح عند إدخال المبلغ، ولا يُطبَّق تلقائيًا على الأرصدة أو الإجماليات.';
 

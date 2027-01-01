@@ -404,6 +404,7 @@
   "applyAction": "Aplica",
   "checkRateAction": "Consulta el canvi",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "Convertit des de {amount} amb un tipus de canvi de referència.",
   "convertHelperNote": "Només és un suggeriment en introduir l'import: no s'aplica automàticament als saldos ni als totals.",
   "insightWeekTitle": "Aquesta setmana i la passada",
   "insightMonthTitle": "Aquest mes i el passat",

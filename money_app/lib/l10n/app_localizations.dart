@@ -2581,6 +2581,12 @@ abstract class AppLocalizations {
   /// **'≈ {amount} {currency}'**
   String convertResultLabel(String amount, String currency);
 
+  /// No description provided for @convertedFromNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy đổi từ {amount} theo tỉ giá tham khảo.'**
+  String convertedFromNote(String amount);
+
   /// No description provided for @convertHelperNote.
   ///
   /// In vi, this message translates to:

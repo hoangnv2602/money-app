@@ -1468,6 +1468,11 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Μετατροπή από $amount με ενδεικτική ισοτιμία.';
+  }
+
+  @override
   String get convertHelperNote =>
       'Απλή πρόταση για τη συμπλήρωση του ποσού. Δεν εφαρμόζεται αυτόματα σε υπόλοιπα ή σύνολα.';
 

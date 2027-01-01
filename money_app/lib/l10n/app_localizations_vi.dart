@@ -1397,6 +1397,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Quy đổi từ $amount theo tỉ giá tham khảo.';
+  }
+
+  @override
   String get convertHelperNote =>
       'Chỉ để gợi ý số tiền lúc nhập, không tự quy đổi vào số dư hay tổng.';
 

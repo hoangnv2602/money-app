@@ -404,6 +404,7 @@
   "applyAction": "Übernehmen",
   "checkRateAction": "Kurs prüfen",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "Umgerechnet von {amount} zu einem Referenzkurs.",
   "convertHelperNote": "Nur ein Vorschlag bei der Betragseingabe. Salden und Summen werden dadurch nicht automatisch geändert.",
   "insightWeekTitle": "Diese Woche ggü. letzter Woche",
   "insightMonthTitle": "Dieser Monat ggü. Vormonat",

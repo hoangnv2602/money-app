@@ -450,6 +450,7 @@
   "applyAction": "Apply",
   "checkRateAction": "Check rate",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "Converted from {amount} at a reference rate.",
   "convertHelperNote": "Only a suggestion while entering the amount — it isn't applied automatically to balances or totals.",
 
   "insightWeekTitle": "This week vs last week",

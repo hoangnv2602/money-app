@@ -1723,6 +1723,7 @@
     "due in {0, plural, one{# day} other{# days}}": "{0, plural, other{# 天後到期}}",
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{今天到期} =1{明天到期} other{# 天後到期}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{今天} =1{明天} other{# 天後}}",
-    "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, other{前 # 個月的平均}}"
+    "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, other{前 # 個月的平均}}",
+    "Converted from {0} at a reference rate.": "按參考匯率從 {0} 換算。"
   }
 }

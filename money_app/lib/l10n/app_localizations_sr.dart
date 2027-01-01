@@ -1468,6 +1468,11 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Прерачунато из $amount по референтном курсу.';
+  }
+
+  @override
   String get convertHelperNote =>
       'Само предлог при уносу износа — не примењује се аутоматски на стања ни збирове.';
 

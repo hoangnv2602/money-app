@@ -1474,6 +1474,11 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Перераховано з $amount за довідковим курсом.';
+  }
+
+  @override
   String get convertHelperNote =>
       'Це лише підказка під час введення суми: до балансів і підсумків вона автоматично не застосовується.';
 

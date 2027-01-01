@@ -642,6 +642,7 @@
   "The transaction was saved, but {0, plural, one{# photo} other{# photos}} couldn't be sent. Open the transaction again to add them.": "Tranzacția a fost salvată, dar {0, plural, one{# fotografie nu a putut fi trimisă} few{# fotografii nu au putut fi trimise} other{# de fotografii nu au putut fi trimise}}. Deschide din nou tranzacția ca să le adaugi.",
   "Transaction added.": "Tranzacție adăugată.",
   "Copy": "Copiază",
+  "Converted from {0} at a reference rate.": "Convertit din {0} la un curs de referință.",
   "Borrower or lender": "Cine dă sau ia împrumutul",
   "Due date (optional)": "Scadență (opțional)",
   "This date is in the future, so it isn't counted in your balance or budgets yet.": "Această dată este în viitor, deci nu se ia încă în calcul la sold sau la bugete.",

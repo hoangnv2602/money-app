@@ -404,6 +404,7 @@
   "applyAction": "Застосувати",
   "checkRateAction": "Дізнатися курс",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "Перераховано з {amount} за довідковим курсом.",
   "convertHelperNote": "Це лише підказка під час введення суми: до балансів і підсумків вона автоматично не застосовується.",
   "insightWeekTitle": "Цей тиждень і минулий",
   "insightMonthTitle": "Цей місяць і минулий",

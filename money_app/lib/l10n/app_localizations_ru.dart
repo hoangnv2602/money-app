@@ -1473,6 +1473,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String convertedFromNote(String amount) {
+    return 'Пересчитано из $amount по справочному курсу.';
+  }
+
+  @override
   String get convertHelperNote =>
       'Это только подсказка при вводе суммы: к балансам и итогам она автоматически не применяется.';
 

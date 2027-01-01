@@ -642,6 +642,7 @@
   "The transaction was saved, but {0, plural, one{# photo} other{# photos}} couldn't be sent. Open the transaction again to add them.": "Transaktionen sparades, men {0, plural, one{# foto} other{# foton}} kunde inte skickas. Öppna transaktionen igen för att lägga till dem.",
   "Transaction added.": "Transaktionen är tillagd.",
   "Copy": "Kopiera",
+  "Converted from {0} at a reference rate.": "Omräknat från {0} till en referenskurs.",
   "Borrower or lender": "Låntagare eller långivare",
   "Due date (optional)": "Förfallodatum (valfritt)",
   "This date is in the future, so it isn't counted in your balance or budgets yet.": "Datumet ligger i framtiden, så detta räknas inte i saldot eller budgetarna än.",

@@ -404,6 +404,7 @@
   "applyAction": "Terapkan",
   "checkRateAction": "Cek kurs",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "Dikonversi dari {amount} dengan kurs referensi.",
   "convertHelperNote": "Hanya saran saat memasukkan jumlah. Tidak diterapkan otomatis ke saldo atau total.",
   "insightWeekTitle": "Minggu ini vs minggu lalu",
   "insightMonthTitle": "Bulan ini vs bulan lalu",

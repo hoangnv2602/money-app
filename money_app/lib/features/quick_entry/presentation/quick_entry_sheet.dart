@@ -5,10 +5,12 @@ import '../../../core/finance/finance_service.dart';
 import '../../wallet/domain/services/wallet_categories.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/errors/app_exception.dart';
+import '../../../core/exchange_rate/exchange_rate_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../event/presentation/cubit/travel_mode_cubit.dart';
 import '../../../core/utils/app_date_format.dart';
 import '../../../core/utils/app_log.dart';
+import '../../../core/utils/device_currency.dart';
 import '../../../core/utils/app_money_format.dart';
 import '../../../core/widgets/form_card.dart';
 import '../../../core/widgets/money_text.dart';
@@ -25,6 +27,7 @@ import '../../wallet/domain/repositories/wallet_repository.dart';
 import '../domain/category_guesser.dart';
 import '../domain/quick_entry.dart';
 import '../domain/quick_entry_parser.dart';
+import '../domain/quick_entry_wallet.dart';
 import '../../../core/utils/vietnamese_text.dart';
 
 /// Kết quả khi đóng bảng ghi nhanh.
@@ -76,6 +79,10 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
   Category? _pickedCategory;
   Wallet? _pickedWallet;
 
+  final Map<(String, String), double> _rates = {};
+  final Map<(String, String), String> _rateErrors = {};
+  final Set<(String, String)> _askedRates = {};
+
   bool _saving = false;
   String? _error;
 
@@ -101,6 +108,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
         _wallets = wallets.where((w) => !w.isShared && w.isActive).toList();
         _categories = categories.mine.toList();
       });
+      _ensureRate();
     } catch (e) {
       if (mounted) setState(() => _error = AppException.from(e).message);
       return;
@@ -116,25 +124,73 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
     }
   }
 
-  Wallet? get _wallet {
-    if (_pickedWallet case final picked?) return picked;
-
+  /// Câu đã đọc, ví sẽ ghi vào, và loại tiền cần quy đổi (null = đúng tiền của ví).
+  ({QuickEntry entry, Wallet? wallet, String? from}) get _reading {
     // "Cà phê 35k momo"
     final mentioned = _wallets
         .where((w) => VietnameseText.containsPhrase(_controller.text, w.name))
         .toList()
       ..sort((a, b) => b.name.length.compareTo(a.name.length));
-    return mentioned.firstOrNull ??
-        _wallets.where((w) => w.isDefault).firstOrNull ??
-        _wallets.firstOrNull;
+    final chosen = _pickedWallet ?? mentioned.firstOrNull;
+    final current =
+        chosen ?? _wallets.where((w) => w.isDefault).firstOrNull ?? _wallets.firstOrNull;
+
+    final entry = QuickEntryParser.parse(
+      _controller.text,
+      now: DateTime.now(),
+      currency: current?.currency ?? FinanceService.defaultCurrency,
+      monthFirst: sl<DateFormatCubit>().state == AppDatePattern.mdySlash,
+    );
+    if (current == null) return (entry: entry, wallet: null, from: null);
+
+    final target = walletForCurrency(
+      entry.currencies,
+      current: current,
+      wallets: _wallets,
+      keep: chosen != null,
+      home: DeviceCurrency.code,
+    );
+    return (entry: entry, wallet: target.wallet, from: target.from);
   }
 
-  QuickEntry get _entry => QuickEntryParser.parse(
-        _controller.text,
-        now: DateTime.now(),
-        currency: _wallet?.currency ?? FinanceService.defaultCurrency,
-        monthFirst: sl<DateFormatCubit>().state == AppDatePattern.mdySlash,
-      );
+  Wallet? get _wallet => _reading.wallet;
+
+  QuickEntry get _entry => _reading.entry;
+
+  /// Số tiền theo loại tiền của ví. Null khi còn chờ tỉ giá: lưu "40 €" thành 40 đ là sai hàng chục nghìn lần.
+  double? get _amount {
+    final (:entry, :wallet, :from) = _reading;
+    if (from == null || wallet == null) return entry.amount;
+
+    final rate = _rates[(from, wallet.currency)];
+    if (rate == null) return null;
+    final converted = entry.amount * rate;
+    return wallet.currency == 'VND'
+        ? converted.roundToDouble()
+        : (converted * 100).roundToDouble() / 100;
+  }
+
+  /// Tỉ giá chỉ để điền sẵn số tiền cho người dùng xem trước khi lưu.
+  Future<void> _ensureRate() async {
+    final (:entry, :wallet, :from) = _reading;
+    if (from == null || wallet == null || entry.amount <= 0) return;
+
+    final pair = (from, wallet.currency);
+    if (_rates.containsKey(pair) || _rateErrors.containsKey(pair) || !_askedRates.add(pair)) return;
+    try {
+      final rate = await sl<ExchangeRateService>().getRate(from, wallet.currency);
+      if (mounted) setState(() => _rates[pair] = rate);
+    } catch (e) {
+      if (mounted) setState(() => _rateErrors[pair] = AppException.from(e).message);
+    } finally {
+      _askedRates.remove(pair);
+    }
+  }
+
+  void _retryRate() {
+    setState(_rateErrors.clear);
+    _ensureRate();
+  }
 
   List<Category> get _usableCategories => _categories.usableIn(_wallet);
 
@@ -163,7 +219,9 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
   Future<void> _pickWallet(Wallet? current) async {
     final picked =
         await showWalletPicker(context: context, wallets: _wallets, selected: current);
-    if (picked != null && mounted) setState(() => _pickedWallet = picked);
+    if (picked == null || !mounted) return;
+    setState(() => _pickedWallet = picked);
+    _ensureRate();
   }
 
   String? _personOf(QuickEntry entry, Category? category) =>
@@ -175,7 +233,8 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
     final entry = _entry;
     final category = _categoryOf(entry);
     final wallet = _wallet;
-    if (_saving || entry.amount <= 0 || category == null || wallet == null) return;
+    final amount = _amount;
+    if (_saving || amount == null || amount <= 0 || category == null || wallet == null) return;
 
     setState(() {
       _saving = true;
@@ -187,7 +246,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
         walletId: wallet.id,
         categoryId: category.id,
         description: category.label,
-        amount: entry.amount,
+        amount: amount,
         transactionType: category.type,
         transactionDate: entry.date,
         note: entry.note.isEmpty ? null : entry.note,
@@ -206,22 +265,25 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
   }
 
   void _editMore() {
-    final entry = _entry;
+    final (:entry, :wallet, :from) = _reading;
     final category = _categoryOf(entry);
+    final amount = _amount;
+    // Chưa có tỉ giá thì để trống số tiền và ghi số gốc vào ghi chú, giống quét hoá đơn.
+    final original = amount == null && from != null ? AppMoneyFormat.currency(entry.amount, from) : '';
 
     Navigator.pop(
       context,
       QuickEntryEditMore(Transaction(
         id: '',
-        walletId: _wallet?.id ?? '',
+        walletId: wallet?.id ?? '',
         categoryId: category?.id,
         description: '',
-        amount: entry.amount,
+        amount: amount ?? 0,
         type: category == null
             ? TransactionType.expense
             : TransactionTypeExtension.fromValue(category.type),
         transactionDate: entry.date,
-        note: entry.note,
+        note: [entry.note, original].where((part) => part.isNotEmpty).join(' · '),
         counterparty: _personOf(entry, category),
         createdAt: DateTime.now(),
       )),
@@ -231,11 +293,12 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final entry = _entry;
+    final (:entry, :wallet, :from) = _reading;
     final category = _categoryOf(entry);
-    final wallet = _wallet;
+    final amount = _amount;
+    final rateError = from == null ? null : _rateErrors[(from, wallet?.currency ?? '')];
     final hasText = _controller.text.trim().isNotEmpty;
-    final canSave = !_saving && entry.amount > 0 && category != null && wallet != null;
+    final canSave = !_saving && amount != null && amount > 0 && category != null && wallet != null;
 
     return Padding(
       // Bàn phím hệ thống đẩy bảng lên, không thì nó che mất nút Lưu.
@@ -262,7 +325,10 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                 autofocus: true,
                 maxLength: 200,
                 textInputAction: TextInputAction.done,
-                onChanged: (_) => setState(() {}),
+                onChanged: (_) {
+                  setState(() {});
+                  _ensureRate();
+                },
                 onSubmitted: (_) => _save(),
                 decoration: InputDecoration(
                   hintText: l10n.quickEntryHint,
@@ -280,7 +346,9 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                 Center(
                   child: entry.amount > 0
                       ? MoneyText(
-                          AppMoneyFormat.currency(entry.amount, wallet?.currency ?? ''),
+                          amount == null
+                              ? AppMoneyFormat.currency(entry.amount, from ?? '')
+                              : AppMoneyFormat.currency(amount, wallet?.currency ?? ''),
                           style: TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.bold,
@@ -292,6 +360,30 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                           style: TextStyle(color: AppTheme.textSecondary),
                         ),
                 ),
+                if (from != null && entry.amount > 0) ...[
+                  const SizedBox(height: 4),
+                  if (amount != null)
+                    Text(
+                      l10n.convertedFromNote(AppMoneyFormat.currency(entry.amount, from)),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                    )
+                  else if (rateError != null) ...[
+                    Text(
+                      rateError,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, color: AppTheme.errorColor),
+                    ),
+                    Center(child: TextButton(onPressed: _retryRate, child: Text(l10n.retry))),
+                  ] else
+                    const Center(
+                      child: SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                ],
                 const SizedBox(height: 12),
                 FormCard(children: [
                   FormFieldRow(

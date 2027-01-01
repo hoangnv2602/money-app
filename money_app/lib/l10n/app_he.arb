@@ -404,6 +404,7 @@
   "applyAction": "החלה",
   "checkRateAction": "בדיקת שער",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "הומר מ-{amount} לפי שער ייחוס.",
   "convertHelperNote": "זו רק הצעה בזמן הזנת הסכום. היא לא מוחלת אוטומטית על יתרות או סכומים כוללים.",
   "insightWeekTitle": "השבוע לעומת השבוע הקודם",
   "insightMonthTitle": "החודש לעומת החודש הקודם",

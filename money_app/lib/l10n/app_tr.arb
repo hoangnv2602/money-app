@@ -404,6 +404,7 @@
   "applyAction": "Uygula",
   "checkRateAction": "Kuru kontrol et",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "{amount} tutarından referans kurla çevrildi.",
   "convertHelperNote": "Yalnızca tutar girerken bir öneridir; bakiyelere veya toplamlara otomatik uygulanmaz.",
   "insightWeekTitle": "Bu hafta ve geçen hafta",
   "insightMonthTitle": "Bu ay ve geçen ay",

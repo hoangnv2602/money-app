@@ -404,6 +404,7 @@
   "applyAction": "Aplică",
   "checkRateAction": "Vezi cursul",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "Convertit din {amount} la un curs de referință.",
   "convertHelperNote": "Doar o sugestie la introducerea sumei — nu se aplică automat soldurilor sau totalurilor.",
   "insightWeekTitle": "Săptămâna aceasta față de cea trecută",
   "insightMonthTitle": "Luna aceasta față de cea trecută",

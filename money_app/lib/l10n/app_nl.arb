@@ -404,6 +404,7 @@
   "applyAction": "Toepassen",
   "checkRateAction": "Koers bekijken",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "Omgerekend van {amount} tegen een referentiekoers.",
   "convertHelperNote": "Alleen een suggestie bij het invullen van het bedrag. Saldo's en totalen worden er niet automatisch door aangepast.",
   "insightWeekTitle": "Deze week t.o.v. vorige week",
   "insightMonthTitle": "Deze maand t.o.v. vorige maand",

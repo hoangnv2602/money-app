@@ -5,6 +5,8 @@ import LANGUAGES from "./quickEntryLanguages.json" with { type: "json" }
 export interface QuickEntry {
   /** 0 = chưa thấy số tiền. */
   amount: number
+  /** Những loại tiền mà ký hiệu người dùng gõ có thể chỉ: "$" là đô la của nhiều nước. Không có = câu không nói loại tiền. */
+  currencies?: string[]
   date: Date
   note: string
   /** Tên danh mục vay/nợ và tên người, khi câu có dạng "cho Lan vay". */
@@ -95,7 +97,10 @@ function compile(data: LanguageData) {
 }
 type Language = ReturnType<typeof compile>
 
-const { common, ...languages } = LANGUAGES
+const { common, currencies, ...languages } = LANGUAGES
+const TYPED_CURRENCIES = (currencies as [string, string[]][]).map(([pattern, codes]) => [regex(String.raw`(?<!\p{L})(?:${pattern})(?!\p{L})`), codes] as const)
+/** `money` là đoạn số tiền trong câu: "40 €", "R$ 20". */
+const currenciesIn = (money: string) => TYPED_CURRENCIES.find(([pattern]) => pattern.test(money))?.[1]
 const dataOf = (code: string) => (languages as unknown as Record<string, LanguageData | undefined>)[code]
 const compiled = new Map<string, Language | null>()
 function languageOf(code: string): Language | null {
@@ -113,11 +118,13 @@ const JAPANESE_DATE = regex(String.raw`(?<![\d/])(?:(\d{4})\s*[年/]\s*)?(\d{1,2
 // "8万5千円", "1万2000円", "1.5万", "¥850".
 const JAPANESE_AMOUNT = regex(String.raw`([¥$€£])?\s*(\d[\d,]*(?:\.\d+)?)(?:\s*(万|千)(?:(\d[\d,]*)(千)?)?)?\s*(円)?`, "gu")
 
+type Amount = [rest: string, amount: number, currencies?: string[]]
+
 /** Chữ số và ký hiệu rộng của bàn phím Nhật: "８５０" thành "850". */
 const narrow = (text: string) =>
   text.replace(/[\uff01-\uff5e]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0xfee0)).replaceAll("￥", "¥").replaceAll("\u3000", " ")
 
-function takeJapaneseAmount(text: string): [string, number] {
+function takeJapaneseAmount(text: string): Amount {
   const all = [...text.matchAll(JAPANESE_AMOUNT)]
   const match = all.filter((item) => item[1] || item[3] || item[6]).at(-1) ?? all.at(-1)
   if (!match) return [text, 0]
@@ -125,7 +132,7 @@ function takeJapaneseAmount(text: string): [string, number] {
   const scale = match[3] === "万" ? 1e4 : match[3] === "千" ? 1e3 : 1
   // "1万5" là một vạn rưỡi.
   const rest = number(match[4]) * (match[5] ? 1e3 : match[4]?.length === 1 ? scale / 10 : 1)
-  return [text.slice(0, match.index) + text.slice(match.index + match[0].length), number(match[2]) * scale + rest]
+  return [text.slice(0, match.index) + text.slice(match.index + match[0].length), number(match[2]) * scale + rest, currenciesIn(match[0])]
 }
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
@@ -208,13 +215,19 @@ function toNumber(text: string, scaled: boolean): number {
   return Number(`${groups.slice(0, -1).join("")}.${groups.at(-1)}`)
 }
 
-function takeAmount(text: string, currency: string, local: Language | null): [string, number] {
+function takeAmount(text: string, currency: string, local: Language | null): Amount {
   if (local?.joined) return takeJapaneseAmount(text)
+  const rounded = (amount: number, match: RegExpMatchArray): Amount => {
+    const typed = currenciesIn(match[0])
+    // Gõ "$4.50" khi ví đang chọn là ví tiền đồng thì phần lẻ vẫn có nghĩa.
+    const isDong = typed ? typed.includes("VND") : currency === "VND"
+    return [without(text, match), isDong ? Math.round(amount) : Math.round(amount * 100) / 100, typed]
+  }
   const localMatch = local?.amount && [...text.matchAll(local.amount)].at(-1)
   if (local && localMatch) {
     const scale = local.scaleOf(localMatch[3] ?? "")
     const amount = toNumber(localMatch[1].replace(/\s/g, ""), scale > 1) * scale + Number(localMatch[2] ?? 0) / 100
-    return [without(text, localMatch), currency === "VND" ? Math.round(amount) : Math.round(amount * 100) / 100]
+    return rounded(amount, localMatch)
   }
 
   // Có nhiều số thì số kèm đơn vị mới là tiền ("2 ly cà phê 70k"), không thì lấy số cuối.
@@ -235,7 +248,7 @@ function takeAmount(text: string, currency: string, local: Language | null): [st
   // "Cà phê 35" là 35 nghìn: không có khoản nào dưới một nghìn đồng.
   if (!unitMatch && !symbolMatch && currency === "VND" && amount < 1000) amount *= 1000
 
-  return [without(text, match), currency === "VND" ? Math.round(amount) : Math.round(amount * 100) / 100]
+  return rounded(amount, match)
 }
 
 /** `monthFirst`: "3/14" là 14 tháng 3, như ở Mỹ. */
@@ -244,15 +257,36 @@ export function parseQuickEntry(text: string, now: Date, currency = "VND", month
   // Gõ trên máy Mac có thể ra dấu tách rời, khi đó "hôm" không khớp "hôm".
   // Bỏ ngày trước: "15/12" mà đọc sau thì 12 bị coi là số tiền.
   const [withoutDate, date] = takeDate(local?.joined ? narrow(text.normalize("NFC")) : text.normalize("NFC"), now, monthFirst, local)
-  const [rest, amount] = takeAmount(withoutDate, currency, local)
+  const [rest, amount, typed] = takeAmount(withoutDate, currency, local)
   const trimmed = rest.replace(/\s+/g, " ").replace(/^[\s,.;:-]+|[\s,.;:-]+$/g, "")
   // "café por 4 €" còn lại "café por".
   const note = local ? trimmed.replace(local.dangling, "") : trimmed
-  const entry = { amount, date, note: capitalize(note) }
+  const entry = { amount, currencies: typed, date, note: capitalize(note) }
 
   for (const [pattern, debtCategory] of [...(local?.debts ?? []), ...DEBTS]) {
     const person = pattern.exec(note)?.[1]
     if (person) return { ...entry, debtCategory, person: person.split(" ").map(capitalize).join(" ") }
   }
   return entry
+}
+
+interface OwnWallet {
+  currency: string
+  isDefault: boolean
+}
+
+/**
+ * Câu nói loại tiền khác với ví đang chọn thì sang ví có loại tiền đó; không có, hoặc người dùng đã tự chọn ví (`keep`), thì trả
+ * `from` để quy đổi. `home` là loại tiền của nước người dùng: "$" gõ ở Canada là đô la Canada.
+ */
+export function walletFor<T extends OwnWallet>(typed: string[] | undefined, current: T, wallets: T[], keep: boolean, home: string): { wallet: T; from?: string } {
+  if (!typed || typed.includes(current.currency)) return { wallet: current }
+  const ordered = typed.includes(home) ? [home, ...typed] : typed
+  if (!keep) {
+    for (const code of ordered) {
+      const match = wallets.find((item) => item.currency === code && item.isDefault) ?? wallets.find((item) => item.currency === code)
+      if (match) return { wallet: match }
+    }
+  }
+  return { wallet: current, from: ordered[0] }
 }

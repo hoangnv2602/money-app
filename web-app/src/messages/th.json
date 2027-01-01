@@ -642,6 +642,7 @@
   "The transaction was saved, but {0, plural, one{# photo} other{# photos}} couldn't be sent. Open the transaction again to add them.": "บันทึกรายการแล้ว แต่ส่ง{0, plural, other{รูปภาพ # รูป}}ไม่ได้ เปิดรายการอีกครั้งเพื่อเพิ่มรูป",
   "Transaction added.": "เพิ่มรายการแล้ว",
   "Copy": "คัดลอก",
+  "Converted from {0} at a reference rate.": "แปลงจาก {0} ตามอัตราอ้างอิง",
   "Borrower or lender": "ผู้ยืมหรือผู้ให้ยืม",
   "Due date (optional)": "วันครบกำหนด (ไม่บังคับ)",
   "This date is in the future, so it isn't counted in your balance or budgets yet.": "วันที่นี้อยู่ในอนาคต จึงยังไม่นับในยอดเงินหรืองบประมาณ",

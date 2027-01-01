@@ -1,0 +1,28 @@
+{
+  "about": "[ngôn ngữ, các ví (ví đầu đang chọn), người dùng tự chọn ví, loại tiền theo nước, câu, số tiền đọc được, ví ghi vào, loại tiền cần quy đổi]",
+  "cases": [
+    ["vi", ["VND", "EUR"], false, "VND", "cà phê 40 €", 40, "EUR", null],
+    ["vi", ["VND"], false, "VND", "cà phê 40 €", 40, "VND", "EUR"],
+    ["vi", ["VND"], false, "VND", "cà phê $4.50", 4.5, "VND", "USD"],
+    ["vi", ["VND", "USD"], false, "VND", "áo 25 usd hôm qua", 25, "USD", null],
+    ["vi", ["VND", "USD"], true, "VND", "áo 25 usd", 25, "VND", "USD"],
+    ["vi", ["VND", "USD"], false, "VND", "cà phê 35k", 35000, "VND", null],
+    ["vi", ["VND", "USD"], false, "VND", "cà phê 35", 35000, "VND", null],
+    ["vi", ["USD", "VND"], false, "VND", "cà phê 35.000đ", 35000, "VND", null],
+    ["vi", ["USD", "VND"], false, "VND", "cà phê 35k", 35000, "USD", null],
+    ["en", ["USD", "EUR"], false, "USD", "coffee €4.50 yesterday", 4.5, "EUR", null],
+    ["en", ["EUR", "GBP"], false, "GBP", "lunch £12", 12, "GBP", null],
+    ["en", ["CAD", "USD"], false, "CAD", "lunch $12", 12, "CAD", null],
+    ["en", ["EUR"], false, "CAD", "lunch $12", 12, "EUR", "CAD"],
+    ["en", ["EUR", "AUD"], false, "US", "lunch $12", 12, "AUD", null],
+    ["en", ["EUR"], false, "EUR", "lunch US$12", 12, "EUR", "USD"],
+    ["es", ["EUR", "MXN"], false, "MXN", "tacos 120 pesos", 120, "MXN", null],
+    ["es", ["VND"], false, "EUR", "gasolina 40,50 € el lunes", 40.5, "VND", "EUR"],
+    ["pt", ["EUR", "BRL"], false, "BRL", "uber R$ 50 ontem", 50, "BRL", null],
+    ["fr", ["EUR"], false, "EUR", "loyer 1 250 €", 1250, "EUR", null],
+    ["fr", ["CHF"], false, "CHF", "pain 3 euros", 3, "CHF", "EUR"],
+    ["de", ["EUR", "CHF"], false, "CHF", "Mittagessen 18,50 Franken", 18.5, "CHF", null],
+    ["ja", ["USD", "JPY"], false, "JPY", "昨日のランチ８５０円", 850, "JPY", null],
+    ["ja", ["JPY"], false, "JPY", "coffee $4.50 昨日", 4.5, "JPY", "USD"]
+  ]
+}

@@ -9,6 +9,31 @@
     "Giải trí": ["karaoke", "steam", "playstation", "airbnb", "booking"],
     "Đầu tư": ["bitcoin", "crypto", "etf"]
   },
+  "currencies": [
+    ["r\\$|reais|real|pila|brl", ["BRL"]],
+    ["us\\$|usd", ["USD"]],
+    ["mx\\$|mxn", ["MXN"]],
+    ["ar\\$|ars", ["ARS"]],
+    ["cl\\$|clp", ["CLP"]],
+    ["co\\$|cop", ["COP"]],
+    ["au?\\$|aud", ["AUD"]],
+    ["ca?\\$|cad", ["CAD"]],
+    ["nz\\$|nzd", ["NZD"]],
+    ["hk\\$|hkd", ["HKD"]],
+    ["s\\$|sgd", ["SGD"]],
+    ["nt\\$|twd", ["TWD"]],
+    ["\\$", ["USD", "CAD", "AUD", "NZD", "SGD", "HKD", "TWD", "MXN", "ARS", "CLP", "COP"]],
+    ["dollars?|d[oó]lar(?:es)?|bucks?", ["USD", "CAD", "AUD", "NZD", "SGD", "HKD"]],
+    ["pesos?", ["MXN", "ARS", "CLP", "COP", "PHP"]],
+    ["s/\\.?|soles|pen", ["PEN"]],
+    ["€|euros?|euronen|eur|balles|pavos", ["EUR"]],
+    ["£|pounds?|quid|gbp", ["GBP", "EGP"]],
+    ["円", ["JPY"]],
+    ["¥", ["JPY", "CNY"]],
+    ["₹", ["INR"]],
+    ["francs?|franken|chf", ["CHF"]],
+    ["đồng|dong|đ|vnd", ["VND"]]
+  ],
   "es": {
     "debts": [
       ["^(\\p{L}+(?:\\s+\\p{L}+){0,3}?)\\s+me\\s+prest[óo](?:\\s+(?:por|para)\\s.*)?$", "Đi vay"],

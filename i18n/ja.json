@@ -1723,6 +1723,7 @@
     "due in {0, plural, one{# day} other{# days}}": "{0, plural, other{#日後が期日}}",
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{本日が期日} =1{明日が期日} other{#日後が期日}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{今日} =1{明日} other{#日後}}",
-    "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, other{過去#か月の平均}}"
+    "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, other{過去#か月の平均}}",
+    "Converted from {0} at a reference rate.": "{0}から参考レートで換算しました。"
   }
 }

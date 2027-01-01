@@ -52,7 +52,8 @@ này không crash, chỉ âm thầm ra số vô lý.
 
 Có một API tỉ giá (`GET /api/exchange-rates`, xem `DDD.ExchangeRates`) nhưng nó **chỉ để gợi ý số
 tiền lúc nhập liệu** (`showCurrencyConverterSheet` bên app) — người dùng gõ một loại tiền khác, app
-điền sẵn số đã quy đổi vào ô Số tiền để họ tự sửa tiếp. Không nơi nào khác được gọi API này để tính
+điền sẵn số đã quy đổi vào ô Số tiền để họ tự sửa tiếp. Ghi nhanh cũng dùng nó khi câu nói loại tiền mà người
+dùng không có ví ("40 €"): hiện số đã quy đổi để xem trước, chưa có tỉ giá thì không cho lưu. Không nơi nào khác được gọi API này để tính
 lại số dư/tổng đã lưu; quy tắc "không cộng hai loại tiền" ở trên vẫn giữ nguyên.
 
 **Giao dịch tương lai không tính vào "đã chi".** Người dùng ghi trước giao dịch của tháng sau là
@@ -154,7 +155,7 @@ cho cả ba dự án. Thêm hay đổi một câu tiếng Anh thì `node i18n/bu
 sửa tay các file đó), cuối cùng `flutter gen-l10n`. Thiếu câu nào thì câu đó hiện tiếng Anh và `yarn test` bên web báo đỏ.
 
 Ghi nhanh hiểu tiếng Việt, Anh, Tây Ban Nha, Bồ Đào Nha, Pháp, Đức, Nhật. Từ vựng của năm tiếng sau nằm ở
-`i18n/quick-entry/languages.json`, câu thử ở `cases.json` cạnh đó; app và web đọc chung hai file này. Thêm thứ tiếng thì thêm vào hai file,
+`i18n/quick-entry/languages.json`, câu thử ở `cases.json` và `currency-cases.json` (chọn ví theo loại tiền) cạnh đó; app và web đọc chung hai file này. Thêm thứ tiếng thì thêm vào hai file,
 chạy `node i18n/build.mjs`, và đổi câu ví dụ trong `i18n/<mã>.json` sang thứ tiếng đó.
 
 Mỗi câu phải viết trọn, đừng ghép từ mảnh đã dịch ("hạn " + "sau 2 ngày"): tiếng khác đảo trật tự và chia từ khác. Câu có số đếm thì

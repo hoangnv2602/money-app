@@ -642,6 +642,7 @@
   "The transaction was saved, but {0, plural, one{# photo} other{# photos}} couldn't be sent. Open the transaction again to add them.": "حُفظت المعاملة، لكن تعذر إرسال {0, plural, zero{# صورة} one{صورة واحدة} two{صورتين} few{# صور} many{# صورة} other{# صورة}}. يُرجى فتح المعاملة مجددًا لإضافتها.",
   "Transaction added.": "تمت إضافة المعاملة.",
   "Copy": "نسخ",
+  "Converted from {0} at a reference rate.": "تم التحويل من {0} بسعر صرف مرجعي.",
   "Borrower or lender": "المقترض أو المقرض",
   "Due date (optional)": "تاريخ الاستحقاق (اختياري)",
   "This date is in the future, so it isn't counted in your balance or budgets yet.": "هذا التاريخ في المستقبل، لذا لا تُحتسب في رصيدك أو ميزانياتك بعد.",

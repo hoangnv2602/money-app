@@ -642,6 +642,7 @@
   "The transaction was saved, but {0, plural, one{# photo} other{# photos}} couldn't be sent. Open the transaction again to add them.": "Transakcia sa uložila, ale nepodarilo sa odoslať {0, plural, one{# fotku} few{# fotky} many{# fotky} other{# fotiek}}. Otvorte transakciu znova a pridajte ich.",
   "Transaction added.": "Transakcia pridaná.",
   "Copy": "Kopírovať",
+  "Converted from {0} at a reference rate.": "Prepočítané z {0} podľa orientačného kurzu.",
   "Borrower or lender": "Dlžník alebo veriteľ",
   "Due date (optional)": "Splatnosť (nepovinné)",
   "This date is in the future, so it isn't counted in your balance or budgets yet.": "Tento dátum je v budúcnosti, takže sa transakcia zatiaľ nepočíta do zostatku ani rozpočtov.",

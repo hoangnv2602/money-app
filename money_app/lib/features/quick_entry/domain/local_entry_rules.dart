@@ -101,7 +101,7 @@ class LocalEntryRules {
               code,
         ]);
 
-  String _without(String text, Match match) =>
+  String without(String text, Match match) =>
       text.replaceRange(match.start, match.end, language.joined ? '' : ' ');
 
   /// Câu đã bỏ ngày và ngày đọc được, null khi không thấy ngày. [calendarDay] trả null nếu ngày không có thật.
@@ -113,18 +113,18 @@ class LocalEntryRules {
     required DateTime? Function(int day, int month, String? year) calendarDay,
   }) {
     for (final (pattern, days) in _days) {
-      if (pattern.firstMatch(text) case final match?) return (_without(text, match), daysAgo(days));
+      if (pattern.firstMatch(text) case final match?) return (without(text, match), daysAgo(days));
     }
 
     if (_weekday.firstMatch(text) case final match?) {
       final weekday = _firstGroup(match, 2, 7);
       final days = (now.weekday - weekday) % 7;
       final isLast = match.group(1) != null || match.group(9) != null;
-      return (_without(text, match), daysAgo(days == 0 && isLast ? 7 : days));
+      return (without(text, match), daysAgo(days == 0 && isLast ? 7 : days));
     }
 
     final (match, date) = _calendar(text, monthFirst, calendarDay);
-    return match == null || date == null ? null : (_without(text, match), date);
+    return match == null || date == null ? null : (without(text, match), date);
   }
 
   (Match?, DateTime?) _calendar(
@@ -152,7 +152,7 @@ class LocalEntryRules {
       [for (var i = 0; i < count; i++) i].firstWhere((i) => match.group(from + i) != null) + 1;
 
   /// [number] đọc "1.250" và "12,5". Trả null khi câu không có đơn vị nào của thứ tiếng này.
-  (String, double)? takeAmount(String text, double Function(String text, bool isScaled) number) {
+  (Match, double)? takeAmount(String text, double Function(String text, bool isScaled) number) {
     if (language.joined) return _takeJapaneseAmount(text);
     final match = _amount.allMatches(text).lastOrNull;
     if (match == null) return null;
@@ -161,19 +161,19 @@ class LocalEntryRules {
         ? 1000
         : _scales.where((item) => item.$1.hasMatch(unit)).firstOrNull?.$2 ?? 1;
     final amount = number(match.group(1)!, scale > 1) * scale + int.parse(match.group(2) ?? '0') / 100;
-    return (_without(text, match), (amount * 100).round() / 100);
+    return (match, amount);
   }
 
-  (String, double)? _takeJapaneseAmount(String text) {
+  (Match, double)? _takeJapaneseAmount(String text) {
     final all = _japaneseAmount.allMatches(text).toList();
     final match =
         all.where((m) => m.group(1) != null || m.group(3) != null || m.group(6) != null).lastOrNull ??
             all.lastOrNull;
-    if (match == null) return (text, 0);
+    if (match == null) return null;
     double number(String? part) => double.parse((part ?? '0').replaceAll(',', ''));
     final scale = switch (match.group(3)) { '万' => 10000, '千' => 1000, _ => 1 };
     // "1万5" là một vạn rưỡi.
     final restScale = match.group(5) != null ? 1000 : (match.group(4)?.length == 1 ? scale / 10 : 1);
-    return (_without(text, match), number(match.group(2)) * scale + number(match.group(4)) * restScale);
+    return (match, number(match.group(2)) * scale + number(match.group(4)) * restScale);
   }
 }

@@ -77,10 +77,10 @@ const dartValue = (value) =>
   : Array.isArray(value) ? `[${value.map(dartValue).join(", ")}]`
   : typeof value === "object" ? `{${Object.entries(value).map(([key, item]) => `${dartText(key)}: ${dartValue(item)}`).join(", ")}}`
   : String(value)
-const { common, ...quickLanguages } = quickEntry
+const { common, currencies: typedCurrencies, ...quickLanguages } = quickEntry
 writeFileSync(
   join(ROOT, "money_app/lib/features/quick_entry/domain/quick_entry_languages.dart"),
-  `// Sinh bởi i18n/build.mjs từ i18n/quick-entry/languages.json, đừng sửa tay.\n// dart format off\nimport 'quick_entry_language.dart';\n\n/// Tên hãng, từ dùng chung cho mọi thứ tiếng dưới đây.\nconst quickEntryCommonKeywords = <String, List<String>>${dartValue(common)};\n\nconst quickEntryLanguages = <String, QuickEntryLanguage>{\n${Object.entries(quickLanguages)
+  `// Sinh bởi i18n/build.mjs từ i18n/quick-entry/languages.json, đừng sửa tay.\n// dart format off\nimport 'quick_entry_language.dart';\n\n/// Tên hãng, từ dùng chung cho mọi thứ tiếng dưới đây.\nconst quickEntryCommonKeywords = <String, List<String>>${dartValue(common)};\n\n/// Ký hiệu hay tên gọi, và những loại tiền nó có thể là. Dòng trên xét trước.\nconst quickEntryCurrencies = <(String, List<String>)>[${typedCurrencies.map(([pattern, codes]) => `(${dartText(pattern)}, ${dartValue(codes)})`).join(", ")}];\n\nconst quickEntryLanguages = <String, QuickEntryLanguage>{\n${Object.entries(quickLanguages)
     .map(([code, { debts, ...rest }]) => {
       const fields = Object.entries(rest).filter(([, value]) => value !== "").map(([name, value]) => `    ${name}: ${dartValue(value)},`)
       return `  '${code}': QuickEntryLanguage(\n    debts: [${debts.map(([pattern, name]) => `(${dartText(pattern)}, ${dartText(name)})`).join(", ")}],\n${fields.join("\n")}\n  ),`

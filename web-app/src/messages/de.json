@@ -642,6 +642,7 @@
   "The transaction was saved, but {0, plural, one{# photo} other{# photos}} couldn't be sent. Open the transaction again to add them.": "Die Buchung wurde gespeichert, aber {0, plural, one{# Foto konnte} other{# Fotos konnten}} nicht gesendet werden. Öffne die Buchung erneut, um sie hinzuzufügen.",
   "Transaction added.": "Buchung hinzugefügt.",
   "Copy": "Kopieren",
+  "Converted from {0} at a reference rate.": "Umgerechnet von {0} zu einem Referenzkurs.",
   "Borrower or lender": "Schuldner oder Gläubiger",
   "Due date (optional)": "Fälligkeitsdatum (optional)",
   "This date is in the future, so it isn't counted in your balance or budgets yet.": "Dieses Datum liegt in der Zukunft und zählt daher noch nicht zu Saldo und Budgets.",

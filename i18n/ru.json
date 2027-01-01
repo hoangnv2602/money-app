@@ -1723,6 +1723,7 @@
     "due in {0, plural, one{# day} other{# days}}": "срок через {0, plural, one{# день} few{# дня} many{# дней} other{# дня}}",
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{срок сегодня} one{срок через # день} few{срок через # дня} many{срок через # дней} other{срок через # дня}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{сегодня} one{через # день} few{через # дня} many{через # дней} other{через # дня}}",
-    "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Среднее за предыдущий # месяц} few{Среднее за предыдущие # месяца} many{Среднее за предыдущие # месяцев} other{Среднее за предыдущие # месяца}}"
+    "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Среднее за предыдущий # месяц} few{Среднее за предыдущие # месяца} many{Среднее за предыдущие # месяцев} other{Среднее за предыдущие # месяца}}",
+    "Converted from {0} at a reference rate.": "Пересчитано из {0} по справочному курсу."
   }
 }

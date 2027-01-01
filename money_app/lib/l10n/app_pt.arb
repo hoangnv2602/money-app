@@ -404,6 +404,7 @@
   "applyAction": "Aplicar",
   "checkRateAction": "Ver cotação",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "Convertido de {amount} por uma taxa de referência.",
   "convertHelperNote": "É só uma sugestão ao digitar o valor: não é aplicada automaticamente aos saldos ou totais.",
   "insightWeekTitle": "Esta semana vs. semana passada",
   "insightMonthTitle": "Este mês vs. mês passado",

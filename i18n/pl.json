@@ -1723,6 +1723,7 @@
     "due in {0, plural, one{# day} other{# days}}": "termin za {0, plural, one{# dzień} few{# dni} many{# dni} other{# dnia}}",
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{termin dziś} =1{termin jutro} few{termin za # dni} many{termin za # dni} other{termin za # dnia}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{dzisiaj} =1{jutro} few{za # dni} many{za # dni} other{za # dnia}}",
-    "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Średnia z poprzedniego miesiąca} few{Średnia z poprzednich # miesięcy} many{Średnia z poprzednich # miesięcy} other{Średnia z poprzednich # miesiąca}}"
+    "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Średnia z poprzedniego miesiąca} few{Średnia z poprzednich # miesięcy} many{Średnia z poprzednich # miesięcy} other{Średnia z poprzednich # miesiąca}}",
+    "Converted from {0} at a reference rate.": "Przeliczono z {0} po kursie orientacyjnym."
   }
 }

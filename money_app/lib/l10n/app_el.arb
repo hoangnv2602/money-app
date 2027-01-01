@@ -404,6 +404,7 @@
   "applyAction": "Εφαρμογή",
   "checkRateAction": "Έλεγχος ισοτιμίας",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "Μετατροπή από {amount} με ενδεικτική ισοτιμία.",
   "convertHelperNote": "Απλή πρόταση για τη συμπλήρωση του ποσού. Δεν εφαρμόζεται αυτόματα σε υπόλοιπα ή σύνολα.",
   "insightWeekTitle": "Αυτή η εβδομάδα και η προηγούμενη",
   "insightMonthTitle": "Αυτός ο μήνας και ο προηγούμενος",

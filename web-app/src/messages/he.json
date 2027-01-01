@@ -642,6 +642,7 @@
   "The transaction was saved, but {0, plural, one{# photo} other{# photos}} couldn't be sent. Open the transaction again to add them.": "התנועה נשמרה, אבל לא ניתן היה לשלוח {0, plural, one{תמונה אחת} two{שתי תמונות} other{# תמונות}}. יש לפתוח שוב את התנועה כדי להוסיף.",
   "Transaction added.": "התנועה נוספה.",
   "Copy": "העתקה",
+  "Converted from {0} at a reference rate.": "הומר מ-{0} לפי שער ייחוס.",
   "Borrower or lender": "לווה או מלווה",
   "Due date (optional)": "תאריך פירעון (לא חובה)",
   "This date is in the future, so it isn't counted in your balance or budgets yet.": "התאריך הזה עתידי, לכן התנועה עדיין לא נספרת ביתרה או בתקציבים.",

@@ -404,6 +404,7 @@
   "applyAction": "Применить",
   "checkRateAction": "Узнать курс",
   "convertResultLabel": "≈ {amount} {currency}",
+  "convertedFromNote": "Пересчитано из {amount} по справочному курсу.",
   "convertHelperNote": "Это только подсказка при вводе суммы: к балансам и итогам она автоматически не применяется.",
   "insightWeekTitle": "Эта неделя и прошлая",
   "insightMonthTitle": "Этот месяц и прошлый",

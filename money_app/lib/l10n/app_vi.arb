@@ -650,6 +650,10 @@
   "@convertResultLabel": {
     "placeholders": {"amount": {"type": "String"}, "currency": {"type": "String"}}
   },
+  "convertedFromNote": "Quy đổi từ {amount} theo tỉ giá tham khảo.",
+  "@convertedFromNote": {
+    "placeholders": {"amount": {"type": "String"}}
+  },
   "convertHelperNote": "Chỉ để gợi ý số tiền lúc nhập, không tự quy đổi vào số dư hay tổng.",
 
   "insightWeekTitle": "Tuần này so với tuần trước",

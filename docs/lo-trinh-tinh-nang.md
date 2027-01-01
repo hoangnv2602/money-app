@@ -25,6 +25,13 @@ nhập và xuất file, chế độ du lịch, ngày bắt đầu tháng, đăng
 tháng/quý/năm/khoảng tự chọn, báo cáo từng danh mục, gộp và sắp xếp danh mục, bật/tắt danh mục theo ví,
 sao chép và xoá nhiều giao dịch, phí chuyển tiền, quy đổi tiền khi nhập, gợi ý danh mục, sắp xếp ví, ghi nhanh.
 
-## Phải hỏi trước khi làm
+## Đợt 6: AI và ngân hàng
 
-Cần dịch vụ ngoài hoặc tốn phí: quét hoá đơn, trợ lý AI, đọc thông báo ngân hàng, liên kết ngân hàng.
+| Tính năng | App | Web | Cần gì mới chạy |
+|---|---|---|---|
+| Quét hoá đơn | có | có | `Ai__ApiKey` ở máy chủ, gói Premium, người dùng đồng ý |
+| Trợ lý AI | có | có | như trên |
+| Liên kết ngân hàng | có | có | gói Premium, tài khoản SePay của người dùng, API có địa chỉ công khai |
+| Đọc thông báo ngân hàng | chỉ Android | không | quyền đọc thông báo; phải khai báo với Google Play |
+
+iPhone không cho app đọc thông báo của app khác, nên ở đó chỉ có cách liên kết.

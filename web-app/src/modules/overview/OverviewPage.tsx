@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query"
 import Link from "next/link"
+import { BankWaiting } from "@/modules/bank"
 import { BillsDue } from "@/modules/recurring"
 import { BudgetRow, useBudgets } from "@/modules/budgets"
 import { CategoryIcon, useCategories } from "@/modules/categories"
@@ -126,6 +127,7 @@ export function OverviewPage() {
           <TotalBalance />
           <Invitations />
           <BillsDue />
+          <BankWaiting />
           <WalletsSection />
 
           <Section title="Chi tiêu nhiều nhất" action={<More href={`/reports?month=${monthKey(month)}`}>Xem báo cáo</More>}>

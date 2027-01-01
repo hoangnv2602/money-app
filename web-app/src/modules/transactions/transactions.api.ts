@@ -79,6 +79,9 @@ export interface TransactionDraft {
   eventId?: string
   billId?: string
   billDueDate?: string
+  date?: string
+  /** Khoản ngân hàng báo mà giao dịch này ghi lại; lưu xong thì gỡ khỏi danh sách chờ. */
+  bankTransactionId?: string
 }
 
 export function titleOf(tx: Transaction): string {
@@ -129,9 +132,24 @@ export const photoPath = (transactionId: string, photoId: string) => `/transacti
 
 /** `newId` sinh một lần cho mỗi lần mở form: bấm Lưu lại sau khi mạng chập chờn không ra hai khoản. */
 export const useSaveTransaction = () =>
-  useWrite(async ({ id, newId, input, photos = [] }: { id?: string; newId: string; input: TransactionInput; photos?: NewPhoto[] }) => {
+  useWrite(async ({
+    id,
+    newId,
+    input,
+    photos = [],
+    bankTransactionId,
+  }: {
+    id?: string
+    newId: string
+    input: TransactionInput
+    photos?: NewPhoto[]
+    bankTransactionId?: string
+  }) => {
     if (id) await http.put(`/transactions/${id}`, input)
     else await http.post("/transactions", { id: newId, ...input })
+
+    // Gỡ hỏng thì khoản đó còn nằm trong danh sách chờ, người dùng bấm Bỏ qua được.
+    if (bankTransactionId) await http.post(`/bank-links/transactions/${bankTransactionId}/handled`, undefined).catch(() => {})
 
     // Giao dịch đã ghi rồi: ảnh hỏng thì nói riêng, đừng để form báo là chưa lưu được.
     const sent = await Promise.allSettled(photos.map((photo) => http.putBlob(photoPath(id ?? newId, photo.id), photo.blob)))

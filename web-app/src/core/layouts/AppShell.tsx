@@ -1,11 +1,12 @@
 "use client"
 
-import { Bell, CalendarClock, ChartColumn, ChartPie, Crown, HandCoins, LayoutDashboard, LogOut, Luggage, Menu, Moon, Plus, ReceiptText, Repeat, Settings, Sun, Tags, Target, WalletMinimal } from "lucide-react"
+import { Bell, CalendarClock, ChartColumn, ChartPie, Crown, HandCoins, Landmark, LayoutDashboard, LogOut, Luggage, Menu, Moon, Plus, ReceiptText, Repeat, Settings, Sparkles, Sun, Tags, Target, WalletMinimal } from "lucide-react"
 import { useTheme } from "next-themes"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, type ReactNode } from "react"
 import { APP_NAME } from "@/configs/constants"
+import { useAssistantStatus } from "@/modules/assistant"
 import { useLogout } from "@/modules/auth"
 import { TransactionDialogProvider, useTransactionDialog } from "@/modules/transactions"
 import { useAuthStatus, useSessionUser } from "@/shared/lib/session"
@@ -23,6 +24,8 @@ const NAV = [
 /** Thanh dưới của màn hẹp chỉ đủ chỗ cho bốn mục, nên các mục này nằm trong nút menu ở thanh trên. */
 const MORE = [
   { href: "/reports", label: "Báo cáo", icon: ChartColumn },
+  { href: "/assistant", label: "Trợ lý AI", icon: Sparkles },
+  { href: "/bank", label: "Từ ngân hàng", icon: Landmark },
   { href: "/bills", label: "Hoá đơn", icon: CalendarClock },
   { href: "/recurring", label: "Định kỳ", icon: Repeat },
   { href: "/debts", label: "Sổ nợ", icon: HandCoins },
@@ -33,6 +36,12 @@ const MORE = [
   { href: "/premium", label: "Gói Premium", icon: Crown },
   { href: "/settings", label: "Cài đặt", icon: Settings },
 ]
+
+/** Máy chủ chưa bật AI thì không hiện lối vào trợ lý. */
+function useMore() {
+  const available = useAssistantStatus().data?.isAvailable
+  return available ? MORE : MORE.filter(({ href }) => href !== "/assistant")
+}
 
 function ThemeButton() {
   const { resolvedTheme, setTheme } = useTheme()
@@ -55,6 +64,7 @@ function LogoutButton() {
 }
 
 function Sidebar() {
+  const more = useMore()
   const pathname = usePathname()
   const user = useSessionUser()
   const { openNew } = useTransactionDialog()
@@ -66,7 +76,7 @@ function Sidebar() {
         <Plus /> Thêm giao dịch
       </Button>
       <nav aria-label="Menu chính" className="-mx-1 flex flex-1 flex-col gap-1 overflow-y-auto px-1">
-        {[...NAV, ...MORE].map(({ href, label, icon: Icon }) => {
+        {[...NAV, ...more].map(({ href, label, icon: Icon }) => {
           const active = pathname.startsWith(href)
           return (
             <Link
@@ -97,6 +107,7 @@ function Sidebar() {
 
 /** Màn hình hẹp: menu xuống dưới như app, nút thêm ở giữa. */
 function MobileBars() {
+  const more = useMore()
   const pathname = usePathname()
   const router = useRouter()
   const { openNew } = useTransactionDialog()
@@ -120,7 +131,7 @@ function MobileBars() {
           <OptionMenu
             label="Các mục khác"
             trigger={<Menu className="size-5" />}
-            options={MORE.map(({ href, label, icon: Icon }) => ({ label, icon: <Icon />, onSelect: () => router.push(href) }))}
+            options={more.map(({ href, label, icon: Icon }) => ({ label, icon: <Icon />, onSelect: () => router.push(href) }))}
           />
         </span>
       </header>

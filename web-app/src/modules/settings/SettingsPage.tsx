@@ -4,6 +4,7 @@ import { ChevronRight, Download, FileUp, UserRound } from "lucide-react"
 import { useTheme } from "next-themes"
 import Link from "next/link"
 import type { ReactNode } from "react"
+import { ConsentSetting } from "@/modules/assistant"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Section } from "@/shared/components/states"
 import { setMonthStart, useMonthStart } from "@/shared/lib/monthStart"
@@ -74,6 +75,7 @@ export function SettingsPage() {
             <p className="text-xs text-muted">Hai cài đặt này chỉ lưu trên trình duyệt đang dùng.</p>
           </Card>
         </Section>
+        <ConsentSetting />
         <Section title="Dữ liệu">
           <Card className="p-2">
             <LinkRow href="/settings/import" icon={<FileUp />} label="Nhập từ file" hint="Chuyển giao dịch từ app khác hoặc bảng tính vào đây" />

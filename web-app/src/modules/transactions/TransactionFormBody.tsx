@@ -5,6 +5,7 @@ import { Copy } from "lucide-react"
 import { useMemo, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
+import { ReceiptReader, type Receipt } from "@/modules/assistant"
 import { useCategoryOptions, type Category } from "@/modules/categories"
 import { isFinished, useEvents, useTravelEvent } from "@/modules/events"
 import { canWrite, isShared, type Wallet } from "@/modules/wallets"
@@ -69,7 +70,7 @@ export function TransactionFormBody({
   const save = useSaveTransaction()
   const [newId] = useState(() => crypto.randomUUID())
   const [photos, setPhotos] = useState<NewPhoto[]>([])
-  const [openedAt] = useState(() => (existing ? new Date(existing.transactionDate) : new Date()))
+  const [openedAt] = useState(() => new Date(existing?.transactionDate ?? draft?.date ?? Date.now()))
 
   const travel = useTravelEvent()
   const travelId = !existing && travel && initialWallet && !isShared(initialWallet) && (!travel.walletId || travel.walletId === initialWallet.id) ? travel.id : ""
@@ -128,6 +129,28 @@ export function TransactionFormBody({
     setValue("categoryId", category?.id ?? "", category && options)
   }
 
+  const fillFromReceipt = (receipt: Receipt, photo: Blob) => {
+    const options = { shouldDirty: true, shouldValidate: true }
+    const match = (item?: Wallet) => !receipt.currency || item?.currency === receipt.currency
+    const nextWallet = match(wallet) ? wallet : usable.find(match)
+    const { amount, currency, merchant } = receipt
+
+    setPhotos((current) => [...current, { id: crypto.randomUUID(), blob: photo }])
+    setValue("tab", "expense")
+    setValue("counterparty", "")
+    if (receipt.date) setValue("date", receipt.date, options)
+    if (nextWallet) setValue("walletId", nextWallet.id, options)
+    const category = categories.find((c) => c.id === receipt.categoryId)
+    setValue("categoryId", category && fits(category, "expense", nextWallet ?? wallet) ? category.id : "", options)
+
+    // Điền 12 đô vào ví VND là sai hàng chục nghìn lần mà nhìn qua không thấy, nên chỉ để ở ghi chú.
+    const foreign = amount && !nextWallet
+    setValue("amount", amount && nextWallet ? String(amount) : "", options)
+    setValue("note", [merchant, foreign && `${amount} ${currency}`].filter(Boolean).join(" · "), options)
+    if (foreign) toast.warning(`Hoá đơn tính bằng ${currency} nhưng bạn không có ví ${currency}. Hãy nhập số đã quy đổi.`)
+    else if (!amount) toast.warning("Không đọc rõ số tiền trên hoá đơn. Bạn nhập giúp số tiền nhé.")
+  }
+
   const dropUnfitCategory = (nextTab: Tab, nextWallet?: Wallet) => {
     const current = categories.find((c) => c.id === categoryId)
     if (current && !fits(current, nextTab, nextWallet)) setValue("categoryId", "")
@@ -146,6 +169,7 @@ export function TransactionFormBody({
         id: existing?.id,
         newId,
         photos,
+        bankTransactionId: draft?.bankTransactionId,
         input: {
           walletId: form.walletId,
           categoryId: category.id,
@@ -195,6 +219,7 @@ export function TransactionFormBody({
         )
       }
     >
+        {quick && <ReceiptReader onRead={fillFromReceipt} />}
         {quick && (
           <QuickEntryLine
             currency={wallet?.currency ?? "VND"}

@@ -123,6 +123,7 @@ export const http = {
   },
   post: async <T>(path: string, body: unknown, options?: Pick<Options, "auth">) =>
     (await request(path, { method: "POST", body, ...options }))?.data as T,
+  postBlob: async <T>(path: string, blob: Blob) => (await request(path, { method: "POST", blob }))?.data as T,
   put: async <T>(path: string, body: unknown) => (await request(path, { method: "PUT", body }))?.data as T,
   putBlob: async (path: string, blob: Blob) => {
     await requestRaw(path, { method: "PUT", blob })

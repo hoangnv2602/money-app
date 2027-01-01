@@ -67,3 +67,8 @@ Loại tiền của giao dịch nằm ở **ví**, không có trong `Transaction
 phải qua `resizePhoto`. Giao dịch mới thì gửi ảnh sau khi giao dịch đã lưu; ảnh hỏng thì báo riêng, không báo là chưa lưu.
 
 Mã QR chuyển khoản do server dựng sẵn (`qrContent`), ở đây chỉ vẽ. Đừng dùng dịch vụ tạo QR bên ngoài.
+
+- Mọi chỗ gửi dữ liệu cho AI phải qua `useAiGate()`: nó kiểm gói và hỏi đồng ý trước. Máy chủ chưa bật AI thì mọi lối vào tự ẩn.
+- Khoản ngân hàng báo (`modules/bank/`) chỉ thành giao dịch khi người dùng bấm Ghi vào sổ: `openNew({ bankTransactionId })`, lưu xong mới
+  gỡ khỏi danh sách chờ. Đọc thông báo của app ngân hàng chỉ có ở app Android.
+- Đừng viết `useEffect(() => el.scrollIntoView())`: trình duyệt mới trả về Promise, React tưởng là hàm dọn dẹp và trang vỡ.

@@ -9,6 +9,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Anthropic" />
     <PackageReference Include="BCrypt.Net-Next" />
     <PackageReference Include="FirebaseAdmin" />
     <PackageReference Include="Google.Apis.Auth" />

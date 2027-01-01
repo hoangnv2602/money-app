@@ -1,5 +1,7 @@
 using DDD.AdminUsers;
+using DDD.Assistant;
 using DDD.Auth;
+using DDD.BankLinks;
 using DDD.Budgets;
 using DDD.Categories;
 using DDD.Common;
@@ -44,6 +46,9 @@ public class AppDbContext : DbContext
     public DbSet<PasswordResetToken> PasswordResetTokens { get; set; } = null!;
     public DbSet<EmailVerificationCode> EmailVerificationCodes { get; set; } = null!;
     public DbSet<CustomerDevice> CustomerDevices { get; set; } = null!;
+    public DbSet<AiUsage> AiUsages { get; set; } = null!;
+    public DbSet<BankLink> BankLinks { get; set; } = null!;
+    public DbSet<BankTransaction> BankTransactions { get; set; } = null!;
 
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
@@ -104,5 +109,9 @@ public class AppDbContext : DbContext
 
         // Ví đã xoá thì lời mời và quyền xem chung cũng hết hiệu lực.
         modelBuilder.Entity<WalletShare>().HasQueryFilter(s => s.Wallet!.DeletedAt == null);
+
+        // Khoá của ví đã xoá không được nhận thêm biến động số dư.
+        modelBuilder.Entity<BankLink>().HasQueryFilter(l => l.Wallet!.DeletedAt == null);
+        modelBuilder.Entity<BankTransaction>().HasQueryFilter(t => t.BankLink!.Wallet!.DeletedAt == null);
     }
 }

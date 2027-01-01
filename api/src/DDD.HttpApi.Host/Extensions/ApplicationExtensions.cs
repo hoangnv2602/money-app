@@ -1,6 +1,8 @@
 using DDD.Abstractions;
 using DDD.AdminUsers;
+using DDD.Assistant;
 using DDD.Auth;
+using DDD.BankLinks;
 using DDD.Budgets;
 using DDD.Categories;
 using DDD.Common;
@@ -61,6 +63,9 @@ public static class ApplicationExtensions
         services.AddScoped<IPushDispatchService, PushDispatchService>();
         services.AddScoped<IExchangeRateService, ExchangeRateService>();
         services.AddScoped<ICurrencyService, CurrencyService>();
+        services.AddScoped<AssistantTools>();
+        services.AddScoped<IAssistantService, AssistantService>();
+        services.AddScoped<IBankLinkService, BankLinkService>();
 
         return services;
     }

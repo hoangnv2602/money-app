@@ -38,6 +38,9 @@ public class Customer
     public bool IsActive { get; set; } = true;
     public bool EmailVerified { get; set; } = false;
 
+    /// <summary>Lúc đồng ý gửi dữ liệu cho dịch vụ AI; null là chưa đồng ý hoặc đã rút lại.</summary>
+    public DateTime? AiConsentAt { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
 

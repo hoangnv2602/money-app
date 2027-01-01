@@ -132,6 +132,11 @@ public static class InfrastructureExtensions
         services.AddSingleton(googleAuthOptions);
         services.AddSingleton<IGoogleAuthVerifier, GoogleAuthVerifier>();
 
+        var aiOptions = new AiOptions();
+        configuration.GetSection(AiOptions.SectionName).Bind(aiOptions);
+        services.AddSingleton(aiOptions);
+        services.AddSingleton<IAiClient, ClaudeClient>();
+
         // Tỉ giá quy đổi: open.er-api.com miễn phí, không cần key. Cache nằm trong
         // ExchangeRateProvider vì nguồn chỉ cập nhật khoảng 1 lần/ngày.
         services.AddMemoryCache();

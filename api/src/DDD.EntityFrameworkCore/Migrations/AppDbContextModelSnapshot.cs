@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101012700_BankAccountBankBin";
+    public override string LastMigrationId => "20270101025857_AssistantAndBankLinks";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -80,6 +80,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("RoleId");
 
                 b.ToTable("Admins");
+            });
+
+        modelBuilder.Entity("DDD.Assistant.AiUsage", b =>
+            {
+                b.Property<Guid>("CustomerId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateOnly>("Day")
+                    .HasColumnType("date");
+
+                b.Property<int>("Feature")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Count")
+                    .HasColumnType("integer");
+
+                b.HasKey("CustomerId", "Day", "Feature");
+
+                b.ToTable("AiUsages");
             });
 
         modelBuilder.Entity("DDD.Auth.EmailVerificationCode", b =>
@@ -195,6 +214,82 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("RefreshTokens");
+            });
+
+        modelBuilder.Entity("DDD.BankLinks.BankLink", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("KeyHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTime?>("LastReceivedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("WalletId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("KeyHash")
+                    .IsUnique();
+
+                b.HasIndex("WalletId")
+                    .IsUnique();
+
+                b.ToTable("BankLinks");
+            });
+
+        modelBuilder.Entity("DDD.BankLinks.BankTransaction", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<decimal>("Amount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<Guid>("BankLinkId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("BankName")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("ExternalId")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTime?>("HandledAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("IsIncome")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTime>("OccurredAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BankLinkId", "ExternalId")
+                    .IsUnique();
+
+                b.ToTable("BankTransactions");
             });
 
         modelBuilder.Entity("DDD.Budgets.Budget", b =>
@@ -437,6 +532,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Address")
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
+
+                b.Property<DateTime?>("AiConsentAt")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("AvatarUrl")
                     .HasMaxLength(255)
@@ -1211,6 +1309,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Role");
             });
 
+        modelBuilder.Entity("DDD.Assistant.AiUsage", b =>
+            {
+                b.HasOne("DDD.Customers.Customer", null)
+                    .WithMany()
+                    .HasForeignKey("CustomerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("DDD.Auth.RefreshToken", b =>
             {
                 b.HasOne("DDD.Devices.CustomerDevice", "CustomerDevice")
@@ -1226,6 +1333,28 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Customer");
 
                 b.Navigation("CustomerDevice");
+            });
+
+        modelBuilder.Entity("DDD.BankLinks.BankLink", b =>
+            {
+                b.HasOne("DDD.Wallets.Wallet", "Wallet")
+                    .WithMany()
+                    .HasForeignKey("WalletId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Wallet");
+            });
+
+        modelBuilder.Entity("DDD.BankLinks.BankTransaction", b =>
+            {
+                b.HasOne("DDD.BankLinks.BankLink", "BankLink")
+                    .WithMany()
+                    .HasForeignKey("BankLinkId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("BankLink");
             });
 
         modelBuilder.Entity("DDD.Budgets.Budget", b =>

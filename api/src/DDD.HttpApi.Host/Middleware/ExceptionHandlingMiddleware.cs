@@ -309,6 +309,18 @@ public class ExceptionHandlingMiddleware
                 "PLAN_LIMIT_REACHED"
             ),
 
+            AiConsentRequiredException consentEx => (
+                HttpStatusCode.Forbidden,
+                consentEx.Message,
+                "AI_CONSENT_REQUIRED"
+            ),
+
+            ServiceUnavailableException unavailableEx => (
+                HttpStatusCode.ServiceUnavailable,
+                unavailableEx.Message,
+                "SERVICE_UNAVAILABLE"
+            ),
+
             KeyNotFoundException => (
                 HttpStatusCode.NotFound,
                 "Không tìm thấy dữ liệu, có thể đã bị xoá.",

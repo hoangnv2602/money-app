@@ -229,3 +229,22 @@ sinh để gửi lại không thành hai ảnh.
 
 Thêm và bỏ ảnh bằng SQL (`array_append`/`array_remove`) và `UpdateAsync` không ghi cột `PhotoIds`: sửa giao dịch cùng lúc với
 thêm ảnh ở máy khác thì không đè mất ảnh. SQL thô không qua `SaveChanges` nên phải tự đóng dấu `UpdatedAt`.
+
+## Trợ lý AI và quét hoá đơn
+
+`Ai__ApiKey` trống là tắt. Chỉ gói Premium dùng được, và phải có `Customer.AiConsentAt` **trước khi** gửi bất cứ gì ra ngoài.
+Ảnh và câu hỏi không lưu, không ghi log. Lượt dùng trừ bằng một câu SQL nguyên tử (`AiUsageRepository.TryTakeAsync`), trừ
+trước khi gọi; đừng tách thành đọc rồi ghi.
+
+`AssistantTools` chỉ đọc, và chỉ đọc dữ liệu của người gọi. AI không tự tính tiền: mọi con số lấy từ service có sẵn. Đừng thêm
+công cụ ghi: ghi chú giao dịch là chữ người khác có thể viết (ví dùng chung), nên AI có thể bị dẫn dụ.
+
+Thử mà không có khoá thật: đặt `Ai__ApiKey` bất kỳ và trỏ `Ai__BaseUrl` vào một máy chủ giả.
+
+## Liên kết ngân hàng
+
+Nhận qua webhook của SePay (`POST /api/bank-links/sepay`). Khoá trong header `Authorization: Apikey` là thứ duy nhất nói
+khoản này của ví nào; DB chỉ giữ SHA-256 của nó nên khoá chỉ hiện một lần. SePay gửi lại nhiều lần, chống trùng bằng chỉ mục
+(`BankLinkId`, `ExternalId`) và khoản đã xử lý thì giữ nguyên `HandledAt`.
+
+Khoản nhận về **không tự thành giao dịch**: người dùng xác nhận ở app hoặc web, lúc đó mới ghi vào sổ.

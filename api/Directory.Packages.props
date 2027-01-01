@@ -43,6 +43,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Bên thứ ba">
+    <PackageVersion Include="Anthropic" Version="13.25.0" />
     <PackageVersion Include="BCrypt.Net-Next" Version="4.1.0" />
     <PackageVersion Include="FirebaseAdmin" Version="3.6.0" />
     <PackageVersion Include="Google.Apis.Auth" Version="1.73.0" />

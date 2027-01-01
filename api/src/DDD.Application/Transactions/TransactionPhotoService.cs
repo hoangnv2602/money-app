@@ -35,7 +35,7 @@ public class TransactionPhotoService : ITransactionPhotoService
             throw new ArgumentException($"Mỗi giao dịch đính kèm được tối đa {MaxPhotos} ảnh.");
         if (content.Length > MaxBytes)
             throw new ArgumentException($"Ảnh không được nặng quá {MaxBytes / 1024 / 1024} MB.");
-        if (ContentTypeOf(content) is null)
+        if (ImageContent.TypeOf(content) is null)
             throw new ArgumentException("Chỉ nhận ảnh JPG, PNG hoặc WebP.");
 
         // File trước, bản ghi sau: ngược lại mà hỏng giữa chừng thì giao dịch trỏ tới ảnh không có.
@@ -56,7 +56,7 @@ public class TransactionPhotoService : ITransactionPhotoService
             ? await _storage.ReadAsync(transactionId, photoId, cancellationToken)
             : null;
 
-        return content is not null && ContentTypeOf(content) is { } type
+        return content is not null && ImageContent.TypeOf(content) is { } type
             ? new TransactionPhotoDto(content, type)
             : throw new KeyNotFoundException("Không tìm thấy ảnh.");
     }
@@ -91,17 +91,4 @@ public class TransactionPhotoService : ITransactionPhotoService
 
     private async Task<Transaction> RequireAsync(Guid id) =>
         await _transactions.GetByIdAsync(id) ?? throw new KeyNotFoundException("Không tìm thấy giao dịch.");
-
-    /// <summary>
-    /// Đọc từ nội dung chứ không tin Content-Type client gửi: file HTML đội lốt ảnh mà trả lại đúng
-    /// kiểu nó tự khai thì chạy được script trên tên miền của API.
-    /// </summary>
-    private static string? ContentTypeOf(ReadOnlySpan<byte> content)
-    {
-        if (content.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xD8, 0xFF])) return "image/jpeg";
-        if (content.StartsWith((ReadOnlySpan<byte>)[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) return "image/png";
-        if (content.Length > 12 && content.StartsWith("RIFF"u8) && content[8..].StartsWith("WEBP"u8)) return "image/webp";
-
-        return null;
-    }
 }

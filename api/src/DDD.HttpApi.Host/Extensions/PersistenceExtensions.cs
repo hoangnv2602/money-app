@@ -1,6 +1,8 @@
 using System.Reflection;
 using DDD.AdminUsers;
+using DDD.Assistant;
 using DDD.Auth;
+using DDD.BankLinks;
 using DDD.Budgets;
 using DDD.Categories;
 using DDD.Currencies;
@@ -58,6 +60,8 @@ public static class PersistenceExtensions
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IWalletRepository, WalletRepository>();
         services.AddScoped<IWalletShareRepository, WalletShareRepository>();
+        services.AddScoped<IAiUsageRepository, AiUsageRepository>();
+        services.AddScoped<IBankLinkRepository, BankLinkRepository>();
         services.AddScoped<ITransactionRepository, TransactionRepository>();
         services.AddScoped<IBudgetRepository, BudgetRepository>();
         services.AddScoped<IRecurringRuleRepository, RecurringRuleRepository>();

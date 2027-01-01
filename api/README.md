@@ -65,6 +65,8 @@ môi trường, thiếu là app không khởi động được (báo lỗi rõ r
 | `JWT__ResetPasswordUrl` | Trang đặt lại mật khẩu của web-admin, bắt buộc `https` |
 | `JWT__CustomerResetPasswordUrl` | Trang đặt lại mật khẩu của web-app. Bỏ trống thì khách hàng cũng dùng trang của web-admin |
 | `Storage__PhotoPath` | Thư mục giữ ảnh đính kèm giao dịch. Phải là ổ đĩa còn lại sau khi triển khai bản mới, và phải sao lưu cùng DB. Chạy nhiều instance thì các instance phải dùng chung thư mục này |
+| `Ai__ApiKey` | Khoá Claude API cho quét hoá đơn và trợ lý AI. Bỏ trống thì hai chức năng này tắt và client tự ẩn |
+| `Ai__ReceiptsPerDay`, `Ai__QuestionsPerDay` | Số lượt mỗi người mỗi ngày, mặc định 20 và 30 |
 | `Redis__ConnectionString` | Chỉ đặt khi chạy nhiều instance; để trống thì SignalR dùng in-memory |
 | `Cors__AllowedOrigins__0` | Origin của web-admin |
 

@@ -2,10 +2,12 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { ApiError, http } from "@/shared/lib/http"
+import { t } from "@/shared/lib/i18n"
 import { withQuery } from "@/shared/lib/query"
 import { isDebt, TransactionType } from "@/shared/lib/transactionType"
 import { useWrite } from "@/shared/lib/useWrite"
 import { monthRange, type Month } from "@/shared/utils/month"
+import { systemName } from "@/shared/utils/systemNames"
 
 export interface Transaction {
   id: string
@@ -85,9 +87,9 @@ export interface TransactionDraft {
 }
 
 export function titleOf(tx: Transaction): string {
-  if (tx.isTransfer) return tx.transactionType === TransactionType.TransferOut ? "Chuyển tiền" : "Nhận tiền"
-  if (tx.isAdjustment) return "Điều chỉnh số dư"
-  return tx.categoryName?.trim() || tx.description || "Giao dịch"
+  if (tx.isTransfer) return tx.transactionType === TransactionType.TransferOut ? t("Chuyển tiền", "Transfer") : t("Nhận tiền", "Transfer in")
+  if (tx.isAdjustment) return t("Điều chỉnh số dư", "Balance adjustment")
+  return systemName(tx.categoryName?.trim() ?? "") || tx.description || t("Giao dịch", "Transaction")
 }
 
 /** Dòng phụ, theo đúng `Transaction.subtitle` bên app. */
@@ -95,7 +97,7 @@ export function subtitleOf(tx: Transaction): string {
   const counter = tx.counterWalletName?.trim()
   const text = tx.note?.trim() || (tx.isTransfer ? "" : tx.description.trim())
   return [
-    tx.isTransfer && counter && `${tx.transactionType === TransactionType.TransferOut ? "Đến" : "Từ"} ${counter}`,
+    tx.isTransfer && counter && `${tx.transactionType === TransactionType.TransferOut ? t("Đến", "To") : t("Từ", "From")} ${counter}`,
     isDebt(tx.transactionType) && tx.counterparty,
     text !== titleOf(tx) && text,
     tx.walletName,

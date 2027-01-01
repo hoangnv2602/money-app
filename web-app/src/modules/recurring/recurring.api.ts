@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query"
 import { http } from "@/shared/lib/http"
+import { plural, t } from "@/shared/lib/i18n"
 import { useWrite } from "@/shared/lib/useWrite"
 
 /** Quy tắc lặp lại. Hoá đơn chỉ nhắc, còn giao dịch định kỳ thì server tự ghi khi tới hạn. */
@@ -33,19 +34,19 @@ export interface BillGroup {
 
 /** Trùng số với `RecurrenceFrequency` bên api/. */
 export const FREQUENCIES = [
-  { value: 1, label: "Hàng ngày" },
-  { value: 2, label: "Hàng tuần" },
-  { value: 3, label: "Hai tuần một lần" },
-  { value: 4, label: "Hàng tháng" },
-  { value: 5, label: "Hàng quý" },
-  { value: 6, label: "Hàng năm" },
+  { value: 1, label: t("Hàng ngày", "Daily") },
+  { value: 2, label: t("Hàng tuần", "Weekly") },
+  { value: 3, label: t("Hai tuần một lần", "Every two weeks") },
+  { value: 4, label: t("Hàng tháng", "Monthly") },
+  { value: 5, label: t("Hàng quý", "Quarterly") },
+  { value: 6, label: t("Hàng năm", "Yearly") },
 ]
 export const isMonthBased = (frequency: number) => frequency >= 4
 
 export const frequencyLabel = (frequency: number) => FREQUENCIES.find((item) => item.value === frequency)?.label
 
 export const dueWhen = (days: number) =>
-  days < 0 ? `quá hạn ${-days} ngày` : days === 0 ? "hôm nay" : days === 1 ? "ngày mai" : `sau ${days} ngày`
+  days < 0 ? t(`quá hạn ${-days} ngày`, `${plural(-days, "day")} overdue`) : days === 0 ? t("hôm nay", "today") : days === 1 ? t("ngày mai", "tomorrow") : t(`sau ${days} ngày`, `in ${plural(days, "day")}`)
 
 export const useBills = () => useQuery({ queryKey: ["bills"], queryFn: () => http.get<BillGroup[]>("/recurring-transactions/bills") })
 

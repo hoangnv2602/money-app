@@ -1,9 +1,11 @@
 import { CalendarDays } from "lucide-react"
 import { EditButton } from "@/shared/components/FormDialog"
 import { Card } from "@/shared/components/states"
+import { plural, t } from "@/shared/lib/i18n"
 import { formatMoney } from "@/shared/utils/money"
 import { dayKey } from "@/shared/utils/month"
 import type { Budget } from "./budgets.api"
+import { budgetName } from "./budgets.api"
 
 const RADIUS = 46
 const LENGTH = 2 * Math.PI * RADIUS
@@ -41,22 +43,22 @@ export function BudgetRing({ budget, onEdit }: { budget: Budget; onEdit: () => v
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="text-xl font-bold">{Math.round(budget.usagePercent)}%</span>
-            <span className="text-[11px] text-muted">Đã chi</span>
+            <span className="text-[11px] text-muted">{t("Đã chi", "Spent")}</span>
           </div>
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
           <h3 className="text-sm text-muted">{[budget.name, budget.walletName].filter(Boolean).join(" • ")}</h3>
-          <span className="-mt-2 -mr-2"><EditButton label={`Sửa ngân sách ${budget.name}`} onClick={onEdit} /></span>
+          <span className="-mt-2 -mr-2"><EditButton label={t(`Sửa ngân sách ${budget.name}`, `Edit ${budgetName(budget)} budget`)} onClick={onEdit} /></span>
           </div>
           <p className="mb-2 text-xl font-bold wrap-anywhere">{formatMoney(budget.amount, budget.currency)}</p>
           <dl className="flex flex-col gap-1 text-sm">
             <div className="flex flex-wrap justify-between gap-x-3">
-              <dt className="text-muted">Đã chi</dt>
+              <dt className="text-muted">{t("Đã chi", "Spent")}</dt>
               <dd className="font-bold text-expense">{formatMoney(budget.spentAmount, budget.currency)}</dd>
             </div>
             <div className="flex flex-wrap justify-between gap-x-3">
-              <dt className="text-muted">{over ? "Vượt" : "Còn lại"}</dt>
+              <dt className="text-muted">{over ? t("Vượt", "Over") : t("Còn lại", "Left")}</dt>
               <dd className={`font-bold ${over ? "text-expense" : "text-income"}`}>
                 {formatMoney(Math.abs(budget.remainingAmount), budget.currency)}
               </dd>
@@ -66,7 +68,7 @@ export function BudgetRing({ budget, onEdit }: { budget: Budget; onEdit: () => v
       </div>
       {days !== null && (
         <p className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary/10 px-3 py-2 text-sm font-bold text-primary">
-          <CalendarDays aria-hidden className="size-4" /> Còn {days} ngày
+          <CalendarDays aria-hidden className="size-4" /> {t(`Còn ${days} ngày`, `${plural(days, "day")} left`)}
         </p>
       )}
     </Card>

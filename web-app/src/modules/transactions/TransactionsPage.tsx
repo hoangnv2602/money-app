@@ -7,10 +7,11 @@ import { useWallets } from "@/modules/wallets"
 import { MonthNav, useUrlFilters } from "@/shared/components/MonthNav"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, CardTitle, Empty, QueryView } from "@/shared/components/states"
+import { t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { Select } from "@/shared/ui/field"
 import { formatMoney, formatSigned } from "@/shared/utils/money"
-import { monthKey, monthSpan } from "@/shared/utils/month"
+import { monthKey, monthLabel, monthSpan } from "@/shared/utils/month"
 import { Pager } from "./Pager"
 import { useTransactionDialog } from "./TransactionDialog"
 import { SelectionBar } from "./SelectionBar"
@@ -38,25 +39,25 @@ const IconLink = ({ href, label, children }: { href: string; label: string; chil
 function Totals({ totals, mixed }: { totals: TransactionTotals; mixed: boolean }) {
   const { currency } = totals
   const lines = [
-    { label: "Chuyển đến", amount: totals.totalTransferIn, incoming: true },
-    { label: "Chuyển đi", amount: totals.totalTransferOut, incoming: false },
-    { label: "Điều chỉnh tăng", amount: totals.totalAdjustmentIncrease, incoming: true },
-    { label: "Điều chỉnh giảm", amount: totals.totalAdjustmentDecrease, incoming: false },
-    { label: "Thu không tính vào báo cáo", amount: totals.totalExcludedIncome, incoming: true },
-    { label: "Chi không tính vào báo cáo", amount: totals.totalExcludedExpense, incoming: false },
+    { label: t("Chuyển đến", "Transfers in"), amount: totals.totalTransferIn, incoming: true },
+    { label: t("Chuyển đi", "Transfer out"), amount: totals.totalTransferOut, incoming: false },
+    { label: t("Điều chỉnh tăng", "Adjusted up"), amount: totals.totalAdjustmentIncrease, incoming: true },
+    { label: t("Điều chỉnh giảm", "Adjusted down"), amount: totals.totalAdjustmentDecrease, incoming: false },
+    { label: t("Thu không tính vào báo cáo", "Income left out of reports"), amount: totals.totalExcludedIncome, incoming: true },
+    { label: t("Chi không tính vào báo cáo", "Spending left out of reports"), amount: totals.totalExcludedExpense, incoming: false },
   ].filter((line) => line.amount > 0)
 
   return (
     <dl className="flex flex-col gap-3">
-      <Line label="Tiền vào" value={formatMoney(totals.totalIncome, currency)} tone="text-income" icon={<ArrowDownLeft aria-hidden className="size-4 text-income" />} />
-      <Line label="Tiền ra" value={formatMoney(totals.totalExpense, currency)} tone="text-expense" icon={<ArrowUpRight aria-hidden className="size-4 text-expense" />} />
+      <Line label={t("Tiền vào", "Money in")} value={formatMoney(totals.totalIncome, currency)} tone="text-income" icon={<ArrowDownLeft aria-hidden className="size-4 text-income" />} />
+      <Line label={t("Tiền ra", "Money out")} value={formatMoney(totals.totalExpense, currency)} tone="text-expense" icon={<ArrowUpRight aria-hidden className="size-4 text-expense" />} />
       <div className="border-t pt-3">
-        <Line label="Chênh lệch" value={formatSigned(totals.netAmount, currency, totals.netAmount > 0)} />
+        <Line label={t("Chênh lệch", "Net")} value={formatSigned(totals.netAmount, currency, totals.netAmount > 0)} />
       </div>
       {lines.map((line) => (
         <Line key={line.label} label={line.label} value={formatSigned(line.amount, currency, line.incoming)} tone="text-muted" />
       ))}
-      {mixed && <p className="text-xs text-muted">Chỉ tính giao dịch bằng {currency}. Chọn từng ví để xem loại tiền khác.</p>}
+      {mixed && <p className="text-xs text-muted">{t(`Chỉ tính giao dịch bằng ${currency}. Chọn từng ví để xem loại tiền khác.`, `Only ${currency} transactions are counted. Choose a single wallet to see other currencies.`)}</p>}
     </dl>
   )
 }
@@ -85,30 +86,30 @@ export function TransactionsPage() {
 
   return (
     <>
-      <PageHeader title="Sổ giao dịch">
+      <PageHeader title={t("Sổ giao dịch", "Transactions")}>
         <Select
-          aria-label="Lọc theo ví"
+          aria-label={t("Lọc theo ví", "Filter by wallet")}
           className="w-auto max-w-56"
           value={walletId ?? ""}
           onChange={(event) => set({ walletId: event.target.value || null, page: null })}
         >
-          <option value="">Tất cả ví của tôi</option>
+          <option value="">{t("Tất cả ví của tôi", "All my wallets")}</option>
           {wallets?.map((wallet) => (
             <option key={wallet.id} value={wallet.id}>
               {wallet.name}
             </option>
           ))}
         </Select>
-        <IconLink href={`/transactions/search${walletId ? `?walletId=${walletId}` : ""}`} label="Tìm giao dịch">
+        <IconLink href={`/transactions/search${walletId ? `?walletId=${walletId}` : ""}`} label={t("Tìm giao dịch", "Search transactions")}>
           <Search className="size-4" />
         </IconLink>
-        <IconLink href={`/transactions/calendar?month=${monthKey(month)}${walletId ? `&walletId=${walletId}` : ""}`} label="Xem theo lịch">
+        <IconLink href={`/transactions/calendar?month=${monthKey(month)}${walletId ? `&walletId=${walletId}` : ""}`} label={t("Xem theo lịch", "View calendar")}>
           <CalendarDays className="size-4" />
         </IconLink>
         <button
           type="button"
-          aria-label="Chọn nhiều giao dịch"
-          title="Chọn nhiều giao dịch"
+          aria-label={t("Chọn nhiều giao dịch", "Select several transactions")}
+          title={t("Chọn nhiều giao dịch", "Select several transactions")}
           aria-pressed={!!selected}
           onClick={() => setSelected(selected ? null : new Set())}
           className="grid size-11 place-items-center rounded-xl bg-card shadow-card hover:bg-subtle aria-pressed:bg-primary aria-pressed:text-white"
@@ -125,9 +126,7 @@ export function TransactionsPage() {
             {({ items, total }) =>
               total === 0 ? (
                 <Card>
-                  <Empty action={<Button onClick={() => openNew({ walletId })}>Thêm giao dịch</Button>}>
-                    Chưa có giao dịch nào trong tháng {month.month}/{month.year}.
-                  </Empty>
+                  <Empty action={<Button onClick={() => openNew({ walletId })}>{t("Thêm giao dịch", "Add transaction")}</Button>}>{t(`Chưa có giao dịch nào trong tháng ${month.month}/${month.year}.`, `No transactions in ${monthLabel(month)}.`)}</Empty>
                 </Card>
               ) : (
                 <>
@@ -141,7 +140,7 @@ export function TransactionsPage() {
         </div>
         <Card className="order-first lg:sticky lg:top-8">
           <CardTitle>
-            Tháng {month.month}/{month.year}
+            {monthLabel(month)}
             {monthSpan(month) && <span className="font-normal text-muted"> ({monthSpan(month)})</span>}
           </CardTitle>
           <QueryView query={totals} rows={2}>

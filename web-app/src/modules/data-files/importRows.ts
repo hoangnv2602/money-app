@@ -1,6 +1,7 @@
 import { isBlank, type Cell } from "./cell.ts"
 import { normalizeName, type FieldKey, type ImportTable } from "./importTable.ts"
 import { dateFromSerial } from "./xlsx.ts"
+import { t } from "../../shared/lib/i18n.ts"
 
 /** Chuyển ví và điều chỉnh số dư làm đổi số dư nhưng không phải thu hay chi. */
 export type ImportKind = "normal" | "debt" | "transfer" | "adjustment"
@@ -54,13 +55,13 @@ export function parseRows(table: ImportTable, now: Date): { rows: ImportRow[]; i
     // Dòng tổng cộng ở cuối file: không ngày, không báo lỗi làm người dùng hoang mang.
     if (!date && isSummary(row)) return
     const reason = !date
-      ? "Không đọc được ngày"
+      ? t("Không đọc được ngày", "Couldn't read the date")
       : signed === null
-        ? "Không đọc được số tiền"
+        ? t("Không đọc được số tiền", "Couldn't read the amount")
         : signed === 0
-          ? "Số tiền bằng 0"
+          ? t("Số tiền bằng 0", "The amount is 0")
           : Math.abs(signed) > MAX_AMOUNT
-            ? "Số tiền quá lớn"
+            ? t("Số tiền quá lớn", "The amount is too large")
             : null
     if (!date || signed === null || reason) {
       issues.push({ line, reason: reason ?? "" })

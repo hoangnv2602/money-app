@@ -1,8 +1,8 @@
-import type { Metadata } from "next"
 import { TransferButton } from "@/modules/transactions"
 import { WalletsPage } from "@/modules/wallets"
+import { pageTitle } from "@/shared/lib/serverLanguage"
 
-export const metadata: Metadata = { title: "Ví" }
+export const generateMetadata = pageTitle("Ví", "Wallets")
 
 export default function Page() {
   return <WalletsPage actions={<TransferButton />} />

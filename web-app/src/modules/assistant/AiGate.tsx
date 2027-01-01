@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useState } from "react"
+import { t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { Dialog } from "@/shared/ui/dialog"
 import { errorMessage } from "@/shared/lib/http"
@@ -26,19 +27,18 @@ export function useAiGate() {
   }
 
   const gate = waiting && status && (
-    <Dialog open onClose={close} title={status.isPremium ? "Gửi dữ liệu cho dịch vụ AI" : "Cần gói Premium"} className="sm:max-w-md">
+    <Dialog open onClose={close} title={status.isPremium ? t("Gửi dữ liệu cho dịch vụ AI", "Send data to the AI service") : t("Cần gói Premium", "Premium plan needed")} className="sm:max-w-md">
       <div className="flex flex-col gap-3 overflow-y-auto p-5 text-sm">
         {status.isPremium ? (
           <>
             <p>
-              Để dùng chức năng này, trang web gửi ảnh hoá đơn bạn quét, câu hỏi của bạn và những số liệu trong sổ liên quan tới câu hỏi
-              (số tiền, danh mục, ghi chú, tên ví, tên người vay nợ) tới dịch vụ AI Claude của công ty Anthropic ở Mỹ.
+              {t("Để dùng chức năng này, trang web gửi ảnh hoá đơn bạn quét, câu hỏi của bạn và những số liệu trong sổ liên quan tới câu hỏi (số tiền, danh mục, ghi chú, tên ví, tên người vay nợ) tới dịch vụ AI Claude của công ty Anthropic ở Mỹ.", "To use this feature, the website sends the receipt photos you scan, your questions and the related figures from your books (amounts, categories, notes, wallet names, names of people you lend to or borrow from) to the Claude AI service run by Anthropic in the US.")}
             </p>
-            <p>Máy chủ của chúng tôi không lưu cuộc trò chuyện. Anthropic có thể giữ dữ liệu tới 30 ngày.</p>
-            <p>Bạn tắt được bất cứ lúc nào ở Cài đặt.</p>
+            <p>{t("Máy chủ của chúng tôi không lưu cuộc trò chuyện. Anthropic có thể giữ dữ liệu tới 30 ngày.", "Our server doesn't keep the conversation. Anthropic may keep the data for up to 30 days.")}</p>
+            <p>{t("Bạn tắt được bất cứ lúc nào ở Cài đặt.", "You can turn this off any time in Settings.")}</p>
           </>
         ) : (
-          <p>Quét hoá đơn và trợ lý AI cần gói Premium.</p>
+          <p>{t("Quét hoá đơn và trợ lý AI cần gói Premium.", "Receipt scanning and the AI assistant need a Premium plan.")}</p>
         )}
         {consent.error && (
           <p role="alert" className="text-expense">
@@ -48,7 +48,7 @@ export function useAiGate() {
       </div>
       <footer className="flex justify-end gap-2 border-t p-4">
         <Button variant="outline" onClick={close}>
-          Để sau
+          {t("Để sau", "Later")}
         </Button>
         {status.isPremium ? (
           <Button
@@ -62,11 +62,11 @@ export function useAiGate() {
               })
             }
           >
-            Đồng ý
+            {t("Đồng ý", "Agree")}
           </Button>
         ) : (
           <Link href="/premium" className="inline-flex h-10 items-center rounded-xl bg-primary px-4 text-sm font-medium text-white hover:brightness-110">
-            Xem các gói
+            {t("Xem các gói", "See plans")}
           </Link>
         )}
       </footer>

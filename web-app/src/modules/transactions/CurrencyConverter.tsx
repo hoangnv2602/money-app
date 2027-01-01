@@ -5,6 +5,7 @@ import { useCurrencies } from "@/modules/wallets"
 import { AmountInput } from "@/shared/components/AmountInput"
 import { useConvert } from "@/shared/lib/exchangeRate"
 import { errorMessage } from "@/shared/lib/http"
+import { t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { Select } from "@/shared/ui/field"
 
@@ -23,7 +24,7 @@ export function CurrencyConverter({ currency, onConverted }: { currency: string;
   if (!open) {
     return (
       <button type="button" className="-mt-2 self-start text-sm font-medium text-primary hover:underline" onClick={() => setOpen(true)}>
-        Quy đổi từ loại tiền khác
+        {t("Quy đổi từ loại tiền khác", "Convert from another currency")}
       </button>
     )
   }
@@ -42,8 +43,8 @@ export function CurrencyConverter({ currency, onConverted }: { currency: string;
   return (
     <div className="-mt-2 flex flex-col gap-2 rounded-xl bg-subtle p-3">
       <div className="flex gap-2">
-        <AmountInput aria-label="Số tiền cần quy đổi" value={amount} currency={from} onChange={setAmount} className="min-w-0 flex-1" />
-        <Select aria-label="Loại tiền cần quy đổi" className="w-auto" value={from} onChange={(event) => setPicked(event.target.value)}>
+        <AmountInput aria-label={t("Số tiền cần quy đổi", "Amount to convert")} value={amount} currency={from} onChange={setAmount} className="min-w-0 flex-1" />
+        <Select aria-label={t("Loại tiền cần quy đổi", "Currency to convert from")} className="w-auto" value={from} onChange={(event) => setPicked(event.target.value)}>
           {others.map((item) => (
             <option key={item.code} value={item.code}>
               {item.code}
@@ -51,13 +52,13 @@ export function CurrencyConverter({ currency, onConverted }: { currency: string;
           ))}
         </Select>
         <Button variant="outline" disabled={!(Number(amount) > 0) || convert.isPending} onClick={run}>
-          Quy đổi
+          {t("Quy đổi", "Convert")}
         </Button>
       </div>
       {convert.error ? (
         <p role="alert" className="text-xs text-expense">{errorMessage(convert.error)}</p>
       ) : (
-        <p className="text-xs text-muted">Theo tỉ giá tham khảo, sửa lại được sau khi điền.</p>
+        <p className="text-xs text-muted">{t("Theo tỉ giá tham khảo, sửa lại được sau khi điền.", "Uses a reference rate. You can edit the amount afterwards.")}</p>
       )}
     </div>
   )

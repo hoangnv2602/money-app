@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { t } from "@/shared/lib/i18n"
 import { cn } from "@/shared/utils/cn"
 import { formatAverage, formatCompact, formatMoney } from "@/shared/utils/money"
 import { formatDay } from "@/shared/utils/month"
@@ -8,7 +9,7 @@ import { niceMax } from "./reportPeriod"
 import type { CashFlow } from "./reports.api"
 
 type Side = "income" | "expense"
-const SIDES = { income: { label: "Thu", color: "bg-income" }, expense: { label: "Chi", color: "bg-expense" } } as const
+const SIDES = { income: { label: t("Thu", "Income"), color: "bg-income" }, expense: { label: t("Chi", "Expense"), color: "bg-expense" } } as const
 
 const spanOf = ({ from, to }: { from: string; to: string }) => (from === to ? formatDay(from) : `${formatDay(from)} - ${formatDay(to)}`)
 
@@ -93,12 +94,12 @@ export function FlowChart({
         </div>
       </div>
       <details className="mt-3 text-sm">
-        <summary className="cursor-pointer text-xs text-muted">Xem dạng bảng</summary>
+        <summary className="cursor-pointer text-xs text-muted">{t("Xem dạng bảng", "View as table")}</summary>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="text-muted">
               <tr>
-                <th className="py-1.5 pr-3 font-medium">Thời gian</th>
+                <th className="py-1.5 pr-3 font-medium">{t("Thời gian", "Period")}</th>
                 {sides.map((side) => (
                   <th key={side} className="py-1.5 pl-3 text-right font-medium">
                     {SIDES[side].label}

@@ -1,7 +1,7 @@
-import type { Metadata } from "next"
 import { PremiumPage } from "@/modules/premium"
+import { pageTitle } from "@/shared/lib/serverLanguage"
 
-export const metadata: Metadata = { title: "Gói Premium" }
+export const generateMetadata = pageTitle("Gói Premium", "Premium plan")
 
 export default function Page() {
   return <PremiumPage />

@@ -2,11 +2,12 @@
 
 import { useQuery } from "@tanstack/react-query"
 import { ApiError, http } from "@/shared/lib/http"
+import { t } from "@/shared/lib/i18n"
 import { useWrite } from "@/shared/lib/useWrite"
 
 export const PERMISSIONS = [
-  { value: 1, label: "Chỉ xem", hint: "Xem số dư và giao dịch, không thay đổi được gì." },
-  { value: 2, label: "Được ghi giao dịch", hint: "Ghi giao dịch mới, và sửa, xoá những giao dịch do chính họ ghi." },
+  { value: 1, label: t("Chỉ xem", "View only"), hint: t("Xem số dư và giao dịch, không thay đổi được gì.", "See the balance and transactions, without changing anything.") },
+  { value: 2, label: t("Được ghi giao dịch", "Can record transactions"), hint: t("Ghi giao dịch mới, và sửa, xoá những giao dịch do chính họ ghi.", "Record new transactions, and edit or delete the ones they recorded.") },
 ]
 export const permissionLabel = (permission: number) => PERMISSIONS.find((item) => item.value === permission)?.label
 

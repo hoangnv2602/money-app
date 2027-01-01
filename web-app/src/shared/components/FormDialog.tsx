@@ -4,6 +4,7 @@ import { Pencil, Trash2 } from "lucide-react"
 import { useRef, useState, type ComponentProps, type ReactNode } from "react"
 import { toast } from "sonner"
 import { errorMessage } from "@/shared/lib/http"
+import { t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { Dialog } from "@/shared/ui/dialog"
 
@@ -23,12 +24,12 @@ export function FormDialog({ title, onClose, children }: { title: string; onClos
     <Dialog open onClose={() => (dirty.current ? setAskDiscard(true) : onClose())} title={title}>
       {askDiscard && (
         <div role="alert" className="flex flex-wrap items-center gap-2 border-b bg-subtle px-5 py-3 text-sm">
-          <span className="flex-1">Bỏ những gì đang nhập?</span>
+          <span className="flex-1">{t("Bỏ những gì đang nhập?", "Discard what you're entering?")}</span>
           <Button variant="outline" onClick={() => setAskDiscard(false)}>
-            Nhập tiếp
+            {t("Nhập tiếp", "Keep editing")}
           </Button>
           <Button variant="danger" onClick={onClose}>
-            Bỏ
+            {t("Bỏ", "Discard")}
           </Button>
         </div>
       )}
@@ -45,7 +46,7 @@ export function FormLayout({
   error,
   pending,
   disabled,
-  submitLabel = "Lưu",
+  submitLabel = t("Lưu", "Save"),
   extra,
   children,
 }: {
@@ -71,7 +72,7 @@ export function FormLayout({
       <footer className="flex items-center gap-3 border-t p-4">
         {extra}
         <Button type="submit" className="ml-auto min-w-28" disabled={pending || disabled}>
-          {pending ? "Đang lưu…" : submitLabel}
+          {pending ? t("Đang lưu…", "Saving…") : submitLabel}
         </Button>
       </footer>
     </form>
@@ -95,7 +96,7 @@ export function DeleteButton({
   if (!asking) {
     return (
       <Button variant="danger" onClick={() => setAsking(true)}>
-        <Trash2 /> Xoá
+        <Trash2 />{t(" Xoá", " Delete")}
       </Button>
     )
   }
@@ -104,7 +105,7 @@ export function DeleteButton({
     <div role="alert" className="flex flex-1 flex-wrap items-center gap-2 text-sm">
       <span className="min-w-40 flex-1">{question}</span>
       <Button variant="outline" onClick={() => setAsking(false)}>
-        Giữ lại
+        {t("Giữ lại", "Keep")}
       </Button>
       <Button
         variant="danger"
@@ -119,7 +120,7 @@ export function DeleteButton({
           })
         }
       >
-        Xoá
+        {t("Xoá", "Delete")}
       </Button>
     </div>
   )

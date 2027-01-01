@@ -3,6 +3,7 @@ import localFont from "next/font/local"
 import type { ReactNode } from "react"
 import { APP_NAME } from "@/configs/constants"
 import { Providers } from "@/core/providers/Providers"
+import { serverLanguage, serverText } from "@/shared/lib/serverLanguage"
 import "@/styles/globals.css"
 
 const roboto = localFont({
@@ -14,14 +15,16 @@ const roboto = localFont({
   ],
 })
 
-export const metadata: Metadata = {
-  title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
-  description: "Quản lý chi tiêu cá nhân",
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
+    description: await serverText("Quản lý chi tiêu cá nhân", "Personal finance manager"),
+  }
 }
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi" suppressHydrationWarning className={`${roboto.variable} antialiased`}>
+    <html lang={await serverLanguage()} suppressHydrationWarning className={`${roboto.variable} antialiased`}>
       <body>
         <Providers>{children}</Providers>
       </body>

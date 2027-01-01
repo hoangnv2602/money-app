@@ -1,7 +1,7 @@
-import type { Metadata } from "next"
 import { CalendarPage } from "@/modules/transactions"
+import { pageTitle } from "@/shared/lib/serverLanguage"
 
-export const metadata: Metadata = { title: "Lịch giao dịch" }
+export const generateMetadata = pageTitle("Lịch giao dịch", "Transaction calendar")
 
 export default function Page() {
   return <CalendarPage />

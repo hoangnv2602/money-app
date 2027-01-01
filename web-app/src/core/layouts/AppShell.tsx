@@ -9,32 +9,33 @@ import { APP_NAME } from "@/configs/constants"
 import { useAssistantStatus } from "@/modules/assistant"
 import { useLogout } from "@/modules/auth"
 import { TransactionDialogProvider, useTransactionDialog } from "@/modules/transactions"
+import { t } from "@/shared/lib/i18n"
 import { useAuthStatus, useSessionUser } from "@/shared/lib/session"
 import { Button } from "@/shared/ui/button"
 import { OptionMenu } from "@/shared/ui/menu"
 import { cn } from "@/shared/utils/cn"
 
 const NAV = [
-  { href: "/overview", label: "Tổng quan", icon: LayoutDashboard },
-  { href: "/transactions", label: "Sổ giao dịch", icon: ReceiptText },
-  { href: "/budgets", label: "Ngân sách", icon: ChartPie },
-  { href: "/wallets", label: "Ví", icon: WalletMinimal },
+  { href: "/overview", label: t("Tổng quan", "Overview"), icon: LayoutDashboard },
+  { href: "/transactions", label: t("Sổ giao dịch", "Transactions"), icon: ReceiptText },
+  { href: "/budgets", label: t("Ngân sách", "Budget"), icon: ChartPie },
+  { href: "/wallets", label: t("Ví", "Wallets"), icon: WalletMinimal },
 ]
 
 /** Thanh dưới của màn hẹp chỉ đủ chỗ cho bốn mục, nên các mục này nằm trong nút menu ở thanh trên. */
 const MORE = [
-  { href: "/reports", label: "Báo cáo", icon: ChartColumn },
-  { href: "/assistant", label: "Trợ lý AI", icon: Sparkles },
-  { href: "/bank", label: "Từ ngân hàng", icon: Landmark },
-  { href: "/bills", label: "Hoá đơn", icon: CalendarClock },
-  { href: "/recurring", label: "Định kỳ", icon: Repeat },
-  { href: "/debts", label: "Sổ nợ", icon: HandCoins },
-  { href: "/goals", label: "Mục tiêu", icon: Target },
-  { href: "/events", label: "Sự kiện", icon: Luggage },
-  { href: "/reminders", label: "Nhắc nhở", icon: Bell },
-  { href: "/categories", label: "Danh mục", icon: Tags },
-  { href: "/premium", label: "Gói Premium", icon: Crown },
-  { href: "/settings", label: "Cài đặt", icon: Settings },
+  { href: "/reports", label: t("Báo cáo", "Reports"), icon: ChartColumn },
+  { href: "/assistant", label: t("Trợ lý AI", "AI assistant"), icon: Sparkles },
+  { href: "/bank", label: t("Từ ngân hàng", "From your bank"), icon: Landmark },
+  { href: "/bills", label: t("Hoá đơn", "Bills"), icon: CalendarClock },
+  { href: "/recurring", label: t("Định kỳ", "Recurring"), icon: Repeat },
+  { href: "/debts", label: t("Sổ nợ", "Debt book"), icon: HandCoins },
+  { href: "/goals", label: t("Mục tiêu", "Goals"), icon: Target },
+  { href: "/events", label: t("Sự kiện", "Events"), icon: Luggage },
+  { href: "/reminders", label: t("Nhắc nhở", "Reminders"), icon: Bell },
+  { href: "/categories", label: t("Danh mục", "Categories"), icon: Tags },
+  { href: "/premium", label: t("Gói Premium", "Premium plan"), icon: Crown },
+  { href: "/settings", label: t("Cài đặt", "Settings"), icon: Settings },
 ]
 
 /** Máy chủ chưa bật AI thì không hiện lối vào trợ lý. */
@@ -47,7 +48,7 @@ function ThemeButton() {
   const { resolvedTheme, setTheme } = useTheme()
   // Hai icon ẩn hiện bằng CSS: lúc dựng ở server chưa biết giao diện nào nên không chọn bằng JS được.
   return (
-    <Button variant="ghost" className="px-3" aria-label="Đổi giao diện sáng tối" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
+    <Button variant="ghost" className="px-3" aria-label={t("Đổi giao diện sáng tối", "Switch between light and dark")} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
       <Moon className="dark:hidden" />
       <Sun className="hidden dark:block" />
     </Button>
@@ -57,7 +58,7 @@ function ThemeButton() {
 function LogoutButton() {
   const logout = useLogout()
   return (
-    <Button variant="ghost" className="px-3" aria-label="Đăng xuất" onClick={() => void logout()}>
+    <Button variant="ghost" className="px-3" aria-label={t("Đăng xuất", "Log out")} onClick={() => void logout()}>
       <LogOut />
     </Button>
   )
@@ -73,9 +74,9 @@ function Sidebar() {
     <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r bg-card p-4 lg:flex">
       <p className="px-3 py-2 text-lg font-bold text-primary">{APP_NAME}</p>
       <Button className="my-4" onClick={() => openNew()}>
-        <Plus /> Thêm giao dịch
+        <Plus />{t(" Thêm giao dịch", " Add transaction")}
       </Button>
-      <nav aria-label="Menu chính" className="-mx-1 flex flex-1 flex-col gap-1 overflow-y-auto px-1">
+      <nav aria-label={t("Menu chính", "Main menu")} className="-mx-1 flex flex-1 flex-col gap-1 overflow-y-auto px-1">
         {[...NAV, ...more].map(({ href, label, icon: Icon }) => {
           const active = pathname.startsWith(href)
           return (
@@ -129,15 +130,15 @@ function MobileBars() {
           <ThemeButton />
           <LogoutButton />
           <OptionMenu
-            label="Các mục khác"
+            label={t("Các mục khác", "More")}
             trigger={<Menu className="size-5" />}
             options={more.map(({ href, label, icon: Icon }) => ({ label, icon: <Icon />, onSelect: () => router.push(href) }))}
           />
         </span>
       </header>
-      <nav aria-label="Menu chính" className="fixed inset-x-0 bottom-0 z-30 flex items-center border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label={t("Menu chính", "Main menu")} className="fixed inset-x-0 bottom-0 z-30 flex items-center border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
         {NAV.slice(0, 2).map(item)}
-        <Button className="mx-1 size-12 rounded-full p-0" aria-label="Thêm giao dịch" onClick={() => openNew()}>
+        <Button className="mx-1 size-12 rounded-full p-0" aria-label={t("Thêm giao dịch", "Add transaction")} onClick={() => openNew()}>
           <Plus className="size-5!" />
         </Button>
         {NAV.slice(2).map(item)}

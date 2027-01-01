@@ -2,15 +2,16 @@
 
 import { ArrowLeftRight, Check, Scale } from "lucide-react"
 import { CategoryIcon } from "@/modules/categories"
+import { LOCALE, monthName, t } from "@/shared/lib/i18n"
 import { isIncoming } from "@/shared/lib/transactionType"
 import { cn } from "@/shared/utils/cn"
 import { formatSigned } from "@/shared/utils/money"
-import { dayKey } from "@/shared/utils/month"
+import { dayKey, shortDay } from "@/shared/utils/month"
 import { useWallets } from "@/modules/wallets"
 import { canChange, useTransactionDialog } from "./TransactionDialog"
 import { subtitleOf, titleOf, type Transaction } from "./transactions.api"
 
-const weekday = new Intl.DateTimeFormat("vi-VN", { weekday: "long" })
+const weekday = new Intl.DateTimeFormat(LOCALE, { weekday: "long" })
 
 /** Đang chọn nhiều khoản: bấm một dòng là chọn nó thay vì mở ra. */
 export interface Selection {
@@ -53,7 +54,7 @@ export function TransactionRow({ tx, showDate = false, selection }: { tx: Transa
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{titleOf(tx)}</span>
         <span className="block truncate text-xs text-muted">
-          {[showDate && dayKey(new Date(tx.transactionDate)).split("-").reverse().slice(0, 2).join("/"), subtitleOf(tx)].filter(Boolean).join(" • ")}
+          {[showDate && shortDay(dayKey(new Date(tx.transactionDate))), subtitleOf(tx)].filter(Boolean).join(" • ")}
         </span>
       </span>
       <span className={cn("shrink-0 text-sm font-bold", neutral ? "text-muted" : incoming ? "text-income" : "text-expense")}>
@@ -76,9 +77,7 @@ export function TransactionList({ items, selection }: { items: Transaction[]; se
               <span className="min-w-10 text-4xl leading-none font-bold">{date.getDate()}</span>
               <span className="text-xs text-muted">
                 <span className="block first-letter:uppercase">{weekday.format(date)}</span>
-                <span className="block">
-                  Tháng {date.getMonth() + 1} {date.getFullYear()}
-                </span>
+                <span className="block">{t(`Tháng ${date.getMonth() + 1} ${date.getFullYear()}`, `${monthName(date.getMonth() + 1)} ${date.getFullYear()}`)}</span>
               </span>
             </h3>
             {transactions.map((tx) => (

@@ -8,6 +8,7 @@ import { ConfirmDialog } from "@/shared/components/ConfirmDialog"
 import { Toggle } from "@/shared/components/FormDialog"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, QueryView, Section } from "@/shared/components/states"
+import { t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { Field, Input } from "@/shared/ui/field"
 import { FormError, lastSeen, MIN_PASSWORD } from "./AuthCard"
@@ -28,18 +29,18 @@ function ProfileForm({ profile }: { profile: Profile }) {
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault()
-        save.mutate({ fullName: fullName.trim(), phoneNumber: phoneNumber.trim() }, { onSuccess: () => toast.success("Đã lưu thay đổi.") })
+        save.mutate({ fullName: fullName.trim(), phoneNumber: phoneNumber.trim() }, { onSuccess: () => toast.success(t("Đã lưu thay đổi.", "Changes saved.")) })
       }}
     >
-      <Field label="Họ tên">
+      <Field label={t("Họ tên", "Full name")}>
         {(props) => <Input {...props} required maxLength={100} autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} />}
       </Field>
-      <Field label="Số điện thoại">
+      <Field label={t("Số điện thoại", "Phone number")}>
         {(props) => <Input {...props} type="tel" maxLength={20} autoComplete="tel" value={phoneNumber} onChange={(event) => setPhoneNumber(event.target.value)} />}
       </Field>
       <FormError error={save.error} />
       <Button type="submit" className="self-start" disabled={!changed || !fullName.trim() || save.isPending}>
-        {save.isPending ? "Đang lưu…" : "Lưu"}
+        {save.isPending ? t("Đang lưu…", "Saving…") : t("Lưu", "Save")}
       </Button>
     </form>
   )
@@ -59,22 +60,22 @@ function EmailStatus({ profile }: { profile: Profile }) {
           <span className="block text-xs text-muted">Email</span>
           <span className="block truncate font-medium">{profile.email}</span>
         </span>
-        <span className={profile.emailVerified ? "text-income" : "text-warning"}>{profile.emailVerified ? "Đã xác minh" : "Chưa xác minh"}</span>
+        <span className={profile.emailVerified ? "text-income" : "text-warning"}>{profile.emailVerified ? t("Đã xác minh", "Verified") : t("Chưa xác minh", "Not verified")}</span>
       </div>
       {!profile.emailVerified && (
         <form
           className="flex flex-col gap-3"
           onSubmit={(event) => {
             event.preventDefault()
-            confirm.mutate(code.trim(), { onSuccess: () => toast.success("Đã xác minh email.") })
+            confirm.mutate(code.trim(), { onSuccess: () => toast.success(t("Đã xác minh email.", "Email verified.")) })
           }}
         >
-          <p className="text-xs text-muted">Cần xác minh để chia sẻ ví và nhận lời mời dùng chung ví.</p>
+          <p className="text-xs text-muted">{t("Cần xác minh để chia sẻ ví và nhận lời mời dùng chung ví.", "Needed to share wallets and receive wallet invitations.")}</p>
           {send.isSuccess && (
             <div className="flex gap-2">
               <Input
-                aria-label="Mã xác minh"
-                placeholder="Mã 6 số trong email"
+                aria-label={t("Mã xác minh", "Verification code")}
+                placeholder={t("Mã 6 số trong email", "6-digit code from the email")}
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 maxLength={6}
@@ -82,7 +83,7 @@ function EmailStatus({ profile }: { profile: Profile }) {
                 onChange={(event) => setCode(event.target.value)}
               />
               <Button type="submit" className="h-11" disabled={code.trim().length !== 6 || confirm.isPending}>
-                Xác minh
+                {t("Xác minh", "Verify")}
               </Button>
             </div>
           )}
@@ -93,7 +94,7 @@ function EmailStatus({ profile }: { profile: Profile }) {
             disabled={left > 0 || send.isPending}
             onClick={() => send.mutate(undefined, { onSuccess: ({ resendAfterSeconds }) => startCountdown(resendAfterSeconds) })}
           >
-            {left > 0 ? `Gửi lại mã sau ${left} giây` : send.isSuccess ? "Gửi lại mã" : "Gửi mã xác minh"}
+            {left > 0 ? t(`Gửi lại mã sau ${left} giây`, `Resend code in ${left} seconds`) : send.isSuccess ? t("Gửi lại mã", "Resend code") : t("Gửi mã xác minh", "Send verification code")}
           </Button>
         </form>
       )}
@@ -122,9 +123,9 @@ function PasswordForm() {
         event.preventDefault()
         const problem =
           form.next.length < MIN_PASSWORD
-            ? `Mật khẩu phải có ít nhất ${MIN_PASSWORD} ký tự.`
+            ? t(`Mật khẩu phải có ít nhất ${MIN_PASSWORD} ký tự.`, `Password must be at least ${MIN_PASSWORD} characters.`)
             : form.next !== form.repeat
-              ? "Hai lần nhập mật khẩu không giống nhau."
+              ? t("Hai lần nhập mật khẩu không giống nhau.", "The two passwords don't match.")
               : undefined
         setInvalid(problem)
         if (problem) return
@@ -132,7 +133,7 @@ function PasswordForm() {
           { currentPassword: form.current, newPassword: form.next, logoutAllDevices: everywhere },
           {
             onSuccess: () => {
-              toast.success(everywhere ? "Đã đổi mật khẩu. Hãy đăng nhập lại." : "Đã đổi mật khẩu.")
+              toast.success(everywhere ? t("Đã đổi mật khẩu. Hãy đăng nhập lại.", "Password changed. Please log in again.") : t("Đã đổi mật khẩu.", "Password changed."))
               // Server vừa huỷ mọi phiên, kể cả phiên này.
               if (everywhere) endSession()
               else setForm({ current: "", next: "", repeat: "" })
@@ -141,20 +142,20 @@ function PasswordForm() {
         )
       }}
     >
-      <Field label="Mật khẩu hiện tại">{(props) => <Input {...props} {...field("current", "current-password")} />}</Field>
-      <Field label="Mật khẩu mới" error={invalid}>
+      <Field label={t("Mật khẩu hiện tại", "Current password")}>{(props) => <Input {...props} {...field("current", "current-password")} />}</Field>
+      <Field label={t("Mật khẩu mới", "New password")} error={invalid}>
         {(props) => <Input {...props} {...field("next", "new-password")} />}
       </Field>
-      <Field label="Nhập lại mật khẩu mới">{(props) => <Input {...props} {...field("repeat", "new-password")} />}</Field>
+      <Field label={t("Nhập lại mật khẩu mới", "Repeat new password")}>{(props) => <Input {...props} {...field("repeat", "new-password")} />}</Field>
       <Toggle
-        label="Đăng xuất mọi thiết bị"
-        hint="Nên bật nếu bạn nghĩ người khác đã biết mật khẩu cũ."
+        label={t("Đăng xuất mọi thiết bị", "Log out all devices")}
+        hint={t("Nên bật nếu bạn nghĩ người khác đã biết mật khẩu cũ.", "Turn this on if you think someone else knows your old password.")}
         checked={everywhere}
         onChange={(event) => setEverywhere(event.target.checked)}
       />
       <FormError error={change.error} />
       <Button type="submit" className="self-start" disabled={change.isPending}>
-        {change.isPending ? "Đang lưu…" : "Đổi mật khẩu"}
+        {change.isPending ? t("Đang lưu…", "Saving…") : t("Đổi mật khẩu", "Change password")}
       </Button>
     </form>
   )
@@ -164,9 +165,9 @@ function RevokeDialog({ device, onClose }: { device: Device; onClose: () => void
   const revoke = useRevokeDevice(device.id)
   return (
     <ConfirmDialog
-      title="Đăng xuất thiết bị"
-      message={`Đăng xuất ${device.deviceName || "thiết bị này"}? Giao dịch chưa kịp đồng bộ trên máy đó sẽ gửi lên khi đăng nhập lại.`}
-      action="Đăng xuất"
+      title={t("Đăng xuất thiết bị", "Log out device")}
+      message={t(`Đăng xuất ${device.deviceName || "thiết bị này"}? Giao dịch chưa kịp đồng bộ trên máy đó sẽ gửi lên khi đăng nhập lại.`, `Log out ${device.deviceName || "this device"}? Transactions not yet synced on that device will be sent the next time it logs in.`)}
+      action={t("Đăng xuất", "Log out")}
       danger
       pending={revoke.isPending}
       error={revoke.error}
@@ -186,7 +187,7 @@ function DeleteAccount() {
   if (!open) {
     return (
       <Button variant="danger" className="self-start" onClick={() => setOpen(true)}>
-        Xoá tài khoản
+        {t("Xoá tài khoản", "Delete account")}
       </Button>
     )
   }
@@ -197,28 +198,27 @@ function DeleteAccount() {
         event.preventDefault()
         remove.mutate(password, {
           onSuccess: () => {
-            toast.success("Đã xoá tài khoản.")
+            toast.success(t("Đã xoá tài khoản.", "Account deleted."))
             endSession()
           },
         })
       }}
     >
       <p className="text-sm">
-        Toàn bộ ví, giao dịch, ngân sách và ảnh của bạn sẽ bị xoá vĩnh viễn, không lấy lại được. Người đang dùng chung ví của bạn cũng
-        mất quyền xem. Nên xuất dữ liệu ra file trước.
+        {t("Toàn bộ ví, giao dịch, ngân sách và ảnh của bạn sẽ bị xoá vĩnh viễn, không lấy lại được. Người đang dùng chung ví của bạn cũng mất quyền xem. Nên xuất dữ liệu ra file trước.", "All your wallets, transactions, budgets and photos will be permanently deleted and can't be recovered. People sharing your wallets will lose access too. We suggest exporting your data first.")}
       </p>
-      <Field label="Mật khẩu">
+      <Field label={t("Mật khẩu", "Password")}>
         {(props) => <Input {...props} type="password" required autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />}
       </Field>
-      <p className="text-xs text-muted">Tài khoản tạo bằng Google chưa có mật khẩu: hãy đặt một mật khẩu ở trang Quên mật khẩu trước.</p>
-      <Toggle label="Tôi hiểu dữ liệu không lấy lại được" checked={sure} onChange={(event) => setSure(event.target.checked)} />
+      <p className="text-xs text-muted">{t("Tài khoản tạo bằng Google chưa có mật khẩu: hãy đặt một mật khẩu ở trang Quên mật khẩu trước.", "Accounts created with Google don't have a password: set one on the Forgot password page first.")}</p>
+      <Toggle label={t("Tôi hiểu dữ liệu không lấy lại được", "I understand the data can't be recovered")} checked={sure} onChange={(event) => setSure(event.target.checked)} />
       <FormError error={remove.error} />
       <div className="flex gap-2">
         <Button variant="outline" onClick={() => setOpen(false)}>
-          Giữ tài khoản
+          {t("Giữ tài khoản", "Keep account")}
         </Button>
         <Button type="submit" variant="danger" disabled={!sure || !password || remove.isPending}>
-          {remove.isPending ? "Đang xoá…" : "Xoá vĩnh viễn"}
+          {remove.isPending ? t("Đang xoá…", "Deleting…") : t("Xoá vĩnh viễn", "Delete permanently")}
         </Button>
       </div>
     </form>
@@ -233,12 +233,12 @@ export function AccountPage() {
   return (
     <>
       <Link href="/settings" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="size-4" /> Cài đặt
+        <ArrowLeft className="size-4" />{t(" Cài đặt", " Settings")}
       </Link>
-      <PageHeader title="Tài khoản" />
+      <PageHeader title={t("Tài khoản", "Account")} />
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-6">
-          <Section title="Hồ sơ">
+          <Section title={t("Hồ sơ", "Profile")}>
             <Card className="flex flex-col gap-4">
               <QueryView query={profile}>
                 {(data) => (
@@ -250,7 +250,7 @@ export function AccountPage() {
               </QueryView>
             </Card>
           </Section>
-          <Section title="Thiết bị đang đăng nhập">
+          <Section title={t("Thiết bị đang đăng nhập", "Logged-in devices")}>
             <Card className="flex flex-col gap-3">
               <QueryView query={devices} rows={2}>
                 {(data) => (
@@ -260,20 +260,18 @@ export function AccountPage() {
                         <li key={device.id} className="flex items-center gap-3 py-2.5 text-sm">
                           <MonitorSmartphone aria-hidden className="size-5 shrink-0 text-muted" />
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate font-medium">{device.deviceName || "Thiết bị không rõ tên"}</span>
-                            <span className="block text-xs text-muted">{device.isCurrentDevice ? "Trình duyệt này" : lastSeen(device.daysSinceLastSeen)}</span>
+                            <span className="block truncate font-medium">{device.deviceName || t("Thiết bị không rõ tên", "Unnamed device")}</span>
+                            <span className="block text-xs text-muted">{device.isCurrentDevice ? t("Trình duyệt này", "This browser") : lastSeen(device.daysSinceLastSeen)}</span>
                           </span>
                           {!device.isCurrentDevice && (
                             <Button variant="outline" onClick={() => setRevoking(device)}>
-                              Đăng xuất
+                              {t("Đăng xuất", "Log out")}
                             </Button>
                           )}
                         </li>
                       ))}
                     </ul>
-                    <p className="text-xs text-muted">
-                      Đang dùng {data.devices.length}/{data.maxDevices} thiết bị của gói.
-                    </p>
+                    <p className="text-xs text-muted">{t(`Đang dùng ${data.devices.length}/${data.maxDevices} thiết bị của gói.`, `Using ${data.devices.length} of the ${data.maxDevices} devices in your plan.`)}</p>
                   </>
                 )}
               </QueryView>
@@ -281,12 +279,12 @@ export function AccountPage() {
           </Section>
         </div>
         <div className="flex min-w-0 flex-col gap-6">
-          <Section title="Đổi mật khẩu">
+          <Section title={t("Đổi mật khẩu", "Change password")}>
             <Card>
               <PasswordForm />
             </Card>
           </Section>
-          <Section title="Xoá tài khoản">
+          <Section title={t("Xoá tài khoản", "Delete account")}>
             <Card className="flex flex-col gap-4">
               <DeleteAccount />
             </Card>

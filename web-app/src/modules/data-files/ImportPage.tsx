@@ -7,6 +7,7 @@ import { isShared, useWallets, type Wallet } from "@/modules/wallets"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, LoadError, Skeleton } from "@/shared/components/states"
 import { errorMessage } from "@/shared/lib/http"
+import { LOCALE, plural, t } from "@/shared/lib/i18n"
 import { usePlanLimits } from "@/shared/lib/planLimits"
 import { useSessionUser } from "@/shared/lib/session"
 import { Button } from "@/shared/ui/button"
@@ -90,7 +91,7 @@ export function ImportPage() {
       setKeepChoice(null)
       setLoaded({ name: file.name, table, openedAt: new Date() })
     } catch (error) {
-      setFileError(error instanceof FileError ? error.message : "Không mở được file này. Hãy thử lại.")
+      setFileError(error instanceof FileError ? error.message : t("Không mở được file này. Hãy thử lại.", "Couldn't open this file. Please try again."))
     }
   }
 
@@ -105,7 +106,7 @@ export function ImportPage() {
     <input
       ref={input}
       type="file"
-      aria-label="Chọn file giao dịch"
+      aria-label={t("Chọn file giao dịch", "Choose a transactions file")}
       accept=".xlsx,.csv,.txt,.tsv"
       className="hidden"
       onChange={(event) => {
@@ -135,16 +136,16 @@ export function ImportPage() {
       return (
         <Message
           icon={undone ? <Undo2 /> : <CircleCheck />}
-          title={undone ? "Đã hoàn tác. Danh mục mới tạo vẫn được giữ lại." : `Đã nhập ${done.count.toLocaleString("vi-VN")} giao dịch`}
+          title={undone ? t("Đã hoàn tác. Danh mục mới tạo vẫn được giữ lại.", "Import undone. New categories were kept.") : t(`Đã nhập ${done.count.toLocaleString(LOCALE)} giao dịch`, `Imported ${plural(done.count, "transaction")}`)}
         >
           {undoing.error && <Alert>{errorMessage(undoing.error)}</Alert>}
           <div className="flex flex-wrap justify-center gap-3">
             {!undone && (
               <Button variant="outline" disabled={undoing.isPending} onClick={() => undoing.mutate(done.ids)}>
-                <Undo2 /> Hoàn tác
+                <Undo2 />{t(" Hoàn tác", " Undo")}
               </Button>
             )}
-            <Button onClick={restart}>Nhập file khác</Button>
+            <Button onClick={restart}>{t("Nhập file khác", "Import another file")}</Button>
           </div>
         </Message>
       )
@@ -152,16 +153,15 @@ export function ImportPage() {
 
     if (!loaded) {
       return (
-        <Message icon={<FileUp />} title="Chuyển giao dịch từ app khác hoặc bảng tính vào đây">
+        <Message icon={<FileUp />} title={t("Chuyển giao dịch từ app khác hoặc bảng tính vào đây", "Bring transactions in from another app or a spreadsheet")}>
           <p className="max-w-md text-sm text-muted">
-            File .xlsx hoặc .csv, cần có cột ngày và cột số tiền. Nếu có thêm cột danh mục, ví, ghi chú thì cũng nhận. Bạn xem trước
-            toàn bộ rồi mới nhập, và có thể hoàn tác ngay sau đó.
+            {t("File .xlsx hoặc .csv, cần có cột ngày và cột số tiền. Nếu có thêm cột danh mục, ví, ghi chú thì cũng nhận. Bạn xem trước toàn bộ rồi mới nhập, và có thể hoàn tác ngay sau đó.", "An .xlsx or .csv file with a date column and an amount column. Category, wallet and note columns are used too if present. You review everything before importing, and can undo right after.")}
           </p>
           {wallets.length === 0 ? (
-            <Alert>Bạn cần tạo ít nhất một ví trước khi nhập.</Alert>
+            <Alert>{t("Bạn cần tạo ít nhất một ví trước khi nhập.", "You need at least one wallet before importing.")}</Alert>
           ) : (
             <Button className="h-11" onClick={() => input.current?.click()}>
-              Chọn file
+              {t("Chọn file", "Choose file")}
             </Button>
           )}
           {fileError && <Alert>{fileError}</Alert>}
@@ -201,10 +201,7 @@ export function ImportPage() {
             {fileError && <Alert>{fileError}</Alert>}
             {importing.error && <Alert>{errorMessage(importing.error)}</Alert>}
             {blocked.length > 0 && (
-              <Alert>
-                Gói miễn phí không tạo thêm được danh mục chi tiêu ({blocked.map((group) => group.newName).join(", ")}). Hãy chọn danh mục có
-                sẵn cho các nhóm này.
-              </Alert>
+              <Alert>{t(`Gói miễn phí không tạo thêm được danh mục chi tiêu (${blocked.map((group) => group.newName).join(", ")}). Hãy chọn danh mục có sẵn cho các nhóm này.`, `You can't create more expense categories on the free plan (${blocked.map((group) => group.newName).join(", ")}). Please choose existing categories for these groups.`)}</Alert>
             )}
           </>
         }
@@ -226,7 +223,7 @@ export function ImportPage() {
   return (
     <>
       <BackToSettings />
-      <PageHeader title="Nhập từ file" />
+      <PageHeader title={t("Nhập từ file", "Import from a file")} />
       {picker}
       {body()}
     </>

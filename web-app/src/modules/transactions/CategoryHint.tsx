@@ -1,6 +1,8 @@
 "use client"
 
 import type { Category } from "@/modules/categories"
+import { t } from "@/shared/lib/i18n"
+import { systemName } from "@/shared/utils/systemNames"
 import { useCategoryGuesser } from "./useCategoryGuesser"
 
 /** Chỉ gợi ý, người dùng bấm mới nhận. */
@@ -10,9 +12,9 @@ export function CategoryHint({ note, categories, onPick }: { note: string; categ
   return (
     category && (
       <p className="-mt-2 text-sm text-muted">
-        Có phải danh mục{" "}
+        {t("Có phải danh mục", "Is the category")}{" "}
         <button type="button" className="font-medium text-primary hover:underline" onClick={() => onPick(category)}>
-          {category.name}
+          {systemName(category.name)}
         </button>
         ?
       </p>

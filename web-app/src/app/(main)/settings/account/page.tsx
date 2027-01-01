@@ -1,7 +1,7 @@
-import type { Metadata } from "next"
 import { AccountPage } from "@/modules/auth"
+import { pageTitle } from "@/shared/lib/serverLanguage"
 
-export const metadata: Metadata = { title: "Tài khoản" }
+export const generateMetadata = pageTitle("Tài khoản", "Account")
 
 export default function Page() {
   return <AccountPage />

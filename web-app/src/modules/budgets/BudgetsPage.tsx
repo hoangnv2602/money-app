@@ -7,7 +7,9 @@ import { EditButton } from "@/shared/components/FormDialog"
 import { MonthNav, useUrlFilters } from "@/shared/components/MonthNav"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, CardTitle, Empty, QueryView } from "@/shared/components/states"
+import { t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
+import { monthLabel } from "@/shared/utils/month"
 import { BudgetDialog } from "./BudgetDialog"
 import { BudgetRing } from "./BudgetRing"
 import { BudgetRow } from "./BudgetRow"
@@ -21,10 +23,10 @@ export function BudgetsPage() {
 
   return (
     <>
-      <PageHeader title="Ngân sách">
+      <PageHeader title={t("Ngân sách", "Budget")}>
         <MonthNav month={month} onChange={(key) => set({ month: key })} />
         <Button className="h-11" onClick={() => setEditing({})}>
-          <Plus /> Thêm ngân sách
+          <Plus />{t(" Thêm ngân sách", " Add budget")}
         </Button>
       </PageHeader>
       <QueryView query={query}>
@@ -32,9 +34,7 @@ export function BudgetsPage() {
           if (budgets.length === 0) {
             return (
               <Card>
-                <Empty>
-                  Không có ngân sách nào trong tháng {month.month}/{month.year}. Ngân sách lặp lại chỉ được tạo khi tới kỳ mới.
-                </Empty>
+                <Empty>{t(`Không có ngân sách nào trong tháng ${month.month}/${month.year}. Ngân sách lặp lại chỉ được tạo khi tới kỳ mới.`, `No budgets in ${monthLabel(month)}. Repeating budgets are only created when the new period starts.`)}</Empty>
               </Card>
             )
           }
@@ -53,22 +53,21 @@ export function BudgetsPage() {
               )}
               {byCategory.length > 0 && (
                 <Card>
-                  <CardTitle>Theo danh mục</CardTitle>
+                  <CardTitle>{t("Theo danh mục", "By category")}</CardTitle>
                   <ul className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
                     {byCategory.map((budget) => (
                       <li key={budget.id} className="flex items-start gap-1">
                         <div className="min-w-0 flex-1">
                           <BudgetRow budget={budget} category={categories?.find((c) => c.id === budget.categoryId)} />
                         </div>
-                        <EditButton label={`Sửa ngân sách ${budgetName(budget)}`} onClick={() => setEditing({ budget })} />
+                        <EditButton label={t(`Sửa ngân sách ${budgetName(budget)}`, `Edit ${budgetName(budget)} budget`)} onClick={() => setEditing({ budget })} />
                       </li>
                     ))}
                   </ul>
                 </Card>
               )}
               <p className="text-xs text-muted">
-                Ngân sách của danh mục cha tính cả khoản chi ở danh mục con. Ngân sách “các danh mục còn lại” chỉ tính danh mục
-                chưa có ngân sách riêng trong cùng kỳ. Khoản ghi trước cho những ngày tới chưa tính.
+                {t("Ngân sách của danh mục cha tính cả khoản chi ở danh mục con. Ngân sách “các danh mục còn lại” chỉ tính danh mục chưa có ngân sách riêng trong cùng kỳ. Khoản ghi trước cho những ngày tới chưa tính.", "A parent category's budget includes spending in its subcategories. A “remaining categories” budget only counts categories without their own budget for the same period. Transactions dated in the future aren't counted yet.")}
               </p>
             </div>
           )

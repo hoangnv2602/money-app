@@ -8,24 +8,25 @@ import { z } from "zod"
 import { isShared, useWallets } from "@/modules/wallets"
 import { DeleteButton, FormDialog, FormLayout } from "@/shared/components/FormDialog"
 import { NO_DATE, NO_ID } from "@/shared/lib/clearValues"
+import { t } from "@/shared/lib/i18n"
 import { Field, Input, Select } from "@/shared/ui/field"
 import { dayKey } from "@/shared/utils/month"
 import { dayOf, useDeleteEvent, useSaveEvent, type Event } from "./events.api"
 
 const schema = z
   .object({
-    name: z.string().trim().min(1, "Nhập tên sự kiện.").max(100, "Tên sự kiện tối đa 100 ký tự."),
-    start: z.string().min(1, "Chọn ngày bắt đầu."),
+    name: z.string().trim().min(1, t("Nhập tên sự kiện.", "Enter an event name.")).max(100, t("Tên sự kiện tối đa 100 ký tự.", "Event name can't be longer than 100 characters.")),
+    start: z.string().min(1, t("Chọn ngày bắt đầu.", "Choose a start date.")),
     end: z.string(),
     walletId: z.string(),
   })
-  .refine((form) => !form.end || form.end >= form.start, { path: ["end"], message: "Ngày kết thúc phải từ ngày bắt đầu trở đi." })
+  .refine((form) => !form.end || form.end >= form.start, { path: ["end"], message: t("Ngày kết thúc phải từ ngày bắt đầu trở đi.", "End date can't be before the start date.") })
 
 function DeleteEvent({ event, onDone }: { event: Event; onDone: () => void }) {
   return (
     <DeleteButton
-      question="Xoá sự kiện này? Các giao dịch của nó vẫn còn nguyên trong sổ."
-      done="Đã xoá sự kiện."
+      question={t("Xoá sự kiện này? Các giao dịch của nó vẫn còn nguyên trong sổ.", "Delete this event? Its transactions stay in your books.")}
+      done={t("Đã xoá sự kiện.", "Event deleted.")}
       remove={useDeleteEvent(event.id)}
       onDone={onDone}
     />
@@ -62,7 +63,7 @@ export function EventDialog({ existing, onClose, onDeleted }: { existing?: Event
       },
       {
         onSuccess: () => {
-          toast.success(existing ? "Đã lưu thay đổi." : "Đã tạo sự kiện.")
+          toast.success(existing ? t("Đã lưu thay đổi.", "Changes saved.") : t("Đã tạo sự kiện.", "Event created."))
           onClose()
         },
       },
@@ -70,7 +71,7 @@ export function EventDialog({ existing, onClose, onDeleted }: { existing?: Event
   )
 
   return (
-    <FormDialog title={existing ? "Sửa sự kiện" : "Sự kiện mới"} onClose={onClose}>
+    <FormDialog title={existing ? t("Sửa sự kiện", "Edit event") : t("Sự kiện mới", "New event")} onClose={onClose}>
       <FormLayout
         onSubmit={submit}
         error={save.error}
@@ -89,22 +90,22 @@ export function EventDialog({ existing, onClose, onDeleted }: { existing?: Event
           )
         }
       >
-        <Field label="Tên sự kiện" error={errors.name?.message}>
-          {(props) => <Input {...props} {...register("name")} autoFocus placeholder="Ví dụ: Du lịch Đà Nẵng" />}
+        <Field label={t("Tên sự kiện", "Event name")} error={errors.name?.message}>
+          {(props) => <Input {...props} {...register("name")} autoFocus placeholder={t("Ví dụ: Du lịch Đà Nẵng", "For example: Trip to Da Nang")} />}
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Ngày bắt đầu" error={errors.start?.message}>
+          <Field label={t("Ngày bắt đầu", "Start date")} error={errors.start?.message}>
             {(props) => <Input type="date" {...props} {...register("start")} />}
           </Field>
-          <Field label="Ngày kết thúc (có thể bỏ trống)" error={errors.end?.message}>
+          <Field label={t("Ngày kết thúc (có thể bỏ trống)", "End date (optional)")} error={errors.end?.message}>
             {(props) => <Input type="date" {...props} {...register("end")} />}
           </Field>
         </div>
         {own && (
-          <Field label="Ví áp dụng">
+          <Field label={t("Ví áp dụng", "Applies to wallet")}>
             {(props) => (
               <Select {...props} {...register("walletId")}>
-                <option value="">Tất cả ví của tôi</option>
+                <option value="">{t("Tất cả ví của tôi", "All my wallets")}</option>
                 {own.map((wallet) => (
                   <option key={wallet.id} value={wallet.id}>
                     {wallet.name}

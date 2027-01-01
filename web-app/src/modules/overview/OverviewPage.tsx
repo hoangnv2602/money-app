@@ -9,6 +9,7 @@ import { CategoryIcon, useCategories } from "@/modules/categories"
 import { Invitations } from "@/modules/sharing"
 import { TransactionRow, type Transaction } from "@/modules/transactions"
 import { isShared, TotalBalance, useWallets, WalletIcon } from "@/modules/wallets"
+import { t } from "@/shared/lib/i18n"
 import { guessCurrency } from "@/shared/utils/currency"
 import { MonthNav, useUrlFilters } from "@/shared/components/MonthNav"
 import { PageHeader } from "@/shared/components/PageHeader"
@@ -16,7 +17,8 @@ import { Card, Empty, ProgressBar, QueryView, Section } from "@/shared/component
 import { http } from "@/shared/lib/http"
 import { withQuery } from "@/shared/lib/query"
 import { formatMoney, formatSigned } from "@/shared/utils/money"
-import { monthKey, type Month } from "@/shared/utils/month"
+import { type Month, monthKey, monthLabel } from "@/shared/utils/month"
+import { systemName } from "@/shared/utils/systemNames"
 
 interface Overview {
   month: number
@@ -60,7 +62,7 @@ const Row = ({ label, value, tone }: { label: string; value: string; tone?: stri
 function WalletsSection() {
   const query = useWallets()
   return (
-    <Section title="Ví của tôi" action={<More href="/wallets">Xem tất cả</More>}>
+    <Section title={t("Ví của tôi", "My wallets")} action={<More href="/wallets">{t("Xem tất cả", "See all")}</More>}>
       <QueryView query={query} rows={2}>
         {(wallets) => (
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3">
@@ -89,12 +91,12 @@ function BudgetsSection({ month }: { month: Month }) {
   const query = useBudgets(month)
   const { data: categories } = useCategories()
   return (
-    <Section title="Ngân sách gần hết nhất" action={<More href={`/budgets?month=${monthKey(month)}`}>Xem tất cả</More>}>
+    <Section title={t("Ngân sách gần hết nhất", "Budgets closest to their limit")} action={<More href={`/budgets?month=${monthKey(month)}`}>{t("Xem tất cả", "See all")}</More>}>
       <Card>
         <QueryView query={query}>
           {(budgets) =>
             budgets.length === 0 ? (
-              <Empty>Chưa đặt ngân sách nào cho tháng này.</Empty>
+              <Empty>{t("Chưa đặt ngân sách nào cho tháng này.", "No budgets set for this month.")}</Empty>
             ) : (
               <ul className="flex flex-col gap-5">
                 {[...budgets]
@@ -126,7 +128,7 @@ export function OverviewPage() {
 
   return (
     <>
-      <PageHeader title="Tổng quan">
+      <PageHeader title={t("Tổng quan", "Overview")}>
         <MonthNav month={month} onChange={(key) => set({ month: key })} />
       </PageHeader>
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
@@ -137,23 +139,23 @@ export function OverviewPage() {
           <BankWaiting />
           <WalletsSection />
 
-          <Section title="Chi tiêu nhiều nhất" action={<More href={`/reports?month=${monthKey(month)}`}>Xem báo cáo</More>}>
+          <Section title={t("Chi tiêu nhiều nhất", "Top spending")} action={<More href={`/reports?month=${monthKey(month)}`}>{t("Xem báo cáo", "See reports")}</More>}>
             <Card>
               <QueryView query={query}>
                 {(data) =>
                   data.topSpending.length === 0 ? (
-                    <Empty>Chưa có khoản chi nào trong tháng này.</Empty>
+                    <Empty>{t("Chưa có khoản chi nào trong tháng này.", "No spending this month yet.")}</Empty>
                   ) : (
                     <ul className="flex flex-col gap-4">
                       {data.topSpending.map((item) => (
                         <li key={item.categoryId} className="flex items-center gap-3">
                           <CategoryIcon icon={item.categoryIcon} color={item.categoryColor} />
                           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                            <span className="truncate text-sm font-medium">{item.categoryName}</span>
+                            <span className="truncate text-sm font-medium">{systemName(item.categoryName)}</span>
                             <ProgressBar
                               percent={item.percent}
                               color={item.categoryColor || "var(--primary)"}
-                              label={`Tỉ lệ chi của ${item.categoryName}`}
+                              label={t(`Tỉ lệ chi của ${item.categoryName}`, `${systemName(item.categoryName)} share of spending`)}
                             />
                           </div>
                           <div className="min-w-24 text-right">
@@ -169,12 +171,12 @@ export function OverviewPage() {
             </Card>
           </Section>
 
-          <Section title="Giao dịch gần đây" action={<More href="/transactions">Xem tất cả</More>}>
+          <Section title={t("Giao dịch gần đây", "Recent transactions")} action={<More href="/transactions">{t("Xem tất cả", "See all")}</More>}>
             <Card className="p-2">
               <QueryView query={query}>
                 {(data) =>
                   data.recentTransactions.length === 0 ? (
-                    <Empty>Chưa có giao dịch nào.</Empty>
+                    <Empty>{t("Chưa có giao dịch nào.", "No transactions yet.")}</Empty>
                   ) : (
                     data.recentTransactions.map((tx) => <TransactionRow key={tx.id} tx={tx} showDate />)
                   )
@@ -184,17 +186,17 @@ export function OverviewPage() {
           </Section>
         </div>
         <div className="flex min-w-0 flex-col gap-6">
-          <Section title={`Tháng ${month.month}/${month.year}`}>
+          <Section title={t(`Tháng ${month.month}/${month.year}`, `${monthLabel(month)}`)}>
             <Card>
               <QueryView query={query} rows={2}>
                 {(data) => (
                   <dl className="flex flex-col gap-2.5">
-                    <Row label="Tiền vào" value={formatMoney(data.totalIncome, data.currency)} tone="text-income" />
-                    <Row label="Tiền ra" value={formatMoney(data.totalExpense, data.currency)} tone="text-expense" />
+                    <Row label={t("Tiền vào", "Money in")} value={formatMoney(data.totalIncome, data.currency)} tone="text-income" />
+                    <Row label={t("Tiền ra", "Money out")} value={formatMoney(data.totalExpense, data.currency)} tone="text-expense" />
                     <div className="border-t pt-2.5">
-                      <Row label="Chênh lệch" value={formatSigned(data.netAmount, data.currency, data.netAmount > 0)} />
+                      <Row label={t("Chênh lệch", "Net")} value={formatSigned(data.netAmount, data.currency, data.netAmount > 0)} />
                     </div>
-                    <Row label="Tháng trước chi" value={formatMoney(data.previousMonthExpense, data.currency)} tone="text-muted" />
+                    <Row label={t("Tháng trước chi", "Spent last month")} value={formatMoney(data.previousMonthExpense, data.currency)} tone="text-muted" />
                   </dl>
                 )}
               </QueryView>

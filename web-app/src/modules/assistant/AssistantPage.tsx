@@ -5,12 +5,13 @@ import { useEffect, useRef, useState } from "react"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
 import { errorMessage } from "@/shared/lib/http"
+import { t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { cn } from "@/shared/utils/cn"
 import { useAiGate } from "./AiGate"
 import { MAX_QUESTION, useAsk, useAssistantStatus, type Message } from "./assistant.api"
 
-const SAMPLES = ["Tháng này tôi chi nhiều nhất vào việc gì?", "So với tháng trước tôi chi nhiều hơn ở đâu?", "Ngân sách nào sắp hết?"]
+const SAMPLES = [t("Tháng này tôi chi nhiều nhất vào việc gì?", "What did I spend the most on this month?"), t("So với tháng trước tôi chi nhiều hơn ở đâu?", "Where did I spend more than last month?"), t("Ngân sách nào sắp hết?", "Which budgets are almost used up?")]
 
 /** Cuộc trò chuyện chỉ nằm trên trang này, rời trang là hết. */
 function Chat() {
@@ -49,7 +50,7 @@ function Chat() {
         <div className="flex flex-col items-center gap-4 py-6 text-center">
           <Sparkles aria-hidden className="size-10 text-primary" />
           <p className="max-w-md text-sm text-muted">
-            Hỏi về thu chi của bạn bằng câu bình thường. Trợ lý chỉ xem sổ, không thêm hay sửa gì.
+            {t("Hỏi về thu chi của bạn bằng câu bình thường. Trợ lý chỉ xem sổ, không thêm hay sửa gì.", "Ask about your money in plain language. The assistant only reads your books and never adds or edits anything.")}
           </p>
           <div className="flex flex-wrap justify-center gap-2">
             {SAMPLES.map((sample) => (
@@ -72,7 +73,7 @@ function Chat() {
               {message.text}
             </li>
           ))}
-          {ask.isPending && <li className="animate-pulse self-start text-sm text-muted">Đang xem sổ…</li>}
+          {ask.isPending && <li className="animate-pulse self-start text-sm text-muted">{t("Đang xem sổ…", "Checking your books…")}</li>}
         </ol>
       )}
       <div ref={end} />
@@ -89,8 +90,8 @@ function Chat() {
         }}
       >
         <textarea
-          aria-label="Câu hỏi"
-          placeholder="Nhập câu hỏi"
+          aria-label={t("Câu hỏi", "Question")}
+          placeholder={t("Nhập câu hỏi", "Type a question")}
           rows={2}
           maxLength={MAX_QUESTION}
           value={text}
@@ -103,14 +104,11 @@ function Chat() {
           }}
           className="min-w-0 flex-1 resize-none rounded-xl border bg-card px-3.5 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
         />
-        <Button type="submit" className="size-11 p-0" aria-label="Gửi" disabled={!text.trim() || ask.isPending}>
+        <Button type="submit" className="size-11 p-0" aria-label={t("Gửi", "Send")} disabled={!text.trim() || ask.isPending}>
           <SendHorizontal />
         </Button>
       </form>
-      <p className="text-xs text-muted">
-        AI có thể trả lời sai, hãy kiểm tra lại số quan trọng.
-        {ask.data && ` Còn ${ask.data.questionsLeft} câu hôm nay.`}
-      </p>
+      <p className="text-xs text-muted">{t(`AI có thể trả lời sai, hãy kiểm tra lại số quan trọng.${ask.data ? ` Còn ${ask.data.questionsLeft} câu hôm nay.` : ""}`, `AI can be wrong, so double-check important numbers.${ask.data ? ` ${ask.data.questionsLeft} questions left today.` : ""}`)}</p>
       {gate}
     </Card>
   )
@@ -120,14 +118,14 @@ export function AssistantPage() {
   const query = useAssistantStatus()
   return (
     <>
-      <PageHeader title="Trợ lý AI" />
+      <PageHeader title={t("Trợ lý AI", "AI assistant")} />
       <QueryView query={query}>
         {(status) =>
           status.isAvailable ? (
             <Chat />
           ) : (
             <Card>
-              <Empty>Chức năng này chưa mở.</Empty>
+              <Empty>{t("Chức năng này chưa mở.", "This feature isn't available yet.")}</Empty>
             </Card>
           )
         }

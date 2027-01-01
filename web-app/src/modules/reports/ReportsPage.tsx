@@ -9,10 +9,13 @@ import { useWallets } from "@/modules/wallets"
 import { useUrlFilters } from "@/shared/components/MonthNav"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, CardTitle, QueryView, Section } from "@/shared/components/states"
+import { monthName, t } from "@/shared/lib/i18n"
 import { isIncoming } from "@/shared/lib/transactionType"
 import { Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
 import { formatAverage, formatMoney, formatSigned } from "@/shared/utils/money"
+import { shortDay } from "@/shared/utils/month"
+import { systemName } from "@/shared/utils/systemNames"
 import { Breakdown } from "./Breakdown"
 import { FlowChart } from "./FlowChart"
 import { PeriodPicker } from "./PeriodPicker"
@@ -21,10 +24,10 @@ import { useCashFlow, useReport, type Report, type ReportScope } from "./reports
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 const SIDES = [
-  { value: "expense", label: "Khoản chi" },
-  { value: "income", label: "Khoản thu" },
+  { value: "expense", label: t("Khoản chi", "Expense") },
+  { value: "income", label: t("Khoản thu", "Income") },
 ]
-const PART_LABEL = { day: "ngày", week: "tuần", month: "tháng", year: "năm" }
+const PART_LABEL = { day: t("ngày", "day"), week: t("tuần", "week"), month: t("tháng", "month"), year: t("năm", "year") }
 
 const Line = ({ label, value, tone }: { label: string; value: string; tone?: string }) => (
   <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
@@ -37,22 +40,18 @@ function Summary({ report }: { report: Report }) {
   const { currency } = report
   return (
     <dl className="flex flex-col gap-3">
-      {report.openingBalance != null && <Line label="Số dư đầu kỳ" value={formatMoney(report.openingBalance, currency)} />}
-      <Line label="Tiền vào" value={formatMoney(report.totalIncome, currency)} tone="text-income" />
-      <Line label="Tiền ra" value={formatMoney(report.totalExpense, currency)} tone="text-expense" />
-      <Line label="Chênh lệch" value={formatSigned(report.netAmount, currency, report.netAmount > 0)} />
-      {!!report.otherChange && <Line label="Thay đổi khác" value={formatSigned(report.otherChange, currency, report.otherChange > 0)} tone="text-muted" />}
+      {report.openingBalance != null && <Line label={t("Số dư đầu kỳ", "Opening balance")} value={formatMoney(report.openingBalance, currency)} />}
+      <Line label={t("Tiền vào", "Money in")} value={formatMoney(report.totalIncome, currency)} tone="text-income" />
+      <Line label={t("Tiền ra", "Money out")} value={formatMoney(report.totalExpense, currency)} tone="text-expense" />
+      <Line label={t("Chênh lệch", "Net")} value={formatSigned(report.netAmount, currency, report.netAmount > 0)} />
+      {!!report.otherChange && <Line label={t("Thay đổi khác", "Other changes")} value={formatSigned(report.otherChange, currency, report.otherChange > 0)} tone="text-muted" />}
       {report.closingBalance != null && (
         <div className="border-t pt-3">
-          <Line label="Số dư cuối kỳ" value={formatMoney(report.closingBalance, currency)} />
+          <Line label={t("Số dư cuối kỳ", "Closing balance")} value={formatMoney(report.closingBalance, currency)} />
         </div>
       )}
-      <Line label="Chi trung bình mỗi ngày" value={formatAverage(report.averageDailyExpense, currency)} />
-      <p className="text-xs text-muted">
-        Chưa gồm khoản ghi trước cho ngày sau.
-        {!!report.otherChange && " Thay đổi khác là chuyển ví, điều chỉnh số dư, khoản không tính vào báo cáo và ví không tính vào tổng."}
-        {report.hasOtherCurrency && ` Chỉ tính ví ${currency}; chọn từng ví để xem loại tiền khác.`}
-      </p>
+      <Line label={t("Chi trung bình mỗi ngày", "Average daily spending")} value={formatAverage(report.averageDailyExpense, currency)} />
+      <p className="text-xs text-muted">{t(`Chưa gồm khoản ghi trước cho ngày sau.${report.otherChange ? " Thay đổi khác là chuyển ví, điều chỉnh số dư, khoản không tính vào báo cáo và ví không tính vào tổng." : ""}${report.hasOtherCurrency ? ` Chỉ tính ví ${currency}; chọn từng ví để xem loại tiền khác.` : ""}`, `Transactions dated in the future aren't included.${report.otherChange ? " Other changes are transfers, balance adjustments, items left out of reports and wallets left out of the total." : ""}${report.hasOtherCurrency ? ` Only ${currency} wallets are counted. Choose a single wallet to see other currencies.` : ""}`)}</p>
     </dl>
   )
 }
@@ -60,12 +59,12 @@ function Summary({ report }: { report: Report }) {
 function Charts({ period, unit, scope, only }: { period: ReportPeriod; unit: PeriodUnit; scope: ReportScope; only?: "income" | "expense" }) {
   const parts = useCashFlow(period.parts, scope)
   const trend = useCashFlow(period.trend, scope)
-  const dayMonth = (day: string) => `${Number(day.slice(8))}/${Number(day.slice(5, 7))}`
-  const monthOnly = (day: string) => `T${Number(day.slice(5, 7))}`
+  const dayMonth = (day: string) => shortDay(day).split("/").map(Number).join("/")
+  const monthOnly = (day: string) => t(`T${Number(day.slice(5, 7))}`, monthName(Number(day.slice(5, 7))))
 
   return (
     <>
-      <Section title={`Theo ${PART_LABEL[period.partUnit]}`}>
+      <Section title={t(`Theo ${PART_LABEL[period.partUnit]}`, `By ${PART_LABEL[period.partUnit]}`)}>
         <Card>
           <QueryView query={parts}>
             {(flow) => (
@@ -73,14 +72,14 @@ function Charts({ period, unit, scope, only }: { period: ReportPeriod; unit: Per
                 flow={flow}
                 only={only}
                 shortLabel={{ day: dayMonth, week: dayMonth, month: monthOnly, year: (day: string) => day.slice(0, 4) }[period.partUnit]}
-                averageLabel={`Trung bình mỗi ${PART_LABEL[period.partUnit]}`}
+                averageLabel={t(`Trung bình mỗi ${PART_LABEL[period.partUnit]}`, `Average per ${PART_LABEL[period.partUnit]}`)}
               />
             )}
           </QueryView>
         </Card>
       </Section>
       {period.trend.length > 0 && (
-        <Section title={{ month: "6 tháng gần đây", quarter: "4 quý gần đây", year: "5 năm gần đây", custom: "" }[unit]}>
+        <Section title={{ month: t("6 tháng gần đây", "Last 6 months"), quarter: t("4 quý gần đây", "Last 4 quarters"), year: t("5 năm gần đây", "Last 5 years"), custom: "" }[unit]}>
           <Card>
             <QueryView query={trend}>
               {(flow) => (
@@ -88,7 +87,7 @@ function Charts({ period, unit, scope, only }: { period: ReportPeriod; unit: Per
                   flow={flow}
                   only={only}
                   shortLabel={(day) => (unit === "year" ? day.slice(0, 4) : unit === "quarter" ? `Q${(Number(day.slice(5, 7)) - 1) / 3 + 1}` : monthOnly(day))}
-                  averageLabel={`Trung bình mỗi ${{ month: "tháng", quarter: "quý", year: "năm", custom: "kỳ" }[unit]}`}
+                  averageLabel={t(`Trung bình mỗi ${{ month: "tháng", quarter: "quý", year: "năm", custom: "kỳ" }[unit]}`, `Average per ${{ month: "month", quarter: "quarter", year: "year", custom: "period" }[unit]}`)}
                 />
               )}
             </QueryView>
@@ -130,18 +129,18 @@ export function ReportsPage() {
     <>
       {scope.categoryId && (
         <Link href={linkWith({ categoryId: "" })} className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
-          <ArrowLeft className="size-4" /> Mọi danh mục
+          <ArrowLeft className="size-4" />{t(" Mọi danh mục", " All categories")}
         </Link>
       )}
-      <PageHeader title={scope.categoryId ? (category?.name ?? "Danh mục") : "Báo cáo"}>
+      <PageHeader title={scope.categoryId ? (category ? systemName(category.name) : t("Danh mục", "Category")) : t("Báo cáo", "Reports")}>
         <Select
-          aria-label="Lọc theo ví"
+          aria-label={t("Lọc theo ví", "Filter by wallet")}
           className="w-auto max-w-56"
           value={scope.walletId ?? ""}
           // Danh mục riêng của ví người khác không có ở ví mình, giữ lại là ra trang trống.
           onChange={(event) => set({ walletId: event.target.value || null, categoryId: null })}
         >
-          <option value="">Tất cả ví của tôi</option>
+          <option value="">{t("Tất cả ví của tôi", "All my wallets")}</option>
           {wallets?.map((wallet) => (
             <option key={wallet.id} value={wallet.id}>
               {wallet.name}
@@ -159,12 +158,12 @@ export function ReportsPage() {
               ) : (
                 <Card>
                   <div className="mb-4">
-                    <Segmented label="Khoản chi hay khoản thu" options={SIDES} value={side} onSelect={setSide} />
+                    <Segmented label={t("Khoản chi hay khoản thu", "Expense or income")} options={SIDES} value={side} onSelect={setSide} />
                   </div>
                   <Breakdown
                     items={side === "income" ? data.income : data.expense}
                     currency={data.currency}
-                    empty={side === "income" ? "Chưa có khoản thu nào trong kỳ này." : "Chưa có khoản chi nào trong kỳ này."}
+                    empty={side === "income" ? t("Chưa có khoản thu nào trong kỳ này.", "No income in this period.") : t("Chưa có khoản chi nào trong kỳ này.", "No spending in this period.")}
                     hrefOf={(categoryId) => linkWith({ categoryId })}
                   />
                 </Card>
@@ -180,14 +179,14 @@ export function ReportsPage() {
               )}
               {data.members.length > 0 && (
                 <Card>
-                  <CardTitle>Theo người ghi</CardTitle>
+                  <CardTitle>{t("Theo người ghi", "By person")}</CardTitle>
                   <ul className="flex flex-col gap-3 text-sm">
                     {data.members.map((member, index) => (
                       <li key={index} className="flex flex-wrap justify-between gap-x-3">
-                        <span className="font-medium">{member.name ?? "Bạn"}</span>
+                        <span className="font-medium">{member.name ?? t("Bạn", "You")}</span>
                         <span className="text-right">
-                          {only !== "income" && <span className="block text-expense">Chi {formatMoney(member.expense, data.currency)}</span>}
-                          {only !== "expense" && <span className="block text-income">Thu {formatMoney(member.income, data.currency)}</span>}
+                          {only !== "income" && <span className="block text-expense">{t("Chi", "Expense")} {formatMoney(member.expense, data.currency)}</span>}
+                          {only !== "expense" && <span className="block text-income">{t("Thu", "Income")} {formatMoney(member.income, data.currency)}</span>}
                         </span>
                       </li>
                     ))}
@@ -213,19 +212,19 @@ function CategorySummary({ report, only, period, scope }: { report: Report; only
       <CardTitle
         action={
           <Link href={`/transactions/search?${list}`} className="text-sm font-medium text-primary hover:underline">
-            Xem giao dịch
+            {t("Xem giao dịch", "See transactions")}
           </Link>
         }
       >
         {period.label}
       </CardTitle>
       <dl className="flex flex-col gap-3">
-        <Line label={only === "income" ? "Tổng thu" : "Tổng chi"} value={formatMoney(total, report.currency)} />
-        <Line label="Trung bình mỗi ngày" value={formatAverage(average, report.currency)} />
+        <Line label={only === "income" ? t("Tổng thu", "Total income") : t("Tổng chi", "Total spending")} value={formatMoney(total, report.currency)} />
+        <Line label={t("Trung bình mỗi ngày", "Daily average")} value={formatAverage(average, report.currency)} />
         {line?.children.map((child) => (
           <Line
             key={child.categoryId}
-            label={`${child.name}${child.categoryId === line.categoryId ? " (ghi thẳng)" : ""}, ${Math.round(child.percent)}%`}
+            label={`${systemName(child.name)}${child.categoryId === line.categoryId ? t(" (ghi thẳng)", " (directly)") : ""}, ${Math.round(child.percent)}%`}
             value={formatMoney(child.amount, report.currency)}
           />
         ))}

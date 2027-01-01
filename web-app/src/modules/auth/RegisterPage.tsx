@@ -4,6 +4,7 @@ import { KeyRound, Lock, Mail, User } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
+import { t } from "@/shared/lib/i18n"
 import { useAuthStatus } from "@/shared/lib/session"
 import { Button } from "@/shared/ui/button"
 import { Field, IconInput } from "@/shared/ui/field"
@@ -42,7 +43,7 @@ export function RegisterPage() {
 
   if (waiting) {
     return (
-      <AuthCard title="Nhập mã xác minh" subtitle={`Mã 6 số đã gửi tới ${email}`}>
+      <AuthCard title={t("Nhập mã xác minh", "Enter the verification code")} subtitle={t(`Mã 6 số đã gửi tới ${email}`, `We sent a 6-digit code to ${email}`)}>
         <form
           className="mt-6 flex flex-col gap-4"
           onSubmit={(event) => {
@@ -50,19 +51,19 @@ export function RegisterPage() {
             register.mutate({ email, code: form.code.trim(), password: form.password, fullName: form.fullName.trim() })
           }}
         >
-          <Field label="Mã xác minh">
+          <Field label={t("Mã xác minh", "Verification code")}>
             {(props) => <IconInput icon={<KeyRound />} {...props} {...field("code")} inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus />}
           </Field>
           <FormError error={register.error ?? sendCode.error} />
           <Button type="submit" className="h-11" disabled={register.isPending || form.code.trim().length !== 6}>
-            {register.isPending ? "Đang tạo tài khoản…" : "Tạo tài khoản"}
+            {register.isPending ? t("Đang tạo tài khoản…", "Creating account…") : t("Tạo tài khoản", "Create account")}
           </Button>
           <div className="flex flex-wrap justify-between gap-2">
             <Button variant="ghost" onClick={() => setWaiting(false)}>
-              Sửa thông tin
+              {t("Sửa thông tin", "Edit details")}
             </Button>
             <Button variant="ghost" disabled={left > 0 || sendCode.isPending} onClick={send}>
-              {left > 0 ? `Gửi lại mã sau ${left} giây` : "Gửi lại mã"}
+              {left > 0 ? t(`Gửi lại mã sau ${left} giây`, `Resend code in ${left} seconds`) : t("Gửi lại mã", "Resend code")}
             </Button>
           </div>
         </form>
@@ -71,35 +72,35 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthCard title="Tạo tài khoản" subtitle="Dùng chung cho cả web và app điện thoại">
+    <AuthCard title={t("Tạo tài khoản", "Create account")} subtitle={t("Dùng chung cho cả web và app điện thoại", "Works on both the web and the mobile app")}>
       <form
         className="mt-6 flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault()
           const problems = {
-            password: form.password.length < MIN_PASSWORD ? `Mật khẩu phải có ít nhất ${MIN_PASSWORD} ký tự.` : undefined,
-            repeat: form.repeat !== form.password ? "Hai lần nhập mật khẩu không giống nhau." : undefined,
+            password: form.password.length < MIN_PASSWORD ? t(`Mật khẩu phải có ít nhất ${MIN_PASSWORD} ký tự.`, `Password must be at least ${MIN_PASSWORD} characters.`) : undefined,
+            repeat: form.repeat !== form.password ? t("Hai lần nhập mật khẩu không giống nhau.", "The two passwords don't match.") : undefined,
           }
           setInvalid(problems)
           if (!problems.password && !problems.repeat) send()
         }}
       >
-        <Field label="Họ tên">{(props) => <IconInput icon={<User />} {...props} {...field("fullName")} autoComplete="name" maxLength={100} autoFocus />}</Field>
+        <Field label={t("Họ tên", "Full name")}>{(props) => <IconInput icon={<User />} {...props} {...field("fullName")} autoComplete="name" maxLength={100} autoFocus />}</Field>
         <Field label="Email">{(props) => <IconInput icon={<Mail />} {...props} {...field("email")} type="email" autoComplete="username" />}</Field>
-        <Field label="Mật khẩu" error={invalid.password}>
+        <Field label={t("Mật khẩu", "Password")} error={invalid.password}>
           {(props) => <IconInput icon={<Lock />} {...props} {...field("password")} type="password" autoComplete="new-password" />}
         </Field>
-        <Field label="Nhập lại mật khẩu" error={invalid.repeat}>
+        <Field label={t("Nhập lại mật khẩu", "Repeat password")} error={invalid.repeat}>
           {(props) => <IconInput icon={<Lock />} {...props} {...field("repeat")} type="password" autoComplete="new-password" />}
         </Field>
         <FormError error={sendCode.error} />
         <Button type="submit" className="h-11" disabled={sendCode.isPending}>
-          {sendCode.isPending ? "Đang gửi mã…" : "Tiếp tục"}
+          {sendCode.isPending ? t("Đang gửi mã…", "Sending code…") : t("Tiếp tục", "Continue")}
         </Button>
         <p className="text-center text-sm text-muted">
-          Đã có tài khoản?{" "}
+          {t("Đã có tài khoản?", "Already have an account?")}{" "}
           <Link href="/login" className={authLink}>
-            Đăng nhập
+            {t("Đăng nhập", "Log in")}
           </Link>
         </p>
       </form>

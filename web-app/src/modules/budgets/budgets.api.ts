@@ -2,9 +2,11 @@
 
 import { useQuery } from "@tanstack/react-query"
 import { http } from "@/shared/lib/http"
+import { t } from "@/shared/lib/i18n"
 import { withQuery } from "@/shared/lib/query"
 import { useWrite } from "@/shared/lib/useWrite"
 import { dayInMonth, type Month } from "@/shared/utils/month"
+import { systemName } from "@/shared/utils/systemNames"
 
 export interface Budget {
   id: string
@@ -30,7 +32,11 @@ export interface Budget {
 
 /** Tên cho người dùng nhận ra: một danh mục thì gọi theo danh mục, còn lại theo tên ngân sách. */
 export const budgetName = (budget: Budget) =>
-  budget.extraCategoryIds?.length ? budget.name : (budget.categoryName ?? budget.name)
+  budget.isRemaining
+    ? t("Các danh mục còn lại", "Remaining categories")
+    : budget.extraCategoryIds?.length
+      ? budget.name.split(", ").map(systemName).join(", ")
+      : systemName(budget.categoryName ?? budget.name)
 
 export const isOverall = (budget: Budget) => !budget.categoryId && !budget.isRemaining
 

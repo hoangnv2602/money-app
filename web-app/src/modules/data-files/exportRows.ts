@@ -1,19 +1,21 @@
 import type { Transaction } from "@/modules/transactions"
 import { isDebt, isIncoming, TransactionType } from "../../shared/lib/transactionType.ts"
 import type { Table } from "./cell.ts"
+import { t } from "../../shared/lib/i18n.ts"
+import { systemName } from "../../shared/utils/systemNames.ts"
 
-const HEADER = ["Ngày", "Ví", "Loại giao dịch", "Danh mục", "Số tiền", "Đơn vị tiền", "Ghi chú", "Người vay/cho vay", "Hạn trả"]
+const HEADER = [t("Ngày", "Date"), t("Ví", "Wallet"), t("Loại giao dịch", "Transaction type"), t("Danh mục", "Category"), t("Số tiền", "Amount"), t("Đơn vị tiền", "Currency"), t("Ghi chú", "Note"), t("Người vay/cho vay", "Borrower/Lender"), t("Hạn trả", "Due date")]
 
 /** Trùng với nhãn trong file app xuất ra, và `KINDS` ở `importRows.ts` phải đọc lại được. */
 const TYPE_NAMES: Record<number, string> = {
-  [TransactionType.Income]: "Thu nhập",
-  [TransactionType.Expense]: "Chi tiêu",
-  [TransactionType.Debt]: "Vay/Nợ",
-  [TransactionType.DebtOut]: "Vay/Nợ",
-  [TransactionType.TransferOut]: "Chuyển đi",
-  [TransactionType.TransferIn]: "Nhận về",
-  [TransactionType.AdjustmentIncrease]: "Điều chỉnh số dư",
-  [TransactionType.AdjustmentDecrease]: "Điều chỉnh số dư",
+  [TransactionType.Income]: t("Thu nhập", "Income"),
+  [TransactionType.Expense]: t("Chi tiêu", "Expense"),
+  [TransactionType.Debt]: t("Vay/Nợ", "Debt"),
+  [TransactionType.DebtOut]: t("Vay/Nợ", "Debt"),
+  [TransactionType.TransferOut]: t("Chuyển đi", "Transfer out"),
+  [TransactionType.TransferIn]: t("Nhận về", "Transfer in"),
+  [TransactionType.AdjustmentIncrease]: t("Điều chỉnh số dư", "Balance adjustment"),
+  [TransactionType.AdjustmentDecrease]: t("Điều chỉnh số dư", "Balance adjustment"),
 }
 
 export type ExportType = "all" | "expense" | "income" | "debt"
@@ -29,7 +31,7 @@ export const exportRows = (transactions: Transaction[], currencyOf: (walletId: s
     new Date(tx.transactionDate),
     tx.walletName ?? "",
     TYPE_NAMES[tx.transactionType] ?? "",
-    tx.isTransfer ? "" : (tx.categoryName ?? ""),
+    tx.isTransfer ? "" : systemName(tx.categoryName ?? ""),
     // Âm cho khoản làm giảm số dư ví, để cộng thẳng cột này trong bảng tính ra đúng chiều.
     isIncoming(tx.transactionType) ? tx.amount : -tx.amount,
     currencyOf(tx.walletId),

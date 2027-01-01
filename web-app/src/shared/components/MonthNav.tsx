@@ -2,8 +2,9 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { t } from "@/shared/lib/i18n"
 import { useMonthStart } from "@/shared/lib/monthStart"
-import { monthKey, monthSpan, parseMonth, shiftMonth, type Month } from "@/shared/utils/month"
+import { type Month, monthKey, monthLabel, monthSpan, parseMonth, shiftMonth } from "@/shared/utils/month"
 
 /** Bộ lọc nằm trên địa chỉ trang, để tải lại hay bấm Back vẫn ra đúng thứ đang xem. */
 export function useUrlFilters() {
@@ -29,14 +30,14 @@ export function MonthNav({ month, onChange }: { month: Month; onChange: (key: st
   const button = "rounded-lg p-2 hover:bg-subtle"
   return (
     <div className="flex h-11 items-center rounded-xl bg-card px-1 shadow-card">
-      <button type="button" aria-label="Tháng trước" className={button} onClick={() => onChange(monthKey(shiftMonth(month, -1)))}>
+      <button type="button" aria-label={t("Tháng trước", "Last month")} className={button} onClick={() => onChange(monthKey(shiftMonth(month, -1)))}>
         <ChevronLeft className="size-4" />
       </button>
       <span aria-live="polite" className="min-w-32 text-center text-sm font-bold">
-        Tháng {month.month}/{month.year}
+        {monthLabel(month)}
         {monthSpan(month) && <span className="block text-[11px] leading-3 font-normal text-muted">{monthSpan(month)}</span>}
       </span>
-      <button type="button" aria-label="Tháng sau" className={button} onClick={() => onChange(monthKey(shiftMonth(month, 1)))}>
+      <button type="button" aria-label={t("Tháng sau", "Next month")} className={button} onClick={() => onChange(monthKey(shiftMonth(month, 1)))}>
         <ChevronRight className="size-4" />
       </button>
     </div>

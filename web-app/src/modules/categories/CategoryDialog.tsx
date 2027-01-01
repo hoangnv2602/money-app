@@ -7,10 +7,12 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
 import { DeleteButton, FormDialog, FormLayout, FormNotice, Toggle } from "@/shared/components/FormDialog"
+import { language, t } from "@/shared/lib/i18n"
 import { usePlanLimits } from "@/shared/lib/planLimits"
 import { TransactionType } from "@/shared/lib/transactionType"
 import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
+import { systemName } from "@/shared/utils/systemNames"
 import { CategoryIcon, PICKABLE_ICONS } from "./CategoryIcon"
 import { useCategoryGroups, useCreateCategory, useDeleteCategory, useUpdateCategory, type Category } from "./categories.api"
 
@@ -20,8 +22,8 @@ const COLORS = [
 ]
 
 export const CATEGORY_TYPES = [
-  { value: String(TransactionType.Expense), label: "Khoản chi" },
-  { value: String(TransactionType.Income), label: "Khoản thu" },
+  { value: String(TransactionType.Expense), label: t("Khoản chi", "Expense") },
+  { value: String(TransactionType.Income), label: t("Khoản thu", "Income") },
 ]
 
 /** API hiểu Guid rỗng là "bỏ danh mục cha", vì thiếu trường nghĩa là không đổi. */
@@ -29,8 +31,8 @@ const NO_PARENT = "00000000-0000-0000-0000-000000000000"
 
 const schema = z.object({
   type: z.string(),
-  name: z.string().trim().min(1, "Nhập tên danh mục.").max(100, "Tên danh mục tối đa 100 ký tự."),
-  groupId: z.string().min(1, "Chọn nhóm."),
+  name: z.string().trim().min(1, t("Nhập tên danh mục.", "Enter a category name.")).max(100, t("Tên danh mục tối đa 100 ký tự.", "Category name can't be longer than 100 characters.")),
+  groupId: z.string().min(1, t("Chọn nhóm.", "Choose a group.")),
   parentId: z.string(),
   icon: z.string(),
   color: z.string(),
@@ -40,8 +42,8 @@ const schema = z.object({
 function DeleteCategory({ category, onDone }: { category: Category; onDone: () => void }) {
   return (
     <DeleteButton
-      question="Xoá danh mục này? Danh mục đang được dùng thì chỉ ẩn được, không xoá được."
-      done="Đã xoá danh mục."
+      question={t("Xoá danh mục này? Danh mục đang được dùng thì chỉ ẩn được, không xoá được.", "Delete this category? Categories in use can only be hidden, not deleted.")}
+      done={t("Đã xoá danh mục.", "Category deleted.")}
       remove={useDeleteCategory(category.id)}
       onDone={onDone}
     />
@@ -101,7 +103,7 @@ export function CategoryDialog({
 
   const done = {
     onSuccess: () => {
-      toast.success(existing ? "Đã lưu thay đổi." : "Đã tạo danh mục.")
+      toast.success(existing ? t("Đã lưu thay đổi.", "Changes saved.") : t("Đã tạo danh mục.", "Category created."))
       onClose()
     },
   }
@@ -133,7 +135,7 @@ export function CategoryDialog({
   const swatch = "relative cursor-pointer has-checked:ring-2 has-checked:ring-primary has-focus-visible:outline-2 has-focus-visible:outline-primary"
 
   return (
-    <FormDialog title={existing ? "Sửa danh mục" : "Thêm danh mục"} onClose={onClose}>
+    <FormDialog title={existing ? t("Sửa danh mục", "Edit category") : t("Thêm danh mục", "Add category")} onClose={onClose}>
       <FormLayout
         onSubmit={submit}
         error={save.error ?? groupsError}
@@ -143,7 +145,7 @@ export function CategoryDialog({
       >
         {!existing && (
           <Segmented
-            label="Loại danh mục"
+            label={t("Loại danh mục", "Category type")}
             options={CATEGORY_TYPES}
             value={type}
             field={register("type", {
@@ -154,17 +156,17 @@ export function CategoryDialog({
             })}
           />
         )}
-        {blocked && <FormNotice>Gói miễn phí không tự tạo được danh mục chi. Bạn vẫn dùng được các danh mục có sẵn. <Link href="/premium" className="font-medium text-primary underline">Xem gói Premium</Link></FormNotice>}
+        {blocked && <FormNotice>{t("Gói miễn phí không tự tạo được danh mục chi. Bạn vẫn dùng được các danh mục có sẵn. ", "You can't create expense categories on the free plan. You can still use the built-in ones. ")}<Link href="/premium" className="font-medium text-primary underline">{t("Xem gói Premium", "See Premium plans")}</Link></FormNotice>}
         <div className="flex items-end gap-3">
           <CategoryIcon icon={icon} color={color} className="size-11" />
           <div className="flex-1">
-            <Field label="Tên danh mục" error={errors.name?.message}>
+            <Field label={t("Tên danh mục", "Category name")} error={errors.name?.message}>
               {(props) => <Input {...props} autoFocus {...register("name")} />}
             </Field>
           </div>
         </div>
         {parents.length > 0 && (
-          <Field label="Danh mục cha">
+          <Field label={t("Danh mục cha", "Parent category")}>
             {(props) => (
               <Select
                 {...props}
@@ -175,28 +177,28 @@ export function CategoryDialog({
                   },
                 })}
               >
-                <option value="">Không có</option>
+                <option value="">{t("Không có", "None")}</option>
                 {[...parents]
-                  .sort((a, b) => a.name.localeCompare(b.name, "vi"))
+                  .sort((a, b) => systemName(a.name).localeCompare(systemName(b.name), language))
                   .map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name}
+                      {systemName(c.name)}
                     </option>
                   ))}
               </Select>
             )}
           </Field>
         )}
-        {hasChildren && <p className="text-xs text-muted">Danh mục này đang có danh mục con nên không đặt được danh mục cha.</p>}
+        {hasChildren && <p className="text-xs text-muted">{t("Danh mục này đang có danh mục con nên không đặt được danh mục cha.", "This category has subcategories, so it can't have a parent.")}</p>}
         {!existing && (
-          <Field label="Nhóm" error={errors.groupId?.message}>
+          <Field label={t("Nhóm", "Group")} error={errors.groupId?.message}>
             {(props) => (
               // Có cha thì nhóm phải theo cha.
               <Select {...props} value={groupId} disabled={!!parentId} onChange={(event) => setValue("groupId", event.target.value, { shouldValidate: true, shouldDirty: true })}>
-                <option value="">Chọn nhóm</option>
+                <option value="">{t("Chọn nhóm", "Choose a group")}</option>
                 {groupsOfType.map((group) => (
                   <option key={group.id} value={group.id}>
-                    {group.name}
+                    {systemName(group.name)}
                   </option>
                 ))}
               </Select>
@@ -204,7 +206,7 @@ export function CategoryDialog({
           </Field>
         )}
         <fieldset>
-          <legend className="mb-1.5 text-xs text-muted">Biểu tượng</legend>
+          <legend className="mb-1.5 text-xs text-muted">{t("Biểu tượng", "Icon")}</legend>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-2">
             {PICKABLE_ICONS.map((name) => (
               <label key={name} className={`${swatch} grid place-items-center rounded-xl p-0.5`}>
@@ -215,16 +217,16 @@ export function CategoryDialog({
           </div>
         </fieldset>
         <fieldset>
-          <legend className="mb-1.5 text-xs text-muted">Màu</legend>
+          <legend className="mb-1.5 text-xs text-muted">{t("Màu", "Color")}</legend>
           <div className="flex flex-wrap gap-2.5">
             {COLORS.map((value) => (
               <label key={value} className={`${swatch} size-8 rounded-full ring-offset-2 ring-offset-card`} style={{ backgroundColor: value }}>
-                <input type="radio" value={value} aria-label={`Màu ${value}`} className="sr-only" {...register("color")} />
+                <input type="radio" value={value} aria-label={t(`Màu ${value}`, `Color ${value}`)} className="sr-only" {...register("color")} />
               </label>
             ))}
           </div>
         </fieldset>
-        {existing && <Toggle label="Ẩn danh mục" hint="Không hiện khi chọn danh mục nữa. Giao dịch cũ vẫn giữ nguyên." {...register("hidden")} />}
+        {existing && <Toggle label={t("Ẩn danh mục", "Hide category")} hint={t("Không hiện khi chọn danh mục nữa. Giao dịch cũ vẫn giữ nguyên.", "It won't appear when choosing a category. Existing transactions don't change.")} {...register("hidden")} />}
       </FormLayout>
     </FormDialog>
   )

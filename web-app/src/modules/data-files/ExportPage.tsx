@@ -5,6 +5,7 @@ import { useState } from "react"
 import { useWallets } from "@/modules/wallets"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, QueryView } from "@/shared/components/states"
+import { LOCALE, plural, t } from "@/shared/lib/i18n"
 import { useMonthStart } from "@/shared/lib/monthStart"
 import { Button } from "@/shared/ui/button"
 import { Field, Input, Select } from "@/shared/ui/field"
@@ -17,17 +18,17 @@ import { useAllTransactions } from "./files.api"
 import { writeXlsx } from "./xlsx"
 
 const RANGES = [
-  { value: "all", label: "Toàn bộ" },
-  { value: "thisMonth", label: "Tháng này" },
-  { value: "lastMonth", label: "Tháng trước" },
-  { value: "thisYear", label: "Năm nay" },
-  { value: "custom", label: "Tuỳ chọn" },
+  { value: "all", label: t("Toàn bộ", "All time") },
+  { value: "thisMonth", label: t("Tháng này", "This month") },
+  { value: "lastMonth", label: t("Tháng trước", "Last month") },
+  { value: "thisYear", label: t("Năm nay", "This year") },
+  { value: "custom", label: t("Tuỳ chọn", "Custom") },
 ]
 const TYPES: { value: ExportType; label: string }[] = [
-  { value: "all", label: "Tất cả" },
-  { value: "expense", label: "Khoản chi" },
-  { value: "income", label: "Khoản thu" },
-  { value: "debt", label: "Vay/Nợ" },
+  { value: "all", label: t("Tất cả", "All") },
+  { value: "expense", label: t("Khoản chi", "Expense") },
+  { value: "income", label: t("Khoản thu", "Income") },
+  { value: "debt", label: t("Vay/Nợ", "Debt") },
 ]
 const FORMATS = [
   { value: "xlsx", label: "Excel (.xlsx)" },
@@ -78,7 +79,7 @@ export function ExportPage() {
   return (
     <>
       <BackToSettings />
-      <PageHeader title="Xuất giao dịch" />
+      <PageHeader title={t("Xuất giao dịch", "Export transactions")} />
       <QueryView query={query}>
         {(all) => {
           const selected = all.filter((tx) => {
@@ -91,9 +92,9 @@ export function ExportPage() {
             setFailed(false)
             try {
               const rows = exportRows(selected, (id) => own.find((wallet) => wallet.id === id)?.currency ?? "")
-              const content = format === "csv" ? writeCsv(rows) : await writeXlsx(rows, "Giao dịch")
+              const content = format === "csv" ? writeCsv(rows) : await writeXlsx(rows, t("Giao dịch", "Transactions"))
               const mime = format === "csv" ? "text/csv;charset=utf-8" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-              save(new Blob([content], { type: mime }), `giao-dich-${stamp(new Date())}.${format}`)
+              save(new Blob([content], { type: mime }), `${t("giao-dich", "transactions")}-${stamp(new Date())}.${format}`)
             } catch {
               setFailed(true)
             }
@@ -101,10 +102,10 @@ export function ExportPage() {
 
           return (
             <Card className="flex max-w-2xl flex-col gap-5">
-              <Field label="Ví">
+              <Field label={t("Ví", "Wallet")}>
                 {(props) => (
                   <Select {...props} value={walletId} onChange={(event) => setWalletId(event.target.value)}>
-                    <option value="">Tất cả ví của tôi</option>
+                    <option value="">{t("Tất cả ví của tôi", "All my wallets")}</option>
                     {own.map((wallet) => (
                       <option key={wallet.id} value={wallet.id}>
                         {wallet.name}
@@ -113,7 +114,7 @@ export function ExportPage() {
                   </Select>
                 )}
               </Field>
-              <Field label="Khoảng thời gian">
+              <Field label={t("Khoảng thời gian", "Date range")}>
                 {(props) => (
                   <Select {...props} value={range} onChange={(event) => setRange(event.target.value)}>
                     {RANGES.map((item) => (
@@ -126,34 +127,34 @@ export function ExportPage() {
               </Field>
               {range === "custom" && (
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Từ ngày">{(props) => <Input type="date" {...props} value={from} onChange={(event) => setFrom(event.target.value)} />}</Field>
-                  <Field label="Đến ngày">{(props) => <Input type="date" {...props} value={to} onChange={(event) => setTo(event.target.value)} />}</Field>
+                  <Field label={t("Từ ngày", "From")}>{(props) => <Input type="date" {...props} value={from} onChange={(event) => setFrom(event.target.value)} />}</Field>
+                  <Field label={t("Đến ngày", "To")}>{(props) => <Input type="date" {...props} value={to} onChange={(event) => setTo(event.target.value)} />}</Field>
                 </div>
               )}
               <div className="flex flex-col gap-2">
                 <Segmented
-                  label="Loại giao dịch"
+                  label={t("Loại giao dịch", "Transaction type")}
                   options={TYPES}
                   value={type}
                   onSelect={(value) => setType(value as ExportType)}
                 />
-                {type !== "all" && <p className="text-xs text-muted">Chuyển ví và điều chỉnh số dư chỉ có khi chọn “Tất cả”.</p>}
+                {type !== "all" && <p className="text-xs text-muted">{t("Chuyển ví và điều chỉnh số dư chỉ có khi chọn “Tất cả”.", "Transfers and balance adjustments are only included with “All”.")}</p>}
               </div>
-              <Segmented label="Định dạng" options={FORMATS} value={format} onSelect={setFormat} />
+              <Segmented label={t("Định dạng", "Format")} options={FORMATS} value={format} onSelect={setFormat} />
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
                 <p aria-live="polite" className="text-sm text-muted">
                   {selected.length > 0
-                    ? `Sẽ xuất ${selected.length.toLocaleString("vi-VN")} giao dịch.`
-                    : "Không có giao dịch nào khớp với lựa chọn này."}
+                    ? t(`Sẽ xuất ${selected.length.toLocaleString(LOCALE)} giao dịch.`, `${plural(selected.length, "transaction")} will be exported.`)
+                    : t("Không có giao dịch nào khớp với lựa chọn này.", "No transactions match these choices.")}
                 </p>
                 <Button className="h-11" disabled={selected.length === 0} onClick={() => void run()}>
-                  <Download /> Xuất file
+                  <Download />{t(" Xuất file", " Export file")}
                 </Button>
               </div>
               {failed && (
                 <p role="alert" className="text-sm text-expense">
-                  Chưa xuất được file. Hãy thử lại hoặc chọn định dạng CSV.
+                  {t("Chưa xuất được file. Hãy thử lại hoặc chọn định dạng CSV.", "Couldn't export the file. Please try again or choose CSV.")}
                 </p>
               )}
             </Card>

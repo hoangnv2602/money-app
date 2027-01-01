@@ -4,6 +4,7 @@ import { useWallets } from "@/modules/wallets"
 import { MonthNav, useUrlFilters } from "@/shared/components/MonthNav"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, QueryView } from "@/shared/components/states"
+import { language, plural, t } from "@/shared/lib/i18n"
 import { Select } from "@/shared/ui/field"
 import { cn } from "@/shared/utils/cn"
 import { formatCompact, formatMoney, formatSigned } from "@/shared/utils/money"
@@ -12,7 +13,8 @@ import { BackToLedger } from "./BackToLedger"
 import { SearchResults } from "./SearchResults"
 import { useCalendar, type CalendarDay } from "./search.api"
 
-const WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
+const WEEKDAYS =
+  language === "vi" ? ["T2", "T3", "T4", "T5", "T6", "T7", "CN"] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 const toneOf = (net: number) => (net === 0 ? "text-muted" : net > 0 ? "text-income" : "text-expense")
 
@@ -24,7 +26,7 @@ function DayCell({ day, info, currency, selected, onSelect }: { day: string; inf
       aria-pressed={selected}
       aria-label={[
         formatDay(day),
-        info ? `${info.transactionCount} giao dịch` : "không có giao dịch",
+        info ? t(`${info.transactionCount} giao dịch`, `${plural(info.transactionCount, "transaction")}`) : t("không có giao dịch", "no transactions"),
         net != null && formatSigned(net, currency, net > 0),
       ].filter(Boolean).join(", ")}
       onClick={onSelect}
@@ -60,14 +62,14 @@ export function CalendarPage() {
   return (
     <>
       <BackToLedger query={`?month=${monthKey(month)}${walletId ? `&walletId=${walletId}` : ""}`} />
-      <PageHeader title="Lịch giao dịch">
+      <PageHeader title={t("Lịch giao dịch", "Transaction calendar")}>
         <Select
-          aria-label="Lọc theo ví"
+          aria-label={t("Lọc theo ví", "Filter by wallet")}
           className="w-auto max-w-56"
           value={walletId ?? ""}
           onChange={(event) => set({ walletId: event.target.value || null, page: null })}
         >
-          <option value="">Tất cả ví của tôi</option>
+          <option value="">{t("Tất cả ví của tôi", "All my wallets")}</option>
           {wallets?.map((wallet) => (
             <option key={wallet.id} value={wallet.id}>
               {wallet.name}
@@ -103,9 +105,7 @@ export function CalendarPage() {
                   ))}
                 </div>
                 {calendar.hasOtherCurrency && (
-                  <p className="mt-3 text-xs text-muted">
-                    Ô ngày chỉ hiện số bằng {calendar.currency}. Bấm vào ngày để xem đủ các khoản.
-                  </p>
+                  <p className="mt-3 text-xs text-muted">{t(`Ô ngày chỉ hiện số bằng ${calendar.currency}. Bấm vào ngày để xem đủ các khoản.`, `Each day only shows ${calendar.currency} amounts. Click a day to see everything.`)}</p>
                 )}
               </>
             )}
@@ -115,7 +115,7 @@ export function CalendarPage() {
           {query.data && <DaySummary info={query.data.days.find((item) => item.date === selected)} currency={query.data.currency} />}
           <SearchResults
             filter={{ walletId, startDate: dayStart(selected), endDate: dayEnd(selected) }}
-            empty={`Không có giao dịch trong ngày ${formatDay(selected)}.`}
+            empty={t(`Không có giao dịch trong ngày ${formatDay(selected)}.`, `No transactions on ${formatDay(selected)}.`)}
           />
         </div>
       </div>
@@ -130,13 +130,13 @@ function DaySummary({ info, currency }: { info?: CalendarDay; currency: string }
       <dl className="flex flex-col gap-2 text-sm">
         {info.net != null && (
           <div className="flex justify-between gap-3">
-            <dt className="text-muted">Chênh lệch trong ngày</dt>
+            <dt className="text-muted">{t("Chênh lệch trong ngày", "Net for the day")}</dt>
             <dd className={cn("font-bold", toneOf(info.net))}>{formatSigned(info.net, currency, info.net > 0)}</dd>
           </div>
         )}
         {info.endBalance != null && (
           <div className="flex justify-between gap-3">
-            <dt className="text-muted">Số dư cuối ngày</dt>
+            <dt className="text-muted">{t("Số dư cuối ngày", "End-of-day balance")}</dt>
             <dd className="font-bold">{formatMoney(info.endBalance, currency)}</dd>
           </div>
         )}

@@ -2,9 +2,9 @@
 
 import { useState } from "react"
 import type { Category } from "@/modules/categories"
+import { isMonthFirst, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { Field, Input } from "@/shared/ui/field"
-import { isMonthFirst } from "@/shared/utils/month"
 import { parseQuickEntry, type QuickEntry } from "./quickEntry"
 import { useCategoryGuesser } from "./useCategoryGuesser"
 
@@ -29,14 +29,14 @@ export function QuickEntryLine({
   }
 
   return (
-    <Field label="Ghi nhanh">
+    <Field label={t("Ghi nhanh", "Quick entry")}>
       {(props) => (
         <div className="flex gap-2">
           <Input
             {...props}
             autoFocus
             autoComplete="off"
-            placeholder="Ví dụ: cà phê 35k hôm qua"
+            placeholder={t("Ví dụ: cà phê 35k hôm qua", "For example: coffee $4.50 yesterday")}
             value={text}
             onChange={(event) => setText(event.target.value)}
             onKeyDown={(event) => {
@@ -47,7 +47,7 @@ export function QuickEntryLine({
             }}
           />
           <Button variant="outline" disabled={!text.trim()} onClick={read}>
-            Điền
+            {t("Điền", "Fill in")}
           </Button>
         </div>
       )}

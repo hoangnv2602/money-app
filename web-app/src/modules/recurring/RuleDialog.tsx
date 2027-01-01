@@ -10,23 +10,25 @@ import { isShared, useWallets, type Wallet } from "@/modules/wallets"
 import { AmountField } from "@/shared/components/AmountField"
 import { DeleteButton, FormDialog, FormLayout } from "@/shared/components/FormDialog"
 import { LoadError, Skeleton } from "@/shared/components/states"
+import { t } from "@/shared/lib/i18n"
 import { isDebt, TransactionType } from "@/shared/lib/transactionType"
 import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
 import { guessCurrency } from "@/shared/utils/currency"
 import { dayKey } from "@/shared/utils/month"
+import { systemName } from "@/shared/utils/systemNames"
 import { FREQUENCIES, isMonthBased, useCreateRule, useDeleteRule, useUpdateRule, type RecurringRule } from "./recurring.api"
 
 const TABS = [
-  { value: "expense", label: "Khoản chi" },
-  { value: "income", label: "Khoản thu" },
-  { value: "debt", label: "Vay/Nợ" },
+  { value: "expense", label: t("Khoản chi", "Expense") },
+  { value: "income", label: t("Khoản thu", "Income") },
+  { value: "debt", label: t("Vay/Nợ", "Debt") },
 ]
 const tabOf = (type: number) => (type === TransactionType.Income ? "income" : isDebt(type) ? "debt" : "expense")
 
 const base = {
-  description: z.string().trim().min(1, "Nhập nội dung.").max(255, "Nội dung tối đa 255 ký tự."),
-  amount: z.string().refine((value) => Number(value) > 0, "Nhập số tiền lớn hơn 0."),
+  description: z.string().trim().min(1, t("Nhập nội dung.", "Enter a description.")).max(255, t("Nội dung tối đa 255 ký tự.", "Description can't be longer than 255 characters.")),
+  amount: z.string().refine((value) => Number(value) > 0, t("Nhập số tiền lớn hơn 0.", "Enter an amount greater than 0.")),
   frequency: z.string(),
 }
 
@@ -34,12 +36,12 @@ const createSchema = z
   .object({
     ...base,
     tab: z.string(),
-    categoryId: z.string().min(1, "Chọn danh mục."),
-    walletId: z.string().min(1, "Chọn ví."),
-    start: z.string().min(1, "Chọn ngày bắt đầu."),
+    categoryId: z.string().min(1, t("Chọn danh mục.", "Choose a category.")),
+    walletId: z.string().min(1, t("Chọn ví.", "Choose a wallet.")),
+    start: z.string().min(1, t("Chọn ngày bắt đầu.", "Choose a start date.")),
     end: z.string(),
   })
-  .refine((form) => !form.end || form.end >= form.start, { path: ["end"], message: "Ngày kết thúc phải từ ngày bắt đầu trở đi." })
+  .refine((form) => !form.end || form.end >= form.start, { path: ["end"], message: t("Ngày kết thúc phải từ ngày bắt đầu trở đi.", "End date can't be before the start date.") })
 
 const editSchema = z.object({ ...base, dayOfMonth: z.string() })
 
@@ -75,7 +77,7 @@ function CreateForm({ isBill, wallets, categories, onDone }: { isBill: boolean; 
   const toOptions = useCategoryOptions()
   const options = toOptions(categories.filter((c) => tabOf(c.transactionType) === tab && !wallet?.hiddenCategoryIds.includes(c.id)))
 
-  if (wallets.length === 0) return <p className="p-6 text-sm text-muted">Chưa có ví nào để ghi vào. Hãy tạo ví ở trang Ví trước.</p>
+  if (wallets.length === 0) return <p className="p-6 text-sm text-muted">{t("Chưa có ví nào để ghi vào. Hãy tạo ví ở trang Ví trước.", "You don't have a wallet yet. Please create one on the Wallets page first.")}</p>
 
   const submit = handleSubmit((form) =>
     create.mutate(
@@ -94,7 +96,7 @@ function CreateForm({ isBill, wallets, categories, onDone }: { isBill: boolean; 
       },
       {
         onSuccess: () => {
-          toast.success(isBill ? "Đã tạo hoá đơn." : "Đã tạo giao dịch định kỳ.")
+          toast.success(isBill ? t("Đã tạo hoá đơn.", "Bill created.") : t("Đã tạo giao dịch định kỳ.", "Recurring transaction created."))
           onDone()
         },
       },
@@ -104,17 +106,17 @@ function CreateForm({ isBill, wallets, categories, onDone }: { isBill: boolean; 
   return (
     <FormLayout onSubmit={submit} error={create.error} pending={create.isPending}>
       {!isBill && (
-        <Segmented label="Loại giao dịch" options={TABS} value={tab} field={register("tab", { onChange: () => setValue("categoryId", "") })} />
+        <Segmented label={t("Loại giao dịch", "Transaction type")} options={TABS} value={tab} field={register("tab", { onChange: () => setValue("categoryId", "") })} />
       )}
-      <Field label={isBill ? "Tên hoá đơn" : "Nội dung"} error={errors.description?.message}>
-        {(props) => <Input {...props} {...register("description")} autoFocus placeholder={isBill ? "Ví dụ: Tiền điện" : "Ví dụ: Tiền nhà hằng tháng"} />}
+      <Field label={isBill ? t("Tên hoá đơn", "Bill name") : t("Nội dung", "Reference")} error={errors.description?.message}>
+        {(props) => <Input {...props} {...register("description")} autoFocus placeholder={isBill ? t("Ví dụ: Tiền điện", "For example: Electricity") : t("Ví dụ: Tiền nhà hằng tháng", "For example: Monthly rent")} />}
       </Field>
-      <AmountField control={control} name="amount" label="Số tiền mỗi kỳ" currency={wallet?.currency ?? guessCurrency()} error={errors.amount?.message} />
+      <AmountField control={control} name="amount" label={t("Số tiền mỗi kỳ", "Amount each time")} currency={wallet?.currency ?? guessCurrency()} error={errors.amount?.message} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Danh mục" error={errors.categoryId?.message}>
+        <Field label={t("Danh mục", "Category")} error={errors.categoryId?.message}>
           {(props) => (
             <Select {...props} {...register("categoryId")}>
-              <option value="">Chọn danh mục</option>
+              <option value="">{t("Chọn danh mục", "Choose a category")}</option>
               {options.map((option) => (
                 <option key={option.id} value={option.id}>
                   {option.label}
@@ -123,7 +125,7 @@ function CreateForm({ isBill, wallets, categories, onDone }: { isBill: boolean; 
             </Select>
           )}
         </Field>
-        <Field label="Ví" error={errors.walletId?.message}>
+        <Field label={t("Ví", "Wallet")} error={errors.walletId?.message}>
           {(props) => (
             <Select
               {...props}
@@ -144,7 +146,7 @@ function CreateForm({ isBill, wallets, categories, onDone }: { isBill: boolean; 
           )}
         </Field>
       </div>
-      <Field label="Lặp lại">
+      <Field label={t("Lặp lại", "Repeat")}>
         {(props) => (
           <Select {...props} {...register("frequency")}>
             <FrequencyOptions />
@@ -152,17 +154,17 @@ function CreateForm({ isBill, wallets, categories, onDone }: { isBill: boolean; 
         )}
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={isBill ? "Hạn trả đầu tiên" : "Bắt đầu từ"} error={errors.start?.message}>
+        <Field label={isBill ? t("Hạn trả đầu tiên", "First due date") : t("Bắt đầu từ", "Starts on")} error={errors.start?.message}>
           {(props) => <Input type="date" {...props} {...register("start")} />}
         </Field>
-        <Field label="Kết thúc (có thể bỏ trống)" error={errors.end?.message}>
+        <Field label={t("Kết thúc (có thể bỏ trống)", "Ends on (optional)")} error={errors.end?.message}>
           {(props) => <Input type="date" {...props} {...register("end")} />}
         </Field>
       </div>
       <p className="text-xs text-muted">
         {isBill
-          ? "Số tiền sửa được mỗi lần trả. Hoá đơn chỉ ghi vào sổ khi bạn bấm Trả."
-          : "Tới hạn là hệ thống tự ghi giao dịch này vào ví, kể cả khi bạn không mở web."}
+          ? t("Số tiền sửa được mỗi lần trả. Hoá đơn chỉ ghi vào sổ khi bạn bấm Trả.", "You can change the amount each time you pay. Bills are only recorded when you click Pay.")
+          : t("Tới hạn là hệ thống tự ghi giao dịch này vào ví, kể cả khi bạn không mở web.", "When due, this is recorded in the wallet automatically, even if the website isn't open.")}
       </p>
     </FormLayout>
   )
@@ -172,8 +174,8 @@ function DeleteRule({ rule, onDone }: { rule: RecurringRule; onDone: () => void 
   const remove = useDeleteRule()
   return (
     <DeleteButton
-      question="Xoá quy tắc này? Các giao dịch đã ghi trước đó vẫn được giữ lại."
-      done="Đã xoá giao dịch định kỳ."
+      question={t("Xoá quy tắc này? Các giao dịch đã ghi trước đó vẫn được giữ lại.", "Delete this rule? Transactions already recorded are kept.")}
+      done={t("Đã xoá giao dịch định kỳ.", "Recurring transaction deleted.")}
       remove={{ isPending: remove.isPending, mutate: (_, options) => remove.mutate(rule.id, options) }}
       onDone={onDone}
     />
@@ -208,7 +210,7 @@ function EditForm({ rule, onDone }: { rule: RecurringRule; onDone: () => void })
       },
       {
         onSuccess: () => {
-          toast.success("Đã lưu thay đổi.")
+          toast.success(t("Đã lưu thay đổi.", "Changes saved."))
           onDone()
         },
       },
@@ -224,12 +226,12 @@ function EditForm({ rule, onDone }: { rule: RecurringRule; onDone: () => void })
       // Hoá đơn xoá ở nút ba chấm của nó.
       extra={!rule.isBill && <DeleteRule rule={rule} onDone={onDone} />}
     >
-      <Field label={rule.isBill ? "Tên hoá đơn" : "Nội dung"} error={errors.description?.message}>
+      <Field label={rule.isBill ? t("Tên hoá đơn", "Bill name") : t("Nội dung", "Reference")} error={errors.description?.message}>
         {(props) => <Input {...props} {...register("description")} />}
       </Field>
-      <AmountField control={control} name="amount" label="Số tiền mỗi kỳ" currency={rule.walletCurrency ?? guessCurrency()} error={errors.amount?.message} />
+      <AmountField control={control} name="amount" label={t("Số tiền mỗi kỳ", "Amount each time")} currency={rule.walletCurrency ?? guessCurrency()} error={errors.amount?.message} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Lặp lại">
+        <Field label={t("Lặp lại", "Repeat")}>
           {(props) => (
             <Select {...props} {...register("frequency")}>
               <FrequencyOptions />
@@ -237,23 +239,18 @@ function EditForm({ rule, onDone }: { rule: RecurringRule; onDone: () => void })
           )}
         </Field>
         {monthly && (
-          <Field label={rule.isBill ? "Ngày trả trong tháng" : "Ngày trong tháng"}>
+          <Field label={rule.isBill ? t("Ngày trả trong tháng", "Due day of the month") : t("Ngày trong tháng", "Day of the month")}>
             {(props) => (
               <Select {...props} {...register("dayOfMonth")}>
                 {Array.from({ length: 31 }, (_, index) => (
-                  <option key={index} value={index + 1}>
-                    Ngày {index + 1}
-                  </option>
+                  <option key={index} value={index + 1}>{t(`Ngày ${index + 1}`, `Day ${index + 1}`)}</option>
                 ))}
               </Select>
             )}
           </Field>
         )}
       </div>
-      <p className="text-xs text-muted">
-        {[rule.categoryName, rule.walletName].filter(Boolean).join(" • ")}. Danh mục và ví không đổi được; muốn đổi thì xoá rồi
-        tạo lại.
-      </p>
+      <p className="text-xs text-muted">{t(`${[rule.categoryName, rule.walletName].filter(Boolean).join(" • ")}. Danh mục và ví không đổi được; muốn đổi thì xoá rồi tạo lại.`, `${[systemName(rule.categoryName ?? ""), rule.walletName].filter(Boolean).join(" • ")}. The category and wallet can't be changed. To change them, delete this and create a new one.`)}</p>
     </FormLayout>
   )
 }
@@ -265,7 +262,7 @@ export function RuleDialog({ isBill, existing, onClose }: { isBill: boolean; exi
 
   return (
     <FormDialog
-      title={isBill ? (existing ? "Sửa hoá đơn" : "Thêm hoá đơn") : existing ? "Sửa giao dịch định kỳ" : "Thêm giao dịch định kỳ"}
+      title={isBill ? (existing ? t("Sửa hoá đơn", "Edit bill") : t("Thêm hoá đơn", "Add bill")) : existing ? t("Sửa giao dịch định kỳ", "Edit recurring transaction") : t("Thêm giao dịch định kỳ", "Add recurring transaction")}
       onClose={onClose}
     >
       {existing ? (

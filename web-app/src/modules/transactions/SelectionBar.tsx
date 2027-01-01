@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog"
+import { plural, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { useDeleteTransactions } from "./transactions.api"
 
@@ -14,27 +15,27 @@ export function SelectionBar({ ids, onDone }: { ids: string[]; onDone: () => voi
   // Chờ bằng promise chứ không dùng onSuccess của mutate: xoá hết tháng thì thanh này biến mất trước khi nó kịp chạy.
   const confirm = async () => {
     const failed = await remove.mutateAsync(ids)
-    if (failed > 0) toast.error(`Còn ${failed} giao dịch chưa xoá được. Hãy thử lại.`)
-    else toast.success("Đã xoá các giao dịch đã chọn.")
+    if (failed > 0) toast.error(t(`Còn ${failed} giao dịch chưa xoá được. Hãy thử lại.`, `${plural(failed, "transaction")} couldn't be deleted. Please try again.`))
+    else toast.success(t("Đã xoá các giao dịch đã chọn.", "Selected transactions deleted."))
     onDone()
   }
 
   return (
     <div className="sticky top-2 z-20 mb-4 flex flex-wrap items-center gap-2 rounded-2xl border bg-card p-3 text-sm shadow-card">
       <span aria-live="polite" className="flex-1 px-1 font-medium">
-        {ids.length === 0 ? "Bấm vào giao dịch để chọn" : `Đã chọn ${ids.length}`}
+        {ids.length === 0 ? t("Bấm vào giao dịch để chọn", "Click transactions to select them") : t(`Đã chọn ${ids.length}`, `${ids.length} selected`)}
       </span>
       <Button variant="danger" disabled={ids.length === 0} onClick={() => setAsking(true)}>
-        <Trash2 /> Xoá
+        <Trash2 />{t(" Xoá", " Delete")}
       </Button>
       <Button variant="outline" onClick={onDone}>
-        Xong
+        {t("Xong", "Done")}
       </Button>
       {asking && (
         <ConfirmDialog
-          title="Xoá giao dịch"
-          message={`Xoá ${ids.length} giao dịch đã chọn? Khoản chuyển tiền sẽ mất cả hai vế. Số dư ví sẽ tính lại.`}
-          action="Xoá"
+          title={t("Xoá giao dịch", "Delete transaction")}
+          message={t(`Xoá ${ids.length} giao dịch đã chọn? Khoản chuyển tiền sẽ mất cả hai vế. Số dư ví sẽ tính lại.`, `Delete ${plural(ids.length, "selected transaction")}? Transfers lose both sides. Wallet balances will be recalculated.`)}
+          action={t("Xoá", "Delete")}
           danger
           pending={remove.isPending}
           error={remove.error}

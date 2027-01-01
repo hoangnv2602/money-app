@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { http } from "@/shared/lib/http"
+import { t } from "@/shared/lib/i18n"
 import { withQuery } from "@/shared/lib/query"
 import { getDeviceId, getSession, setSession, type SessionUser } from "@/shared/lib/session"
 import { useWrite } from "@/shared/lib/useWrite"
@@ -21,7 +22,7 @@ export interface LoginInput {
 
 function deviceName() {
   const agent = navigator.userAgent
-  const browser = /Edg\//.test(agent) ? "Edge" : /Firefox\//.test(agent) ? "Firefox" : /Chrome\//.test(agent) ? "Chrome" : /Safari\//.test(agent) ? "Safari" : "Trình duyệt"
+  const browser = /Edg\//.test(agent) ? "Edge" : /Firefox\//.test(agent) ? "Firefox" : /Chrome\//.test(agent) ? "Chrome" : /Safari\//.test(agent) ? "Safari" : t("Trình duyệt", "Browser")
   const system = /iPhone|iPad/.test(agent) ? "iOS" : /Android/.test(agent) ? "Android" : /Mac/.test(agent) ? "macOS" : /Windows/.test(agent) ? "Windows" : /Linux/.test(agent) ? "Linux" : null
   return system ? `${browser} (${system})` : browser
 }
@@ -36,7 +37,7 @@ function useStartSession<T extends object>(path: string) {
         { ...input, device: { deviceId: getDeviceId(), deviceName: deviceName(), platform: "web" } },
         { auth: false },
       )
-      if (!data.customer) throw new Error("Tài khoản quản trị không dùng được ở đây.")
+      if (!data.customer) throw new Error(t("Tài khoản quản trị không dùng được ở đây.", "Admin accounts can't be used here."))
       // Người trước có thể vừa hết phiên mà chưa đăng xuất: xoá số liệu của họ trước đã.
       client.clear()
       const { id, email, fullName } = data.customer

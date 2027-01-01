@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "@/configs/constants"
+import { language, t } from "@/shared/lib/i18n"
 import { getDeviceId, getSession, setSession } from "./session"
 import type { ApiErrorBody, Paged } from "./types"
 
@@ -40,13 +41,13 @@ async function send(path: string, { method = "GET", body, blob, auth = true }: O
         // Server cắt ngày theo múi giờ này.
         "X-Time-Zone": Intl.DateTimeFormat().resolvedOptions().timeZone,
         // Trình duyệt tự gửi ngôn ngữ của nó, còn câu báo lỗi phải cùng thứ tiếng với trang.
-        "Accept-Language": "vi",
+        "Accept-Language": language,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: blob ?? (body === undefined ? undefined : JSON.stringify(body)),
     })
   } catch {
-    throw new ApiError("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.", 0)
+    throw new ApiError(t("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.", "Couldn't reach the server. Check your connection and try again."), 0)
   }
 }
 
@@ -81,7 +82,7 @@ async function refresh(usedToken: string): Promise<boolean> {
       return false
     }
     // Máy chủ đang lỗi thì không phải hết phiên, đừng đăng xuất người dùng.
-    if (!response.ok) throw new ApiError("Máy chủ đang bận, vui lòng thử lại.", response.status)
+    if (!response.ok) throw new ApiError(t("Máy chủ đang bận, vui lòng thử lại.", "The server is busy. Please try again."), response.status)
 
     const data = (await readEnvelope(response))?.data as { accessToken: string; refreshToken: string }
     setSession({ ...session, accessToken: data.accessToken, refreshToken: data.refreshToken })
@@ -102,7 +103,7 @@ async function requestRaw(path: string, options: Options = {}): Promise<Response
   if (!response.ok) {
     const envelope = await readEnvelope(response)
     throw new ApiError(
-      envelope?.error?.message ?? `Có lỗi xảy ra (mã ${response.status}). Vui lòng thử lại.`,
+      envelope?.error?.message ?? t(`Có lỗi xảy ra (mã ${response.status}). Vui lòng thử lại.`, `Something went wrong (code ${response.status}). Please try again.`),
       response.status,
       envelope?.error,
     )
@@ -138,4 +139,4 @@ export const http = {
 }
 
 export const errorMessage = (error: unknown) =>
-  error instanceof ApiError ? error.message : "Có lỗi xảy ra. Vui lòng thử lại."
+  error instanceof ApiError ? error.message : t("Có lỗi xảy ra. Vui lòng thử lại.", "Something went wrong. Please try again.")

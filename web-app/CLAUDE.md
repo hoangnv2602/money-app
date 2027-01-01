@@ -42,7 +42,13 @@ Loại tiền của giao dịch nằm ở **ví**, không có trong `Transaction
 - Ngày của kỳ ngân sách gửi bằng 0 giờ UTC, vì server cắt ngày theo UTC. Ngày giao dịch thì gửi mốc giờ thật.
 - Ô số tiền: phím chấm với VND là ngăn hàng nghìn, với tiền khác là phần lẻ. Xem `parseAmountInput`.
 - Màu lấy từ `styles/globals.css`, khớp `AppTheme` của app. Thẻ dùng `Card` (bóng nhẹ, không viền), mục có tiêu đề nằm ngoài thẻ dùng `Section`. Icon danh mục khớp `category_icons.dart`.
-- Chữ hiển thị bằng tiếng Việt. Lỗi hiện nguyên `error.message` của API.
+- Chữ hiển thị viết `t("câu tiếng Việt", "English text")` (`shared/lib/i18n.ts`); tiêu đề trang dùng `pageTitle`, chữ dựng ở server dùng
+  `serverText`. Ngôn ngữ theo cookie `lang`, chưa chọn thì theo trình duyệt. Nội dung trang chỉ vẽ ở trình duyệt (`Providers`), nên
+  gọi `t` ở hằng số cấp module được. Lỗi hiện nguyên `error.message` của API.
+- Tên danh mục, nhóm, gói, loại tiền có sẵn là khoá bằng tiếng Việt: hiện ra thì bọc `systemName(...)`/`currencyName(...)`, so sánh thì
+  dùng tên gốc.
+- Ngày và số: `formatDay`, `shortDay`, `monthLabel`, `formatMoney`, hoặc `Intl` với `LOCALE`. Đừng viết cứng `vi-VN` hay tự ghép ngày/tháng:
+  người Mỹ viết tháng trước.
 
 - Callback đưa vào `mutate(..., { onSuccess })` không chạy nếu component đã gỡ. Ghi xong là mọi query tải lại, nên đừng đặt
   `key` theo dữ liệu vừa ghi lên form đang gọi.

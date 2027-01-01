@@ -6,6 +6,7 @@ import { useEvents } from "@/modules/events"
 import { canWrite, isShared, useWallets, type Wallet } from "@/modules/wallets"
 import { LoadError, Skeleton } from "@/shared/components/states"
 import { FormDialog } from "@/shared/components/FormDialog"
+import { LOCALE, t } from "@/shared/lib/i18n"
 import { isIncoming } from "@/shared/lib/transactionType"
 import { formatSigned } from "@/shared/utils/money"
 import { DeleteTransaction } from "./DeleteTransaction"
@@ -29,7 +30,7 @@ export function useTransactionDialog(): DialogApi {
 /** Trong ví người khác chia sẻ thì chỉ động được vào khoản do chính mình ghi. */
 export const canChange = (tx: Transaction, wallet: Wallet) => canWrite(wallet) && (!isShared(wallet) || !tx.createdByName)
 
-const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "full", timeStyle: "short" })
+const dateFormat = new Intl.DateTimeFormat(LOCALE, { dateStyle: "full", timeStyle: "short" })
 
 function Detail({ tx, wallet, onDone }: { tx: Transaction; wallet: Wallet; onDone: () => void }) {
   const changeable = canChange(tx, wallet)
@@ -42,10 +43,10 @@ function Detail({ tx, wallet, onDone }: { tx: Transaction; wallet: Wallet; onDon
         <TransactionPhotos tx={tx} />
         <p className="mt-2 text-xs text-muted">
           {!changeable
-            ? "Bạn chỉ xem được giao dịch này."
+            ? t("Bạn chỉ xem được giao dịch này.", "You can only view this transaction.")
             : tx.isTransfer
-              ? "Lần chuyển tiền gồm hai vế nên không sửa riêng được. Muốn đổi thì xoá rồi tạo lại."
-              : "Khoản điều chỉnh không sửa được. Muốn đổi thì xoá rồi điều chỉnh lại số dư ở trang Ví."}
+              ? t("Lần chuyển tiền gồm hai vế nên không sửa riêng được. Muốn đổi thì xoá rồi tạo lại.", "A transfer has two sides, so one side can't be edited. To change it, delete it and create it again.")
+              : t("Khoản điều chỉnh không sửa được. Muốn đổi thì xoá rồi điều chỉnh lại số dư ở trang Ví.", "Adjustments can't be edited. To change one, delete it and adjust the balance again on the Wallets page.")}
         </p>
       </div>
       {changeable && (
@@ -88,7 +89,7 @@ export function TransactionDialogProvider({ children }: { children: ReactNode })
     <Context value={api}>
       {children}
       {target && (
-        <FormDialog key={target.key} onClose={close} title={!tx ? (target.draft?.title ?? "Thêm giao dịch") : readOnly ? titleOf(tx) : "Sửa giao dịch"}>
+        <FormDialog key={target.key} onClose={close} title={!tx ? (target.draft?.title ?? t("Thêm giao dịch", "Add transaction")) : readOnly ? titleOf(tx) : t("Sửa giao dịch", "Edit transaction")}>
         {wallets && categories && !eventsPending ? (
           readOnly && tx && wallet ? (
             <Detail tx={tx} wallet={wallet} onDone={close} />

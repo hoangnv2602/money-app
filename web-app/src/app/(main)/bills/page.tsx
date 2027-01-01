@@ -1,7 +1,7 @@
-import type { Metadata } from "next"
 import { BillsPage } from "@/modules/recurring"
+import { pageTitle } from "@/shared/lib/serverLanguage"
 
-export const metadata: Metadata = { title: "Hoá đơn" }
+export const generateMetadata = pageTitle("Hoá đơn", "Bills")
 
 export default function Page() {
   return <BillsPage />

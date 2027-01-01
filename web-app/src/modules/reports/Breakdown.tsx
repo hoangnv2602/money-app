@@ -5,8 +5,10 @@ import Link from "next/link"
 import { useState } from "react"
 import { CategoryIcon } from "@/modules/categories"
 import { Empty, ProgressBar } from "@/shared/components/states"
+import { t } from "@/shared/lib/i18n"
 import { cn } from "@/shared/utils/cn"
 import { formatMoney } from "@/shared/utils/money"
+import { systemName } from "@/shared/utils/systemNames"
 import type { ReportCategory } from "./reports.api"
 
 const Share = ({ item, currency }: { item: ReportCategory; currency: string }) => (
@@ -23,8 +25,8 @@ function Row({ item, currency, hrefOf }: { item: ReportCategory; currency: strin
     <>
       <CategoryIcon icon={item.icon} color={item.color} />
       <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <span className="truncate text-sm font-medium">{item.name}</span>
-        <ProgressBar percent={item.percent} color={item.color || "var(--primary)"} label={`Tỉ lệ của ${item.name}`} />
+        <span className="truncate text-sm font-medium">{systemName(item.name)}</span>
+        <ProgressBar percent={item.percent} color={item.color || "var(--primary)"} label={t(`Tỉ lệ của ${item.name}`, `${systemName(item.name)} share`)} />
       </span>
       <Share item={item} currency={currency} />
     </>
@@ -45,7 +47,7 @@ function Row({ item, currency, hrefOf }: { item: ReportCategory; currency: strin
           <button
             type="button"
             aria-expanded={open}
-            aria-label={`Danh mục con của ${item.name}`}
+            aria-label={t(`Danh mục con của ${item.name}`, `Subcategories of ${systemName(item.name)}`)}
             onClick={() => setOpen(!open)}
             className="rounded-lg p-2 text-muted hover:bg-subtle"
           >
@@ -60,8 +62,8 @@ function Row({ item, currency, hrefOf }: { item: ReportCategory; currency: strin
           {item.children.map((child) => (
             <li key={child.categoryId} className="flex items-center gap-3 pr-10">
               <span className="min-w-0 flex-1 truncate text-sm">
-                {child.name}
-                {child.categoryId === item.categoryId && <span className="text-muted"> (ghi thẳng)</span>}
+                {systemName(child.name)}
+                {child.categoryId === item.categoryId && <span className="text-muted">{t(" (ghi thẳng)", " (directly)")}</span>}
               </span>
               <Share item={child} currency={currency} />
             </li>

@@ -9,19 +9,21 @@ import { z } from "zod"
 import { AmountField } from "@/shared/components/AmountField"
 import { DeleteButton, FormDialog, FormLayout, FormNotice, Toggle } from "@/shared/components/FormDialog"
 import { NO_DATE } from "@/shared/lib/clearValues"
+import { t } from "@/shared/lib/i18n"
 import { usePlanLimits } from "@/shared/lib/planLimits"
 import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
 import { guessCurrency } from "@/shared/utils/currency"
+import { currencyName } from "@/shared/utils/systemNames"
 import { useCreateWallet, useCurrencies, useDeleteWallet, useUpdateWallet, useWallets, isShared, WalletType, type Wallet } from "./wallets.api"
 
 /** Màu theo loại ví, giống `_getWalletColor` bên app. */
 const TYPES = [
-  { value: String(WalletType.Cash), label: "Tiền mặt", color: "#22C55E" },
-  { value: String(WalletType.Bank), label: "Ngân hàng", color: "#14B8A6" },
-  { value: String(WalletType.EWallet), label: "Ví điện tử", color: "#EC4899" },
-  { value: String(WalletType.Savings), label: "Tiết kiệm", color: "#EF4444" },
-  { value: String(WalletType.Credit), label: "Thẻ tín dụng", color: "#6366F1" },
+  { value: String(WalletType.Cash), label: t("Tiền mặt", "Cash"), color: "#22C55E" },
+  { value: String(WalletType.Bank), label: t("Ngân hàng", "Bank"), color: "#14B8A6" },
+  { value: String(WalletType.EWallet), label: t("Ví điện tử", "E-wallet"), color: "#EC4899" },
+  { value: String(WalletType.Savings), label: t("Tiết kiệm", "Savings"), color: "#EF4444" },
+  { value: String(WalletType.Credit), label: t("Thẻ tín dụng", "Credit card"), color: "#6366F1" },
 ]
 
 const BANKS = ["Vietcombank", "BIDV", "VietinBank", "ACB", "MB Bank", "TPBank", "Sacombank", "Shinhan Bank", "VPBank", "OCB"]
@@ -29,13 +31,13 @@ const BANKS = ["Vietcombank", "BIDV", "VietinBank", "ACB", "MB Bank", "TPBank", 
 const schema = z
   .object({
     type: z.string(),
-    name: z.string().trim().min(1, "Nhập tên ví.").max(100, "Tên ví tối đa 100 ký tự."),
+    name: z.string().trim().min(1, t("Nhập tên ví.", "Enter a wallet name.")).max(100, t("Tên ví tối đa 100 ký tự.", "Wallet name can't be longer than 100 characters.")),
     currency: z.string(),
     initialBalance: z.string(),
     bankName: z.string(),
     targetAmount: z.string(),
     targetDate: z.string(),
-    note: z.string().max(500, "Ghi chú tối đa 500 ký tự."),
+    note: z.string().max(500, t("Ghi chú tối đa 500 ký tự.", "Notes can't be longer than 500 characters.")),
     creditLimit: z.string(),
     statementDay: z.string(),
     paymentDueDay: z.string(),
@@ -44,11 +46,11 @@ const schema = z
   })
   .refine((form) => form.type !== String(WalletType.Credit) || Number(form.creditLimit) > 0, {
     path: ["creditLimit"],
-    message: "Nhập hạn mức của thẻ.",
+    message: t("Nhập hạn mức của thẻ.", "Enter the card's credit limit."),
   })
   .refine((form) => form.type !== String(WalletType.Savings) || !form.targetDate || Number(form.targetAmount) > 0, {
     path: ["targetAmount"],
-    message: "Có ngày kết thúc thì phải có số tiền mục tiêu.",
+    message: t("Có ngày kết thúc thì phải có số tiền mục tiêu.", "An end date needs a goal amount."),
   })
 
 const DAYS = Array.from({ length: 31 }, (_, index) => String(index + 1))
@@ -59,8 +61,8 @@ function DeleteWallet({ wallet, onDone }: { wallet: Wallet; onDone: () => void }
   return (
     <DeleteButton
       // API xoá luôn giao dịch của ví. Phải nói ra trước khi bấm.
-      question="Xoá ví này cùng mọi giao dịch trong ví? Không khôi phục được."
-      done="Đã xoá ví."
+      question={t("Xoá ví này cùng mọi giao dịch trong ví? Không khôi phục được.", "Delete this wallet and all its transactions? This can't be undone.")}
+      done={t("Đã xoá ví.", "Wallet deleted.")}
       remove={useDeleteWallet(wallet.id)}
       onDone={onDone}
     />
@@ -105,7 +107,7 @@ export function WalletDialog({ existing, initialType = WalletType.Cash, onClose 
 
   const done = {
     onSuccess: () => {
-      toast.success(existing ? "Đã lưu thay đổi." : "Đã tạo ví.")
+      toast.success(existing ? t("Đã lưu thay đổi.", "Changes saved.") : t("Đã tạo ví.", "Wallet created."))
       onClose()
     },
   }
@@ -154,7 +156,7 @@ export function WalletDialog({ existing, initialType = WalletType.Cash, onClose 
   })
 
   return (
-    <FormDialog title={existing ? "Sửa ví" : "Thêm ví"} onClose={onClose}>
+    <FormDialog title={existing ? t("Sửa ví", "Edit wallet") : t("Thêm ví", "Add wallet")} onClose={onClose}>
       <FormLayout
         onSubmit={submit}
         error={save.error}
@@ -162,21 +164,21 @@ export function WalletDialog({ existing, initialType = WalletType.Cash, onClose 
         disabled={full || (!!existing && !isDirty)}
         extra={existing && <DeleteWallet wallet={existing} onDone={onClose} />}
       >
-        {full && <FormNotice>Gói miễn phí tạo được tối đa {max} ví. Cần gói Premium để tạo thêm. <Link href="/premium" className="font-medium text-primary underline">Xem gói Premium</Link></FormNotice>}
-        {!existing && <Segmented label="Loại ví" options={TYPES} value={type} field={register("type")} />}
-        <Field label="Tên ví" error={errors.name?.message}>
+        {full && <FormNotice>{t("Gói miễn phí tạo được tối đa ", "The free plan allows up to ")}{max}{t(" ví. Cần gói Premium để tạo thêm. ", " wallets. You need Premium to create more. ")}<Link href="/premium" className="font-medium text-primary underline">{t("Xem gói Premium", "See Premium plans")}</Link></FormNotice>}
+        {!existing && <Segmented label={t("Loại ví", "Wallet type")} options={TYPES} value={type} field={register("type")} />}
+        <Field label={t("Tên ví", "Wallet name")} error={errors.name?.message}>
           {(props) => <Input {...props} autoFocus {...register("name")} />}
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <AmountField control={control} name="initialBalance" label={credit ? "Số nợ ban đầu" : "Số dư ban đầu"} currency={currency} />
-          <Field label="Đơn vị tiền tệ">
+          <AmountField control={control} name="initialBalance" label={credit ? t("Số nợ ban đầu", "Starting debt") : t("Số dư ban đầu", "Starting balance")} currency={currency} />
+          <Field label={t("Đơn vị tiền tệ", "Currency")}>
             {(props) => (
               // Đổi loại tiền của ví đã có giao dịch là sai hết số dư.
               <Select {...props} disabled={!!existing} {...register("currency")}>
                 {!currencies?.some((item) => item.code === currency) && <option value={currency}>{currency}</option>}
                 {currencies?.map((item) => (
                   <option key={item.code} value={item.code}>
-                    {item.code} - {item.name}
+                    {item.code} - {currencyName(item.code, item.name)}
                   </option>
                 ))}
               </Select>
@@ -184,7 +186,7 @@ export function WalletDialog({ existing, initialType = WalletType.Cash, onClose 
           </Field>
         </div>
         {type === String(WalletType.Bank) && (
-          <Field label="Ngân hàng">
+          <Field label={t("Ngân hàng", "Bank")}>
             {(props) => (
               <>
                 <Input {...props} list="banks" autoComplete="off" {...register("bankName")} />
@@ -199,17 +201,15 @@ export function WalletDialog({ existing, initialType = WalletType.Cash, onClose 
         )}
         {credit && (
           <>
-            <AmountField control={control} name="creditLimit" label="Hạn mức" currency={currency} error={errors.creditLimit?.message} />
+            <AmountField control={control} name="creditLimit" label={t("Hạn mức", "Limit")} currency={currency} error={errors.creditLimit?.message} />
             <div className="grid gap-4 sm:grid-cols-2">
-              {([["statementDay", "Ngày sao kê"], ["paymentDueDay", "Ngày trả nợ"]] as const).map(([name, label]) => (
+              {([["statementDay", t("Ngày sao kê", "Statement day")], ["paymentDueDay", t("Ngày trả nợ", "Payment due day")]] as const).map(([name, label]) => (
                 <Field key={name} label={label}>
                   {(props) => (
                     <Select {...props} {...register(name)}>
-                      <option value="0">Chưa đặt</option>
+                      <option value="0">{t("Chưa đặt", "Not set")}</option>
                       {DAYS.map((day) => (
-                        <option key={day} value={day}>
-                          Ngày {day} hằng tháng
-                        </option>
+                        <option key={day} value={day}>{t(`Ngày ${day} hằng tháng`, `Day ${day} of each month`)}</option>
                       ))}
                     </Select>
                   )}
@@ -217,27 +217,27 @@ export function WalletDialog({ existing, initialType = WalletType.Cash, onClose 
               ))}
             </div>
             <p className="text-xs text-muted">
-              Mỗi khoản chi bằng thẻ làm số nợ tăng lên, chuyển tiền từ ví khác vào thẻ là trả nợ.
+              {t("Mỗi khoản chi bằng thẻ làm số nợ tăng lên, chuyển tiền từ ví khác vào thẻ là trả nợ.", "Spending on the card increases the debt. Transferring money into it from another wallet pays it back.")}
             </p>
           </>
         )}
         {savings && (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
-              <AmountField control={control} name="targetAmount" label="Mục tiêu" currency={currency} error={errors.targetAmount?.message} />
-              <Field label="Ngày kết thúc">{(props) => <Input type="date" {...props} {...register("targetDate")} />}</Field>
+              <AmountField control={control} name="targetAmount" label={t("Mục tiêu", "Goal")} currency={currency} error={errors.targetAmount?.message} />
+              <Field label={t("Ngày kết thúc", "End date")}>{(props) => <Input type="date" {...props} {...register("targetDate")} />}</Field>
             </div>
-            <p className="text-xs text-muted">Bỏ tiền vào ví này là mục tiêu tự tăng. Để trống nếu không đặt mục tiêu.</p>
+            <p className="text-xs text-muted">{t("Bỏ tiền vào ví này là mục tiêu tự tăng. Để trống nếu không đặt mục tiêu.", "Put money in this wallet and the goal grows by itself. Leave empty for no goal.")}</p>
           </>
         )}
-        <Field label="Ghi chú" error={errors.note?.message}>
+        <Field label={t("Ghi chú", "Note")} error={errors.note?.message}>
           {(props) => <Input {...props} {...register("note")} />}
         </Field>
-        <Toggle label="Không tính vào tổng" hint="Loại trừ ví này khỏi tổng số dư" {...register("excludeFromTotal")} />
+        <Toggle label={t("Không tính vào tổng", "Leave out of the total")} hint={t("Loại trừ ví này khỏi tổng số dư", "Exclude this wallet from the total balance")} {...register("excludeFromTotal")} />
         {existing && (
           <Toggle
-            label="Lưu trữ ví"
-            hint="Không ghi thêm giao dịch và không tính vào tổng, giao dịch cũ vẫn giữ. Giao dịch định kỳ của ví sẽ tắt."
+            label={t("Lưu trữ ví", "Archive wallet")}
+            hint={t("Không ghi thêm giao dịch và không tính vào tổng, giao dịch cũ vẫn giữ. Giao dịch định kỳ của ví sẽ tắt.", "No new transactions and not counted in the total. Existing transactions are kept. Its recurring transactions will be turned off.")}
             {...register("archived")}
           />
         )}

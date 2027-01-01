@@ -1,4 +1,5 @@
 import { FileError } from "./cell.ts"
+import { t } from "../../shared/lib/i18n.ts"
 
 const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, index) => {
   let value = index
@@ -22,7 +23,7 @@ const pump = async (bytes: Uint8Array, transform: CompressionStream | Decompress
     size += value.length
     if (size > limit) {
       await reader.cancel()
-      throw new FileError("File Excel quá lớn. Hãy tách thành nhiều file.")
+      throw new FileError(t("File Excel quá lớn. Hãy tách thành nhiều file.", "The Excel file is too large. Please split it into several files."))
     }
     parts.push(value)
   }
@@ -45,12 +46,12 @@ export function openZip(bytes: Uint8Array): (path: string) => Promise<string | n
 
   let end = bytes.length - 22
   while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--
-  if (end < 0) throw new RangeError("Không phải file zip")
+  if (end < 0) throw new RangeError(t("Không phải file zip", "Not a zip file"))
 
   const entries = new Map<string, { method: number; size: number; offset: number }>()
   let at = view.getUint32(end + 16, true)
   for (let left = view.getUint16(end + 10, true); left > 0; left--) {
-    if (view.getUint32(at, true) !== 0x02014b50) throw new RangeError("Mục lục hỏng")
+    if (view.getUint32(at, true) !== 0x02014b50) throw new RangeError(t("Mục lục hỏng", "Broken directory"))
     const nameLength = view.getUint16(at + 28, true)
     entries.set(text.decode(bytes.subarray(at + 46, at + 46 + nameLength)), {
       method: view.getUint16(at + 10, true),

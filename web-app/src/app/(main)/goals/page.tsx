@@ -1,7 +1,7 @@
-import type { Metadata } from "next"
 import { GoalsPage } from "@/modules/wallets"
+import { pageTitle } from "@/shared/lib/serverLanguage"
 
-export const metadata: Metadata = { title: "Mục tiêu tiết kiệm" }
+export const generateMetadata = pageTitle("Mục tiêu tiết kiệm", "Savings goals")
 
 export default function Page() {
   return <GoalsPage />

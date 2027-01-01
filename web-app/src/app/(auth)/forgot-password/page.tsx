@@ -1,7 +1,7 @@
-import type { Metadata } from "next"
 import { ForgotPasswordPage } from "@/modules/auth"
+import { pageTitle } from "@/shared/lib/serverLanguage"
 
-export const metadata: Metadata = { title: "Quên mật khẩu" }
+export const generateMetadata = pageTitle("Quên mật khẩu", "Forgot password")
 
 export default function Page() {
   return <ForgotPasswordPage />

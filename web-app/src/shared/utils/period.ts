@@ -1,3 +1,6 @@
+import { formatDay, monthLabel, shortDay } from "./month.ts"
+import { t } from "../lib/i18n.ts"
+
 /** Trùng số với `BudgetPeriodType` bên api/. */
 export const PeriodType = { Week: 1, Month: 2, Quarter: 3, Year: 4, Custom: 5 } as const
 
@@ -42,10 +45,9 @@ export function shiftPeriod(type: number, day: string, by: number, monthStartDay
 export function periodLabel(type: number, day: string, monthStartDay: number): string {
   const { start, end } = periodRange(type, day, monthStartDay)
   const [year, month] = start.split("-").map(Number)
-  if (type === PeriodType.Quarter) return `Quý ${(month + 2) / 3}/${year}`
-  if (type === PeriodType.Year) return `Năm ${year}`
-  const short = (text: string) => text.split("-").reverse().join("/")
-  const span = `${short(start).slice(0, 5)} - ${short(end)}`
+  if (type === PeriodType.Quarter) return t(`Quý ${(month + 2) / 3}/${year}`, `Q${(month + 2) / 3} ${year}`)
+  if (type === PeriodType.Year) return t(`Năm ${year}`, `${year}`)
+  const span = `${shortDay(start)} - ${formatDay(end)}`
   if (type !== PeriodType.Month) return span
-  return monthStartDay === 1 ? `Tháng ${month}/${year}` : `Tháng ${month}/${year} (${span})`
+  return monthStartDay === 1 ? monthLabel({ year, month }) : `${monthLabel({ year, month })} (${span})`
 }

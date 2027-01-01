@@ -5,12 +5,14 @@ import { useState } from "react"
 import { useUrlFilters } from "@/shared/components/MonthNav"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
+import { t } from "@/shared/lib/i18n"
 import { useSessionUser } from "@/shared/lib/session"
 import { TransactionType } from "@/shared/lib/transactionType"
 import { Button } from "@/shared/ui/button"
 import { Select } from "@/shared/ui/field"
 import { OptionMenu } from "@/shared/ui/menu"
 import { cn } from "@/shared/utils/cn"
+import { systemName } from "@/shared/utils/systemNames"
 import { CategoryDialog, CATEGORY_TYPES } from "./CategoryDialog"
 import { CategoryIcon } from "./CategoryIcon"
 import { CategoryWalletsDialog } from "./CategoryWalletsDialog"
@@ -39,19 +41,19 @@ export function CategoriesPage() {
           <li key={c.id} className={cn("flex min-w-0 items-center gap-3 py-2", !c.isActive && "opacity-60")}>
             <CategoryIcon icon={c.icon} color={c.color} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">{c.name}</span>
+              <span className="block truncate text-sm font-medium">{systemName(c.name)}</span>
               <span className="block truncate text-xs text-muted">
-                {c.isActive ? (c.parentCategoryName ?? c.categoryGroupName) : "Đang ẩn"}
+                {c.isActive ? systemName(c.parentCategoryName ?? c.categoryGroupName ?? "") : t("Đang ẩn", "Hidden")}
               </span>
             </span>
             <OptionMenu
-              label={`Tuỳ chọn cho danh mục ${c.name}`}
+              label={t(`Tuỳ chọn cho danh mục ${c.name}`, `Options for ${systemName(c.name)}`)}
               options={[
-                ...(c.isSystem ? [] : [{ label: "Sửa danh mục", icon: <Pencil />, onSelect: () => setEditing({ category: c }) }]),
-                { label: "Chọn ví dùng danh mục này", icon: <WalletMinimal />, onSelect: () => setTarget({ category: c, action: "wallets" }) },
+                ...(c.isSystem ? [] : [{ label: t("Sửa danh mục", "Edit category"), icon: <Pencil />, onSelect: () => setEditing({ category: c }) }]),
+                { label: t("Chọn ví dùng danh mục này", "Choose wallets that use this category"), icon: <WalletMinimal />, onSelect: () => setTarget({ category: c, action: "wallets" }) },
                 ...(c.isSystem
                   ? []
-                  : [{ label: "Gộp vào danh mục khác", icon: <GitMerge />, onSelect: () => setTarget({ category: c, action: "merge" }) }]),
+                  : [{ label: t("Gộp vào danh mục khác", "Merge into another category"), icon: <GitMerge />, onSelect: () => setTarget({ category: c, action: "merge" }) }]),
               ]}
             />
           </li>
@@ -61,7 +63,7 @@ export function CategoriesPage() {
 
   return (
     <>
-      <PageHeader title="Danh mục">
+      <PageHeader title={t("Danh mục", "Categories")}>
         <div className="flex gap-1 rounded-xl bg-subtle p-1">
           {CATEGORY_TYPES.map((item) => (
             <button
@@ -76,16 +78,16 @@ export function CategoriesPage() {
           ))}
         </div>
         <Select
-          aria-label="Sắp xếp danh mục"
+          aria-label={t("Sắp xếp danh mục", "Sort categories")}
           className="w-auto"
           value={byUse ? "use" : "name"}
           onChange={(event) => setCategorySort(event.target.value === "use")}
         >
-          <option value="name">Xếp theo tên</option>
-          <option value="use">Hay dùng trước</option>
+          <option value="name">{t("Xếp theo tên", "By name")}</option>
+          <option value="use">{t("Hay dùng trước", "Most used first")}</option>
         </Select>
         <Button className="h-11" onClick={() => setEditing({})}>
-          <Plus /> Thêm danh mục
+          <Plus />{t(" Thêm danh mục", " Add category")}
         </Button>
       </PageHeader>
       <QueryView query={query} rows={8}>
@@ -95,11 +97,11 @@ export function CategoriesPage() {
           return (
             <div className="flex flex-col gap-6">
               <section className="flex flex-col gap-2.5">
-                <h2 className="text-xs font-bold tracking-wide text-muted uppercase">Danh mục của tôi</h2>
-                <Card className="py-3">{own.length > 0 ? list(own) : <Empty>Bạn chưa tự tạo danh mục nào.</Empty>}</Card>
+                <h2 className="text-xs font-bold tracking-wide text-muted uppercase">{t("Danh mục của tôi", "My categories")}</h2>
+                <Card className="py-3">{own.length > 0 ? list(own) : <Empty>{t("Bạn chưa tự tạo danh mục nào.", "You haven't created any categories yet.")}</Empty>}</Card>
               </section>
               <section className="flex flex-col gap-2.5">
-                <h2 className="text-xs font-bold tracking-wide text-muted uppercase">Danh mục có sẵn</h2>
+                <h2 className="text-xs font-bold tracking-wide text-muted uppercase">{t("Danh mục có sẵn", "Built-in categories")}</h2>
                 <Card className="py-3">{list(ofType.filter((c) => c.isSystem && c.isActive))}</Card>
               </section>
             </div>

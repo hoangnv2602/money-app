@@ -1,9 +1,10 @@
 import { FileError, type Cell, type Table } from "./cell.ts"
 import { childOf, findAll, parseXml, type XmlNode } from "./xml.ts"
 import { openZip, writeZip } from "./zip.ts"
+import { t } from "../../shared/lib/i18n.ts"
 
 const MAX_ROWS = 100_000
-const UNREADABLE = "Không đọc được file Excel này. Hãy mở bằng Excel rồi lưu lại."
+const UNREADABLE = t("Không đọc được file Excel này. Hãy mở bằng Excel rồi lưu lại.", "Couldn't read this Excel file. Please open it in Excel and save it again.")
 
 /**
  * Đọc trang tính đầu tiên có dữ liệu.
@@ -39,7 +40,7 @@ export async function readXlsx(bytes: Uint8Array): Promise<Table> {
   } catch (error) {
     throw error instanceof FileError ? error : new FileError(UNREADABLE)
   }
-  throw new FileError("File Excel không có dữ liệu.")
+  throw new FileError(t("File Excel không có dữ liệu.", "The Excel file has no data."))
 }
 
 function rowsOf(sheet: XmlNode | null, shared: string[], dateStyles: Set<number>, starts1904: boolean): Table {

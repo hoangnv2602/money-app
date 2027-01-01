@@ -2,22 +2,23 @@
 
 import { toast } from "sonner"
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog"
+import { t } from "@/shared/lib/i18n"
 import { useLeaveWallet } from "./sharing.api"
 
 export function LeaveDialog({ wallet, onClose }: { wallet: { id: string; name: string }; onClose: () => void }) {
   const leave = useLeaveWallet()
   return (
     <ConfirmDialog
-      title="Rời ví này?"
-      message={`Bạn sẽ không còn thấy ví ${wallet.name}. Những giao dịch bạn đã ghi vẫn ở lại trong ví.`}
-      action="Rời ví"
+      title={t("Rời ví này?", "Leave this wallet?")}
+      message={t(`Bạn sẽ không còn thấy ví ${wallet.name}. Những giao dịch bạn đã ghi vẫn ở lại trong ví.`, `You'll no longer see ${wallet.name}. Transactions you recorded stay in the wallet.`)}
+      action={t("Rời ví", "Leave wallet")}
       danger
       pending={leave.isPending}
       error={leave.error}
       onConfirm={() =>
         leave.mutate(wallet.id, {
           onSuccess: () => {
-            toast.success("Đã rời ví.")
+            toast.success(t("Đã rời ví.", "You left the wallet."))
             onClose()
           },
         })

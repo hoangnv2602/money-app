@@ -6,12 +6,13 @@ import { toast } from "sonner"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView, Section } from "@/shared/components/states"
 import { errorMessage } from "@/shared/lib/http"
+import { LOCALE, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { cn } from "@/shared/utils/cn"
 import { ReminderDialog } from "./ReminderDialog"
 import { useReminders, useUpdateReminder, type Reminder } from "./reminders.api"
 
-const timeFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short" })
+const timeFormat = new Intl.DateTimeFormat(LOCALE, { dateStyle: "short", timeStyle: "short" })
 
 function Row({ reminder, onEdit }: { reminder: Reminder; onEdit: () => void }) {
   const update = useUpdateReminder()
@@ -22,7 +23,7 @@ function Row({ reminder, onEdit }: { reminder: Reminder; onEdit: () => void }) {
     <li className="flex items-center gap-3 rounded-xl px-3 hover:bg-subtle">
       <input
         type="checkbox"
-        aria-label={`Đã xong: ${reminder.title}`}
+        aria-label={t(`Đã xong: ${reminder.title}`, `Done: ${reminder.title}`)}
         checked={reminder.isSent}
         disabled={update.isPending}
         onChange={toggle}
@@ -31,7 +32,7 @@ function Row({ reminder, onEdit }: { reminder: Reminder; onEdit: () => void }) {
       <button type="button" onClick={onEdit} className="min-w-0 flex-1 py-2.5 text-left">
         <span className={cn("block text-sm font-medium wrap-anywhere", reminder.isSent && "text-muted line-through")}>{reminder.title}</span>
         <span className={cn("block text-xs", reminder.isOverdue ? "text-expense" : "text-muted")}>
-          {[timeFormat.format(new Date(reminder.remindAt)), reminder.isOverdue && "quá hạn", reminder.reminderTypeName, reminder.relatedName]
+          {[timeFormat.format(new Date(reminder.remindAt)), reminder.isOverdue && t("quá hạn", "overdue"), reminder.reminderTypeName, reminder.relatedName]
             .filter(Boolean)
             .join(" • ")}
         </span>
@@ -47,22 +48,22 @@ export function RemindersPage() {
 
   return (
     <>
-      <PageHeader title="Nhắc nhở">
+      <PageHeader title={t("Nhắc nhở", "Reminders")}>
         <Button className="h-11" onClick={() => setEditing({})}>
-          <Plus /> Thêm nhắc nhở
+          <Plus />{t(" Thêm nhắc nhở", " Add reminder")}
         </Button>
       </PageHeader>
       <QueryView query={query}>
         {(reminders) =>
           reminders.length === 0 ? (
             <Card>
-              <Empty>Chưa có nhắc nhở nào. Ghi lại những việc đến hạn như đóng tiền nhà, trả nợ, xem lại ngân sách để không bỏ lỡ.</Empty>
+              <Empty>{t("Chưa có nhắc nhở nào. Ghi lại những việc đến hạn như đóng tiền nhà, trả nợ, xem lại ngân sách để không bỏ lỡ.", "No reminders yet. Note things that are due, like paying rent, repaying a debt or reviewing budgets, so you don't miss them.")}</Empty>
             </Card>
           ) : (
             <div className="flex flex-col gap-6">
               {[
-                { title: "Cần làm", items: reminders.filter((reminder) => !reminder.isSent) },
-                { title: "Đã xong", items: reminders.filter((reminder) => reminder.isSent) },
+                { title: t("Cần làm", "To do"), items: reminders.filter((reminder) => !reminder.isSent) },
+                { title: t("Đã xong", "Done"), items: reminders.filter((reminder) => reminder.isSent) },
               ]
                 .filter((group) => group.items.length > 0)
                 .map((group) => (

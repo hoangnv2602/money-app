@@ -89,7 +89,10 @@ class TransactionCsvExporter {
   static String _formatDate(DateTime date) {
     final local = date.toLocal();
     String two(int n) => n.toString().padLeft(2, '0');
-    return '${two(local.day)}/${two(local.month)}/${local.year}';
+    // Bản tiếng Anh ghi năm trước: 03/04 mỗi nước đọc một kiểu.
+    return appText.localeName == 'vi'
+        ? '${two(local.day)}/${two(local.month)}/${local.year}'
+        : '${local.year}-${two(local.month)}-${two(local.day)}';
   }
 
   /// Không dùng dấu phân cách nghìn: "150.000" có dấu chấm dễ bị đọc nhầm thành số thập phân

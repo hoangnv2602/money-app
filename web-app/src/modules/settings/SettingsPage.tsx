@@ -7,14 +7,15 @@ import type { ReactNode } from "react"
 import { ConsentSetting } from "@/modules/assistant"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Section } from "@/shared/components/states"
+import { language, setLanguage, t, type Language } from "@/shared/lib/i18n"
 import { setMonthStart, useMonthStart } from "@/shared/lib/monthStart"
 import { Field, Select } from "@/shared/ui/field"
 import { currentMonth, MAX_START_DAY, monthSpan } from "@/shared/utils/month"
 
 const THEMES = [
-  { value: "system", label: "Theo máy" },
-  { value: "light", label: "Sáng" },
-  { value: "dark", label: "Tối" },
+  { value: "system", label: t("Theo máy", "System") },
+  { value: "light", label: t("Sáng", "Light") },
+  { value: "dark", label: t("Tối", "Dark") },
 ]
 
 const LinkRow = ({ href, icon, label, hint }: { href: string; icon: ReactNode; label: string; hint: string }) => (
@@ -37,31 +38,34 @@ export function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Cài đặt" />
+      <PageHeader title={t("Cài đặt", "Settings")} />
       <div className="flex max-w-2xl flex-col gap-6">
         <Card className="p-2">
-          <LinkRow href="/settings/account" icon={<UserRound />} label="Tài khoản" hint="Hồ sơ, mật khẩu, thiết bị đang đăng nhập" />
+          <LinkRow href="/settings/account" icon={<UserRound />} label={t("Tài khoản", "Account")} hint={t("Hồ sơ, mật khẩu, thiết bị đang đăng nhập", "Profile, password, logged-in devices")} />
         </Card>
-        <Section title="Hiển thị">
+        <Section title={t("Hiển thị", "Display")}>
           <Card className="flex flex-col gap-5">
             <div className="flex flex-col gap-2">
-              <Field label="Ngày bắt đầu tháng">
+              <Field label={t("Ngày bắt đầu tháng", "First day of the month")}>
                 {(props) => (
                   <Select {...props} value={startDay} onChange={(event) => setMonthStart(Number(event.target.value))}>
                     {Array.from({ length: MAX_START_DAY }, (_, index) => (
-                      <option key={index} value={index + 1}>
-                        Ngày {index + 1}
-                      </option>
+                      <option key={index} value={index + 1}>{t(`Ngày ${index + 1}`, `Day ${index + 1}`)}</option>
                     ))}
                   </Select>
                 )}
               </Field>
-              <p className="text-xs text-muted">
-                {span ? `Tháng này tính ${span}. ` : ""}Áp dụng cho Tổng quan, Sổ giao dịch và ngân sách tháng tạo mới. Ngân sách đã tạo giữ
-                nguyên kỳ cũ.
-              </p>
+              <p className="text-xs text-muted">{t(`${span ? `Tháng này tính ${span}. ` : ""}Áp dụng cho Tổng quan, Sổ giao dịch và ngân sách tháng tạo mới. Ngân sách đã tạo giữ nguyên kỳ cũ.`, `${span ? `This month runs ${span}. ` : ""}Applies to Overview, Transactions and new monthly budgets. Existing budgets keep their period.`)}</p>
             </div>
-            <Field label="Giao diện">
+            <Field label={t("Ngôn ngữ", "Language")}>
+              {(props) => (
+                <Select {...props} value={language} onChange={(event) => setLanguage(event.target.value as Language)}>
+                  <option value="vi">Tiếng Việt</option>
+                  <option value="en">English</option>
+                </Select>
+              )}
+            </Field>
+            <Field label={t("Giao diện", "Theme")}>
               {(props) => (
                 <Select {...props} value={theme} onChange={(event) => setTheme(event.target.value)}>
                   {THEMES.map((item) => (
@@ -72,14 +76,14 @@ export function SettingsPage() {
                 </Select>
               )}
             </Field>
-            <p className="text-xs text-muted">Hai cài đặt này chỉ lưu trên trình duyệt đang dùng.</p>
+            <p className="text-xs text-muted">{t("Những cài đặt này chỉ lưu trên trình duyệt đang dùng.", "These settings are only saved in this browser.")}</p>
           </Card>
         </Section>
         <ConsentSetting />
-        <Section title="Dữ liệu">
+        <Section title={t("Dữ liệu", "Data")}>
           <Card className="p-2">
-            <LinkRow href="/settings/import" icon={<FileUp />} label="Nhập từ file" hint="Chuyển giao dịch từ app khác hoặc bảng tính vào đây" />
-            <LinkRow href="/settings/export" icon={<Download />} label="Xuất ra file" hint="Tải giao dịch về dạng Excel hoặc CSV" />
+            <LinkRow href="/settings/import" icon={<FileUp />} label={t("Nhập từ file", "Import from a file")} hint={t("Chuyển giao dịch từ app khác hoặc bảng tính vào đây", "Bring transactions in from another app or a spreadsheet")} />
+            <LinkRow href="/settings/export" icon={<Download />} label={t("Xuất ra file", "Export to a file")} hint={t("Tải giao dịch về dạng Excel hoặc CSV", "Download transactions as Excel or CSV")} />
           </Card>
         </Section>
       </div>

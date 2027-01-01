@@ -12,6 +12,7 @@ import { canWrite, isShared, type Wallet } from "@/modules/wallets"
 import { AmountField } from "@/shared/components/AmountField"
 import { FormLayout, Toggle } from "@/shared/components/FormDialog"
 import { NO_DATE, NO_ID } from "@/shared/lib/clearValues"
+import { plural, t } from "@/shared/lib/i18n"
 import { isDebt, TransactionType } from "@/shared/lib/transactionType"
 import { Button } from "@/shared/ui/button"
 import { Field, Input, Select } from "@/shared/ui/field"
@@ -28,16 +29,16 @@ import { transactionSchema, type Tab, type TransactionForm } from "./transaction
 import { useSaveTransaction, type NewPhoto, type Transaction, type TransactionDraft } from "./transactions.api"
 
 const TABS: { value: Tab; label: string }[] = [
-  { value: "expense", label: "Khoản chi" },
-  { value: "income", label: "Khoản thu" },
-  { value: "debt", label: "Vay/Nợ" },
+  { value: "expense", label: t("Khoản chi", "Expense") },
+  { value: "income", label: t("Khoản thu", "Income") },
+  { value: "debt", label: t("Vay/Nợ", "Debt") },
 ]
 
 const tabOf = (type: number): Tab => (type === TransactionType.Income ? "income" : isDebt(type) ? "debt" : "expense")
 
 /** Bản sao ghi cho hôm nay, không mang theo ảnh và hạn trả. */
 const draftFrom = (tx: Transaction): TransactionDraft => ({
-  title: "Sao chép giao dịch",
+  title: t("Sao chép giao dịch", "Copy transaction"),
   tab: tabOf(tx.transactionType),
   walletId: tx.walletId,
   categoryId: tx.categoryId ?? undefined,
@@ -148,8 +149,8 @@ export function TransactionFormBody({
     const foreign = amount && !nextWallet
     setValue("amount", amount && nextWallet ? String(amount) : "", options)
     setValue("note", [merchant, foreign && `${amount} ${currency}`].filter(Boolean).join(" · "), options)
-    if (foreign) toast.warning(`Hoá đơn tính bằng ${currency} nhưng bạn không có ví ${currency}. Hãy nhập số đã quy đổi.`)
-    else if (!amount) toast.warning("Không đọc rõ số tiền trên hoá đơn. Bạn nhập giúp số tiền nhé.")
+    if (foreign) toast.warning(t(`Hoá đơn tính bằng ${currency} nhưng bạn không có ví ${currency}. Hãy nhập số đã quy đổi.`, `This receipt is in ${currency} but you don't have a ${currency} wallet. Please enter the converted amount.`))
+    else if (!amount) toast.warning(t("Không đọc rõ số tiền trên hoá đơn. Bạn nhập giúp số tiền nhé.", "Couldn't read the amount on the receipt. Please enter it yourself."))
   }
 
   const dropUnfitCategory = (nextTab: Tab, nextWallet?: Wallet) => {
@@ -191,8 +192,8 @@ export function TransactionFormBody({
       },
       {
         onSuccess: ({ failedPhotos }) => {
-          if (failedPhotos > 0) toast.error(`Giao dịch đã lưu, nhưng ${failedPhotos} ảnh chưa gửi được. Mở lại giao dịch để thêm.`)
-          else toast.success(existing ? "Đã lưu thay đổi." : (draft?.done ?? "Đã thêm giao dịch."))
+          if (failedPhotos > 0) toast.error(t(`Giao dịch đã lưu, nhưng ${failedPhotos} ảnh chưa gửi được. Mở lại giao dịch để thêm.`, `The transaction was saved, but ${plural(failedPhotos, "photo")} couldn't be sent. Open the transaction again to add them.`))
+          else toast.success(existing ? t("Đã lưu thay đổi.", "Changes saved.") : (draft?.done ?? t("Đã thêm giao dịch.", "Transaction added.")))
           onDone()
         },
       },
@@ -200,7 +201,7 @@ export function TransactionFormBody({
   })
 
   if (usable.length === 0) {
-    return <p className="p-6 text-sm text-muted">Chưa có ví nào để ghi giao dịch. Hãy tạo ví ở trang Ví trước.</p>
+    return <p className="p-6 text-sm text-muted">{t("Chưa có ví nào để ghi giao dịch. Hãy tạo ví ở trang Ví trước.", "You don't have a wallet yet. Please create one on the Wallets page first.")}</p>
   }
 
   return (
@@ -214,7 +215,7 @@ export function TransactionFormBody({
           <>
             <DeleteTransaction tx={existing} onDone={onDone} />
             <Button variant="outline" onClick={() => onCopy(draftFrom(existing))}>
-              <Copy /> Sao chép
+              <Copy />{t(" Sao chép", " Copy")}
             </Button>
           </>
         )
@@ -229,20 +230,20 @@ export function TransactionFormBody({
           />
         )}
         <Segmented
-          label="Loại giao dịch"
+          label={t("Loại giao dịch", "Transaction type")}
           options={TABS}
           value={tab}
           field={register("tab", { onChange: (event) => dropUnfitCategory(event.target.value, wallet) })}
         />
 
-        <AmountField control={control} name="amount" label="Số tiền" currency={wallet?.currency ?? guessCurrency()} error={errors.amount?.message} autoFocus={!quick} large />
+        <AmountField control={control} name="amount" label={t("Số tiền", "Amount")} currency={wallet?.currency ?? guessCurrency()} error={errors.amount?.message} autoFocus={!quick} large />
         <CurrencyConverter currency={wallet?.currency ?? guessCurrency()} onConverted={(amount) => setValue("amount", amount, { shouldDirty: true, shouldValidate: true })} />
 
-        <Field label="Danh mục" error={errors.categoryId?.message}>
+        <Field label={t("Danh mục", "Category")} error={errors.categoryId?.message}>
           {(props) => (
             // Gắn `value` để ô chọn theo kịp khi loại giao dịch và danh mục đổi cùng lúc.
             <Select {...props} {...register("categoryId")} value={categoryId}>
-              <option value="">Chọn danh mục</option>
+              <option value="">{t("Chọn danh mục", "Choose a category")}</option>
               {options.map((option) => (
                 <option key={option.id} value={option.id}>
                   {option.label}
@@ -254,15 +255,15 @@ export function TransactionFormBody({
 
         {tab === "debt" && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Người vay hoặc cho vay" error={errors.counterparty?.message}>
+            <Field label={t("Người vay hoặc cho vay", "Borrower or lender")} error={errors.counterparty?.message}>
               {(props) => <Input {...props} {...register("counterparty")} />}
             </Field>
-            <Field label="Hạn trả (có thể bỏ trống)">{(props) => <Input type="date" {...props} {...register("dueDate")} />}</Field>
+            <Field label={t("Hạn trả (có thể bỏ trống)", "Due date (optional)")}>{(props) => <Input type="date" {...props} {...register("dueDate")} />}</Field>
           </div>
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Ví" error={errors.walletId?.message}>
+          <Field label={t("Ví", "Wallet")} error={errors.walletId?.message}>
             {(props) => (
               <Select
                 {...props}
@@ -279,19 +280,19 @@ export function TransactionFormBody({
               </Select>
             )}
           </Field>
-          <Field label="Ngày" error={errors.date?.message}>
+          <Field label={t("Ngày", "Date")} error={errors.date?.message}>
             {(props) => <Input type="date" {...props} {...register("date")} />}
           </Field>
         </div>
         {date > dayKey(new Date()) && (
-          <p className="text-xs text-warning">Ngày này chưa tới, nên khoản này chưa tính vào số dư và ngân sách.</p>
+          <p className="text-xs text-warning">{t("Ngày này chưa tới, nên khoản này chưa tính vào số dư và ngân sách.", "This date is in the future, so it isn't counted in your balance or budgets yet.")}</p>
         )}
 
         {eventOptions.length > 0 && (
-          <Field label="Sự kiện">
+          <Field label={t("Sự kiện", "Event")}>
             {(props) => (
               <Select {...props} {...register("eventId")}>
-                <option value="">Không thuộc sự kiện nào</option>
+                <option value="">{t("Không thuộc sự kiện nào", "No event")}</option>
                 {eventOptions.map((event) => (
                   <option key={event.id} value={event.id}>
                     {event.name}
@@ -302,16 +303,16 @@ export function TransactionFormBody({
           </Field>
         )}
         {!existing && !!travelId && eventId === travelId && (
-          <p className="text-xs text-muted">Chế độ du lịch đang bật nên khoản này tự vào sự kiện “{travel?.name}”.</p>
+          <p className="text-xs text-muted">{t(`Chế độ du lịch đang bật nên khoản này tự vào sự kiện “${travel?.name}”.`, `Travel mode is on, so this goes into the event “${travel?.name}”.`)}</p>
         )}
 
-        <Field label="Ghi chú">{(props) => <Input {...props} {...register("note")} />}</Field>
+        <Field label={t("Ghi chú", "Note")}>{(props) => <Input {...props} {...register("note")} />}</Field>
         {!categoryId && (
           <CategoryHint note={note} categories={choices} onPick={(category) => setValue("categoryId", category.id, { shouldDirty: true, shouldValidate: true })} />
         )}
         <Toggle
-          label="Không tính vào báo cáo"
-          hint="Vẫn trừ hoặc cộng vào số dư ví, nhưng không vào thu chi, ngân sách và báo cáo."
+          label={t("Không tính vào báo cáo", "Leave out of reports")}
+          hint={t("Vẫn trừ hoặc cộng vào số dư ví, nhưng không vào thu chi, ngân sách và báo cáo.", "It still changes the wallet balance, but isn't counted in income, spending, budgets or reports.")}
           {...register("excludeFromReport")}
         />
         {existing ? <TransactionPhotos tx={existing} editable /> : <NewPhotos photos={photos} onChange={setPhotos} />}

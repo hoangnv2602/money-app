@@ -1,6 +1,7 @@
 "use client"
 
 import { errorMessage } from "@/shared/lib/http"
+import { t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { Dialog } from "@/shared/ui/dialog"
 
@@ -36,7 +37,7 @@ export function ConfirmDialog({
       </div>
       <footer className="flex justify-end gap-2 border-t p-4">
         <Button variant="outline" onClick={onClose}>
-          Huỷ
+          {t("Huỷ", "Cancel")}
         </Button>
         <Button variant={danger ? "danger" : "primary"} disabled={pending} onClick={onConfirm}>
           {action}

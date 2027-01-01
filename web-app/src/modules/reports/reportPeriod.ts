@@ -1,4 +1,5 @@
-import { dayKey, type Month } from "../../shared/utils/month.ts"
+import { dayKey, formatDay, type Month } from "../../shared/utils/month.ts"
+import { monthName, t } from "../../shared/lib/i18n.ts"
 
 export type PeriodUnit = "month" | "quarter" | "year" | "custom"
 
@@ -56,7 +57,7 @@ export function reportPeriod(unit: Exclude<PeriodUnit, "custom">, current: Month
   return {
     from,
     to: addDays(end, -1),
-    label: unit === "month" ? `Tháng ${first.month}/${first.year}` : unit === "quarter" ? `Quý ${(first.month - 1) / 3 + 1}/${first.year}` : `Năm ${first.year}`,
+    label: unit === "month" ? t(`Tháng ${first.month}/${first.year}`, `${monthName(first.month)} ${first.year}`) : unit === "quarter" ? t(`Quý ${(first.month - 1) / 3 + 1}/${first.year}`, `Q${(first.month - 1) / 3 + 1} ${first.year}`) : t(`Năm ${first.year}`, `${first.year}`),
     parts: unit === "month" ? weeks(from, end) : months(from, end),
     partUnit: unit === "month" ? "week" : "month",
     trend: Array.from({ length: TREND[unit] + 1 }, (_, index) => addMonths(from, (index + 1 - TREND[unit]) * length)),
@@ -70,7 +71,7 @@ export function customPeriod(from: string, to: string): ReportPeriod {
   return {
     from,
     to,
-    label: `${from.split("-").reverse().join("/")} - ${to.split("-").reverse().join("/")}`,
+    label: `${formatDay(from)} - ${formatDay(to)}`,
     parts: {
       day: () => cut(from, end, (index) => addDays(from, index)),
       week: () => weeks(from, end),

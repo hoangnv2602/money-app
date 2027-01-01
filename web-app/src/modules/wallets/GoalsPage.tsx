@@ -4,6 +4,7 @@ import { Plus } from "lucide-react"
 import { useState } from "react"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, ProgressBar, QueryView } from "@/shared/components/states"
+import { plural, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { formatMoney } from "@/shared/utils/money"
 import { isShared, useWallets, WalletType, type Wallet } from "./wallets.api"
@@ -12,18 +13,18 @@ import { WalletIcon } from "./WalletIcon"
 
 /** Trùng số với `GoalStatus` bên api/. */
 const STATUS: Record<number, { label: string; className: string; color: string }> = {
-  1: { label: "Đang thực hiện", className: "bg-primary/10 text-primary", color: "var(--primary)" },
-  2: { label: "Hoàn thành", className: "bg-income/10 text-income", color: "var(--income)" },
-  3: { label: "Quá hạn", className: "bg-expense/10 text-expense", color: "var(--expense)" },
+  1: { label: t("Đang thực hiện", "In progress"), className: "bg-primary/10 text-primary", color: "var(--primary)" },
+  2: { label: t("Hoàn thành", "Completed"), className: "bg-income/10 text-income", color: "var(--income)" },
+  3: { label: t("Quá hạn", "Overdue"), className: "bg-expense/10 text-expense", color: "var(--expense)" },
 }
 
 function hintOf(goal: Wallet): string {
-  if (goal.goalStatus === 2) return "Đã đạt mục tiêu"
+  if (goal.goalStatus === 2) return t("Đã đạt mục tiêu", "Goal reached")
   const days = goal.daysLeft
   return [
-    `còn thiếu ${formatMoney(goal.remainingAmount ?? 0, goal.currency)}`,
-    days != null && (days < 0 ? `quá hạn ${-days} ngày` : `còn ${days} ngày`),
-    goal.monthlyContributionNeeded != null && `cần ${formatMoney(goal.monthlyContributionNeeded, goal.currency)}/tháng`,
+    t(`còn thiếu ${formatMoney(goal.remainingAmount ?? 0, goal.currency)}`, `${formatMoney(goal.remainingAmount ?? 0, goal.currency)} to go`),
+    days != null && (days < 0 ? t(`quá hạn ${-days} ngày`, `${plural(-days, "day")} overdue`) : t(`còn ${days} ngày`, `${plural(days, "day")} left`)),
+    goal.monthlyContributionNeeded != null && t(`cần ${formatMoney(goal.monthlyContributionNeeded, goal.currency)}/tháng`, `${formatMoney(goal.monthlyContributionNeeded, goal.currency)} a month needed`),
   ]
     .filter(Boolean)
     .join(" • ")
@@ -40,7 +41,7 @@ const GoalCard = ({ goal, onEdit }: { goal: Wallet; onEdit: () => void }) => {
           <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${status.className}`}>{status.label}</span>
         </span>
         <span className="w-full">
-          <ProgressBar percent={goal.progressPercent ?? 0} color={status.color} label={`Tiến độ ${goal.name}`} />
+          <ProgressBar percent={goal.progressPercent ?? 0} color={status.color} label={t(`Tiến độ ${goal.name}`, `${goal.name} progress`)} />
         </span>
         <span className="flex w-full flex-wrap justify-between gap-x-3 text-sm">
           <span>
@@ -61,9 +62,9 @@ export function GoalsPage() {
 
   return (
     <>
-      <PageHeader title="Mục tiêu tiết kiệm">
+      <PageHeader title={t("Mục tiêu tiết kiệm", "Savings goals")}>
         <Button className="h-11" onClick={() => setEditing({})}>
-          <Plus /> Thêm mục tiêu
+          <Plus />{t(" Thêm mục tiêu", " Add goal")}
         </Button>
       </PageHeader>
       <QueryView query={query}>
@@ -72,7 +73,7 @@ export function GoalsPage() {
           return goals.length === 0 ? (
             <Card>
               <Empty>
-                Chưa có mục tiêu nào. Một mục tiêu là một ví tiết kiệm có đặt số tiền cần đạt; bỏ tiền vào ví đó là mục tiêu tự tăng.
+                {t("Chưa có mục tiêu nào. Một mục tiêu là một ví tiết kiệm có đặt số tiền cần đạt; bỏ tiền vào ví đó là mục tiêu tự tăng.", "No goals yet. A goal is a savings wallet with a target amount; put money in that wallet and the goal grows by itself.")}
               </Empty>
             </Card>
           ) : (

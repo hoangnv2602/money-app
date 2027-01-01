@@ -1,3 +1,5 @@
+import { isMonthFirst, language, monthName, t } from "../lib/i18n.ts"
+
 /**
  * Tháng đang xem, viết trên địa chỉ trang dạng "2026-12". `month` từ 1 tới 12.
  *
@@ -39,7 +41,8 @@ export function monthRange({ year, month, startDay }: Month) {
 export function monthSpan({ year, month, startDay }: Month): string | null {
   if (startDay === 1) return null
   const last = new Date(year, month, startDay - 1)
-  return `${startDay}/${month} - ${last.getDate()}/${last.getMonth() + 1}`
+  const text = (date: number, inMonth: number) => (monthFirst ? `${inMonth}/${date}` : `${date}/${inMonth}`)
+  return `${text(startDay, month)} - ${text(last.getDate(), last.getMonth() + 1)}`
 }
 
 /** Ngày theo giờ của máy, dạng ô chọn ngày của trình duyệt cần: "2026-12-31". */
@@ -55,8 +58,20 @@ export function withDay(day: string, time: Date): Date {
   return new Date(year, month - 1, date, time.getHours(), time.getMinutes(), time.getSeconds())
 }
 
-/** "2026-12-31" thành "31/12/2026". */
-export const formatDay = (day: string) => day.split("-").reverse().join("/")
+// Trang tiếng Việt luôn viết ngày trước, kể cả khi trình duyệt để kiểu Mỹ.
+const monthFirst = language === "en" && isMonthFirst()
+
+/** "2026-12-31" thành "31/12/2026", hoặc "12/31/2026" với trình duyệt kiểu Mỹ. */
+export function formatDay(day: string): string {
+  const [year, month, date] = day.split("-")
+  return monthFirst ? `${month}/${date}/${year}` : `${date}/${month}/${year}`
+}
+
+/** Như `formatDay` nhưng bỏ năm: "31/12". */
+export const shortDay = (day: string) => formatDay(day).slice(0, 5)
+
+/** "Tháng 12/2026". */
+export const monthLabel = ({ year, month }: Pick<Month, "year" | "month">) => t(`Tháng ${month}/${year}`, `${monthName(month)} ${year}`)
 
 // Không có phần múi giờ thì trình duyệt hiểu là giờ máy, cùng múi giờ mà http.ts báo cho server.
 export const dayStart = (day: string) => new Date(`${day}T00:00:00`).toISOString()
@@ -70,7 +85,3 @@ export function monthDays({ year, month }: Pick<Month, "year" | "month">) {
     days: Array.from({ length: count }, (_, index) => `${monthKey({ year, month })}-${String(index + 1).padStart(2, "0")}`),
   }
 }
-
-/** Trình duyệt kiểu Mỹ viết tháng trước ngày. */
-export const isMonthFirst = () =>
-  new Intl.DateTimeFormat(navigator.language).formatToParts().find((part) => part.type !== "literal")?.type === "month"

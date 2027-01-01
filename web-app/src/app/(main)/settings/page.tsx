@@ -1,7 +1,7 @@
-import type { Metadata } from "next"
 import { SettingsPage } from "@/modules/settings"
+import { pageTitle } from "@/shared/lib/serverLanguage"
 
-export const metadata: Metadata = { title: "Cài đặt" }
+export const generateMetadata = pageTitle("Cài đặt", "Settings")
 
 export default function Page() {
   return <SettingsPage />

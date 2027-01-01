@@ -4,11 +4,13 @@ import { Plus, Repeat } from "lucide-react"
 import { useState } from "react"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
+import { t } from "@/shared/lib/i18n"
 import { isIncoming } from "@/shared/lib/transactionType"
 import { Button } from "@/shared/ui/button"
 import { cn } from "@/shared/utils/cn"
 import { formatSigned } from "@/shared/utils/money"
 import { dayKey, formatDay } from "@/shared/utils/month"
+import { systemName } from "@/shared/utils/systemNames"
 import { RuleDialog } from "./RuleDialog"
 import { frequencyLabel, useRecurring, type RecurringRule } from "./recurring.api"
 
@@ -29,9 +31,9 @@ function RuleCard({ rule, onEdit }: { rule: RecurringRule; onEdit: () => void })
           <span className={cn("block font-bold", incoming ? "text-income" : "text-expense")}>
             {formatSigned(rule.amount, rule.walletCurrency ?? "", incoming)}
           </span>
-          <span className="block text-xs text-muted">{[frequencyLabel(rule.frequency), rule.categoryName, rule.walletName].filter(Boolean).join(" • ")}</span>
+          <span className="block text-xs text-muted">{[frequencyLabel(rule.frequency), systemName(rule.categoryName ?? ""), rule.walletName].filter(Boolean).join(" • ")}</span>
           <span className="block text-xs text-muted">
-            {rule.isActive ? `Lần tới: ${formatDay(dayKey(new Date(rule.nextRunDate)))}` : "Đã dừng"}
+            {rule.isActive ? t(`Lần tới: ${formatDay(dayKey(new Date(rule.nextRunDate)))}`, `Next: ${formatDay(dayKey(new Date(rule.nextRunDate)))}`) : t("Đã dừng", "Stopped")}
           </span>
         </span>
       </button>
@@ -45,9 +47,9 @@ export function RecurringPage() {
 
   return (
     <>
-      <PageHeader title="Giao dịch định kỳ">
+      <PageHeader title={t("Giao dịch định kỳ", "Recurring transactions")}>
         <Button className="h-11" onClick={() => setEditing({})}>
-          <Plus /> Thêm định kỳ
+          <Plus />{t(" Thêm định kỳ", " Add recurring")}
         </Button>
       </PageHeader>
       <QueryView query={query}>
@@ -55,8 +57,7 @@ export function RecurringPage() {
           rules.length === 0 ? (
             <Card>
               <Empty>
-                Chưa có giao dịch định kỳ. Tạo cho những khoản lặp lại như tiền nhà, lương, phí thuê bao; tới hạn là hệ thống tự ghi
-                giao dịch.
+                {t("Chưa có giao dịch định kỳ. Tạo cho những khoản lặp lại như tiền nhà, lương, phí thuê bao; tới hạn là hệ thống tự ghi giao dịch.", "No recurring transactions yet. Create them for things that repeat, like rent, salary or subscriptions, and they're recorded automatically when due.")}
               </Empty>
             </Card>
           ) : (

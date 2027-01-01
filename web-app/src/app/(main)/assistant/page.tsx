@@ -1,7 +1,7 @@
-import type { Metadata } from "next"
 import { AssistantPage } from "@/modules/assistant"
+import { pageTitle } from "@/shared/lib/serverLanguage"
 
-export const metadata: Metadata = { title: "Trợ lý AI" }
+export const generateMetadata = pageTitle("Trợ lý AI", "AI assistant")
 
 export default function Page() {
   return <AssistantPage />

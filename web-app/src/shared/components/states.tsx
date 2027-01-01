@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { errorMessage } from "@/shared/lib/http"
+import { t } from "@/shared/lib/i18n"
 import { cn } from "@/shared/utils/cn"
 import { Button } from "@/shared/ui/button"
 
@@ -34,7 +35,7 @@ export const Empty = ({ children, action }: { children: ReactNode; action?: Reac
 
 export function Skeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <div role="status" aria-label="Đang tải" className="flex flex-col gap-3">
+    <div role="status" aria-label={t("Đang tải", "Loading")} className="flex flex-col gap-3">
       {Array.from({ length: rows }, (_, index) => (
         <div key={index} className="h-12 animate-pulse rounded-xl bg-subtle motion-reduce:animate-none" />
       ))}
@@ -47,7 +48,7 @@ export const LoadError = ({ error, onRetry }: { error: unknown; onRetry: () => v
   <Empty
     action={
       <Button variant="outline" onClick={onRetry}>
-        Thử lại
+        {t("Thử lại", "Try again")}
       </Button>
     }
   >

@@ -1,15 +1,16 @@
 "use client"
 
 import { ChevronLeft, ChevronRight } from "lucide-react"
+import { t } from "@/shared/lib/i18n"
 import { Input, Select } from "@/shared/ui/field"
 import { formatDay, monthKey, shiftMonth, type Month } from "@/shared/utils/month"
 import { startOf, type PeriodUnit, type ReportPeriod } from "./reportPeriod"
 
 const UNITS: { value: PeriodUnit; label: string }[] = [
-  { value: "month", label: "Theo tháng" },
-  { value: "quarter", label: "Theo quý" },
-  { value: "year", label: "Theo năm" },
-  { value: "custom", label: "Tự chọn ngày" },
+  { value: "month", label: t("Theo tháng", "Monthly") },
+  { value: "quarter", label: t("Theo quý", "Quarterly") },
+  { value: "year", label: t("Theo năm", "Yearly") },
+  { value: "custom", label: t("Tự chọn ngày", "Custom dates") },
 ]
 const STEP = { month: 1, quarter: 3, year: 12 }
 
@@ -30,7 +31,7 @@ export function PeriodPicker({
   return (
     <>
       <Select
-        aria-label="Chia theo"
+        aria-label={t("Chia theo", "Group by")}
         className="w-auto"
         value={unit}
         onChange={(event) =>
@@ -52,14 +53,14 @@ export function PeriodPicker({
           {/* Xoá trắng ô ngày thì bỏ qua, giữ khoảng đang xem. */}
           <Input
             type="date"
-            aria-label="Từ ngày"
+            aria-label={t("Từ ngày", "From")}
             value={period.from}
             max={period.to}
             onChange={({ target }) => target.value && onChange({ from: target.value, to: target.value > period.to ? target.value : period.to })}
           />
           <Input
             type="date"
-            aria-label="Đến ngày"
+            aria-label={t("Đến ngày", "To")}
             value={period.to}
             min={period.from}
             onChange={({ target }) => target.value && onChange({ to: target.value, from: target.value < period.from ? target.value : period.from })}
@@ -67,7 +68,7 @@ export function PeriodPicker({
         </div>
       ) : (
         <div className="flex h-11 items-center rounded-xl bg-card px-1 shadow-card">
-          <button type="button" aria-label="Kỳ trước" className={button} onClick={() => move(-1)}>
+          <button type="button" aria-label={t("Kỳ trước", "Previous period")} className={button} onClick={() => move(-1)}>
             <ChevronLeft className="size-4" />
           </button>
           <span aria-live="polite" className="min-w-32 text-center text-sm font-bold">
@@ -78,7 +79,7 @@ export function PeriodPicker({
               </span>
             )}
           </span>
-          <button type="button" aria-label="Kỳ sau" className={button} onClick={() => move(1)}>
+          <button type="button" aria-label={t("Kỳ sau", "Next period")} className={button} onClick={() => move(1)}>
             <ChevronRight className="size-4" />
           </button>
         </div>

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import type { Category, CategoryGroup } from "@/modules/categories"
 import type { Transaction } from "@/modules/transactions"
 import { http } from "@/shared/lib/http"
+import { t } from "@/shared/lib/i18n"
 import { TransactionType } from "@/shared/lib/transactionType"
 import { useWrite } from "@/shared/lib/useWrite"
 import type { ImportPlan, PlannedTransaction } from "./importPlan"
@@ -76,7 +77,7 @@ function requestOf({ row, type, walletId }: PlannedTransaction, category: Catego
     id: idOf(`line:${row.line}`),
     walletId,
     categoryId: category?.id,
-    description: category?.name ?? (row.kind === "transfer" ? "Chuyển tiền" : "Điều chỉnh số dư"),
+    description: category?.name ?? (row.kind === "transfer" ? t("Chuyển tiền", "Transfer") : t("Điều chỉnh số dư", "Balance adjustment")),
     amount: row.amount,
     transactionType: type,
     transactionDate: row.date.toISOString(),
@@ -97,10 +98,10 @@ const balanceFixes = (plan: ImportPlan, idOf: ImportInput["idOf"]): ImportReques
       return {
         id: idOf(`fix:${walletId}`),
         walletId,
-        description: "Điều chỉnh số dư",
+        description: t("Điều chỉnh số dư", "Balance adjustment"),
         amount: Math.abs(change),
         transactionType: change > 0 ? TransactionType.AdjustmentDecrease : TransactionType.AdjustmentIncrease,
         transactionDate: new Date(first - 60_000).toISOString(),
-        note: "Bù số dư khi nhập từ file",
+        note: t("Bù số dư khi nhập từ file", "Balance correction from file import"),
       }
     })

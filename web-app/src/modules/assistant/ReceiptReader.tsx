@@ -4,6 +4,7 @@ import { ScanLine } from "lucide-react"
 import { useRef } from "react"
 import { toast } from "sonner"
 import { errorMessage } from "@/shared/lib/http"
+import { t } from "@/shared/lib/i18n"
 import { resizePhoto } from "@/shared/lib/resizePhoto"
 import { Button } from "@/shared/ui/button"
 import { useAiGate } from "./AiGate"
@@ -23,7 +24,7 @@ export function ReceiptReader({ onRead }: { onRead: (receipt: Receipt, photo: Bl
     try {
       photo = await resizePhoto(file)
     } catch {
-      toast.error("Không mở được ảnh này. Hãy chọn ảnh JPG, PNG hoặc WebP.")
+      toast.error(t("Không mở được ảnh này. Hãy chọn ảnh JPG, PNG hoặc WebP.", "Couldn't open this photo. Please choose a JPG, PNG or WebP."))
       return
     }
     try {
@@ -36,13 +37,13 @@ export function ReceiptReader({ onRead }: { onRead: (receipt: Receipt, photo: Bl
   return (
     <>
       <Button variant="outline" className="self-start" disabled={read.isPending} onClick={() => run(() => input.current?.click())}>
-        <ScanLine /> {read.isPending ? "Đang đọc hoá đơn…" : "Quét hoá đơn"}
+        <ScanLine /> {read.isPending ? t("Đang đọc hoá đơn…", "Reading the receipt…") : t("Quét hoá đơn", "Scan receipt")}
       </Button>
       <input
         ref={input}
         type="file"
         accept="image/*"
-        aria-label="Chọn ảnh hoá đơn"
+        aria-label={t("Chọn ảnh hoá đơn", "Choose a receipt photo")}
         className="hidden"
         onChange={(event) => {
           const [file] = event.target.files ?? []

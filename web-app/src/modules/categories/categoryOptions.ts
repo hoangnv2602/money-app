@@ -1,3 +1,5 @@
+import { language } from "../../shared/lib/i18n.ts"
+import { systemName } from "../../shared/utils/systemNames.ts"
 import type { Category } from "./categories.api"
 
 /**
@@ -10,11 +12,11 @@ export function categoryOptions(categories: Category[], usage: Record<string, nu
   const childrenOf = (root: Category) => categories.filter((c) => c.parentCategoryId === root.id)
   const family = (root: Category) => childrenOf(root).reduce((sum, child) => sum + used(child), used(root))
   const sortBy = (list: Category[], count: (category: Category) => number) =>
-    [...list].sort((a, b) => count(b) - count(a) || a.name.localeCompare(b.name, "vi"))
+    [...list].sort((a, b) => count(b) - count(a) || systemName(a.name).localeCompare(systemName(b.name), language))
 
   const roots = categories.filter((c) => !c.parentCategoryId || !ids.has(c.parentCategoryId))
   return sortBy(roots, family).flatMap((root) => [
-    { id: root.id, label: root.name },
-    ...sortBy(childrenOf(root), used).map((child) => ({ id: child.id, label: `\u00a0\u00a0\u00a0└ ${child.name}` })),
+    { id: root.id, label: systemName(root.name) },
+    ...sortBy(childrenOf(root), used).map((child) => ({ id: child.id, label: `\u00a0\u00a0\u00a0└ ${systemName(child.name)}` })),
   ])
 }

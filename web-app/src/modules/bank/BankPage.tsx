@@ -5,13 +5,14 @@ import { useTransactionDialog } from "@/modules/transactions"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
 import { errorMessage } from "@/shared/lib/http"
+import { LOCALE, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { cn } from "@/shared/utils/cn"
 import { formatSigned } from "@/shared/utils/money"
 import { useBankTransactions, useSkipBankTransaction } from "./bank.api"
 import { BankLinks } from "./BankLinks"
 
-const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short" })
+const dateFormat = new Intl.DateTimeFormat(LOCALE, { dateStyle: "short", timeStyle: "short" })
 
 /** Các khoản ngân hàng báo, chờ ghi vào sổ hoặc bỏ qua. */
 export function BankPage() {
@@ -21,13 +22,13 @@ export function BankPage() {
 
   return (
     <>
-      <PageHeader title="Giao dịch từ ngân hàng" />
+      <PageHeader title={t("Giao dịch từ ngân hàng", "Transactions from your bank")} />
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <Card className="p-2">
           <QueryView query={query}>
             {(items) =>
               items.length === 0 ? (
-                <Empty>Không có khoản nào chờ ghi. Khi ngân hàng báo tiền vào hoặc ra, khoản đó hiện ở đây để bạn xác nhận.</Empty>
+                <Empty>{t("Không có khoản nào chờ ghi. Khi ngân hàng báo tiền vào hoặc ra, khoản đó hiện ở đây để bạn xác nhận.", "Nothing is waiting. When your bank reports money in or out, it appears here for you to confirm.")}</Empty>
               ) : (
                 <ul className="divide-y">
                   {items.map((item) => (
@@ -50,12 +51,12 @@ export function BankPage() {
                           disabled={skip.isPending}
                           onClick={() => skip.mutate(item.id, { onError: (error) => toast.error(errorMessage(error)) })}
                         >
-                          Bỏ qua
+                          {t("Bỏ qua", "Skip")}
                         </Button>
                         <Button
                           onClick={() =>
                             openNew({
-                              title: "Ghi khoản từ ngân hàng",
+                              title: t("Ghi khoản từ ngân hàng", "Record a bank transaction"),
                               tab: item.isIncome ? "income" : "expense",
                               walletId: item.walletId,
                               amount: item.amount,
@@ -65,7 +66,7 @@ export function BankPage() {
                             })
                           }
                         >
-                          Ghi vào sổ
+                          {t("Ghi vào sổ", "Record")}
                         </Button>
                       </span>
                     </li>

@@ -1,12 +1,11 @@
 import { CategoryIcon, type Category } from "@/modules/categories"
 import { ProgressBar } from "@/shared/components/states"
+import { t } from "@/shared/lib/i18n"
 import { formatMoney } from "@/shared/utils/money"
+import { shortDay } from "@/shared/utils/month"
 import { budgetName, type Budget } from "./budgets.api"
 
-const day = (text: string) => {
-  const [, month, date] = text.slice(0, 10).split("-")
-  return `${date}/${month}`
-}
+const day = (text: string) => shortDay(text.slice(0, 10))
 
 export function BudgetRow({ budget, category }: { budget: Budget; category?: Category }) {
   const over = budget.remainingAmount < 0
@@ -25,13 +24,13 @@ export function BudgetRow({ budget, category }: { budget: Budget; category?: Cat
             <span className="text-muted"> / {formatMoney(budget.amount, budget.currency)}</span>
           </span>
         </div>
-        <ProgressBar percent={budget.usagePercent} color={color} label={`Đã chi của ngân sách ${name}`} />
+        <ProgressBar percent={budget.usagePercent} color={color} label={t(`Đã chi của ngân sách ${name}`, `Spent from the ${name} budget`)} />
         <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted">
           <span>
             {[`${budget.periodTypeName}, ${day(budget.startDate)} - ${day(budget.endDate)}`, budget.walletName].filter(Boolean).join(" • ")}
           </span>
           <span className={over ? "font-medium text-expense" : undefined}>
-            {over ? "Vượt" : "Còn"} {formatMoney(Math.abs(budget.remainingAmount), budget.currency)}
+            {over ? t("Vượt", "Over") : t("Còn", "Left")} {formatMoney(Math.abs(budget.remainingAmount), budget.currency)}
           </span>
         </div>
       </div>

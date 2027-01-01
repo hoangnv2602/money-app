@@ -1,19 +1,20 @@
 import { fold } from "../../shared/utils/vietnamese.ts"
 import type { Cell, Table } from "./cell.ts"
+import { t } from "../../shared/lib/i18n.ts"
 
 /** Những thông tin nhận từ file. Tên cột so sau khi bỏ dấu, xếp từ rõ nghĩa nhất. */
 export const FIELDS = [
-  { key: "date", label: "Ngày", names: ["ngay giao dich", "ngay", "ngay thang", "date", "transaction date", "thoi gian", "time"] },
-  { key: "amount", label: "Số tiền", names: ["so tien", "amount", "gia tri", "value", "tien", "money"] },
-  { key: "moneyIn", label: "Tiền vào", names: ["so tien thu", "tien vao", "khoan thu", "thu", "ghi co", "income", "credit", "money in"] },
-  { key: "moneyOut", label: "Tiền ra", names: ["so tien chi", "tien ra", "khoan chi", "chi", "ghi no", "expense", "debit", "money out"] },
-  { key: "type", label: "Loại (thu/chi)", names: ["loai giao dich", "loai", "thu chi", "transaction type", "type"] },
-  { key: "category", label: "Danh mục", names: ["danh muc", "hang muc con", "hang muc", "hang muc cha", "nhom", "category", "subcategory"] },
-  { key: "wallet", label: "Ví", names: ["vi", "tai khoan", "ten vi", "wallet", "account"] },
-  { key: "currency", label: "Loại tiền", names: ["don vi tien", "loai tien", "tien te", "currency"] },
-  { key: "note", label: "Ghi chú", names: ["ghi chu", "dien giai", "noi dung", "mo ta", "note", "notes", "description", "memo"] },
-  { key: "person", label: "Người vay/cho vay", names: ["nguoi vay cho vay", "nguoi vay", "nguoi cho vay", "doi tuong", "person", "with"] },
-  { key: "dueDate", label: "Hạn trả", names: ["han tra", "ngay hen tra", "due date"] },
+  { key: "date", label: t("Ngày", "Date"), names: ["ngay giao dich", "ngay", "ngay thang", "date", "transaction date", "thoi gian", "time"] },
+  { key: "amount", label: t("Số tiền", "Amount"), names: ["so tien", "amount", "gia tri", "value", "tien", "money"] },
+  { key: "moneyIn", label: t("Tiền vào", "Money in"), names: ["so tien thu", "tien vao", "khoan thu", "thu", "ghi co", "income", "credit", "money in"] },
+  { key: "moneyOut", label: t("Tiền ra", "Money out"), names: ["so tien chi", "tien ra", "khoan chi", "chi", "ghi no", "expense", "debit", "money out"] },
+  { key: "type", label: t("Loại (thu/chi)", "Type (income/expense)"), names: ["loai giao dich", "loai", "thu chi", "transaction type", "type"] },
+  { key: "category", label: t("Danh mục", "Category"), names: ["danh muc", "hang muc con", "hang muc", "hang muc cha", "nhom", "category", "subcategory"] },
+  { key: "wallet", label: t("Ví", "Wallet"), names: ["vi", "tai khoan", "ten vi", "wallet", "account"] },
+  { key: "currency", label: t("Loại tiền", "Currency"), names: ["don vi tien", "loai tien", "tien te", "currency"] },
+  { key: "note", label: t("Ghi chú", "Note"), names: ["ghi chu", "dien giai", "noi dung", "mo ta", "note", "notes", "description", "memo"] },
+  { key: "person", label: t("Người vay/cho vay", "Borrower/Lender"), names: ["nguoi vay cho vay", "nguoi vay", "nguoi cho vay", "doi tuong", "borrower lender", "person", "with"] },
+  { key: "dueDate", label: t("Hạn trả", "Due date"), names: ["han tra", "ngay hen tra", "due date"] },
 ] as const
 
 export type FieldKey = (typeof FIELDS)[number]["key"]
@@ -54,7 +55,7 @@ export function detectTable(table: Table): ImportTable {
   const width = table.reduce((max, row) => Math.max(max, row.length), 0)
   const header = table[headerIndex] ?? []
   return {
-    headers: Array.from({ length: width }, (_, index) => String(header[index] ?? "").trim() || `Cột ${index + 1}`),
+    headers: Array.from({ length: width }, (_, index) => String(header[index] ?? "").trim() || t(`Cột ${index + 1}`, `Column ${index + 1}`)),
     rows: table.slice(headerIndex + 1),
     firstLine: headerIndex + 2,
     columns,

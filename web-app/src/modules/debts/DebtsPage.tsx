@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useTransactionDialog } from "@/modules/transactions"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView, Section } from "@/shared/components/states"
+import { plural, t } from "@/shared/lib/i18n"
 import { withQuery } from "@/shared/lib/query"
 import { Button } from "@/shared/ui/button"
 import { cn } from "@/shared/utils/cn"
@@ -38,9 +39,9 @@ export function DebtsPage() {
 
   return (
     <>
-      <PageHeader title="Sổ nợ">
+      <PageHeader title={t("Sổ nợ", "Debt book")}>
         <Button className="h-11" onClick={() => openNew({ tab: "debt" })}>
-          <Plus /> Ghi khoản vay nợ
+          <Plus />{t(" Ghi khoản vay nợ", " Add debt")}
         </Button>
       </PageHeader>
       <QueryView query={query}>
@@ -50,14 +51,14 @@ export function DebtsPage() {
               {debts.length === 0 && (
                 <Card>
                   <Empty>
-                    Chưa có khoản vay nợ nào. Ghi một khoản cho vay hoặc đi vay kèm tên người, sổ sẽ theo dõi còn lại bao nhiêu.
+                    {t("Chưa có khoản vay nợ nào. Ghi một khoản cho vay hoặc đi vay kèm tên người, sổ sẽ theo dõi còn lại bao nhiêu.", "No debts yet. Record money you lend or borrow with the person's name, and the debt book tracks what's left.")}
                   </Empty>
                 </Card>
               )}
               {[
-                { title: "Người khác nợ mình", items: debts.filter((debt) => debt.net > 0), tone: "text-income" },
-                { title: "Mình nợ người khác", items: debts.filter((debt) => debt.net < 0), tone: "text-expense" },
-                { title: "Đã trả xong", items: debts.filter((debt) => debt.net === 0), tone: "text-muted" },
+                { title: t("Người khác nợ mình", "Owed to me"), items: debts.filter((debt) => debt.net > 0), tone: "text-income" },
+                { title: t("Mình nợ người khác", "I owe others"), items: debts.filter((debt) => debt.net < 0), tone: "text-expense" },
+                { title: t("Đã trả xong", "Settled"), items: debts.filter((debt) => debt.net === 0), tone: "text-muted" },
               ]
                 .filter((group) => group.items.length > 0)
                 .map((group) => (
@@ -75,8 +76,8 @@ export function DebtsPage() {
                 <Link href="/debts/person" className="flex items-center gap-3 rounded-2xl bg-warning/10 p-4 hover:bg-warning/15">
                   <UserX aria-hidden className="size-5 shrink-0 text-warning" />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold">{unnamedCount} khoản chưa ghi tên người</span>
-                    <span className="block text-xs text-muted">Thêm tên để khoản này được tính vào sổ nợ</span>
+                    <span className="block text-sm font-bold">{t(`${unnamedCount} khoản chưa ghi tên người`, `${plural(unnamedCount, "item")} without a name`)}</span>
+                    <span className="block text-xs text-muted">{t("Thêm tên để khoản này được tính vào sổ nợ", "Add a name so it counts in the debt book")}</span>
                   </span>
                   <ChevronRight aria-hidden className="size-4 text-muted" />
                 </Link>
@@ -88,18 +89,17 @@ export function DebtsPage() {
                 {totals.map((total) => (
                   <dl key={total.currency} className="flex flex-col gap-1.5 text-sm">
                     <div className="flex flex-wrap justify-between gap-x-3">
-                      <dt className="text-muted">Người khác nợ mình</dt>
+                      <dt className="text-muted">{t("Người khác nợ mình", "Owed to me")}</dt>
                       <dd className="font-bold text-income">{formatMoney(total.owedToMe, total.currency)}</dd>
                     </div>
                     <div className="flex flex-wrap justify-between gap-x-3">
-                      <dt className="text-muted">Mình nợ người khác</dt>
+                      <dt className="text-muted">{t("Mình nợ người khác", "I owe others")}</dt>
                       <dd className="font-bold text-expense">{formatMoney(total.iOwe, total.currency)}</dd>
                     </div>
                   </dl>
                 ))}
                 <p className="text-xs text-muted">
-                  Số còn nợ tính từ các giao dịch Vay/Nợ có ghi tên. Khi trả bớt, ghi thêm khoản thu nợ hoặc trả nợ cùng tên. Tiền lãi
-                  thì ghi thành khoản thu hoặc chi riêng.
+                  {t("Số còn nợ tính từ các giao dịch Vay/Nợ có ghi tên. Khi trả bớt, ghi thêm khoản thu nợ hoặc trả nợ cùng tên. Tiền lãi thì ghi thành khoản thu hoặc chi riêng.", "Balances come from Debt transactions that have a name. When some is paid back, record a collection or repayment with the same name. Record interest as separate income or expense.")}
                 </p>
               </Card>
             )}

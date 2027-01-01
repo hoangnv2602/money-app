@@ -6,6 +6,7 @@ import { useCallback, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog"
 import { errorMessage, http } from "@/shared/lib/http"
+import { t } from "@/shared/lib/i18n"
 import { resizePhoto } from "@/shared/lib/resizePhoto"
 import { useWrite } from "@/shared/lib/useWrite"
 import { photoPath, type NewPhoto } from "./transactions.api"
@@ -42,7 +43,7 @@ function SavedPhoto({ transactionId, photoId, label }: { transactionId: string; 
   if (error) {
     return (
       <button type="button" onClick={() => void refetch()} className={`${BOX} text-xs text-muted`}>
-        Tải lại ảnh
+        {t("Tải lại ảnh", "Reload photo")}
       </button>
     )
   }
@@ -53,17 +54,17 @@ function Strip({ count, children, onAdd, pending }: { count: number; children: R
   const input = useRef<HTMLInputElement>(null)
   const pick = async (files: File[]) => {
     const room = MAX_PHOTOS - count
-    if (files.length > room) toast.error(`Mỗi giao dịch giữ tối đa ${MAX_PHOTOS} ảnh.`)
+    if (files.length > room) toast.error(t(`Mỗi giao dịch giữ tối đa ${MAX_PHOTOS} ảnh.`, `Each transaction can have at most ${MAX_PHOTOS} photos.`))
     try {
       onAdd?.(await Promise.all(files.slice(0, room).map(resizePhoto)))
     } catch {
-      toast.error("Không mở được ảnh này. Hãy chọn ảnh JPG, PNG hoặc WebP.")
+      toast.error(t("Không mở được ảnh này. Hãy chọn ảnh JPG, PNG hoặc WebP.", "Couldn't open this photo. Please choose a JPG, PNG or WebP."))
     }
   }
 
   return (
     <div>
-      <p className="mb-2 text-xs text-muted">Ảnh</p>
+      <p className="mb-2 text-xs text-muted">{t("Ảnh", "Photos")}</p>
       <div className="flex flex-wrap gap-2">
         {children}
         {onAdd && count < MAX_PHOTOS && (
@@ -74,7 +75,7 @@ function Strip({ count, children, onAdd, pending }: { count: number; children: R
             className={`${BOX} grid place-items-center border-dashed text-muted hover:bg-subtle disabled:opacity-50`}
           >
             <ImagePlus aria-hidden className="size-5" />
-            <span className="sr-only">Thêm ảnh</span>
+            <span className="sr-only">{t("Thêm ảnh", "Add photo")}</span>
           </button>
         )}
       </div>
@@ -83,7 +84,7 @@ function Strip({ count, children, onAdd, pending }: { count: number; children: R
         type="file"
         accept="image/*"
         multiple
-        aria-label="Chọn ảnh"
+        aria-label={t("Chọn ảnh", "Choose photos")}
         className="hidden"
         onChange={(event) => {
           const files = [...(event.target.files ?? [])]
@@ -101,7 +102,7 @@ const Removable = ({ label, onRemove, children }: { label: string; onRemove?: ()
     {onRemove && (
       <button
         type="button"
-        aria-label={`Bỏ ${label.toLowerCase()}`}
+        aria-label={t(`Bỏ ${label.toLowerCase()}`, `Remove ${label.toLowerCase()}`)}
         onClick={onRemove}
         className="absolute -top-1.5 -right-1.5 grid size-6 place-items-center rounded-full bg-foreground text-background"
       >
@@ -115,8 +116,8 @@ const Removable = ({ label, onRemove, children }: { label: string; onRemove?: ()
 export const NewPhotos = ({ photos, onChange }: { photos: NewPhoto[]; onChange: (photos: NewPhoto[]) => void }) => (
   <Strip count={photos.length} onAdd={(added) => onChange([...photos, ...added.map((blob) => ({ id: crypto.randomUUID(), blob }))])}>
     {photos.map((photo, index) => (
-      <Removable key={photo.id} label={`Ảnh ${index + 1}`} onRemove={() => onChange(photos.filter((item) => item !== photo))}>
-        <Thumb blob={photo.blob} label={`Ảnh ${index + 1}`} />
+      <Removable key={photo.id} label={t(`Ảnh ${index + 1}`, `Photo ${index + 1}`)} onRemove={() => onChange(photos.filter((item) => item !== photo))}>
+        <Thumb blob={photo.blob} label={t(`Ảnh ${index + 1}`, `Photo ${index + 1}`)} />
       </Removable>
     ))}
   </Strip>
@@ -150,16 +151,16 @@ export function TransactionPhotos({ tx, editable }: { tx: { id: string; photoIds
     <>
       <Strip count={ids.length} pending={add.isPending} onAdd={editable ? (blobs) => void upload(blobs) : undefined}>
         {ids.map((id, index) => (
-          <Removable key={id} label={`Ảnh ${index + 1}`} onRemove={editable ? () => setRemoving(id) : undefined}>
-            <SavedPhoto transactionId={tx.id} photoId={id} label={`Ảnh ${index + 1}/${ids.length}`} />
+          <Removable key={id} label={t(`Ảnh ${index + 1}`, `Photo ${index + 1}`)} onRemove={editable ? () => setRemoving(id) : undefined}>
+            <SavedPhoto transactionId={tx.id} photoId={id} label={t(`Ảnh ${index + 1}/${ids.length}`, `Photo ${index + 1}/${ids.length}`)} />
           </Removable>
         ))}
       </Strip>
       {removing && (
         <ConfirmDialog
-          title="Bỏ ảnh"
-          message="Ảnh bị xoá ngay và không lấy lại được. Giao dịch vẫn giữ nguyên."
-          action="Bỏ ảnh"
+          title={t("Bỏ ảnh", "Remove photo")}
+          message={t("Ảnh bị xoá ngay và không lấy lại được. Giao dịch vẫn giữ nguyên.", "The photo is deleted right away and can't be recovered. The transaction stays.")}
+          action={t("Bỏ ảnh", "Remove photo")}
           danger
           pending={remove.isPending}
           error={remove.error}

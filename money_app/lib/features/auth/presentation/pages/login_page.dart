@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/widgets/app_logo.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -146,11 +147,7 @@ class _LoginPageState extends State<LoginPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const SizedBox(height: 60),
-                    Icon(
-                      Icons.account_balance_wallet,
-                      size: 80,
-                      color: AppTheme.primaryColor,
-                    ),
+                    const Center(child: AppLogo(size: 80)),
                     const SizedBox(height: 24),
                     Text(
                       _isLogin ? l10n.loginWelcomeBack : l10n.loginCreateAccount,

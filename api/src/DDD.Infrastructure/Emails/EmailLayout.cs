@@ -9,7 +9,7 @@ namespace DDD.Infrastructure.Emails;
 /// </summary>
 internal static class EmailLayout
 {
-    public const string Brand = "SupperApp";
+    public const string Brand = "Chi Gọn";
 
     private const string Primary = "#6366f1";
     private const string Ink = "#1e293b";

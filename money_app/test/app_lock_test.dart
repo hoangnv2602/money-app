@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money_app/core/widgets/app_logo.dart';
 import 'package:money_app/core/constants/app_constants.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/features/app_lock/data/app_lock_store.dart';
@@ -277,11 +278,11 @@ void main() {
 
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       await tester.pump();
-      expect(find.byIcon(Icons.account_balance_wallet), findsOneWidget);
+      expect(find.byType(AppLogo), findsOneWidget);
 
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
-      expect(find.byIcon(Icons.account_balance_wallet), findsNothing);
+      expect(find.byType(AppLogo), findsNothing);
     });
   });
 }

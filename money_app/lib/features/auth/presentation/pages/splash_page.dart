@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/app_logo.dart';
 import '../../../../core/di/injection.dart';
 import '../cubit/auth_cubit.dart';
 
@@ -41,14 +43,10 @@ class _SplashPageState extends State<SplashPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.account_balance_wallet,
-              size: 80,
-              color: Theme.of(context).primaryColor,
-            ),
+            const AppLogo(size: 80),
             const SizedBox(height: 24),
             const Text(
-              'Money App',
+              AppConstants.appName,
               style: TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.bold,

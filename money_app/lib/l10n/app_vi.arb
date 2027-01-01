@@ -1,6 +1,6 @@
 {
   "@@locale": "vi",
-  "appTitle": "Money App",
+  "appTitle": "Chi Gọn",
   "@appTitle": {"description": "Tên app, hiện trên tab trình duyệt/task switcher"},
 
   "loginWelcomeBack": "Chào mừng trở lại",

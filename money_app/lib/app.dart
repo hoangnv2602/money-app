@@ -94,7 +94,7 @@ class _MoneyAppState extends State<MoneyApp> with WidgetsBindingObserver {
                   return BlocBuilder<DateFormatCubit, AppDatePattern>(
                     builder: (context, _) {
                       return MaterialApp.router(
-                        title: 'Money App',
+                        title: 'Chi Gọn',
                         theme: AppTheme.theme,
                         routerConfig: AppRouter.router,
                         // Màn không có AppBar thì hệ thống tự chọn màu giờ và pin theo giao diện của

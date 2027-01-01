@@ -2,7 +2,7 @@
 class AppConstants {
   AppConstants._();
 
-  static const String appName = 'Money App';
+  static const String appName = 'Chi Gọn';
   static const String appVersion = '1.0.0';
 
   /// Địa chỉ nhận góp ý hiện ở màn Hỗ trợ. Để trống thì màn đó ẩn mục liên hệ, còn hơn

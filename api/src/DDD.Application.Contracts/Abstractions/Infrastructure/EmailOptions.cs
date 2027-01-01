@@ -19,5 +19,5 @@ public class EmailOptions
 
     public string FromAddress { get; set; } = "no-reply@supperapp.local";
 
-    public string FromName { get; set; } = "SupperApp";
+    public string FromName { get; set; } = "Chi Gọn";
 }

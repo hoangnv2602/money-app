@@ -1,4 +1,4 @@
-import { WalletMinimal } from "lucide-react"
+import { Logo } from "@/core/layouts/Logo"
 import type { ReactNode } from "react"
 import { errorMessage } from "@/shared/lib/http"
 
@@ -12,7 +12,7 @@ export const lastSeen = (days: number) => (days <= 0 ? "Dùng hôm nay" : `Dùng
 export const AuthCard = ({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) => (
   <main className="grid min-h-dvh place-items-center p-4">
     <div className="w-full max-w-sm">
-      <WalletMinimal aria-hidden className="mx-auto mb-6 size-16 text-primary" />
+      <Logo className="mx-auto mb-6 size-16 text-primary" />
       <h1 className="text-center text-2xl font-bold">{title}</h1>
       {subtitle && <p className="mt-1 text-center text-sm text-muted">{subtitle}</p>}
       {children}

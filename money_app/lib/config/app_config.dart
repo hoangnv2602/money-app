@@ -3,7 +3,7 @@ class AppConfig {
   AppConfig._();
 
   /// App name
-  static const String appName = 'Money App';
+  static const String appName = 'Chi Gọn';
 
   /// App version
   static const String appVersion = '1.0.0';

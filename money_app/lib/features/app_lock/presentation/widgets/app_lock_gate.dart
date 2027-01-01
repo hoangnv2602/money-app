@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/app_logo.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../cubit/app_lock_cubit.dart';
@@ -82,7 +83,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
             Positioned.fill(
               child: ColoredBox(
                 color: AppTheme.backgroundColor,
-                child: Icon(Icons.account_balance_wallet, size: 72, color: AppTheme.primaryColor),
+                child: const Center(child: AppLogo()),
               ),
             ),
         ],

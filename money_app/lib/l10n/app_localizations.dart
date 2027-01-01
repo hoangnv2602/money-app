@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Tên app, hiện trên tab trình duyệt/task switcher
   ///
   /// In vi, this message translates to:
-  /// **'Money App'**
+  /// **'Chi Gọn'**
   String get appTitle;
 
   /// No description provided for @loginWelcomeBack.

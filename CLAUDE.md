@@ -1,6 +1,6 @@
 # supper-app
 
-App quản lý chi tiêu cá nhân. **Một git repo, bốn dự án con** — sửa nhiều dự án trong cùng một commit là chuyện bình thường:
+App quản lý chi tiêu cá nhân, tên hiện cho người dùng là **Chi Gọn** (`supperapp`, `money_app` chỉ còn là tên kỹ thuật, đừng đổi theo: bundle id, khoá JWT và dữ liệu trên máy gắn với chúng). Logo gốc: `docs/logo.svg`. **Một git repo, bốn dự án con** — sửa nhiều dự án trong cùng một commit là chuyện bình thường:
 
 | Thư mục | Là gì | Chạy bằng |
 |---|---|---|

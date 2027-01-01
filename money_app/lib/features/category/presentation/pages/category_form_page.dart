@@ -16,6 +16,7 @@ import '../../domain/repositories/category_repository.dart';
 import '../../domain/requests/create_category_request.dart';
 import '../../domain/requests/update_category_request.dart';
 import '../widgets/category_avatar.dart';
+import '../../../../core/locale/system_names.dart';
 
 /// Tạo hoặc sửa một danh mục của riêng người dùng. Trả về [Category] vừa lưu.
 ///
@@ -257,7 +258,7 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
             children: [
               for (final group in _groupsOfType)
                 ListTile(
-                  title: Text(group.name),
+                  title: Text(systemName(group.name)),
                   trailing: group == _group
                       ? Icon(Icons.check, color: AppTheme.primaryColor)
                       : null,

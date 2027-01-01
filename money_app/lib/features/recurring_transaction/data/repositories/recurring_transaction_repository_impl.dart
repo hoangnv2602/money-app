@@ -11,6 +11,7 @@ import '../../domain/repositories/recurring_transaction_repository.dart';
 import '../datasources/recurring_transaction_remote_datasource.dart';
 import '../../domain/requests/create_recurring_transaction_request.dart';
 import '../../domain/requests/update_recurring_transaction_request.dart';
+import '../../../../core/locale/app_text.dart';
 
 /// Máy chỉ giữ quy tắc. Sinh giao dịch từ quy tắc luôn là việc của server: để máy cùng
 /// sinh thì mỗi kỳ có hai giao dịch.
@@ -98,7 +99,7 @@ class RecurringTransactionRepositoryImpl implements RecurringTransactionReposito
             .where((w) => request.walletId == null ? w.isDefault : w.id == request.walletId)
             .firstOrNull;
         if (wallet == null) {
-          throw const AppException('Hãy chọn ví cho giao dịch định kỳ.');
+          throw AppException(appText.recurringNeedsWallet);
         }
         final category = (await _categories.getCategories())
             .where((c) => c.id == request.categoryId)
@@ -139,7 +140,7 @@ class RecurringTransactionRepositoryImpl implements RecurringTransactionReposito
         online: () => _remoteDataSource.updateRecurringTransaction(id, request),
         offline: () async {
           final current = await _cache.find(_type, id);
-          if (current == null) throw const AppException('Không tìm thấy giao dịch định kỳ.');
+          if (current == null) throw AppException(appText.recurringNotFound);
           var updated = RecurringTransaction.fromJson({...current, ...request.toJson()});
           if (request.dayOfMonth != null) updated = updated.alignedToDayOfMonth();
           final skipped = request.skipDueDate;

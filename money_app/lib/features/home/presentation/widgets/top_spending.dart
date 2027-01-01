@@ -17,6 +17,7 @@ import '../pages/category_breakdown_detail_page.dart';
 import '../pages/group_report_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/locale/system_names.dart';
 
 /// Danh mục chi nhiều nhất trong tháng. Server đã gom nhóm và sắp xếp sẵn
 /// (`/transactions/overview`), client chỉ hiển thị.
@@ -172,7 +173,7 @@ class TopSpending extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                item.categoryName,
+                systemName(item.categoryName),
                 style: TextStyle(
                   color: AppTheme.textPrimary,
                   fontSize: 14,

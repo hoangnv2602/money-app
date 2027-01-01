@@ -2,6 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/app_constants.dart';
 import '../cubit/safe_cubit.dart';
+import '../locale/device_locale.dart';
 
 /// Định dạng ngày (thứ tự ngày/tháng/năm) khi hiển thị. Chỉ đổi cách viết con số —
 /// những chỗ ghi thứ/tên tháng bằng chữ (VD: "Thứ Hai, 28 tháng 8") không thuộc phạm vi
@@ -38,7 +39,11 @@ class DateFormatCubit extends SafeCubit<AppDatePattern> {
     final value = prefs.getString(StorageKeys.dateFormatPattern);
     return AppDatePattern.values.firstWhere(
       (pattern) => pattern.name == value,
-      orElse: () => AppDatePattern.dmySlash,
+      orElse: () => switch (DeviceLocale.country) {
+        'US' => AppDatePattern.mdySlash,
+        'JP' || 'KR' || 'CN' || 'TW' || 'CA' || 'SE' || 'HU' || 'LT' => AppDatePattern.ymd,
+        _ => AppDatePattern.dmySlash,
+      },
     );
   }
 

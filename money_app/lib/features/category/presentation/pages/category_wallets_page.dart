@@ -65,7 +65,7 @@ class _CategoryWalletsPageState extends State<CategoryWalletsPage> {
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
-      appBar: AppBar(title: Text(widget.category.name)),
+      appBar: AppBar(title: Text(widget.category.label)),
       body: BlocBuilder<WalletCubit, WalletState>(
         bloc: _cubit,
         builder: (context, state) => switch (state) {

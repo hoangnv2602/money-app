@@ -9,7 +9,7 @@ enum ImportField {
   wallet(['vi', 'tai khoan', 'ten vi', 'wallet', 'account']),
   currency(['don vi tien', 'loai tien', 'tien te', 'currency']),
   note(['ghi chu', 'dien giai', 'noi dung', 'mo ta', 'note', 'notes', 'description', 'memo']),
-  person(['nguoi vay cho vay', 'nguoi vay', 'nguoi cho vay', 'doi tuong', 'person', 'with']),
+  person(['nguoi vay cho vay', 'nguoi vay', 'nguoi cho vay', 'doi tuong', 'person', 'with', 'borrower lender']),
   dueDate(['han tra', 'ngay hen tra', 'due date']);
 
   final List<String> names;

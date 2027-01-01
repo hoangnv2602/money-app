@@ -48,3 +48,28 @@ test("ghi chú là phần còn lại; câu vay nợ ra đúng chiều và tên n
   assert.deepEqual(debt("mượn Minh 2tr"), ["Đi vay", "Minh"])
   assert.deepEqual(debt("cà phê 35k"), [undefined, undefined])
 })
+
+test("tiếng Anh, cùng bộ câu với app", () => {
+  const cases: Record<string, number> = {
+    "coffee $4.50": 4.5, "coffee $ 4.50 yesterday": 4.5, "2 coffees for $9": 9, "rent $1,250": 1250, "rent $1.5k": 1500,
+    "house $1.2m": 1200000, "lunch 12 dollars": 12, "taxi 15 bucks": 15, "book £8": 8, "fabric 5m 20": 20,
+  }
+  for (const [text, expected] of Object.entries(cases)) assert.equal(parseQuickEntry(text, now, "USD").amount, expected, text)
+  const days: Record<string, string> = {
+    "lunch 12 today": "2026-12-31", "lunch 12 yesterday": "2026-12-30", "beer 12 last night": "2026-12-30",
+    "lunch 12 the day before yesterday": "2026-12-29", "lunch 12 on Monday": "2026-12-28", "lunch 12 thursday": "2026-12-31",
+    "lunch 12 last thursday": "2026-12-24",
+  }
+  for (const [text, expected] of Object.entries(days)) assert.equal(day(text), expected, text)
+  const us = parseQuickEntry("lunch 12 3/14", now, "USD", true)
+  assert.deepEqual([dayKey(us.date), us.amount, us.note], ["2026-03-14", 12, "Lunch"])
+  const debts: Record<string, [string?, string?]> = {
+    "lent Ann $20": ["Cho vay", "Ann"], "lent 20 to ann for lunch": ["Cho vay", "Ann"],
+    "borrowed 50 from John Smith yesterday": ["Đi vay", "John Smith"], "paid back Ann 20": ["Trả nợ", "Ann"],
+    "I paid Ann back 20": ["Trả nợ", "Ann"], "Ann paid me back 20": ["Thu nợ", "Ann"], "paid rent 20": [undefined, undefined],
+  }
+  for (const [text, expected] of Object.entries(debts)) {
+    const entry = parseQuickEntry(text, now, "USD")
+    assert.deepEqual([entry.debtCategory, entry.person], expected, text)
+  }
+})

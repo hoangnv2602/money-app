@@ -1,15 +1,16 @@
 import '../../../l10n/app_localizations.dart';
 import '../../category/domain/entities/category.dart';
 import '../domain/entities/budget.dart';
+import '../../../core/locale/system_names.dart';
 
 /// Tên hiện cho người dùng: họ nhận ra danh mục, còn tên ngân sách chỉ là nhãn tự đặt.
 String budgetLabel(AppLocalizations l10n, Budget budget, Map<String, Category> categories) {
   if (budget.isRemaining) return l10n.remainingCategories;
 
-  final names = [for (final id in budget.categoryIds) ?categories[id]?.name];
+  final names = [for (final id in budget.categoryIds) ?categories[id]?.label];
   // Danh mục có thể đã bị xoá, hoặc chưa tải được.
   if (names.isEmpty || names.length < budget.categoryIds.length) {
-    return budget.extraCategoryIds.isEmpty ? budget.categoryName ?? budget.name : budget.name;
+    return budget.extraCategoryIds.isEmpty ? systemName(budget.categoryName ?? budget.name) : budget.name;
   }
   return categoryNamesLabel(l10n, names);
 }

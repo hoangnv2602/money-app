@@ -14,6 +14,7 @@ import '../../domain/entities/transaction_totals.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../datasources/transaction_remote_datasource.dart';
 import '../../../transaction/data/datasources/transaction_local_datasource.dart';
+import '../../../../core/locale/app_text.dart';
 
 /// Đọc từ máy trước, gọi mạng sau.
 ///
@@ -270,7 +271,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
         counterWalletId: request.toWalletId,
         amount: request.amount,
         type: TransactionType.transferOut,
-        label: 'Chuyển tiền',
+        label: appText.transfer,
       ),
       leg(
         id: request.incomingId!,
@@ -278,7 +279,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
         counterWalletId: request.fromWalletId,
         amount: request.receivedAmount ?? request.amount,
         type: TransactionType.transferIn,
-        label: 'Nhận tiền',
+        label: appText.transferInTitle,
       ),
     ];
   }

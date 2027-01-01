@@ -267,7 +267,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           backgroundColor: AppTheme.subtleColor,
           side: BorderSide(color: AppTheme.borderColor),
           avatar: Icon(Icons.auto_awesome, size: 16, color: AppTheme.primaryColor),
-          label: Text(l10n.suggestedCategory(category.name)),
+          label: Text(l10n.suggestedCategory(category.label)),
           onPressed: () => setState(() => _selectedCategory = category),
         ),
       ),
@@ -579,7 +579,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                                 // Bọc trong nút có nền: chữ trần lẫn vào tiêu đề, phải
                                 // nhìn kỹ mới biết chỗ nào bấm được.
                                 SizedBox(
-                                  width: 72,
+                                  width: 92,
                                   child: Align(
                                     alignment: Alignment.centerLeft,
                                     child: Material(
@@ -620,7 +620,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 72),
+                                const SizedBox(width: 92),
                               ],
                             ),
                           ],
@@ -848,7 +848,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  category?.name ?? l10n.chooseCategory,
+                  category?.label ?? l10n.chooseCategory,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -1423,7 +1423,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     // Tên giao dịch là tên danh mục, KHÔNG phải ghi chú. Trước đây nhét ghi chú vào
     // đây nên danh sách hiện cùng một câu ở cả dòng chính lẫn dòng phụ.
     final description =
-        _selectedCategory?.name ??
+        _selectedCategory?.label ??
         AppLocalizations.of(context)!.navTransactionSingular;
     final note = _notesController.text;
 

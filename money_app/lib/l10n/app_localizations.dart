@@ -5599,6 +5599,432 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bạn cần có một ví VND để ghi khoản này.'**
   String get bankNeedsWallet;
+
+  /// No description provided for @errorUnexpected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xảy ra lỗi không mong muốn. Vui lòng thử lại.'**
+  String get errorUnexpected;
+
+  /// No description provided for @errorTimeout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối tới máy chủ quá lâu. Kiểm tra mạng rồi thử lại.'**
+  String get errorTimeout;
+
+  /// No description provided for @errorOffline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không kết nối được tới máy chủ. Kiểm tra mạng rồi thử lại.'**
+  String get errorOffline;
+
+  /// No description provided for @errorCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu đã bị huỷ.'**
+  String get errorCancelled;
+
+  /// No description provided for @errorInsecure.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối tới máy chủ không an toàn.'**
+  String get errorInsecure;
+
+  /// No description provided for @errorDeviceLimit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã dùng hết số thiết bị của gói.'**
+  String get errorDeviceLimit;
+
+  /// No description provided for @errorBadRequest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu gửi lên không hợp lệ.'**
+  String get errorBadRequest;
+
+  /// No description provided for @errorSessionExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'**
+  String get errorSessionExpired;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn không có quyền thực hiện thao tác này.'**
+  String get errorForbidden;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy dữ liệu.'**
+  String get errorNotFound;
+
+  /// No description provided for @errorConflict.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu đã tồn tại.'**
+  String get errorConflict;
+
+  /// No description provided for @errorServer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chủ đang gặp sự cố. Vui lòng thử lại sau.'**
+  String get errorServer;
+
+  /// No description provided for @typeDebt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vay/Nợ'**
+  String get typeDebt;
+
+  /// No description provided for @typeTransferOut.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển đi'**
+  String get typeTransferOut;
+
+  /// No description provided for @typeTransferIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận về'**
+  String get typeTransferIn;
+
+  /// No description provided for @transferInTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận tiền'**
+  String get transferInTitle;
+
+  /// No description provided for @transferTo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến {wallet}'**
+  String transferTo(String wallet);
+
+  /// No description provided for @transferFrom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ {wallet}'**
+  String transferFrom(String wallet);
+
+  /// No description provided for @periodFuture.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tương lai'**
+  String get periodFuture;
+
+  /// No description provided for @periodThisQuarter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quý này'**
+  String get periodThisQuarter;
+
+  /// No description provided for @periodLastQuarter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quý trước'**
+  String get periodLastQuarter;
+
+  /// No description provided for @periodLastYear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Năm trước'**
+  String get periodLastYear;
+
+  /// No description provided for @modeDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo ngày'**
+  String get modeDay;
+
+  /// No description provided for @modeWeek.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo tuần'**
+  String get modeWeek;
+
+  /// No description provided for @modeMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo tháng'**
+  String get modeMonth;
+
+  /// No description provided for @modeQuarter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo quý'**
+  String get modeQuarter;
+
+  /// No description provided for @modeYear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo năm'**
+  String get modeYear;
+
+  /// No description provided for @modeCustom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoảng thời gian tuỳ chọn'**
+  String get modeCustom;
+
+  /// No description provided for @periodAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get periodAll;
+
+  /// No description provided for @freqDaily.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hàng ngày'**
+  String get freqDaily;
+
+  /// No description provided for @freqWeekly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hàng tuần'**
+  String get freqWeekly;
+
+  /// No description provided for @freqBiweekly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hai tuần một lần'**
+  String get freqBiweekly;
+
+  /// No description provided for @freqMonthly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hàng tháng'**
+  String get freqMonthly;
+
+  /// No description provided for @freqQuarterly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hàng quý'**
+  String get freqQuarterly;
+
+  /// No description provided for @freqYearly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hàng năm'**
+  String get freqYearly;
+
+  /// No description provided for @reminderTypeGoal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục tiêu'**
+  String get reminderTypeGoal;
+
+  /// No description provided for @unknownDevice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiết bị không rõ tên'**
+  String get unknownDevice;
+
+  /// No description provided for @daysAgo.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} ngày trước'**
+  String daysAgo(int count);
+
+  /// No description provided for @monthsAgo.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} tháng trước'**
+  String monthsAgo(int count);
+
+  /// No description provided for @walletTypeBankLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản ngân hàng'**
+  String get walletTypeBankLabel;
+
+  /// No description provided for @walletTypeSavingsLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví tiết kiệm'**
+  String get walletTypeSavingsLabel;
+
+  /// No description provided for @allWalletsScope.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi ví'**
+  String get allWalletsScope;
+
+  /// No description provided for @transactionsLoadFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được giao dịch'**
+  String get transactionsLoadFailed;
+
+  /// No description provided for @notificationChannel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo'**
+  String get notificationChannel;
+
+  /// No description provided for @csvType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại giao dịch'**
+  String get csvType;
+
+  /// No description provided for @csvCurrency.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn vị tiền'**
+  String get csvCurrency;
+
+  /// No description provided for @importBadDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được ngày'**
+  String get importBadDate;
+
+  /// No description provided for @importBadAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được số tiền'**
+  String get importBadAmount;
+
+  /// No description provided for @importZeroAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền bằng 0'**
+  String get importZeroAmount;
+
+  /// No description provided for @importAmountTooLarge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền quá lớn'**
+  String get importAmountTooLarge;
+
+  /// No description provided for @importEmptyFile.
+  ///
+  /// In vi, this message translates to:
+  /// **'File trống.'**
+  String get importEmptyFile;
+
+  /// No description provided for @importFileTooLarge.
+  ///
+  /// In vi, this message translates to:
+  /// **'File quá lớn (tối đa 10 MB). Hãy tách thành nhiều file.'**
+  String get importFileTooLarge;
+
+  /// No description provided for @importNoData.
+  ///
+  /// In vi, this message translates to:
+  /// **'File không có dữ liệu.'**
+  String get importNoData;
+
+  /// No description provided for @importBadEncoding.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được chữ trong file. Hãy lưu lại thành .xlsx hoặc \"CSV UTF-8\".'**
+  String get importBadEncoding;
+
+  /// No description provided for @importOldExcel.
+  ///
+  /// In vi, this message translates to:
+  /// **'File Excel đời cũ (.xls) hoặc có đặt mật khẩu thì chưa đọc được. Hãy mở bằng Excel rồi lưu lại thành .xlsx hoặc .csv.'**
+  String get importOldExcel;
+
+  /// No description provided for @importBadExcel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được file Excel này. Hãy mở bằng Excel rồi lưu lại.'**
+  String get importBadExcel;
+
+  /// No description provided for @importExcelTooLarge.
+  ///
+  /// In vi, this message translates to:
+  /// **'File Excel quá lớn. Hãy tách thành nhiều file.'**
+  String get importExcelTooLarge;
+
+  /// No description provided for @importExcelNoData.
+  ///
+  /// In vi, this message translates to:
+  /// **'File Excel không có dữ liệu.'**
+  String get importExcelNoData;
+
+  /// No description provided for @importColumn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cột {number}'**
+  String importColumn(int number);
+
+  /// No description provided for @uncategorized.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa phân loại'**
+  String get uncategorized;
+
+  /// No description provided for @importBalanceNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bù số dư khi nhập từ file'**
+  String get importBalanceNote;
+
+  /// No description provided for @importWrongCurrency.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền {from} không nhập được vào ví {to}'**
+  String importWrongCurrency(String from, String to);
+
+  /// No description provided for @categoryInUse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục đang được dùng nên không xoá được. Bạn có thể ẩn danh mục này thay vì xoá.'**
+  String get categoryInUse;
+
+  /// No description provided for @categoryPendingSync.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn giao dịch của danh mục này chưa gửi lên được. Hãy kiểm tra mạng rồi thử lại.'**
+  String get categoryPendingSync;
+
+  /// No description provided for @googleNotConfigured.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập Google chưa được cấu hình trên nền tảng web.'**
+  String get googleNotConfigured;
+
+  /// No description provided for @googleNoToken.
+  ///
+  /// In vi, this message translates to:
+  /// **'Google không trả về idToken — không xác thực được với server.'**
+  String get googleNoToken;
+
+  /// No description provided for @reminderNotFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy nhắc nhở.'**
+  String get reminderNotFound;
+
+  /// No description provided for @recurringNeedsWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy chọn ví cho giao dịch định kỳ.'**
+  String get recurringNeedsWallet;
+
+  /// No description provided for @recurringNotFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy giao dịch định kỳ.'**
+  String get recurringNotFound;
+
+  /// No description provided for @walletNotFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy ví trên máy này.'**
+  String get walletNotFound;
+
+  /// No description provided for @budgetNotFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy ngân sách trên máy này.'**
+  String get budgetNotFound;
 }
 
 class _AppLocalizationsDelegate

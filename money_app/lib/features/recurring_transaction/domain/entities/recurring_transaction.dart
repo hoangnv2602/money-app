@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:equatable/equatable.dart';
+import '../../../../core/locale/app_text.dart';
 
 /// Khớp với RecurrenceFrequency phía API (lưu dạng int).
 enum RecurringFrequency { daily, weekly, biWeekly, monthly, quarterly, yearly }
@@ -22,12 +23,12 @@ extension RecurringFrequencyExtension on RecurringFrequency {
       this == RecurringFrequency.yearly;
 
   String get label => switch (this) {
-        RecurringFrequency.daily => 'Hàng ngày',
-        RecurringFrequency.weekly => 'Hàng tuần',
-        RecurringFrequency.biWeekly => 'Hai tuần một lần',
-        RecurringFrequency.monthly => 'Hàng tháng',
-        RecurringFrequency.quarterly => 'Hàng quý',
-        RecurringFrequency.yearly => 'Hàng năm',
+        RecurringFrequency.daily => appText.freqDaily,
+        RecurringFrequency.weekly => appText.freqWeekly,
+        RecurringFrequency.biWeekly => appText.freqBiweekly,
+        RecurringFrequency.monthly => appText.freqMonthly,
+        RecurringFrequency.quarterly => appText.freqQuarterly,
+        RecurringFrequency.yearly => appText.freqYearly,
       };
 
   static RecurringFrequency fromValue(int value) => switch (value) {
@@ -252,14 +253,7 @@ class RecurringTransaction extends Equatable {
     );
   }
 
-  String get frequencyLabel => switch (frequency) {
-        RecurringFrequency.daily => 'Hàng ngày',
-        RecurringFrequency.weekly => 'Hàng tuần',
-        RecurringFrequency.biWeekly => 'Hai tuần một lần',
-        RecurringFrequency.monthly => 'Hàng tháng',
-        RecurringFrequency.quarterly => 'Hàng quý',
-        RecurringFrequency.yearly => 'Hàng năm',
-      };
+  String get frequencyLabel => frequency.label;
 
   @override
   List<Object?> get props => [

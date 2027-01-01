@@ -1157,7 +1157,7 @@ class _GroupReportPageState extends State<GroupReportPage>
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                item.category.name,
+                item.category.label,
                 style: TextStyle(
                   fontSize: 14,
                   color: AppTheme.textPrimary,

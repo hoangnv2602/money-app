@@ -48,6 +48,53 @@ void main() {
     expect(amount('hotel 1,200 usd', currency: 'USD'), 1200);
   });
 
+  group('tiếng Anh', () {
+    test('số tiền', () {
+      const cases = {
+        r'coffee $4.50': 4.5,
+        r'coffee $ 4.50 yesterday': 4.5,
+        r'2 coffees for $9': 9,
+        r'rent $1,250': 1250,
+        r'rent $1.5k': 1500,
+        r'house $1.2m': 1200000,
+        'lunch 12 dollars': 12,
+        'taxi 15 bucks': 15,
+        'book £8': 8,
+        'fabric 5m 20': 20,
+      };
+      for (final MapEntry(key: text, value: expected) in cases.entries) {
+        expect(amount(text, currency: 'USD'), expected, reason: text);
+      }
+    });
+
+    test('ngày', () {
+      expect(day('lunch 12 today'), DateTime(2026, 12, 31));
+      expect(day('lunch 12 yesterday'), DateTime(2026, 12, 30));
+      expect(day('beer 12 last night'), DateTime(2026, 12, 30));
+      expect(day('lunch 12 the day before yesterday'), DateTime(2026, 12, 29));
+      expect(day('lunch 12 on Monday'), DateTime(2026, 12, 28));
+      expect(day('lunch 12 thursday'), DateTime(2026, 12, 31));
+      expect(day('lunch 12 last thursday'), DateTime(2026, 12, 24));
+      final us = QuickEntryParser.parse('lunch 12 3/14', now: now, currency: 'USD', monthFirst: true);
+      expect((us.date.month, us.date.day, us.amount, us.note), (3, 14, 12, 'Lunch'));
+    });
+
+    test('vay nợ', () {
+      (String?, String?) debt(String text) {
+        final entry = QuickEntryParser.parse(text, now: now, currency: 'USD');
+        return (entry.debtCategory, entry.person);
+      }
+
+      expect(debt(r'lent Ann $20'), ('Cho vay', 'Ann'));
+      expect(debt('lent 20 to ann for lunch'), ('Cho vay', 'Ann'));
+      expect(debt('borrowed 50 from John Smith yesterday'), ('Đi vay', 'John Smith'));
+      expect(debt('paid back Ann 20'), ('Trả nợ', 'Ann'));
+      expect(debt('I paid Ann back 20'), ('Trả nợ', 'Ann'));
+      expect(debt('Ann paid me back 20'), ('Thu nợ', 'Ann'));
+      expect(debt('paid rent 20'), (null, null));
+    });
+  });
+
   test('đọc đúng ngày, mặc định là hôm nay', () {
     expect(day('ăn 45k'), DateTime(2026, 12, 31));
     expect(day('ăn 45k hôm qua'), DateTime(2026, 12, 30));
@@ -124,6 +171,10 @@ void main() {
       expect(guess('Đi chợ'), 'Đi chợ');
       expect(guess('Lương tháng 12'), 'Lương');
       expect(guess('thú cưng'), 'Thú cưng');
+      expect(guess('Uber to work'), 'Di chuyển');
+      expect(guess('Groceries'), 'Đi chợ');
+      expect(guess('Salary'), 'Lương');
+      expect(guess('Gas station'), 'Di chuyển');
     });
 
     test('không nhận một phần của từ, không chắc thì để trống', () {

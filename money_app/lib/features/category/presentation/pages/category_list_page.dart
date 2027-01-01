@@ -16,6 +16,7 @@ import '../cubit/category_cubit.dart';
 import 'category_form_page.dart';
 import 'category_picker_page.dart';
 import 'category_wallets_page.dart';
+import '../../../../core/locale/system_names.dart';
 
 enum _CategoryAction { edit, wallets, merge, toggleActive, delete }
 
@@ -124,18 +125,18 @@ class _CategoryListPageState extends State<CategoryListPage> {
 
   Future<bool> _confirmMerge(Category source, Category target, CategoryMerge merge) async {
     final l10n = AppLocalizations.of(context)!;
-    final name = target.name;
+    final name = target.label;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(l10n.mergeCategoryTitle(source.name, name)),
+        title: Text(l10n.mergeCategoryTitle(source.label, name)),
         content: Text([
           l10n.mergeMovesTransactions(merge.transactions, name),
           if (merge.children > 0) l10n.mergeMovesChildren(merge.children, name),
           if (merge.budgetsMoved > 0) l10n.mergeMovesBudgets(merge.budgetsMoved, name),
           if (merge.budgetsDropped > 0) l10n.mergeDropsBudgets(merge.budgetsDropped, name),
-          l10n.mergeFinalNote(source.name),
+          l10n.mergeFinalNote(source.label),
         ].join('\n\n')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
@@ -163,7 +164,7 @@ class _CategoryListPageState extends State<CategoryListPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(l10n.deleteCategoryTitle(category.name)),
+        title: Text(l10n.deleteCategoryTitle(category.label)),
         content: Text(l10n.deleteCategoryMessage),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
@@ -356,12 +357,12 @@ class _CategoryListPageState extends State<CategoryListPage> {
           child: Icon(categoryIcon(category.icon), color: color, size: 18),
         ),
         title: Text(
-          category.name,
+          category.label,
           style: TextStyle(fontSize: 15, color: AppTheme.textPrimary),
         ),
         subtitle: Text(
           category.isActive
-              ? category.parentCategoryName ?? category.groupName ?? l10n.otherGroup
+              ? systemName(category.parentCategoryName ?? category.groupName ?? l10n.otherGroup)
               : l10n.categoryHidden,
           style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
         ),

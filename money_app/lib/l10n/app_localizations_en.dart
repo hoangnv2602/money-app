@@ -2186,11 +2186,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickEntry => 'Quick entry';
 
   @override
-  String get quickEntryHint => 'e.g. cà phê 35k';
+  String get quickEntryHint => 'e.g. coffee 4.50';
 
   @override
   String get quickEntryExamples =>
-      'Type a line with an amount (in Vietnamese) and the app picks the category:\n• ăn trưa 45k hôm qua\n• đổ xăng 80k tiền mặt\n• cho Lan vay 1tr5';
+      'Type a line with an amount and the app picks the category:\n• lunch 12 yesterday\n• petrol 40 cash\n• lent Ann 20';
 
   @override
   String get quickEntryNoAmount => 'No amount yet';
@@ -3202,4 +3202,255 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bankNeedsWallet => 'You need a VND wallet to record this.';
+
+  @override
+  String get errorUnexpected => 'Something went wrong. Please try again.';
+
+  @override
+  String get errorTimeout =>
+      'The server took too long to respond. Check your connection and try again.';
+
+  @override
+  String get errorOffline =>
+      'Can’t reach the server. Check your connection and try again.';
+
+  @override
+  String get errorCancelled => 'The request was cancelled.';
+
+  @override
+  String get errorInsecure => 'The connection to the server is not secure.';
+
+  @override
+  String get errorDeviceLimit =>
+      'You’ve reached the device limit of your plan.';
+
+  @override
+  String get errorBadRequest => 'Some of the information isn’t valid.';
+
+  @override
+  String get errorSessionExpired =>
+      'Your session has expired. Please sign in again.';
+
+  @override
+  String get errorForbidden => 'You don’t have permission to do this.';
+
+  @override
+  String get errorNotFound => 'Nothing was found.';
+
+  @override
+  String get errorConflict => 'This already exists.';
+
+  @override
+  String get errorServer =>
+      'The server is having a problem. Please try again later.';
+
+  @override
+  String get typeDebt => 'Loan';
+
+  @override
+  String get typeTransferOut => 'Transfer out';
+
+  @override
+  String get typeTransferIn => 'Transfer in';
+
+  @override
+  String get transferInTitle => 'Transfer received';
+
+  @override
+  String transferTo(String wallet) {
+    return 'To $wallet';
+  }
+
+  @override
+  String transferFrom(String wallet) {
+    return 'From $wallet';
+  }
+
+  @override
+  String get periodFuture => 'Upcoming';
+
+  @override
+  String get periodThisQuarter => 'This quarter';
+
+  @override
+  String get periodLastQuarter => 'Last quarter';
+
+  @override
+  String get periodLastYear => 'Last year';
+
+  @override
+  String get modeDay => 'By day';
+
+  @override
+  String get modeWeek => 'By week';
+
+  @override
+  String get modeMonth => 'By month';
+
+  @override
+  String get modeQuarter => 'By quarter';
+
+  @override
+  String get modeYear => 'By year';
+
+  @override
+  String get modeCustom => 'Custom range';
+
+  @override
+  String get periodAll => 'All time';
+
+  @override
+  String get freqDaily => 'Daily';
+
+  @override
+  String get freqWeekly => 'Weekly';
+
+  @override
+  String get freqBiweekly => 'Every two weeks';
+
+  @override
+  String get freqMonthly => 'Monthly';
+
+  @override
+  String get freqQuarterly => 'Quarterly';
+
+  @override
+  String get freqYearly => 'Yearly';
+
+  @override
+  String get reminderTypeGoal => 'Goal';
+
+  @override
+  String get unknownDevice => 'Unnamed device';
+
+  @override
+  String daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months ago',
+      one: '1 month ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get walletTypeBankLabel => 'Bank account';
+
+  @override
+  String get walletTypeSavingsLabel => 'Savings';
+
+  @override
+  String get allWalletsScope => 'All wallets';
+
+  @override
+  String get transactionsLoadFailed => 'Couldn’t load transactions';
+
+  @override
+  String get notificationChannel => 'Notifications';
+
+  @override
+  String get csvType => 'Type';
+
+  @override
+  String get csvCurrency => 'Currency';
+
+  @override
+  String get importBadDate => 'Couldn’t read the date';
+
+  @override
+  String get importBadAmount => 'Couldn’t read the amount';
+
+  @override
+  String get importZeroAmount => 'The amount is 0';
+
+  @override
+  String get importAmountTooLarge => 'The amount is too large';
+
+  @override
+  String get importEmptyFile => 'The file is empty.';
+
+  @override
+  String get importFileTooLarge =>
+      'The file is too large (10 MB at most). Split it into smaller files.';
+
+  @override
+  String get importNoData => 'The file has no data.';
+
+  @override
+  String get importBadEncoding =>
+      'Couldn’t read the text in this file. Save it again as .xlsx or “CSV UTF-8”.';
+
+  @override
+  String get importOldExcel =>
+      'Old Excel files (.xls) and password-protected files can’t be read. Open it in Excel and save it as .xlsx or .csv.';
+
+  @override
+  String get importBadExcel =>
+      'Couldn’t read this Excel file. Open it in Excel and save it again.';
+
+  @override
+  String get importExcelTooLarge =>
+      'The Excel file is too large. Split it into smaller files.';
+
+  @override
+  String get importExcelNoData => 'The Excel file has no data.';
+
+  @override
+  String importColumn(int number) {
+    return 'Column $number';
+  }
+
+  @override
+  String get uncategorized => 'Uncategorized';
+
+  @override
+  String get importBalanceNote => 'Balance correction for imported file';
+
+  @override
+  String importWrongCurrency(String from, String to) {
+    return '$from can’t be imported into a $to wallet';
+  }
+
+  @override
+  String get categoryInUse =>
+      'This category is in use, so it can’t be deleted. You can hide it instead.';
+
+  @override
+  String get categoryPendingSync =>
+      'Some transactions in this category haven’t been uploaded yet. Check your connection and try again.';
+
+  @override
+  String get googleNotConfigured => 'Google sign-in isn’t set up on the web.';
+
+  @override
+  String get googleNoToken =>
+      'Google didn’t confirm your identity. Please try again.';
+
+  @override
+  String get reminderNotFound => 'Reminder not found.';
+
+  @override
+  String get recurringNeedsWallet =>
+      'Choose a wallet for the recurring transaction.';
+
+  @override
+  String get recurringNotFound => 'Recurring transaction not found.';
+
+  @override
+  String get walletNotFound => 'This wallet isn’t on this device.';
+
+  @override
+  String get budgetNotFound => 'This budget isn’t on this device.';
 }

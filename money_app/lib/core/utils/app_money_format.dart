@@ -38,9 +38,11 @@ class AppMoneyFormat {
     final isNegative = amount < 0;
     final (scaled, suffix) = _abbreviate(amount.abs());
 
+    // 4,5 đô viết là 4,50; số đã rút gọn (2,3 triệu) thì không.
+    final hasCents = (scaled * 100).round() % 100 != 0;
     final format = NumberFormat.decimalPattern(_options.separatorStyle.numberFormatLocale)
       ..maximumFractionDigits = 2
-      ..minimumFractionDigits = _options.alwaysShowDecimals ? 2 : 0;
+      ..minimumFractionDigits = _options.alwaysShowDecimals || (suffix.isEmpty && hasCents) ? 2 : 0;
 
     return _applySign(isNegative, format.format(scaled) + suffix);
   }

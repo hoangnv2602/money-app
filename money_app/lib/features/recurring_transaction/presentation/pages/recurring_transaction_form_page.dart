@@ -441,7 +441,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
     return FormFieldRow(
       icon: Icons.category_outlined,
       label: l10n.category,
-      value: _category?.name ?? (_loadingCategories ? l10n.loadingEllipsis : l10n.chooseCategory),
+      value: _category?.label ?? (_loadingCategories ? l10n.loadingEllipsis : l10n.chooseCategory),
       valueColor: _category == null ? AppTheme.textSecondary : null,
       onTap: _loadingCategories ? null : _pickCategory,
     );

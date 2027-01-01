@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -28,6 +29,7 @@ import 'debt_transactions_page.dart';
 import 'net_income_detail_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/locale/app_text.dart';
 
 /// Số liệu của một kỳ cụ thể — tách khỏi state chung của trang vì mỗi tab trong
 /// [TabBarView] tự tải và giữ đúng số liệu của kỳ đó. Vuốt sang tab kề thấy ngay số
@@ -360,7 +362,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
   }
 
   String _trendLabel(DateTime start) => switch (_mode) {
-    PeriodMode.month => 'T${start.month}',
+    PeriodMode.month => DateFormat.MMM(appText.localeName).format(start).replaceFirst('thg ', 'T'),
     PeriodMode.quarter => 'Q${(start.month - 1) ~/ 3 + 1}',
     PeriodMode.year => '${start.year}',
     _ => AppDateFormat.dayMonth(start),
@@ -1480,7 +1482,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    category?.name ?? AppLocalizations.of(context)!.otherCategory,
+                    category?.label ?? AppLocalizations.of(context)!.otherCategory,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

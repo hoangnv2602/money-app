@@ -11,6 +11,7 @@ import '../cubit/recurring_transaction_cubit.dart';
 import 'recurring_transaction_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/locale/system_names.dart';
 
 /// Danh sách quy tắc sinh giao dịch định kỳ của người dùng.
 ///
@@ -204,7 +205,7 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
               Text(
                 [
                   item.frequencyLabel,
-                  if (item.categoryName != null) item.categoryName!,
+                  if (item.categoryName case final name?) systemName(name),
                   if (item.walletName != null) item.walletName!,
                 ].join(' • '),
                 style: const TextStyle(fontSize: 12),

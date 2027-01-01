@@ -792,7 +792,7 @@ class _CategoryBreakdownDetailPageState
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                category?.name ?? l10n.otherShortLabel,
+                category?.label ?? l10n.otherShortLabel,
                 style: TextStyle(
                   fontSize: 14,
                   color: AppTheme.textPrimary,

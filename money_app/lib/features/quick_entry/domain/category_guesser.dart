@@ -1,5 +1,6 @@
 import '../../category/domain/entities/category.dart';
 import '../../transaction/domain/entities/transaction.dart';
+import '../../../core/locale/system_names.dart';
 import '../../../core/utils/vietnamese_text.dart';
 
 /// Đoán danh mục từ câu ghi nhanh. Không chắc thì trả null để người dùng tự chọn.
@@ -36,6 +37,55 @@ class CategoryGuesser {
     'Thu nhập khác': ['lì xì', 'hoàn tiền', 'tiền lãi', 'bán đồ', 'được tặng'],
   };
 
+  static const _englishKeywords = <String, List<String>>{
+    'Ăn sáng': [
+      'breakfast', 'bagel', 'cereal',
+    ],
+    'Ăn uống': [
+      'food', 'lunch', 'dinner', 'tea', 'restaurant', 'beer', 'drinks', 'snack', 'snacks',
+      'burger', 'sushi', 'takeaway', 'takeout', 'starbucks', 'mcdonalds',
+    ],
+    'Đi chợ': [
+      'groceries', 'grocery', 'supermarket', 'vegetables', 'fruit', 'milk', 'eggs', 'walmart',
+      'costco', 'tesco', 'aldi', 'lidl',
+    ],
+    'Di chuyển': [
+      'petrol', 'fuel', 'gas station', 'uber', 'lyft', 'bus', 'train', 'subway', 'metro',
+      'parking', 'flight', 'flights', 'toll', 'car wash',
+    ],
+    'Mua sắm': [
+      'clothes', 'shoes', 'shirt', 'dress', 'makeup', 'amazon', 'ebay', 'ikea',
+    ],
+    'Hoá đơn & Tiện ích': [
+      'bill', 'bills', 'electricity', 'electric bill', 'water bill', 'phone bill', 'gas bill',
+      'utilities',
+    ],
+    'Nhà cửa': [
+      'rent', 'mortgage', 'furniture',
+    ],
+    'Sức khoẻ': [
+      'medicine', 'pharmacy', 'doctor', 'dentist', 'hospital',
+    ],
+    'Giải trí': [
+      'movie', 'movies', 'cinema', 'concert', 'games', 'hotel', 'vacation', 'holiday', 'travel',
+    ],
+    'Giáo dục': [
+      'tuition', 'book', 'books', 'course', 'school',
+    ],
+    'Con cái': [
+      'diapers', 'nappies', 'toys', 'daycare', 'babysitter',
+    ],
+    'Đầu tư': [
+      'stocks', 'shares', 'crypto', 'bonds',
+    ],
+    'Lương': [
+      'paycheck', 'payday', 'wages',
+    ],
+    'Thu nhập khác': [
+      'refund', 'cashback', 'interest',
+    ],
+  };
+
   static Category? guess(
     String note, {
     required List<Category> categories,
@@ -59,7 +109,15 @@ class CategoryGuesser {
     Category? best;
     var bestLength = 0;
     for (final category in byId.values) {
-      for (final phrase in [category.name, if (category.isSystem) ...?_keywords[category.name]]) {
+      final phrases = [
+        category.name,
+        if (category.isSystem) ...[
+          ?englishCategoryName(category.name),
+          ...?_keywords[category.name],
+          ...?_englishKeywords[category.name],
+        ],
+      ];
+      for (final phrase in phrases) {
         if (phrase.length > bestLength && VietnameseText.containsPhrase(note, phrase)) {
           best = category;
           bestLength = phrase.length;

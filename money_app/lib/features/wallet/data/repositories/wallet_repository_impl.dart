@@ -12,6 +12,7 @@ import '../../domain/requests/update_wallet_request.dart';
 import '../../domain/repositories/wallet_repository.dart';
 import '../datasources/wallet_remote_datasource.dart';
 import '../../../wallet/data/datasources/wallet_local_datasource.dart';
+import '../../../../core/locale/app_text.dart';
 
 /// Đọc từ máy trước, gọi mạng sau.
 class WalletRepositoryImpl implements WalletRepository {
@@ -134,7 +135,7 @@ class WalletRepositoryImpl implements WalletRepository {
         },
         offline: () async {
           final current = await localDataSource.getWallet(id);
-          if (current == null) throw const AppException('Không tìm thấy ví trên máy này.');
+          if (current == null) throw AppException(appText.walletNotFound);
 
           final updated = request.applyTo(current);
           await localDataSource.saveWallet(updated, isSynced: false);

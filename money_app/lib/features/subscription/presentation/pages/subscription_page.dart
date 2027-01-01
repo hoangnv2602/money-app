@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/locale/system_names.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_date_format.dart';
@@ -89,7 +90,7 @@ class SubscriptionPage extends StatelessWidget {
     if (active != null) {
       return [
         _buildCard(
-          title: active.planName,
+          title: systemName(active.planName),
           detail: l10n.expiresOn(AppDateFormat.date(active.endDate.toLocal())),
           isActive: true,
           trailing: Text(
@@ -107,8 +108,8 @@ class SubscriptionPage extends StatelessWidget {
     return [
       for (final plan in plans)
         _buildCard(
-          title: plan.name,
-          detail: plan.description,
+          title: systemName(plan.name),
+          detail: plan.description == null ? null : systemName(plan.description!),
           trailing: const ComingSoonBadge(),
         ),
     ];

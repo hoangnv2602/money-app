@@ -33,6 +33,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../assistant/domain/entities/assistant_status.dart';
 import '../../../assistant/presentation/cubit/assistant_status_cubit.dart';
 import '../../../assistant/presentation/pages/assistant_page.dart';
+import '../../../../core/locale/device_locale.dart';
+import '../../../../core/locale/system_names.dart';
 import '../../../bank_inbox/presentation/cubit/bank_inbox_cubit.dart';
 import '../../../bank_inbox/presentation/pages/bank_inbox_page.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
@@ -174,6 +176,7 @@ class _WalletListPageContent extends StatelessWidget {
                       label: l10n.savingsGoals,
                       onTap: () => _openGoals(context),
                     ),
+                  if (_usesVietnameseBanks(state))
                   BlocBuilder<BankInboxCubit, BankInboxState>(
                     bloc: sl<BankInboxCubit>(),
                     builder: (context, inbox) => _buildMenuItem(
@@ -456,7 +459,7 @@ class _WalletListPageContent extends StatelessWidget {
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 90),
                     child: Text(
-                      isPro ? subscription!.planName : l10n.freePlanShort,
+                      isPro ? systemName(subscription!.planName) : l10n.freePlanShort,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -475,7 +478,7 @@ class _WalletListPageContent extends StatelessWidget {
         return Tooltip(
           message: isPro
               ? l10n.planActiveUntil(
-                  subscription!.planName,
+                  systemName(subscription!.planName),
                   AppDateFormat.date(subscription.endDate.toLocal()),
                 )
               : l10n.freeAccountUpgrade,
@@ -504,6 +507,11 @@ class _WalletListPageContent extends StatelessWidget {
     await _push(context, const SavingsGoalListPage());
     if (context.mounted) context.read<WalletCubit>().loadWallets();
   }
+
+  /// Cả hai nguồn khoản ngân hàng (SePay, thông báo trên máy) chỉ đọc được ngân hàng Việt Nam.
+  bool _usesVietnameseBanks(WalletState state) =>
+      DeviceLocale.country == 'VN' ||
+      (state is WalletLoaded && state.allWallets.any((w) => w.currency == 'VND'));
 
   /// Mục tiêu đáng chú ý nhất: chưa đạt và có hạn gần nhất. Đạt hết rồi thì lấy cái đầu.
   Wallet? _featuredGoal(WalletState state) {

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/locale/app_text.dart';
+import '../../../transaction/presentation/pages/transaction_calendar_page.dart';
 
 /// Biểu đồ cột hai chiều quanh mốc 0: cột thu đâm lên, cột chi đâm xuống — dùng cho
 /// "Chi tiết thu nhập ròng", nơi cần so sánh thu/chi trong cùng một khoảng ngày thay vì
@@ -183,19 +185,6 @@ class NetIncomeBarChart extends StatelessWidget {
   String _formatAxis(double value) {
     if (value == 0) return '0';
 
-    final absValue = value.abs();
-    final sign = value < 0 ? '-' : '';
-    if (absValue >= 1000000000) {
-      final billions = absValue / 1000000000;
-      return '$sign${billions.toStringAsFixed(billions.truncateToDouble() == billions ? 0 : 1)}tỷ';
-    }
-    if (absValue >= 1000000) {
-      final millions = absValue / 1000000;
-      return '$sign${millions.toStringAsFixed(millions.truncateToDouble() == millions ? 0 : 1)}tr';
-    }
-    if (absValue >= 1000) {
-      return '$sign${(absValue / 1000).toStringAsFixed(0)}k';
-    }
-    return '$sign${absValue.toStringAsFixed(0)}';
+    return compactAmount(value, appText.localeName).replaceFirst('+', '');
   }
 }

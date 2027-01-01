@@ -16,6 +16,7 @@ import '../../domain/requests/update_recurring_transaction_request.dart';
 import '../bill_labels.dart';
 import '../cubit/recurring_transaction_cubit.dart';
 import 'recurring_transaction_form_page.dart';
+import '../../../../core/locale/system_names.dart';
 
 /// Hoá đơn chờ trả. Khác giao dịch định kỳ ở chỗ không tự ghi vào sổ: tới hạn thì nhắc, bấm Trả
 /// mới thành khoản chi.
@@ -380,7 +381,7 @@ class _BillListPageState extends State<BillListPage> {
                       Text(
                         [
                           bill.frequency.label,
-                          bill.categoryName,
+                          if (bill.categoryName case final name?) systemName(name),
                           bill.walletName,
                         ].nonNulls.join(' • '),
                         style: secondary,

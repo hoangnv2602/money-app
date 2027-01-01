@@ -8,6 +8,8 @@ import 'import_category_group.dart';
 import 'import_issue.dart';
 import 'import_row.dart';
 import 'planned_transaction.dart';
+import '../../../core/locale/app_text.dart';
+import '../../../core/locale/system_names.dart';
 
 /// Toàn bộ những gì sẽ xảy ra khi bấm Nhập, tính trước để người dùng xem.
 class ImportPlan {
@@ -62,7 +64,10 @@ class ImportPlan {
     final groups = <String, ImportCategoryGroup>{};
     final byName = <String, List<Category>>{};
     for (final c in categories) {
-      byName.putIfAbsent(_key(c.name), () => []).add(c);
+      // File xuất lúc app để tiếng Anh ghi tên tiếng Anh của danh mục có sẵn.
+      for (final name in {c.name, if (c.isSystem) englishCategoryName(c.name) ?? c.name}) {
+        byName.putIfAbsent(_key(name), () => []).add(c);
+      }
     }
     final existing = <String, int>{};
     for (final t in history) {
@@ -85,7 +90,7 @@ class ImportPlan {
       );
       if (row.currency.isNotEmpty && row.currency != wallet.currency) {
         problems.add(ImportIssue(
-            row.line, 'Tiền ${row.currency} không nhập được vào ví ${wallet.currency}'));
+            row.line, appText.importWrongCurrency(row.currency, wallet.currency)));
         continue;
       }
 

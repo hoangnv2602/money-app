@@ -1,0 +1,81 @@
+import 'app_text.dart';
+
+/// Danh mục, gói và loại tiền có sẵn do server cấp bằng tiếng Việt, và tên tiếng Việt đó còn là khoá để ghi nhanh, nhập file
+/// và sổ nợ tìm đúng danh mục. Vì vậy chỉ dịch lúc **hiện ra**, không đổi dữ liệu đã lưu.
+/// Tên không có trong bảng (người dùng tự đặt) thì giữ nguyên.
+String systemName(String name) =>
+    appText.localeName == 'vi' ? name : _categories[name] ?? name;
+
+/// Tên tiếng Anh, không phụ thuộc ngôn ngữ đang chọn. Null với danh mục người dùng tự đặt.
+String? englishCategoryName(String name) => _categories[name];
+
+String currencyName(String code, String serverName) =>
+    appText.localeName == 'vi' ? serverName : _currencies[code] ?? serverName;
+
+const _categories = {
+  'Lương': 'Salary',
+  'Thu nhập khác': 'Other income',
+  'Thưởng': 'Bonus',
+  'Ăn sáng': 'Breakfast',
+  'Ăn uống': 'Food & drinks',
+  'Con cái': 'Kids',
+  'Đầu tư': 'Investments',
+  'Đi chợ': 'Groceries',
+  'Di chuyển': 'Transport',
+  'Giải trí': 'Entertainment',
+  'Giáo dục': 'Education',
+  'Hoá đơn & Tiện ích': 'Bills & utilities',
+  'Mua sắm': 'Shopping',
+  'Nhà cửa': 'Housing',
+  'Sức khoẻ': 'Health',
+  'Đi vay': 'Borrowed',
+  'Thu nợ': 'Debt collected',
+  'Vay mượn': 'Borrowing',
+  'Cho vay': 'Lent',
+  'Trả nợ': 'Debt repaid',
+  // Tên nhóm.
+  'Thu nhập': 'Income',
+  'Chi tiêu thiết yếu': 'Essentials',
+  'Chi tiêu cá nhân': 'Personal',
+  'Vay/Nợ': 'Debts & loans',
+  // Gói.
+  'Premium tháng': 'Premium monthly',
+  'Premium năm': 'Premium yearly',
+  'Liên kết ngân hàng': 'Bank linking',
+  'Không giới hạn ví và ngân sách': 'Unlimited wallets and budgets',
+  'Tiết kiệm 2 tháng so với gói tháng': 'Two months free compared with monthly',
+  'Mở khoá liên kết tài khoản ngân hàng vào ví': 'Link bank accounts to your wallets',
+};
+
+const _currencies = {
+  'VND': 'Vietnamese dong',
+  'USD': 'US dollar',
+  'EUR': 'Euro',
+  'GBP': 'British pound',
+  'JPY': 'Japanese yen',
+  'KRW': 'South Korean won',
+  'CNY': 'Chinese yuan',
+  'TWD': 'New Taiwan dollar',
+  'HKD': 'Hong Kong dollar',
+  'SGD': 'Singapore dollar',
+  'THB': 'Thai baht',
+  'MYR': 'Malaysian ringgit',
+  'IDR': 'Indonesian rupiah',
+  'PHP': 'Philippine peso',
+  'INR': 'Indian rupee',
+  'AUD': 'Australian dollar',
+  'NZD': 'New Zealand dollar',
+  'CAD': 'Canadian dollar',
+  'CHF': 'Swiss franc',
+  'SEK': 'Swedish krona',
+  'NOK': 'Norwegian krone',
+  'DKK': 'Danish krone',
+  'PLN': 'Polish zloty',
+  'CZK': 'Czech koruna',
+  'TRY': 'Turkish lira',
+  'AED': 'UAE dirham',
+  'SAR': 'Saudi riyal',
+  'ZAR': 'South African rand',
+  'BRL': 'Brazilian real',
+  'MXN': 'Mexican peso',
+};

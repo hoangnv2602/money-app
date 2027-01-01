@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'csv_reader.dart';
 import 'xlsx_reader.dart';
+import '../../../core/locale/app_text.dart';
 
 /// Mở file người dùng chọn thành bảng. Ô là `String`, `num`, `DateTime` hoặc null.
 class TableReader {
@@ -12,21 +13,20 @@ class TableReader {
 
   /// Ném [FormatException] kèm câu tiếng Việt hiện thẳng cho người dùng được.
   static List<List<Object?>> read(Uint8List bytes) {
-    if (bytes.isEmpty) throw const FormatException('File trống.');
+    if (bytes.isEmpty) throw FormatException(appText.importEmptyFile);
     if (bytes.length > maxBytes) {
-      throw const FormatException('File quá lớn (tối đa 10 MB). Hãy tách thành nhiều file.');
+      throw FormatException(appText.importFileTooLarge);
     }
 
     // Nhận dạng theo nội dung: file tải từ web hay bị đổi đuôi hoặc mất đuôi.
     final rows = _startsWith(bytes, const [0x50, 0x4B])
         ? XlsxReader.read(bytes)
         : _startsWith(bytes, const [0xD0, 0xCF, 0x11, 0xE0])
-            ? throw const FormatException(
-                'File Excel đời cũ (.xls) hoặc có đặt mật khẩu thì chưa đọc được. '
-                'Hãy mở bằng Excel rồi lưu lại thành .xlsx hoặc .csv.')
+            ? throw FormatException(
+                appText.importOldExcel)
             : CsvReader.read(_decode(bytes));
 
-    if (rows.every(isBlank)) throw const FormatException('File không có dữ liệu.');
+    if (rows.every(isBlank)) throw FormatException(appText.importNoData);
     return rows;
   }
 
@@ -47,8 +47,8 @@ class TableReader {
       return text.startsWith('\uFEFF') ? text.substring(1) : text;
     } on FormatException {
       // Đoán bảng mã khác thì chữ có dấu thành ký tự lạ rồi nằm luôn trong ghi chú.
-      throw const FormatException(
-          'Không đọc được chữ trong file. Hãy lưu lại thành .xlsx hoặc "CSV UTF-8".');
+      throw FormatException(
+          appText.importBadEncoding);
     }
   }
 

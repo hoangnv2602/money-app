@@ -8,6 +8,8 @@ library;
 import 'package:flutter/material.dart' show DateTimeRange;
 
 import '../../../../core/settings/month_start_cubit.dart';
+import '../../../../core/locale/app_text.dart';
+import '../../../../core/utils/app_date_format.dart';
 
 enum PeriodMode { day, week, month, quarter, year, custom, all }
 
@@ -101,29 +103,29 @@ class TransactionPeriod {
     int firstWeekday = DateTime.monday,
   }) {
     if (mode == PeriodMode.custom) {
-      if (custom == null) return 'Tuỳ chọn';
+      if (custom == null) return appText.exportCustomRange;
       return '${_shortDate(custom.start)} - ${_shortDate(custom.end)}';
     }
 
-    if (mode == PeriodMode.all) return 'Tất cả';
+    if (mode == PeriodMode.all) return appText.periodAll;
 
-    if (index == future) return 'Tương lai';
+    if (index == future) return appText.periodFuture;
 
     final back = index - current;
 
     // Hai kỳ gần nhất gọi tên theo lối nói thường; xa hơn thì phải ghi rõ là kỳ nào,
     // "ba tuần trước" đếm ngược trong đầu còn mệt hơn đọc ngày.
     return switch ((mode, back)) {
-      (PeriodMode.day, 0) => 'Hôm nay',
-      (PeriodMode.day, 1) => 'Hôm qua',
-      (PeriodMode.week, 0) => 'Tuần này',
-      (PeriodMode.week, 1) => 'Tuần trước',
-      (PeriodMode.month, 0) => 'Tháng này',
-      (PeriodMode.month, 1) => 'Tháng trước',
-      (PeriodMode.quarter, 0) => 'Quý này',
-      (PeriodMode.quarter, 1) => 'Quý trước',
-      (PeriodMode.year, 0) => 'Năm nay',
-      (PeriodMode.year, 1) => 'Năm trước',
+      (PeriodMode.day, 0) => appText.todayShort,
+      (PeriodMode.day, 1) => appText.yesterdayShort,
+      (PeriodMode.week, 0) => appText.thisWeekLabel,
+      (PeriodMode.week, 1) => appText.lastWeekLabel,
+      (PeriodMode.month, 0) => appText.thisMonthLabel,
+      (PeriodMode.month, 1) => appText.exportLastMonth,
+      (PeriodMode.quarter, 0) => appText.periodThisQuarter,
+      (PeriodMode.quarter, 1) => appText.periodLastQuarter,
+      (PeriodMode.year, 0) => appText.exportThisYear,
+      (PeriodMode.year, 1) => appText.periodLastYear,
       (PeriodMode.day, _) =>
         _dayMonth(_shift(mode, _startOfUnit(mode, now), -back)),
       (PeriodMode.week, _) =>
@@ -162,13 +164,13 @@ class TransactionPeriod {
   }
 
   static String modeLabel(PeriodMode mode) => switch (mode) {
-        PeriodMode.day => 'Theo ngày',
-        PeriodMode.week => 'Theo tuần',
-        PeriodMode.month => 'Theo tháng',
-        PeriodMode.quarter => 'Theo quý',
-        PeriodMode.year => 'Theo năm',
-        PeriodMode.custom => 'Khoảng thời gian tuỳ chọn',
-        PeriodMode.all => 'Tất cả',
+        PeriodMode.day => appText.modeDay,
+        PeriodMode.week => appText.modeWeek,
+        PeriodMode.month => appText.modeMonth,
+        PeriodMode.quarter => appText.modeQuarter,
+        PeriodMode.year => appText.modeYear,
+        PeriodMode.custom => appText.modeCustom,
+        PeriodMode.all => appText.periodAll,
       };
 
   // --- mốc đầu đơn vị ---
@@ -233,9 +235,9 @@ class TransactionPeriod {
   static String _quarterLabel(DateTime start) =>
       'Q${(start.month - 1) ~/ 3 + 1}/${start.year}';
 
-  static String _dayMonth(DateTime value) => '${_two(value.day)}/${_two(value.month)}';
+  static String _dayMonth(DateTime value) => AppDateFormat.dayMonth(value);
 
-  static String _shortDate(DateTime value) => '${_dayMonth(value)}/${value.year}';
+  static String _shortDate(DateTime value) => AppDateFormat.date(value);
 
   static String _two(int value) => value.toString().padLeft(2, '0');
 

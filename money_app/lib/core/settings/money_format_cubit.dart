@@ -1,7 +1,10 @@
+import 'package:intl/number_symbols.dart';
+import 'package:intl/number_symbols_data.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/app_constants.dart';
 import '../cubit/safe_cubit.dart';
+import '../locale/device_locale.dart';
 
 /// Kiểu phân cách nghìn/thập phân khi hiển thị số tiền. Chọn qua `locale` của
 /// [NumberFormat] — mỗi locale này chỉ mượn cách phân cách của nó, đơn vị tiền vẫn tự
@@ -103,9 +106,18 @@ class MoneyFormatCubit extends SafeCubit<MoneyDisplayOptions> {
       'dotThousand' || 'spaceThousand' => DecimalSeparatorStyle.dotThousandCommaDecimal,
       _ => DecimalSeparatorStyle.values.firstWhere(
           (s) => s.name == value,
-          orElse: () => DecimalSeparatorStyle.dotThousandCommaDecimal,
+          orElse: _ofDevice,
         ),
     };
+  }
+
+  static DecimalSeparatorStyle _ofDevice() {
+    final MapEntry(key: language, value: country) =
+        MapEntry(DeviceLocale.current.languageCode, DeviceLocale.country);
+    final symbols = numberFormatSymbols['${language}_$country'] ?? numberFormatSymbols[language];
+    return symbols is NumberSymbols && symbols.DECIMAL_SEP == ','
+        ? DecimalSeparatorStyle.dotThousandCommaDecimal
+        : DecimalSeparatorStyle.commaThousandDotDecimal;
   }
 
   Future<void> setSeparatorStyle(DecimalSeparatorStyle style) async {

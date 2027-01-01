@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/calendar_date.dart';
 import 'budget_period_type.dart';
+import '../../../../core/locale/app_text.dart';
 
 class Budget extends Equatable {
   final String id;
@@ -212,7 +213,7 @@ class Budget extends Equatable {
   bool get isOverspent => spentAmount > amount;
 
   /// Ngân sách này áp cho ví nào; null = mọi ví.
-  String get scopeLabel => walletName ?? 'Mọi ví';
+  String get scopeLabel => walletName ?? appText.allWalletsScope;
 
   /// Kỳ này có chứa [date] không (StartDate <= date <= EndDate).
   bool coversDate(DateTime date) => overlaps(date, date);

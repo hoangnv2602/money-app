@@ -175,7 +175,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     return switch (_scope) {
       _Scope.total => l10n.overallTotal,
       _Scope.remaining => l10n.remainingCategories,
-      _Scope.categories => categoryNamesLabel(l10n, [for (final c in _selected) c.name]),
+      _Scope.categories => categoryNamesLabel(l10n, [for (final c in _selected) c.label]),
     };
   }
 
@@ -279,7 +279,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     final ids = {for (final c in _selected) c.id};
     final children = [
       for (final c in _categories)
-        if (ids.contains(c.parentCategoryId)) c.name,
+        if (ids.contains(c.parentCategoryId)) c.label,
     ];
     final text = _scope == _Scope.remaining
         ? l10n.budgetScopeRemainingHelp

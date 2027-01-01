@@ -9,6 +9,7 @@ import '../../domain/repositories/transaction_repository.dart';
 import '../../domain/requests/create_transaction_request.dart';
 import '../../domain/requests/create_transfer_request.dart';
 import '../../domain/requests/update_transaction_request.dart';
+import '../../../../core/locale/app_text.dart';
 
 part 'transaction_state.dart';
 
@@ -163,7 +164,7 @@ class TransactionCubit extends SafeCubit<TransactionState> {
 
     // Không có dữ liệu cũ mà tải cũng hỏng thì mới đưa người dùng sang màn hình lỗi.
     if (cached == null && _cache[key] == null && key == _cacheKey() && !isClosed) {
-      emit(const TransactionError('Không tải được giao dịch'));
+      emit(TransactionError(appText.transactionsLoadFailed));
     }
   }
 

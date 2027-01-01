@@ -10,14 +10,24 @@ class QuickEntryParser {
   // Dài đứng trước ngắn: "tr" đứng trước thì "triệu" bị cắt thành "tr" + "iệu".
   static final _withUnit = _regex(
     '$_start(\\d+(?:[.,]\\d+)*)\\s*'
-    '(nghìn|nghin|ngàn|ngan|triệu|trieu|đồng|dong|vnd|usd|tỷ|tỉ|ty|tr|củ|k|đ|d|\\\$)'
+    '(nghìn|nghin|ngàn|ngan|triệu|trieu|đồng|dong|vnd|usd|eur|gbp|dollars?|bucks?|euros?|pounds?|quid'
+    '|tỷ|tỉ|ty|tr|củ|k|đ|d|[\$€£])'
     '(?:(\\d{1,3})|\\s*(rưỡi|ruoi))?$_end',
   );
+  // "$12.50", "£1.5k". "m" chỉ là triệu khi đứng sau ký hiệu tiền: "vải 5m" là năm mét.
+  static final _symbolFirst = _regex('$_start[\$€£¥₹]\\s*(\\d+(?:[.,]\\d+)*)(k|m)?$_end');
   static final _bare = _regex('$_start(\\d+(?:[.,]\\d+)*)(?![\\p{L}\\d/])');
 
   static final _relativeDay = _regex(
     '$_start(?:(hôm|hom)\\s+(nay|qua|kia)|(sáng|trưa|chiều|tối)\\s+qua)$_end',
   );
+  static final _englishDay = _regex(
+      '$_start(?:(today)|((?:the\\s+)?day\\s+before\\s+yesterday)|yesterday|last\\s+night)$_end');
+  static const _englishWeekdays = [
+    'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
+  ];
+  static final _englishWeekday =
+      _regex('$_start(?:on\\s+|(last)\\s+)?(${_englishWeekdays.join('|')})$_end');
   // Chỉ nhận "thứ" có dấu: "thu 2 triệu" là thu nhập, không phải thứ Hai.
   static final _weekday = _regex('$_start(?:thứ\\s*([2-7])|(chủ nhật))$_end');
   static final _calendarDay = _regex(
@@ -25,6 +35,7 @@ class QuickEntryParser {
   );
 
   static const _name = r'(\p{L}+(?:\s+\p{L}+){0,3}?)';
+  static const _reason = r'(?:\s+for\s.*)?$';
   static final _debts = <(RegExp, String)>[
     (_regex('^cho\\s+$_name\\s+(?:vay|mượn|muon)$_end'), 'Cho vay'),
     (_regex('^cho\\s+(?:vay|mượn|muon)\\s+$_name\$'), 'Cho vay'),
@@ -32,14 +43,25 @@ class QuickEntryParser {
     (_regex('^(?:thu|đòi)\\s+(?:nợ|no)\\s+(?:của\\s+)?$_name\$'), 'Thu nợ'),
     (_regex('^$_name\\s+(?:trả|tra)\\s+(?:nợ|no)$_end'), 'Thu nợ'),
     (_regex('^(?:đi\\s+)?(?:vay|mượn|muon)\\s+(?:của\\s+)?$_name\$'), 'Đi vay'),
+    (_regex('^(?:i\\s+)?(?:lent|lend|loaned)\\s+(?:to\\s+)?$_name$_reason'), 'Cho vay'),
+    (_regex('^(?:i\\s+)?borrow(?:ed)?\\s+(?:money\\s+)?from\\s+$_name$_reason'), 'Đi vay'),
+    (_regex('^(?:i\\s+)?(?:repaid|repay|paid\\s+back|pay\\s+back)\\s+$_name$_reason'), 'Trả nợ'),
+    (_regex('^(?:i\\s+)?(?:paid|pay)\\s+$_name\\s+back$_reason'), 'Trả nợ'),
+    (_regex('^$_name\\s+(?:paid\\s+(?:me\\s+)?back|repaid(?:\\s+me)?)$_reason'), 'Thu nợ'),
   ];
 
   static RegExp _regex(String pattern) =>
       RegExp(pattern, unicode: true, caseSensitive: false);
 
-  static QuickEntry parse(String text, {required DateTime now, String currency = 'VND'}) {
+  /// [monthFirst]: "3/14" là 14 tháng 3, theo kiểu ngày người dùng chọn.
+  static QuickEntry parse(
+    String text, {
+    required DateTime now,
+    String currency = 'VND',
+    bool monthFirst = false,
+  }) {
     // Bỏ ngày trước: "15/12" mà đọc sau thì 12 bị coi là số tiền.
-    final (withoutDate, date) = _takeDate(text, now);
+    final (withoutDate, date) = _takeDate(text, now, monthFirst);
     final (rest, amount) = _takeAmount(withoutDate, currency);
     final note = rest
         .replaceAll(RegExp(r'\s+'), ' ')
@@ -63,7 +85,7 @@ class QuickEntryParser {
   static String _capitalize(String text) =>
       text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
 
-  static (String, DateTime) _takeDate(String text, DateTime now) {
+  static (String, DateTime) _takeDate(String text, DateTime now, bool monthFirst) {
     DateTime daysAgo(int days) =>
         DateTime(now.year, now.month, now.day - days, now.hour, now.minute, now.second);
     String without(Match match) => text.replaceRange(match.start, match.end, ' ');
@@ -77,6 +99,17 @@ class QuickEntryParser {
       return (without(match), daysAgo(days));
     }
 
+    if (_englishDay.firstMatch(text) case final match?) {
+      final days = match.group(1) != null ? 0 : (match.group(2) != null ? 2 : 1);
+      return (without(match), daysAgo(days));
+    }
+
+    if (_englishWeekday.firstMatch(text) case final match?) {
+      final weekday = _englishWeekdays.indexOf(match.group(2)!.toLowerCase()) + 1;
+      final days = (now.weekday - weekday) % 7;
+      return (without(match), daysAgo(days == 0 && match.group(1) != null ? 7 : days));
+    }
+
     if (_weekday.firstMatch(text) case final match?) {
       final number = match.group(1);
       final weekday = number == null ? DateTime.sunday : int.parse(number) - 1;
@@ -85,8 +118,8 @@ class QuickEntryParser {
     }
 
     if (_calendarDay.firstMatch(text) case final match?) {
-      final day = int.parse(match.group(1)!);
-      final month = int.parse(match.group(2)!);
+      final day = int.parse(match.group(monthFirst ? 2 : 1)!);
+      final month = int.parse(match.group(monthFirst ? 1 : 2)!);
       final givenYear = int.tryParse(match.group(3) ?? '');
       var date = DateTime(givenYear ?? now.year, month, day, now.hour, now.minute, now.second);
       final isReal = date.day == day && date.month == month;
@@ -102,20 +135,22 @@ class QuickEntryParser {
 
   static (String, double) _takeAmount(String text, String currency) {
     // Có nhiều số thì số kèm đơn vị mới là tiền ("2 ly cà phê 70k"), không thì lấy số cuối.
-    final match = _withUnit.allMatches(text).lastOrNull ?? _bare.allMatches(text).lastOrNull;
+    final match = _symbolFirst.allMatches(text).lastOrNull ??
+        _withUnit.allMatches(text).lastOrNull ??
+        _bare.allMatches(text).lastOrNull;
     if (match == null) return (text, 0);
 
     final hasUnit = match.groupCount > 1;
-    final unit = hasUnit ? match.group(2)!.toLowerCase() : '';
+    final unit = hasUnit ? (match.group(2) ?? '').toLowerCase() : '';
     final scale = switch (unit) {
       'k' || 'nghìn' || 'nghin' || 'ngàn' || 'ngan' => 1e3,
-      'tr' || 'triệu' || 'trieu' || 'củ' => 1e6,
+      'tr' || 'triệu' || 'trieu' || 'củ' || 'm' => 1e6,
       'tỷ' || 'tỉ' || 'ty' => 1e9,
       _ => 1.0,
     };
 
     var amount = _number(match.group(1)!, isScaled: scale > 1) * scale;
-    if (hasUnit && scale > 1) {
+    if (match.groupCount > 2 && scale > 1) {
       // "1tr2" là 1,2 triệu, "1tr250" là 1,25 triệu.
       final tail = match.group(3);
       if (tail != null) amount += double.parse('0.$tail') * scale;

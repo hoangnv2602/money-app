@@ -1,4 +1,5 @@
 import 'dart:ui';
+import '../locale/device_locale.dart';
 
 /// Loại tiền đoán theo nước cài trên máy, cho người dùng chưa có ví nào. Có ví rồi thì lấy theo ví mặc định
 /// (`FinanceService.resolveCurrency`).
@@ -18,7 +19,7 @@ class DeviceCurrency {
     'AE': 'AED', 'SA': 'SAR', 'ZA': 'ZAR', 'BR': 'BRL', 'MX': 'MXN',
   };
 
-  static String get code => of(PlatformDispatcher.instance.locale);
+  static String get code => of(DeviceLocale.current);
 
   static String of(Locale locale) {
     final country = locale.countryCode?.toUpperCase();

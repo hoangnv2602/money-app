@@ -1,20 +1,21 @@
 import '../entities/transaction.dart';
+import '../../../../core/locale/app_text.dart';
 
 /// Sinh bảng và nội dung CSV từ danh sách giao dịch. Hàm thuần, không đụng file hệ thống — dễ
 /// test và tách khỏi việc lưu/chia sẻ file (xem `core/utils/file_export.dart`).
 class TransactionCsvExporter {
   const TransactionCsvExporter._();
 
-  static const _header = [
-    'Ngày',
-    'Ví',
-    'Loại giao dịch',
-    'Danh mục',
-    'Số tiền',
-    'Đơn vị tiền',
-    'Ghi chú',
-    'Người vay/cho vay',
-    'Hạn trả',
+  static List<String> get _header => [
+    appText.quickEntryDate,
+    appText.walletLabel,
+    appText.csvType,
+    appText.category,
+    appText.amount,
+    appText.csvCurrency,
+    appText.note,
+    appText.debtPerson,
+    appText.debtDueDate,
   ];
 
   /// [currencyByWalletId] để ghi rõ đơn vị tiền từng dòng — bảng tính không tự biết ví

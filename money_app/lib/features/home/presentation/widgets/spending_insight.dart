@@ -8,6 +8,7 @@ import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'top_spending.dart';
+import '../../../../core/locale/system_names.dart';
 
 /// Điểm nhấn chi tiêu trong tháng: danh mục tốn nhiều nhất, trung bình mỗi ngày và
 /// so sánh với tháng trước. Toàn bộ số liệu do API tính (`/transactions/overview`).
@@ -104,7 +105,7 @@ class SpendingInsight extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          top?.categoryName ?? l10n.totalExpense,
+          top == null ? l10n.totalExpense : systemName(top.categoryName),
           style: TextStyle(
             color: AppTheme.textPrimary,
             fontSize: 14,

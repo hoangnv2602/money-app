@@ -19,6 +19,7 @@ import '../../../../core/widgets/note_editor_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../currency/domain/entities/currency.dart';
 import '../../../currency/domain/repositories/currency_repository.dart';
+import '../../../../core/locale/system_names.dart';
 
 class WalletFormPage extends StatelessWidget {
   final WalletType walletType;
@@ -747,7 +748,7 @@ class _CurrencyOptionListState extends State<_CurrencyOptionList> {
           children: [
             for (final currency in currencies)
               ListTile(
-                title: Text('${currency.code} - ${currency.name}'),
+                title: Text('${currency.code} - ${currencyName(currency.code, currency.name)}'),
                 trailing: widget.selectedCode == currency.code
                     ? Icon(Icons.check, color: AppTheme.primaryColor)
                     : null,

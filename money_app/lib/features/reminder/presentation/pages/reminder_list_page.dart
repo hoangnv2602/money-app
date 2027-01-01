@@ -228,7 +228,7 @@ class _ReminderListPageState extends State<ReminderListPage> {
               Wrap(
                 spacing: 6,
                 children: [
-                  _buildChip(reminder.reminderTypeName, color),
+                  _buildChip(Reminder.typeNameOf(reminder.reminderType), color),
                   if (reminder.relatedName != null)
                     _buildChip(reminder.relatedName!, AppTheme.textSecondary),
                 ],

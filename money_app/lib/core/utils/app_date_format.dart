@@ -12,7 +12,8 @@ import '../settings/date_format_cubit.dart';
 class AppDateFormat {
   AppDateFormat._();
 
-  static AppDatePattern get _pattern => sl<DateFormatCubit>().state;
+  static AppDatePattern get _pattern =>
+      sl.isRegistered<DateFormatCubit>() ? sl<DateFormatCubit>().state : AppDatePattern.dmySlash;
 
   static String date(DateTime value) => DateFormat(_pattern.pattern).format(value);
 

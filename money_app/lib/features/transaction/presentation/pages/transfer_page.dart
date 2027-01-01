@@ -357,7 +357,7 @@ class _TransferPageState extends State<TransferPage> {
       FormFieldRow(
         icon: Icons.category_outlined,
         label: l10n.transferFeeCategory,
-        value: _feeCategory?.name ?? l10n.chooseCategory,
+        value: _feeCategory?.label ?? l10n.chooseCategory,
         valueColor: _feeCategory == null ? AppTheme.textSecondary : null,
         onTap: _pickFeeCategory,
       ),
@@ -573,7 +573,7 @@ class _TransferPageState extends State<TransferPage> {
         await _transactionCubit.addTransaction(CreateTransactionRequest(
           walletId: _fromWallet!.id,
           categoryId: _feeCategory!.id,
-          description: _feeCategory!.name,
+          description: _feeCategory!.label,
           amount: _fee,
           transactionType: _feeCategory!.type,
           transactionDate: _date,

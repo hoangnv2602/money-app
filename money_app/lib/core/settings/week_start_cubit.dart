@@ -2,6 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/app_constants.dart';
 import '../cubit/safe_cubit.dart';
+import '../locale/device_locale.dart';
 
 enum WeekStartDay {
   monday,
@@ -25,7 +26,12 @@ class WeekStartCubit extends SafeCubit<WeekStartDay> {
 
   static WeekStartDay _readSaved(SharedPreferences prefs) {
     final value = prefs.getString(StorageKeys.firstWeekday);
-    return value == 'sunday' ? WeekStartDay.sunday : WeekStartDay.monday;
+    const sundayFirst = {'US', 'CA', 'MX', 'BR', 'JP', 'KR', 'TW', 'HK', 'IN', 'PH', 'TH', 'ID', 'ZA', 'SA'};
+    return switch (value) {
+      'sunday' => WeekStartDay.sunday,
+      null when sundayFirst.contains(DeviceLocale.country) => WeekStartDay.sunday,
+      _ => WeekStartDay.monday,
+    };
   }
 
   Future<void> setWeekStart(WeekStartDay day) async {

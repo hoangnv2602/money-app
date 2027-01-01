@@ -1,6 +1,7 @@
 import type { Category } from "@/modules/categories"
 import type { Transaction } from "./transactions.api"
 import { containsPhrase, fold, wordsOf } from "../../shared/utils/vietnamese.ts"
+import { ENGLISH_NAMES } from "../../shared/utils/systemNames.ts"
 
 /** Bản sao của `CategoryGuesser._keywords` bên app: tra theo tên danh mục có sẵn, đổi tên bên `api/` thì đổi cả hai. */
 const KEYWORDS: Record<string, string[]> = {
@@ -28,6 +29,59 @@ const KEYWORDS: Record<string, string[]> = {
   "Thu nhập khác": ["lì xì", "hoàn tiền", "tiền lãi", "bán đồ", "được tặng"],
 }
 
+const ENGLISH_KEYWORDS: Record<string, string[]> = {
+  "Ăn sáng": [
+    "breakfast", "bagel", "cereal",
+  ],
+  "Ăn uống": [
+    "food", "lunch", "dinner", "tea", "restaurant", "beer", "drinks", "snack", "snacks", "burger", "sushi", "takeaway",
+    "takeout", "starbucks", "mcdonalds",
+  ],
+  "Đi chợ": [
+    "groceries", "grocery", "supermarket", "vegetables", "fruit", "milk", "eggs", "walmart", "costco", "tesco", "aldi", "lidl",
+  ],
+  "Di chuyển": [
+    "petrol", "fuel", "gas station", "uber", "lyft", "bus", "train", "subway", "metro", "parking", "flight", "flights", "toll",
+    "car wash",
+  ],
+  "Mua sắm": [
+    "clothes", "shoes", "shirt", "dress", "makeup", "amazon", "ebay", "ikea",
+  ],
+  "Hoá đơn & Tiện ích": [
+    "bill", "bills", "electricity", "electric bill", "water bill", "phone bill", "gas bill", "utilities",
+  ],
+  "Nhà cửa": [
+    "rent", "mortgage", "furniture",
+  ],
+  "Sức khoẻ": [
+    "medicine", "pharmacy", "doctor", "dentist", "hospital",
+  ],
+  "Giải trí": [
+    "movie", "movies", "cinema", "concert", "games", "hotel", "vacation", "holiday", "travel",
+  ],
+  "Giáo dục": [
+    "tuition", "book", "books", "course", "school",
+  ],
+  "Con cái": [
+    "diapers", "nappies", "toys", "daycare", "babysitter",
+  ],
+  "Đầu tư": [
+    "stocks", "shares", "crypto", "bonds",
+  ],
+  Lương: [
+    "paycheck", "payday", "wages",
+  ],
+  "Thu nhập khác": [
+    "refund", "cashback", "interest",
+  ],
+}
+
+const keywordsOf = (name: string) => [
+  ENGLISH_NAMES[name] ?? name,
+  ...(KEYWORDS[name] ?? []),
+  ...(ENGLISH_KEYWORDS[name] ?? []),
+]
+
 /** Chuẩn bị một lần cho cả file: dò lại nghìn khoản cũ cho từng dòng thì trình duyệt đứng hình. */
 export function categoryGuesser(categories: Category[], history: Transaction[]) {
   const active = new Map(categories.filter((c) => c.isActive).map((c) => [c.id, c]))
@@ -49,7 +103,7 @@ export function categoryGuesser(categories: Category[], history: Transaction[]) 
     let best: Category | null = null
     let bestLength = 0
     for (const category of active.values()) {
-      for (const phrase of [category.name, ...((category.isSystem && KEYWORDS[category.name]) || [])]) {
+      for (const phrase of [category.name, ...(category.isSystem ? keywordsOf(category.name) : [])]) {
         if (phrase.length > bestLength && containsPhrase(note, phrase)) {
           best = category
           bestLength = phrase.length

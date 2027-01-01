@@ -13,6 +13,7 @@ import '../../domain/requests/update_category_request.dart';
 import '../../domain/repositories/category_repository.dart';
 import '../datasources/category_local_datasource.dart';
 import '../datasources/category_remote_datasource.dart';
+import '../../../../core/locale/app_text.dart';
 
 /// Đọc từ máy trước, gọi mạng sau.
 class CategoryRepositoryImpl implements CategoryRepository {
@@ -162,9 +163,8 @@ class CategoryRepositoryImpl implements CategoryRepository {
         offline: () async {
           // Server cũng chặn, nhưng tới lúc đó người dùng đã rời màn này từ lâu.
           if (await _localDataSource.isInUse(id)) {
-            throw const AppException(
-              'Danh mục đang được dùng nên không xoá được. '
-              'Bạn có thể ẩn danh mục này thay vì xoá.',
+            throw AppException(
+              appText.categoryInUse,
             );
           }
           await _localDataSource.markDeleted(id);
@@ -176,8 +176,8 @@ class CategoryRepositoryImpl implements CategoryRepository {
     // Giao dịch ghi lúc mất mạng còn trỏ tới danh mục sắp xoá: phải lên server trước.
     await _writer.flush();
     if (await _writer.hasPendingMention(id)) {
-      throw const AppException(
-        'Còn giao dịch của danh mục này chưa gửi lên được. Hãy kiểm tra mạng rồi thử lại.',
+      throw AppException(
+        appText.categoryPendingSync,
       );
     }
 

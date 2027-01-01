@@ -70,3 +70,7 @@ export function monthDays({ year, month }: Pick<Month, "year" | "month">) {
     days: Array.from({ length: count }, (_, index) => `${monthKey({ year, month })}-${String(index + 1).padStart(2, "0")}`),
   }
 }
+
+/** Trình duyệt kiểu Mỹ viết tháng trước ngày. */
+export const isMonthFirst = () =>
+  new Intl.DateTimeFormat(navigator.language).formatToParts().find((part) => part.type !== "literal")?.type === "month"

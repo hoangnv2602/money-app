@@ -12,6 +12,7 @@ import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/requests/update_customer_request.dart';
 import '../datasources/auth_remote_datasource.dart';
+import '../../../../core/locale/app_text.dart';
 
 /// Auth repository implementation with offline-first approach
 class AuthRepositoryImpl implements AuthRepository {
@@ -88,8 +89,8 @@ class AuthRepositoryImpl implements AuthRepository {
     // `GoogleSignIn` ném lỗi native khó hiểu khi thiếu clientId trên web — chặn sớm
     // bằng thông điệp tiếng Việt rõ ràng thay vì để lỗi đó lọt ra ngoài.
     if (kIsWeb && !GoogleSignInWebClientId.isConfigured) {
-      throw const AppException(
-        'Đăng nhập Google chưa được cấu hình trên nền tảng web.',
+      throw AppException(
+        appText.googleNotConfigured,
       );
     }
 
@@ -106,7 +107,7 @@ class AuthRepositoryImpl implements AuthRepository {
     final idToken = (await account.authentication).idToken;
     if (idToken == null) {
       throw StateError(
-        'Google không trả về idToken — không xác thực được với server.',
+        appText.googleNoToken,
       );
     }
 

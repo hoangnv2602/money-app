@@ -4,6 +4,7 @@ import 'import_row.dart';
 import 'import_table.dart';
 import 'table_reader.dart';
 import 'xlsx_reader.dart';
+import '../../../core/locale/app_text.dart';
 
 /// Đọc từng dòng của bảng. Dòng hỏng thì báo lại chứ không bỏ qua im lặng.
 class ImportRowParser {
@@ -43,19 +44,19 @@ class ImportRowParser {
       // Dòng tổng cộng ở cuối file: không ngày, không báo lỗi làm người dùng hoang mang.
       if (date == null && _isSummary(row)) continue;
       if (date == null) {
-        issues.add(ImportIssue(line, 'Không đọc được ngày'));
+        issues.add(ImportIssue(line, appText.importBadDate));
         continue;
       }
       if (signed == null) {
-        issues.add(ImportIssue(line, 'Không đọc được số tiền'));
+        issues.add(ImportIssue(line, appText.importBadAmount));
         continue;
       }
       if (signed == 0) {
-        issues.add(ImportIssue(line, 'Số tiền bằng 0'));
+        issues.add(ImportIssue(line, appText.importZeroAmount));
         continue;
       }
       if (signed.abs() > _maxAmount) {
-        issues.add(ImportIssue(line, 'Số tiền quá lớn'));
+        issues.add(ImportIssue(line, appText.importAmountTooLarge));
         continue;
       }
 

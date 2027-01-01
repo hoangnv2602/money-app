@@ -49,7 +49,7 @@ ai biết. Với request model thì chỗ đó là lỗi biên dịch.
 Trường nào `null` trong request `Update*` nghĩa là **không đổi**, nên `toJson()` bỏ hẳn khoá đó
 ra khỏi payload.
 
-## Lỗi: chỉ có một kiểu, và thông điệp luôn là tiếng Việt
+## Lỗi: chỉ có một kiểu, và thông điệp hiện thẳng cho người dùng được
 
 `ApiService` quy mọi `DioException` về `AppException` (`core/errors/app_exception.dart`), lấy
 `error.message` tiếng Việt mà API trả sẵn trong lớp vỏ. Cubit emit `AppException.from(e).message`,
@@ -84,7 +84,12 @@ và nhận 400 từ mọi endpoint.
 
 ## Quy ước giao diện
 
-- Chữ hiển thị: **tiếng Việt**, kể cả state rỗng và thông điệp lỗi.
+- Chữ hiển thị: đặt trong `lib/l10n/app_vi.arb` và `app_en.arb`, kể cả state rỗng và thông điệp lỗi, đừng viết cứng
+  trong code (`test/english_text_test.dart` bắt lỗi này). Không có `BuildContext` thì dùng `appText`.
+- Tên danh mục, gói, loại tiền có sẵn do server trả bằng tiếng Việt và là khoá để ghi nhanh, nhập file, sổ nợ tìm đúng
+  danh mục. Hiện ra thì dùng `category.label` hoặc `systemName(...)`, so sánh thì dùng `category.name`.
+- Mặc định theo vùng (ngôn ngữ, loại tiền, kiểu ngày, kiểu số, đầu tuần) lấy từ `DeviceLocale`. Test luôn chạy như máy
+  ở Việt Nam (`test/flutter_test_config.dart`).
 - Tiền: `NumberFormat.decimalPattern()` + đơn vị theo `wallet.currency` (`₫` cho VND, còn lại ghi mã
   tiền tệ). Đừng gắn cứng `₫`.
 - Danh sách dài: hiện vài dòng rồi cho `showModalBottomSheet` xem đủ, đừng để thẻ dài vô hạn.
@@ -249,7 +254,8 @@ mỗi lượt đồng bộ.
 `features/quick_entry/` đọc câu "cà phê 35k hôm qua" ngay tại máy, không gọi mạng. Nó nhận ra danh mục
 có sẵn bằng **tên** (`CategoryGuesser._keywords`, và "Thu nợ"/"Trả nợ" ở sổ nợ), nên đổi tên danh mục hệ
 thống bên `api/` thì phải đổi theo ở đây, không thì nó thôi đoán mà không báo gì.
-Bản web có bản sao ở `web-app/src/modules/transactions/` (`quickEntry.ts`, `guessCategory.ts`), cùng bộ câu thử.
+Đọc cả câu tiếng Anh ("coffee $4.50 yesterday", "lent Ann 20"). Bản web có bản sao ở `web-app/src/modules/transactions/`
+(`quickEntry.ts`, `guessCategory.ts`) và `shared/utils/systemNames.ts`, cùng bộ câu thử.
 
 ## Sự kiện và chế độ du lịch
 

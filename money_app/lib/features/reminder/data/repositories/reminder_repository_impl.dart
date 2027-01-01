@@ -12,6 +12,7 @@ import '../datasources/reminder_remote_datasource.dart';
 import '../services/reminder_notification_scheduler.dart';
 import '../../domain/requests/create_reminder_request.dart';
 import '../../domain/requests/update_reminder_request.dart';
+import '../../../../core/locale/app_text.dart';
 
 class ReminderRepositoryImpl implements ReminderRepository {
   static const _type = 'reminder';
@@ -78,7 +79,7 @@ class ReminderRepositoryImpl implements ReminderRepository {
         online: () => _remoteDataSource.updateReminder(id, request),
         offline: () async {
           final current = await _cache.find(_type, id);
-          if (current == null) throw const AppException('Không tìm thấy nhắc nhở.');
+          if (current == null) throw AppException(appText.reminderNotFound);
           return _saveLocally(Reminder.fromJson({...current, ...request.toJson()}));
         },
       );

@@ -1,5 +1,6 @@
 import '../../../core/utils/vietnamese_text.dart';
 import 'import_field.dart';
+import '../../../core/locale/app_text.dart';
 
 /// Bảng đã biết dòng tiêu đề nằm đâu và cột nào là gì.
 class ImportTable {
@@ -42,7 +43,7 @@ class ImportTable {
         for (var i = 0; i < width; i++)
           i < header.length && '${header[i] ?? ''}'.trim().isNotEmpty
               ? '${header[i]}'.trim()
-              : 'Cột ${i + 1}',
+              : appText.importColumn(i + 1),
       ],
       rows: table.sublist(headerIndex + 1),
       firstLine: headerIndex + 2,

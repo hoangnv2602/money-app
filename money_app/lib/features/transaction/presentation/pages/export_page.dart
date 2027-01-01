@@ -66,7 +66,7 @@ class _ExportPageState extends State<ExportPage> {
       if (!mounted) return;
       setState(() {
         _wallets = wallets;
-        _categoryNames = {for (final c in categories) c.id: c.name};
+        _categoryNames = {for (final c in categories) c.id: c.label};
         _transactions = transactions;
         _offline = offline;
       });

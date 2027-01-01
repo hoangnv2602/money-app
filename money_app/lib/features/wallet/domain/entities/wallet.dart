@@ -1,16 +1,17 @@
 import 'package:equatable/equatable.dart';
 import '../../../../core/utils/calendar_date.dart';
+import '../../../../core/locale/app_text.dart';
 
 /// Khớp với WalletType của API: 1=Cash, 2=Bank, 3=EWallet, 4=Savings, 5=Credit.
 enum WalletType { cash, bank, eWallet, savings, credit }
 
 extension WalletTypeExtension on WalletType {
   String get displayName => switch (this) {
-        WalletType.cash => 'Tiền mặt',
-        WalletType.bank => 'Tài khoản ngân hàng',
-        WalletType.eWallet => 'Ví điện tử',
-        WalletType.savings => 'Ví tiết kiệm',
-        WalletType.credit => 'Thẻ tín dụng',
+        WalletType.cash => appText.walletTypeCash,
+        WalletType.bank => appText.walletTypeBankLabel,
+        WalletType.eWallet => appText.walletTypeEWallet,
+        WalletType.savings => appText.walletTypeSavingsLabel,
+        WalletType.credit => appText.walletTypeCredit,
       };
 
   int get apiValue => switch (this) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/settings/date_format_cubit.dart';
 import '../../../core/finance/finance_service.dart';
 import '../../wallet/domain/services/wallet_categories.dart';
 import '../../../core/di/injection.dart';
@@ -132,6 +133,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
         _controller.text,
         now: DateTime.now(),
         currency: _wallet?.currency ?? FinanceService.defaultCurrency,
+        monthFirst: sl<DateFormatCubit>().state == AppDatePattern.mdySlash,
       );
 
   List<Category> get _usableCategories => _categories.usableIn(_wallet);
@@ -184,7 +186,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
       await sl<TransactionRepository>().createTransaction(CreateTransactionRequest(
         walletId: wallet.id,
         categoryId: category.id,
-        description: category.name,
+        description: category.label,
         amount: entry.amount,
         transactionType: category.type,
         transactionDate: entry.date,
@@ -295,7 +297,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                   FormFieldRow(
                     icon: Icons.category_outlined,
                     label: l10n.category,
-                    value: category?.name ?? l10n.chooseCategory,
+                    value: category?.label ?? l10n.chooseCategory,
                     valueColor: category == null ? AppTheme.errorColor : null,
                     onTap: () => _pickCategory(category),
                   ),

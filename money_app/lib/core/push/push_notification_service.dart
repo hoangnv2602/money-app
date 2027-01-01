@@ -14,6 +14,7 @@ import '../device/device_identity.dart';
 import '../di/injection.dart';
 import '../utils/app_log.dart';
 import '../../firebase_options.dart';
+import '../locale/app_text.dart';
 
 /// Chạy ở isolate riêng khi app bị đóng/nền — không đụng tới GetIt vì DI chưa init ở đây,
 /// chỉ log lại để biết push có tới hay không.
@@ -158,10 +159,10 @@ class PushNotificationService {
     final notification = message.notification;
     if (notification == null) return;
 
-    const details = NotificationDetails(
+    final details = NotificationDetails(
       android: AndroidNotificationDetails(
         'default_channel',
-        'Thông báo',
+        appText.notificationChannel,
         importance: Importance.high,
         priority: Priority.high,
       ),

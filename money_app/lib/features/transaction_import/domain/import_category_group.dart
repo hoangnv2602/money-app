@@ -1,5 +1,6 @@
 import '../../../core/utils/vietnamese_text.dart';
 import '../../category/domain/entities/category.dart';
+import '../../../core/locale/app_text.dart';
 
 /// Các dòng cùng một tên danh mục lạ và cùng chiều tiền, xếp chung một chỗ.
 class ImportCategoryGroup {
@@ -18,7 +19,7 @@ class ImportCategoryGroup {
     required this.category,
   });
 
-  String get newName => name.isEmpty ? 'Chưa phân loại' : name;
+  String get newName => name.isEmpty ? appText.uncategorized : name;
 
   static String keyOf(String name, bool isOutgoing) => 
       '${isOutgoing ? '-' : '+'}${VietnameseText.fold(name.trim())}';

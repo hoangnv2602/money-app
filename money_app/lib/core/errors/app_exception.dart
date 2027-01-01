@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../features/device/domain/entities/customer_device.dart';
+import '../locale/app_text.dart';
 
 /// Lỗi duy nhất mà tầng data ném ra, và `message` luôn là tiếng Việt hiển thị
 /// thẳng cho người dùng được.
@@ -27,7 +28,7 @@ class AppException implements Exception {
   factory AppException.from(Object error) => switch (error) {
         AppException e => e,
         DioException e => AppException._fromDio(e),
-        _ => const AppException('Đã xảy ra lỗi không mong muốn. Vui lòng thử lại.'),
+        _ => AppException(appText.errorUnexpected),
       };
 
   /// Mã lỗi báo tài khoản đã dùng hết số thiết bị của gói.
@@ -49,7 +50,7 @@ class AppException implements Exception {
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
         return AppException(
-          'Kết nối tới máy chủ quá lâu. Kiểm tra mạng rồi thử lại.',
+          appText.errorTimeout,
           statusCode: status,
           isOffline: true,
         );
@@ -57,14 +58,14 @@ class AppException implements Exception {
       case DioExceptionType.transformTimeout:
       case DioExceptionType.unknown:
         return AppException(
-          'Không kết nối được tới máy chủ. Kiểm tra mạng rồi thử lại.',
+          appText.errorOffline,
           statusCode: status,
           isOffline: true,
         );
       case DioExceptionType.cancel:
-        return AppException('Yêu cầu đã bị huỷ.', statusCode: status);
+        return AppException(appText.errorCancelled, statusCode: status);
       case DioExceptionType.badCertificate:
-        return AppException('Kết nối tới máy chủ không an toàn.', statusCode: status);
+        return AppException(appText.errorInsecure, statusCode: status);
       case DioExceptionType.badResponse:
         break;
     }
@@ -85,7 +86,7 @@ class AppException implements Exception {
           return DeviceLimitException(
             message is String && message.isNotEmpty
                 ? message
-                : 'Bạn đã dùng hết số thiết bị của gói.',
+                : appText.errorDeviceLimit,
             statusCode: status,
             maxDevices: apiError['maxDevices'] as int? ?? 0,
             devices: ((apiError['devices'] as List<dynamic>?) ?? const [])
@@ -104,12 +105,12 @@ class AppException implements Exception {
   }
 
   static String _fallbackFor(int? status) => switch (status) {
-        400 => 'Dữ liệu gửi lên không hợp lệ.',
-        401 => 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
-        403 => 'Bạn không có quyền thực hiện thao tác này.',
-        404 => 'Không tìm thấy dữ liệu.',
-        409 => 'Dữ liệu đã tồn tại.',
-        _ => 'Máy chủ đang gặp sự cố. Vui lòng thử lại sau.',
+        400 => appText.errorBadRequest,
+        401 => appText.errorSessionExpired,
+        403 => appText.errorForbidden,
+        404 => appText.errorNotFound,
+        409 => appText.errorConflict,
+        _ => appText.errorServer,
       };
 
   /// Trả về `message` để bất kỳ chỗ nào còn nội suy lỗi vào chuỗi cũng ra

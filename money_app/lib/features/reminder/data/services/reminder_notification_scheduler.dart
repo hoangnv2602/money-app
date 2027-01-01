@@ -6,6 +6,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../../../../core/utils/app_log.dart';
 import '../../domain/entities/reminder.dart';
+import '../../../../core/locale/app_text.dart';
 
 /// Phần của plugin mà bộ đặt lịch cần, tách ra để test không phải chạm tới máy thật.
 abstract class ReminderAlarms {
@@ -131,10 +132,10 @@ class LocalReminderAlarms implements ReminderAlarms {
       body: body,
       // Mốc UTC là đúng một thời điểm tuyệt đối, khỏi phải nạp dữ liệu múi giờ của máy.
       scheduledDate: tz.TZDateTime.from(at, tz.UTC),
-      notificationDetails: const NotificationDetails(
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           'reminders',
-          'Nhắc nhở',
+          appText.reminders,
           importance: Importance.high,
           priority: Priority.high,
         ),

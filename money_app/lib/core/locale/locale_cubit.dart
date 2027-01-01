@@ -3,9 +3,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/app_constants.dart';
 import '../cubit/safe_cubit.dart';
+import 'device_locale.dart';
 
-/// Ngôn ngữ hiện tại của app. Không có lựa chọn "theo hệ điều hành" — người dùng chưa
-/// từng tự chọn thì mặc định Tiếng Việt, ngôn ngữ chính của app.
+/// Ngôn ngữ hiện tại của app. Người dùng chưa tự chọn thì theo máy: máy tiếng Việt ra tiếng Việt,
+/// mọi ngôn ngữ khác ra tiếng Anh.
 ///
 /// Đây là cubit ở cấp app (đăng ký singleton, sống suốt vòng đời app), không phải cubit
 /// theo màn hình như phần lớn cubit khác — đổi ngôn ngữ phải áp dụng ngay cho mọi màn
@@ -17,7 +18,7 @@ class LocaleCubit extends SafeCubit<Locale> {
 
   static Locale _readSaved(SharedPreferences prefs) {
     final code = prefs.getString(StorageKeys.languageCode);
-    return Locale(code ?? 'vi');
+    return Locale(code ?? (DeviceLocale.current.languageCode == 'vi' ? 'vi' : 'en'));
   }
 
   Future<void> setLocale(Locale locale) async {

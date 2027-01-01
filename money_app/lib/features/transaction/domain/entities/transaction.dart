@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/calendar_date.dart';
+import '../../../../core/locale/app_text.dart';
+import '../../../../core/locale/system_names.dart';
 
 /// Khớp với TransactionType phía API. transferOut/transferIn là hai vế của một lần
 /// chuyển tiền giữa hai ví — bị loại khỏi mọi thống kê thu/chi. adjustmentIncrease/
@@ -65,20 +67,20 @@ extension TransactionTypeExtension on TransactionType {
   String get displayName {
     switch (this) {
       case TransactionType.income:
-        return 'Thu nhập';
+        return appText.filterIncome;
       case TransactionType.expense:
-        return 'Chi tiêu';
+        return appText.filterExpense;
       case TransactionType.debt:
-        return 'Vay/Nợ';
+        return appText.typeDebt;
       case TransactionType.transferOut:
-        return 'Chuyển đi';
+        return appText.typeTransferOut;
       case TransactionType.transferIn:
-        return 'Nhận về';
+        return appText.typeTransferIn;
       case TransactionType.debtOut:
-        return 'Vay/Nợ';
+        return appText.typeDebt;
       case TransactionType.adjustmentIncrease:
       case TransactionType.adjustmentDecrease:
-        return 'Điều chỉnh số dư';
+        return appText.balanceAdjustmentRow;
     }
   }
 
@@ -258,15 +260,15 @@ class Transaction extends Equatable {
   /// nên dòng cũ trong máy cũng hiện đúng, không cần vá dữ liệu.
   String get title {
     if (isTransfer) {
-      return type == TransactionType.transferOut ? 'Chuyển tiền' : 'Nhận tiền';
+      return type == TransactionType.transferOut ? appText.transfer : appText.transferInTitle;
     }
 
-    if (isAdjustment) return 'Điều chỉnh số dư';
+    if (isAdjustment) return appText.balanceAdjustmentRow;
 
     final name = categoryName?.trim();
-    if (name != null && name.isNotEmpty) return name;
+    if (name != null && name.isNotEmpty) return systemName(name);
 
-    return description.isEmpty ? 'Giao dịch' : description;
+    return description.isEmpty ? appText.navTransactionSingular : description;
   }
 
   /// Dòng phụ: ghi chú người dùng gõ. Null khi không có gì để nói thêm.
@@ -283,7 +285,7 @@ class Transaction extends Equatable {
       final counter = counterWalletName?.trim();
       final parts = [
         if (counter != null && counter.isNotEmpty)
-          type == TransactionType.transferOut ? 'Đến $counter' : 'Từ $counter',
+          type == TransactionType.transferOut ? appText.transferTo(counter) : appText.transferFrom(counter),
         if (note?.trim().isNotEmpty ?? false) note!.trim(),
       ];
 

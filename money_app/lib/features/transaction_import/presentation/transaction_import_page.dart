@@ -34,6 +34,7 @@ import '../domain/import_table.dart';
 import '../domain/planned_transaction.dart';
 import '../domain/table_reader.dart';
 import '../domain/transaction_import_repository.dart';
+import '../../../core/locale/app_text.dart';
 
 /// Tên và nội dung file người dùng đã chọn.
 typedef PickedFile = ({String name, Uint8List bytes});
@@ -239,7 +240,7 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
       walletId: t.walletId,
       categoryId: category?.id,
       description:
-          category?.name ??
+          category?.label ??
           (row.kind == ImportKind.transfer ? l10n.transfer : l10n.balanceAdjustmentTitle),
       amount: row.amount,
       transactionType: t.type.value,
@@ -268,7 +269,7 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
               .map((t) => t.row.date)
               .reduce((a, b) => a.isBefore(b) ? a : b)
               .subtract(const Duration(minutes: 1)),
-          note: 'Bù số dư khi nhập từ file',
+          note: appText.importBalanceNote,
         ),
   ];
 
@@ -562,7 +563,7 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
                   group.name.isEmpty ? l10n.importCategoryUnnamed : group.name,
                   group.count,
                 ),
-                value: group.category?.name ?? l10n.importCategoryNew(group.newName),
+                value: group.category?.label ?? l10n.importCategoryNew(group.newName),
                 onTap: _busy ? null : () => _pickCategory(group),
               ),
             ],
@@ -632,7 +633,7 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
   Widget _buildSample(PlannedTransaction t) {
     final wallet = _wallets.firstWhere((w) => w.id == t.walletId);
     final group = _plan!.categoryGroups.where((g) => g.key == t.newCategoryKey).firstOrNull;
-    final title = t.category?.name ?? group?.newName ?? t.type.displayName;
+    final title = t.category?.label ?? group?.newName ?? t.type.displayName;
     final amount = AppMoneyFormat.currency(t.row.amount, wallet.currency);
 
     return Padding(

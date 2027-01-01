@@ -248,7 +248,7 @@ class _TransactionSearchPageState extends State<TransactionSearchPage> {
                       _buildChoice(
                         icon: Icons.category_outlined,
                         label: l10n.category,
-                        value: _category?.name,
+                        value: _category?.label,
                         empty: l10n.allCategoriesOption,
                         onTap: _pickCategory,
                         onClear: () => _category = null,

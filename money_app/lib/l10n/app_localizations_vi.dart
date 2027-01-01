@@ -3180,4 +3180,242 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get bankNeedsWallet => 'Bạn cần có một ví VND để ghi khoản này.';
+
+  @override
+  String get errorUnexpected =>
+      'Đã xảy ra lỗi không mong muốn. Vui lòng thử lại.';
+
+  @override
+  String get errorTimeout =>
+      'Kết nối tới máy chủ quá lâu. Kiểm tra mạng rồi thử lại.';
+
+  @override
+  String get errorOffline =>
+      'Không kết nối được tới máy chủ. Kiểm tra mạng rồi thử lại.';
+
+  @override
+  String get errorCancelled => 'Yêu cầu đã bị huỷ.';
+
+  @override
+  String get errorInsecure => 'Kết nối tới máy chủ không an toàn.';
+
+  @override
+  String get errorDeviceLimit => 'Bạn đã dùng hết số thiết bị của gói.';
+
+  @override
+  String get errorBadRequest => 'Dữ liệu gửi lên không hợp lệ.';
+
+  @override
+  String get errorSessionExpired =>
+      'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+
+  @override
+  String get errorForbidden => 'Bạn không có quyền thực hiện thao tác này.';
+
+  @override
+  String get errorNotFound => 'Không tìm thấy dữ liệu.';
+
+  @override
+  String get errorConflict => 'Dữ liệu đã tồn tại.';
+
+  @override
+  String get errorServer => 'Máy chủ đang gặp sự cố. Vui lòng thử lại sau.';
+
+  @override
+  String get typeDebt => 'Vay/Nợ';
+
+  @override
+  String get typeTransferOut => 'Chuyển đi';
+
+  @override
+  String get typeTransferIn => 'Nhận về';
+
+  @override
+  String get transferInTitle => 'Nhận tiền';
+
+  @override
+  String transferTo(String wallet) {
+    return 'Đến $wallet';
+  }
+
+  @override
+  String transferFrom(String wallet) {
+    return 'Từ $wallet';
+  }
+
+  @override
+  String get periodFuture => 'Tương lai';
+
+  @override
+  String get periodThisQuarter => 'Quý này';
+
+  @override
+  String get periodLastQuarter => 'Quý trước';
+
+  @override
+  String get periodLastYear => 'Năm trước';
+
+  @override
+  String get modeDay => 'Theo ngày';
+
+  @override
+  String get modeWeek => 'Theo tuần';
+
+  @override
+  String get modeMonth => 'Theo tháng';
+
+  @override
+  String get modeQuarter => 'Theo quý';
+
+  @override
+  String get modeYear => 'Theo năm';
+
+  @override
+  String get modeCustom => 'Khoảng thời gian tuỳ chọn';
+
+  @override
+  String get periodAll => 'Tất cả';
+
+  @override
+  String get freqDaily => 'Hàng ngày';
+
+  @override
+  String get freqWeekly => 'Hàng tuần';
+
+  @override
+  String get freqBiweekly => 'Hai tuần một lần';
+
+  @override
+  String get freqMonthly => 'Hàng tháng';
+
+  @override
+  String get freqQuarterly => 'Hàng quý';
+
+  @override
+  String get freqYearly => 'Hàng năm';
+
+  @override
+  String get reminderTypeGoal => 'Mục tiêu';
+
+  @override
+  String get unknownDevice => 'Thiết bị không rõ tên';
+
+  @override
+  String daysAgo(int count) {
+    return '$count ngày trước';
+  }
+
+  @override
+  String monthsAgo(int count) {
+    return '$count tháng trước';
+  }
+
+  @override
+  String get walletTypeBankLabel => 'Tài khoản ngân hàng';
+
+  @override
+  String get walletTypeSavingsLabel => 'Ví tiết kiệm';
+
+  @override
+  String get allWalletsScope => 'Mọi ví';
+
+  @override
+  String get transactionsLoadFailed => 'Không tải được giao dịch';
+
+  @override
+  String get notificationChannel => 'Thông báo';
+
+  @override
+  String get csvType => 'Loại giao dịch';
+
+  @override
+  String get csvCurrency => 'Đơn vị tiền';
+
+  @override
+  String get importBadDate => 'Không đọc được ngày';
+
+  @override
+  String get importBadAmount => 'Không đọc được số tiền';
+
+  @override
+  String get importZeroAmount => 'Số tiền bằng 0';
+
+  @override
+  String get importAmountTooLarge => 'Số tiền quá lớn';
+
+  @override
+  String get importEmptyFile => 'File trống.';
+
+  @override
+  String get importFileTooLarge =>
+      'File quá lớn (tối đa 10 MB). Hãy tách thành nhiều file.';
+
+  @override
+  String get importNoData => 'File không có dữ liệu.';
+
+  @override
+  String get importBadEncoding =>
+      'Không đọc được chữ trong file. Hãy lưu lại thành .xlsx hoặc \"CSV UTF-8\".';
+
+  @override
+  String get importOldExcel =>
+      'File Excel đời cũ (.xls) hoặc có đặt mật khẩu thì chưa đọc được. Hãy mở bằng Excel rồi lưu lại thành .xlsx hoặc .csv.';
+
+  @override
+  String get importBadExcel =>
+      'Không đọc được file Excel này. Hãy mở bằng Excel rồi lưu lại.';
+
+  @override
+  String get importExcelTooLarge =>
+      'File Excel quá lớn. Hãy tách thành nhiều file.';
+
+  @override
+  String get importExcelNoData => 'File Excel không có dữ liệu.';
+
+  @override
+  String importColumn(int number) {
+    return 'Cột $number';
+  }
+
+  @override
+  String get uncategorized => 'Chưa phân loại';
+
+  @override
+  String get importBalanceNote => 'Bù số dư khi nhập từ file';
+
+  @override
+  String importWrongCurrency(String from, String to) {
+    return 'Tiền $from không nhập được vào ví $to';
+  }
+
+  @override
+  String get categoryInUse =>
+      'Danh mục đang được dùng nên không xoá được. Bạn có thể ẩn danh mục này thay vì xoá.';
+
+  @override
+  String get categoryPendingSync =>
+      'Còn giao dịch của danh mục này chưa gửi lên được. Hãy kiểm tra mạng rồi thử lại.';
+
+  @override
+  String get googleNotConfigured =>
+      'Đăng nhập Google chưa được cấu hình trên nền tảng web.';
+
+  @override
+  String get googleNoToken =>
+      'Google không trả về idToken — không xác thực được với server.';
+
+  @override
+  String get reminderNotFound => 'Không tìm thấy nhắc nhở.';
+
+  @override
+  String get recurringNeedsWallet => 'Hãy chọn ví cho giao dịch định kỳ.';
+
+  @override
+  String get recurringNotFound => 'Không tìm thấy giao dịch định kỳ.';
+
+  @override
+  String get walletNotFound => 'Không tìm thấy ví trên máy này.';
+
+  @override
+  String get budgetNotFound => 'Không tìm thấy ngân sách trên máy này.';
 }

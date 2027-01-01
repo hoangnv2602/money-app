@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../di/injection.dart';
 import '../settings/week_start_cubit.dart';
 import '../theme/app_theme.dart';
+import '../locale/app_text.dart';
 
 /// Lịch chọn ngày dùng chung cho cả app.
 ///
@@ -51,16 +52,20 @@ class AppDatePickerDialog extends StatefulWidget {
 }
 
 class _AppDatePickerDialogState extends State<AppDatePickerDialog> {
-  /// Nhãn thứ, luôn giữ đúng thứ tự Thứ 2→CN — xoay vòng theo [_firstWeekday] ở
-  /// [_weekdayLabels] bên dưới, đừng đổi mảng này.
-  static const _mondayFirstLabels = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'];
-
   /// Ngày đầu tuần người dùng chọn ở Cài Đặt — mặc định Thứ 2.
   int get _firstWeekday => sl<WeekStartCubit>().state.isoWeekday;
 
   List<String> get _weekdayLabels {
-    final offset = _firstWeekday - DateTime.monday;
-    return [for (var i = 0; i < 7; i++) _mondayFirstLabels[(offset + i) % 7]];
+    final language = Localizations.localeOf(context).languageCode;
+    // 1/1/2024 là thứ Hai.
+    return [
+      for (var i = 0; i < 7; i++)
+        switch (DateTime(2024, 1, _firstWeekday + i)) {
+          final day when language == 'vi' =>
+            day.weekday == DateTime.sunday ? 'CN' : 'Thứ ${day.weekday + 1}',
+          final day => DateFormat('E', language).format(day),
+        },
+    ];
   }
 
   late DateTime _visibleMonth;
@@ -147,7 +152,7 @@ class _AppDatePickerDialogState extends State<AppDatePickerDialog> {
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 20, vertical: 9),
                       child: Text(
-                        'Huỷ',
+                        appText.cancel,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,

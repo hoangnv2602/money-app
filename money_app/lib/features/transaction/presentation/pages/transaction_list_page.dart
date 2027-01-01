@@ -1548,7 +1548,7 @@ class _TransactionListPageState extends State<TransactionListPage>
         }
 
         if (totals.isEmpty) {
-          return _balanceBox(label: l10n.balanceLabel, main: '0 đ', others: const []);
+          return _balanceBox(label: l10n.balanceLabel, main: AppMoneyFormat.currency(0, FinanceService.defaultCurrency), others: const []);
         }
 
         // Loại tiền chính: theo ví mặc định, không có thì lấy loại có nhiều ví nhất.
@@ -1932,7 +1932,7 @@ class _TransactionListPageState extends State<TransactionListPage>
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Center(
         child: Text(
-          l10n.allTransactionsShownCount(state.totalCount),
+          l10n.allTransactionsShownCount(state.transactions.length),
           style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
         ),
       ),

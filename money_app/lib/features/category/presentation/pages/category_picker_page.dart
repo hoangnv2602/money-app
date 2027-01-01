@@ -130,6 +130,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
 
       // Tìm cả theo tên cha và tên nhóm: gõ "ăn uống" phải ra được "Đi chợ" nằm trong nó.
       return c.name.toLowerCase().contains(keyword) ||
+          c.label.toLowerCase().contains(keyword) ||
           (c.parentCategoryName?.toLowerCase().contains(keyword) ?? false) ||
           (c.groupName?.toLowerCase().contains(keyword) ?? false);
     }).toList();
@@ -431,7 +432,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      category.name,
+                      category.label,
                       style: TextStyle(fontSize: 14, color: AppTheme.textPrimary),
                     ),
                   ),
@@ -467,7 +468,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      category.name,
+                      category.label,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -476,7 +477,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
                     ),
                     if (parent != null)
                       Text(
-                        AppLocalizations.of(context)!.includedInParent(parent.name),
+                        AppLocalizations.of(context)!.includedInParent(parent.label),
                         style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                       ),
                   ],

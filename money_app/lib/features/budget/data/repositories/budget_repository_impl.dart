@@ -15,6 +15,7 @@ import '../../domain/requests/update_budget_request.dart';
 import '../../domain/repositories/budget_repository.dart';
 import '../datasources/budget_local_datasource.dart';
 import '../datasources/budget_remote_datasource.dart';
+import '../../../../core/locale/app_text.dart';
 
 /// Đọc từ máy trước, gọi mạng sau.
 ///
@@ -215,7 +216,7 @@ class BudgetRepositoryImpl implements BudgetRepository {
         },
         offline: () async {
           final current = await _localDataSource.getBudget(id);
-          if (current == null) throw const AppException('Không tìm thấy ngân sách trên máy này.');
+          if (current == null) throw AppException(appText.budgetNotFound);
 
           final updated = request.applyTo(current);
           await _localDataSource.saveBudgets([updated], isSynced: false);

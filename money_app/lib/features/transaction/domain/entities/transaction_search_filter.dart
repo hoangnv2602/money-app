@@ -2,6 +2,7 @@ import '../../../../core/utils/vietnamese_text.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import 'transaction.dart';
 import 'transaction_type_filter.dart';
+import '../../../../core/locale/system_names.dart';
 
 /// Điều kiện của màn tìm kiếm nâng cao. Trường để trống là không lọc theo nó.
 class TransactionSearchFilter {
@@ -50,7 +51,7 @@ class TransactionSearchFilter {
     if (needle.isEmpty) return true;
 
     final plain = VietnameseText.fold(needle) == needle;
-    return [tx.description, tx.note, tx.categoryName, tx.walletName, tx.counterparty]
+    return [tx.description, tx.note, tx.categoryName, systemName(tx.categoryName ?? ''), tx.walletName, tx.counterparty]
         .nonNulls
         .map((text) => plain ? VietnameseText.fold(text) : text.toLowerCase())
         .any((text) => text.contains(needle));

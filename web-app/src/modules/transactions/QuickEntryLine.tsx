@@ -4,6 +4,7 @@ import { useState } from "react"
 import type { Category } from "@/modules/categories"
 import { Button } from "@/shared/ui/button"
 import { Field, Input } from "@/shared/ui/field"
+import { isMonthFirst } from "@/shared/utils/month"
 import { parseQuickEntry, type QuickEntry } from "./quickEntry"
 import { useCategoryGuesser } from "./useCategoryGuesser"
 
@@ -22,7 +23,7 @@ export function QuickEntryLine({
 
   const read = () => {
     if (!text.trim()) return
-    const entry = parseQuickEntry(text, new Date(), currency)
+    const entry = parseQuickEntry(text, new Date(), currency, isMonthFirst())
     const category = entry.debtCategory ? categories.find((c) => c.isSystem && c.name === entry.debtCategory) : guess(entry.note)
     onRead(entry, category ?? undefined)
   }

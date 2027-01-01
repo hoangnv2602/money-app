@@ -1,3 +1,5 @@
+import '../../../../core/locale/app_text.dart';
+
 /// Một thiết bị đã đăng nhập. Trùng với `CustomerDeviceDto` bên
 /// api/src/DDD.Application.Contracts/Devices/.
 class CustomerDevice {
@@ -43,12 +45,12 @@ class CustomerDevice {
 
   /// Tên hiển thị, không bao giờ rỗng.
   String get displayName =>
-      (deviceName != null && deviceName!.isNotEmpty) ? deviceName! : 'Thiết bị không rõ tên';
+      (deviceName != null && deviceName!.isNotEmpty) ? deviceName! : appText.unknownDevice;
 
   String get lastSeenLabel => switch (daysSinceLastSeen) {
-        0 => 'Hôm nay',
-        1 => 'Hôm qua',
-        final d when d < 30 => '$d ngày trước',
-        _ => '${(daysSinceLastSeen / 30).floor()} tháng trước',
+        0 => appText.todayShort,
+        1 => appText.yesterdayShort,
+        final d when d < 30 => appText.daysAgo(d),
+        _ => appText.monthsAgo((daysSinceLastSeen / 30).floor()),
       };
 }

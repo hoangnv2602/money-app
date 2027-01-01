@@ -163,8 +163,7 @@ class TransactionCategoryCard extends StatelessWidget {
           TransactionRow(
             transaction: tx,
             currency: group.currency,
-            title: DateFormat('EEEE, d/M/y', Localizations.localeOf(context).languageCode)
-                .format(tx.transactionDate),
+            title: AppDateFormat.weekdayDate(tx.transactionDate, Localizations.localeOf(context).languageCode),
             showIcon: false,
             subtitle: subtitleOf(tx),
             leading: leadingOf?.call(tx),

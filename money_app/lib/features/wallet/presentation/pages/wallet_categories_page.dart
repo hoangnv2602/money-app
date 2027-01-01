@@ -200,7 +200,7 @@ class _WalletCategoriesPageState extends State<WalletCategoriesPage> {
       for (final category in ordered)
         SwitchRow(
           leading: CategoryAvatar(category: category, size: 32),
-          title: category.name,
+          title: category.label,
           indented: ids.contains(category.parentCategoryId),
           value: !_hidden.contains(category.id),
           onChanged: (isOn) =>

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../../../core/locale/system_names.dart';
 
 class Category extends Equatable {
   final String id;
@@ -40,6 +41,9 @@ class Category extends Equatable {
     this.isActive = true,
     this.ownerId,
   });
+
+  /// Tên để hiện ra. [name] là tên gốc, dùng để tìm và so sánh.
+  String get label => isSystem ? systemName(name) : name;
 
   /// Danh mục cấp cao nhất, có thể có danh mục con — khác với "không có cha" đơn
   /// thuần vì còn cần phân biệt với danh mục con khi vẽ cây 2 cấp.

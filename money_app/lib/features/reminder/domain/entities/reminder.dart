@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../../../core/locale/app_text.dart';
 
 /// Lời nhắc của người dùng.
 ///
@@ -61,11 +62,11 @@ class Reminder extends Equatable {
   }
 
   static String typeNameOf(int type) => switch (type) {
-        1 => 'Ngân sách',
-        2 => 'Hoá đơn',
-        3 => 'Mục tiêu',
-        4 => 'Định kỳ',
-        _ => 'Tự đặt',
+        1 => appText.navBudget,
+        2 => appText.typeBill,
+        3 => appText.reminderTypeGoal,
+        4 => appText.recurringShort,
+        _ => appText.typeCustom,
       };
 
   Reminder asOf(DateTime now) => Reminder(

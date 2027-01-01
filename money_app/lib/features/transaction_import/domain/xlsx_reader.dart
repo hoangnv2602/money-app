@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:xml/xml.dart';
+import '../../../core/locale/app_text.dart';
 
 /// Đọc trang tính đầu tiên có dữ liệu của file .xlsx.
 ///
@@ -11,8 +12,8 @@ import 'package:xml/xml.dart';
 class XlsxReader {
   const XlsxReader._();
 
-  static const _unreadable =
-      FormatException('Không đọc được file Excel này. Hãy mở bằng Excel rồi lưu lại.');
+  static FormatException get _unreadable =>
+      FormatException(appText.importBadExcel);
 
   /// File nén vài MB có thể bung ra hàng GB và làm treo máy.
   static const _maxUnpacked = 150 * 1024 * 1024;
@@ -23,7 +24,7 @@ class XlsxReader {
     try {
       final archive = ZipDecoder().decodeBytes(bytes);
       if (archive.files.fold<int>(0, (sum, f) => sum + f.size) > _maxUnpacked) {
-        throw const FormatException('File Excel quá lớn. Hãy tách thành nhiều file.');
+        throw FormatException(appText.importExcelTooLarge);
       }
 
       XmlElement? open(String path) {
@@ -63,7 +64,7 @@ class XlsxReader {
             : _rows(root, shared, dateStyles, starts1904);
         if (rows.isNotEmpty) return rows;
       }
-      throw const FormatException('File Excel không có dữ liệu.');
+      throw FormatException(appText.importExcelNoData);
     } on XmlException {
       throw _unreadable;
     } on ArchiveException {

@@ -5,18 +5,20 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState, type ReactNode } from "react"
 import { useWallets } from "@/modules/wallets"
-import { EditButton } from "@/shared/components/FormDialog"
+import { EditButton, Toggle } from "@/shared/components/FormDialog"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
 import { EventDialog } from "./EventDialog"
-import { eventDates, useEvents, type Event } from "./events.api"
+import { eventDates, isFinished, useEvents, type Event } from "./events.api"
 import { EventTotals } from "./EventsPage"
+import { setTravelEvent, useTravelEvent } from "./travelMode"
 
 /** `children` là danh sách giao dịch, do trang ghép vào: form giao dịch đã cần tới module này. */
 export function EventPage({ id, children }: { id: string; children: ReactNode }) {
   const query = useEvents()
   const { data: wallets } = useWallets()
   const router = useRouter()
+  const travel = useTravelEvent()
   const [editing, setEditing] = useState<Event | null>(null)
 
   return (
@@ -49,6 +51,16 @@ export function EventPage({ id, children }: { id: string; children: ReactNode })
                   </p>
                   <EventTotals eventId={event.id} />
                   <p className="text-xs text-muted">Khoản ghi trước cho những ngày tới chưa tính vào tổng.</p>
+                  {!isFinished(event) && (
+                    <div className="border-t pt-3">
+                      <Toggle
+                        label="Chế độ du lịch"
+                        hint="Giao dịch mới ghi trên trình duyệt này tự vào sự kiện, cho tới khi bạn tắt hoặc sự kiện kết thúc."
+                        checked={travel?.id === event.id}
+                        onChange={(change) => setTravelEvent(change.target.checked ? event.id : null)}
+                      />
+                    </div>
+                  )}
                 </Card>
               </div>
             </>

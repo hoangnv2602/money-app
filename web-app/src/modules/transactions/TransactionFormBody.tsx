@@ -5,7 +5,7 @@ import { useMemo, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { categoryOptions, type Category } from "@/modules/categories"
-import { isFinished, useEvents } from "@/modules/events"
+import { isFinished, useEvents, useTravelEvent } from "@/modules/events"
 import { canWrite, isShared, type Wallet } from "@/modules/wallets"
 import { AmountField } from "@/shared/components/AmountField"
 import { FormLayout, Toggle } from "@/shared/components/FormDialog"
@@ -49,6 +49,9 @@ export function TransactionFormBody({
   const [newId] = useState(() => crypto.randomUUID())
   const [openedAt] = useState(() => (existing ? new Date(existing.transactionDate) : new Date()))
 
+  const travel = useTravelEvent()
+  const travelId = !existing && travel && initialWallet && !isShared(initialWallet) && (!travel.walletId || travel.walletId === initialWallet.id) ? travel.id : ""
+
   const { control, register, handleSubmit, setValue, formState } = useForm<TransactionForm>({
     resolver: zodResolver(transactionSchema),
     defaultValues: {
@@ -61,7 +64,7 @@ export function TransactionFormBody({
       counterparty: existing?.counterparty ?? draft?.counterparty ?? "",
       dueDate: existing?.dueDate?.slice(0, 10) ?? "",
       excludeFromReport: existing?.excludeFromReport ?? false,
-      eventId: existing?.eventId ?? "",
+      eventId: existing?.eventId ?? travelId,
     },
   })
   const { errors, isDirty } = formState
@@ -218,6 +221,9 @@ export function TransactionFormBody({
               </Select>
             )}
           </Field>
+        )}
+        {!existing && !!travelId && eventId === travelId && (
+          <p className="text-xs text-muted">Chế độ du lịch đang bật nên khoản này tự vào sự kiện “{travel?.name}”.</p>
         )}
 
         <Field label="Ghi chú">{(props) => <Input {...props} {...register("note")} />}</Field>

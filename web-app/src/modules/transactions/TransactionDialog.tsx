@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react"
 import { useCategories } from "@/modules/categories"
+import { useEvents } from "@/modules/events"
 import { canWrite, isShared, useWallets, type Wallet } from "@/modules/wallets"
 import { LoadError, Skeleton } from "@/shared/components/states"
 import { FormDialog } from "@/shared/components/FormDialog"
@@ -62,6 +63,8 @@ export function TransactionDialogProvider({ children }: { children: ReactNode })
   const [target, setTarget] = useState<Target | null>(null)
   const walletQuery = useWallets()
   const categoryQuery = useCategories()
+  // Form điền sẵn sự kiện của chế độ du lịch lúc mở, nên phải chờ danh sách sự kiện về.
+  const eventsPending = useEvents().isPending
 
   const open = useCallback((next: Omit<Target, "key">) => {
     setTarget({ key: Date.now(), ...next })
@@ -86,7 +89,7 @@ export function TransactionDialogProvider({ children }: { children: ReactNode })
       {children}
       {target && (
         <FormDialog key={target.key} onClose={close} title={!tx ? (target.draft?.title ?? "Thêm giao dịch") : readOnly ? titleOf(tx) : "Sửa giao dịch"}>
-        {wallets && categories ? (
+        {wallets && categories && !eventsPending ? (
           readOnly && tx && wallet ? (
             <Detail tx={tx} wallet={wallet} onDone={close} />
           ) : (

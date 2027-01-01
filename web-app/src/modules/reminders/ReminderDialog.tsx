@@ -10,6 +10,7 @@ import { isShared, useWallets } from "@/modules/wallets"
 import { DeleteButton, FormDialog, FormLayout } from "@/shared/components/FormDialog"
 import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
+import { useMonthStart } from "@/shared/lib/monthStart"
 import { currentMonth, dayKey } from "@/shared/utils/month"
 import { ReminderType, useCreateReminder, useDeleteReminder, useUpdateReminder, type Reminder } from "./reminders.api"
 
@@ -61,7 +62,7 @@ export function ReminderDialog({
   const save = existing ? update : create
   const [id] = useState(() => crypto.randomUUID())
   const [openedAt] = useState(() => (existing ? new Date(existing.remindAt) : defaultTime(initialDay)))
-  const { data: budgets } = useBudgets(currentMonth())
+  const { data: budgets } = useBudgets(currentMonth(useMonthStart()))
   const { data: wallets } = useWallets()
 
   const { control, register, handleSubmit, setValue, formState } = useForm({

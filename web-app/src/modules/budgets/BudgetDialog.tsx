@@ -14,7 +14,7 @@ import { useSessionUser } from "@/shared/lib/session"
 import { TransactionType } from "@/shared/lib/transactionType"
 import { Field, Input } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
-import { currentMonth, dayKey, monthKey, type Month } from "@/shared/utils/month"
+import { dayInMonth, type Month } from "@/shared/utils/month"
 import { periodLabel, PeriodType, shiftPeriod } from "@/shared/utils/period"
 import { useCreateBudget, useDeleteBudget, useUpdateBudget, budgetName, type Budget } from "./budgets.api"
 
@@ -96,7 +96,7 @@ export function BudgetDialog({ existing, month, onClose }: { existing?: Budget; 
       categoryIds: existing?.categoryId ? [existing.categoryId, ...(existing.extraCategoryIds ?? [])] : [],
       amount: existing ? String(existing.amount) : "",
       type: String(existing?.periodType ?? PeriodType.Month),
-      reference: monthKey(month) === monthKey(currentMonth()) ? dayKey(new Date()) : `${monthKey(month)}-15`,
+      reference: dayInMonth(month),
       start: existing?.startDate.slice(0, 10) ?? "",
       end: existing?.endDate.slice(0, 10) ?? "",
       isRecurring: existing?.isRecurring ?? false,
@@ -145,6 +145,7 @@ export function BudgetDialog({ existing, month, onClose }: { existing?: Budget; 
         periodType: Number(form.type),
         referenceDate: custom ? undefined : utcDay(form.reference),
         startDate: custom ? utcDay(form.start) : undefined,
+        monthStartDay: month.startDay,
         endDate: custom ? utcDay(form.end) : undefined,
         isRecurring: form.isRecurring,
       },
@@ -156,7 +157,7 @@ export function BudgetDialog({ existing, month, onClose }: { existing?: Budget; 
   const clearError = () => save.reset()
   const move = (by: number) => {
     clearError()
-    setValue("reference", shiftPeriod(Number(type), reference, by), { shouldDirty: true })
+    setValue("reference", shiftPeriod(Number(type), reference, by, month.startDay), { shouldDirty: true })
   }
 
   return (
@@ -214,7 +215,7 @@ export function BudgetDialog({ existing, month, onClose }: { existing?: Budget; 
                   <ChevronLeft className="size-4" />
                 </button>
                 <span aria-live="polite" className="text-sm font-bold">
-                  {periodLabel(Number(type), reference)}
+                  {periodLabel(Number(type), reference, month.startDay)}
                 </span>
                 <button type="button" aria-label="Kỳ sau" className="rounded-lg p-2.5 hover:bg-subtle" onClick={() => move(1)}>
                   <ChevronRight className="size-4" />

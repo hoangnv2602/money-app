@@ -76,12 +76,26 @@ public class TransactionController : ControllerBase
     public async Task<ActionResult<TransactionOverviewDto>> GetOverview(
         [FromQuery] int? month,
         [FromQuery] int? year,
-        [FromQuery] Guid? walletId)
-    {
-        var now = DateTime.UtcNow;
-        return Ok(await _transactionService.GetOverviewAsync(
-            month ?? now.Month, year ?? now.Year, walletId));
-    }
+        [FromQuery] Guid? walletId,
+        [FromQuery] int monthStartDay = 1) =>
+        Ok(await _transactionService.GetOverviewAsync(month, year, walletId, monthStartDay));
+
+    /// <summary>Mọi giao dịch trong phạm vi, không phân trang: client tự dựng file và dò khoản trùng.</summary>
+    [HttpGet("export")]
+    public async Task<ActionResult<List<TransactionDto>>> Export(
+        [FromQuery] Guid? walletId,
+        [FromQuery] DateTime? startDate,
+        [FromQuery] DateTime? endDate) =>
+        Ok(await _transactionService.ExportAsync(walletId, startDate, endDate));
+
+    /// <summary>Ghi nhiều giao dịch đọc từ file trong một lần, trả về số khoản vừa ghi.</summary>
+    [HttpPost("import")]
+    public async Task<ActionResult<int>> Import([FromBody] List<CreateTransactionRequest> requests) =>
+        Ok(await _transactionService.ImportAsync(requests));
+
+    [HttpPost("import/undo")]
+    public async Task<ActionResult<int>> UndoImport([FromBody] List<Guid> ids) =>
+        Ok(await _transactionService.UndoImportAsync(ids));
 
     /// <summary>Tìm trong toàn bộ lịch sử theo nhiều điều kiện.</summary>
     [HttpGet("search")]

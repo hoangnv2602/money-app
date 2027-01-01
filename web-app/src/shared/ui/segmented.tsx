@@ -7,11 +7,14 @@ export function Segmented({
   options,
   value,
   field,
+  onSelect,
 }: {
   label: string
   options: { value: string; label: string }[]
   value: string
-  field: UseFormRegisterReturn
+  /** Dùng trong form; ngoài form thì truyền `onSelect`. */
+  field?: UseFormRegisterReturn
+  onSelect?: (value: string) => void
 }) {
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1 rounded-xl bg-subtle p-1">
@@ -23,7 +26,12 @@ export function Segmented({
             value === option.value ? "bg-primary text-white" : "text-muted",
           )}
         >
-          <input type="radio" value={option.value} className="sr-only" {...field} />
+          <input
+            type="radio"
+            value={option.value}
+            className="sr-only"
+            {...(field ?? { name: label, checked: value === option.value, onChange: () => onSelect?.(option.value) })}
+          />
           {option.label}
         </label>
       ))}

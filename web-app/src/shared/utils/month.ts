@@ -1,35 +1,53 @@
-/** Tháng đang xem, viết trên địa chỉ trang dạng "2026-12". `month` từ 1 tới 12. */
+/**
+ * Tháng đang xem, viết trên địa chỉ trang dạng "2026-12". `month` từ 1 tới 12.
+ *
+ * `startDay` đi kèm trong tháng chứ không để riêng: chỗ nào cầm tháng là cầm luôn ngày bắt đầu, không thể
+ * quên. Tháng gọi tên theo ngày đầu: 25/12 - 24/1 là tháng 12.
+ */
 export interface Month {
   year: number
   month: number
+  startDay: number
 }
 
-export function currentMonth(now = new Date()): Month {
-  return { year: now.getFullYear(), month: now.getMonth() + 1 }
-}
+/** Tháng nào cũng có ngày 28; từ 29 trở đi thì tháng 2 không có. */
+export const MAX_START_DAY = 28
 
-export function parseMonth(text: string | null, now = new Date()): Month {
+const monthOf = (date: Date, startDay: number): Month => ({ year: date.getFullYear(), month: date.getMonth() + 1, startDay })
+
+export const currentMonth = (startDay: number, now = new Date()): Month =>
+  monthOf(new Date(now.getFullYear(), now.getMonth() - (now.getDate() < startDay ? 1 : 0), 1), startDay)
+
+export function parseMonth(text: string | null, startDay: number, now = new Date()): Month {
   const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(text ?? "")
-  return match ? { year: Number(match[1]), month: Number(match[2]) } : currentMonth(now)
+  return match ? { year: Number(match[1]), month: Number(match[2]), startDay } : currentMonth(startDay, now)
 }
 
-export const monthKey = ({ year, month }: Month) => `${year}-${String(month).padStart(2, "0")}`
+export const monthKey = ({ year, month }: Pick<Month, "year" | "month">) => `${year}-${String(month).padStart(2, "0")}`
 
-export function shiftMonth({ year, month }: Month, by: number): Month {
-  const date = new Date(year, month - 1 + by, 1)
-  return { year: date.getFullYear(), month: date.getMonth() + 1 }
-}
+export const shiftMonth = ({ year, month, startDay }: Month, by: number): Month => monthOf(new Date(year, month - 1 + by, 1), startDay)
 
 /** Đầu tháng tới giây cuối tháng theo giờ của máy, gửi đi bằng UTC. */
-export function monthRange({ year, month }: Month) {
+export function monthRange({ year, month, startDay }: Month) {
   return {
-    startDate: new Date(year, month - 1, 1).toISOString(),
-    endDate: new Date(year, month, 1, 0, 0, -1).toISOString(),
+    startDate: new Date(year, month - 1, startDay).toISOString(),
+    endDate: new Date(year, month, startDay, 0, 0, -1).toISOString(),
   }
 }
 
+/** "25/12 - 24/1", hoặc null khi tháng trùng với tháng trên lịch. */
+export function monthSpan({ year, month, startDay }: Month): string | null {
+  if (startDay === 1) return null
+  const last = new Date(year, month, startDay - 1)
+  return `${startDay}/${month} - ${last.getDate()}/${last.getMonth() + 1}`
+}
+
 /** Ngày theo giờ của máy, dạng ô chọn ngày của trình duyệt cần: "2026-12-31". */
-export const dayKey = (date: Date) => `${monthKey(currentMonth(date))}-${String(date.getDate()).padStart(2, "0")}`
+export const dayKey = (date: Date) => `${monthKey(monthOf(date, 1))}-${String(date.getDate()).padStart(2, "0")}`
+
+/** Ngày đại diện cho tháng: hôm nay nếu đang ở tháng đó, không thì một ngày giữa tháng. */
+export const dayInMonth = (month: Month, now = new Date()) =>
+  dayKey(monthKey(month) === monthKey(currentMonth(month.startDay, now)) ? now : new Date(month.year, month.month - 1, month.startDay + 14))
 
 /** Ghép ngày vừa chọn với giờ sẵn có, để sửa ngày không làm mất giờ ghi ban đầu. */
 export function withDay(day: string, time: Date): Date {
@@ -45,7 +63,7 @@ export const dayStart = (day: string) => new Date(`${day}T00:00:00+07:00`).toISO
 export const dayEnd = (day: string) => new Date(`${day}T23:59:59.999+07:00`).toISOString()
 
 /** Các ngày trong tháng và số ô trống trước ngày 1, tuần bắt đầu từ thứ Hai. */
-export function monthDays({ year, month }: Month) {
+export function monthDays({ year, month }: Pick<Month, "year" | "month">) {
   const count = new Date(year, month, 0).getDate()
   return {
     blanks: (new Date(year, month - 1, 1).getDay() + 6) % 7,

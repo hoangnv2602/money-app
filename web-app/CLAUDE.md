@@ -48,6 +48,10 @@ Loại tiền của giao dịch nằm ở **ví**, không có trong `Transaction
   trước khi `onSuccess` kịp chạy (xem `EventPage`).
 - Hoá đơn và giao dịch định kỳ chung module `recurring` và form `RuleDialog`, phân biệt bằng `isBill`.
 - Mở form thêm giao dịch điền sẵn (trả hoá đơn, thu nợ) thì gọi `openNew(draft)`.
+- `Month` mang theo `startDay` (ngày bắt đầu tháng, lưu theo trình duyệt): lấy tháng từ `useUrlFilters()` hoặc
+  `currentMonth(useMonthStart())`, đừng tự dựng. Riêng lịch giao dịch luôn là tháng trên lịch.
+- `modules/data-files/` là bản sao của phần nhập/xuất bên app: file bên này xuất thì bên kia phải nhập lại được. File ở đó trừ
+  trang và `files.api.ts` là hàm thuần, import bằng đường dẫn tương đối có đuôi `.ts` để `yarn test` chạy được.
 - Lịch gom ngày theo giờ Việt Nam ở server, nên danh sách của một ngày cắt bằng `dayStart`/`dayEnd`.
 - Module sự kiện không import module giao dịch, vì form giao dịch đã cần danh sách sự kiện. Trang chi tiết ghép hai bên ở `app/`.
 

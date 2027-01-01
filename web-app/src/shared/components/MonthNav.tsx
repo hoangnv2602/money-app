@@ -2,13 +2,15 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { monthKey, parseMonth, shiftMonth, type Month } from "@/shared/utils/month"
+import { useMonthStart } from "@/shared/lib/monthStart"
+import { monthKey, monthSpan, parseMonth, shiftMonth, type Month } from "@/shared/utils/month"
 
 /** Bộ lọc nằm trên địa chỉ trang, để tải lại hay bấm Back vẫn ra đúng thứ đang xem. */
 export function useUrlFilters() {
   const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
+  const startDay = useMonthStart()
 
   const set = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(params)
@@ -20,7 +22,7 @@ export function useUrlFilters() {
     router.push(query ? `${pathname}?${query}` : pathname, { scroll: false })
   }
 
-  return { params, month: parseMonth(params.get("month")), set }
+  return { params, month: parseMonth(params.get("month"), startDay), set }
 }
 
 export function MonthNav({ month, onChange }: { month: Month; onChange: (key: string) => void }) {
@@ -32,6 +34,7 @@ export function MonthNav({ month, onChange }: { month: Month; onChange: (key: st
       </button>
       <span aria-live="polite" className="min-w-32 text-center text-sm font-bold">
         Tháng {month.month}/{month.year}
+        {monthSpan(month) && <span className="block text-[11px] leading-3 font-normal text-muted">{monthSpan(month)}</span>}
       </span>
       <button type="button" aria-label="Tháng sau" className={button} onClick={() => onChange(monthKey(shiftMonth(month, 1)))}>
         <ChevronRight className="size-4" />

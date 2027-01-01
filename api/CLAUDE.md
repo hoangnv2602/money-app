@@ -194,6 +194,13 @@ tra idempotent phải nằm **trước** bước báo trùng, không thì hàng 
 Xoá là xoá mềm cho cả bốn bảng này. Unique index nào liên quan phải có
 `HasFilter("\"DeletedAt\" IS NULL")`, nếu không xoá xong tạo lại y hệt sẽ bị chính bản đã xoá chặn.
 
+## Tháng và nhập nhiều giao dịch
+
+Cắt tháng thì dùng `FinancialMonth`, đừng so `TransactionDate.Month`: cột lưu giờ UTC nên khoản ghi lúc 6 giờ sáng ngày 1 ở Việt Nam
+bị tính sang tháng trước.
+
+`POST /api/transactions/import` ghi cả file trong một lần lưu, chỉ vào ví của mình, và không báo cho người dùng chung ví.
+
 ## CORS
 
 Lấy từ config `Cors:AllowedOrigins`, không có giá trị mặc định — thiếu là app không khởi động được.

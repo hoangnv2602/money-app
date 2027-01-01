@@ -10,7 +10,7 @@ import { Card, CardTitle, Empty, QueryView } from "@/shared/components/states"
 import { Button } from "@/shared/ui/button"
 import { Select } from "@/shared/ui/field"
 import { formatMoney, formatSigned } from "@/shared/utils/money"
-import { monthKey } from "@/shared/utils/month"
+import { monthKey, monthSpan } from "@/shared/utils/month"
 import { Pager } from "./Pager"
 import { useTransactionDialog } from "./TransactionDialog"
 import { TransactionList } from "./TransactionList"
@@ -120,6 +120,7 @@ export function TransactionsPage() {
         <Card className="order-first lg:sticky lg:top-8">
           <CardTitle>
             Tháng {month.month}/{month.year}
+            {monthSpan(month) && <span className="font-normal text-muted"> ({monthSpan(month)})</span>}
           </CardTitle>
           <QueryView query={totals} rows={2}>
             {(data) => <Totals totals={data} mixed={mixed} />}

@@ -135,39 +135,46 @@ public partial class TransactionService : ITransactionService
         return (await _walletRepository.GetDefaultAsync(customerId))?.Currency ?? DefaultCurrency;
     }
 
-    public async Task<TransactionOverviewDto> GetOverviewAsync(int month, int year, Guid? walletId = null)
+    public async Task<TransactionOverviewDto> GetOverviewAsync(
+        int? month = null, int? year = null, Guid? walletId = null, int monthStartDay = 1)
     {
         var customerId = await ResolveScopeAsync(walletId);
 
         if (month is < 1 or > 12)
             throw new ArgumentException("Tháng phải nằm trong khoảng 1-12.");
 
+        if (year is < 2000 or > 2100)
+            throw new ArgumentException("Năm phải nằm trong khoảng 2000-2100.");
+
+        var today = VietnamDay.Today(DateTime.UtcNow);
+        var current = FinancialMonth.Of(today, monthStartDay);
+        var period = new FinancialMonth(year ?? current.Year, month ?? current.Month, monthStartDay);
+
         // Số liệu chỉ có nghĩa trong một loại tiền.
         var currency = await ResolveCurrencyAsync(customerId, walletId);
 
         var (income, expense) = await _transactionRepository
-            .GetMonthlyTotalsAsync(customerId, month, year, currency, walletId);
+            .GetMonthlyTotalsAsync(customerId, period, currency, walletId);
 
         var topSpending = await _transactionRepository
-            .GetTopSpendingAsync(customerId, month, year, currency, TopSpendingCount, walletId);
+            .GetTopSpendingAsync(customerId, period, currency, TopSpendingCount, walletId);
 
         var recent = await _transactionRepository
             .GetRecentByCustomerAsync(customerId, RecentTransactionCount, walletId);
 
-        var previous = new DateTime(year, month, 1, 0, 0, 0, DateTimeKind.Utc).AddMonths(-1);
         var (_, previousExpense) = await _transactionRepository
-            .GetMonthlyTotalsAsync(customerId, previous.Month, previous.Year, currency, walletId);
+            .GetMonthlyTotalsAsync(customerId, period.Previous, currency, walletId);
 
         return new TransactionOverviewDto
         {
-            Month = month,
-            Year = year,
+            Month = period.Month,
+            Year = period.Year,
             Currency = currency,
             TotalIncome = income,
             TotalExpense = expense,
             NetAmount = income - expense,
             PreviousMonthExpense = previousExpense,
-            AverageDailyExpense = expense == 0 ? 0 : Math.Round(expense / ElapsedDays(month, year), 2),
+            AverageDailyExpense = expense == 0 ? 0 : Math.Round(expense / ElapsedDays(period, today), 2),
             TopSpending = topSpending
                 .Select(row => new CategorySpendingDto
                 {
@@ -188,12 +195,10 @@ public partial class TransactionService : ITransactionService
     /// Số ngày dùng để chia trung bình: tháng hiện tại thì đếm tới hôm nay, tháng khác
     /// thì lấy trọn số ngày của tháng đó.
     /// </summary>
-    private static int ElapsedDays(int month, int year)
+    private static int ElapsedDays(FinancialMonth month, DateOnly today)
     {
-        var now = DateTime.UtcNow;
-        if (month == now.Month && year == now.Year) return now.Day;
-
-        return DateTime.DaysInMonth(year, month);
+        var end = today >= month.First && today < month.Next ? today.AddDays(1) : month.Next;
+        return end.DayNumber - month.First.DayNumber;
     }
 
     public async Task<TransactionDto?> GetByIdAsync(Guid id)
@@ -221,6 +226,21 @@ public partial class TransactionService : ITransactionService
             }
         }
 
+        var transaction = BuildNew(request, wallet);
+        if (transaction.CategoryId is { } categoryId)
+            await EnsureCategoryMatchesAsync(categoryId, transaction.TransactionType, wallet.Id);
+
+        await ApplyEventAsync(transaction, request.EventId);
+        await CompleteBillAsync(request);
+
+        await _transactionRepository.AddAsync(transaction);
+        QueueNotice(transaction, WalletActivityKind.Created);
+        return await MapAsync(transaction);
+    }
+
+    /// <summary>Kiểm những gì không cần hỏi database rồi dựng bản ghi; danh mục và sự kiện thì chỗ gọi tự kiểm.</summary>
+    private Transaction BuildNew(CreateTransactionRequest request, Wallet wallet)
+    {
         var type = ParseUserType(request.TransactionType);
         EnsureMayAdjust(type, wallet);
         EnsureAmountPositive(request.Amount);
@@ -229,19 +249,10 @@ public partial class TransactionService : ITransactionService
 
         // Điều chỉnh số dư không thuộc danh mục nào, giống hai vế chuyển ví — ngược lại,
         // giao dịch thường luôn phải có danh mục.
-        if (type.IsAdjustment())
-        {
-            if (request.CategoryId.HasValue)
-                throw new ArgumentException("Giao dịch điều chỉnh số dư không được gán danh mục.");
-        }
-        else if (!request.CategoryId.HasValue)
-        {
+        if (type.IsAdjustment() && request.CategoryId.HasValue)
+            throw new ArgumentException("Giao dịch điều chỉnh số dư không được gán danh mục.");
+        if (!type.IsAdjustment() && !request.CategoryId.HasValue)
             throw new ArgumentException("Phải chọn danh mục.");
-        }
-        else
-        {
-            await EnsureCategoryMatchesAsync(request.CategoryId.Value, type, request.WalletId);
-        }
 
         var transaction = new Transaction
         {
@@ -257,12 +268,7 @@ public partial class TransactionService : ITransactionService
             CreatedByCustomerId = _guard.ViewerId
         };
         ApplyDebtInfo(transaction, request.Counterparty, request.DueDate);
-        await ApplyEventAsync(transaction, request.EventId);
-        await CompleteBillAsync(request);
-
-        await _transactionRepository.AddAsync(transaction);
-        QueueNotice(transaction, WalletActivityKind.Created);
-        return await MapAsync(transaction);
+        return transaction;
     }
 
     /// <summary>

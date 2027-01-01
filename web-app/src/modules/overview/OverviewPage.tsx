@@ -36,10 +36,10 @@ interface Overview {
   recentTransactions: Transaction[]
 }
 
-const useOverview = ({ year, month }: Month) =>
+const useOverview = ({ year, month, startDay }: Month) =>
   useQuery({
-    queryKey: ["overview", year, month],
-    queryFn: () => http.get<Overview>(withQuery("/transactions/overview", { year, month })),
+    queryKey: ["overview", year, month, startDay],
+    queryFn: () => http.get<Overview>(withQuery("/transactions/overview", { year, month, monthStartDay: startDay })),
   })
 
 const More = ({ href, children }: { href: string; children: string }) => (

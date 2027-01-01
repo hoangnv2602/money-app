@@ -8,13 +8,20 @@ const parse = (day: string) => new Date(`${day}T00:00:00Z`)
 const format = (date: Date) => date.toISOString().slice(0, 10)
 
 /** Kỳ chứa `day`, cùng cách chia với `BudgetService.ResolvePeriod`. Chỉ để xem trước, server mới quyết định. */
-export function periodRange(type: number, day: string): { start: string; end: string } {
+export function periodRange(type: number, day: string, monthStartDay: number): { start: string; end: string } {
   const date = parse(day)
   if (type === PeriodType.Week) {
     date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7))
     const start = format(date)
     date.setUTCDate(date.getUTCDate() + 6)
     return { start, end: format(date) }
+  }
+  if (type === PeriodType.Month) {
+    const first = date.getUTCMonth() - (date.getUTCDate() < monthStartDay ? 1 : 0)
+    return {
+      start: format(new Date(Date.UTC(date.getUTCFullYear(), first, monthStartDay))),
+      end: format(new Date(Date.UTC(date.getUTCFullYear(), first + 1, monthStartDay - 1))),
+    }
   }
   const size = MONTHS[type]
   const first = Math.floor(date.getUTCMonth() / size) * size
@@ -25,19 +32,20 @@ export function periodRange(type: number, day: string): { start: string; end: st
 }
 
 /** Ngày đầu của kỳ liền trước (-1) hoặc liền sau (+1). */
-export function shiftPeriod(type: number, day: string, by: number): string {
-  const date = parse(periodRange(type, day).start)
+export function shiftPeriod(type: number, day: string, by: number, monthStartDay: number): string {
+  const date = parse(periodRange(type, day, monthStartDay).start)
   if (type === PeriodType.Week) date.setUTCDate(date.getUTCDate() + 7 * by)
   else date.setUTCMonth(date.getUTCMonth() + MONTHS[type] * by)
   return format(date)
 }
 
-export function periodLabel(type: number, day: string): string {
-  const { start, end } = periodRange(type, day)
+export function periodLabel(type: number, day: string, monthStartDay: number): string {
+  const { start, end } = periodRange(type, day, monthStartDay)
   const [year, month] = start.split("-").map(Number)
-  if (type === PeriodType.Month) return `Tháng ${month}/${year}`
   if (type === PeriodType.Quarter) return `Quý ${(month + 2) / 3}/${year}`
   if (type === PeriodType.Year) return `Năm ${year}`
   const short = (text: string) => text.split("-").reverse().join("/")
-  return `${short(start).slice(0, 5)} - ${short(end)}`
+  const span = `${short(start).slice(0, 5)} - ${short(end)}`
+  if (type !== PeriodType.Month) return span
+  return monthStartDay === 1 ? `Tháng ${month}/${year}` : `Tháng ${month}/${year} (${span})`
 }

@@ -259,10 +259,10 @@ public partial class TransactionRepository : ITransactionRepository
             .Sum(r => r.Total);
 
     public async Task<(decimal income, decimal expense)> GetMonthlyTotalsAsync(
-        Guid customerId, int month, int year, string currency, Guid? walletId = null)
+        Guid customerId, FinancialMonth month, string currency, Guid? walletId = null)
     {
         // Một lần quét, gộp cả thu lẫn chi.
-        var rows = await MonthQuery(customerId, month, year, currency, walletId)
+        var rows = await MonthQuery(customerId, month, currency, walletId)
             .GroupBy(t => t.TransactionType)
             .Select(g => new { Type = g.Key, Total = g.Sum(t => t.Amount) })
             .ToListAsync();
@@ -320,12 +320,12 @@ public partial class TransactionRepository : ITransactionRepository
     }
 
     public async Task<IReadOnlyList<CategorySpendingRow>> GetTopSpendingAsync(
-        Guid customerId, int month, int year, string currency, int take, Guid? walletId = null)
+        Guid customerId, FinancialMonth month, string currency, int take, Guid? walletId = null)
     {
         // Gom theo CategoryId trước rồi mới join sang Categories: gộp thẳng cột của bảng
         // liên kết vào khoá GroupBy thì EF không dịch được sang SQL.
         // Danh mục con gộp vào danh mục cha, để khớp với "đã chi" của ngân sách danh mục cha.
-        var totals = await MonthQuery(customerId, month, year, currency, walletId)
+        var totals = await MonthQuery(customerId, month, currency, walletId)
             .Where(t => (t.TransactionType == TransactionType.Expense
                     || t.TransactionType == TransactionType.DebtOut)
                 && t.CategoryId != null)
@@ -370,16 +370,18 @@ public partial class TransactionRepository : ITransactionRepository
     /// trước cho tuần sau chưa được tính vào, dù nó vẫn nằm trong tháng này.
     /// </summary>
     private IQueryable<Transaction> MonthQuery(
-        Guid customerId, int month, int year, string currency, Guid? walletId = null)
+        Guid customerId, FinancialMonth month, string currency, Guid? walletId = null)
     {
         var now = DateTime.UtcNow;
+        var from = month.FromUtc;
+        var before = month.BeforeUtc;
 
         return _context.Transactions
             .Where(t => t.Wallet!.CustomerId == customerId
                 && t.Wallet.Currency == currency
                 && (walletId == null || t.WalletId == walletId)
-                && t.TransactionDate.Month == month
-                && t.TransactionDate.Year == year
+                && t.TransactionDate >= from
+                && t.TransactionDate < before
                 && t.TransactionDate <= now
                 && !t.ExcludeFromReport
                 && (t.TransactionType == TransactionType.Income

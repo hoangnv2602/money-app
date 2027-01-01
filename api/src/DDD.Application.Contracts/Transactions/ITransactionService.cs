@@ -24,7 +24,21 @@ public interface ITransactionService
     /// <summary>
     /// Số liệu tổng quan trong tháng. walletId null = gộp mọi ví của người đang đăng nhập.
     /// </summary>
-    Task<TransactionOverviewDto> GetOverviewAsync(int month, int year, Guid? walletId = null);
+    Task<TransactionOverviewDto> GetOverviewAsync(
+        int? month = null, int? year = null, Guid? walletId = null, int monthStartDay = 1);
+
+    /// <summary>Mọi giao dịch trong phạm vi, không phân trang. Hai mốc ngày tính cả hai đầu.</summary>
+    Task<List<TransactionDto>> ExportAsync(Guid? walletId, DateTime? startDate, DateTime? endDate);
+
+    /// <summary>
+    /// Ghi nhiều giao dịch từ một file, vào ví của chính mình. Hỏng một khoản là không khoản nào được ghi;
+    /// gửi lại cùng mã thì khoản đã ghi được bỏ qua. Trả về số khoản vừa ghi.
+    /// </summary>
+    /// <exception cref="ArgumentException">Trống, quá nhiều khoản, hoặc có khoản không hợp lệ.</exception>
+    Task<int> ImportAsync(IReadOnlyList<CreateTransactionRequest> requests);
+
+    /// <summary>Xoá những khoản vừa nhập từ file. Trả về số khoản đã xoá.</summary>
+    Task<int> UndoImportAsync(IReadOnlyCollection<Guid> ids);
 
     /// <exception cref="ArgumentException">Khoảng tiền hoặc khoảng ngày bị ngược, loại không hợp lệ.</exception>
     Task<PagedResult<TransactionDto>> SearchAsync(

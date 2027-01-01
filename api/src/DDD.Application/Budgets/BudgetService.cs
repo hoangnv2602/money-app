@@ -21,7 +21,6 @@ public class BudgetService : IBudgetService
     private const int MaxCatchUpOccurrences = 60;
 
     /// <summary>Tháng nào cũng có ngày này; từ 29 trở đi thì tháng 2 không có.</summary>
-    private const int MaxMonthStartDay = 28;
 
     private const int MaxCategories = 50;
 
@@ -342,8 +341,7 @@ public class BudgetService : IBudgetService
 
     private static (DateTime, DateTime) MonthRange(DateTime reference, int startDay)
     {
-        if (startDay is < 1 or > MaxMonthStartDay)
-            throw new ArgumentException($"Ngày bắt đầu tháng phải từ 1 đến {MaxMonthStartDay}.");
+        FinancialMonth.EnsureStartDay(startDay);
 
         var start = new DateTime(reference.Year, reference.Month, startDay, 0, 0, 0, DateTimeKind.Utc);
         if (reference.Day < startDay) start = start.AddMonths(-1);

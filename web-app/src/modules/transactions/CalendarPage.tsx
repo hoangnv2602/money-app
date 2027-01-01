@@ -7,7 +7,7 @@ import { Card, QueryView } from "@/shared/components/states"
 import { Select } from "@/shared/ui/field"
 import { cn } from "@/shared/utils/cn"
 import { formatCompact, formatMoney, formatSigned } from "@/shared/utils/money"
-import { dayEnd, dayKey, dayStart, formatDay, monthDays, monthKey } from "@/shared/utils/month"
+import { dayEnd, dayKey, dayStart, formatDay, monthDays, monthKey, parseMonth } from "@/shared/utils/month"
 import { BackToLedger } from "./BackToLedger"
 import { SearchResults } from "./SearchResults"
 import { useCalendar, type CalendarDay } from "./search.api"
@@ -45,7 +45,9 @@ function DayCell({ day, info, currency, selected, onSelect }: { day: string; inf
 }
 
 export function CalendarPage() {
-  const { params, month, set } = useUrlFilters()
+  const { params, set } = useUrlFilters()
+  // Lịch luôn là tháng trên lịch, kể cả khi người dùng đặt tháng bắt đầu từ ngày 25.
+  const month = parseMonth(params.get("month"), 1)
   const walletId = params.get("walletId")
   const { data: wallets } = useWallets()
   const query = useCalendar(month, walletId)

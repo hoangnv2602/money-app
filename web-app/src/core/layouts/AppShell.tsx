@@ -1,6 +1,6 @@
 "use client"
 
-import { Bell, CalendarClock, ChartPie, Crown, HandCoins, LayoutDashboard, LogOut, Luggage, Menu, Moon, Plus, ReceiptText, Repeat, Sun, Tags, Target, WalletMinimal } from "lucide-react"
+import { Bell, CalendarClock, ChartPie, Crown, HandCoins, LayoutDashboard, LogOut, Luggage, Menu, Moon, Plus, ReceiptText, Repeat, Settings, Sun, Tags, Target, WalletMinimal } from "lucide-react"
 import { useTheme } from "next-themes"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
@@ -30,6 +30,7 @@ const MORE = [
   { href: "/reminders", label: "Nhắc nhở", icon: Bell },
   { href: "/categories", label: "Danh mục", icon: Tags },
   { href: "/premium", label: "Gói Premium", icon: Crown },
+  { href: "/settings", label: "Cài đặt", icon: Settings },
 ]
 
 function ThemeButton() {

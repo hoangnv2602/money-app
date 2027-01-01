@@ -9,6 +9,7 @@ import { Card, Empty, QueryView, Section } from "@/shared/components/states"
 import { Button } from "@/shared/ui/button"
 import { EventDialog } from "./EventDialog"
 import { eventDates, isFinished, useEvents, useEventTotals, type Event } from "./events.api"
+import { useTravelEvent } from "./travelMode"
 
 /** Tổng của một sự kiện. Tổng chưa về hoặc hỏng thì không được nói là chưa có giao dịch. */
 export function EventTotals({ eventId }: { eventId: string }) {
@@ -27,7 +28,7 @@ export function EventTotals({ eventId }: { eventId: string }) {
   )
 }
 
-const EventCard = ({ event }: { event: Event }) => (
+const EventCard = ({ event, travelling }: { event: Event; travelling: boolean }) => (
   <li>
     <Link href={`/events/${event.id}`} className="flex h-full flex-col gap-3 rounded-2xl bg-card p-4 shadow-card transition hover:ring-2 hover:ring-primary/40">
       <span className="flex items-center gap-3">
@@ -37,6 +38,7 @@ const EventCard = ({ event }: { event: Event }) => (
         <span className="min-w-0">
           <span className="block truncate font-medium">{event.name}</span>
           <span className="block text-xs text-muted">{eventDates(event)}</span>
+          {travelling && <span className="block text-xs font-medium text-primary">Chế độ du lịch đang bật</span>}
         </span>
       </span>
       <EventTotals eventId={event.id} />
@@ -46,6 +48,7 @@ const EventCard = ({ event }: { event: Event }) => (
 
 export function EventsPage() {
   const query = useEvents()
+  const travel = useTravelEvent()
   const [creating, setCreating] = useState(false)
   const add = (
     <Button className="h-11" onClick={() => setCreating(true)}>
@@ -76,7 +79,7 @@ export function EventsPage() {
                   <Section key={group.title} title={`${group.title} (${group.items.length})`}>
                     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                       {group.items.map((event) => (
-                        <EventCard key={event.id} event={event} />
+                        <EventCard key={event.id} event={event} travelling={event.id === travel?.id} />
                       ))}
                     </ul>
                   </Section>

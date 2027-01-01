@@ -1,3 +1,4 @@
+using DDD.Common;
 using DDD.Budgets;
 
 namespace DDD.Transactions;
@@ -77,7 +78,7 @@ public interface ITransactionRepository
     /// bị loại vì chúng chỉ dịch chuyển tiền trong nội bộ người dùng.
     /// </summary>
     Task<(decimal income, decimal expense)> GetMonthlyTotalsAsync(
-        Guid customerId, int month, int year, string currency, Guid? walletId = null);
+        Guid customerId, FinancialMonth month, string currency, Guid? walletId = null);
 
     /// <summary>
     /// Tổng thu/chi và số lượng giao dịch của một phạm vi tuỳ ý. Ngày để null nghĩa là
@@ -88,7 +89,23 @@ public interface ITransactionRepository
 
     /// <summary>Các danh mục chi nhiều nhất trong tháng, giảm dần. Danh mục con gộp vào cha.</summary>
     Task<IReadOnlyList<CategorySpendingRow>> GetTopSpendingAsync(
-        Guid customerId, int month, int year, string currency, int take, Guid? walletId = null);
+        Guid customerId, FinancialMonth month, string currency, int take, Guid? walletId = null);
+
+    /// <summary>
+    /// Mọi giao dịch trong phạm vi, mới nhất trước, không phân trang. Chỉ đọc. Dùng để xuất file và dò
+    /// khoản trùng khi nhập file.
+    /// </summary>
+    Task<IReadOnlyList<Transaction>> GetAllAsync(
+        Guid customerId, Guid? walletId, DateTime? startDate, DateTime? endDate);
+
+    /// <summary>Ghi nhiều giao dịch trong một lần lưu: hỏng một khoản là không khoản nào được ghi.</summary>
+    Task AddRangeAsync(IReadOnlyCollection<Transaction> transactions);
+
+    /// <summary>Những mã đã có trong sổ của bất kỳ ai, kể cả giao dịch đã xoá.</summary>
+    Task<IReadOnlySet<Guid>> GetExistingIdsAsync(IReadOnlyCollection<Guid> ids);
+
+    /// <summary>Xoá mềm các giao dịch thường trong ví của khách hàng này. Trả về số khoản đã xoá.</summary>
+    Task<int> DeleteRangeAsync(Guid customerId, IReadOnlyCollection<Guid> ids);
 
     /// <summary>Giao dịch mới nhất đã diễn ra, ở mọi ví của một người dùng.</summary>
     Task<IEnumerable<Transaction>> GetRecentByCustomerAsync(

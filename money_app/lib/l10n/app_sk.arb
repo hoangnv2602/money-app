@@ -613,6 +613,7 @@
   "debtSetReminder": "Nastaviť pripomienku",
   "debtPerson": "Dlžník/veriteľ",
   "debtPersonHint": "Zadajte meno",
+  "debtSamePerson": "Použiť meno, ktoré už je v knihe dlhov: {name}",
   "debtDueDate": "Splatnosť",
   "debtNoDueDate": "Bez splatnosti",
   "debtClearDueDate": "Zrušiť splatnosť",

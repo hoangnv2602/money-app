@@ -688,6 +688,8 @@
   "debtSetReminder": "Set reminder",
   "debtPerson": "Borrower/lender",
   "debtPersonHint": "Enter a name",
+  "debtSamePerson": "Use the name already in your debt book: {name}",
+  "@debtSamePerson": {"placeholders": {"name": {"type": "String"}}},
   "debtDueDate": "Due date",
   "debtNoDueDate": "No due date",
   "debtClearDueDate": "Clear due date",

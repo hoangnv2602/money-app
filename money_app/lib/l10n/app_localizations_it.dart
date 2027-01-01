@@ -2201,6 +2201,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get debtPersonHint => 'Inserisci un nome';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Usa il nome già presente nel libro debiti: $name';
+  }
+
+  @override
   String get debtDueDate => 'Scadenza';
 
   @override

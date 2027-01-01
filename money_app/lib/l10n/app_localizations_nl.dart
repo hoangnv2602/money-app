@@ -2203,6 +2203,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get debtPersonHint => 'Vul een naam in';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Gebruik de naam die al in je schuldenboek staat: $name';
+  }
+
+  @override
   String get debtDueDate => 'Vervaldatum';
 
   @override

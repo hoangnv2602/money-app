@@ -2192,6 +2192,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get debtPersonHint => 'יש להזין שם';
 
   @override
+  String debtSamePerson(String name) {
+    return 'להשתמש בשם שכבר קיים בספר החובות: $name';
+  }
+
+  @override
   String get debtDueDate => 'תאריך פירעון';
 
   @override

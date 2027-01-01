@@ -2224,6 +2224,11 @@ class AppLocalizationsSk extends AppLocalizations {
   String get debtPersonHint => 'Zadajte meno';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Použiť meno, ktoré už je v knihe dlhov: $name';
+  }
+
+  @override
   String get debtDueDate => 'Splatnosť';
 
   @override

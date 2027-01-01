@@ -10,6 +10,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/finance/debt_balance.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../debt/presentation/pages/person_picker_page.dart';
+import '../../../debt/presentation/widgets/same_person_hint.dart';
 import '../../../event/domain/entities/event.dart';
 import '../../../event/domain/repositories/event_repository.dart';
 import '../../../event/presentation/cubit/travel_mode_cubit.dart';
@@ -101,6 +102,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
   /// Người vay/cho vay và ngày hẹn trả, chỉ dùng cho khoản vay/nợ.
   String _person = '';
+  List<String> _people = const [];
   DateTime? _dueDate;
 
   /// Một năm gần nhất, để đoán danh mục.
@@ -144,6 +146,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   @override
   void initState() {
     super.initState();
+    _loadPeople();
     _transactionCubit = sl<TransactionCubit>();
     _walletCubit = sl<WalletCubit>()..loadWallets();
     _tabController = TabController(length: 3, vsync: this);
@@ -1183,6 +1186,11 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       valueColor: _person.isEmpty ? AppTheme.textSecondary : null,
       onTap: _pickPerson,
     ),
+    SamePersonHint(
+      person: _person,
+      names: _people,
+      onPick: (name) => setState(() => _person = name),
+    ),
     FormFieldRow(
       icon: Icons.event_outlined,
       label: l10n.debtDueDate,
@@ -1200,6 +1208,15 @@ class _AddTransactionPageState extends State<AddTransactionPage>
             ),
     ),
   ];
+
+  Future<void> _loadPeople() async {
+    try {
+      final debts = await sl<FinanceService>().debts();
+      if (mounted) setState(() => _people = [for (final debt in debts) debt.name]);
+    } catch (_) {
+      // Chỉ để gợi ý tên, không có cũng ghi được.
+    }
+  }
 
   Future<void> _pickPerson() async {
     final debts = await sl<FinanceService>().debts();

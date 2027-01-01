@@ -1724,6 +1724,7 @@
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{splatné dnes} =1{splatné zajtra} few{splatné o # dni} many{splatné o # dňa} other{splatné o # dní}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{dnes} =1{zajtra} few{o # dni} many{o # dňa} other{o # dní}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Priemer za predchádzajúci mesiac} few{Priemer za predchádzajúce # mesiace} many{Priemer za predchádzajúcich # mesiaca} other{Priemer za predchádzajúcich # mesiacov}}",
-    "Converted from {0} at a reference rate.": "Prepočítané z {0} podľa orientačného kurzu."
+    "Converted from {0} at a reference rate.": "Prepočítané z {0} podľa orientačného kurzu.",
+    "Use the name already in your debt book: {0}": "Použiť meno, ktoré už je v knihe dlhov: {0}"
   }
 }

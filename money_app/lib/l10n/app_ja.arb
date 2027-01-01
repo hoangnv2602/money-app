@@ -613,6 +613,7 @@
   "debtSetReminder": "リマインダーを設定",
   "debtPerson": "借り手/貸し手",
   "debtPersonHint": "名前を入力してください",
+  "debtSamePerson": "貸し借り帳にある名前を使う：{name}",
   "debtDueDate": "期日",
   "debtNoDueDate": "期日なし",
   "debtClearDueDate": "期日を消去",

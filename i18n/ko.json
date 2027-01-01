@@ -1724,6 +1724,7 @@
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{오늘까지} =1{내일까지} other{#일 후 마감}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{오늘} =1{내일} other{#일 후}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, other{지난 #개월 평균}}",
-    "Converted from {0} at a reference rate.": "{0}에서 참고 환율로 환산했습니다."
+    "Converted from {0} at a reference rate.": "{0}에서 참고 환율로 환산했습니다.",
+    "Use the name already in your debt book: {0}": "대여/차입 장부에 있는 이름 사용: {0}"
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/finance/debt_balance.dart';
+import '../../../../core/finance/similar_person.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../widgets/person_avatar.dart';
@@ -35,8 +36,9 @@ class _PersonPickerPageState extends State<PersonPickerPage> {
     final keyword = DebtBalance.keyOf(_controller.text);
     // Đang mở lại tên cũ thì hiện đủ danh sách, không thì chỉ thấy đúng một tên đó.
     final showAll = keyword.isEmpty || _controller.text == widget.initialName;
+    final similar = similarPerson(_controller.text, widget.names, language: l10n.localeName);
     final names = widget.names
-        .where((n) => showAll || DebtBalance.keyOf(n).contains(keyword))
+        .where((n) => showAll || n == similar || DebtBalance.keyOf(n).contains(keyword))
         .toList();
 
     return PopScope(

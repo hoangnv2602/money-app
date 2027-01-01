@@ -2141,6 +2141,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get debtPersonHint => '이름을 입력하세요';
 
   @override
+  String debtSamePerson(String name) {
+    return '대여/차입 장부에 있는 이름 사용: $name';
+  }
+
+  @override
   String get debtDueDate => '기한';
 
   @override

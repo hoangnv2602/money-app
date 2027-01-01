@@ -1724,6 +1724,7 @@
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{今天到期} =1{明天到期} other{#天后到期}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{今天} =1{明天} other{# 天后}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, other{前#个月的平均值}}",
-    "Converted from {0} at a reference rate.": "按参考汇率从 {0} 换算。"
+    "Converted from {0} at a reference rate.": "按参考汇率从 {0} 换算。",
+    "Use the name already in your debt book: {0}": "使用借贷账本中已有的名字：{0}"
   }
 }

@@ -2197,6 +2197,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get debtPersonHint => 'Digite um nome';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Usar o nome que já está no caderno de dívidas: $name';
+  }
+
+  @override
   String get debtDueDate => 'Vencimento';
 
   @override

@@ -891,6 +891,8 @@
   "debtSetReminder": "Đặt nhắc",
   "debtPerson": "Người vay/cho vay",
   "debtPersonHint": "Nhập tên",
+  "debtSamePerson": "Dùng tên đã có trong sổ nợ: {name}",
+  "@debtSamePerson": {"placeholders": {"name": {"type": "String"}}},
   "debtDueDate": "Hạn trả",
   "debtNoDueDate": "Không đặt hạn",
   "debtClearDueDate": "Bỏ hạn trả",

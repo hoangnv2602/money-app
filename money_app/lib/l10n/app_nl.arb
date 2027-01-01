@@ -613,6 +613,7 @@
   "debtSetReminder": "Herinnering instellen",
   "debtPerson": "Lener/uitlener",
   "debtPersonHint": "Vul een naam in",
+  "debtSamePerson": "Gebruik de naam die al in je schuldenboek staat: {name}",
   "debtDueDate": "Vervaldatum",
   "debtNoDueDate": "Geen vervaldatum",
   "debtClearDueDate": "Vervaldatum wissen",

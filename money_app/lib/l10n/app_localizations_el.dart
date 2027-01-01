@@ -2210,6 +2210,11 @@ class AppLocalizationsEl extends AppLocalizations {
   String get debtPersonHint => 'Συμπλήρωσε ένα όνομα';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Χρήση του ονόματος που υπάρχει ήδη στο βιβλίο χρεών: $name';
+  }
+
+  @override
   String get debtDueDate => 'Προθεσμία';
 
   @override

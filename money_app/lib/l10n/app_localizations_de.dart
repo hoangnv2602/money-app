@@ -2209,6 +2209,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get debtPersonHint => 'Namen eingeben';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Namen aus dem Schuldenbuch verwenden: $name';
+  }
+
+  @override
   String get debtDueDate => 'Fällig am';
 
   @override

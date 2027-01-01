@@ -1724,6 +1724,7 @@
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{förfaller i dag} =1{förfaller i morgon} other{förfaller om # dagar}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{i dag} =1{i morgon} other{om # dagar}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Snitt för föregående månad} other{Snitt för de senaste # månaderna}}",
-    "Converted from {0} at a reference rate.": "Omräknat från {0} till en referenskurs."
+    "Converted from {0} at a reference rate.": "Omräknat från {0} till en referenskurs.",
+    "Use the name already in your debt book: {0}": "Använd namnet som redan finns i skuldboken: {0}"
   }
 }

@@ -1724,6 +1724,7 @@
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{venç avui} =1{venç demà} other{venç d'aquí a # dies}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{avui} =1{demà} other{d'aquí a # dies}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Mitjana del mes anterior} other{Mitjana dels # mesos anteriors}}",
-    "Converted from {0} at a reference rate.": "Convertit des de {0} amb un tipus de canvi de referència."
+    "Converted from {0} at a reference rate.": "Convertit des de {0} amb un tipus de canvi de referència.",
+    "Use the name already in your debt book: {0}": "Fes servir el nom que ja tens al llibre de deutes: {0}"
   }
 }

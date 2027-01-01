@@ -2193,6 +2193,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get debtPersonHint => 'Ange ett namn';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Använd namnet som redan finns i skuldboken: $name';
+  }
+
+  @override
   String get debtDueDate => 'Förfallodatum';
 
   @override

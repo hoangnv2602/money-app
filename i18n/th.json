@@ -1724,6 +1724,7 @@
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{ครบกำหนดวันนี้} =1{ครบกำหนดพรุ่งนี้} other{ครบกำหนดในอีก # วัน}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{วันนี้} =1{พรุ่งนี้} other{ในอีก # วัน}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, other{ค่าเฉลี่ย # เดือนก่อนหน้า}}",
-    "Converted from {0} at a reference rate.": "แปลงจาก {0} ตามอัตราอ้างอิง"
+    "Converted from {0} at a reference rate.": "แปลงจาก {0} ตามอัตราอ้างอิง",
+    "Use the name already in your debt book: {0}": "ใช้ชื่อที่มีอยู่แล้วในสมุดหนี้: {0}"
   }
 }

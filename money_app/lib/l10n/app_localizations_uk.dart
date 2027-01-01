@@ -2217,6 +2217,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get debtPersonHint => 'Введіть ім’я';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Використати ім’я з книги боргів: $name';
+  }
+
+  @override
   String get debtDueDate => 'Термін повернення';
 
   @override

@@ -613,6 +613,7 @@
   "debtSetReminder": "Hatırlatıcı kur",
   "debtPerson": "Borç alan/veren",
   "debtPersonHint": "Bir ad girin",
+  "debtSamePerson": "Borç defterindeki mevcut adı kullan: {name}",
   "debtDueDate": "Son ödeme tarihi",
   "debtNoDueDate": "Son ödeme tarihi yok",
   "debtClearDueDate": "Son ödeme tarihini kaldır",

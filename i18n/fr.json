@@ -1724,6 +1724,7 @@
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{à payer aujourd'hui} =1{à payer demain} other{à payer dans # jours}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{aujourd’hui} =1{demain} other{dans # jours}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Moyenne du mois précédent} other{Moyenne des # mois précédents}}",
-    "Converted from {0} at a reference rate.": "Converti depuis {0} à un taux de référence."
+    "Converted from {0} at a reference rate.": "Converti depuis {0} à un taux de référence.",
+    "Use the name already in your debt book: {0}": "Utiliser le nom déjà présent dans le carnet de dettes : {0}"
   }
 }

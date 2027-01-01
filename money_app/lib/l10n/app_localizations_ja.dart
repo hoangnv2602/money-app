@@ -2143,6 +2143,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get debtPersonHint => '名前を入力してください';
 
   @override
+  String debtSamePerson(String name) {
+    return '貸し借り帳にある名前を使う：$name';
+  }
+
+  @override
   String get debtDueDate => '期日';
 
   @override

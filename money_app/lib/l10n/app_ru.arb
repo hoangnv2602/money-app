@@ -613,6 +613,7 @@
   "debtSetReminder": "Напомнить",
   "debtPerson": "Должник/кредитор",
   "debtPersonHint": "Введите имя",
+  "debtSamePerson": "Использовать имя из книги долгов: {name}",
   "debtDueDate": "Срок возврата",
   "debtNoDueDate": "Без срока",
   "debtClearDueDate": "Убрать срок",

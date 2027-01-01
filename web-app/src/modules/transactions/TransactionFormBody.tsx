@@ -25,6 +25,7 @@ import { dayKey, withDay } from "@/shared/utils/month"
 import { CategoryHint } from "./CategoryHint"
 import { CurrencyConverter } from "./CurrencyConverter"
 import { DeleteTransaction } from "./DeleteTransaction"
+import { PersonHint } from "./PersonHint"
 import { NewPhotos, TransactionPhotos } from "./TransactionPhotos"
 import { QuickEntryLine } from "./QuickEntryLine"
 import { walletFor, type QuickEntry } from "./quickEntry"
@@ -100,7 +101,7 @@ export function TransactionFormBody({
     },
   })
   const { errors, isDirty } = formState
-  const [tab, walletId, date, categoryId, eventId, note, amount] = useWatch({ control, name: ["tab", "walletId", "date", "categoryId", "eventId", "note", "amount"] })
+  const [tab, walletId, date, categoryId, eventId, note, amount, person] = useWatch({ control, name: ["tab", "walletId", "date", "categoryId", "eventId", "note", "amount", "counterparty"] })
   const wallet = wallets.find((w) => w.id === walletId)
 
   const { data: events } = useEvents()
@@ -303,9 +304,12 @@ export function TransactionFormBody({
 
         {tab === "debt" && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("Người vay hoặc cho vay", "Borrower or lender")} error={errors.counterparty?.message}>
-              {(props) => <Input {...props} {...register("counterparty")} />}
-            </Field>
+            <div>
+              <Field label={t("Người vay hoặc cho vay", "Borrower or lender")} error={errors.counterparty?.message}>
+                {(props) => <Input {...props} {...register("counterparty")} />}
+              </Field>
+              <PersonHint person={person} onPick={(name) => setValue("counterparty", name, { shouldDirty: true, shouldValidate: true })} />
+            </div>
             <Field label={t("Hạn trả (có thể bỏ trống)", "Due date (optional)")}>{(props) => <Input type="date" {...props} {...register("dueDate")} />}</Field>
           </div>
         )}

@@ -2199,6 +2199,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get debtPersonHint => 'Adj meg egy nevet';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Az adósságnaplóban már szereplő név használata: $name';
+  }
+
+  @override
   String get debtDueDate => 'Határidő';
 
   @override

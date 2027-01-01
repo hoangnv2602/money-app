@@ -613,6 +613,7 @@
   "debtSetReminder": "Ustaw przypomnienie",
   "debtPerson": "Dłużnik/wierzyciel",
   "debtPersonHint": "Podaj nazwę",
+  "debtSamePerson": "Użyj imienia, które jest już w rejestrze długów: {name}",
   "debtDueDate": "Termin",
   "debtNoDueDate": "Bez terminu",
   "debtClearDueDate": "Wyczyść termin",

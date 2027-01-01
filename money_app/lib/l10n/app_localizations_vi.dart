@@ -2106,6 +2106,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get debtPersonHint => 'Nhập tên';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Dùng tên đã có trong sổ nợ: $name';
+  }
+
+  @override
   String get debtDueDate => 'Hạn trả';
 
   @override

@@ -2219,6 +2219,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get debtPersonHint => 'Zadejte jméno';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Použít jméno, které už je v knize dluhů: $name';
+  }
+
+  @override
   String get debtDueDate => 'Splatnost';
 
   @override

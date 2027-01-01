@@ -613,6 +613,7 @@
   "debtSetReminder": "Imposta promemoria",
   "debtPerson": "Debitore/creditore",
   "debtPersonHint": "Inserisci un nome",
+  "debtSamePerson": "Usa il nome già presente nel libro debiti: {name}",
   "debtDueDate": "Scadenza",
   "debtNoDueDate": "Nessuna scadenza",
   "debtClearDueDate": "Rimuovi scadenza",

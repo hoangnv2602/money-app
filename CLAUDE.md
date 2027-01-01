@@ -81,6 +81,8 @@ tiền đã chi thật.
 
 **Sổ nợ cũng không lưu số còn nợ.** Khoản vay/nợ chỉ ghi thêm `Counterparty` và `DueDate`; ai nợ ai bao
 nhiêu tính từ các giao dịch cùng tên, cùng loại tiền (`DebtBalance.Of` bên API và `FinanceCalculator.debts` bên app, hai bản phải ra cùng số).
+Tên gần giống người đã có ("Анне" và "Анна", "Hung" và "Hùng") thì chỉ gợi ý dùng tên cũ, không tự gộp: có thể là hai người thật. Luật so tên là
+`similarPerson` ở app và web, câu thử chung ở `i18n/quick-entry/person-cases.json`.
 
 ## Ngày và múi giờ
 

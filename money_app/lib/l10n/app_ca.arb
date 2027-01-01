@@ -613,6 +613,7 @@
   "debtSetReminder": "Crea un recordatori",
   "debtPerson": "Deutor/creditor",
   "debtPersonHint": "Introdueix un nom",
+  "debtSamePerson": "Fes servir el nom que ja tens al llibre de deutes: {name}",
   "debtDueDate": "Data de venciment",
   "debtNoDueDate": "Sense venciment",
   "debtClearDueDate": "Esborra el venciment",

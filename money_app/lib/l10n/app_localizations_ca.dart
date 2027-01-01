@@ -2207,6 +2207,11 @@ class AppLocalizationsCa extends AppLocalizations {
   String get debtPersonHint => 'Introdueix un nom';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Fes servir el nom que ja tens al llibre de deutes: $name';
+  }
+
+  @override
   String get debtDueDate => 'Data de venciment';
 
   @override

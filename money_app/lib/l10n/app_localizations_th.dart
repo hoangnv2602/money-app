@@ -2164,6 +2164,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get debtPersonHint => 'กรอกชื่อ';
 
   @override
+  String debtSamePerson(String name) {
+    return 'ใช้ชื่อที่มีอยู่แล้วในสมุดหนี้: $name';
+  }
+
+  @override
   String get debtDueDate => 'วันครบกำหนด';
 
   @override

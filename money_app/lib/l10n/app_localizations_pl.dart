@@ -2220,6 +2220,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get debtPersonHint => 'Podaj nazwę';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Użyj imienia, które jest już w rejestrze długów: $name';
+  }
+
+  @override
   String get debtDueDate => 'Termin';
 
   @override

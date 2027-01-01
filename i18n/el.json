@@ -1724,6 +1724,7 @@
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{λήγει σήμερα} =1{λήγει αύριο} other{λήγει σε # ημέρες}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{σήμερα} =1{αύριο} other{σε # ημέρες}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Μέσος όρος του προηγούμενου μήνα} other{Μέσος όρος των προηγούμενων # μηνών}}",
-    "Converted from {0} at a reference rate.": "Μετατροπή από {0} με ενδεικτική ισοτιμία."
+    "Converted from {0} at a reference rate.": "Μετατροπή από {0} με ενδεικτική ισοτιμία.",
+    "Use the name already in your debt book: {0}": "Χρήση του ονόματος που υπάρχει ήδη στο βιβλίο χρεών: {0}"
   }
 }

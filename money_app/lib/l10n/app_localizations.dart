@@ -3835,6 +3835,12 @@ abstract class AppLocalizations {
   /// **'Nhập tên'**
   String get debtPersonHint;
 
+  /// No description provided for @debtSamePerson.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng tên đã có trong sổ nợ: {name}'**
+  String debtSamePerson(String name);
+
   /// No description provided for @debtDueDate.
   ///
   /// In vi, this message translates to:

@@ -1724,6 +1724,7 @@
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{לתשלום היום} =1{לתשלום מחר} two{לתשלום בעוד יומיים} other{לתשלום בעוד # ימים}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{היום} =1{מחר} two{בעוד יומיים} other{בעוד # ימים}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{ממוצע החודש הקודם} two{ממוצע החודשיים הקודמים} other{ממוצע # החודשים הקודמים}}",
-    "Converted from {0} at a reference rate.": "הומר מ-{0} לפי שער ייחוס."
+    "Converted from {0} at a reference rate.": "הומר מ-{0} לפי שער ייחוס.",
+    "Use the name already in your debt book: {0}": "להשתמש בשם שכבר קיים בספר החובות: {0}"
   }
 }

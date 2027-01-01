@@ -2186,6 +2186,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get debtPersonHint => 'Masukkan nama';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Pakai nama yang sudah ada di buku utang: $name';
+  }
+
+  @override
   String get debtDueDate => 'Tanggal jatuh tempo';
 
   @override

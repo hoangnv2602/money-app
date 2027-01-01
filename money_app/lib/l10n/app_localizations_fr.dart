@@ -2210,6 +2210,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get debtPersonHint => 'Saisissez un nom';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Utiliser le nom déjà présent dans le carnet de dettes : $name';
+  }
+
+  @override
   String get debtDueDate => 'Échéance';
 
   @override

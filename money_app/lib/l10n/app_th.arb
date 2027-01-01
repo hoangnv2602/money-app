@@ -613,6 +613,7 @@
   "debtSetReminder": "ตั้งการเตือน",
   "debtPerson": "ผู้ยืม/ผู้ให้ยืม",
   "debtPersonHint": "กรอกชื่อ",
+  "debtSamePerson": "ใช้ชื่อที่มีอยู่แล้วในสมุดหนี้: {name}",
   "debtDueDate": "วันครบกำหนด",
   "debtNoDueDate": "ไม่มีวันครบกำหนด",
   "debtClearDueDate": "ล้างวันครบกำหนด",

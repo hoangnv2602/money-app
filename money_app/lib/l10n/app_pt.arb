@@ -613,6 +613,7 @@
   "debtSetReminder": "Definir lembrete",
   "debtPerson": "Credor/devedor",
   "debtPersonHint": "Digite um nome",
+  "debtSamePerson": "Usar o nome que já está no caderno de dívidas: {name}",
   "debtDueDate": "Vencimento",
   "debtNoDueDate": "Sem vencimento",
   "debtClearDueDate": "Limpar vencimento",

@@ -613,6 +613,7 @@
   "debtSetReminder": "Atur pengingat",
   "debtPerson": "Peminjam/pemberi pinjaman",
   "debtPersonHint": "Masukkan nama",
+  "debtSamePerson": "Pakai nama yang sudah ada di buku utang: {name}",
   "debtDueDate": "Tanggal jatuh tempo",
   "debtNoDueDate": "Tanpa jatuh tempo",
   "debtClearDueDate": "Hapus jatuh tempo",

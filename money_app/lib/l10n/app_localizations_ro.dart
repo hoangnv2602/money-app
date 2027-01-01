@@ -2209,6 +2209,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get debtPersonHint => 'Introdu un nume';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Folosește numele existent în registrul de datorii: $name';
+  }
+
+  @override
   String get debtDueDate => 'Scadență';
 
   @override

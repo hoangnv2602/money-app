@@ -2185,6 +2185,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debtPersonHint => 'Enter a name';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Use the name already in your debt book: $name';
+  }
+
+  @override
   String get debtDueDate => 'Due date';
 
   @override

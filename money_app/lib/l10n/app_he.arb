@@ -613,6 +613,7 @@
   "debtSetReminder": "הגדרת תזכורת",
   "debtPerson": "לווה/מלווה",
   "debtPersonHint": "יש להזין שם",
+  "debtSamePerson": "להשתמש בשם שכבר קיים בספר החובות: {name}",
   "debtDueDate": "תאריך פירעון",
   "debtNoDueDate": "ללא תאריך פירעון",
   "debtClearDueDate": "ניקוי תאריך הפירעון",

@@ -613,6 +613,7 @@
   "debtSetReminder": "Setează memento",
   "debtPerson": "Cine dă/ia împrumutul",
   "debtPersonHint": "Introdu un nume",
+  "debtSamePerson": "Folosește numele existent în registrul de datorii: {name}",
   "debtDueDate": "Scadență",
   "debtNoDueDate": "Fără scadență",
   "debtClearDueDate": "Șterge scadența",

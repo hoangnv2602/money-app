@@ -613,6 +613,7 @@
   "debtSetReminder": "Ορισμός υπενθύμισης",
   "debtPerson": "Οφειλέτης/δανειστής",
   "debtPersonHint": "Συμπλήρωσε ένα όνομα",
+  "debtSamePerson": "Χρήση του ονόματος που υπάρχει ήδη στο βιβλίο χρεών: {name}",
   "debtDueDate": "Προθεσμία",
   "debtNoDueDate": "Χωρίς προθεσμία",
   "debtClearDueDate": "Αφαίρεση προθεσμίας",

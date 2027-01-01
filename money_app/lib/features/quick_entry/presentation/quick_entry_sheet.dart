@@ -7,6 +7,7 @@ import '../../../core/di/injection.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/exchange_rate/exchange_rate_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../debt/presentation/widgets/same_person_hint.dart';
 import '../../event/presentation/cubit/travel_mode_cubit.dart';
 import '../../../core/utils/app_date_format.dart';
 import '../../../core/utils/app_log.dart';
@@ -75,6 +76,11 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
   List<Transaction> _history = const [];
   List<Wallet> _wallets = const [];
 
+  List<String> _people = const [];
+
+  /// Tên trong câu → tên đã có trong sổ nợ mà người dùng chọn dùng thay.
+  final Map<String, String> _samePerson = {};
+
   /// Người dùng tự chọn thì thắng phần đoán.
   Category? _pickedCategory;
   Wallet? _pickedWallet;
@@ -112,6 +118,13 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
     } catch (e) {
       if (mounted) setState(() => _error = AppException.from(e).message);
       return;
+    }
+
+    try {
+      final debts = await sl<FinanceService>().debts();
+      if (mounted) setState(() => _people = [for (final debt in debts) debt.name]);
+    } catch (_) {
+      // Chỉ để gợi ý tên, không có cũng ghi được.
     }
 
     try {
@@ -226,7 +239,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
 
   String? _personOf(QuickEntry entry, Category? category) =>
       category != null && TransactionTypeExtension.fromValue(category.type).isDebt
-          ? entry.person
+          ? _samePerson[entry.person] ?? entry.person
           : null;
 
   Future<void> _save() async {
@@ -399,6 +412,11 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                       icon: Icons.person_outline,
                       label: l10n.debtPerson,
                       value: person,
+                    ),
+                    SamePersonHint(
+                      person: person,
+                      names: _people,
+                      onPick: (name) => setState(() => _samePerson[entry.person!] = name),
                     ),
                   ],
                   const FormDivider(indent: 68),

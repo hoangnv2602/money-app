@@ -613,6 +613,7 @@
   "debtSetReminder": "알림 설정",
   "debtPerson": "빌린/빌려준 사람",
   "debtPersonHint": "이름을 입력하세요",
+  "debtSamePerson": "대여/차입 장부에 있는 이름 사용: {name}",
   "debtDueDate": "기한",
   "debtNoDueDate": "기한 없음",
   "debtClearDueDate": "기한 지우기",

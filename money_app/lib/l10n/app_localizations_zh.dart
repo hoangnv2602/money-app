@@ -2121,6 +2121,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get debtPersonHint => '输入姓名';
 
   @override
+  String debtSamePerson(String name) {
+    return '使用借贷账本中已有的名字：$name';
+  }
+
+  @override
   String get debtDueDate => '到期日';
 
   @override
@@ -5606,6 +5611,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get debtPersonHint => '輸入姓名';
+
+  @override
+  String debtSamePerson(String name) {
+    return '使用借貸簿中已有的名字：$name';
+  }
 
   @override
   String get debtDueDate => '到期日';

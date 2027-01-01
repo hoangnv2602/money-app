@@ -613,6 +613,7 @@
   "debtSetReminder": "Ställ in påminnelse",
   "debtPerson": "Låntagare/långivare",
   "debtPersonHint": "Ange ett namn",
+  "debtSamePerson": "Använd namnet som redan finns i skuldboken: {name}",
   "debtDueDate": "Förfallodatum",
   "debtNoDueDate": "Inget förfallodatum",
   "debtClearDueDate": "Rensa förfallodatum",

@@ -1724,6 +1724,7 @@
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{рок данас} one{рок за # дан} few{рок за # дана} other{рок за # дана}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{данас} one{за # дан} few{за # дана} other{за # дана}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Просек за претходни # месец} few{Просек за претходна # месеца} other{Просек за претходних # месеци}}",
-    "Converted from {0} at a reference rate.": "Прерачунато из {0} по референтном курсу."
+    "Converted from {0} at a reference rate.": "Прерачунато из {0} по референтном курсу.",
+    "Use the name already in your debt book: {0}": "Користи име које већ постоји у књизи дугова: {0}"
   }
 }

@@ -2238,6 +2238,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get debtPersonHint => 'إدخال اسم';
 
   @override
+  String debtSamePerson(String name) {
+    return 'استخدم الاسم الموجود في دفتر الديون: $name';
+  }
+
+  @override
   String get debtDueDate => 'تاريخ الاستحقاق';
 
   @override

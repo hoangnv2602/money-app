@@ -1724,6 +1724,7 @@
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{scadent azi} =1{scadent mâine} few{scadent în # zile} other{scadent în # de zile}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{astăzi} =1{mâine} few{în # zile} other{în # de zile}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Media lunii precedente} few{Media ultimelor # luni} other{Media ultimelor # de luni}}",
-    "Converted from {0} at a reference rate.": "Convertit din {0} la un curs de referință."
+    "Converted from {0} at a reference rate.": "Convertit din {0} la un curs de referință.",
+    "Use the name already in your debt book: {0}": "Folosește numele existent în registrul de datorii: {0}"
   }
 }

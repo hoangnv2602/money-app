@@ -1724,6 +1724,7 @@
     "{0, plural, =0{due today} =1{due tomorrow} other{due in # days}}": "{0, plural, =0{vervalt vandaag} =1{vervalt morgen} other{vervalt over # dagen}}",
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{vandaag} =1{morgen} other{over # dagen}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Gemiddelde van de vorige maand} other{Gemiddelde van de vorige # maanden}}",
-    "Converted from {0} at a reference rate.": "Omgerekend van {0} tegen een referentiekoers."
+    "Converted from {0} at a reference rate.": "Omgerekend van {0} tegen een referentiekoers.",
+    "Use the name already in your debt book: {0}": "Gebruik de naam die al in je schuldenboek staat: {0}"
   }
 }

@@ -613,6 +613,7 @@
   "debtSetReminder": "設定提醒",
   "debtPerson": "借款人/出借人",
   "debtPersonHint": "輸入姓名",
+  "debtSamePerson": "使用借貸簿中已有的名字：{name}",
   "debtDueDate": "到期日",
   "debtNoDueDate": "無到期日",
   "debtClearDueDate": "清除到期日",

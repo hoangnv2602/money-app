@@ -613,6 +613,7 @@
   "debtSetReminder": "Emlékeztető beállítása",
   "debtPerson": "Adós/hitelező",
   "debtPersonHint": "Adj meg egy nevet",
+  "debtSamePerson": "Az adósságnaplóban már szereplő név használata: {name}",
   "debtDueDate": "Határidő",
   "debtNoDueDate": "Nincs határidő",
   "debtClearDueDate": "Határidő törlése",

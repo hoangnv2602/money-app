@@ -613,6 +613,7 @@
   "debtSetReminder": "Постави подсетник",
   "debtPerson": "Дужник/зајмодавац",
   "debtPersonHint": "Унесите име",
+  "debtSamePerson": "Користи име које већ постоји у књизи дугова: {name}",
   "debtDueDate": "Рок",
   "debtNoDueDate": "Без рока",
   "debtClearDueDate": "Обриши рок",

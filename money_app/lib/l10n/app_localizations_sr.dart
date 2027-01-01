@@ -2210,6 +2210,11 @@ class AppLocalizationsSr extends AppLocalizations {
   String get debtPersonHint => 'Унесите име';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Користи име које већ постоји у књизи дугова: $name';
+  }
+
+  @override
   String get debtDueDate => 'Рок';
 
   @override

@@ -613,6 +613,7 @@
   "debtSetReminder": "Crear recordatorio",
   "debtPerson": "Quien presta o recibe",
   "debtPersonHint": "Ingresa un nombre",
+  "debtSamePerson": "Usar el nombre que ya está en tu libro de deudas: {name}",
   "debtDueDate": "Fecha de vencimiento",
   "debtNoDueDate": "Sin vencimiento",
   "debtClearDueDate": "Quitar vencimiento",

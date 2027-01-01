@@ -2187,6 +2187,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get debtPersonHint => 'Bir ad girin';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Borç defterindeki mevcut adı kullan: $name';
+  }
+
+  @override
   String get debtDueDate => 'Son ödeme tarihi';
 
   @override

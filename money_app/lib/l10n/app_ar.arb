@@ -613,6 +613,7 @@
   "debtSetReminder": "ضبط تذكير",
   "debtPerson": "المقترض/المقرض",
   "debtPersonHint": "إدخال اسم",
+  "debtSamePerson": "استخدم الاسم الموجود في دفتر الديون: {name}",
   "debtDueDate": "تاريخ الاستحقاق",
   "debtNoDueDate": "بلا تاريخ استحقاق",
   "debtClearDueDate": "مسح تاريخ الاستحقاق",

@@ -613,6 +613,7 @@
   "debtSetReminder": "Задаване на напомняне",
   "debtPerson": "Длъжник/кредитор",
   "debtPersonHint": "Въведете име",
+  "debtSamePerson": "Използвай името, което вече е в тефтера с дългове: {name}",
   "debtDueDate": "Краен срок",
   "debtNoDueDate": "Без срок",
   "debtClearDueDate": "Премахване на срока",

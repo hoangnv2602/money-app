@@ -6,6 +6,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/core/errors/app_exception.dart';
 import 'package:money_app/core/exchange_rate/exchange_rate_service.dart';
+import 'package:money_app/core/finance/debt_balance.dart';
+import 'package:money_app/core/finance/finance_service.dart';
 import 'package:money_app/core/settings/date_format_cubit.dart';
 import 'package:money_app/core/settings/money_format_cubit.dart';
 import 'package:money_app/features/category/domain/entities/category.dart';
@@ -32,6 +34,7 @@ class _Categories extends Fake implements CategoryRepository {
   @override
   Future<List<Category>> getCategories({bool forceRefresh = false}) async => [
         Category(id: 'food', name: 'Ăn uống', icon: 'x', color: '#000000', type: 2, isSystem: true),
+        Category(id: 'lend', name: 'Cho vay', icon: 'x', color: '#000000', type: 6, isSystem: true),
       ];
 }
 
@@ -58,6 +61,12 @@ class _Rates extends Fake implements ExchangeRateService {
   }
 }
 
+class _Finance extends Fake implements FinanceService {
+  @override
+  Future<List<DebtBalance>> debts() async =>
+      const [DebtBalance(name: 'Hùng', currency: 'VND', net: 100, walletId: 'VND')];
+}
+
 class _Travel extends Fake implements TravelModeCubit {
   @override
   Future<Event?> activeEvent() async => null;
@@ -80,6 +89,7 @@ void main() {
       ..registerSingleton<TransactionRepository>(transactions)
       ..registerSingleton<ExchangeRateService>(rates)
       ..registerSingleton<TravelModeCubit>(_Travel())
+      ..registerSingleton<FinanceService>(_Finance())
       ..registerSingleton(DateFormatCubit(prefs))
       ..registerSingleton(MoneyFormatCubit(prefs));
     await tester.pumpWidget(const MaterialApp(
@@ -139,5 +149,21 @@ void main() {
     await tester.tap(find.text('Thử lại'));
     await tester.pumpAndSettle();
     expect(canSave(tester), isTrue);
+  });
+
+  testWidgets('tên gần giống người trong sổ nợ thì gợi ý, bấm mới đổi', (tester) async {
+    await open(tester, [wallet('VND', isDefault: true)]);
+    await tester.enterText(find.byType(TextField), 'cho Hung vay 200k');
+    await tester.pumpAndSettle();
+    expect(find.text('Hung'), findsOneWidget);
+
+    await tester.tap(find.text('Dùng tên đã có trong sổ nợ: Hùng'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hùng'), findsOneWidget);
+    expect(find.textContaining('Dùng tên đã có'), findsNothing);
+
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+    expect(transactions.created.single.counterparty, 'Hùng');
   });
 }

@@ -2220,6 +2220,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get debtPersonHint => 'Введите имя';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Использовать имя из книги долгов: $name';
+  }
+
+  @override
   String get debtDueDate => 'Срок возврата';
 
   @override

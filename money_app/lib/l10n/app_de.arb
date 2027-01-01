@@ -613,6 +613,7 @@
   "debtSetReminder": "Erinnerung einrichten",
   "debtPerson": "Schuldner/Gläubiger",
   "debtPersonHint": "Namen eingeben",
+  "debtSamePerson": "Namen aus dem Schuldenbuch verwenden: {name}",
   "debtDueDate": "Fällig am",
   "debtNoDueDate": "Kein Fälligkeitsdatum",
   "debtClearDueDate": "Fälligkeitsdatum löschen",

@@ -2196,6 +2196,11 @@ class AppLocalizationsBg extends AppLocalizations {
   String get debtPersonHint => 'Въведете име';
 
   @override
+  String debtSamePerson(String name) {
+    return 'Използвай името, което вече е в тефтера с дългове: $name';
+  }
+
+  @override
   String get debtDueDate => 'Краен срок';
 
   @override

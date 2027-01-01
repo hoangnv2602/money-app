@@ -714,9 +714,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get transferDate => 'Transfer tarihi';
 
   @override
-  String get noteOptionalHint => 'Not (isteğe bağlı)';
-
-  @override
   String get afterTransfer => 'Transferden sonra';
 
   @override
@@ -1019,9 +1016,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get addBudget => 'Bütçe ekle';
 
   @override
-  String get saveChanges => 'Değişiklikleri kaydet';
-
-  @override
   String get lockedFieldsNote =>
       'Kategori ve geçerli dönem sonradan değiştirilemez. Değiştirmek için bu bütçeyi silip yenisini oluşturun.';
 
@@ -1095,7 +1089,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get recurringTransactionTitle => 'Yinelenen işlem';
 
   @override
-  String get descriptionHint => 'Açıklama, örn. Aylık kira';
+  String get descriptionLabel => 'Açıklama';
 
   @override
   String get walletLabel => 'Cüzdan';
@@ -1143,12 +1137,6 @@ class AppLocalizationsTr extends AppLocalizations {
   ) {
     return '$frequency$anchor: $amount ($category) tutarı $wallet cüzdanına otomatik kaydedilir.';
   }
-
-  @override
-  String get updateAction => 'Güncelle';
-
-  @override
-  String get createRuleAction => 'Kural oluştur';
 
   @override
   String get couldNotLoadList => 'Liste yüklenemedi';
@@ -1221,9 +1209,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get reminderHintText =>
       'Çevrimdışı olsanız bile telefonunuz hatırlatma saatinde bildirim gösterir.';
-
-  @override
-  String get createReminderAction => 'Hatırlatıcı oluştur';
 
   @override
   String get noBudgetsToAttach => 'Bağlanacak bütçe henüz yok.';
@@ -2529,9 +2514,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get eventEdit => 'Etkinliği düzenle';
 
   @override
-  String get eventCreate => 'Etkinlik oluştur';
-
-  @override
   String get eventEmpty => 'Henüz etkinlik yok';
 
   @override
@@ -3165,9 +3147,6 @@ class AppLocalizationsTr extends AppLocalizations {
   ) {
     return '$frequency$anchor: $amount ($category) ödemesini hatırlatır, cüzdan: $wallet. Her ödemede tutarı değiştirebilirsiniz.';
   }
-
-  @override
-  String get billCreate => 'Fatura oluştur';
 
   @override
   String billActionFailed(String message) {

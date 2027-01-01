@@ -721,9 +721,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get transferDate => 'Date du virement';
 
   @override
-  String get noteOptionalHint => 'Note (facultatif)';
-
-  @override
   String get afterTransfer => 'Après le virement';
 
   @override
@@ -1029,9 +1026,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addBudget => 'Ajouter un budget';
 
   @override
-  String get saveChanges => 'Enregistrer les modifications';
-
-  @override
   String get lockedFieldsNote =>
       'La catégorie et la période ne peuvent pas être modifiées après la création. Pour les changer, supprimez ce budget et créez-en un nouveau.';
 
@@ -1106,7 +1100,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recurringTransactionTitle => 'Transaction récurrente';
 
   @override
-  String get descriptionHint => 'Description, ex. : Loyer mensuel';
+  String get descriptionLabel => 'Description';
 
   @override
   String get walletLabel => 'Portefeuille';
@@ -1154,12 +1148,6 @@ class AppLocalizationsFr extends AppLocalizations {
   ) {
     return '$frequency$anchor, enregistre automatiquement $amount ($category) dans le portefeuille $wallet.';
   }
-
-  @override
-  String get updateAction => 'Mettre à jour';
-
-  @override
-  String get createRuleAction => 'Créer la règle';
 
   @override
   String get couldNotLoadList => 'Impossible de charger la liste';
@@ -1233,9 +1221,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get reminderHintText =>
       'Votre téléphone affichera une notification à l’heure du rappel, même hors ligne.';
-
-  @override
-  String get createReminderAction => 'Créer un rappel';
 
   @override
   String get noBudgetsToAttach => 'Aucun budget à associer pour l’instant.';
@@ -2555,9 +2540,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get eventEdit => 'Modifier l’événement';
 
   @override
-  String get eventCreate => 'Créer un événement';
-
-  @override
   String get eventEmpty => 'Aucun événement pour l’instant';
 
   @override
@@ -3194,9 +3176,6 @@ class AppLocalizationsFr extends AppLocalizations {
   ) {
     return '$frequency$anchor, vous rappelle de payer $amount ($category) depuis $wallet. Vous pouvez changer le montant à chaque paiement.';
   }
-
-  @override
-  String get billCreate => 'Créer une facture';
 
   @override
   String billActionFailed(String message) {

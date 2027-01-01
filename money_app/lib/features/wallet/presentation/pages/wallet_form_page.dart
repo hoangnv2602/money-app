@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/finance/finance_service.dart';
-import '../../../../core/widgets/form_save_bar.dart';
+import '../../../../core/utils/app_date_format.dart';
+import '../../../../core/widgets/form_page.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
@@ -16,7 +17,6 @@ import '../../../transaction/presentation/widgets/amount_field.dart';
 import '../../../transaction/presentation/widgets/amount_keypad.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/form_card.dart';
-import '../../../../core/widgets/note_editor_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../currency/domain/entities/currency.dart';
 import '../../../currency/domain/repositories/currency_repository.dart';
@@ -84,6 +84,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   int? _paymentDueDay;
 
   bool _saving = false;
+  String? _error;
 
   int? _reachedLimit;
   WalletType get _type => widget.walletType;
@@ -116,17 +117,17 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
     }
   }
 
-  final List<Map<String, dynamic>> _banks = [
-    {'name': 'Vietcombank', 'icon': '🏦'},
-    {'name': 'BIDV', 'icon': '🏦'},
-    {'name': 'VietinBank', 'icon': '🏦'},
-    {'name': 'ACB', 'icon': '🏦'},
-    {'name': 'MB Bank', 'icon': '🏦'},
-    {'name': 'TPBank', 'icon': '🏦'},
-    {'name': 'Sacombank', 'icon': '🏦'},
-    {'name': 'Shinhan Bank', 'icon': '🏦'},
-    {'name': 'VPBank', 'icon': '🏦'},
-    {'name': 'OCB', 'icon': '🏦'},
+  static const _banks = [
+    'Vietcombank',
+    'BIDV',
+    'VietinBank',
+    'ACB',
+    'MB Bank',
+    'TPBank',
+    'Sacombank',
+    'Shinhan Bank',
+    'VPBank',
+    'OCB',
   ];
 
   @override
@@ -164,181 +165,109 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final limit = _reachedLimit;
 
-    return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
-      appBar: AppBar(
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: AppTheme.textPrimary),
-          // Navigator.pop thay vì context.pop() của go_router: màn này khi sửa ví được
-          // mở bằng Navigator.push thường (không qua route go_router), context.pop() sẽ
-          // pop nhầm ngữ cảnh.
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(_isEditing ? l10n.editWallet : l10n.addWalletTypeTitle(_typeDisplayName(l10n, _type))),
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (_reachedLimit case final limit?) ...[
-                    FormErrorBox(l10n.freePlanWalletLimit(limit)),
-                    const SizedBox(height: 16),
-                  ],
-                  FormCard(children: [
-                    FormLabeledTextField(
-                      icon: _typeIcon(_type),
-                      iconColor: _typeColor(_type),
-                      label: l10n.walletName,
-                      controller: _nameController,
-                      hintText: l10n.walletNameHint,
-                      onChanged: (_) => setState(() {}),
-                    ),
-                  ]),
-                  const SizedBox(height: 16),
-                  if (_hasCurrency) ...[
-                    FormCard(children: [
-                      _isEditing ? _buildReadOnlyCurrencyRow(l10n) : _buildCurrencyRow(l10n),
-                    ]),
-                    const SizedBox(height: 16),
-                  ],
-
-                  if (_hasBalance) ...[
-                    FormCard(children: [
-                      // AmountField tự vẽ nhãn bên trong ô, không cần nhãn riêng phía
-                      // trên như các trường khác — giống cách trình bày ở màn Thêm
-                      // giao dịch.
-                      if (_isCredit) ...[
-                        _buildAmountBox(label: l10n.creditLimit, field: 'limit'),
-                        const FormDivider(),
-                      ],
-                      _buildAmountBox(
-                        label: switch (_type) {
-                          WalletType.eWallet => l10n.currentAmount,
-                          WalletType.credit => l10n.creditOwedAtStart,
-                          _ => l10n.initialBalance,
-                        },
-                        field: 'balance',
-                      ),
-                      if (_isCredit) ...[
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                          child: Text(
-                            l10n.creditOwedHelp,
-                            style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-                          ),
-                        ),
-                        const FormDivider(),
-                        _buildDayRow(
-                          l10n,
-                          icon: Icons.receipt_long_outlined,
-                          label: l10n.statementDay,
-                          day: _statementDay,
-                          onPicked: (day) => _statementDay = day,
-                        ),
-                        const FormDivider(),
-                        _buildDayRow(
-                          l10n,
-                          icon: Icons.event_outlined,
-                          label: l10n.paymentDueDay,
-                          day: _paymentDueDay,
-                          onPicked: (day) => _paymentDueDay = day,
-                        ),
-                      ],
-                      if (_type == WalletType.bank) ...[
-                        const FormDivider(),
-                        FormFieldRow(
-                          icon: Icons.account_balance_outlined,
-                          label: l10n.linkService,
-                          value: _bankController.text.isEmpty ? l10n.chooseBank : _bankController.text,
-                          valueColor: _bankController.text.isEmpty ? AppTheme.textSecondary : null,
-                          onTap: _showBankPicker,
-                        ),
-                      ],
-                      if (_type == WalletType.savings) ...[
-                        const FormDivider(),
-                        _buildAmountBox(label: l10n.goalTarget, field: 'goal'),
-                        const FormDivider(),
-                        FormFieldRow(
-                          icon: Icons.event_outlined,
-                          label: l10n.endDate,
-                          value: _endDate == null ? l10n.noDeadlineSet : _formatDate(_endDate!),
-                          valueColor: _endDate == null ? AppTheme.textSecondary : null,
-                          onTap: _showDatePicker,
-                          trailing: _endDate == null
-                              ? null
-                              : Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    GestureDetector(
-                                      onTap: () => setState(() => _endDate = null),
-                                      child: Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Icon(Icons.chevron_right, color: AppTheme.textSecondary),
-                                  ],
-                                ),
-                        ),
-                      ],
-                    ]),
-                    const SizedBox(height: 16),
-                  ],
-
-                  FormCard(children: [
-                    FormFieldRow(
-                      icon: Icons.notes_outlined,
-                      label: l10n.note,
-                      value: _noteController.text.isEmpty ? l10n.noNoteYet : _noteController.text,
-                      valueColor: _noteController.text.isEmpty ? AppTheme.textSecondary : null,
-                      onTap: _showNoteEditor,
-                      trailing: _noteController.text.isEmpty
-                          ? null
-                          : Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                GestureDetector(
-                                  onTap: () => setState(() => _noteController.clear()),
-                                  child: Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
-                                ),
-                                const SizedBox(width: 8),
-                                Icon(Icons.chevron_right, color: AppTheme.textSecondary),
-                              ],
-                            ),
-                    ),
-                  ]),
-                  const SizedBox(height: 16),
-
-                  FormCard(children: [
-                    _buildToggleRow(
-                      l10n.excludeFromTotal,
-                      l10n.excludeFromTotalHelpTextShort,
-                      _excludeFromTotal,
-                      (v) => setState(() => _excludeFromTotal = v),
-                    ),
-                  ]),
-
-                  const SizedBox(height: 40),
-                ],
-              ),
-            ),
+    return FormPage(
+      title: _isEditing ? l10n.editWallet : l10n.addWalletTypeTitle(_typeDisplayName(l10n, _type)),
+      saving: _saving,
+      error: limit == null ? _error : l10n.freePlanWalletLimit(limit),
+      onSave: _canSave ? _onSave : null,
+      keypad: _openAmountField == null ? null : _buildAmountKeypad(),
+      children: [
+        FormCard(children: [
+          FormTextField(
+            icon: _typeIcon(_type),
+            iconColor: _typeColor(_type),
+            label: l10n.walletName,
+            controller: _nameController,
+            hintText: l10n.walletNameHint,
+            onChanged: (_) => setState(() {}),
           ),
-          if (_openAmountField == null || !AmountKeypad.coversSaveBar(context))
-            _buildSaveButton(l10n),
-          // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
-          if (_openAmountField != null) _buildAmountKeypad(),
-        ],
-      ),
+          if (_hasCurrency) ...[
+            const FormDivider(),
+            FormFieldRow(
+              icon: Icons.currency_exchange,
+              label: l10n.currencyLabel,
+              value: _selectedCurrency,
+              // Đổi loại tiền khi ví đã có giao dịch là số dư sai, nên sửa ví thì chỉ hiện để biết.
+              onTap: _isEditing ? null : _showCurrencyPicker,
+            ),
+          ],
+          if (_type == WalletType.bank) ...[
+            const FormDivider(),
+            FormFieldRow(
+              icon: Icons.account_balance_outlined,
+              label: l10n.linkService,
+              value: _bankController.text.isEmpty ? l10n.chooseBank : _bankController.text,
+              isEmpty: _bankController.text.isEmpty,
+              onTap: _showBankPicker,
+            ),
+          ],
+        ]),
+        FormCard(children: [
+          if (_isCredit) ...[
+            _buildAmountBox(label: l10n.creditLimit, field: 'limit'),
+            const FormDivider(),
+          ],
+          _buildAmountBox(
+            label: switch (_type) {
+              WalletType.eWallet => l10n.currentAmount,
+              WalletType.credit => l10n.creditOwedAtStart,
+              _ => l10n.initialBalance,
+            },
+            field: 'balance',
+          ),
+          if (_isCredit) ...[
+            FormHelpText(l10n.creditOwedHelp),
+            const FormDivider(),
+            _buildDayRow(
+              l10n,
+              icon: Icons.receipt_long_outlined,
+              label: l10n.statementDay,
+              day: _statementDay,
+              onPicked: (day) => _statementDay = day,
+            ),
+            const FormDivider(),
+            _buildDayRow(
+              l10n,
+              icon: Icons.event_outlined,
+              label: l10n.paymentDueDay,
+              day: _paymentDueDay,
+              onPicked: (day) => _paymentDueDay = day,
+            ),
+          ],
+          if (_type == WalletType.savings) ...[
+            const FormDivider(),
+            _buildAmountBox(label: l10n.goalTarget, field: 'goal'),
+            const FormDivider(),
+            FormFieldRow(
+              icon: Icons.event_outlined,
+              label: l10n.endDate,
+              value: _endDate == null ? l10n.noDeadlineSet : AppDateFormat.date(_endDate!),
+              isEmpty: _endDate == null,
+              onTap: _showDatePicker,
+              onClear: () => setState(() => _endDate = null),
+            ),
+          ],
+        ]),
+        FormCard(children: [
+          FormNoteRow(controller: _noteController, onChanged: () => setState(() {})),
+          const FormDivider(),
+          FormSwitchRow(
+            icon: Icons.visibility_off_outlined,
+            title: l10n.excludeFromTotal,
+            help: l10n.excludeFromTotalHelpTextShort,
+            value: _excludeFromTotal,
+            onChanged: (value) => setState(() => _excludeFromTotal = value),
+          ),
+        ]),
+      ],
     );
   }
 
   /// Ví tiết kiệm cũng cần đơn vị tiền tệ và số dư ban đầu — chỉ khác ở chỗ có thêm
   /// mục tiêu và ngày kết thúc, nên gộp chung điều kiện với tiền mặt/ngân hàng.
   bool get _hasCurrency => _type != WalletType.eWallet;
-  bool get _hasBalance => true;
 
   IconData _typeIcon(WalletType type) {
     return switch (type) {
@@ -404,44 +333,13 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
         icon: icon,
         label: label,
         value: day == null ? l10n.notSetYet : l10n.dayOfEveryMonth(day),
-        valueColor: day == null ? AppTheme.textSecondary : null,
+        isEmpty: day == null,
         onTap: () async {
           final picked = await showDayOfMonthPicker(context, title: label, selected: day);
           if (picked != null) setState(() => onPicked(picked));
         },
-        trailing: day == null
-            ? null
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GestureDetector(
-                    onTap: () => setState(() => onPicked(null)),
-                    child: Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
-                  ),
-                  const SizedBox(width: 8),
-                  Icon(Icons.chevron_right, color: AppTheme.textSecondary),
-                ],
-              ),
+        onClear: () => setState(() => onPicked(null)),
       );
-
-  /// Đổi đơn vị tiền tệ sau khi ví đã có giao dịch sẽ làm số dư sai lệch — sửa ví thì
-  /// chỉ hiện để biết, không cho bấm đổi.
-  Widget _buildReadOnlyCurrencyRow(AppLocalizations l10n) {
-    return FormFieldRow(
-      icon: Icons.currency_exchange,
-      label: l10n.currencyLabel,
-      value: _selectedCurrency,
-    );
-  }
-
-  Widget _buildCurrencyRow(AppLocalizations l10n) {
-    return FormFieldRow(
-      icon: Icons.currency_exchange,
-      label: l10n.currencyLabel,
-      value: _selectedCurrency,
-      onTap: _showCurrencyPicker,
-    );
-  }
 
   void _showCurrencyPicker() {
     final l10n = AppLocalizations.of(context)!;
@@ -468,81 +366,30 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
     );
   }
 
-  Widget _buildToggleRow(String title, String subtitle, bool value, ValueChanged<bool> onChanged) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: TextStyle(fontSize: 15, color: AppTheme.textPrimary)),
-                const SizedBox(height: 2),
-                Text(subtitle, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-              ],
-            ),
-          ),
-          Switch(
-            value: value,
-            onChanged: onChanged,
-            activeThumbColor: AppTheme.primaryColor,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSaveButton(AppLocalizations l10n) =>
-      FormSaveBar(
-        label: l10n.save,
-        saving: _saving,
-        onPressed: _canSave ? _onSave : null,
-      );
-
   void _showBankPicker() {
-    final l10n = AppLocalizations.of(context)!;
-
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
-      builder: (ctx) => Container(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+      builder: (ctx) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
           children: [
-            Center(
-              child: Container(width: 40, height: 4, decoration: BoxDecoration(color: AppTheme.borderColor, borderRadius: BorderRadius.circular(2))),
-            ),
-            const SizedBox(height: 16),
-            SheetHeader(l10n.linkService, padding: EdgeInsets.zero),
-            const SizedBox(height: 16),
-            ...ListTile.divideTiles(
-              context: ctx,
-              tiles: _banks.map((bank) => ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Text(bank['icon'] as String, style: const TextStyle(fontSize: 24)),
-                title: Text(bank['name'] as String, style: const TextStyle(fontWeight: FontWeight.w600)),
+            SheetHeader(AppLocalizations.of(ctx)!.linkService),
+            for (final bank in _banks)
+              ListTile(
+                leading: const LeadingIconChip(icon: Icons.account_balance_outlined),
+                title: Text(bank),
+                trailing: bank == _bankController.text
+                    ? Icon(Icons.check, color: AppTheme.primaryColor)
+                    : null,
                 onTap: () {
-                  // Trước đây chỉ gán vào controller: đủ để cập nhật khi còn là
-                  // TextField (tự nghe controller), nhưng dòng hiện chọn ngân hàng
-                  // giờ là FormFieldRow đọc `.text` một lần lúc build — không có
-                  // setState thì chọn xong màn hình vẫn hiện "Chọn ngân hàng".
-                  setState(() => _bankController.text = bank['name'] as String);
+                  setState(() => _bankController.text = bank);
                   Navigator.pop(ctx);
                 },
-              )),
-            ),
-            const SizedBox(height: 8),
+              ),
           ],
         ),
       ),
     );
-  }
-
-  Future<void> _showNoteEditor() async {
-    final result = await showNoteEditor(context, initialText: _noteController.text);
-    if (result != null) setState(() => _noteController.text = result);
   }
 
   void _showDatePicker() async {
@@ -557,15 +404,14 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
     }
   }
 
-  String _formatDate(DateTime date) {
-    return '${date.day}/${date.month}/${date.year}';
-  }
-
   Future<void> _onSave() async {
     final balance = _isCredit ? -_amountOf('balance') : _amountOf('balance');
     final target = _type == WalletType.savings ? _amountOf('goal') : 0.0;
 
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
     final cubit = context.read<WalletCubit>();
     final wallet = widget.wallet;
 
@@ -613,7 +459,10 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
 
     final state = cubit.state;
     if (state is WalletError) {
-      setState(() => _saving = false);
+      setState(() {
+        _saving = false;
+        _error = state.message;
+      });
       AppLog.error('Không lưu được: ${state.message}');
       return;
     }

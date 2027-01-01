@@ -716,9 +716,6 @@ class AppLocalizationsBg extends AppLocalizations {
   String get transferDate => 'Дата на прехвърляне';
 
   @override
-  String get noteOptionalHint => 'Бележка (по избор)';
-
-  @override
   String get afterTransfer => 'След прехвърлянето';
 
   @override
@@ -1022,9 +1019,6 @@ class AppLocalizationsBg extends AppLocalizations {
   String get addBudget => 'Добавяне на бюджет';
 
   @override
-  String get saveChanges => 'Запазване на промените';
-
-  @override
   String get lockedFieldsNote =>
       'Категорията и периодът не могат да се променят след създаването. За да ги промените, изтрийте този бюджет и създайте нов.';
 
@@ -1099,7 +1093,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get recurringTransactionTitle => 'Периодична транзакция';
 
   @override
-  String get descriptionHint => 'Описание, напр. Месечен наем';
+  String get descriptionLabel => 'Описание';
 
   @override
   String get walletLabel => 'Портфейл';
@@ -1147,12 +1141,6 @@ class AppLocalizationsBg extends AppLocalizations {
   ) {
     return '$frequency$anchor, записва автоматично $amount ($category) в портфейл $wallet.';
   }
-
-  @override
-  String get updateAction => 'Обновяване';
-
-  @override
-  String get createRuleAction => 'Създаване на правило';
 
   @override
   String get couldNotLoadList => 'Списъкът не можа да се зареди';
@@ -1225,9 +1213,6 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get reminderHintText =>
       'Телефонът ще покаже известие в зададения час дори когато сте офлайн.';
-
-  @override
-  String get createReminderAction => 'Създаване на напомняне';
 
   @override
   String get noBudgetsToAttach => 'Все още няма бюджети за свързване.';
@@ -2537,9 +2522,6 @@ class AppLocalizationsBg extends AppLocalizations {
   String get eventEdit => 'Редактиране на събитие';
 
   @override
-  String get eventCreate => 'Създаване на събитие';
-
-  @override
   String get eventEmpty => 'Все още няма събития';
 
   @override
@@ -3173,9 +3155,6 @@ class AppLocalizationsBg extends AppLocalizations {
   ) {
     return '$frequency$anchor, напомня да платите $amount ($category) от $wallet. Можете да променяте сумата при всяко плащане.';
   }
-
-  @override
-  String get billCreate => 'Създаване на сметка';
 
   @override
   String billActionFailed(String message) {

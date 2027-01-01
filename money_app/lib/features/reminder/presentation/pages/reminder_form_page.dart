@@ -1,13 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/form_save_bar.dart';
+import '../../../../core/widgets/form_page.dart';
 import '../../../../core/widgets/sheet_header.dart';
 import '../../../budget/presentation/cubit/budget_cubit.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
@@ -15,7 +13,6 @@ import '../../domain/entities/reminder.dart';
 import '../cubit/reminder_cubit.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/form_card.dart';
-import '../../../../core/widgets/note_editor_page.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../domain/requests/create_reminder_request.dart';
 import '../../domain/requests/update_reminder_request.dart';
@@ -61,6 +58,7 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
   String? _relatedName;
   late DateTime _remindAt;
   bool _saving = false;
+  String? _error;
 
   bool get isEditing => widget.reminder != null;
 
@@ -109,171 +107,67 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return BlocProvider<ReminderCubit>.value(
-      value: _cubit,
-      child: Scaffold(
-        backgroundColor: AppTheme.backgroundColor,
-        appBar: AppBar(
-          title: Text(isEditing ? l10n.editReminder : l10n.newReminder),
+    return FormPage(
+      title: isEditing ? l10n.editReminder : l10n.newReminder,
+      saving: _saving,
+      error: _error,
+      onSave: _canSave ? _onSave : null,
+      children: [
+        // Loại và bản ghi gắn kèm không đổi được sau khi tạo.
+        if (!isEditing) FormSegments<int>(
+          options: [for (final MapEntry(:key, :value) in _typesOf(l10n).entries) (key, value)],
+          selected: _type,
+          onSelected: (type) => setState(() {
+            _type = type;
+            // Đổi loại thì bản ghi cũ không còn đúng bảng nữa, phải bỏ đi.
+            _relatedId = null;
+            _relatedName = null;
+          }),
         ),
-        body: Column(
-          children: [
-            Expanded(child: _buildForm(l10n)),
-            _buildSaveBar(l10n),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildForm(AppLocalizations l10n) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FormCard(children: [
-            FormLabeledTextField(
-              icon: Icons.edit_note_outlined,
-              label: l10n.whatToRemind,
-              controller: _titleController,
-              hintText: l10n.whatToRemindHint,
-              onChanged: (_) => setState(() {}),
-            ),
-          ]),
-          const SizedBox(height: 16),
-          FormCard(children: [
-            FormFieldRow(
-              icon: Icons.notes_outlined,
-              label: l10n.note,
-              value: _messageController.text.isEmpty ? l10n.noNoteYet : _messageController.text,
-              valueColor: _messageController.text.isEmpty ? AppTheme.textSecondary : null,
-              onTap: _showNoteEditor,
-              trailing: _messageController.text.isEmpty
-                  ? null
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        GestureDetector(
-                          onTap: () => setState(() => _messageController.clear()),
-                          child: Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
-                        ),
-                        const SizedBox(width: 8),
-                        Icon(Icons.chevron_right, color: AppTheme.textSecondary),
-                      ],
-                    ),
-            ),
-          ]),
-          const SizedBox(height: 16),
-          _buildTypeSelector(l10n),
-          const SizedBox(height: 16),
-          FormCard(children: [
-            FormFieldRow(
-              icon: Icons.event_outlined,
-              label: l10n.reminderDateLabel,
-              value: AppDateFormat.weekdayDate(
-                  _remindAt, Localizations.localeOf(context).languageCode),
-              onTap: _pickDate,
-            ),
+        FormCard(children: [
+          FormTextField(
+            icon: Icons.notifications_outlined,
+            label: l10n.whatToRemind,
+            controller: _titleController,
+            hintText: l10n.whatToRemindHint,
+            onChanged: (_) => setState(() {}),
+          ),
+          if (_needsRelated) ...[
             const FormDivider(),
             FormFieldRow(
-              icon: Icons.schedule,
-              label: l10n.reminderTimeLabel,
-              value: DateFormat('HH:mm').format(_remindAt),
-              onTap: _pickTime,
-            ),
-            if (_needsRelated) ...[
-              const FormDivider(),
-              FormFieldRow(
-                icon: Icons.link,
-                label: _type == 1 ? l10n.relatedBudgetLabel : l10n.relatedGoalLabel,
-                value: _relatedName ?? l10n.notAttached,
-                valueColor: _relatedName == null ? AppTheme.textSecondary : null,
-                onTap: _pickRelated,
-                trailing: _relatedId == null
-                    ? null
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          GestureDetector(
-                            onTap: () => setState(() {
-                              _relatedId = null;
-                              _relatedName = null;
-                            }),
-                            child: Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
-                          ),
-                          const SizedBox(width: 8),
-                          Icon(Icons.chevron_right, color: AppTheme.textSecondary),
-                        ],
-                      ),
-              ),
-            ],
-          ]),
-          const SizedBox(height: 16),
-          _buildHint(l10n),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _showNoteEditor() async {
-    final result = await showNoteEditor(context, initialText: _messageController.text);
-    if (result != null) setState(() => _messageController.text = result);
-  }
-
-  /// Nói thẳng giới hạn hiện tại: app chưa đẩy thông báo, lời nhắc nằm ở danh sách.
-  Widget _buildHint(AppLocalizations l10n) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.primaryColor.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        kIsWeb ? l10n.reminderHintWeb : l10n.reminderHintText,
-        style: const TextStyle(fontSize: 13),
-      ),
-    );
-  }
-
-  Widget _buildTypeSelector(AppLocalizations l10n) {
-    return FormCard(children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        child: Text(
-          l10n.reminderTypeLabel,
-          style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        child: Wrap(
-          spacing: 8,
-          children: _typesOf(l10n).entries.map((entry) {
-            final selected = _type == entry.key;
-            return ChoiceChip(
-              label: Text(entry.value),
-              selected: selected,
-              onSelected: (_) => setState(() {
-                _type = entry.key;
-                // Đổi loại thì bản ghi cũ không còn đúng bảng nữa, phải bỏ đi.
+              icon: Icons.link,
+              label: _type == 1 ? l10n.relatedBudgetLabel : l10n.relatedGoalLabel,
+              value: _relatedName ?? l10n.notAttached,
+              isEmpty: _relatedId == null,
+              onTap: isEditing ? null : _pickRelated,
+              onClear: isEditing ? null : () => setState(() {
                 _relatedId = null;
                 _relatedName = null;
               }),
-            );
-          }).toList(),
-        ),
-      ),
-    ]);
+            ),
+          ],
+        ]),
+        FormCard(children: [
+          FormDateRow(
+            label: l10n.reminderDateLabel,
+            date: _remindAt,
+            onTap: _pickDate,
+            onChanged: (date) => setState(() => _remindAt = date),
+          ),
+          const FormDivider(),
+          FormFieldRow(
+            icon: Icons.schedule,
+            label: l10n.reminderTimeLabel,
+            value: DateFormat('HH:mm').format(_remindAt),
+            onTap: _pickTime,
+          ),
+          const FormDivider(),
+          FormNoteRow(controller: _messageController, onChanged: () => setState(() {})),
+        ]),
+        FormNote(text: kIsWeb ? l10n.reminderHintWeb : l10n.reminderHintText),
+      ],
+    );
   }
-
-  Widget _buildSaveBar(AppLocalizations l10n) =>
-      FormSaveBar(
-        label: isEditing ? l10n.updateAction : l10n.createReminderAction,
-        saving: _saving,
-        onPressed: _canSave ? _onSave : null,
-      );
 
   Future<void> _pickDate() async {
     final picked = await showAppDatePicker(
@@ -375,7 +269,10 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
   Future<void> _onSave() async {
     final navigator = Navigator.of(context);
 
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
 
     final title = _titleController.text.trim();
     final message = _messageController.text.trim().isEmpty
@@ -409,8 +306,12 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
       navigator.pop(true);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _saving = false);
-      AppLog.error('Không lưu được: ${AppException.from(e).message}');
+      final message = AppException.from(e).message;
+      setState(() {
+        _saving = false;
+        _error = message;
+      });
+      AppLog.error('Không lưu được: $message');
     }
   }
 

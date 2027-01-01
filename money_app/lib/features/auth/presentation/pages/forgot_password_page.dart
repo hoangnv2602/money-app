@@ -83,8 +83,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           children: [
             FormTextField(
               icon: Icons.email_outlined,
+              label: l10n.email,
+              hintText: l10n.pleaseEnterEmail,
               controller: _emailController,
-              hintText: l10n.email,
               keyboardType: TextInputType.emailAddress,
               onChanged: (_) => setState(() => _error = null),
             ),

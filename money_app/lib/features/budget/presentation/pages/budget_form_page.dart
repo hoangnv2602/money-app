@@ -9,7 +9,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/widgets/app_date_picker.dart';
-import '../../../../core/widgets/form_save_bar.dart';
+import '../../../../core/widgets/form_page.dart';
 import '../../../../core/widgets/sheet_header.dart';
 import '../../../category/domain/entities/category.dart';
 import '../../../category/domain/repositories/category_repository.dart';
@@ -195,76 +195,48 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
 
     return BlocProvider<BudgetCubit>.value(
       value: _budgetCubit,
-      child: Scaffold(
-        backgroundColor: AppTheme.backgroundColor,
-        appBar: AppBar(
-          leading: IconButton(
-            icon: Text(l10n.cancel,
-                style: TextStyle(color: AppTheme.textSecondary, fontSize: 15)),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-          title: Text(isEditing ? l10n.editBudget : l10n.addBudget),
-        ),
-        body: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    FormCard(children: [
-                      _buildCategoryField(l10n),
-                      ?_buildScopeHint(l10n),
-                      const FormDivider(),
-                      _buildAmountField(l10n),
-                      const FormDivider(),
-                      _buildPeriodTypeField(l10n),
-                      const FormDivider(),
-                      if (_periodType == BudgetPeriodType.custom)
-                        _buildCustomRangeFields(l10n)
-                      else
-                        _buildPeriodNavigator(l10n),
-                      const FormDivider(),
-                      _buildRecurringSwitch(l10n),
-                    ]),
-                    if (isEditing) ...[
-                      const SizedBox(height: 8),
-                      _LockedFieldsNote(l10n: l10n),
-                    ],
-
-                    if (_error case final message?)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
-                        child: Text(
-                          message,
-                          style: TextStyle(color: AppTheme.errorColor, height: 1.4),
-                        ),
-                      ),
-
-                    const SizedBox(height: 16),
-                    _ExplainerCard(l10n: l10n),
-                    const SizedBox(height: 80),
-                  ],
-                ),
-              ),
-            ),
-            if (!_amountKeypadOpen || !AmountKeypad.coversSaveBar(context))
-              _buildSaveButton(l10n),
-            // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
-            if (_amountKeypadOpen)
-              AmountKeypad(
+      child: FormPage(
+        title: isEditing ? l10n.editBudget : l10n.addBudget,
+        saving: _saving,
+        error: _error,
+        onSave: _canSave ? _onSave : null,
+        keypad: !_amountKeypadOpen
+            ? null
+            : AmountKeypad(
                 expression: _amountExpression,
                 currency: _currency,
                 onChanged: (value) => setState(() => _amountExpression = value),
                 onDone: () => setState(() {
-                  _amountExpression =
-                      AmountKeypad.resolve(_amountExpression, currency: _currency);
+                  _amountExpression = AmountKeypad.resolve(_amountExpression, currency: _currency);
                   _amountKeypadOpen = false;
                 }),
               ),
-          ],
-        ),
+        children: [
+          FormCard(children: [
+            _buildAmountField(l10n),
+            const FormDivider(),
+            _buildCategoryField(l10n),
+            ?_buildScopeHint(l10n),
+          ]),
+          FormCard(children: [
+            _buildPeriodTypeField(l10n),
+            const FormDivider(),
+            if (_periodType == BudgetPeriodType.custom)
+              _buildCustomRangeFields(l10n)
+            else
+              _buildPeriodNavigator(l10n),
+            if (isEditing) FormHelpText(l10n.lockedFieldsNote),
+            const FormDivider(),
+            FormSwitchRow(
+              icon: Icons.repeat,
+              title: l10n.repeatBudgetLabel,
+              help: l10n.repeatBudgetHelpText,
+              value: _isRecurring,
+              onChanged: (value) => setState(() => _isRecurring = value),
+            ),
+          ]),
+          FormNote(title: l10n.budgetCalculationTitle, text: l10n.budgetCalculationExplanation),
+        ],
       ),
     );
   }
@@ -283,14 +255,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
         : l10n.budgetIncludesChildren(children.join(', '));
     if (text == null) return null;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsetsDirectional.fromSTEB(68, 0, 16, 12),
-      child: Text(
-        text,
-        style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-      ),
-    );
+    return FormHelpText(text);
   }
 
   Widget _buildCategoryField(AppLocalizations l10n) {
@@ -312,6 +277,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
 
   Widget _buildAmountField(AppLocalizations l10n) {
     return AmountField(
+      prominent: true,
       label: l10n.amount,
       expression: _amountExpression,
       currency: _currency,
@@ -461,41 +427,6 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
       }
     });
   }
-
-  Widget _buildRecurringSwitch(AppLocalizations l10n) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.repeatBudgetLabel,
-                    style: TextStyle(fontSize: 15, color: AppTheme.textPrimary)),
-                Text(
-                  l10n.repeatBudgetHelpText,
-                  style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-                ),
-              ],
-            ),
-          ),
-          Switch(
-            value: _isRecurring,
-            onChanged: (v) => setState(() => _isRecurring = v),
-            activeThumbColor: AppTheme.primaryColor,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSaveButton(AppLocalizations l10n) =>
-      FormSaveBar(
-        label: isEditing ? l10n.saveChanges : l10n.save,
-        saving: _saving,
-        onPressed: _canSave ? _onSave : null,
-      );
 
   Future<void> _pickScope(AppLocalizations l10n) async {
     if (_loadingCategories) return;
@@ -671,53 +602,4 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     }
   }
 
-}
-
-class _LockedFieldsNote extends StatelessWidget {
-  final AppLocalizations l10n;
-
-  const _LockedFieldsNote({required this.l10n});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Text(
-        l10n.lockedFieldsNote,
-        style: TextStyle(fontSize: 12, color: AppTheme.textSecondary, height: 1.4),
-      ),
-    );
-  }
-}
-
-/// Ngân sách có vài luật dễ hiểu nhầm, nói rõ ngay trong form thay vì để người dùng đoán.
-class _ExplainerCard extends StatelessWidget {
-  final AppLocalizations l10n;
-
-  const _ExplainerCard({required this.l10n});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppTheme.primaryColor.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.budgetCalculationTitle,
-            style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.budgetCalculationExplanation,
-            style: TextStyle(color: AppTheme.textSecondary, height: 1.4, fontSize: 13),
-          ),
-        ],
-      ),
-    );
-  }
 }

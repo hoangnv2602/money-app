@@ -1411,12 +1411,6 @@ abstract class AppLocalizations {
   /// **'Ngày chuyển'**
   String get transferDate;
 
-  /// No description provided for @noteOptionalHint.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ghi chú (tuỳ chọn)'**
-  String get noteOptionalHint;
-
   /// No description provided for @afterTransfer.
   ///
   /// In vi, this message translates to:
@@ -1885,12 +1879,6 @@ abstract class AppLocalizations {
   /// **'Thêm ngân sách'**
   String get addBudget;
 
-  /// No description provided for @saveChanges.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lưu thay đổi'**
-  String get saveChanges;
-
   /// No description provided for @lockedFieldsNote.
   ///
   /// In vi, this message translates to:
@@ -2023,11 +2011,11 @@ abstract class AppLocalizations {
   /// **'Giao dịch định kỳ'**
   String get recurringTransactionTitle;
 
-  /// No description provided for @descriptionHint.
+  /// No description provided for @descriptionLabel.
   ///
   /// In vi, this message translates to:
-  /// **'Nội dung, VD: Tiền nhà hàng tháng'**
-  String get descriptionHint;
+  /// **'Nội dung'**
+  String get descriptionLabel;
 
   /// No description provided for @walletLabel.
   ///
@@ -2100,18 +2088,6 @@ abstract class AppLocalizations {
     String category,
     String wallet,
   );
-
-  /// No description provided for @updateAction.
-  ///
-  /// In vi, this message translates to:
-  /// **'Cập nhật'**
-  String get updateAction;
-
-  /// No description provided for @createRuleAction.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tạo quy tắc'**
-  String get createRuleAction;
 
   /// No description provided for @couldNotLoadList.
   ///
@@ -2244,12 +2220,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tới giờ nhắc, điện thoại sẽ hiện thông báo, kể cả khi đang mất mạng.'**
   String get reminderHintText;
-
-  /// No description provided for @createReminderAction.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tạo nhắc nhở'**
-  String get createReminderAction;
 
   /// No description provided for @noBudgetsToAttach.
   ///
@@ -4321,12 +4291,6 @@ abstract class AppLocalizations {
   /// **'Sửa sự kiện'**
   String get eventEdit;
 
-  /// No description provided for @eventCreate.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tạo sự kiện'**
-  String get eventCreate;
-
   /// No description provided for @eventEmpty.
   ///
   /// In vi, this message translates to:
@@ -5268,12 +5232,6 @@ abstract class AppLocalizations {
     String category,
     String wallet,
   );
-
-  /// No description provided for @billCreate.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tạo hoá đơn'**
-  String get billCreate;
 
   /// No description provided for @billActionFailed.
   ///

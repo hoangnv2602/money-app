@@ -716,9 +716,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get transferDate => 'Átvezetés dátuma';
 
   @override
-  String get noteOptionalHint => 'Megjegyzés (nem kötelező)';
-
-  @override
   String get afterTransfer => 'Átvezetés után';
 
   @override
@@ -1022,9 +1019,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get addBudget => 'Költségkeret hozzáadása';
 
   @override
-  String get saveChanges => 'Módosítások mentése';
-
-  @override
   String get lockedFieldsNote =>
       'A kategória és az időszak létrehozás után nem módosítható. Ha változtatnál rajtuk, töröld ezt a költségkeretet, és hozz létre újat.';
 
@@ -1099,7 +1093,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get recurringTransactionTitle => 'Ismétlődő tranzakció';
 
   @override
-  String get descriptionHint => 'Leírás, pl. Havi lakbér';
+  String get descriptionLabel => 'Leírás';
 
   @override
   String get walletLabel => 'Tárca';
@@ -1147,12 +1141,6 @@ class AppLocalizationsHu extends AppLocalizations {
   ) {
     return '$frequency$anchor: automatikusan rögzíti ezt: $amount ($category), tárca: $wallet.';
   }
-
-  @override
-  String get updateAction => 'Frissítés';
-
-  @override
-  String get createRuleAction => 'Szabály létrehozása';
 
   @override
   String get couldNotLoadList => 'Nem sikerült betölteni a listát';
@@ -1225,9 +1213,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get reminderHintText =>
       'A telefonod az emlékeztető idejében értesítést jelenít meg, még akkor is, ha offline vagy.';
-
-  @override
-  String get createReminderAction => 'Emlékeztető létrehozása';
 
   @override
   String get noBudgetsToAttach => 'Még nincs hozzárendelhető költségkeret.';
@@ -2543,9 +2528,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get eventEdit => 'Esemény szerkesztése';
 
   @override
-  String get eventCreate => 'Esemény létrehozása';
-
-  @override
   String get eventEmpty => 'Még nincs esemény';
 
   @override
@@ -3181,9 +3163,6 @@ class AppLocalizationsHu extends AppLocalizations {
   ) {
     return '$frequency$anchor: emlékeztet a fizetésre: $amount ($category), innen: $wallet. Az összeget minden fizetéskor módosíthatod.';
   }
-
-  @override
-  String get billCreate => 'Számla létrehozása';
 
   @override
   String billActionFailed(String message) {

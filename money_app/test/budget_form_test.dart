@@ -281,7 +281,7 @@ void main() {
     await pumpForm(tester, BudgetFormArgs(budget: _existingBudget()));
 
     await enterAmount(tester, '900000');
-    await tester.tap(find.text('Lưu thay đổi'));
+    await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
 
     expect(budgets.updated, hasLength(1));

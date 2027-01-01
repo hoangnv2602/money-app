@@ -721,9 +721,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get transferDate => 'Дата переказу';
 
   @override
-  String get noteOptionalHint => 'Нотатка (необов’язково)';
-
-  @override
   String get afterTransfer => 'Після переказу';
 
   @override
@@ -1032,9 +1029,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get addBudget => 'Додати бюджет';
 
   @override
-  String get saveChanges => 'Зберегти зміни';
-
-  @override
   String get lockedFieldsNote =>
       'Категорію та період не можна змінити після створення. Для цього видаліть бюджет і створіть новий.';
 
@@ -1108,7 +1102,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get recurringTransactionTitle => 'Регулярна операція';
 
   @override
-  String get descriptionHint => 'Опис, наприклад: Оренда за місяць';
+  String get descriptionLabel => 'Опис';
 
   @override
   String get walletLabel => 'Гаманець';
@@ -1156,12 +1150,6 @@ class AppLocalizationsUk extends AppLocalizations {
   ) {
     return '$frequency$anchor, автоматично записує $amount ($category) у гаманець $wallet.';
   }
-
-  @override
-  String get updateAction => 'Оновити';
-
-  @override
-  String get createRuleAction => 'Створити правило';
 
   @override
   String get couldNotLoadList => 'Не вдалося завантажити список';
@@ -1234,9 +1222,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get reminderHintText =>
       'Телефон покаже сповіщення у призначений час, навіть без інтернету.';
-
-  @override
-  String get createReminderAction => 'Створити нагадування';
 
   @override
   String get noBudgetsToAttach => 'Ще немає бюджетів для прив’язки.';
@@ -2574,9 +2559,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get eventEdit => 'Змінити подію';
 
   @override
-  String get eventCreate => 'Створити подію';
-
-  @override
   String get eventEmpty => 'Подій ще немає';
 
   @override
@@ -3234,9 +3216,6 @@ class AppLocalizationsUk extends AppLocalizations {
   ) {
     return '$frequency$anchor, нагадує оплатити $amount ($category) з гаманця $wallet. Суму можна змінювати під час кожної оплати.';
   }
-
-  @override
-  String get billCreate => 'Створити рахунок';
 
   @override
   String billActionFailed(String message) {

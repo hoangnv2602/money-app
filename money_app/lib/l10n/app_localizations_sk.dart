@@ -724,9 +724,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get transferDate => 'Dátum prevodu';
 
   @override
-  String get noteOptionalHint => 'Poznámka (nepovinné)';
-
-  @override
   String get afterTransfer => 'Po prevode';
 
   @override
@@ -1036,9 +1033,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get addBudget => 'Pridať rozpočet';
 
   @override
-  String get saveChanges => 'Uložiť zmeny';
-
-  @override
   String get lockedFieldsNote =>
       'Kategóriu ani obdobie po vytvorení nemožno zmeniť. Ak ich chcete zmeniť, odstráňte tento rozpočet a vytvorte nový.';
 
@@ -1112,7 +1106,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get recurringTransactionTitle => 'Opakovaná transakcia';
 
   @override
-  String get descriptionHint => 'Popis, napr. Mesačný nájom';
+  String get descriptionLabel => 'Popis';
 
   @override
   String get walletLabel => 'Peňaženka';
@@ -1160,12 +1154,6 @@ class AppLocalizationsSk extends AppLocalizations {
   ) {
     return '$frequency$anchor, automaticky zapíše $amount ($category) do peňaženky $wallet.';
   }
-
-  @override
-  String get updateAction => 'Aktualizovať';
-
-  @override
-  String get createRuleAction => 'Vytvoriť pravidlo';
 
   @override
   String get couldNotLoadList => 'Zoznam sa nepodarilo načítať';
@@ -1238,9 +1226,6 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get reminderHintText =>
       'Telefón v čase pripomienky zobrazí upozornenie, aj keď ste offline.';
-
-  @override
-  String get createReminderAction => 'Vytvoriť pripomienku';
 
   @override
   String get noBudgetsToAttach =>
@@ -2581,9 +2566,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get eventEdit => 'Upraviť udalosť';
 
   @override
-  String get eventCreate => 'Vytvoriť udalosť';
-
-  @override
   String get eventEmpty => 'Zatiaľ žiadne udalosti';
 
   @override
@@ -3240,9 +3222,6 @@ class AppLocalizationsSk extends AppLocalizations {
   ) {
     return '$frequency$anchor, pripomenie zaplatenie $amount ($category) z peňaženky $wallet. Sumu môžete pri každej platbe zmeniť.';
   }
-
-  @override
-  String get billCreate => 'Vytvoriť účet na zaplatenie';
 
   @override
   String billActionFailed(String message) {

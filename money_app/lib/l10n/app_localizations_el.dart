@@ -722,9 +722,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get transferDate => 'Ημερομηνία μεταφοράς';
 
   @override
-  String get noteOptionalHint => 'Σημείωση (προαιρετικά)';
-
-  @override
   String get afterTransfer => 'Μετά τη μεταφορά';
 
   @override
@@ -1030,9 +1027,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get addBudget => 'Προσθήκη προϋπολογισμού';
 
   @override
-  String get saveChanges => 'Αποθήκευση αλλαγών';
-
-  @override
   String get lockedFieldsNote =>
       'Η κατηγορία και η περίοδος δεν αλλάζουν μετά τη δημιουργία. Για να τις αλλάξεις, διέγραψε αυτόν τον προϋπολογισμό και δημιούργησε νέο.';
 
@@ -1107,7 +1101,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get recurringTransactionTitle => 'Επαναλαμβανόμενη συναλλαγή';
 
   @override
-  String get descriptionHint => 'Περιγραφή, π.χ. Μηνιαίο ενοίκιο';
+  String get descriptionLabel => 'Περιγραφή';
 
   @override
   String get walletLabel => 'Πορτοφόλι';
@@ -1155,12 +1149,6 @@ class AppLocalizationsEl extends AppLocalizations {
   ) {
     return '$frequency$anchor, καταχωρίζονται αυτόματα $amount ($category) στο πορτοφόλι $wallet.';
   }
-
-  @override
-  String get updateAction => 'Ενημέρωση';
-
-  @override
-  String get createRuleAction => 'Δημιουργία κανόνα';
 
   @override
   String get couldNotLoadList => 'Δεν ήταν δυνατή η φόρτωση της λίστας';
@@ -1234,9 +1222,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get reminderHintText =>
       'Το τηλέφωνό σου θα εμφανίσει ειδοποίηση την ώρα της υπενθύμισης, ακόμη κι όταν είσαι εκτός σύνδεσης.';
-
-  @override
-  String get createReminderAction => 'Δημιουργία υπενθύμισης';
 
   @override
   String get noBudgetsToAttach =>
@@ -2551,9 +2536,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get eventEdit => 'Επεξεργασία εκδήλωσης';
 
   @override
-  String get eventCreate => 'Δημιουργία εκδήλωσης';
-
-  @override
   String get eventEmpty => 'Δεν υπάρχουν εκδηλώσεις';
 
   @override
@@ -3190,9 +3172,6 @@ class AppLocalizationsEl extends AppLocalizations {
   ) {
     return '$frequency$anchor, σου υπενθυμίζει να πληρώσεις $amount ($category) από $wallet. Μπορείς να αλλάζεις το ποσό σε κάθε πληρωμή.';
   }
-
-  @override
-  String get billCreate => 'Δημιουργία λογαριασμού πληρωμής';
 
   @override
   String billActionFailed(String message) {

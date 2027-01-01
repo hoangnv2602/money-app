@@ -704,9 +704,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transferDate => '振替日';
 
   @override
-  String get noteOptionalHint => 'メモ（任意）';
-
-  @override
   String get afterTransfer => '振替後';
 
   @override
@@ -1002,9 +999,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addBudget => '予算を追加';
 
   @override
-  String get saveChanges => '変更を保存';
-
-  @override
   String get lockedFieldsNote =>
       'カテゴリと対象期間は作成後に変更できません。変更するには、この予算を削除して新しく作成してください。';
 
@@ -1077,7 +1071,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recurringTransactionTitle => '定期取引';
 
   @override
-  String get descriptionHint => '説明（例：毎月の家賃）';
+  String get descriptionLabel => '内容';
 
   @override
   String get walletLabel => 'ウォレット';
@@ -1125,12 +1119,6 @@ class AppLocalizationsJa extends AppLocalizations {
   ) {
     return '$frequency$anchor、$amount（$category）をウォレット「$wallet」に自動で記録します。';
   }
-
-  @override
-  String get updateAction => '更新';
-
-  @override
-  String get createRuleAction => 'ルールを作成';
 
   @override
   String get couldNotLoadList => '一覧を読み込めませんでした';
@@ -1202,9 +1190,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reminderHintText => 'オフラインでも、リマインド時刻にスマートフォンに通知が表示されます。';
-
-  @override
-  String get createReminderAction => 'リマインダーを作成';
 
   @override
   String get noBudgetsToAttach => '関連付けられる予算はまだありません。';
@@ -2469,9 +2454,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get eventEdit => 'イベントを編集';
 
   @override
-  String get eventCreate => 'イベントを作成';
-
-  @override
   String get eventEmpty => 'イベントはまだありません';
 
   @override
@@ -3081,9 +3063,6 @@ class AppLocalizationsJa extends AppLocalizations {
   ) {
     return '$frequency$anchor、$walletから$amount（$category）を支払うようお知らせします。金額は支払いのたびに変更できます。';
   }
-
-  @override
-  String get billCreate => '請求書を作成';
 
   @override
   String billActionFailed(String message) {

@@ -720,9 +720,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transferDate => 'Дата перевода';
 
   @override
-  String get noteOptionalHint => 'Заметка (необязательно)';
-
-  @override
   String get afterTransfer => 'После перевода';
 
   @override
@@ -1031,9 +1028,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get addBudget => 'Добавить бюджет';
 
   @override
-  String get saveChanges => 'Сохранить изменения';
-
-  @override
   String get lockedFieldsNote =>
       'Категорию и период нельзя изменить после создания. Для этого удалите бюджет и создайте новый.';
 
@@ -1107,7 +1101,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recurringTransactionTitle => 'Регулярная операция';
 
   @override
-  String get descriptionHint => 'Описание, например: Аренда за месяц';
+  String get descriptionLabel => 'Описание';
 
   @override
   String get walletLabel => 'Кошелёк';
@@ -1155,12 +1149,6 @@ class AppLocalizationsRu extends AppLocalizations {
   ) {
     return '$frequency$anchor, автоматически записывает $amount ($category) в кошелёк $wallet.';
   }
-
-  @override
-  String get updateAction => 'Обновить';
-
-  @override
-  String get createRuleAction => 'Создать правило';
 
   @override
   String get couldNotLoadList => 'Не удалось загрузить список';
@@ -1233,9 +1221,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get reminderHintText =>
       'Телефон покажет уведомление в назначенное время, даже без интернета.';
-
-  @override
-  String get createReminderAction => 'Создать напоминание';
 
   @override
   String get noBudgetsToAttach => 'Пока нет бюджетов для привязки.';
@@ -2576,9 +2561,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get eventEdit => 'Изменить событие';
 
   @override
-  String get eventCreate => 'Создать событие';
-
-  @override
   String get eventEmpty => 'Событий пока нет';
 
   @override
@@ -3235,9 +3217,6 @@ class AppLocalizationsRu extends AppLocalizations {
   ) {
     return '$frequency$anchor, напоминает оплатить $amount ($category) из кошелька $wallet. Сумму можно менять при каждой оплате.';
   }
-
-  @override
-  String get billCreate => 'Создать счёт';
 
   @override
   String billActionFailed(String message) {

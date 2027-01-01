@@ -721,9 +721,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get transferDate => 'Datum převodu';
 
   @override
-  String get noteOptionalHint => 'Poznámka (nepovinné)';
-
-  @override
   String get afterTransfer => 'Po převodu';
 
   @override
@@ -1033,9 +1030,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get addBudget => 'Přidat rozpočet';
 
   @override
-  String get saveChanges => 'Uložit změny';
-
-  @override
   String get lockedFieldsNote =>
       'Kategorii ani období nelze po vytvoření změnit. Chcete-li je změnit, smažte tento rozpočet a vytvořte nový.';
 
@@ -1109,7 +1103,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get recurringTransactionTitle => 'Opakovaná transakce';
 
   @override
-  String get descriptionHint => 'Popis, např. Měsíční nájem';
+  String get descriptionLabel => 'Popis';
 
   @override
   String get walletLabel => 'Peněženka';
@@ -1157,12 +1151,6 @@ class AppLocalizationsCs extends AppLocalizations {
   ) {
     return '$frequency$anchor, automaticky zapíše $amount ($category) do peněženky $wallet.';
   }
-
-  @override
-  String get updateAction => 'Aktualizovat';
-
-  @override
-  String get createRuleAction => 'Vytvořit pravidlo';
 
   @override
   String get couldNotLoadList => 'Seznam se nepodařilo načíst';
@@ -1235,9 +1223,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get reminderHintText =>
       'Telefon v čase připomínky zobrazí oznámení, i když jste offline.';
-
-  @override
-  String get createReminderAction => 'Vytvořit připomínku';
 
   @override
   String get noBudgetsToAttach => 'Zatím není žádný rozpočet k připojení.';
@@ -2576,9 +2561,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventEdit => 'Upravit událost';
 
   @override
-  String get eventCreate => 'Vytvořit událost';
-
-  @override
   String get eventEmpty => 'Zatím žádné události';
 
   @override
@@ -3235,9 +3217,6 @@ class AppLocalizationsCs extends AppLocalizations {
   ) {
     return '$frequency$anchor, připomene zaplacení $amount ($category) z peněženky $wallet. Částku můžete při každé platbě změnit.';
   }
-
-  @override
-  String get billCreate => 'Vytvořit účet k zaplacení';
 
   @override
   String billActionFailed(String message) {

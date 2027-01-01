@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/form_card.dart';
+import '../../../../core/widgets/form_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/pages/verify_email_page.dart';
 import '../../domain/entities/wallet_share.dart';
@@ -39,54 +40,30 @@ class _WalletShareFormPageState extends State<WalletShareFormPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
-      appBar: AppBar(
-        title: Text(l10n.inviteByEmail),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          FormCard(children: [
-            FormTextField(
-              icon: Icons.mail_outline,
-              controller: _emailController,
-              hintText: l10n.inviteEmailHint,
-              keyboardType: TextInputType.emailAddress,
-              onChanged: (_) => setState(() => _error = null),
-            ),
-          ]),
-          if (_error case final message?)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-              child: Text(message, style: const TextStyle(color: AppTheme.errorColor)),
-            ),
-          const SizedBox(height: 16),
-          FormCard(children: [
-            _buildPermission(
-                l10n, WalletSharePermission.view, l10n.permissionViewDescription),
-            const FormDivider(),
-            _buildPermission(
-                l10n, WalletSharePermission.write, l10n.permissionWriteDescription),
-          ]),
-          const SizedBox(height: 16),
-          Text(
-            l10n.inviteExplanation,
-            style: TextStyle(fontSize: 13, height: 1.4, color: AppTheme.textSecondary),
+    return FormPage(
+      title: l10n.inviteByEmail,
+      saveLabel: l10n.sendInvitation,
+      saving: _sending,
+      error: _error,
+      onSave: _canSend ? _send : null,
+      children: [
+        FormCard(children: [
+          FormTextField(
+            icon: Icons.mail_outline,
+            label: l10n.email,
+            controller: _emailController,
+            hintText: l10n.inviteEmailHint,
+            keyboardType: TextInputType.emailAddress,
+            onChanged: (_) => setState(() => _error = null),
           ),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: _canSend ? _send : null,
-            child: _sending
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(l10n.sendInvitation),
-          ),
-        ],
-      ),
+        ]),
+        FormCard(children: [
+          _buildPermission(l10n, WalletSharePermission.view, l10n.permissionViewDescription),
+          const FormDivider(indent: 16),
+          _buildPermission(l10n, WalletSharePermission.write, l10n.permissionWriteDescription),
+        ]),
+        FormNote(text: l10n.inviteExplanation),
+      ],
     );
   }
 

@@ -701,9 +701,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get transferDate => 'Ngày chuyển';
 
   @override
-  String get noteOptionalHint => 'Ghi chú (tuỳ chọn)';
-
-  @override
   String get afterTransfer => 'Sau khi chuyển';
 
   @override
@@ -987,9 +984,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get addBudget => 'Thêm ngân sách';
 
   @override
-  String get saveChanges => 'Lưu thay đổi';
-
-  @override
   String get lockedFieldsNote =>
       'Không đổi được danh mục và kỳ áp dụng sau khi tạo. Muốn đổi thì xoá ngân sách này rồi tạo lại.';
 
@@ -1063,7 +1057,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get recurringTransactionTitle => 'Giao dịch định kỳ';
 
   @override
-  String get descriptionHint => 'Nội dung, VD: Tiền nhà hàng tháng';
+  String get descriptionLabel => 'Nội dung';
 
   @override
   String get walletLabel => 'Ví';
@@ -1111,12 +1105,6 @@ class AppLocalizationsVi extends AppLocalizations {
   ) {
     return '$frequency$anchor, tự ghi $amount ($category) vào ví $wallet.';
   }
-
-  @override
-  String get updateAction => 'Cập nhật';
-
-  @override
-  String get createRuleAction => 'Tạo quy tắc';
 
   @override
   String get couldNotLoadList => 'Không tải được danh sách';
@@ -1189,9 +1177,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get reminderHintText =>
       'Tới giờ nhắc, điện thoại sẽ hiện thông báo, kể cả khi đang mất mạng.';
-
-  @override
-  String get createReminderAction => 'Tạo nhắc nhở';
 
   @override
   String get noBudgetsToAttach => 'Chưa có ngân sách nào để gắn.';
@@ -2398,9 +2383,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get eventEdit => 'Sửa sự kiện';
 
   @override
-  String get eventCreate => 'Tạo sự kiện';
-
-  @override
   String get eventEmpty => 'Chưa có sự kiện nào';
 
   @override
@@ -2981,9 +2963,6 @@ class AppLocalizationsVi extends AppLocalizations {
   ) {
     return '$frequency$anchor, nhắc trả $amount ($category) từ ví $wallet. Số tiền sửa được mỗi lần trả.';
   }
-
-  @override
-  String get billCreate => 'Tạo hoá đơn';
 
   @override
   String billActionFailed(String message) {

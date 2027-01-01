@@ -722,9 +722,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get transferDate => 'Data transferului';
 
   @override
-  String get noteOptionalHint => 'Notă (opțional)';
-
-  @override
   String get afterTransfer => 'După transfer';
 
   @override
@@ -1031,9 +1028,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get addBudget => 'Adaugă buget';
 
   @override
-  String get saveChanges => 'Salvează modificările';
-
-  @override
   String get lockedFieldsNote =>
       'Categoria și perioada nu pot fi schimbate după creare. Ca să le schimbi, șterge bugetul și creează unul nou.';
 
@@ -1107,7 +1101,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get recurringTransactionTitle => 'Tranzacție recurentă';
 
   @override
-  String get descriptionHint => 'Descriere, de ex. Chiria lunară';
+  String get descriptionLabel => 'Descriere';
 
   @override
   String get walletLabel => 'Portofel';
@@ -1155,12 +1149,6 @@ class AppLocalizationsRo extends AppLocalizations {
   ) {
     return '$frequency$anchor, înregistrează automat $amount ($category) în portofelul $wallet.';
   }
-
-  @override
-  String get updateAction => 'Actualizează';
-
-  @override
-  String get createRuleAction => 'Creează regula';
 
   @override
   String get couldNotLoadList => 'Lista nu a putut fi încărcată';
@@ -1233,9 +1221,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get reminderHintText =>
       'Telefonul îți va afișa o notificare la ora mementoului, chiar și offline.';
-
-  @override
-  String get createReminderAction => 'Creează memento';
 
   @override
   String get noBudgetsToAttach => 'Niciun buget de asociat încă.';
@@ -2559,9 +2544,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventEdit => 'Editează evenimentul';
 
   @override
-  String get eventCreate => 'Creează eveniment';
-
-  @override
   String get eventEmpty => 'Niciun eveniment încă';
 
   @override
@@ -3207,9 +3189,6 @@ class AppLocalizationsRo extends AppLocalizations {
   ) {
     return '$frequency$anchor, îți amintește să plătești $amount ($category) din $wallet. Poți schimba suma la fiecare plată.';
   }
-
-  @override
-  String get billCreate => 'Creează factură';
 
   @override
   String billActionFailed(String message) {

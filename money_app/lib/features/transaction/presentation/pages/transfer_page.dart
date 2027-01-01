@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/finance/finance_service.dart';
-import '../../../../core/widgets/form_save_bar.dart';
+import '../../../../core/widgets/form_page.dart';
+import '../../../../features/category/presentation/widgets/category_form_row.dart';
 import '../../../wallet/domain/services/wallet_categories.dart';
-import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -66,6 +66,7 @@ class _TransferPageState extends State<TransferPage> {
   Wallet? _toWallet;
   DateTime _date = DateTime.now();
   bool _saving = false;
+  String? _error;
 
   @override
   void initState() {
@@ -117,17 +118,8 @@ class _TransferPageState extends State<TransferPage> {
         BlocProvider<TransactionCubit>.value(value: _transactionCubit),
         BlocProvider<WalletCubit>.value(value: _walletCubit),
       ],
-      child: Scaffold(
-        backgroundColor: AppTheme.backgroundColor,
-        appBar: AppBar(
-          title: Text(l10n.transfer),
-        ),
-        body: BlocBuilder<WalletCubit, WalletState>(
+      child: BlocBuilder<WalletCubit, WalletState>(
           builder: (context, state) {
-            if (state is WalletLoading) {
-              return const Center(child: CircularProgressIndicator());
-            }
-
             final wallets = state is WalletLoaded ? state.wallets : <Wallet>[];
 
             // Chọn sẵn ví nguồn khi mở từ chi tiết một ví — chỉ set một lần nên đợi
@@ -151,131 +143,108 @@ class _TransferPageState extends State<TransferPage> {
               }
             }
 
-            // Chuyển tiền cần ít nhất hai ví; nói thẳng thay vì hiện form bấm không được.
-            if (wallets.length < 2) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Text(
-                    l10n.needAtLeastTwoWallets,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: AppTheme.textSecondary),
-                  ),
-                ),
-              );
-            }
-
-            return _buildForm(context, l10n, wallets);
+            return _buildForm(l10n, wallets, loading: state is WalletLoading);
           },
         ),
-      ),
     );
   }
 
-  Widget _buildForm(BuildContext context, AppLocalizations l10n, List<Wallet> wallets) {
-    return Column(
+  Widget _buildForm(AppLocalizations l10n, List<Wallet> wallets, {required bool loading}) {
+    // Chuyển tiền cần ít nhất hai ví; nói thẳng thay vì hiện form bấm không được.
+    if (wallets.length < 2) {
+      return FormPage(
+        title: l10n.transfer,
+        saveLabel: l10n.transfer,
+        onSave: null,
+        children: [
+          if (loading)
+            const Center(child: CircularProgressIndicator())
+          else
+            FormNote(text: l10n.needAtLeastTwoWallets),
+        ],
+      );
+    }
+
+    return FormPage(
+      title: l10n.transfer,
+      saveLabel: l10n.transfer,
+      saving: _saving,
+      error: _error,
+      onSave: _canSave ? _onSave : null,
+      keypad: _openAmountField == null ? null : _buildAmountKeypad(),
       children: [
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FormCard(children: [
-                  _buildWalletRow(
-                    label: l10n.fromWallet,
-                    isFrom: true,
-                    wallet: _fromWallet,
-                    chooseWalletLabel: l10n.chooseWallet,
-                    onTap: () => _pickWallet(
-                      wallets,
-                      title: l10n.transferFromWalletTitle,
-                      onSelected: (w) => setState(() {
-                        _fromWallet = w;
-                        // Không cho trùng ví: chọn lại vế còn lại nếu bị đụng.
-                        if (_toWallet?.id == w.id) _toWallet = null;
-                      }),
-                    ),
-                  ),
-                  const FormDivider(indent: 68),
-                  _buildWalletRow(
-                    label: l10n.toWallet,
-                    isFrom: false,
-                    wallet: _toWallet,
-                    chooseWalletLabel: l10n.chooseWallet,
-                    onTap: () => _pickWallet(
-                      wallets.where((w) => w.id != _fromWallet?.id).toList(),
-                      title: l10n.transferToWalletTitle,
-                      onSelected: (w) => setState(() => _toWallet = w),
-                    ),
-                  ),
-                ]),
-                const SizedBox(height: 16),
-                FormCard(children: [
-                  AmountField(
-                    label: l10n.transferAmount,
-                    expression: _amountExpression,
-                    currency: _fromWallet?.currency ?? FinanceService.defaultCurrency,
-                    isOpen: _openAmountField == 'amount',
-                    onTap: () => setState(() => _openAmountField = 'amount'),
-                    onClear: () => setState(() {
-                      _amountExpression = '';
-                      _openAmountField = 'amount';
-                    }),
-                  ),
-                  ..._buildFee(l10n),
-                  if (_needsReceivedAmount) ...[
-                    const FormDivider(),
-                    AmountField(
-                      label: l10n.receivedAmount,
-                      expression: _receivedExpression,
-                      currency: _toWallet?.currency ?? FinanceService.defaultCurrency,
-                      isOpen: _openAmountField == 'received',
-                      onTap: () => setState(() => _openAmountField = 'received'),
-                      onClear: () => setState(() {
-                        _receivedExpression = '';
-                        _openAmountField = 'received';
-                      }),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                      child: Text(
-                        l10n.differentCurrencyWarning(
-                            _fromWallet!.currency, _toWallet!.currency),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppTheme.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ]),
-                const SizedBox(height: 16),
-                FormCard(children: [
-                  FormFieldRow(
-                    icon: Icons.calendar_today_outlined,
-                    label: l10n.transferDate,
-                    value: AppDateFormat.date(_date),
-                    onTap: _pickDate,
-                  ),
-                  const FormDivider(),
-                  FormTextField(
-                    icon: Icons.notes_outlined,
-                    controller: _noteController,
-                    hintText: l10n.noteOptionalHint,
-                  ),
-                ]),
-                const SizedBox(height: 16),
-                if (_fromWallet != null && _toWallet != null && _amount > 0)
-                  _buildPreview(l10n),
-              ],
+        FormCard(children: [
+          AmountField(
+            prominent: true,
+            label: l10n.transferAmount,
+            expression: _amountExpression,
+            currency: _fromWallet?.currency ?? FinanceService.defaultCurrency,
+            isOpen: _openAmountField == 'amount',
+            onTap: () => setState(() => _openAmountField = 'amount'),
+            onClear: () => setState(() {
+              _amountExpression = '';
+              _openAmountField = 'amount';
+            }),
+          ),
+          const FormDivider(),
+          _buildWalletRow(
+            label: l10n.fromWallet,
+            isFrom: true,
+            wallet: _fromWallet,
+            chooseWalletLabel: l10n.chooseWallet,
+            onTap: () => _pickWallet(
+              wallets,
+              title: l10n.transferFromWalletTitle,
+              onSelected: (w) => setState(() {
+                _fromWallet = w;
+                // Không cho trùng ví: chọn lại vế còn lại nếu bị đụng.
+                if (_toWallet?.id == w.id) _toWallet = null;
+              }),
             ),
           ),
-        ),
-        if (_openAmountField == null || !AmountKeypad.coversSaveBar(context))
-          _buildSaveBar(context, l10n),
-        // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
-        if (_openAmountField != null) _buildAmountKeypad(),
+          const FormDivider(),
+          _buildWalletRow(
+            label: l10n.toWallet,
+            isFrom: false,
+            wallet: _toWallet,
+            chooseWalletLabel: l10n.chooseWallet,
+            onTap: () => _pickWallet(
+              wallets.where((w) => w.id != _fromWallet?.id).toList(),
+              title: l10n.transferToWalletTitle,
+              onSelected: (w) => setState(() => _toWallet = w),
+            ),
+          ),
+          if (_needsReceivedAmount) ...[
+            const FormDivider(),
+            AmountField(
+              label: l10n.receivedAmount,
+              expression: _receivedExpression,
+              currency: _toWallet?.currency ?? FinanceService.defaultCurrency,
+              isOpen: _openAmountField == 'received',
+              onTap: () => setState(() => _openAmountField = 'received'),
+              onClear: () => setState(() {
+                _receivedExpression = '';
+                _openAmountField = 'received';
+              }),
+            ),
+            FormHelpText(
+              l10n.differentCurrencyWarning(_fromWallet!.currency, _toWallet!.currency),
+            ),
+          ],
+        ]),
+        FormCard(children: [
+          FormDateRow(
+            label: l10n.transferDate,
+            date: _date,
+            onTap: _pickDate,
+            onChanged: (date) => setState(() => _date = date),
+          ),
+          const FormDivider(),
+          FormNoteRow(controller: _noteController, onChanged: () => setState(() {})),
+          const FormDivider(),
+          ..._buildFee(l10n),
+        ]),
+        if (_fromWallet != null && _toWallet != null && _amount > 0) _buildPreview(l10n),
       ],
     );
   }
@@ -332,7 +301,6 @@ class _TransferPageState extends State<TransferPage> {
     }
 
     return [
-      const FormDivider(),
       AmountField(
         label: l10n.transferFee,
         expression: _feeExpression,
@@ -345,20 +313,13 @@ class _TransferPageState extends State<TransferPage> {
           if (_openAmountField == 'fee') _openAmountField = null;
         }),
       ),
-      FormFieldRow(
-        icon: Icons.category_outlined,
+      const FormDivider(),
+      CategoryFormRow(
         label: l10n.transferFeeCategory,
-        value: _feeCategory?.label ?? l10n.chooseCategory,
-        valueColor: _feeCategory == null ? AppTheme.textSecondary : null,
+        category: _feeCategory,
         onTap: _pickFeeCategory,
       ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-        child: Text(
-          l10n.transferFeeHelp,
-          style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-        ),
-      ),
+      FormHelpText(l10n.transferFeeHelp),
     ];
   }
 
@@ -405,23 +366,12 @@ class _TransferPageState extends State<TransferPage> {
     final fromAfter = _fromWallet!.balance - _amount - _fee;
     final toAfter = _toWallet!.balance + received;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.primaryColor.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(12),
-      ),
+    return FormNote(
+      title: l10n.afterTransfer,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 4,
         children: [
-          Text(
-            l10n.afterTransfer,
-            style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-          ),
-          const SizedBox(height: 8),
           _buildPreviewRow(_fromWallet!, fromAfter),
-          const SizedBox(height: 4),
           _buildPreviewRow(_toWallet!, toAfter),
         ],
       ),
@@ -466,7 +416,7 @@ class _TransferPageState extends State<TransferPage> {
       icon: isFrom ? Icons.arrow_upward : Icons.arrow_downward,
       label: label,
       value: wallet?.name ?? chooseWalletLabel,
-      valueColor: wallet == null ? AppTheme.textSecondary : null,
+      isEmpty: wallet == null,
       onTap: onTap,
       trailing: wallet == null
           ? null
@@ -477,13 +427,6 @@ class _TransferPageState extends State<TransferPage> {
             ),
     );
   }
-
-  Widget _buildSaveBar(BuildContext context, AppLocalizations l10n) =>
-      FormSaveBar(
-        label: l10n.transfer,
-        saving: _saving,
-        onPressed: _canSave ? () => _onSave(context) : null,
-      );
 
   Future<void> _pickWallet(
     List<Wallet> wallets, {
@@ -505,11 +448,14 @@ class _TransferPageState extends State<TransferPage> {
     if (picked != null) setState(() => _date = picked);
   }
 
-  Future<void> _onSave(BuildContext context) async {
+  Future<void> _onSave() async {
     final navigator = Navigator.of(context);
     final feeNote = AppLocalizations.of(context)!.transferFeeNote;
 
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
 
     try {
       await _transactionCubit.transfer(CreateTransferRequest(
@@ -542,8 +488,12 @@ class _TransferPageState extends State<TransferPage> {
       if (!mounted) return;
 
       // Giữ nguyên form để sửa rồi thử lại.
-      setState(() => _saving = false);
-      AppLog.error('Không chuyển được: ${AppException.from(e).message}');
+      final message = AppException.from(e).message;
+      setState(() {
+        _saving = false;
+        _error = message;
+      });
+      AppLog.error('Không chuyển được: $message');
     }
   }
 

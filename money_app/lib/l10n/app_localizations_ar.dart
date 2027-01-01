@@ -725,9 +725,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transferDate => 'تاريخ التحويل';
 
   @override
-  String get noteOptionalHint => 'ملاحظة (اختياري)';
-
-  @override
   String get afterTransfer => 'بعد التحويل';
 
   @override
@@ -1041,9 +1038,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addBudget => 'إضافة ميزانية';
 
   @override
-  String get saveChanges => 'حفظ التغييرات';
-
-  @override
   String get lockedFieldsNote =>
       'لا يمكن تغيير الفئة والفترة بعد الإنشاء. لتغييرهما، يجب حذف هذه الميزانية وإنشاء أخرى جديدة.';
 
@@ -1117,7 +1111,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recurringTransactionTitle => 'معاملة متكررة';
 
   @override
-  String get descriptionHint => 'الوصف، مثال: الإيجار الشهري';
+  String get descriptionLabel => 'الوصف';
 
   @override
   String get walletLabel => 'المحفظة';
@@ -1165,12 +1159,6 @@ class AppLocalizationsAr extends AppLocalizations {
   ) {
     return '$frequency$anchor، تُسجَّل $amount ($category) تلقائيًا في محفظة $wallet.';
   }
-
-  @override
-  String get updateAction => 'تحديث';
-
-  @override
-  String get createRuleAction => 'إنشاء قاعدة';
 
   @override
   String get couldNotLoadList => 'تعذر تحميل القائمة';
@@ -1243,9 +1231,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get reminderHintText =>
       'سيعرض هاتفك إشعارًا في وقت التذكير، حتى دون اتصال بالإنترنت.';
-
-  @override
-  String get createReminderAction => 'إنشاء تذكير';
 
   @override
   String get noBudgetsToAttach => 'لا توجد ميزانيات لربطها بعد.';
@@ -2609,9 +2594,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get eventEdit => 'تعديل المناسبة';
 
   @override
-  String get eventCreate => 'إنشاء مناسبة';
-
-  @override
   String get eventEmpty => 'لا توجد مناسبات بعد';
 
   @override
@@ -3286,9 +3268,6 @@ class AppLocalizationsAr extends AppLocalizations {
   ) {
     return '$frequency$anchor، تذكير بدفع $amount ($category) من $wallet. يمكنك تغيير المبلغ في كل مرة تدفع فيها.';
   }
-
-  @override
-  String get billCreate => 'إنشاء فاتورة';
 
   @override
   String billActionFailed(String message) {

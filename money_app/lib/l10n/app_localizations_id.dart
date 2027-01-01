@@ -717,9 +717,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get transferDate => 'Tanggal transfer';
 
   @override
-  String get noteOptionalHint => 'Catatan (opsional)';
-
-  @override
   String get afterTransfer => 'Setelah transfer';
 
   @override
@@ -1020,9 +1017,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get addBudget => 'Tambah anggaran';
 
   @override
-  String get saveChanges => 'Simpan perubahan';
-
-  @override
   String get lockedFieldsNote =>
       'Kategori dan periode tidak dapat diubah setelah dibuat. Untuk mengubahnya, hapus anggaran ini dan buat yang baru.';
 
@@ -1096,7 +1090,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get recurringTransactionTitle => 'Transaksi berulang';
 
   @override
-  String get descriptionHint => 'Deskripsi, mis. Sewa bulanan';
+  String get descriptionLabel => 'Deskripsi';
 
   @override
   String get walletLabel => 'Dompet';
@@ -1144,12 +1138,6 @@ class AppLocalizationsId extends AppLocalizations {
   ) {
     return '$frequency$anchor, otomatis mencatat $amount ($category) ke dompet $wallet.';
   }
-
-  @override
-  String get updateAction => 'Perbarui';
-
-  @override
-  String get createRuleAction => 'Buat aturan';
 
   @override
   String get couldNotLoadList => 'Gagal memuat daftar';
@@ -1222,9 +1210,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get reminderHintText =>
       'Ponsel Anda akan menampilkan notifikasi pada waktunya, bahkan saat Anda offline.';
-
-  @override
-  String get createReminderAction => 'Buat pengingat';
 
   @override
   String get noBudgetsToAttach => 'Belum ada anggaran untuk dikaitkan.';
@@ -2519,9 +2504,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get eventEdit => 'Edit acara';
 
   @override
-  String get eventCreate => 'Buat acara';
-
-  @override
   String get eventEmpty => 'Belum ada acara';
 
   @override
@@ -3148,9 +3130,6 @@ class AppLocalizationsId extends AppLocalizations {
   ) {
     return '$frequency$anchor, mengingatkan Anda membayar $amount ($category) dari $wallet. Jumlahnya bisa diubah setiap kali membayar.';
   }
-
-  @override
-  String get billCreate => 'Buat tagihan';
 
   @override
   String billActionFailed(String message) {

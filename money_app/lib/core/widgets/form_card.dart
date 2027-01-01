@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
+import '../utils/app_date_format.dart';
+import 'note_editor_page.dart';
 
 /// Khung thẻ trắng bo góc dùng chung cho các form (ví, ngân sách, mục tiêu, định kỳ,
 /// chuyển tiền) — cùng kiểu với mọi thẻ khác trong app.
@@ -15,18 +18,21 @@ class FormCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: AppTheme.cardDecoration,
-      child: Column(children: children),
+    // Material chứ không phải Container: nền vẽ bằng Container che mất hiệu ứng chạm của các dòng.
+    return Material(
+      color: AppTheme.cardColor,
+      borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
     );
   }
 }
 
-/// Dải phân cách giữa các dòng trong [FormCard], thụt lề để không chạm viền ngoài.
+/// Dải phân cách giữa các dòng trong [FormCard], bắt đầu thẳng hàng với chữ, sau icon.
 class FormDivider extends StatelessWidget {
   final double indent;
 
-  const FormDivider({super.key, this.indent = 16});
+  const FormDivider({super.key, this.indent = 68});
 
   @override
   Widget build(BuildContext context) => Divider(height: 1, indent: indent, color: AppTheme.subtleColor);
@@ -65,63 +71,84 @@ class LeadingIconChip extends StatelessWidget {
   }
 }
 
+TextStyle get _labelStyle => TextStyle(fontSize: 12, color: AppTheme.textSecondary);
+
+TextStyle get _valueStyle =>
+    TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppTheme.textPrimary);
+
 /// Một hàng chọn giá trị trong [FormCard]: icon dẫn đầu, nhãn nhỏ phía trên giá trị,
-/// chạm để mở picker — cùng kiểu với ô chọn ví/ngày ở màn Thêm giao dịch.
+/// chạm để mở picker.
 class FormFieldRow extends StatelessWidget {
   final IconData? icon;
   final Color? iconColor;
+
+  /// Thay cho [icon], ví dụ hình của danh mục đang chọn.
+  final Widget? leading;
   final String label;
   final String value;
   final Color? valueColor;
+
+  /// Chưa chọn gì: [value] là lời nhắc nên hiện màu nhạt.
+  final bool isEmpty;
   final VoidCallback? onTap;
 
-  /// Thay cho mũi tên mặc định ở cuối hàng, ví dụ số dư của ví hay nút xoá ngày hẹn.
+  /// Có thì hiện nút xoá giá trị, trừ khi [isEmpty].
+  final VoidCallback? onClear;
+
+  /// Thay cho mũi tên mặc định ở cuối hàng, ví dụ số dư của ví.
   final Widget? trailing;
 
   const FormFieldRow({
     super.key,
     this.icon,
     this.iconColor,
+    this.leading,
     required this.label,
     required this.value,
     this.valueColor,
+    this.isEmpty = false,
     this.onTap,
+    this.onClear,
     this.trailing,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final leading = this.leading ?? (icon == null ? null : LeadingIconChip(icon: icon!, color: iconColor));
+
+    return InkWell(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           children: [
-            if (icon != null) ...[
-              LeadingIconChip(icon: icon!, color: iconColor),
-              const SizedBox(width: 12),
-            ],
+            if (leading != null) ...[leading, const SizedBox(width: 12)],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                  Text(label, style: _labelStyle),
                   const SizedBox(height: 2),
                   Text(
                     value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: valueColor ?? AppTheme.textPrimary,
+                    style: _valueStyle.copyWith(
+                      color: valueColor ?? (isEmpty ? AppTheme.textSecondary : null),
+                      fontWeight: isEmpty ? FontWeight.normal : null,
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
+            if (onClear != null && !isEmpty)
+              IconButton(
+                icon: Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
+                tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                visualDensity: VisualDensity.compact,
+                onPressed: onClear,
+              ),
             trailing ??
                 (onTap != null
                     ? Icon(Icons.chevron_right, color: AppTheme.textSecondary)
@@ -133,146 +160,395 @@ class FormFieldRow extends StatelessWidget {
   }
 }
 
-
-/// Một dòng gõ chữ trong [FormCard]: icon dẫn đầu + [TextField] không viền — cùng kiểu
-/// với các dòng chọn khác trong cùng thẻ, thay vì để [TextField] trần không có icon.
-class FormTextField extends StatelessWidget {
-  final IconData icon;
-  final Color? iconColor;
+/// Dòng ghi chú: chạm để mở màn nhập riêng, vì gõ tại chỗ thì bàn phím hệ thống tranh chỗ với bàn
+/// phím số.
+class FormNoteRow extends StatelessWidget {
   final TextEditingController controller;
-  final String? hintText;
-  final int maxLines;
-  final TextInputType? keyboardType;
-  final bool readOnly;
-  final bool obscureText;
-  final VoidCallback? onTap;
-  final ValueChanged<String>? onChanged;
 
-  /// Nút cuối dòng, ví dụ icon con mắt ẩn/hiện mật khẩu.
-  final Widget? suffixIcon;
+  /// Gọi sau khi [controller] đã đổi, để form vẽ lại.
+  final VoidCallback onChanged;
 
-  const FormTextField({
+  const FormNoteRow({super.key, required this.controller, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final note = controller.text.trim();
+
+    return FormFieldRow(
+      icon: Icons.edit_note_outlined,
+      label: l10n.note,
+      value: note.isEmpty ? l10n.noNoteYet : note,
+      isEmpty: note.isEmpty,
+      onClear: () {
+        controller.clear();
+        onChanged();
+      },
+      onTap: () async {
+        final saved = await showNoteEditor(context, initialText: controller.text);
+        if (saved == null || !context.mounted) return;
+        controller.text = saved;
+        onChanged();
+      },
+    );
+  }
+}
+
+/// Dòng bật/tắt trong [FormCard].
+class FormSwitchRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String help;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  const FormSwitchRow({
     super.key,
     required this.icon,
-    this.iconColor,
-    required this.controller,
-    this.hintText,
-    this.maxLines = 1,
-    this.keyboardType,
-    this.readOnly = false,
-    this.obscureText = false,
-    this.onTap,
-    this.onChanged,
-    this.suffixIcon,
+    required this.title,
+    required this.help,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) => SwitchListTile(
+        value: value,
+        onChanged: onChanged,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        horizontalTitleGap: 12,
+        secondary: LeadingIconChip(icon: icon),
+        title: Text(title, style: _valueStyle),
+        subtitle: Text(help, style: _labelStyle),
+      );
+}
+
+/// Dòng chọn ngày có hai nút lùi/tiến một ngày: lệch một ngày là trường hợp thường gặp nhất, mở
+/// lịch chỉ để chọn ngày ở xa.
+class FormDateRow extends StatelessWidget {
+  final String? label;
+  final DateTime date;
+  final VoidCallback onTap;
+  final ValueChanged<DateTime> onChanged;
+
+  const FormDateRow({
+    super.key,
+    this.label,
+    required this.date,
+    required this.onTap,
+    required this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final text = DateUtils.isSameDay(date, DateTime.now())
+        ? '${l10n.todayShort}, ${AppDateFormat.dayMonth(date)}'
+        : AppDateFormat.weekdayDate(date, Localizations.localeOf(context).languageCode);
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
-        crossAxisAlignment: maxLines > 1 ? CrossAxisAlignment.start : CrossAxisAlignment.center,
         children: [
-          Padding(
-            padding: EdgeInsets.only(top: maxLines > 1 ? 10 : 0),
-            child: LeadingIconChip(icon: icon, color: iconColor),
-          ),
+          const LeadingIconChip(icon: Icons.calendar_today_outlined),
           const SizedBox(width: 12),
           Expanded(
-            child: TextField(
-              controller: controller,
-              maxLines: obscureText ? 1 : maxLines,
-              obscureText: obscureText,
-              keyboardType: keyboardType,
-              readOnly: readOnly,
-              onTap: onTap,
-              onChanged: onChanged,
-              style: TextStyle(fontSize: 15, color: AppTheme.textPrimary),
-              decoration: InputDecoration(
-                hintText: hintText,
-                hintStyle: TextStyle(color: AppTheme.textSecondary),
-                suffixIcon: suffixIcon,
-                filled: false,
-                // Theme chung của app đặt sẵn enabledBorder/focusedBorder (viền hộp bo
-                // góc) cho mọi TextField — chỉ đặt `border` thôi không đè được hai
-                // trường đó, nên chạm vào ô là tự nhiên nổi thêm một viền riêng chồng
-                // lên khung của FormCard. Phải tắt từng trạng thái một.
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (label != null) ...[
+                  Text(label!, style: _labelStyle),
+                  const SizedBox(height: 4),
+                ],
+                Row(
+                  children: [
+                    _buildStep(Icons.chevron_left, -1),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Material(
+                        color: AppTheme.primaryColor.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(10),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: onTap,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                            child: Text(
+                              text,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.primaryColor,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _buildStep(Icons.chevron_right, 1),
+                  ],
+                ),
+              ],
             ),
           ),
         ],
       ),
     );
   }
+
+  Widget _buildStep(IconData icon, int days) => Material(
+        color: AppTheme.primaryColor.withValues(alpha: 0.08),
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          // Cộng vào ngày chứ không cộng 24 giờ: nước có đổi giờ thì hai cách ra hai ngày khác nhau.
+          onTap: () => onChanged(
+            DateTime(date.year, date.month, date.day + days, date.hour, date.minute, date.second),
+          ),
+          child: SizedBox(
+            width: 34,
+            height: 34,
+            child: Icon(icon, size: 20, color: AppTheme.primaryColor),
+          ),
+        ),
+      );
 }
 
-/// Ô gõ chữ có nhãn nhỏ phía trên, đặt trong [FormCard] của riêng nó — cùng cách trình
-/// bày với [AmountField] (nhãn xám nhỏ phía trên, nội dung đậm phía dưới), để ô tên
-/// đứng một mình đầu form không bị nhẹ hều so với ô số tiền ngay bên dưới.
-class FormLabeledTextField extends StatelessWidget {
-  final IconData icon;
+/// Một dòng gõ chữ trong [FormCard], nhãn nhỏ phía trên như [FormFieldRow].
+class FormTextField extends StatefulWidget {
+  final IconData? icon;
   final Color? iconColor;
+
+  /// Thay cho [icon].
+  final Widget? leading;
   final String label;
   final TextEditingController controller;
   final String? hintText;
-  final ValueChanged<String>? onChanged;
+  final int maxLines;
+  final int? maxLength;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final bool autofocus;
 
-  const FormLabeledTextField({
+  /// Che chữ và có nút con mắt để xem.
+  final bool isPassword;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final FormFieldValidator<String>? validator;
+
+  const FormTextField({
     super.key,
-    required this.icon,
+    this.icon,
     this.iconColor,
+    this.leading,
     required this.label,
     required this.controller,
     this.hintText,
+    this.maxLines = 1,
+    this.maxLength,
+    this.keyboardType,
+    this.textInputAction,
+    this.autofocus = false,
+    this.isPassword = false,
     this.onChanged,
+    this.onSubmitted,
+    this.validator,
   });
 
   @override
+  State<FormTextField> createState() => _FormTextFieldState();
+}
+
+class _FormTextFieldState extends State<FormTextField> {
+  final _focus = FocusNode();
+  late bool _obscured = widget.isPassword;
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-      child: Row(
-        children: [
-          LeadingIconChip(icon: icon, color: iconColor),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                TextField(
-                  controller: controller,
-                  onChanged: onChanged,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: hintText,
-                    hintStyle: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.normal,
-                      color: AppTheme.textSecondary,
+    final leading = widget.leading ??
+        (widget.icon == null ? null : LeadingIconChip(icon: widget.icon!, color: widget.iconColor));
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _focus.requestFocus,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(
+          children: [
+            if (leading != null) ...[leading, const SizedBox(width: 12)],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(widget.label, style: _labelStyle),
+                  const SizedBox(height: 2),
+                  TextFormField(
+                    controller: widget.controller,
+                    focusNode: _focus,
+                    autofocus: widget.autofocus,
+                    minLines: 1,
+                    maxLines: widget.maxLines,
+                    maxLength: widget.maxLength,
+                    obscureText: _obscured,
+                    keyboardType: widget.keyboardType,
+                    textInputAction: widget.textInputAction,
+                    onChanged: widget.onChanged,
+                    onFieldSubmitted: widget.onSubmitted,
+                    validator: widget.validator,
+                    style: _valueStyle,
+                    decoration: InputDecoration(
+                      hintText: widget.hintText ?? (widget.isPassword ? '••••••••' : null),
+                      hintStyle: _valueStyle.copyWith(
+                        fontWeight: FontWeight.normal,
+                        color: AppTheme.textSecondary,
+                      ),
+                      counterText: '',
+                      isDense: true,
+                      filled: false,
+                      contentPadding: EdgeInsets.zero,
+                      // Theme đặt viền riêng cho từng trạng thái nên phải tắt từng cái.
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
                     ),
-                    isDense: true,
-                    contentPadding: EdgeInsets.zero,
-                    filled: false,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
                   ),
+                ],
+              ),
+            ),
+            if (widget.isPassword)
+              IconButton(
+                icon: Icon(
+                  _obscured ? Icons.visibility_off : Icons.visibility,
+                  size: 20,
+                  color: AppTheme.textSecondary,
                 ),
-              ],
+                visualDensity: VisualDensity.compact,
+                onPressed: () => setState(() => _obscured = !_obscured),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Câu giải thích nằm trong [FormCard], ngay dưới dòng mà nó nói tới.
+class FormHelpText extends StatelessWidget {
+  final String text;
+
+  const FormHelpText(this.text, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(68, 0, 16, 12),
+        child: Text(text, style: _labelStyle.copyWith(height: 1.3)),
+      );
+}
+
+/// Ô nền nhạt đứng riêng giữa các thẻ: câu tóm tắt, xem trước kết quả, cách tính.
+class FormNote extends StatelessWidget {
+  final String? title;
+  final String? text;
+  final Widget? child;
+
+  const FormNote({super.key, this.title, this.text, this.child});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppTheme.primaryColor.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 6,
+          children: [
+            if (title != null)
+              Text(
+                title!,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.textPrimary,
+                ),
+              ),
+            if (text != null)
+              Text(
+                text!,
+                style: TextStyle(fontSize: 13, height: 1.4, color: AppTheme.textSecondary),
+              ),
+            ?child,
+          ],
+        ),
+      );
+}
+
+/// Thanh chọn một trong vài loại ở đầu form.
+class FormSegments<T> extends StatelessWidget {
+  final List<(T, String)> options;
+  final T selected;
+  final ValueChanged<T> onSelected;
+
+  const FormSegments({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: AppTheme.cardColor,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Row(
+            children: [for (final (value, label) in options) Expanded(child: _buildSegment(value, label))],
+          ),
+        ),
+      );
+
+  Widget _buildSegment(T value, String label) {
+    final isSelected = value == selected;
+
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: Material(
+        color: isSelected ? AppTheme.primaryColor : Colors.transparent,
+        borderRadius: BorderRadius.circular(9),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => onSelected(value),
+          child: Container(
+            height: 36,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: isSelected ? Colors.white : AppTheme.textSecondary,
+                ),
+              ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }

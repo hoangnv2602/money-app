@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/core/errors/app_exception.dart';
+import 'package:money_app/core/widgets/form_card.dart';
 import 'package:money_app/features/auth/domain/entities/email_verification.dart';
 import 'package:money_app/features/auth/domain/entities/user.dart';
 import 'package:money_app/features/auth/domain/repositories/auth_repository.dart';
@@ -216,10 +217,10 @@ void main() {
     }
 
     Future<void> fill(WidgetTester tester, String email) async {
-      await tester.enterText(find.widgetWithText(TextFormField, 'Họ và tên'), 'Lan');
-      await tester.enterText(find.widgetWithText(TextFormField, 'Email'), email);
+      await tester.enterText(find.widgetWithText(FormTextField, 'Họ và tên'), 'Lan');
+      await tester.enterText(find.widgetWithText(FormTextField, 'Email'), email);
       for (final label in ['Mật khẩu', 'Xác nhận mật khẩu']) {
-        final field = find.widgetWithText(TextFormField, label);
+        final field = find.widgetWithText(FormTextField, label);
         if (field.evaluate().isNotEmpty) await tester.enterText(field, 'mat-khau');
       }
       await tester.tap(find.widgetWithText(ElevatedButton, 'Tạo tài khoản'));

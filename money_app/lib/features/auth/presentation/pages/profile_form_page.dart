@@ -7,7 +7,7 @@ import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/form_card.dart';
-import '../../../../core/widgets/form_save_bar.dart';
+import '../../../../core/widgets/form_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/requests/update_customer_request.dart';
@@ -33,6 +33,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
   DateTime? _dateOfBirth;
   String _email = '';
   bool _saving = false;
+  String? _error;
 
   @override
   void initState() {
@@ -65,108 +66,71 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
-      appBar: AppBar(
-        leading: IconButton(
-          icon: Text(
-            l10n.cancel,
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 15),
-          ),
-          onPressed: () => Navigator.of(context).pop(),
+    return FormPage(
+      title: l10n.accountInfo,
+      saving: _saving,
+      error: _error,
+      onSave: _canSave ? _onSave : null,
+      children: [
+        FormCard(
+          children: [
+            FormTextField(
+              icon: Icons.badge_outlined,
+              label: l10n.fullName,
+              hintText: l10n.pleaseEnterFullName,
+              controller: _nameController,
+              onChanged: (_) => setState(() {}),
+            ),
+            const FormDivider(),
+            FormFieldRow(
+              icon: Icons.email_outlined,
+              iconColor: AppTheme.textSecondary,
+              label: l10n.email,
+              value: _email,
+              valueColor: AppTheme.textSecondary,
+            ),
+          ],
         ),
-        title: Text(l10n.accountInfo),
-      ),
-      body: Column(
-        children: [
-          Expanded(child: _buildForm(l10n)),
-          _buildSaveBar(l10n),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildForm(AppLocalizations l10n) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FormCard(
-            children: [
-              FormLabeledTextField(
-                icon: Icons.badge_outlined,
-                label: l10n.fullName,
-                controller: _nameController,
-                onChanged: (_) => setState(() {}),
-              ),
-              const FormDivider(),
-              FormFieldRow(
-                icon: Icons.email_outlined,
-                iconColor: AppTheme.textSecondary,
-                label: l10n.email,
-                value: _email,
-                valueColor: AppTheme.textSecondary,
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          FormCard(
-            children: [
-              FormTextField(
-                icon: Icons.phone_outlined,
-                controller: _phoneController,
-                hintText: l10n.phoneNumberHint,
-                keyboardType: TextInputType.phone,
-              ),
-              const FormDivider(),
-              FormFieldRow(
-                icon: Icons.cake_outlined,
-                label: l10n.dateOfBirthLabel,
-                value: _dateOfBirth == null
-                    ? l10n.notSetYet
-                    : AppDateFormat.date(_dateOfBirth!),
-                valueColor: _dateOfBirth == null
-                    ? AppTheme.textSecondary
-                    : null,
-                onTap: _pickDateOfBirth,
-                trailing: _dateOfBirth == null
-                    ? null
-                    : IconButton(
-                        icon: const Icon(Icons.close, size: 18),
-                        onPressed: () => setState(() => _dateOfBirth = null),
-                      ),
-              ),
-              const FormDivider(),
-              FormTextField(
-                icon: Icons.location_on_outlined,
-                controller: _addressController,
-                hintText: l10n.addressHint,
-                maxLines: 2,
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          Center(
-            child: TextButton(
-              onPressed: _openDeleteAccount,
-              child: Text(
-                l10n.deleteAccount,
-                style: const TextStyle(color: AppTheme.errorColor),
-              ),
+        FormCard(
+          children: [
+            FormTextField(
+              icon: Icons.phone_outlined,
+              label: l10n.phoneNumberLabel,
+              controller: _phoneController,
+              hintText: l10n.phoneNumberHint,
+              keyboardType: TextInputType.phone,
+            ),
+            const FormDivider(),
+            FormFieldRow(
+              icon: Icons.cake_outlined,
+              label: l10n.dateOfBirthLabel,
+              value: _dateOfBirth == null ? l10n.notSetYet : AppDateFormat.date(_dateOfBirth!),
+              isEmpty: _dateOfBirth == null,
+              onTap: _pickDateOfBirth,
+              onClear: () => setState(() => _dateOfBirth = null),
+            ),
+            const FormDivider(),
+            FormTextField(
+              icon: Icons.location_on_outlined,
+              label: l10n.addressLabel,
+              controller: _addressController,
+              hintText: l10n.addressHint,
+              maxLines: 2,
+            ),
+          ],
+        ),
+        Center(
+          child: TextButton(
+            onPressed: _openDeleteAccount,
+            child: Text(
+              l10n.deleteAccount,
+              style: const TextStyle(color: AppTheme.errorColor),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
-
-  Widget _buildSaveBar(AppLocalizations l10n) =>
-      FormSaveBar(
-        label: l10n.saveChanges,
-        saving: _saving,
-        onPressed: _canSave ? _onSave : null,
-      );
 
   Future<void> _openDeleteAccount() async {
     // Trang mới nằm ngoài cây của sheet này nên phải mang theo đúng AuthCubit đang có:
@@ -199,7 +163,10 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
   Future<void> _onSave() async {
     final authCubit = context.read<AuthCubit>();
 
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
 
     try {
       await authCubit.updateProfile(
@@ -218,8 +185,12 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _saving = false);
-      AppLog.error('Không lưu được: ${AppException.from(e).message}');
+      final message = AppException.from(e).message;
+      setState(() {
+        _saving = false;
+        _error = message;
+      });
+      AppLog.error('Không lưu được: $message');
     }
   }
 }

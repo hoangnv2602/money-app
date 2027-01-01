@@ -297,7 +297,6 @@
     "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}
   },
   "transferDate": "Ngày chuyển",
-  "noteOptionalHint": "Ghi chú (tuỳ chọn)",
   "afterTransfer": "Sau khi chuyển",
 
   "balanceAdjustmentTitle": "Điều chỉnh số dư",
@@ -451,7 +450,6 @@
   "overallTotal": "Tổng cộng",
   "editBudget": "Sửa ngân sách",
   "addBudget": "Thêm ngân sách",
-  "saveChanges": "Lưu thay đổi",
   "lockedFieldsNote": "Không đổi được danh mục và kỳ áp dụng sau khi tạo. Muốn đổi thì xoá ngân sách này rồi tạo lại.",
   "duplicateBudgetTotalMessage": "Đã có ngân sách tổng cho kỳ {range}. Hãy sửa ngân sách đó thay vì tạo mới.",
   "@duplicateBudgetTotalMessage": {
@@ -482,7 +480,7 @@
 
   "editRecurringTransactionTitle": "Sửa giao dịch định kỳ",
   "recurringTransactionTitle": "Giao dịch định kỳ",
-  "descriptionHint": "Nội dung, VD: Tiền nhà hàng tháng",
+  "descriptionLabel": "Nội dung",
   "walletLabel": "Ví",
   "loadingEllipsis": "Đang tải...",
   "repeatLabel": "Lặp lại",
@@ -512,8 +510,6 @@
       "wallet": {"type": "String"}
     }
   },
-  "updateAction": "Cập nhật",
-  "createRuleAction": "Tạo quy tắc",
   "couldNotLoadList": "Không tải được danh sách",
   "addRule": "Thêm quy tắc",
   "noRecurringTransactionsYet": "Chưa có giao dịch định kỳ",
@@ -543,7 +539,6 @@
   "relatedGoalLabel": "Mục tiêu liên quan",
   "notAttached": "Không gắn",
   "reminderHintText": "Tới giờ nhắc, điện thoại sẽ hiện thông báo, kể cả khi đang mất mạng.",
-  "createReminderAction": "Tạo nhắc nhở",
   "noBudgetsToAttach": "Chưa có ngân sách nào để gắn.",
   "noGoalsToAttach": "Chưa có mục tiêu nào để gắn.",
 
@@ -991,7 +986,6 @@
   "eventAdd": "Thêm sự kiện",
   "eventNew": "Sự kiện mới",
   "eventEdit": "Sửa sự kiện",
-  "eventCreate": "Tạo sự kiện",
   "eventEmpty": "Chưa có sự kiện nào",
   "eventExplanation": "Gom các khoản thu chi của một dịp riêng, như chuyến du lịch hay đám cưới, để biết dịp đó tốn bao nhiêu.",
   "eventRunning": "Đang diễn ra",
@@ -1181,7 +1175,6 @@
   "@billsToPay": {"placeholders": {"count": {"type": "int"}}},
   "billSummary": "{frequency}{anchor}, nhắc trả {amount} ({category}) từ ví {wallet}. Số tiền sửa được mỗi lần trả.",
   "@billSummary": {"placeholders": {"frequency": {"type": "String"}, "anchor": {"type": "String"}, "amount": {"type": "String"}, "category": {"type": "String"}, "wallet": {"type": "String"}}},
-  "billCreate": "Tạo hoá đơn",
   "billActionFailed": "Chưa thực hiện được: {message}",
   "@billActionFailed": {"placeholders": {"message": {"type": "String"}}},
   "exportFile": "Xuất ra file CSV/Excel",

@@ -714,9 +714,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get transferDate => 'תאריך ההעברה';
 
   @override
-  String get noteOptionalHint => 'הערה (לא חובה)';
-
-  @override
   String get afterTransfer => 'אחרי ההעברה';
 
   @override
@@ -1021,9 +1018,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get addBudget => 'הוספת תקציב';
 
   @override
-  String get saveChanges => 'שמירת השינויים';
-
-  @override
   String get lockedFieldsNote =>
       'לא ניתן לשנות את הקטגוריה והתקופה אחרי היצירה. כדי לשנות אותן יש למחוק את התקציב וליצור חדש.';
 
@@ -1097,7 +1091,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get recurringTransactionTitle => 'תנועה חוזרת';
 
   @override
-  String get descriptionHint => 'תיאור, למשל: שכר דירה חודשי';
+  String get descriptionLabel => 'תיאור';
 
   @override
   String get walletLabel => 'ארנק';
@@ -1145,12 +1139,6 @@ class AppLocalizationsHe extends AppLocalizations {
   ) {
     return '$frequency$anchor, רישום אוטומטי של $amount ($category) בארנק $wallet.';
   }
-
-  @override
-  String get updateAction => 'עדכון';
-
-  @override
-  String get createRuleAction => 'יצירת כלל';
 
   @override
   String get couldNotLoadList => 'לא ניתן לטעון את הרשימה';
@@ -1223,9 +1211,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get reminderHintText =>
       'הטלפון יציג התראה בשעת התזכורת, גם ללא חיבור לאינטרנט.';
-
-  @override
-  String get createReminderAction => 'יצירת תזכורת';
 
   @override
   String get noBudgetsToAttach => 'אין עדיין תקציבים לשיוך.';
@@ -2539,9 +2524,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get eventEdit => 'עריכת אירוע';
 
   @override
-  String get eventCreate => 'יצירת אירוע';
-
-  @override
   String get eventEmpty => 'אין עדיין אירועים';
 
   @override
@@ -3182,9 +3164,6 @@ class AppLocalizationsHe extends AppLocalizations {
   ) {
     return '$frequency$anchor, תזכורת לשלם $amount ($category) מתוך $wallet. אפשר לשנות את הסכום בכל תשלום.';
   }
-
-  @override
-  String get billCreate => 'יצירת חשבון לתשלום';
 
   @override
   String billActionFailed(String message) {

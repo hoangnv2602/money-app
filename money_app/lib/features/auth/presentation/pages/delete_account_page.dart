@@ -22,7 +22,6 @@ class DeleteAccountPage extends StatefulWidget {
 
 class _DeleteAccountPageState extends State<DeleteAccountPage> {
   final _passwordController = TextEditingController();
-  bool _obscure = true;
   bool _deleting = false;
   String? _error;
 
@@ -117,18 +116,11 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
             children: [
               FormTextField(
                 icon: Icons.lock_outline,
+                label: l10n.password,
                 controller: _passwordController,
                 hintText: l10n.deleteAccountPasswordHint,
-                obscureText: _obscure,
+                isPassword: true,
                 onChanged: (_) => setState(() => _error = null),
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _obscure ? Icons.visibility_off : Icons.visibility,
-                    size: 20,
-                    color: AppTheme.textSecondary,
-                  ),
-                  onPressed: () => setState(() => _obscure = !_obscure),
-                ),
               ),
             ],
           ),

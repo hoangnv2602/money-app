@@ -5,7 +5,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/widgets/form_card.dart';
-import '../../../../core/widgets/form_save_bar.dart';
+import '../../../../core/widgets/form_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../cubit/auth_cubit.dart';
 
@@ -24,9 +24,6 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
   final _newController = TextEditingController();
   final _confirmController = TextEditingController();
 
-  bool _obscureCurrent = true;
-  bool _obscureNew = true;
-  bool _obscureConfirm = true;
   bool _saving = false;
 
   // AppLog chỉ in ra debug console (xem core/utils/app_log.dart) — trang này lại là
@@ -52,117 +49,44 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
-      appBar: AppBar(
-        leading: IconButton(
-          icon: Text(
-            l10n.cancel,
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 15),
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(l10n.changePassword),
-      ),
-      body: Column(
-        children: [
-          Expanded(child: _buildForm(l10n)),
-          _buildSaveBar(l10n),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildForm(AppLocalizations l10n) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FormCard(
-            children: [
-              FormTextField(
-                icon: Icons.lock_outline,
-                controller: _currentController,
-                hintText: l10n.currentPassword,
-                obscureText: _obscureCurrent,
-                onChanged: (_) => setState(() => _errorMessage = null),
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _obscureCurrent ? Icons.visibility_off : Icons.visibility,
-                    size: 20,
-                    color: AppTheme.textSecondary,
-                  ),
-                  onPressed: () =>
-                      setState(() => _obscureCurrent = !_obscureCurrent),
-                ),
-              ),
-              const FormDivider(),
-              FormTextField(
-                icon: Icons.lock_reset_outlined,
-                controller: _newController,
-                hintText: l10n.newPasswordMinLength,
-                obscureText: _obscureNew,
-                onChanged: (_) => setState(() => _errorMessage = null),
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _obscureNew ? Icons.visibility_off : Icons.visibility,
-                    size: 20,
-                    color: AppTheme.textSecondary,
-                  ),
-                  onPressed: () => setState(() => _obscureNew = !_obscureNew),
-                ),
-              ),
-              const FormDivider(),
-              FormTextField(
-                icon: Icons.lock_outline,
-                controller: _confirmController,
-                hintText: l10n.confirmPassword,
-                obscureText: _obscureConfirm,
-                onChanged: (_) => setState(() => _errorMessage = null),
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _obscureConfirm ? Icons.visibility_off : Icons.visibility,
-                    size: 20,
-                    color: AppTheme.textSecondary,
-                  ),
-                  onPressed: () =>
-                      setState(() => _obscureConfirm = !_obscureConfirm),
-                ),
-              ),
-            ],
-          ),
-          if (_errorMessage != null) ...[
-            const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppTheme.errorColor.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                _errorMessage!,
-                style: const TextStyle(fontSize: 13, color: AppTheme.errorColor),
-              ),
+    return FormPage(
+      title: l10n.changePassword,
+      saveLabel: l10n.change,
+      saving: _saving,
+      error: _errorMessage,
+      onSave: _canSave ? _onSave : null,
+      children: [
+        FormCard(
+          children: [
+            FormTextField(
+              icon: Icons.lock_outline,
+              label: l10n.currentPassword,
+              controller: _currentController,
+              isPassword: true,
+              onChanged: (_) => setState(() => _errorMessage = null),
+            ),
+            const FormDivider(),
+            FormTextField(
+              icon: Icons.lock_reset_outlined,
+              label: l10n.newPasswordMinLength,
+              controller: _newController,
+              isPassword: true,
+              onChanged: (_) => setState(() => _errorMessage = null),
+            ),
+            const FormDivider(),
+            FormTextField(
+              icon: Icons.lock_outline,
+              label: l10n.confirmPassword,
+              controller: _confirmController,
+              isPassword: true,
+              onChanged: (_) => setState(() => _errorMessage = null),
             ),
           ],
-          const SizedBox(height: 12),
-          Text(
-            l10n.changePasswordLogsOutOtherDevices,
-            style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-          ),
-        ],
-      ),
+        ),
+        FormNote(text: l10n.changePasswordLogsOutOtherDevices),
+      ],
     );
   }
-
-  Widget _buildSaveBar(AppLocalizations l10n) =>
-      FormSaveBar(
-        label: l10n.change,
-        saving: _saving,
-        onPressed: _canSave ? _onSave : null,
-      );
 
   Future<void> _onSave() async {
     final l10n = AppLocalizations.of(context)!;

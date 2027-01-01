@@ -53,7 +53,7 @@ class AmountField extends StatelessWidget {
     required this.onTap,
     this.onClear,
     this.onConvertTap,
-    this.padding = const EdgeInsets.fromLTRB(16, 8, 16, 12),
+    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
     this.prominent = false,
   });
 
@@ -81,26 +81,26 @@ class AmountField extends StatelessWidget {
       child: Padding(
         padding: padding,
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            // Mã tiền tệ đóng khung để tách hẳn khỏi con số — nhìn là biết đang nhập
-            // bằng loại tiền nào.
+            // Mã tiền đứng ở chỗ icon của các dòng khác: nhìn là biết đang nhập loại tiền nào.
             Container(
-              width: 52,
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: isOpen ? AppTheme.primaryColor : AppTheme.borderColor,
-                ),
+                color: AppTheme.primaryColor.withValues(alpha: isOpen ? 0.2 : 0.1),
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: Text(
-                currency,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: isOpen ? AppTheme.primaryColor : AppTheme.textSecondary,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  currency,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.primaryColor,
+                  ),
                 ),
               ),
             ),
@@ -117,7 +117,7 @@ class AmountField extends StatelessWidget {
                         child: MoneyText(
                           AmountKeypad.format(expression),
                           style: TextStyle(
-                            fontSize: 28,
+                            fontSize: 20,
                             fontWeight: FontWeight.bold,
                             color: hasAmount ? AppTheme.textPrimary : AppTheme.textSecondary,
                           ),
@@ -126,7 +126,7 @@ class AmountField extends StatelessWidget {
                       // Ô chỉ hiện số, không có con trỏ thì nhìn không khác gì chữ
                       // tĩnh — thêm con trỏ nhấp nháy khi đang mở để rõ đây là ô đang
                       // nhận gõ, giống một TextField có focus.
-                      if (isOpen) const _BlinkingCursor(height: 28),
+                      if (isOpen) const _BlinkingCursor(height: 20),
                     ],
                   ),
                 ],

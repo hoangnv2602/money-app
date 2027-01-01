@@ -709,9 +709,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get transferDate => 'วันที่โอน';
 
   @override
-  String get noteOptionalHint => 'โน้ต (ไม่บังคับ)';
-
-  @override
   String get afterTransfer => 'หลังโอน';
 
   @override
@@ -1009,9 +1006,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get addBudget => 'เพิ่มงบประมาณ';
 
   @override
-  String get saveChanges => 'บันทึกการเปลี่ยนแปลง';
-
-  @override
   String get lockedFieldsNote =>
       'เปลี่ยนหมวดหมู่และช่วงเวลาหลังสร้างแล้วไม่ได้ หากต้องการเปลี่ยน ให้ลบงบประมาณนี้แล้วสร้างใหม่';
 
@@ -1085,7 +1079,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get recurringTransactionTitle => 'รายการประจำ';
 
   @override
-  String get descriptionHint => 'คำอธิบาย เช่น ค่าเช่ารายเดือน';
+  String get descriptionLabel => 'รายละเอียด';
 
   @override
   String get walletLabel => 'กระเป๋า';
@@ -1133,12 +1127,6 @@ class AppLocalizationsTh extends AppLocalizations {
   ) {
     return '$frequency$anchor บันทึก $amount ($category) ลงในกระเป๋า $wallet โดยอัตโนมัติ';
   }
-
-  @override
-  String get updateAction => 'อัปเดต';
-
-  @override
-  String get createRuleAction => 'สร้างกฎ';
 
   @override
   String get couldNotLoadList => 'โหลดรายการไม่ได้';
@@ -1211,9 +1199,6 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get reminderHintText =>
       'โทรศัพท์จะแสดงการแจ้งเตือนเมื่อถึงเวลา แม้ขณะออฟไลน์';
-
-  @override
-  String get createReminderAction => 'สร้างการเตือน';
 
   @override
   String get noBudgetsToAttach => 'ยังไม่มีงบประมาณให้ผูก';
@@ -2494,9 +2479,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get eventEdit => 'แก้ไขกิจกรรม';
 
   @override
-  String get eventCreate => 'สร้างกิจกรรม';
-
-  @override
   String get eventEmpty => 'ยังไม่มีกิจกรรม';
 
   @override
@@ -3117,9 +3099,6 @@ class AppLocalizationsTh extends AppLocalizations {
   ) {
     return '$frequency$anchor เตือนให้จ่าย $amount ($category) จาก $wallet คุณเปลี่ยนจำนวนเงินได้ทุกครั้งที่จ่าย';
   }
-
-  @override
-  String get billCreate => 'สร้างบิล';
 
   @override
   String billActionFailed(String message) {

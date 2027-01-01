@@ -704,9 +704,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get transferDate => '이체 날짜';
 
   @override
-  String get noteOptionalHint => '메모(선택)';
-
-  @override
   String get afterTransfer => '이체 후';
 
   @override
@@ -1002,9 +999,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get addBudget => '예산 추가';
 
   @override
-  String get saveChanges => '변경사항 저장';
-
-  @override
   String get lockedFieldsNote =>
       '카테고리와 적용 기간은 만든 후에 바꿀 수 없습니다. 바꾸려면 이 예산을 삭제하고 새로 만드세요.';
 
@@ -1077,7 +1071,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recurringTransactionTitle => '반복 거래';
 
   @override
-  String get descriptionHint => '설명(예: 월세)';
+  String get descriptionLabel => '내용';
 
   @override
   String get walletLabel => '지갑';
@@ -1125,12 +1119,6 @@ class AppLocalizationsKo extends AppLocalizations {
   ) {
     return '$frequency$anchor, $amount($category)을(를) $wallet 지갑에 자동으로 기록합니다.';
   }
-
-  @override
-  String get updateAction => '업데이트';
-
-  @override
-  String get createRuleAction => '규칙 만들기';
 
   @override
   String get couldNotLoadList => '목록을 불러오지 못했습니다';
@@ -1202,9 +1190,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get reminderHintText => '오프라인 상태여도 알림 시간에 휴대전화에 알림이 표시됩니다.';
-
-  @override
-  String get createReminderAction => '알림 만들기';
 
   @override
   String get noBudgetsToAttach => '아직 연결할 예산이 없습니다.';
@@ -2468,9 +2453,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get eventEdit => '이벤트 편집';
 
   @override
-  String get eventCreate => '이벤트 만들기';
-
-  @override
   String get eventEmpty => '아직 이벤트가 없습니다';
 
   @override
@@ -3081,9 +3063,6 @@ class AppLocalizationsKo extends AppLocalizations {
   ) {
     return '$frequency$anchor, $wallet에서 $amount($category)을(를) 납부하도록 알려 드립니다. 금액은 납부할 때마다 바꿀 수 있습니다.';
   }
-
-  @override
-  String get billCreate => '청구서 만들기';
 
   @override
   String billActionFailed(String message) {

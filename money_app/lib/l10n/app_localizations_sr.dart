@@ -721,9 +721,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get transferDate => 'Датум преноса';
 
   @override
-  String get noteOptionalHint => 'Белешка (опционо)';
-
-  @override
   String get afterTransfer => 'Након преноса';
 
   @override
@@ -1030,9 +1027,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get addBudget => 'Додај буџет';
 
   @override
-  String get saveChanges => 'Сачувај измене';
-
-  @override
   String get lockedFieldsNote =>
       'Категорија и период не могу се мењати након прављења. Да бисте их променили, обришите овај буџет и направите нови.';
 
@@ -1106,7 +1100,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get recurringTransactionTitle => 'Понављајућа трансакција';
 
   @override
-  String get descriptionHint => 'Опис, нпр. месечна кирија';
+  String get descriptionLabel => 'Опис';
 
   @override
   String get walletLabel => 'Новчаник';
@@ -1154,12 +1148,6 @@ class AppLocalizationsSr extends AppLocalizations {
   ) {
     return '$frequency$anchor, аутоматски бележи $amount ($category) у новчаник $wallet.';
   }
-
-  @override
-  String get updateAction => 'Ажурирај';
-
-  @override
-  String get createRuleAction => 'Направи правило';
 
   @override
   String get couldNotLoadList => 'Учитавање листе није успело';
@@ -1232,9 +1220,6 @@ class AppLocalizationsSr extends AppLocalizations {
   @override
   String get reminderHintText =>
       'Телефон ће приказати обавештење у време подсетника, чак и кад сте ван мреже.';
-
-  @override
-  String get createReminderAction => 'Направи подсетник';
 
   @override
   String get noBudgetsToAttach => 'Још нема буџета за повезивање.';
@@ -2558,9 +2543,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get eventEdit => 'Измени догађај';
 
   @override
-  String get eventCreate => 'Направи догађај';
-
-  @override
   String get eventEmpty => 'Још нема догађаја';
 
   @override
@@ -3206,9 +3188,6 @@ class AppLocalizationsSr extends AppLocalizations {
   ) {
     return '$frequency$anchor, подсећа вас да платите $amount ($category) из новчаника $wallet. Износ можете променити при сваком плаћању.';
   }
-
-  @override
-  String get billCreate => 'Направи рачун';
 
   @override
   String billActionFailed(String message) {

@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/form_card.dart';
-import '../../../../core/widgets/form_save_bar.dart';
+import '../../../../core/widgets/form_page.dart';
 import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../wallet/domain/entities/wallet.dart';
@@ -75,77 +74,47 @@ class _EventFormPageState extends State<EventFormPage> {
     final l10n = AppLocalizations.of(context)!;
     final wallet = _wallets.where((w) => w.id == _walletId).firstOrNull;
 
-    return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
-      appBar: AppBar(
-        title: Text(widget.event == null ? l10n.eventNew : l10n.eventEdit),
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                FormCard(children: [
-                  FormLabeledTextField(
-                    icon: Icons.luggage_outlined,
-                    label: l10n.eventName,
-                    controller: _name,
-                    hintText: l10n.eventNameHint,
-                    onChanged: (_) => setState(() {}),
-                  ),
-                ]),
-                const SizedBox(height: 16),
-                FormCard(children: [
-                  FormFieldRow(
-                    icon: Icons.event_outlined,
-                    label: l10n.eventStart,
-                    value: AppDateFormat.date(_start),
-                    onTap: _pickStart,
-                  ),
-                  const FormDivider(),
-                  FormFieldRow(
-                    icon: Icons.event_available_outlined,
-                    label: l10n.eventEnd,
-                    value: _end == null ? l10n.eventNoEnd : AppDateFormat.date(_end!),
-                    valueColor: _end == null ? AppTheme.textSecondary : null,
-                    onTap: _pickEnd,
-                    trailing: _end == null
-                        ? null
-                        : IconButton(
-                            icon: Icon(Icons.close, color: AppTheme.textSecondary),
-                            onPressed: () => setState(() => _end = null),
-                          ),
-                  ),
-                  const FormDivider(),
-                  FormFieldRow(
-                    icon: Icons.account_balance_wallet,
-                    label: l10n.eventWallet,
-                    value: wallet?.name ?? l10n.eventAllWallets,
-                    onTap: _wallets.isEmpty ? null : _pickWallet,
-                    trailing: _walletId == null
-                        ? null
-                        : IconButton(
-                            icon: Icon(Icons.close, color: AppTheme.textSecondary),
-                            onPressed: () => setState(() => _walletId = null),
-                          ),
-                  ),
-                ]),
-                if (_error ?? (_reversed ? l10n.eventEndBeforeStart : null) case final error?)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Text(error, style: const TextStyle(color: AppTheme.errorColor)),
-                  ),
-              ],
-            ),
+    return FormPage(
+      title: widget.event == null ? l10n.eventNew : l10n.eventEdit,
+      saving: _saving,
+      error: _error ?? (_reversed ? l10n.eventEndBeforeStart : null),
+      onSave: _canSave ? _save : null,
+      children: [
+        FormCard(children: [
+          FormTextField(
+            icon: Icons.luggage_outlined,
+            label: l10n.eventName,
+            controller: _name,
+            hintText: l10n.eventNameHint,
+            onChanged: (_) => setState(() {}),
           ),
-          FormSaveBar(
-            label: widget.event == null ? l10n.eventCreate : l10n.save,
-            saving: _saving,
-            onPressed: _canSave ? _save : null,
+        ]),
+        FormCard(children: [
+          FormDateRow(
+            label: l10n.eventStart,
+            date: _start,
+            onTap: _pickStart,
+            onChanged: (date) => setState(() => _start = date),
           ),
-        ],
-      ),
+          const FormDivider(),
+          FormFieldRow(
+            icon: Icons.event_available_outlined,
+            label: l10n.eventEnd,
+            value: _end == null ? l10n.eventNoEnd : AppDateFormat.date(_end!),
+            isEmpty: _end == null,
+            onTap: _pickEnd,
+            onClear: () => setState(() => _end = null),
+          ),
+          const FormDivider(),
+          FormFieldRow(
+            icon: Icons.account_balance_wallet_outlined,
+            label: l10n.eventWallet,
+            value: wallet?.name ?? l10n.eventAllWallets,
+            onTap: _wallets.isEmpty ? null : _pickWallet,
+            onClear: _walletId == null ? null : () => setState(() => _walletId = null),
+          ),
+        ]),
+      ],
     );
   }
 

@@ -713,9 +713,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transferDate => 'Transfer date';
 
   @override
-  String get noteOptionalHint => 'Note (optional)';
-
-  @override
   String get afterTransfer => 'After transfer';
 
   @override
@@ -1018,9 +1015,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addBudget => 'Add budget';
 
   @override
-  String get saveChanges => 'Save changes';
-
-  @override
   String get lockedFieldsNote =>
       'Category and applied period can\'t be changed after creation. To change them, delete this budget and create a new one.';
 
@@ -1094,7 +1088,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recurringTransactionTitle => 'Recurring transaction';
 
   @override
-  String get descriptionHint => 'Description, e.g. Monthly rent';
+  String get descriptionLabel => 'Description';
 
   @override
   String get walletLabel => 'Wallet';
@@ -1142,12 +1136,6 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return '$frequency$anchor, automatically records $amount ($category) into wallet $wallet.';
   }
-
-  @override
-  String get updateAction => 'Update';
-
-  @override
-  String get createRuleAction => 'Create rule';
 
   @override
   String get couldNotLoadList => 'Couldn\'t load the list';
@@ -1220,9 +1208,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderHintText =>
       'Your phone will show a notification at the reminder time, even when you\'re offline.';
-
-  @override
-  String get createReminderAction => 'Create reminder';
 
   @override
   String get noBudgetsToAttach => 'No budgets to attach yet.';
@@ -2525,9 +2510,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventEdit => 'Edit event';
 
   @override
-  String get eventCreate => 'Create event';
-
-  @override
   String get eventEmpty => 'No events yet';
 
   @override
@@ -3163,9 +3145,6 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return '$frequency$anchor, reminds you to pay $amount ($category) from $wallet. You can change the amount each time you pay.';
   }
-
-  @override
-  String get billCreate => 'Create bill';
 
   @override
   String billActionFailed(String message) {

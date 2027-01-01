@@ -700,9 +700,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transferDate => '转账日期';
 
   @override
-  String get noteOptionalHint => '备注（选填）';
-
-  @override
   String get afterTransfer => '转账后';
 
   @override
@@ -997,9 +994,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addBudget => '添加预算';
 
   @override
-  String get saveChanges => '保存更改';
-
-  @override
   String get lockedFieldsNote => '创建后无法更改分类和适用周期。如需更改，请删除此预算并新建。';
 
   @override
@@ -1071,7 +1065,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recurringTransactionTitle => '定期交易';
 
   @override
-  String get descriptionHint => '说明，例如：每月房租';
+  String get descriptionLabel => '说明';
 
   @override
   String get walletLabel => '钱包';
@@ -1119,12 +1113,6 @@ class AppLocalizationsZh extends AppLocalizations {
   ) {
     return '$frequency$anchor，自动将 $amount（$category）记入钱包“$wallet”。';
   }
-
-  @override
-  String get updateAction => '更新';
-
-  @override
-  String get createRuleAction => '创建规则';
 
   @override
   String get couldNotLoadList => '无法加载列表';
@@ -1196,9 +1184,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reminderHintText => '到提醒时间时，手机会显示通知，离线时也一样。';
-
-  @override
-  String get createReminderAction => '创建提醒';
 
   @override
   String get noBudgetsToAttach => '还没有可关联的预算。';
@@ -2446,9 +2431,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get eventEdit => '编辑活动';
 
   @override
-  String get eventCreate => '创建活动';
-
-  @override
   String get eventEmpty => '还没有活动';
 
   @override
@@ -3052,9 +3034,6 @@ class AppLocalizationsZh extends AppLocalizations {
   ) {
     return '$frequency$anchor，提醒您从“$wallet”支付 $amount（$category）。每次支付时都可以修改金额。';
   }
-
-  @override
-  String get billCreate => '创建账单';
 
   @override
   String billActionFailed(String message) {
@@ -4244,9 +4223,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get transferDate => '轉帳日期';
 
   @override
-  String get noteOptionalHint => '備註（選填）';
-
-  @override
   String get afterTransfer => '轉帳後';
 
   @override
@@ -4542,9 +4518,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get addBudget => '新增預算';
 
   @override
-  String get saveChanges => '儲存變更';
-
-  @override
   String get lockedFieldsNote => '建立後無法變更類別和適用期間。如需變更，請刪除這筆預算後重新建立。';
 
   @override
@@ -4616,7 +4589,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get recurringTransactionTitle => '定期交易';
 
   @override
-  String get descriptionHint => '說明，例如：每月房租';
+  String get descriptionLabel => '說明';
 
   @override
   String get walletLabel => '錢包';
@@ -4664,12 +4637,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   ) {
     return '$frequency$anchor，自動將 $amount（$category）記到錢包「$wallet」。';
   }
-
-  @override
-  String get updateAction => '更新';
-
-  @override
-  String get createRuleAction => '建立規則';
 
   @override
   String get couldNotLoadList => '無法載入清單';
@@ -4741,9 +4708,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get reminderHintText => '到了提醒時間，手機就會顯示通知，離線時也一樣。';
-
-  @override
-  String get createReminderAction => '建立提醒';
 
   @override
   String get noBudgetsToAttach => '還沒有可連結的預算。';
@@ -5991,9 +5955,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get eventEdit => '編輯活動';
 
   @override
-  String get eventCreate => '建立活動';
-
-  @override
   String get eventEmpty => '還沒有活動';
 
   @override
@@ -6597,9 +6558,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   ) {
     return '$frequency$anchor，提醒您從「$wallet」支付 $amount（$category）。每次繳費時都可以更改金額。';
   }
-
-  @override
-  String get billCreate => '建立帳單';
 
   @override
   String billActionFailed(String message) {

@@ -6,9 +6,8 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/utils/category_icons.dart';
-import '../../../../core/widgets/filter_chip_bar.dart';
 import '../../../../core/widgets/form_card.dart';
-import '../../../../core/widgets/form_save_bar.dart';
+import '../../../../core/widgets/form_page.dart';
 import '../../../../core/widgets/sheet_header.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/category.dart';
@@ -283,120 +282,77 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(_isEditing ? l10n.editCategory : l10n.addCategory)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          if (!_isEditing && !widget.lockType) ...[
-            FilterChipBar<int>(
-              options: [(2, l10n.tabExpense), (1, l10n.tabIncome)],
-              selected: _type,
-              padding: EdgeInsets.zero,
-              onSelected: (type) => setState(() {
-                _type = type;
-                _selectOnlyGroup();
-              }),
+    return FormPage(
+      title: _isEditing ? l10n.editCategory : l10n.addCategory,
+      saving: _saving,
+      error: _needsPremium ? l10n.freePlanCategoryLimit : _error,
+      onSave: _canSave ? _save : null,
+      children: [
+        if (!_isEditing && !widget.lockType)
+          FormSegments<int>(
+            options: [(2, l10n.tabExpense), (1, l10n.tabIncome)],
+            selected: _type,
+            onSelected: (type) => setState(() {
+              _type = type;
+              _selectOnlyGroup();
+            }),
+          ),
+        FormCard(children: [
+          FormTextField(
+            leading: LeadingIconChip(icon: categoryIcon(_icon), color: parseCategoryColor(_color)),
+            label: l10n.categoryNameHint,
+            controller: _nameController,
+            autofocus: !_isEditing,
+            maxLength: 100,
+            onChanged: (_) => setState(() => _error = null),
+          ),
+          if (!_isEditing) ...[
+            const FormDivider(),
+            FormFieldRow(
+              icon: Icons.folder_outlined,
+              label: l10n.categoryGroupLabel,
+              value: _group?.name ?? l10n.chooseCategoryGroup,
+              isEmpty: _group == null,
+              onTap: _pickGroup,
             ),
-            const SizedBox(height: 16),
           ],
-          if (_needsPremium) ...[
-            FormErrorBox(l10n.freePlanCategoryLimit),
-            const SizedBox(height: 16),
+          if (_parentOptions.isNotEmpty) ...[
+            const FormDivider(),
+            FormFieldRow(
+              icon: Icons.account_tree_outlined,
+              label: l10n.parentCategoryLabel,
+              value: _parent?.label ?? l10n.noParentCategory,
+              isEmpty: _parent == null,
+              onTap: _pickParent,
+            ),
           ],
-          FormCard(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                child: Row(
-                  children: [
-                    _buildIconTile(_icon, isSelected: false),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: TextField(
-                        controller: _nameController,
-                        autofocus: !_isEditing,
-                        maxLength: 100,
-                        onChanged: (_) => setState(() => _error = null),
-                        style: TextStyle(fontSize: 16, color: AppTheme.textPrimary),
-                        decoration: InputDecoration(
-                          hintText: l10n.categoryNameHint,
-                          hintStyle: TextStyle(color: AppTheme.textSecondary),
-                          counterText: '',
-                          filled: false,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (!_isEditing) ...[
-                const FormDivider(),
-                FormFieldRow(
-                  icon: Icons.folder_outlined,
-                  label: l10n.categoryGroupLabel,
-                  value: _group?.name ?? l10n.chooseCategoryGroup,
-                  valueColor: _group == null ? AppTheme.textSecondary : null,
-                  onTap: _pickGroup,
-                ),
-              ],
-              if (_parentOptions.isNotEmpty) ...[
-                const FormDivider(),
-                FormFieldRow(
-                  icon: Icons.account_tree_outlined,
-                  label: l10n.parentCategoryLabel,
-                  value: _parent?.name ?? l10n.noParentCategory,
-                  valueColor: _parent == null ? AppTheme.textSecondary : null,
-                  onTap: _pickParent,
-                ),
-              ],
-            ],
-          ),
-          if (_error != null) FormErrorBox(_error!),
-          _buildLabel(l10n.colorLabel),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [for (final color in _colors) _buildColorDot(color)],
-          ),
-          _buildLabel(l10n.iconLabel),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              for (final icon in pickableCategoryIcons)
-                InkWell(
-                  onTap: () => setState(() => _icon = icon),
-                  borderRadius: BorderRadius.circular(10),
-                  child: _buildIconTile(icon, isSelected: icon == _icon),
-                ),
-            ],
-          ),
-        ],
-      ),
-      bottomNavigationBar: FormSaveBar(
-        label: l10n.save,
-        saving: _saving,
-        onPressed: _canSave ? _save : null,
-      ),
+        ]),
+        _buildChoices(l10n.colorLabel, [for (final color in _colors) _buildColorDot(color)]),
+        _buildChoices(l10n.iconLabel, [
+          for (final icon in pickableCategoryIcons)
+            InkWell(
+              onTap: () => setState(() => _icon = icon),
+              borderRadius: BorderRadius.circular(10),
+              child: _buildIconTile(icon, isSelected: icon == _icon),
+            ),
+        ]),
+      ],
     );
   }
 
-  Widget _buildLabel(String text) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 20, 4, 10),
-        child: Text(
-          text,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textSecondary,
+  Widget _buildChoices(String label, List<Widget> choices) => FormCard(children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [
+              Text(label, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+              Wrap(spacing: 12, runSpacing: 12, children: choices),
+            ],
           ),
         ),
-      );
+      ]);
 
   Widget _buildColorDot(String hex) {
     final isSelected = hex.toUpperCase() == _color.toUpperCase();

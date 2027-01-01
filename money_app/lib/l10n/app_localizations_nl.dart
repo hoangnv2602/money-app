@@ -718,9 +718,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get transferDate => 'Datum van overboeking';
 
   @override
-  String get noteOptionalHint => 'Notitie (optioneel)';
-
-  @override
   String get afterTransfer => 'Na overboeking';
 
   @override
@@ -1025,9 +1022,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get addBudget => 'Budget toevoegen';
 
   @override
-  String get saveChanges => 'Wijzigingen opslaan';
-
-  @override
   String get lockedFieldsNote =>
       'Categorie en periode kun je na het maken niet meer wijzigen. Verwijder daarvoor dit budget en maak een nieuw budget.';
 
@@ -1102,7 +1096,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get recurringTransactionTitle => 'Terugkerende transactie';
 
   @override
-  String get descriptionHint => 'Omschrijving, bijv. maandelijkse huur';
+  String get descriptionLabel => 'Omschrijving';
 
   @override
   String get walletLabel => 'Portemonnee';
@@ -1150,12 +1144,6 @@ class AppLocalizationsNl extends AppLocalizations {
   ) {
     return '$frequency$anchor, legt automatisch $amount ($category) vast in portemonnee $wallet.';
   }
-
-  @override
-  String get updateAction => 'Bijwerken';
-
-  @override
-  String get createRuleAction => 'Regel maken';
 
   @override
   String get couldNotLoadList => 'De lijst kan niet worden geladen';
@@ -1228,9 +1216,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get reminderHintText =>
       'Je telefoon toont een melding op het ingestelde tijdstip, ook als je offline bent.';
-
-  @override
-  String get createReminderAction => 'Herinnering maken';
 
   @override
   String get noBudgetsToAttach => 'Nog geen budgetten om te koppelen.';
@@ -2546,9 +2531,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get eventEdit => 'Gebeurtenis bewerken';
 
   @override
-  String get eventCreate => 'Gebeurtenis maken';
-
-  @override
   String get eventEmpty => 'Nog geen gebeurtenissen';
 
   @override
@@ -3185,9 +3167,6 @@ class AppLocalizationsNl extends AppLocalizations {
   ) {
     return '$frequency$anchor, herinnert je eraan $amount ($category) te betalen uit $wallet. Je kunt het bedrag bij elke betaling aanpassen.';
   }
-
-  @override
-  String get billCreate => 'Rekening maken';
 
   @override
   String billActionFailed(String message) {

@@ -6,6 +6,9 @@ import '../theme/app_theme.dart';
 class FormSaveBar extends StatelessWidget {
   final String label;
 
+  /// Dòng nhỏ dưới nhãn, nói còn thiếu gì.
+  final String? note;
+
   /// Null = chưa bấm được.
   final VoidCallback? onPressed;
   final bool saving;
@@ -16,6 +19,7 @@ class FormSaveBar extends StatelessWidget {
   const FormSaveBar({
     super.key,
     required this.label,
+    this.note,
     required this.onPressed,
     this.saving = false,
     this.color,
@@ -39,6 +43,8 @@ class FormSaveBar extends StatelessWidget {
               disabledBackgroundColor: AppTheme.textSecondary.withValues(alpha: 0.1),
               disabledForegroundColor: AppTheme.textSecondary,
               elevation: 0,
+              // Lề dọc mặc định không chừa đủ chỗ cho hai dòng chữ.
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             ),
             child: saving
                 ? const SizedBox(
@@ -46,9 +52,18 @@ class FormSaveBar extends StatelessWidget {
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(
-                    label,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                : FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          label,
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                        ),
+                        if (note != null) Text(note!, style: const TextStyle(fontSize: 12)),
+                      ],
+                    ),
                   ),
           ),
         ),
@@ -60,14 +75,19 @@ class FormSaveBar extends StatelessWidget {
 /// Lỗi hiện ngay trong form, cho những thao tác mà người dùng phải biết vì sao hỏng.
 class FormErrorBox extends StatelessWidget {
   final String message;
+  final EdgeInsetsGeometry margin;
 
-  const FormErrorBox(this.message, {super.key});
+  const FormErrorBox(
+    this.message, {
+    super.key,
+    this.margin = const EdgeInsets.only(top: 12),
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(top: 12),
+      margin: margin,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppTheme.errorColor.withValues(alpha: 0.1),

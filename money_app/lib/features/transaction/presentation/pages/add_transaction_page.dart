@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../../core/widgets/form_page.dart';
+import '../../../../features/category/presentation/widgets/category_form_row.dart';
 import '../../../wallet/domain/services/wallet_categories.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/di/injection.dart';
@@ -28,7 +30,6 @@ import '../../../budget/domain/entities/budget_overview.dart';
 import '../../../budget/domain/repositories/budget_repository.dart';
 import '../../../budget/presentation/budget_label.dart';
 import '../widgets/amount_field.dart';
-import '../../../category/presentation/widgets/category_avatar.dart';
 import '../widgets/amount_keypad.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/repositories/transaction_photo_repository.dart';
@@ -38,7 +39,6 @@ import '../../domain/services/category_suggester.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../category/presentation/pages/category_picker_page.dart';
-import '../../../../core/widgets/note_editor_page.dart';
 import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../core/widgets/currency_converter_sheet.dart';
 import '../../../../core/widgets/form_card.dart';
@@ -142,6 +142,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
   /// Đang gửi lên server; chặn bấm Lưu hai lần thành hai giao dịch.
   bool _saving = false;
+  String? _error;
 
   @override
   void initState() {
@@ -560,159 +561,56 @@ class _AddTransactionPageState extends State<AddTransactionPage>
             onPopInvokedWithResult: (didPop, _) {
               if (!didPop && !_saving) _confirmDiscard();
             },
-            child: GestureDetector(
-              onTap: () => FocusScope.of(context).unfocus(),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: AppTheme.cardColor,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                ),
-                child: SafeArea(
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                // Chữ "Huỷ" thay cho dấu X: rõ nghĩa hơn, và cân với
-                                // nút "Lưu" ở cuối màn hình.
-                                SizedBox(
-                                  width: 92,
-                                  child: Align(
-                                    alignment: AlignmentDirectional.centerStart,
-                                    child: TextButton(
-                                      onPressed: () => Navigator.maybePop(context),
-                                      style: TextButton.styleFrom(
-                                        foregroundColor: AppTheme.textSecondary,
-                                        textStyle: const TextStyle(fontSize: 15),
-                                      ),
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Text(l10n.cancel),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Text(
-                                    _isEditing
-                                        ? l10n.editTransaction
-                                        : l10n.addTransaction,
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppTheme.textPrimary,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 92),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Sửa giao dịch thì không cho đổi loại (thu/chi/vay-nợ)
-                              // qua tab ở đây nữa — chỉ đổi được bằng cách chọn lại
-                              // danh mục thuộc loại khác (xem _showCategoryPicker),
-                              // vì danh mục mới là nguồn xác định loại thật khi lưu
-                              // (_onSave đọc `_selectedCategory!.type`, không đọc tab).
-                              if (!_isEditing) _buildTabBar(l10n),
-                              _buildAmountInput(l10n),
-                              _buildCategoryRow(l10n),
-                              ?_buildSuggestion(l10n),
-                              _buildWalletSelector(l10n),
-                              _buildDatePicker(l10n),
-                              if (_isFuture) _buildFutureHint(l10n),
-                              if (_isDebt) ..._buildDebtFields(l10n),
-                              _buildNotesInput(l10n),
-                              ?_buildBudgetHint(l10n),
-                              ..._buildDetails(l10n),
-                              const SizedBox(height: 24),
-                            ],
-                          ),
-                        ),
-                      ),
-                      if (!_keypadOpen || !AmountKeypad.coversSaveBar(context))
-                        _buildSaveButton(),
-                      // Bàn phím số nằm dưới nút Lưu, giống bàn phím hệ thống trồi lên.
-                      if (_keypadOpen)
-                        AmountKeypad(
-                          expression: _amountExpression,
-                          currency: _currency,
-                          onChanged: _onAmountChanged,
-                          onDone: _onAmountDone,
-                        ),
-                    ],
+            child: FormPage(
+              title: _isEditing ? l10n.editTransaction : l10n.addTransaction,
+              saving: _saving,
+              error: _error,
+              saveNote: _missing(l10n),
+              onSave: _missing(l10n) == null ? _onSave : null,
+              keypad: !_keypadOpen
+                  ? null
+                  : AmountKeypad(
+                      expression: _amountExpression,
+                      currency: _currency,
+                      onChanged: _onAmountChanged,
+                      onDone: _onAmountDone,
+                    ),
+              children: [
+                // Sửa giao dịch thì đổi loại bằng cách chọn lại danh mục: danh mục mới là thứ
+                // quyết định loại lúc lưu.
+                if (!_isEditing)
+                  FormSegments<int>(
+                    options: [(0, l10n.tabExpense), (1, l10n.tabIncome), (2, l10n.tabDebt)],
+                    selected: _selectedTabIndex,
+                    onSelected: (index) {
+                      setState(() {
+                        _selectedTabIndex = index;
+                        _selectedCategory = null;
+                      });
+                      _tabController.animateTo(index);
+                    },
                   ),
-                ),
-              ),
+                FormCard(children: [
+                  _buildAmountInput(l10n),
+                  const FormDivider(),
+                  CategoryFormRow(category: _selectedCategory, onTap: _showCategoryPicker),
+                  ?_buildSuggestion(l10n),
+                  const FormDivider(),
+                  _buildWalletSelector(l10n),
+                  const FormDivider(),
+                  FormDateRow(date: _selectedDate, onTap: _showDatePicker, onChanged: _setDate),
+                  if (_isFuture) FormHelpText(l10n.futureTransactionHint),
+                ]),
+                ?_buildBudgetHint(l10n),
+                if (_isDebt) FormCard(children: _buildDebtFields(l10n)),
+                FormCard(children: [
+                  FormNoteRow(controller: _notesController, onChanged: () => setState(() {})),
+                  ..._buildDetails(l10n),
+                ]),
+              ],
             ),
           );
         },
-      ),
-    );
-  }
-
-  Widget _buildTabBar(AppLocalizations l10n) {
-    final labels = [l10n.tabExpense, l10n.tabIncome, l10n.tabDebt];
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppTheme.subtleColor,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        padding: const EdgeInsets.all(4),
-        child: Row(
-          children: List.generate(3, (index) {
-            final isSelected = _selectedTabIndex == index;
-
-            return Expanded(
-              child: GestureDetector(
-                onTap: () {
-                  setState(() {
-                    _selectedTabIndex = index;
-                    _selectedCategory = null;
-                  });
-                  _tabController.animateTo(index);
-                },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? AppTheme.primaryColor
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    labels[index],
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: isSelected ? Colors.white : AppTheme.textSecondary,
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }),
-        ),
       ),
     );
   }
@@ -741,10 +639,10 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         }
 
         return FormFieldRow(
-          icon: Icons.account_balance_wallet,
+          icon: Icons.account_balance_wallet_outlined,
           label: l10n.account,
           value: _selectedWallet?.name ?? l10n.chooseAccount,
-          valueColor: _selectedWallet == null ? AppTheme.textSecondary : null,
+          isEmpty: _selectedWallet == null,
           onTap: locked ? null : () => _pickWallet(walletList),
         );
       },
@@ -812,47 +710,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     });
   }
 
-  Widget _buildCategoryRow(AppLocalizations l10n) {
-    final category = _selectedCategory;
-
-    return Semantics(
-      button: true,
-      child: InkWell(
-        onTap: _showCategoryPicker,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: [
-              if (category == null)
-                const LeadingIconChip(icon: Icons.category_outlined)
-              else
-                CategoryAvatar(category: category),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  category?.label ?? l10n.chooseCategory,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: category == null
-                        ? FontWeight.normal
-                        : FontWeight.w600,
-                    color: category == null
-                        ? AppTheme.textSecondary
-                        : AppTheme.textPrimary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Icon(Icons.chevron_right, color: AppTheme.textSecondary),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   /// "Ngân sách Ăn uống còn X, sau khoản này còn Y".
   Widget? _buildBudgetHint(AppLocalizations l10n) {
     final category = _selectedCategory;
@@ -904,7 +761,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     final color = after < 0 ? AppTheme.errorColor : AppTheme.primaryColor;
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
@@ -968,6 +824,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   List<Widget> _buildDetails(AppLocalizations l10n) {
     if (!_showDetails) {
       return [
+        const FormDivider(),
         Center(
           child: TextButton.icon(
             onPressed: () => setState(() => _showDetails = true),
@@ -981,6 +838,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     final event = _usableEvent;
 
     return [
+      const FormDivider(),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
@@ -1018,136 +876,33 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           ],
         ),
       ),
-      if (!(_selectedWallet?.isShared ?? false))
+      if (!(_selectedWallet?.isShared ?? false)) ...[
+        const FormDivider(),
         FormFieldRow(
           icon: Icons.luggage_outlined,
           label: l10n.events,
           value: event?.name ?? l10n.eventNone,
-          valueColor: event == null ? AppTheme.textSecondary : null,
+          isEmpty: event == null,
           onTap: _pickEvent,
-          trailing: event == null
-              ? null
-              : IconButton(
-                  icon: Icon(Icons.close, color: AppTheme.textSecondary),
-                  tooltip: l10n.eventNone,
-                  onPressed: () => setState(() {
-                    _event = null;
-                    _eventTouched = true;
-                  }),
-                ),
+          onClear: () => setState(() {
+            _event = null;
+            _eventTouched = true;
+          }),
         ),
-      SwitchListTile(
+      ],
+      const FormDivider(),
+      FormSwitchRow(
+        icon: Icons.visibility_off_outlined,
+        title: l10n.excludeFromReport,
+        help: l10n.excludeFromReportHelp,
         value: _excludeFromReport,
         onChanged: (value) => setState(() => _excludeFromReport = value),
-        secondary: const LeadingIconChip(icon: Icons.visibility_off_outlined),
-        title: Text(
-          l10n.excludeFromReport,
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        subtitle: Text(
-          l10n.excludeFromReportHelp,
-          style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-        ),
       ),
     ];
   }
 
-  Widget _buildNotesInput(AppLocalizations l10n) {
-    final note = _notesController.text.trim();
-
-    return FormFieldRow(
-      icon: Icons.edit_note_outlined,
-      label: l10n.note,
-      value: note.isEmpty ? l10n.noNoteYet : note,
-      valueColor: note.isEmpty ? AppTheme.textSecondary : null,
-      onTap: _showNoteEditor,
-    );
-  }
-
-  /// Mở màn nhập ghi chú.
-  ///
-  /// Là một trang riêng chứ không gõ thẳng vào dòng: ô tại chỗ chỉ cao hai dòng, và
-  /// bàn phím hệ thống trồi lên sẽ tranh chỗ với bàn phím số đang mở cho ô số tiền.
-  Future<void> _showNoteEditor() async {
-    final saved = await showNoteEditor(
-      context,
-      initialText: _notesController.text,
-    );
-
-    if (saved != null) setState(() => _notesController.text = saved);
-  }
-
-  Widget _buildDatePicker(AppLocalizations l10n) {
-    final isToday = DateUtils.isSameDay(_selectedDate, DateTime.now());
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              Icons.calendar_today_outlined,
-              color: AppTheme.primaryColor,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 12),
-          // Hai nút lùi/tiến một ngày: ghi bù cho hôm qua là thao tác thường xuyên
-          // nhất, mở lịch chỉ để chọn ngày ở xa.
-          _buildDayStep(Icons.chevron_left, -1),
-          Expanded(
-            child: GestureDetector(
-              onTap: _showDatePicker,
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 8),
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  isToday
-                      ? '${l10n.todayShort}, ${AppDateFormat.dayMonth(_selectedDate)}'
-                      : AppDateFormat.weekdayDate(
-                          _selectedDate,
-                          Localizations.localeOf(context).languageCode,
-                        ),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.primaryColor,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          _buildDayStep(Icons.chevron_right, 1),
-        ],
-      ),
-    );
-  }
-
   bool get _isFuture =>
       DateUtils.dateOnly(_selectedDate).isAfter(DateTime.now());
-
-  Widget _buildFutureHint(AppLocalizations l10n) => Padding(
-    padding: const EdgeInsetsDirectional.fromSTEB(68, 0, 16, 8),
-    child: Text(
-      l10n.futureTransactionHint,
-      style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-    ),
-  );
 
   bool get _isDebt => switch (_selectedCategory) {
     final category? => TransactionTypeExtension.fromValue(category.type).isDebt,
@@ -1159,7 +914,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       icon: Icons.person_outline,
       label: l10n.debtPerson,
       value: _person.isEmpty ? l10n.debtPersonHint : _person,
-      valueColor: _person.isEmpty ? AppTheme.textSecondary : null,
+      isEmpty: _person.isEmpty,
       onTap: _pickPerson,
     ),
     SamePersonHint(
@@ -1167,21 +922,14 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       names: _people,
       onPick: (name) => setState(() => _person = name),
     ),
+    const FormDivider(),
     FormFieldRow(
       icon: Icons.event_outlined,
       label: l10n.debtDueDate,
-      value: _dueDate == null
-          ? l10n.debtNoDueDate
-          : AppDateFormat.date(_dueDate!),
-      valueColor: _dueDate == null ? AppTheme.textSecondary : null,
+      value: _dueDate == null ? l10n.debtNoDueDate : AppDateFormat.date(_dueDate!),
+      isEmpty: _dueDate == null,
       onTap: _pickDueDate,
-      trailing: _dueDate == null
-          ? null
-          : IconButton(
-              icon: Icon(Icons.close, color: AppTheme.textSecondary),
-              tooltip: l10n.debtClearDueDate,
-              onPressed: () => setState(() => _dueDate = null),
-            ),
+      onClear: () => setState(() => _dueDate = null),
     ),
   ];
 
@@ -1220,95 +968,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       lastDate: DateTime(2100),
     );
     if (picked != null && mounted) setState(() => _dueDate = picked);
-  }
-
-  Widget _buildDayStep(IconData icon, int days) {
-    // Không cho chọn ngày quá xa ở tương lai thì cũng không cần chặn ở đây: người dùng
-    // chủ động ghi trước, sổ giao dịch có hẳn một kỳ "Tương lai" cho việc đó.
-    return GestureDetector(
-      onTap: () => _setDate(_selectedDate.add(Duration(days: days))),
-      child: Container(
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: AppTheme.primaryColor.withValues(alpha: 0.08),
-        ),
-        child: Icon(icon, size: 20, color: AppTheme.primaryColor),
-      ),
-    );
-  }
-
-  Widget _buildSaveButton() {
-    return Builder(
-      builder: (context) {
-        final l10n = AppLocalizations.of(context)!;
-        final missing = _missing(l10n);
-        final canSave = missing == null && !_saving;
-
-        return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: AppTheme.bottomBarDecoration,
-          child: SafeArea(
-            child: SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                onPressed: canSave ? () => _onSave(context) : null,
-                style: ElevatedButton.styleFrom(
-                  // Lề dọc mặc định không chừa đủ chỗ cho hai dòng chữ.
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 4,
-                  ),
-                  backgroundColor: canSave
-                      ? AppTheme.primaryColor
-                      : AppTheme.textSecondary.withValues(alpha: 0.3),
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: AppTheme.textSecondary.withValues(
-                    alpha: 0.1,
-                  ),
-                  disabledForegroundColor: AppTheme.textSecondary,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: _saving
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation(Colors.white),
-                        ),
-                      )
-                    : FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              l10n.save,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            if (missing != null)
-                              Text(
-                                missing,
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                          ],
-                        ),
-                      ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
   }
 
   Future<void> _pickWallet(List<Wallet> walletList) async {
@@ -1397,7 +1056,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     if (picked != null) _setDate(picked);
   }
 
-  Future<void> _onSave(BuildContext context) async {
+  Future<void> _onSave() async {
     final amount =
         double.tryParse(_amountController.text.replaceAll(',', '')) ?? 0;
 
@@ -1416,7 +1075,10 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
     final navigator = Navigator.of(context);
 
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
 
     // Sinh ở đây chứ không để repository sinh: ảnh cần biết mình thuộc giao dịch nào.
     final transactionId = widget.existing?.id ?? _newId;
@@ -1471,8 +1133,12 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       if (!mounted) return;
 
       // Giữ nguyên form để người dùng sửa rồi lưu lại, không đóng sheet.
-      setState(() => _saving = false);
-      AppLog.error('Không lưu được: ${AppException.from(e).message}');
+      final message = AppException.from(e).message;
+      setState(() {
+        _saving = false;
+        _error = message;
+      });
+      AppLog.error('Không lưu được: $message');
     }
   }
 }
@@ -1493,23 +1159,17 @@ class AddTransactionSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      // Cao hết màn hình, chỉ chừa thanh trạng thái để bo góc trên còn nhìn thấy được.
-      //
-      // Tự đo thay vì nhận chiều cao từ chỗ gọi: ba nơi mở sheet này đều truyền cùng
-      // một giá trị rồi nhân với một hằng số, và ai thêm chỗ gọi thứ tư sẽ phải nhớ
-      // lại luật đó. Form thêm giao dịch có tới bảy dòng nhập cộng bàn phím số nên
-      // chật một chút là phải cuộn.
-      height: fullScreenSheetHeight(context),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      child: AddTransactionPage(
-        existing: existing,
-        template: template,
-        bill: bill,
-        photos: photos,
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+      // Cao hết màn hình, chỉ chừa thanh trạng thái. Tự đo thay vì nhận chiều cao từ chỗ gọi.
+      child: SizedBox(
+        height: fullScreenSheetHeight(context),
+        child: AddTransactionPage(
+          existing: existing,
+          template: template,
+          bill: bill,
+          photos: photos,
+        ),
       ),
     );
   }

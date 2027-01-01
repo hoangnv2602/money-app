@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
+import '../../../../core/widgets/form_card.dart';
+import '../../../../core/widgets/form_page.dart';
 import '../../../../core/widgets/form_save_bar.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../subscription/domain/entities/subscription_categories.dart';
@@ -33,8 +35,6 @@ class _AddWalletPageContent extends StatefulWidget {
 }
 
 class _AddWalletPageContentState extends State<_AddWalletPageContent> {
-  WalletType? _selectedType;
-
   /// Liên kết ngân hàng chưa mở bán nên ẩn đi, chỉ ai đã được cấp gói mới thấy.
   bool _bankAvailable = false;
 
@@ -73,76 +73,56 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
-      appBar: AppBar(
-        leading: IconButton(
-          icon: Text(l10n.close, style: TextStyle(color: AppTheme.textSecondary, fontSize: 15)),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(l10n.addWalletTitle),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.chooseWalletType,
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+      appBar: FormAppBar(l10n.chooseWalletType),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          if (_reachedLimit case final limit?)
+            FormErrorBox(
+              l10n.freePlanWalletLimit(limit),
+              margin: const EdgeInsets.only(bottom: 12),
             ),
-            if (_reachedLimit case final limit?) FormErrorBox(l10n.freePlanWalletLimit(limit)),
-            const SizedBox(height: 16),
-            Expanded(
-              child: ListView(
-                children: [
-                  _buildWalletTypeCard(
-                    type: WalletType.cash,
-                    title: l10n.walletTypeCash,
-                    subtitle: l10n.walletTypeCashSubtitle,
-                    icon: Icons.account_balance_wallet_outlined,
-                  ),
-                  const SizedBox(height: 12),
-                  if (_bankAvailable) ...[
-                    _buildWalletTypeCard(
-                      type: WalletType.bank,
-                      title: l10n.walletTypeBank,
-                      subtitle: l10n.walletTypeBankSubtitle,
-                      icon: Icons.link,
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  _buildWalletTypeCard(
-                    type: WalletType.eWallet,
-                    title: l10n.walletTypeEWallet,
-                    subtitle: l10n.walletTypeEWalletSubtitle,
-                    icon: Icons.account_balance_wallet,
-                  ),
-                  const SizedBox(height: 12),
-                  _buildWalletTypeCard(
-                    type: WalletType.credit,
-                    title: l10n.walletTypeCredit,
-                    subtitle: l10n.walletTypeCreditSubtitle,
-                    icon: Icons.credit_card,
-                  ),
-                  const SizedBox(height: 12),
-                  _buildWalletTypeCard(
-                    type: WalletType.savings,
-                    title: l10n.walletTypeSavings,
-                    subtitle: l10n.walletTypeSavingsSubtitle,
-                    icon: Icons.savings_outlined,
-                  ),
-                ],
+          FormCard(children: [
+            _buildType(
+              type: WalletType.cash,
+              title: l10n.walletTypeCash,
+              subtitle: l10n.walletTypeCashSubtitle,
+              icon: Icons.payments_outlined,
+            ),
+            const FormDivider(),
+            if (_bankAvailable) ...[
+              _buildType(
+                type: WalletType.bank,
+                title: l10n.walletTypeBank,
+                subtitle: l10n.walletTypeBankSubtitle,
+                icon: Icons.account_balance_outlined,
               ),
+              const FormDivider(),
+            ],
+            _buildType(
+              type: WalletType.eWallet,
+              title: l10n.walletTypeEWallet,
+              subtitle: l10n.walletTypeEWalletSubtitle,
+              icon: Icons.smartphone_outlined,
             ),
-          ],
-        ),
+            const FormDivider(),
+            _buildType(
+              type: WalletType.credit,
+              title: l10n.walletTypeCredit,
+              subtitle: l10n.walletTypeCreditSubtitle,
+              icon: Icons.credit_card,
+            ),
+            const FormDivider(),
+            _buildType(
+              type: WalletType.savings,
+              title: l10n.walletTypeSavings,
+              subtitle: l10n.walletTypeSavingsSubtitle,
+              icon: Icons.savings_outlined,
+            ),
+          ]),
+        ],
       ),
     );
-  }
-
-  Future<void> _onSelectType(WalletType type) async {
-    setState(() => _selectedType = type);
-    await _openWalletForm(type);
   }
 
   /// Mở tiếp sheet form ví, chồng lên trên sheet chọn loại này — giống cách
@@ -156,71 +136,21 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
     if (mounted) await _checkLimit();
   }
 
-  Widget _buildWalletTypeCard({
+  Widget _buildType({
     required WalletType type,
     required String title,
     required String subtitle,
     required IconData icon,
-  }) {
-    final isSelected = _selectedType == type;
-
-    return GestureDetector(
-      onTap: _reachedLimit == null ? () => _onSelectType(type) : null,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        height: 96,
-        decoration: isSelected
-            ? AppTheme.cardDecoration.copyWith(
-                border: Border.all(color: AppTheme.primaryColor, width: 1.5),
-              )
-            : AppTheme.cardDecoration,
-        child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(icon, color: AppTheme.primaryColor, size: 26),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: isSelected ? AppTheme.primaryColor : AppTheme.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            subtitle,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppTheme.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Icon(
-                      Icons.chevron_right,
-                      color: isSelected ? AppTheme.primaryColor : AppTheme.textSecondary.withValues(alpha: 0.5),
-                    ),
-                  ],
-                ),
-              ),
-      ),
-    );
-  }
+  }) =>
+      ListTile(
+        enabled: _reachedLimit == null,
+        onTap: () => _openWalletForm(type),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        horizontalTitleGap: 12,
+        leading: LeadingIconChip(icon: icon),
+        title: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+        subtitle: Text(subtitle, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+        trailing: Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+      );
 
 }

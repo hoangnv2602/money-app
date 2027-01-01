@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/form_save_bar.dart';
+import '../../../../core/widgets/form_page.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../cubit/transaction_cubit.dart';
@@ -45,6 +45,7 @@ class _BalanceAdjustmentPageState extends State<BalanceAdjustmentPage> {
   String _actualExpression = '';
   bool _amountKeypadOpen = false;
   bool _saving = false;
+  String? _error;
 
   @override
   void initState() {
@@ -78,16 +79,8 @@ class _BalanceAdjustmentPageState extends State<BalanceAdjustmentPage> {
         BlocProvider<TransactionCubit>.value(value: _transactionCubit),
         BlocProvider<WalletCubit>.value(value: _walletCubit),
       ],
-      child: Scaffold(
-        backgroundColor: AppTheme.backgroundColor,
-        appBar: AppBar(
-          title: Text(l10n.balanceAdjustmentTitle),
-        ),
-        body: BlocBuilder<WalletCubit, WalletState>(
+      child: BlocBuilder<WalletCubit, WalletState>(
           builder: (context, state) {
-            if (state is WalletLoading) {
-              return const Center(child: CircularProgressIndicator());
-            }
 
             final wallets = state is WalletLoaded ? state.wallets : <Wallet>[];
 
@@ -101,65 +94,53 @@ class _BalanceAdjustmentPageState extends State<BalanceAdjustmentPage> {
               }
             }
 
-            return _buildForm(context, l10n, wallets);
+            return _buildForm(l10n, wallets);
           },
-        ),
       ),
     );
   }
 
-  Widget _buildForm(BuildContext context, AppLocalizations l10n, List<Wallet> wallets) {
-    return Column(
+  Widget _buildForm(AppLocalizations l10n, List<Wallet> wallets) {
+    final wallet = _wallet;
+
+    return FormPage(
+      title: l10n.balanceAdjustmentTitle,
+      saving: _saving,
+      error: _error,
+      onSave: _canSave ? _onSave : null,
+      keypad: _amountKeypadOpen ? _buildAmountKeypad() : null,
       children: [
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FormCard(children: [
-                  FormFieldRow(
-                    icon: Icons.account_balance_wallet_outlined,
-                    label: l10n.chooseAccount,
-                    value: _wallet?.name ?? l10n.chooseWallet,
-                    valueColor: _wallet == null ? AppTheme.textSecondary : null,
-                    onTap: () => _pickWallet(wallets),
-                    trailing: _wallet == null
-                        ? null
-                        : MoneyText(
-                            maxShare: 0.42,
-                            AppMoneyFormat.currency(_wallet!.balance, _wallet!.currency),
-                            style: TextStyle(
-                                fontSize: 13, color: AppTheme.textSecondary),
-                          ),
+        FormCard(children: [
+          FormFieldRow(
+            icon: Icons.account_balance_wallet_outlined,
+            label: l10n.account,
+            value: wallet?.name ?? l10n.chooseWallet,
+            isEmpty: wallet == null,
+            onTap: () => _pickWallet(wallets),
+            trailing: wallet == null
+                ? null
+                : MoneyText(
+                    maxShare: 0.42,
+                    AppMoneyFormat.currency(wallet.balance, wallet.currency),
+                    style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
                   ),
-                ]),
-                if (_wallet != null) ...[
-                  const SizedBox(height: 16),
-                  FormCard(children: [
-                    AmountField(
-                      label: l10n.actualBalanceLabel,
-                      expression: _actualExpression,
-                      currency: _wallet!.currency,
-                      isOpen: _amountKeypadOpen,
-                      onTap: () => setState(() => _amountKeypadOpen = true),
-                      onClear: () => setState(() {
-                        _actualExpression = '';
-                        _amountKeypadOpen = true;
-                      }),
-                    ),
-                  ]),
-                  const SizedBox(height: 16),
-                  _buildPreview(l10n),
-                ],
-              ],
-            ),
           ),
-        ),
-        if (!_amountKeypadOpen || !AmountKeypad.coversSaveBar(context))
-          _buildSaveBar(l10n),
-        // Bàn phím số nằm dưới nút Lưu, giống mọi ô nhập tiền khác trong app.
-        if (_amountKeypadOpen) _buildAmountKeypad(),
+          if (wallet != null) ...[
+            const FormDivider(),
+            AmountField(
+              label: l10n.actualBalanceLabel,
+              expression: _actualExpression,
+              currency: wallet.currency,
+              isOpen: _amountKeypadOpen,
+              onTap: () => setState(() => _amountKeypadOpen = true),
+              onClear: () => setState(() {
+                _actualExpression = '';
+                _amountKeypadOpen = true;
+              }),
+            ),
+          ],
+        ]),
+        if (wallet != null) _buildPreview(l10n),
       ],
     );
   }
@@ -194,13 +175,7 @@ class _BalanceAdjustmentPageState extends State<BalanceAdjustmentPage> {
       color = AppTheme.errorColor;
     }
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.primaryColor.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(12),
-      ),
+    return FormNote(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -222,13 +197,6 @@ class _BalanceAdjustmentPageState extends State<BalanceAdjustmentPage> {
       ),
     );
   }
-
-  Widget _buildSaveBar(AppLocalizations l10n) =>
-      FormSaveBar(
-        label: l10n.save,
-        saving: _saving,
-        onPressed: _canSave ? _onSave : null,
-      );
 
   Future<void> _pickWallet(List<Wallet> wallets) async {
     final l10n = AppLocalizations.of(context)!;
@@ -254,7 +222,10 @@ class _BalanceAdjustmentPageState extends State<BalanceAdjustmentPage> {
     final diff = _diff;
     final wallet = _wallet!;
 
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
 
     try {
       await _transactionCubit.addTransaction(CreateTransactionRequest(
@@ -276,8 +247,12 @@ class _BalanceAdjustmentPageState extends State<BalanceAdjustmentPage> {
       if (!mounted) return;
 
       // Giữ nguyên form để sửa rồi thử lại, không đóng trang.
-      setState(() => _saving = false);
-      AppLog.error(l10n.balanceAdjustmentFailedLog(AppException.from(e).message));
+      final message = AppException.from(e).message;
+      setState(() {
+        _saving = false;
+        _error = message;
+      });
+      AppLog.error(l10n.balanceAdjustmentFailedLog(message));
     }
   }
 }

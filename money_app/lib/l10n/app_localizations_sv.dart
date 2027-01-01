@@ -716,9 +716,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get transferDate => 'Överföringsdatum';
 
   @override
-  String get noteOptionalHint => 'Anteckning (valfritt)';
-
-  @override
   String get afterTransfer => 'Efter överföringen';
 
   @override
@@ -1023,9 +1020,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get addBudget => 'Lägg till budget';
 
   @override
-  String get saveChanges => 'Spara ändringar';
-
-  @override
   String get lockedFieldsNote =>
       'Kategori och period kan inte ändras efteråt. Om du vill ändra dem tar du bort budgeten och skapar en ny.';
 
@@ -1100,7 +1094,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get recurringTransactionTitle => 'Återkommande transaktion';
 
   @override
-  String get descriptionHint => 'Beskrivning, t.ex. Månadshyra';
+  String get descriptionLabel => 'Beskrivning';
 
   @override
   String get walletLabel => 'Plånbok';
@@ -1148,12 +1142,6 @@ class AppLocalizationsSv extends AppLocalizations {
   ) {
     return '$frequency$anchor, registrerar automatiskt $amount ($category) i plånboken $wallet.';
   }
-
-  @override
-  String get updateAction => 'Uppdatera';
-
-  @override
-  String get createRuleAction => 'Skapa regel';
 
   @override
   String get couldNotLoadList => 'Det gick inte att ladda listan';
@@ -1226,9 +1214,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get reminderHintText =>
       'Telefonen visar en avisering när det är dags, även när du är offline.';
-
-  @override
-  String get createReminderAction => 'Skapa påminnelse';
 
   @override
   String get noBudgetsToAttach => 'Inga budgetar att koppla än.';
@@ -2534,9 +2519,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get eventEdit => 'Redigera händelse';
 
   @override
-  String get eventCreate => 'Skapa händelse';
-
-  @override
   String get eventEmpty => 'Inga händelser än';
 
   @override
@@ -3172,9 +3154,6 @@ class AppLocalizationsSv extends AppLocalizations {
   ) {
     return '$frequency$anchor, påminner dig om att betala $amount ($category) från $wallet. Du kan ändra beloppet varje gång du betalar.';
   }
-
-  @override
-  String get billCreate => 'Skapa räkning';
 
   @override
   String billActionFailed(String message) {

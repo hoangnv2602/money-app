@@ -6,6 +6,7 @@ import '../../../../core/widgets/app_logo.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/form_save_bar.dart';
 import '../../../../core/widgets/google_logo.dart';
 import '../../../device/presentation/widgets/device_limit_sheet.dart';
@@ -32,7 +33,6 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController(text: kDebugMode ? _demoEmail : '');
   final _passwordController = TextEditingController(text: kDebugMode ? _demoPassword : '');
-  bool _obscurePassword = true;
   bool _isLogin = true;
   final _nameController = TextEditingController();
 
@@ -166,13 +166,12 @@ class _LoginPageState extends State<LoginPage> {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 48),
-                    if (!_isLogin) ...[
-                      TextFormField(
+                    FormCard(children: [if (!_isLogin) ...[
+                      FormTextField(
                         controller: _nameController,
-                        decoration: InputDecoration(
-                          labelText: l10n.fullName,
-                          prefixIcon: const Icon(Icons.person_outline),
-                        ),
+                        icon: Icons.person_outline,
+                      label: l10n.fullName,
+                      hintText: l10n.pleaseEnterFullName,
                         textInputAction: TextInputAction.next,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
@@ -181,14 +180,13 @@ class _LoginPageState extends State<LoginPage> {
                           return null;
                         },
                       ),
-                      const SizedBox(height: 16),
+                      const FormDivider(),
                     ],
-                    TextFormField(
+                    FormTextField(
                       controller: _emailController,
-                      decoration: InputDecoration(
-                        labelText: l10n.email,
-                        prefixIcon: const Icon(Icons.email_outlined),
-                      ),
+                      icon: Icons.email_outlined,
+                      label: l10n.email,
+                      hintText: l10n.pleaseEnterEmail,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       validator: (value) {
@@ -201,26 +199,14 @@ class _LoginPageState extends State<LoginPage> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 16),
-                    TextFormField(
+                    const FormDivider(),
+                    FormTextField(
                       controller: _passwordController,
-                      decoration: InputDecoration(
-                        labelText: l10n.password,
-                        prefixIcon: const Icon(Icons.lock_outline),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_off
-                                : Icons.visibility,
-                          ),
-                          onPressed: () {
-                            setState(() => _obscurePassword = !_obscurePassword);
-                          },
-                        ),
-                      ),
-                      obscureText: _obscurePassword,
+                      icon: Icons.lock_outline,
+                      label: l10n.password,
+                      isPassword: true,
                       textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => _submit(),
+                      onSubmitted: (_) => _submit(),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return l10n.pleaseEnterPassword;
@@ -230,7 +216,7 @@ class _LoginPageState extends State<LoginPage> {
                         }
                         return null;
                       },
-                    ),
+                    ),]),
                     if (_isLogin)
                       Align(
                         alignment: AlignmentDirectional.centerEnd,

@@ -723,9 +723,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get transferDate => 'Data przelewu';
 
   @override
-  String get noteOptionalHint => 'Notatka (opcjonalnie)';
-
-  @override
   String get afterTransfer => 'Po przelewie';
 
   @override
@@ -1035,9 +1032,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get addBudget => 'Dodaj budżet';
 
   @override
-  String get saveChanges => 'Zapisz zmiany';
-
-  @override
   String get lockedFieldsNote =>
       'Po utworzeniu nie można zmienić kategorii ani okresu. Aby je zmienić, usuń ten budżet i utwórz nowy.';
 
@@ -1111,7 +1105,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get recurringTransactionTitle => 'Transakcja cykliczna';
 
   @override
-  String get descriptionHint => 'Opis, np. Miesięczny czynsz';
+  String get descriptionLabel => 'Opis';
 
   @override
   String get walletLabel => 'Portfel';
@@ -1159,12 +1153,6 @@ class AppLocalizationsPl extends AppLocalizations {
   ) {
     return '$frequency$anchor, automatycznie zapisuje $amount ($category) w portfelu $wallet.';
   }
-
-  @override
-  String get updateAction => 'Zaktualizuj';
-
-  @override
-  String get createRuleAction => 'Utwórz regułę';
 
   @override
   String get couldNotLoadList => 'Nie udało się wczytać listy';
@@ -1237,9 +1225,6 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get reminderHintText =>
       'Telefon pokaże powiadomienie o wybranej godzinie, nawet gdy jesteś offline.';
-
-  @override
-  String get createReminderAction => 'Utwórz przypomnienie';
 
   @override
   String get noBudgetsToAttach => 'Brak budżetów do powiązania.';
@@ -2580,9 +2565,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get eventEdit => 'Edytuj wydarzenie';
 
   @override
-  String get eventCreate => 'Utwórz wydarzenie';
-
-  @override
   String get eventEmpty => 'Brak wydarzeń';
 
   @override
@@ -3240,9 +3222,6 @@ class AppLocalizationsPl extends AppLocalizations {
   ) {
     return '$frequency$anchor, przypomina o zapłaceniu $amount ($category) z portfela $wallet. Kwotę możesz zmienić przy każdej płatności.';
   }
-
-  @override
-  String get billCreate => 'Utwórz rachunek';
 
   @override
   String billActionFailed(String message) {

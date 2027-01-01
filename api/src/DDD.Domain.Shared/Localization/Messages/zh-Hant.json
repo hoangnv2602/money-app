@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "每筆交易最多可有 {0} 張照片。",
     "Photo not found.": "找不到照片。",
     "Transaction not found.": "找不到交易。",
+    "Enter the name of the borrower or lender.": "請輸入借款人或出借人的姓名。",
     "The file has no transactions to import.": "檔案中沒有可匯入的交易。",
     "You can import up to {0} transactions at a time. Please split the file.": "一次最多可匯入 {0} 筆交易。請分割檔案。",
     "Each transaction needs its own id.": "每筆交易都需要自己的 id。",

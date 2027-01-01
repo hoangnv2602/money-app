@@ -1725,6 +1725,12 @@
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{今日} =1{明日} other{#日後}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, other{過去#か月の平均}}",
     "Converted from {0} at a reference rate.": "{0}から参考レートで換算しました。",
-    "Use the name already in your debt book: {0}": "貸し借り帳にある名前を使う：{0}"
+    "Use the name already in your debt book: {0}": "貸し借り帳にある名前を使う：{0}",
+    "Rename or merge": "名前の変更・統合",
+    "Merge with {0}": "{0}と統合",
+    "Rename {0} to {1}?": "{0}を{1}に変更しますか？",
+    "All loans and repayments under {0} will use the new name.": "{0}の貸し借りと返済がすべて新しい名前になります。",
+    "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "{0}の貸し借りと返済がすべて{1}に移動します。元に戻せないため、同じ人の場合のみ統合してください。",
+    "Type the name of someone already in your debt book to merge the two.": "貸し借り帳にある人の名前を入力すると、2人を統合できます。"
   }
 }

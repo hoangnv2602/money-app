@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "Maks. liczba zdjęć w transakcji: {0}.",
     "Photo not found.": "Nie znaleziono zdjęcia.",
     "Transaction not found.": "Nie znaleziono transakcji.",
+    "Enter the name of the borrower or lender.": "Podaj nazwę dłużnika lub wierzyciela.",
     "The file has no transactions to import.": "Plik nie zawiera transakcji do zaimportowania.",
     "You can import up to {0} transactions at a time. Please split the file.": "Maks. liczba transakcji w jednym imporcie: {0}. Podziel plik.",
     "Each transaction needs its own id.": "Każda transakcja musi mieć własny identyfikator.",

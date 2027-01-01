@@ -2148,6 +2148,29 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get debtRename => '名前の変更・統合';
+
+  @override
+  String debtMergeWith(String target) {
+    return '$targetと統合';
+  }
+
+  @override
+  String debtRenameTitle(String source, String target) {
+    return '$sourceを$targetに変更しますか？';
+  }
+
+  @override
+  String debtRenameNote(String source) {
+    return '$sourceの貸し借りと返済がすべて新しい名前になります。';
+  }
+
+  @override
+  String debtMergeNote(String source, String target) {
+    return '$sourceの貸し借りと返済がすべて$targetに移動します。元に戻せないため、同じ人の場合のみ統合してください。';
+  }
+
+  @override
   String get debtDueDate => '期日';
 
   @override

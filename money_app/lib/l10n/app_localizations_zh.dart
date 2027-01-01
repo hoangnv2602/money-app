@@ -2126,6 +2126,29 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get debtRename => '重命名或合并';
+
+  @override
+  String debtMergeWith(String target) {
+    return '与$target合并';
+  }
+
+  @override
+  String debtRenameTitle(String source, String target) {
+    return '将$source重命名为$target？';
+  }
+
+  @override
+  String debtRenameNote(String source) {
+    return '$source名下的所有借款和还款都将使用新名字。';
+  }
+
+  @override
+  String debtMergeNote(String source, String target) {
+    return '$source名下的所有借款和还款都将移至$target。此操作无法撤销，请仅在确认是同一个人时合并。';
+  }
+
+  @override
   String get debtDueDate => '到期日';
 
   @override
@@ -5615,6 +5638,29 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String debtSamePerson(String name) {
     return '使用借貸簿中已有的名字：$name';
+  }
+
+  @override
+  String get debtRename => '重新命名或合併';
+
+  @override
+  String debtMergeWith(String target) {
+    return '與$target合併';
+  }
+
+  @override
+  String debtRenameTitle(String source, String target) {
+    return '將$source重新命名為$target？';
+  }
+
+  @override
+  String debtRenameNote(String source) {
+    return '$source名下的所有借款和還款都會使用新名字。';
+  }
+
+  @override
+  String debtMergeNote(String source, String target) {
+    return '$source名下的所有借款和還款都會移至$target。此操作無法復原，請僅在確認是同一個人時合併。';
   }
 
   @override

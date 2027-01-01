@@ -2146,6 +2146,29 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get debtRename => '이름 변경 또는 합치기';
+
+  @override
+  String debtMergeWith(String target) {
+    return '$target에 합치기';
+  }
+
+  @override
+  String debtRenameTitle(String source, String target) {
+    return '$source의 이름을 $target(으)로 바꿀까요?';
+  }
+
+  @override
+  String debtRenameNote(String source) {
+    return '$source 이름으로 된 모든 대여와 상환에 새 이름이 적용됩니다.';
+  }
+
+  @override
+  String debtMergeNote(String source, String target) {
+    return '$source 이름으로 된 모든 대여와 상환이 $target(으)로 옮겨집니다. 되돌릴 수 없으므로 같은 사람일 때만 합치세요.';
+  }
+
+  @override
   String get debtDueDate => '기한';
 
   @override

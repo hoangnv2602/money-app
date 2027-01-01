@@ -133,6 +133,11 @@ public class TransactionController : ControllerBase
         [FromQuery] string? name, [FromQuery] string? currency) =>
         Ok(await _transactionService.GetDebtTransactionsAsync(name, currency));
 
+    /// <summary>Đổi tên một người trong sổ nợ; trùng tên người khác là gộp hai người.</summary>
+    [HttpPut("debts/person")]
+    public async Task<ActionResult<int>> RenameDebtPerson([FromBody] RenameDebtPersonRequest request) =>
+        Ok(await _transactionService.RenameDebtPersonAsync(request));
+
     [HttpGet("{id:guid}")]
     [RequirePermission(PermissionDefinitions.Transactions.View)]
     [AllowCustomer]

@@ -6,6 +6,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/finance/debt_balance.dart';
 import '../../../../core/finance/finance_service.dart';
+import '../../../../core/finance/similar_person.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_money_format.dart';
@@ -20,7 +21,9 @@ import '../../../transaction/domain/entities/transaction.dart';
 import '../../../transaction/domain/repositories/transaction_repository.dart';
 import '../../../transaction/presentation/pages/add_transaction_page.dart';
 import '../../../transaction/presentation/pages/transaction_detail_page.dart';
+import '../../domain/rename_debt_person.dart';
 import '../widgets/debt_due_label.dart';
+import 'person_picker_page.dart';
 
 /// Các khoản vay/nợ với một người. [name] null = những khoản chưa ghi tên.
 class DebtPersonPage extends StatefulWidget {
@@ -36,6 +39,10 @@ class DebtPersonPage extends StatefulWidget {
 class _DebtPersonPageState extends State<DebtPersonPage> {
   final _finance = sl<FinanceService>();
   StreamSubscription<void>? _changes;
+
+  late String? _name = widget.name;
+  List<String> _others = const [];
+  bool _renaming = false;
 
   DebtBalance? _balance;
   List<Transaction>? _transactions;
@@ -56,17 +63,24 @@ class _DebtPersonPageState extends State<DebtPersonPage> {
   }
 
   Future<void> _load() async {
+    // Đổi dở từng khoản mà nạp lại thì màn hình nháy qua các số dư giữa chừng.
+    if (_renaming) return;
     try {
-      final key = DebtBalance.keyOf(widget.name ?? '');
+      final key = DebtBalance.keyOf(_name ?? '');
       final currencies = await _finance.ownWalletCurrencies();
       final all = await sl<TransactionRepository>().getTransactions();
-      final balance = (await _finance.debts())
+      final debts = await _finance.debts();
+      final balance = debts
           .where((d) => d.currency == widget.currency && DebtBalance.keyOf(d.name) == key)
           .firstOrNull;
-      if (!mounted) return;
+      if (!mounted || _renaming || key != DebtBalance.keyOf(_name ?? '')) return;
 
       setState(() {
         _error = null;
+        _others = {
+          for (final debt in debts)
+            if (DebtBalance.keyOf(debt.name) != key) DebtBalance.keyOf(debt.name): debt.name,
+        }.values.toList();
         _balance = balance;
         _currencies = currencies;
         _transactions = all
@@ -81,6 +95,61 @@ class _DebtPersonPageState extends State<DebtPersonPage> {
     } catch (e) {
       if (mounted) setState(() => _error = AppException.from(e).message);
     }
+  }
+
+  Future<void> _pickName() async {
+    final picked = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => PersonPickerPage(initialName: _name!, names: _others)),
+    );
+    if (picked != null && picked.isNotEmpty && picked != _name && mounted) await _rename(picked);
+  }
+
+  /// Luôn hỏi lại: màn chọn tên giữ cả tên gõ dở khi vuốt về, và gộp rồi thì không tách ra được.
+  Future<void> _rename(String picked) async {
+    final l10n = AppLocalizations.of(context)!;
+    final name = _name!;
+    final other = _others
+        .where((other) => DebtBalance.keyOf(other) == DebtBalance.keyOf(picked))
+        .firstOrNull;
+    final target = other ?? picked;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(other == null
+            ? l10n.debtRenameTitle(name, target)
+            : l10n.mergeCategoryTitle(name, target)),
+        content: Text(other == null
+            ? l10n.debtRenameNote(name)
+            : l10n.debtMergeNote(name, target)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(other == null ? l10n.save : l10n.mergeAction),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _renaming = true);
+    String? error;
+    try {
+      await renameDebtPerson(name, target,
+          transactions: sl<TransactionRepository>(), finance: _finance);
+    } catch (e) {
+      error = AppException.from(e).message;
+    }
+    if (!mounted) return;
+
+    setState(() {
+      _renaming = false;
+      _error = error;
+      if (error == null) _name = target;
+    });
+    if (error == null) await _load();
   }
 
   /// Mở form đã điền sẵn đúng số còn nợ; trả một phần thì người dùng sửa lại số.
@@ -138,7 +207,7 @@ class _DebtPersonPageState extends State<DebtPersonPage> {
         backgroundColor: AppTheme.cardColor,
         elevation: 0,
         title: Text(
-          widget.name ?? l10n.debtUnnamed,
+          _name ?? l10n.debtUnnamed,
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
@@ -146,6 +215,14 @@ class _DebtPersonPageState extends State<DebtPersonPage> {
           ),
         ),
         centerTitle: true,
+        actions: [
+          if (_name != null)
+            IconButton(
+              icon: Icon(Icons.edit_outlined, color: AppTheme.textPrimary),
+              tooltip: l10n.debtRename,
+              onPressed: _renaming || _transactions == null ? null : _pickName,
+            ),
+        ],
       ),
       body: _buildBody(l10n),
     );
@@ -166,12 +243,16 @@ class _DebtPersonPageState extends State<DebtPersonPage> {
     }
 
     final transactions = _transactions;
-    if (transactions == null) return const Center(child: CircularProgressIndicator());
+    if (transactions == null || _renaming) return const Center(child: CircularProgressIndicator());
     if (transactions.isEmpty) {
       return Center(
         child: Text(l10n.debtPersonEmpty, style: TextStyle(color: AppTheme.textSecondary)),
       );
     }
+
+    final similar = _name == null
+        ? null
+        : similarPerson(_name!, _others, language: l10n.localeName);
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -180,7 +261,15 @@ class _DebtPersonPageState extends State<DebtPersonPage> {
           _buildBalance(l10n, balance),
           const SizedBox(height: 16),
         ],
-        if (widget.name == null)
+        if (similar != null) ...[
+          OutlinedButton.icon(
+            onPressed: () => _rename(similar),
+            icon: const Icon(Icons.merge_type),
+            label: Text(l10n.debtMergeWith(similar)),
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (_name == null)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(

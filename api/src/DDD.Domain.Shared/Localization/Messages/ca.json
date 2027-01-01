@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "Cada transacció pot tenir {0} fotos com a màxim.",
     "Photo not found.": "No s'ha trobat la foto.",
     "Transaction not found.": "No s'ha trobat la transacció.",
+    "Enter the name of the borrower or lender.": "Introdueix el nom del deutor o creditor.",
     "The file has no transactions to import.": "El fitxer no té transaccions per importar.",
     "You can import up to {0} transactions at a time. Please split the file.": "Pots importar fins a {0} transaccions alhora. Divideix el fitxer.",
     "Each transaction needs its own id.": "Cada transacció necessita el seu propi id.",

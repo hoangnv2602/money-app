@@ -414,6 +414,15 @@ public partial class TransactionRepository : ITransactionRepository
         await _context.SaveChangesAsync();
     }
 
+    public async Task UpdateManyAsync(IReadOnlyCollection<Transaction> transactions)
+    {
+        _context.Transactions.UpdateRange(transactions);
+        foreach (var transaction in transactions)
+            _context.Entry(transaction).Property(t => t.PhotoIds).IsModified = false;
+
+        await _context.SaveChangesAsync();
+    }
+
     // Sửa thẳng trên mảng ở DB chứ không đọc ra ghi lại: hai ảnh gửi lên cùng lúc thì ảnh sau đè mất ảnh trước.
     public Task AddPhotoAsync(Guid id, Guid photoId) =>
         _context.Database.ExecuteSqlAsync($"""

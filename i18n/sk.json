@@ -1725,6 +1725,12 @@
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{dnes} =1{zajtra} few{o # dni} many{o # dňa} other{o # dní}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Priemer za predchádzajúci mesiac} few{Priemer za predchádzajúce # mesiace} many{Priemer za predchádzajúcich # mesiaca} other{Priemer za predchádzajúcich # mesiacov}}",
     "Converted from {0} at a reference rate.": "Prepočítané z {0} podľa orientačného kurzu.",
-    "Use the name already in your debt book: {0}": "Použiť meno, ktoré už je v knihe dlhov: {0}"
+    "Use the name already in your debt book: {0}": "Použiť meno, ktoré už je v knihe dlhov: {0}",
+    "Rename or merge": "Premenovať alebo zlúčiť",
+    "Merge with {0}": "Zlúčiť: {0}",
+    "Rename {0} to {1}?": "Premenovať {0} na {1}?",
+    "All loans and repayments under {0} will use the new name.": "Všetky pôžičky a splátky pod menom {0} dostanú nové meno.",
+    "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "Všetky pôžičky a splátky pod menom {0} sa presunú pod meno {1}. Zlúčte ich len vtedy, ak ide o tú istú osobu, pretože sa to nedá vrátiť späť.",
+    "Type the name of someone already in your debt book to merge the two.": "Ak chcete dve osoby zlúčiť, napíšte meno niekoho, kto už je v knihe dlhov."
   }
 }

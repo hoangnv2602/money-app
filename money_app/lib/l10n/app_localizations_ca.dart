@@ -2212,6 +2212,29 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String get debtRename => 'Canvia el nom o combina';
+
+  @override
+  String debtMergeWith(String target) {
+    return 'Combina amb $target';
+  }
+
+  @override
+  String debtRenameTitle(String source, String target) {
+    return 'Vols canviar el nom de $source a $target?';
+  }
+
+  @override
+  String debtRenameNote(String source) {
+    return 'Tots els préstecs i pagaments de $source passaran a tenir el nom nou.';
+  }
+
+  @override
+  String debtMergeNote(String source, String target) {
+    return 'Tots els préstecs i pagaments de $source passaran a $target. Combina\'ls només si són la mateixa persona, perquè no es pot desfer.';
+  }
+
+  @override
   String get debtDueDate => 'Data de venciment';
 
   @override

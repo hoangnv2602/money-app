@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "Най-много снимки за транзакция: {0}.",
     "Photo not found.": "Снимката не е намерена.",
     "Transaction not found.": "Транзакцията не е намерена.",
+    "Enter the name of the borrower or lender.": "Въведете името на длъжника или кредитора.",
     "The file has no transactions to import.": "Във файла няма транзакции за импортиране.",
     "You can import up to {0} transactions at a time. Please split the file.": "Най-много транзакции наведнъж: {0}. Разделете файла.",
     "Each transaction needs its own id.": "Всяка транзакция трябва да има собствен id.",

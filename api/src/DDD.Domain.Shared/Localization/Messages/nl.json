@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "Elke transactie kan maximaal {0} foto's hebben.",
     "Photo not found.": "Foto niet gevonden.",
     "Transaction not found.": "Transactie niet gevonden.",
+    "Enter the name of the borrower or lender.": "Vul de naam van de lener of uitlener in.",
     "The file has no transactions to import.": "Het bestand bevat geen transacties om te importeren.",
     "You can import up to {0} transactions at a time. Please split the file.": "Je kunt maximaal {0} transacties tegelijk importeren. Splits het bestand.",
     "Each transaction needs its own id.": "Elke transactie heeft een eigen id nodig.",

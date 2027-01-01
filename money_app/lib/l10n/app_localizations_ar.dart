@@ -2243,6 +2243,29 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get debtRename => 'إعادة تسمية أو دمج';
+
+  @override
+  String debtMergeWith(String target) {
+    return 'دمج مع $target';
+  }
+
+  @override
+  String debtRenameTitle(String source, String target) {
+    return 'إعادة تسمية $source إلى $target؟';
+  }
+
+  @override
+  String debtRenameNote(String source) {
+    return 'ستحمل كل القروض والتسديدات المسجلة باسم $source الاسم الجديد.';
+  }
+
+  @override
+  String debtMergeNote(String source, String target) {
+    return 'ستنتقل كل القروض والتسديدات المسجلة باسم $source إلى $target. ادمج فقط إذا كانا الشخص نفسه، لأنه لا يمكن التراجع عن ذلك.';
+  }
+
+  @override
   String get debtDueDate => 'تاريخ الاستحقاق';
 
   @override

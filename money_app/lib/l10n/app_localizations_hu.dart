@@ -2204,6 +2204,29 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get debtRename => 'Átnevezés vagy összevonás';
+
+  @override
+  String debtMergeWith(String target) {
+    return 'Összevonás vele: $target';
+  }
+
+  @override
+  String debtRenameTitle(String source, String target) {
+    return 'Átnevezed? $source → $target';
+  }
+
+  @override
+  String debtRenameNote(String source) {
+    return '$source összes kölcsöne és törlesztése az új nevet kapja.';
+  }
+
+  @override
+  String debtMergeNote(String source, String target) {
+    return '$source összes kölcsöne és törlesztése átkerül ide: $target. Csak akkor vond össze őket, ha ugyanarról a személyről van szó, mert ez nem vonható vissza.';
+  }
+
+  @override
   String get debtDueDate => 'Határidő';
 
   @override

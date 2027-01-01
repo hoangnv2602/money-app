@@ -56,6 +56,12 @@ public interface ITransactionService
     /// <summary>Các khoản vay/nợ với một người. Tên trống = những khoản chưa ghi tên.</summary>
     Task<List<TransactionDto>> GetDebtTransactionsAsync(string? name, string? currency);
 
+    /// <summary>Đổi tên một người ở mọi khoản vay/nợ, đủ các loại tiền. Trùng tên người khác là gộp hai người.</summary>
+    /// <returns>Số khoản đã đổi.</returns>
+    /// <exception cref="ArgumentException">Thiếu tên hoặc tên quá dài.</exception>
+    /// <exception cref="KeyNotFoundException">Không có khoản nào mang tên này.</exception>
+    Task<int> RenameDebtPersonAsync(RenameDebtPersonRequest request);
+
     Task<TransactionDto?> GetByIdAsync(Guid id);
     Task<TransactionDto> CreateAsync(CreateTransactionRequest request);
 

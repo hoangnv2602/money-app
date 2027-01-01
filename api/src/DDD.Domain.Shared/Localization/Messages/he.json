@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "מספר התמונות המרבי לתנועה: {0}.",
     "Photo not found.": "התמונה לא נמצאה.",
     "Transaction not found.": "התנועה לא נמצאה.",
+    "Enter the name of the borrower or lender.": "יש להזין את שם הלווה או המלווה.",
     "The file has no transactions to import.": "אין בקובץ תנועות לייבוא.",
     "You can import up to {0} transactions at a time. Please split the file.": "מספר התנועות המרבי בכל ייבוא: {0}. יש לפצל את הקובץ.",
     "Each transaction needs its own id.": "לכל תנועה נדרש מזהה משלה.",

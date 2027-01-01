@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "Максимум фото в одній операції: {0}.",
     "Photo not found.": "Фото не знайдено.",
     "Transaction not found.": "Операцію не знайдено.",
+    "Enter the name of the borrower or lender.": "Введіть ім’я боржника або кредитора.",
     "The file has no transactions to import.": "У файлі немає операцій для імпорту.",
     "You can import up to {0} transactions at a time. Please split the file.": "Максимум операцій за один імпорт: {0}. Розділіть файл.",
     "Each transaction needs its own id.": "Кожна операція повинна мати власний id.",

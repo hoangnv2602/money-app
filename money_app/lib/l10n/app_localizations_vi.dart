@@ -2111,6 +2111,29 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get debtRename => 'Đổi tên hoặc gộp';
+
+  @override
+  String debtMergeWith(String target) {
+    return 'Gộp với $target';
+  }
+
+  @override
+  String debtRenameTitle(String source, String target) {
+    return 'Đổi tên $source thành $target?';
+  }
+
+  @override
+  String debtRenameNote(String source) {
+    return 'Mọi khoản vay nợ của $source sẽ mang tên mới.';
+  }
+
+  @override
+  String debtMergeNote(String source, String target) {
+    return 'Mọi khoản vay nợ của $source sẽ chuyển sang $target. Chỉ gộp khi đây là cùng một người, vì gộp rồi không tách lại được.';
+  }
+
+  @override
   String get debtDueDate => 'Hạn trả';
 
   @override

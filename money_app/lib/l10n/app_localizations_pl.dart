@@ -2225,6 +2225,29 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get debtRename => 'Zmień nazwę lub scal';
+
+  @override
+  String debtMergeWith(String target) {
+    return 'Scal z: $target';
+  }
+
+  @override
+  String debtRenameTitle(String source, String target) {
+    return 'Zmienić $source na $target?';
+  }
+
+  @override
+  String debtRenameNote(String source) {
+    return 'Wszystkie pożyczki i spłaty zapisane jako $source otrzymają nowe imię.';
+  }
+
+  @override
+  String debtMergeNote(String source, String target) {
+    return 'Wszystkie pożyczki i spłaty zapisane jako $source przejdą do: $target. Scalaj tylko wtedy, gdy to ta sama osoba, bo tego nie można cofnąć.';
+  }
+
+  @override
   String get debtDueDate => 'Termin';
 
   @override

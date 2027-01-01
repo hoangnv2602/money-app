@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "Највећи број фотографија по трансакцији: {0}.",
     "Photo not found.": "Фотографија није пронађена.",
     "Transaction not found.": "Трансакција није пронађена.",
+    "Enter the name of the borrower or lender.": "Унесите име дужника или зајмодавца.",
     "The file has no transactions to import.": "У датотеци нема трансакција за увоз.",
     "You can import up to {0} transactions at a time. Please split the file.": "Највећи број трансакција по увозу: {0}. Поделите датотеку.",
     "Each transaction needs its own id.": "Свака трансакција мора имати свој id.",

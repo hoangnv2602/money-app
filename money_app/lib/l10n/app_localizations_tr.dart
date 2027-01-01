@@ -2192,6 +2192,29 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get debtRename => 'Yeniden adlandır veya birleştir';
+
+  @override
+  String debtMergeWith(String target) {
+    return 'Birleştir: $target';
+  }
+
+  @override
+  String debtRenameTitle(String source, String target) {
+    return '$source adı $target olarak değiştirilsin mi?';
+  }
+
+  @override
+  String debtRenameNote(String source) {
+    return '$source adına kayıtlı tüm borç ve geri ödemeler yeni adı alacak.';
+  }
+
+  @override
+  String debtMergeNote(String source, String target) {
+    return '$source adına kayıtlı tüm borç ve geri ödemeler şu kişiye taşınacak: $target. Yalnızca aynı kişiyse birleştir, çünkü bu işlem geri alınamaz.';
+  }
+
+  @override
   String get debtDueDate => 'Son ödeme tarihi';
 
   @override

@@ -1725,6 +1725,12 @@
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{днес} =1{утре} other{след # дни}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Средно за предходния месец} other{Средно за предходните # месеца}}",
     "Converted from {0} at a reference rate.": "Превалутирано от {0} по ориентировъчен курс.",
-    "Use the name already in your debt book: {0}": "Използвай името, което вече е в тефтера с дългове: {0}"
+    "Use the name already in your debt book: {0}": "Използвай името, което вече е в тефтера с дългове: {0}",
+    "Rename or merge": "Преименуване или обединяване",
+    "Merge with {0}": "Обединяване с {0}",
+    "Rename {0} to {1}?": "Преименуване на {0} на {1}?",
+    "All loans and repayments under {0} will use the new name.": "Всички заеми и връщания на името на {0} ще получат новото име.",
+    "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "Всички заеми и връщания на името на {0} ще преминат към {1}. Обединявай само ако е един и същ човек, защото това не може да се отмени.",
+    "Type the name of someone already in your debt book to merge the two.": "Въведи името на човек, който вече е в тефтера с дългове, за да обединиш двамата."
   }
 }

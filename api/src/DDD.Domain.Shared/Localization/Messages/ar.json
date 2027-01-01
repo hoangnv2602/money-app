@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "الحد الأقصى لعدد الصور في كل معاملة: {0}.",
     "Photo not found.": "لم يُعثر على الصورة.",
     "Transaction not found.": "لم يُعثر على المعاملة.",
+    "Enter the name of the borrower or lender.": "يُرجى إدخال اسم المقترض أو المقرض.",
     "The file has no transactions to import.": "لا توجد في الملف معاملات للاستيراد.",
     "You can import up to {0} transactions at a time. Please split the file.": "الحد الأقصى للمعاملات في كل استيراد: {0}. يُرجى تقسيم الملف.",
     "Each transaction needs its own id.": "تحتاج كل معاملة إلى معرّف خاص بها.",

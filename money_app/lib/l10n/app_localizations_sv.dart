@@ -2198,6 +2198,29 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get debtRename => 'Byt namn eller slå ihop';
+
+  @override
+  String debtMergeWith(String target) {
+    return 'Slå ihop med $target';
+  }
+
+  @override
+  String debtRenameTitle(String source, String target) {
+    return 'Byta namn från $source till $target?';
+  }
+
+  @override
+  String debtRenameNote(String source) {
+    return 'Alla lån och återbetalningar för $source får det nya namnet.';
+  }
+
+  @override
+  String debtMergeNote(String source, String target) {
+    return 'Alla lån och återbetalningar för $source flyttas till $target. Slå bara ihop om det är samma person, eftersom det inte går att ångra.';
+  }
+
+  @override
   String get debtDueDate => 'Förfallodatum';
 
   @override

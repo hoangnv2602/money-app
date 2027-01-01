@@ -13,9 +13,8 @@ import { en, t } from "@/shared/lib/i18n"
 import { TransactionType } from "@/shared/lib/transactionType"
 import { Button } from "@/shared/ui/button"
 import { formatMoney } from "@/shared/utils/money"
-import { dueLabel, useDebtBook, useDebtTransactions, type Debt } from "./debts.api"
-
-const keyOf = (name: string) => name.trim().toLowerCase().replace(/\s+/g, " ")
+import { RenamePerson } from "./RenamePerson"
+import { dueLabel, keyOf, useDebtBook, useDebtTransactions, type Debt } from "./debts.api"
 
 function Balance({ debt }: { debt: Debt }) {
   const { openNew } = useTransactionDialog()
@@ -77,7 +76,7 @@ export function DebtPersonPage() {
       <Link href="/debts" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
         <ArrowLeft className="size-4" /> {t("Sổ nợ", "Debt book")}
       </Link>
-      <PageHeader title={name || t("Chưa ghi tên", "No name")} />
+      <PageHeader title={name || t("Chưa ghi tên", "No name")}>{name && <RenamePerson name={name} currency={currency} />}</PageHeader>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">
           {!name && <p className="mb-3 text-sm text-muted">{t("Bấm vào từng khoản để thêm tên, khi đó nó mới được tính vào sổ nợ.", "Open each item to add a name so it counts in the debt book.")}</p>}

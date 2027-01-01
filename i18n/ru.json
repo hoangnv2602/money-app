@@ -1725,6 +1725,12 @@
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{сегодня} one{через # день} few{через # дня} many{через # дней} other{через # дня}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Среднее за предыдущий # месяц} few{Среднее за предыдущие # месяца} many{Среднее за предыдущие # месяцев} other{Среднее за предыдущие # месяца}}",
     "Converted from {0} at a reference rate.": "Пересчитано из {0} по справочному курсу.",
-    "Use the name already in your debt book: {0}": "Использовать имя из книги долгов: {0}"
+    "Use the name already in your debt book: {0}": "Использовать имя из книги долгов: {0}",
+    "Rename or merge": "Переименовать или объединить",
+    "Merge with {0}": "Объединить с: {0}",
+    "Rename {0} to {1}?": "Переименовать {0} в {1}?",
+    "All loans and repayments under {0} will use the new name.": "Все займы и возвраты с именем {0} получат новое имя.",
+    "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "Все займы и возвраты с именем {0} перейдут к имени {1}. Объединяйте, только если это один и тот же человек: отменить это нельзя.",
+    "Type the name of someone already in your debt book to merge the two.": "Введите имя человека, который уже есть в книге долгов, чтобы объединить их."
   }
 }

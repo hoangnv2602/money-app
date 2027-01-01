@@ -1725,6 +1725,12 @@
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{avui} =1{demà} other{d'aquí a # dies}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Mitjana del mes anterior} other{Mitjana dels # mesos anteriors}}",
     "Converted from {0} at a reference rate.": "Convertit des de {0} amb un tipus de canvi de referència.",
-    "Use the name already in your debt book: {0}": "Fes servir el nom que ja tens al llibre de deutes: {0}"
+    "Use the name already in your debt book: {0}": "Fes servir el nom que ja tens al llibre de deutes: {0}",
+    "Rename or merge": "Canvia el nom o combina",
+    "Merge with {0}": "Combina amb {0}",
+    "Rename {0} to {1}?": "Vols canviar el nom de {0} a {1}?",
+    "All loans and repayments under {0} will use the new name.": "Tots els préstecs i pagaments de {0} passaran a tenir el nom nou.",
+    "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "Tots els préstecs i pagaments de {0} passaran a {1}. Combina'ls només si són la mateixa persona, perquè no es pot desfer.",
+    "Type the name of someone already in your debt book to merge the two.": "Escriu el nom d'algú que ja sigui al llibre de deutes per combinar-los."
   }
 }

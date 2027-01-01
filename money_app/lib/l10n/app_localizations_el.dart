@@ -2215,6 +2215,29 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String get debtRename => 'Μετονομασία ή συγχώνευση';
+
+  @override
+  String debtMergeWith(String target) {
+    return 'Συγχώνευση με: $target';
+  }
+
+  @override
+  String debtRenameTitle(String source, String target) {
+    return 'Μετονομασία από $source σε $target;';
+  }
+
+  @override
+  String debtRenameNote(String source) {
+    return 'Όλα τα δάνεια και οι εξοφλήσεις με το όνομα $source θα πάρουν το νέο όνομα.';
+  }
+
+  @override
+  String debtMergeNote(String source, String target) {
+    return 'Όλα τα δάνεια και οι εξοφλήσεις με το όνομα $source θα μεταφερθούν στο όνομα $target. Κάνε συγχώνευση μόνο αν είναι το ίδιο άτομο, γιατί δεν αναιρείται.';
+  }
+
+  @override
   String get debtDueDate => 'Προθεσμία';
 
   @override

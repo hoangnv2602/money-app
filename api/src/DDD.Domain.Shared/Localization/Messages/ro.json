@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "Numărul maxim de fotografii pe tranzacție: {0}.",
     "Photo not found.": "Fotografia nu a fost găsită.",
     "Transaction not found.": "Tranzacția nu a fost găsită.",
+    "Enter the name of the borrower or lender.": "Introdu numele celui care dă sau ia împrumutul.",
     "The file has no transactions to import.": "Fișierul nu conține tranzacții de importat.",
     "You can import up to {0} transactions at a time. Please split the file.": "Numărul maxim de tranzacții la un import: {0}. Împarte fișierul.",
     "Each transaction needs its own id.": "Fiecare tranzacție are nevoie de propriul id.",

@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "แต่ละรายการมีรูปได้สูงสุด {0} รูป",
     "Photo not found.": "ไม่พบรูป",
     "Transaction not found.": "ไม่พบรายการ",
+    "Enter the name of the borrower or lender.": "กรอกชื่อผู้ยืมหรือผู้ให้ยืม",
     "The file has no transactions to import.": "ไฟล์ไม่มีรายการให้นำเข้า",
     "You can import up to {0} transactions at a time. Please split the file.": "นำเข้าได้สูงสุดครั้งละ {0} รายการ โปรดแบ่งไฟล์",
     "Each transaction needs its own id.": "แต่ละรายการต้องมี id ของตัวเอง",

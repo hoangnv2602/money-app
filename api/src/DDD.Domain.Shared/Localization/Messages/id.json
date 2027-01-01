@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "Setiap transaksi maksimal memiliki {0} foto.",
     "Photo not found.": "Foto tidak ditemukan.",
     "Transaction not found.": "Transaksi tidak ditemukan.",
+    "Enter the name of the borrower or lender.": "Masukkan nama peminjam atau pemberi pinjaman.",
     "The file has no transactions to import.": "File tidak berisi transaksi untuk diimpor.",
     "You can import up to {0} transactions at a time. Please split the file.": "Anda dapat mengimpor hingga {0} transaksi sekaligus. Silakan bagi filenya.",
     "Each transaction needs its own id.": "Setiap transaksi memerlukan id sendiri.",

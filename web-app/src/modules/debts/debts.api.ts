@@ -5,6 +5,7 @@ import type { Transaction } from "@/modules/transactions"
 import { http } from "@/shared/lib/http"
 import { en, plural, t } from "@/shared/lib/i18n"
 import { withQuery } from "@/shared/lib/query"
+import { useWrite } from "@/shared/lib/useWrite"
 import { formatDay } from "@/shared/utils/month"
 
 export interface Debt {
@@ -31,6 +32,12 @@ export const useDebtTransactions = (name: string, currency: string) =>
     queryKey: ["debts", name, currency],
     queryFn: () => http.get<Transaction[]>(withQuery("/transactions/debts/items", { name, currency })),
   })
+
+/** "Lan" và "lan " là một người, giống `DebtBalance.KeyOf` bên API. */
+export const keyOf = (name: string) => name.trim().toLowerCase().replace(/\s+/g, " ")
+
+/** Trùng tên người khác là gộp hai người. */
+export const useRenamePerson = () => useWrite((input: { name: string; newName: string }) => http.put<number>("/transactions/debts/person", input))
 
 /** Hạn đã qua, hôm nay, hoặc còn xa thì ghi ngày. */
 export function dueLabel({ dueDate, daysUntilDue: days }: Debt): string | null {

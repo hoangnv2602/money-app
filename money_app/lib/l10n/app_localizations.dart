@@ -3841,6 +3841,36 @@ abstract class AppLocalizations {
   /// **'Dùng tên đã có trong sổ nợ: {name}'**
   String debtSamePerson(String name);
 
+  /// No description provided for @debtRename.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi tên hoặc gộp'**
+  String get debtRename;
+
+  /// No description provided for @debtMergeWith.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gộp với {target}'**
+  String debtMergeWith(String target);
+
+  /// No description provided for @debtRenameTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi tên {source} thành {target}?'**
+  String debtRenameTitle(String source, String target);
+
+  /// No description provided for @debtRenameNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi khoản vay nợ của {source} sẽ mang tên mới.'**
+  String debtRenameNote(String source);
+
+  /// No description provided for @debtMergeNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi khoản vay nợ của {source} sẽ chuyển sang {target}. Chỉ gộp khi đây là cùng một người, vì gộp rồi không tách lại được.'**
+  String debtMergeNote(String source, String target);
+
   /// No description provided for @debtDueDate.
   ///
   /// In vi, this message translates to:

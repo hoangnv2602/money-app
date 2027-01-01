@@ -1,3 +1,5 @@
+using DDD.Localization;
+using DDD.Notifications;
 using DDD.Common;
 
 namespace DDD.Transactions;
@@ -50,5 +52,32 @@ public partial class TransactionService
             .ToList();
 
         return await MapAsync(transactions);
+    }
+
+    public async Task<int> RenameDebtPersonAsync(RenameDebtPersonRequest request)
+    {
+        var customerId = _guard.RequireCustomerId();
+        var key = DebtBalance.KeyOf(request.Name);
+        var newName = ParseCounterparty(request.NewName);
+        if (key.Length == 0 || newName == null)
+            throw new ArgumentException(
+                Lang.Pick("Hãy nhập tên người vay hoặc cho vay.", "Enter the name of the borrower or lender."));
+
+        var transactions = (await _transactionRepository.GetDebtTransactionsAsync(customerId))
+            .Where(t => DebtBalance.KeyOf(t.Counterparty) == key)
+            .ToList();
+        if (transactions.Count == 0)
+            throw new KeyNotFoundException(Lang.Pick("Không tìm thấy giao dịch.", "Transaction not found."));
+
+        foreach (var transaction in transactions)
+        {
+            transaction.Counterparty = newName;
+            transaction.UpdatedAt = DateTime.UtcNow;
+        }
+
+        await _transactionRepository.UpdateManyAsync(transactions);
+        foreach (var transaction in transactions) QueueNotice(transaction, WalletActivityKind.Updated);
+
+        return transactions.Count;
     }
 }

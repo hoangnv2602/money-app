@@ -548,6 +548,17 @@ public partial class TransactionService : ITransactionService
                 "Only the wallet owner can adjust the balance."));
     }
 
+    private static string? ParseCounterparty(string? counterparty)
+    {
+        var name = counterparty?.Trim() ?? string.Empty;
+        if (name.Length > MaxCounterpartyLength)
+            throw new ArgumentException(Lang.Pick(
+                $"Tên người vay/cho vay không được dài quá {MaxCounterpartyLength} ký tự.",
+                $"The lender/borrower name can't be longer than {MaxCounterpartyLength} characters."));
+
+        return name.Length == 0 ? null : name;
+    }
+
     /// <summary>
     /// Đổi một khoản cho vay thành khoản chi thì tên và hạn trả phải mất theo. Bỏ qua chứ không
     /// báo lỗi: app ghi trước gửi sau, báo lỗi ở đây là hàng đợi của họ kẹt lại.
@@ -561,16 +572,7 @@ public partial class TransactionService : ITransactionService
             return;
         }
 
-        if (counterparty != null)
-        {
-            var name = counterparty.Trim();
-            if (name.Length > MaxCounterpartyLength)
-                throw new ArgumentException(Lang.Pick(
-                    $"Tên người vay/cho vay không được dài quá {MaxCounterpartyLength} ký tự.",
-                    $"The lender/borrower name can't be longer than {MaxCounterpartyLength} characters."));
-
-            transaction.Counterparty = name.Length == 0 ? null : name;
-        }
+        if (counterparty != null) transaction.Counterparty = ParseCounterparty(counterparty);
 
         if (dueDate is not { } due) return;
 

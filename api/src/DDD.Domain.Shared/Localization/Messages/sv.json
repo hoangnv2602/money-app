@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "Varje transaktion kan ha högst {0} foton.",
     "Photo not found.": "Fotot hittades inte.",
     "Transaction not found.": "Transaktionen hittades inte.",
+    "Enter the name of the borrower or lender.": "Ange namnet på låntagaren eller långivaren.",
     "The file has no transactions to import.": "Filen har inga transaktioner att importera.",
     "You can import up to {0} transactions at a time. Please split the file.": "Du kan importera högst {0} transaktioner åt gången. Dela upp filen.",
     "Each transaction needs its own id.": "Varje transaktion behöver ett eget id.",

@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "Maximálny počet fotiek pri transakcii: {0}.",
     "Photo not found.": "Fotka sa nenašla.",
     "Transaction not found.": "Transakcia sa nenašla.",
+    "Enter the name of the borrower or lender.": "Zadajte meno dlžníka alebo veriteľa.",
     "The file has no transactions to import.": "Súbor neobsahuje žiadne transakcie na import.",
     "You can import up to {0} transactions at a time. Please split the file.": "Maximálny počet transakcií v jednom importe: {0}. Rozdeľte súbor.",
     "Each transaction needs its own id.": "Každá transakcia musí mať vlastné ID.",

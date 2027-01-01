@@ -1725,6 +1725,12 @@
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{hoy} =1{mañana} other{en # días}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Promedio del mes anterior} other{Promedio de los # meses anteriores}}",
     "Converted from {0} at a reference rate.": "Convertido desde {0} con un tipo de cambio de referencia.",
-    "Use the name already in your debt book: {0}": "Usar el nombre que ya está en tu libro de deudas: {0}"
+    "Use the name already in your debt book: {0}": "Usar el nombre que ya está en tu libro de deudas: {0}",
+    "Rename or merge": "Cambiar nombre o combinar",
+    "Merge with {0}": "Combinar con {0}",
+    "Rename {0} to {1}?": "¿Cambiar el nombre de {0} a {1}?",
+    "All loans and repayments under {0} will use the new name.": "Todos los préstamos y pagos de {0} pasarán a tener el nuevo nombre.",
+    "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "Todos los préstamos y pagos de {0} pasarán a {1}. Combínalos solo si son la misma persona, porque no se puede deshacer.",
+    "Type the name of someone already in your debt book to merge the two.": "Escribe el nombre de alguien que ya esté en tu libro de deudas para combinarlos."
   }
 }

@@ -2202,6 +2202,29 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get debtRename => 'Renomear ou juntar';
+
+  @override
+  String debtMergeWith(String target) {
+    return 'Juntar com $target';
+  }
+
+  @override
+  String debtRenameTitle(String source, String target) {
+    return 'Renomear $source para $target?';
+  }
+
+  @override
+  String debtRenameNote(String source) {
+    return 'Todos os empréstimos e pagamentos de $source passarão a ter o novo nome.';
+  }
+
+  @override
+  String debtMergeNote(String source, String target) {
+    return 'Todos os empréstimos e pagamentos de $source passarão para $target. Junte apenas se for a mesma pessoa, porque não é possível desfazer.';
+  }
+
+  @override
   String get debtDueDate => 'Vencimento';
 
   @override

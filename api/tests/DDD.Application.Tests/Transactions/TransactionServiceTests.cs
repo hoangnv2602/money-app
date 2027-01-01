@@ -731,4 +731,38 @@ public class TransactionServiceTests
         await Assert.ThrowsAsync<ArgumentException>(() => CreateService().UpdateAsync(
             loan.Id, new UpdateTransactionRequest { Counterparty = new string('a', 101) }));
     }
+
+    [Fact]
+    public async Task Gộp_người_trong_sổ_nợ_thì_đổi_mọi_khoản_của_đúng_người_đó()
+    {
+        var walletId = ArrangeWallet(CustomerId);
+        Transaction Loan(string? name) => new()
+        {
+            WalletId = walletId, Amount = 100, TransactionType = TransactionType.DebtOut, Counterparty = name
+        };
+        var (first, second, other, unnamed) = (Loan("Анне"), Loan(" анне "), Loan("Lan"), Loan(null));
+        _transactions.GetDebtTransactionsAsync(CustomerId).Returns([first, second, other, unnamed]);
+
+        var changed = await CreateService().RenameDebtPersonAsync(new() { Name = "Анне", NewName = " Анна " });
+
+        Assert.Equal(2, changed);
+        Assert.Equal(["Анна", "Анна", "Lan", null],
+            new[] { first, second, other, unnamed }.Select(t => t.Counterparty));
+        await _transactions.Received(1).UpdateManyAsync(
+            Arg.Is<IReadOnlyCollection<Transaction>>(list => list.Count == 2));
+        Assert.Equal(2, _activity.TakeActivities().Count);
+    }
+
+    [Fact]
+    public async Task Đổi_tên_trong_sổ_nợ_mà_thiếu_tên_hay_không_có_người_đó_thì_báo_lỗi()
+    {
+        _transactions.GetDebtTransactionsAsync(CustomerId).Returns([]);
+        Task Rename(string from, string to) =>
+            CreateService().RenameDebtPersonAsync(new() { Name = from, NewName = to });
+
+        await Assert.ThrowsAsync<ArgumentException>(() => Rename("", "Lan"));
+        await Assert.ThrowsAsync<ArgumentException>(() => Rename("Lan", " "));
+        await Assert.ThrowsAsync<ArgumentException>(() => Rename("Lan", new string('a', 101)));
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => Rename("Lan", "Anna"));
+    }
 }

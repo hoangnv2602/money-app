@@ -1725,6 +1725,12 @@
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{vandaag} =1{morgen} other{over # dagen}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Gemiddelde van de vorige maand} other{Gemiddelde van de vorige # maanden}}",
     "Converted from {0} at a reference rate.": "Omgerekend van {0} tegen een referentiekoers.",
-    "Use the name already in your debt book: {0}": "Gebruik de naam die al in je schuldenboek staat: {0}"
+    "Use the name already in your debt book: {0}": "Gebruik de naam die al in je schuldenboek staat: {0}",
+    "Rename or merge": "Naam wijzigen of samenvoegen",
+    "Merge with {0}": "Samenvoegen met {0}",
+    "Rename {0} to {1}?": "Naam {0} wijzigen in {1}?",
+    "All loans and repayments under {0} will use the new name.": "Alle leningen en terugbetalingen van {0} krijgen de nieuwe naam.",
+    "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "Alle leningen en terugbetalingen van {0} gaan naar {1}. Voeg alleen samen als het dezelfde persoon is, want dit kan niet ongedaan worden gemaakt.",
+    "Type the name of someone already in your debt book to merge the two.": "Typ de naam van iemand die al in je schuldenboek staat om de twee samen te voegen."
   }
 }

@@ -12,7 +12,9 @@ import 'package:money_app/core/settings/date_format_cubit.dart';
 import 'package:money_app/core/settings/money_format_cubit.dart';
 import 'package:money_app/core/locale/locale_cubit.dart';
 import 'package:money_app/core/sync/dao/sync_dao.dart';
+import 'package:money_app/features/debt/domain/rename_debt_person.dart';
 import 'package:money_app/features/debt/presentation/pages/debt_book_page.dart';
+import 'package:money_app/features/debt/presentation/pages/debt_person_page.dart';
 import 'package:money_app/features/transaction/data/datasources/transaction_local_datasource.dart';
 import 'package:money_app/features/transaction/data/datasources/transaction_remote_datasource.dart';
 import 'package:money_app/features/transaction/data/repositories/transaction_repository_impl.dart';
@@ -156,6 +158,69 @@ void main() {
       final payload = await lastPayload();
       expect(payload['counterparty'], '');
       expect(payload['dueDate'], startsWith('0001-01-01'));
+    });
+
+    Future<void> add(String? who, int type, {DateTime? on}) =>
+        repository.createTransaction(CreateTransactionRequest(
+          walletId: 'w', categoryId: 'c', description: 'x', amount: 700,
+          transactionType: type, transactionDate: on ?? DateTime(2026, 12, 2), counterparty: who,
+        ));
+
+    test('gộp người thì đổi mọi khoản của người đó, kể cả khoản ghi trước, và xếp hàng gửi lên', () async {
+      await lend();
+      await add('Lân', TxnType.debt);
+      await add(' lân', TxnType.debt, on: DateTime(2027, 2, 1));
+      await add('Minh', TxnType.debt);
+
+      await renameDebtPerson('Lân', 'Lan', transactions: repository, finance: finance);
+
+      expect({for (final d in await finance.debts()) d.name: d.net}, {'Lan': 80000, 'Minh': -70000});
+      final names = (await repository.getTransactions()).map((t) => t.counterparty).toList()..sort();
+      expect(names, ['Lan', 'Lan', 'Lan', 'Minh']);
+      expect(await lastPayload(), containsPair('counterparty', 'Lan'));
+    });
+
+    testWidgets('người có tên gần giống thì mời gộp, hỏi lại rồi mới gộp', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      await sl.reset();
+      sl
+        ..registerSingleton<FinanceService>(finance)
+        ..registerSingleton<TransactionRepository>(repository)
+        ..registerSingleton(MoneyFormatCubit(prefs))
+        ..registerSingleton(DateFormatCubit(prefs))
+        ..registerSingleton(LocaleCubit(prefs));
+      addTearDown(sl.reset);
+      await tester.runAsync(() async {
+        await lend();
+        await add('Lân', TxnType.debt);
+      });
+      Future<void> settle() async {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      await tester.pumpWidget(const MaterialApp(
+        locale: Locale('vi'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: DebtPersonPage(name: 'Lân', currency: 'VND'),
+      ));
+      await settle();
+      await tester.tap(find.text('Gộp với Lan'));
+      await settle();
+      expect(find.text('Gộp Lân vào Lan?'), findsOneWidget);
+      await tester.tap(find.text('Gộp'));
+      await settle();
+      await settle();
+
+      expect(find.text('Lan'), findsOneWidget);
+      expect(find.textContaining('Gộp với'), findsNothing);
+      expect(find.textContaining('800'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
     });
 
     testWidgets('sổ nợ hiện hai chiều và khoản chưa ghi tên', (tester) async {

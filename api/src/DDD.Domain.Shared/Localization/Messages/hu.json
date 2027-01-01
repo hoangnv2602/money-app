@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "Egy tranzakcióhoz legfeljebb {0} fotó tartozhat.",
     "Photo not found.": "A fotó nem található.",
     "Transaction not found.": "A tranzakció nem található.",
+    "Enter the name of the borrower or lender.": "Add meg az adós vagy a hitelező nevét.",
     "The file has no transactions to import.": "A fájlban nincs importálható tranzakció.",
     "You can import up to {0} transactions at a time. Please split the file.": "Egyszerre legfeljebb {0} tranzakciót importálhatsz. Bontsd fel a fájlt.",
     "Each transaction needs its own id.": "Minden tranzakciónak saját azonosító (id) kell.",

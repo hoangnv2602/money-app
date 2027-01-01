@@ -1725,6 +1725,12 @@
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{данас} one{за # дан} few{за # дана} other{за # дана}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Просек за претходни # месец} few{Просек за претходна # месеца} other{Просек за претходних # месеци}}",
     "Converted from {0} at a reference rate.": "Прерачунато из {0} по референтном курсу.",
-    "Use the name already in your debt book: {0}": "Користи име које већ постоји у књизи дугова: {0}"
+    "Use the name already in your debt book: {0}": "Користи име које већ постоји у књизи дугова: {0}",
+    "Rename or merge": "Преименуј или споји",
+    "Merge with {0}": "Споји са: {0}",
+    "Rename {0} to {1}?": "Преименовати {0} у {1}?",
+    "All loans and repayments under {0} will use the new name.": "Сви зајмови и отплате под именом {0} добиће ново име.",
+    "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "Сви зајмови и отплате под именом {0} прећи ће на име {1}. Споји само ако је то иста особа, јер ово не може да се опозове.",
+    "Type the name of someone already in your debt book to merge the two.": "Упиши име некога ко је већ у књизи дугова да спојиш те две особе."
   }
 }

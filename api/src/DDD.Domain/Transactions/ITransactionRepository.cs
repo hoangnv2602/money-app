@@ -137,6 +137,9 @@ public interface ITransactionRepository
     /// <summary>Mọi khoản vay/nợ, kể cả khoản ghi trước cho ngày sau. Mới nhất trước.</summary>
     Task<IReadOnlyList<Transaction>> GetDebtTransactionsAsync(Guid customerId);
 
+    /// <summary>Lưu nhiều giao dịch trong một lần: hoặc đổi hết, hoặc không đổi gì.</summary>
+    Task UpdateManyAsync(IReadOnlyCollection<Transaction> transactions);
+
     Task<Transaction> AddAsync(Transaction transaction);
 
     /// <summary>Ghi cả hai vế của một lần chuyển tiền trong cùng một transaction DB.</summary>

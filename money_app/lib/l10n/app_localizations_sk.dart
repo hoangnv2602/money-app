@@ -2229,6 +2229,29 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
+  String get debtRename => 'Premenovať alebo zlúčiť';
+
+  @override
+  String debtMergeWith(String target) {
+    return 'Zlúčiť: $target';
+  }
+
+  @override
+  String debtRenameTitle(String source, String target) {
+    return 'Premenovať $source na $target?';
+  }
+
+  @override
+  String debtRenameNote(String source) {
+    return 'Všetky pôžičky a splátky pod menom $source dostanú nové meno.';
+  }
+
+  @override
+  String debtMergeNote(String source, String target) {
+    return 'Všetky pôžičky a splátky pod menom $source sa presunú pod meno $target. Zlúčte ich len vtedy, ak ide o tú istú osobu, pretože sa to nedá vrátiť späť.';
+  }
+
+  @override
   String get debtDueDate => 'Splatnosť';
 
   @override

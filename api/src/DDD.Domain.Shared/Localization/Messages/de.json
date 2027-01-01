@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "Jede Buchung kann höchstens {0} Fotos haben.",
     "Photo not found.": "Foto nicht gefunden.",
     "Transaction not found.": "Buchung nicht gefunden.",
+    "Enter the name of the borrower or lender.": "Gib den Namen des Schuldners oder Gläubigers ein.",
     "The file has no transactions to import.": "Die Datei enthält keine Buchungen zum Importieren.",
     "You can import up to {0} transactions at a time. Please split the file.": "Du kannst höchstens {0} Buchungen auf einmal importieren. Bitte teile die Datei auf.",
     "Each transaction needs its own id.": "Jede Buchung braucht eine eigene ID.",

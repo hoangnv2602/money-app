@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "Her işlemde en fazla {0} fotoğraf olabilir.",
     "Photo not found.": "Fotoğraf bulunamadı.",
     "Transaction not found.": "İşlem bulunamadı.",
+    "Enter the name of the borrower or lender.": "Borç alanın veya verenin adını girin.",
     "The file has no transactions to import.": "Dosyada içe aktarılacak işlem yok.",
     "You can import up to {0} transactions at a time. Please split the file.": "Tek seferde en fazla {0} işlem içe aktarabilirsiniz. Lütfen dosyayı bölün.",
     "Each transaction needs its own id.": "Her işlemin kendi kimliği (id) olmalı.",

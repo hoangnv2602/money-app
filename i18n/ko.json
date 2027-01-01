@@ -1725,6 +1725,12 @@
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{오늘} =1{내일} other{#일 후}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, other{지난 #개월 평균}}",
     "Converted from {0} at a reference rate.": "{0}에서 참고 환율로 환산했습니다.",
-    "Use the name already in your debt book: {0}": "대여/차입 장부에 있는 이름 사용: {0}"
+    "Use the name already in your debt book: {0}": "대여/차입 장부에 있는 이름 사용: {0}",
+    "Rename or merge": "이름 변경 또는 합치기",
+    "Merge with {0}": "{0}에 합치기",
+    "Rename {0} to {1}?": "{0}의 이름을 {1}(으)로 바꿀까요?",
+    "All loans and repayments under {0} will use the new name.": "{0} 이름으로 된 모든 대여와 상환에 새 이름이 적용됩니다.",
+    "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "{0} 이름으로 된 모든 대여와 상환이 {1}(으)로 옮겨집니다. 되돌릴 수 없으므로 같은 사람일 때만 합치세요.",
+    "Type the name of someone already in your debt book to merge the two.": "대여/차입 장부에 이미 있는 사람의 이름을 입력하면 두 사람을 합칩니다."
   }
 }

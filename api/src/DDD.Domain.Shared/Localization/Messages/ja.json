@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "写真は1件の取引につき{0}枚までです。",
     "Photo not found.": "写真が見つかりません。",
     "Transaction not found.": "取引が見つかりません。",
+    "Enter the name of the borrower or lender.": "借り手または貸し手の名前を入力してください。",
     "The file has no transactions to import.": "ファイルに取り込む取引がありません。",
     "You can import up to {0} transactions at a time. Please split the file.": "一度に取り込める取引は{0}件までです。ファイルを分割してください。",
     "Each transaction needs its own id.": "各取引には固有のidが必要です。",

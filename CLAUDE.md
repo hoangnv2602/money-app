@@ -83,6 +83,8 @@ tiền đã chi thật.
 nhiêu tính từ các giao dịch cùng tên, cùng loại tiền (`DebtBalance.Of` bên API và `FinanceCalculator.debts` bên app, hai bản phải ra cùng số).
 Tên gần giống người đã có ("Анне" và "Анна", "Hung" và "Hùng") thì chỉ gợi ý dùng tên cũ, không tự gộp: có thể là hai người thật. Luật so tên là
 `similarPerson` ở app và web, câu thử chung ở `i18n/quick-entry/person-cases.json`.
+Đổi tên hay gộp người là đổi tên ở mọi khoản của người đó, đủ các loại tiền: web gọi `PUT /transactions/debts/person`, app sửa từng khoản qua
+hàng đợi (`renameDebtPerson`) để gộp được cả lúc mất mạng.
 
 ## Ngày và múi giờ
 

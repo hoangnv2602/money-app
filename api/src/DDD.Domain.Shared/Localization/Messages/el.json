@@ -171,6 +171,7 @@
     "Each transaction can have at most {0} photos.": "Κάθε συναλλαγή μπορεί να έχει έως {0} φωτογραφίες.",
     "Photo not found.": "Η φωτογραφία δεν βρέθηκε.",
     "Transaction not found.": "Η συναλλαγή δεν βρέθηκε.",
+    "Enter the name of the borrower or lender.": "Συμπλήρωσε το όνομα του οφειλέτη ή του δανειστή.",
     "The file has no transactions to import.": "Το αρχείο δεν έχει συναλλαγές για εισαγωγή.",
     "You can import up to {0} transactions at a time. Please split the file.": "Μπορείς να εισάγεις έως {0} συναλλαγές τη φορά. Χώρισε το αρχείο.",
     "Each transaction needs its own id.": "Κάθε συναλλαγή χρειάζεται δικό της id.",

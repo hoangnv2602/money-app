@@ -1725,6 +1725,12 @@
     "{0, plural, =0{today} =1{tomorrow} other{in # days}}": "{0, plural, =0{bugün} =1{yarın} other{# gün sonra}}",
     "Average of the previous {0, plural, one{# month} other{# months}}": "{0, plural, one{Önceki # ayın ortalaması} other{Önceki # ayın ortalaması}}",
     "Converted from {0} at a reference rate.": "{0} tutarından referans kurla çevrildi.",
-    "Use the name already in your debt book: {0}": "Borç defterindeki mevcut adı kullan: {0}"
+    "Use the name already in your debt book: {0}": "Borç defterindeki mevcut adı kullan: {0}",
+    "Rename or merge": "Yeniden adlandır veya birleştir",
+    "Merge with {0}": "Birleştir: {0}",
+    "Rename {0} to {1}?": "{0} adı {1} olarak değiştirilsin mi?",
+    "All loans and repayments under {0} will use the new name.": "{0} adına kayıtlı tüm borç ve geri ödemeler yeni adı alacak.",
+    "All loans and repayments under {0} will move to {1}. Only merge if they are the same person, because this can't be undone.": "{0} adına kayıtlı tüm borç ve geri ödemeler şu kişiye taşınacak: {1}. Yalnızca aynı kişiyse birleştir, çünkü bu işlem geri alınamaz.",
+    "Type the name of someone already in your debt book to merge the two.": "İki kişiyi birleştirmek için borç defterinde zaten bulunan birinin adını yaz."
   }
 }

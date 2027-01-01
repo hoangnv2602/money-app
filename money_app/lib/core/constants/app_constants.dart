@@ -8,6 +8,10 @@ class AppConstants {
   /// Địa chỉ nhận góp ý hiện ở màn Hỗ trợ. Để trống thì màn đó ẩn mục liên hệ, còn hơn
   /// hiện một địa chỉ không ai đọc. Đặt bằng `--dart-define=SUPPORT_EMAIL=...`.
   static const String supportEmail = String.fromEnvironment('SUPPORT_EMAIL');
+
+  /// Địa chỉ bản web, nơi có trang điều khoản và chính sách bảo mật. Để trống thì ẩn các đường
+  /// dẫn đó; bản gửi lên cửa hàng bắt buộc phải có. Đặt bằng `--dart-define=WEB_URL=...`.
+  static const String webUrl = String.fromEnvironment('WEB_URL');
 }
 
 /// Route names

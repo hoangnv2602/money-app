@@ -1800,6 +1800,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get contactUs => '联系我们';
 
   @override
+  String get registerAgreement => '创建账户即表示你同意《使用条款》和《隐私政策》。';
+
+  @override
+  String get termsOfUse => '使用条款';
+
+  @override
+  String get privacyPolicy => '隐私政策';
+
+  @override
   String get openSourceLicenses => '开源许可';
 
   @override
@@ -5324,6 +5333,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get contactUs => '聯絡我們';
+
+  @override
+  String get registerAgreement => '建立帳戶即表示你同意《使用條款》和《隱私權政策》。';
+
+  @override
+  String get termsOfUse => '使用條款';
+
+  @override
+  String get privacyPolicy => '隱私權政策';
 
   @override
   String get openSourceLicenses => '開放原始碼授權';

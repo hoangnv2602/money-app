@@ -1864,6 +1864,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get contactUs => 'Nous contacter';
 
   @override
+  String get registerAgreement =>
+      'En créant un compte, vous acceptez les Conditions d\'utilisation et la Politique de confidentialité.';
+
+  @override
+  String get termsOfUse => 'Conditions d\'utilisation';
+
+  @override
+  String get privacyPolicy => 'Politique de confidentialité';
+
+  @override
   String get openSourceLicenses => 'Licences open source';
 
   @override

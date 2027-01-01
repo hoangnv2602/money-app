@@ -1875,6 +1875,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get contactUs => 'Зв’язатися з нами';
 
   @override
+  String get registerAgreement =>
+      'Створюючи обліковий запис, ви приймаєте Умови використання та Політику конфіденційності.';
+
+  @override
+  String get termsOfUse => 'Умови використання';
+
+  @override
+  String get privacyPolicy => 'Політика конфіденційності';
+
+  @override
   String get openSourceLicenses => 'Ліцензії відкритого ПЗ';
 
   @override

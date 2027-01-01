@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/widgets/form_save_bar.dart';
+import '../../../../core/widgets/legal_links.dart';
 import '../cubit/auth_cubit.dart';
 import 'verify_email_page.dart';
 import '../../../../core/utils/app_log.dart';
@@ -207,6 +208,10 @@ class _RegisterPageState extends State<RegisterPage> {
                       );
                     },
                   ),
+                  if (hasLegalPages) ...[
+                    const SizedBox(height: 16),
+                    const RegisterAgreement(),
+                  ],
                 ],
               ),
             ),

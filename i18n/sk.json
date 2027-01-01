@@ -1734,6 +1734,9 @@
     "Type the name of someone already in your debt book to merge the two.": "Ak chcete dve osoby zlúčiť, napíšte meno niekoho, kto už je v knihe dlhov.",
     "Similar names": "Podobné mená",
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Zapnite, ak ide o tú istú osobu, aby ju kniha dlhov nerozdelila na dve.",
-    "Record {0} as {1}": "Zapísať {0} ako {1}"
+    "Record {0} as {1}": "Zapísať {0} ako {1}",
+    "By creating an account, you agree to the Terms of use and the Privacy policy.": "Vytvorením účtu súhlasíte s Podmienkami používania a Zásadami ochrany súkromia.",
+    "Terms of use": "Podmienky používania",
+    "Privacy policy": "Zásady ochrany súkromia"
   }
 }

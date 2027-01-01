@@ -1734,6 +1734,9 @@
     "Type the name of someone already in your debt book to merge the two.": "Az összevonáshoz írd be valakinek a nevét, aki már szerepel az adósságnaplóban.",
     "Similar names": "Hasonló nevek",
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Kapcsold be, ha ugyanarról a személyről van szó, hogy az adósságnapló ne vegye két embernek.",
-    "Record {0} as {1}": "Rögzítés más néven: {0} → {1}"
+    "Record {0} as {1}": "Rögzítés más néven: {0} → {1}",
+    "By creating an account, you agree to the Terms of use and the Privacy policy.": "A fiók létrehozásával elfogadod a Felhasználási feltételeket és az Adatvédelmi szabályzatot.",
+    "Terms of use": "Felhasználási feltételek",
+    "Privacy policy": "Adatvédelmi szabályzat"
   }
 }

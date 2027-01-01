@@ -1814,6 +1814,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get contactUs => 'お問い合わせ';
 
   @override
+  String get registerAgreement => 'アカウントを作成すると、利用規約とプライバシーポリシーに同意したことになります。';
+
+  @override
+  String get termsOfUse => '利用規約';
+
+  @override
+  String get privacyPolicy => 'プライバシーポリシー';
+
+  @override
   String get openSourceLicenses => 'オープンソースライセンス';
 
   @override

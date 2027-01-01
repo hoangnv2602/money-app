@@ -1855,6 +1855,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get contactUs => 'Kapcsolat';
 
   @override
+  String get registerAgreement =>
+      'A fiók létrehozásával elfogadod a Felhasználási feltételeket és az Adatvédelmi szabályzatot.';
+
+  @override
+  String get termsOfUse => 'Felhasználási feltételek';
+
+  @override
+  String get privacyPolicy => 'Adatvédelmi szabályzat';
+
+  @override
   String get openSourceLicenses => 'Nyílt forráskódú licencek';
 
   @override

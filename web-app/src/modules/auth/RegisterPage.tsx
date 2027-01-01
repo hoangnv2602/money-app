@@ -4,6 +4,7 @@ import { KeyRound, Lock, Mail, User } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
+import { LegalLinks } from "@/shared/components/LegalLinks"
 import { en, t } from "@/shared/lib/i18n"
 import { useAuthStatus } from "@/shared/lib/session"
 import { Button } from "@/shared/ui/button"
@@ -97,6 +98,10 @@ export function RegisterPage() {
         <Button type="submit" className="h-11" disabled={sendCode.isPending}>
           {sendCode.isPending ? t("Đang gửi mã…", "Sending code…") : t("Tiếp tục", "Continue")}
         </Button>
+        <div className="text-center text-xs text-muted">
+          {t("Tạo tài khoản là bạn đồng ý với Điều khoản sử dụng và Chính sách bảo mật.", "By creating an account, you agree to the Terms of use and the Privacy policy.")}
+          <LegalLinks className="mt-1 justify-center" />
+        </div>
         <p className="text-center text-sm text-muted">
           {t("Đã có tài khoản?", "Already have an account?")}{" "}
           <Link href="/login" className={authLink}>

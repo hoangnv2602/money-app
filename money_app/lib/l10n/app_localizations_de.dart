@@ -1865,6 +1865,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get contactUs => 'Kontakt';
 
   @override
+  String get registerAgreement =>
+      'Mit dem Erstellen eines Kontos stimmst du den Nutzungsbedingungen und der Datenschutzerklärung zu.';
+
+  @override
+  String get termsOfUse => 'Nutzungsbedingungen';
+
+  @override
+  String get privacyPolicy => 'Datenschutzerklärung';
+
+  @override
   String get openSourceLicenses => 'Open-Source-Lizenzen';
 
   @override

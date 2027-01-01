@@ -1868,6 +1868,16 @@ class AppLocalizationsSr extends AppLocalizations {
   String get contactUs => 'Контактирајте нас';
 
   @override
+  String get registerAgreement =>
+      'Отварањем налога прихватате Услове коришћења и Политику приватности.';
+
+  @override
+  String get termsOfUse => 'Услови коришћења';
+
+  @override
+  String get privacyPolicy => 'Политика приватности';
+
+  @override
   String get openSourceLicenses => 'Лиценце отвореног кода';
 
   @override

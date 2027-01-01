@@ -1878,6 +1878,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get contactUs => 'Kontakt';
 
   @override
+  String get registerAgreement =>
+      'Tworząc konto, akceptujesz Warunki korzystania i Politykę prywatności.';
+
+  @override
+  String get termsOfUse => 'Warunki korzystania';
+
+  @override
+  String get privacyPolicy => 'Polityka prywatności';
+
+  @override
   String get openSourceLicenses => 'Licencje open source';
 
   @override

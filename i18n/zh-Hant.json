@@ -1734,6 +1734,9 @@
     "Type the name of someone already in your debt book to merge the two.": "輸入借貸簿中已有的人名，即可將兩人合併。",
     "Similar names": "相似的名字",
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "如果是同一個人，請開啟，以免借貸簿將其分成兩人。",
-    "Record {0} as {1}": "將{0}記為{1}"
+    "Record {0} as {1}": "將{0}記為{1}",
+    "By creating an account, you agree to the Terms of use and the Privacy policy.": "建立帳戶即表示你同意《使用條款》和《隱私權政策》。",
+    "Terms of use": "使用條款",
+    "Privacy policy": "隱私權政策"
   }
 }

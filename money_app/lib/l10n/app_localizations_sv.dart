@@ -1853,6 +1853,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get contactUs => 'Kontakta oss';
 
   @override
+  String get registerAgreement =>
+      'Genom att skapa ett konto godkänner du Användarvillkoren och Integritetspolicyn.';
+
+  @override
+  String get termsOfUse => 'Användarvillkor';
+
+  @override
+  String get privacyPolicy => 'Integritetspolicy';
+
+  @override
   String get openSourceLicenses => 'Licenser för öppen källkod';
 
   @override

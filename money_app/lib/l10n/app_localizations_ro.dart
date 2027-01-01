@@ -1869,6 +1869,16 @@ class AppLocalizationsRo extends AppLocalizations {
   String get contactUs => 'Contactează-ne';
 
   @override
+  String get registerAgreement =>
+      'Prin crearea unui cont, accepți Termenii de utilizare și Politica de confidențialitate.';
+
+  @override
+  String get termsOfUse => 'Termeni de utilizare';
+
+  @override
+  String get privacyPolicy => 'Politica de confidențialitate';
+
+  @override
   String get openSourceLicenses => 'Licențe open source';
 
   @override

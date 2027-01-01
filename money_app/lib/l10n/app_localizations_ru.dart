@@ -1876,6 +1876,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get contactUs => 'Связаться с нами';
 
   @override
+  String get registerAgreement =>
+      'Создавая аккаунт, вы принимаете Условия использования и Политику конфиденциальности.';
+
+  @override
+  String get termsOfUse => 'Условия использования';
+
+  @override
+  String get privacyPolicy => 'Политика конфиденциальности';
+
+  @override
   String get openSourceLicenses => 'Лицензии открытого ПО';
 
   @override

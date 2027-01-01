@@ -1854,6 +1854,16 @@ class AppLocalizationsBg extends AppLocalizations {
   String get contactUs => 'Свържете се с нас';
 
   @override
+  String get registerAgreement =>
+      'Със създаването на акаунт приемате Условията за ползване и Политиката за поверителност.';
+
+  @override
+  String get termsOfUse => 'Условия за ползване';
+
+  @override
+  String get privacyPolicy => 'Политика за поверителност';
+
+  @override
   String get openSourceLicenses => 'Лицензи с отворен код';
 
   @override

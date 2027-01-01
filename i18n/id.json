@@ -1734,6 +1734,9 @@
     "Type the name of someone already in your debt book to merge the two.": "Ketik nama orang yang sudah ada di buku utang untuk menggabungkan keduanya.",
     "Similar names": "Nama yang mirip",
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Aktifkan jika orangnya sama, agar buku utang tidak memisahkannya menjadi dua.",
-    "Record {0} as {1}": "Catat {0} sebagai {1}"
+    "Record {0} as {1}": "Catat {0} sebagai {1}",
+    "By creating an account, you agree to the Terms of use and the Privacy policy.": "Dengan membuat akun, Anda menyetujui Ketentuan penggunaan dan Kebijakan privasi.",
+    "Terms of use": "Ketentuan penggunaan",
+    "Privacy policy": "Kebijakan privasi"
   }
 }

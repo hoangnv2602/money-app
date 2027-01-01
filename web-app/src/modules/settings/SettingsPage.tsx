@@ -5,6 +5,7 @@ import { useTheme } from "next-themes"
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { ConsentSetting } from "@/modules/assistant"
+import { LegalLinks } from "@/shared/components/LegalLinks"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Section } from "@/shared/components/states"
 import { en, language, LANGUAGES, setLanguage, t } from "@/shared/lib/i18n"
@@ -92,6 +93,7 @@ export function SettingsPage() {
             <LinkRow href="/settings/export" icon={<Download />} label={t("Xuất ra file", "Export to a file")} hint={t("Tải giao dịch về dạng Excel hoặc CSV", "Download transactions as Excel or CSV")} />
           </Card>
         </Section>
+        <LegalLinks />
       </div>
     </>
   )

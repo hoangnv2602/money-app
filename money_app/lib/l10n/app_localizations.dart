@@ -3259,6 +3259,24 @@ abstract class AppLocalizations {
   /// **'Liên hệ'**
   String get contactUs;
 
+  /// No description provided for @registerAgreement.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo tài khoản là bạn đồng ý với Điều khoản sử dụng và Chính sách bảo mật.'**
+  String get registerAgreement;
+
+  /// No description provided for @termsOfUse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điều khoản sử dụng'**
+  String get termsOfUse;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chính sách bảo mật'**
+  String get privacyPolicy;
+
   /// No description provided for @openSourceLicenses.
   ///
   /// In vi, this message translates to:

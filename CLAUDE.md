@@ -142,6 +142,12 @@ Khách bấm "Tôi đã chuyển khoản" không mở gì cả; gói chỉ mở 
 đơn trong nội dung chuyển khoản là thứ duy nhất nối khoản tiền với khách. Mã QR do API dựng (`VietQr`) từ mã ngân hàng chọn ở
 trang `/payments`; không chọn ngân hàng trong danh sách thì khách chỉ thấy thông tin dạng chữ.
 
+## Chính sách bảo mật và phát hành
+
+`web-app/src/modules/legal/` là lời hứa với người dùng: thêm loại dữ liệu thu thập, nơi nhận dữ liệu hay đổi cách xoá thì sửa ở đó cùng
+lúc. Chỉ có tiếng Việt và tiếng Anh, không đi qua `i18n/`. App mở trang này nên trong đó cũng không được nhắc mua trên web. Biến lúc build và
+khoá ký Android: `docs/phat-hanh.md`.
+
 ## Trợ lý AI và giao dịch từ ngân hàng
 
 Dữ liệu người dùng chỉ được gửi cho AI sau khi họ đồng ý (`Customer.AiConsentAt`), và server tự chặn chứ không tin client. Trợ lý chỉ

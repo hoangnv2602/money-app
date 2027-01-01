@@ -1734,6 +1734,9 @@
     "Type the name of someone already in your debt book to merge the two.": "Saisissez le nom d’une personne déjà présente dans le carnet de dettes pour fusionner les deux.",
     "Similar names": "Noms similaires",
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Activez cette option s’il s’agit de la même personne, pour que le carnet de dettes ne la sépare pas en deux.",
-    "Record {0} as {1}": "Enregistrer {0} sous le nom {1}"
+    "Record {0} as {1}": "Enregistrer {0} sous le nom {1}",
+    "By creating an account, you agree to the Terms of use and the Privacy policy.": "En créant un compte, vous acceptez les Conditions d'utilisation et la Politique de confidentialité.",
+    "Terms of use": "Conditions d'utilisation",
+    "Privacy policy": "Politique de confidentialité"
   }
 }

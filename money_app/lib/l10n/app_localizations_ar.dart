@@ -1896,6 +1896,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get contactUs => 'التواصل معنا';
 
   @override
+  String get registerAgreement =>
+      'بإنشاء حساب، فإنك توافق على شروط الاستخدام وسياسة الخصوصية.';
+
+  @override
+  String get termsOfUse => 'شروط الاستخدام';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
   String get openSourceLicenses => 'تراخيص المصادر المفتوحة';
 
   @override

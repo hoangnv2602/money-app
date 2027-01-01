@@ -1860,6 +1860,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get contactUs => 'Contattaci';
 
   @override
+  String get registerAgreement =>
+      'Creando un account, accetti i Termini di utilizzo e l\'Informativa sulla privacy.';
+
+  @override
+  String get termsOfUse => 'Termini di utilizzo';
+
+  @override
+  String get privacyPolicy => 'Informativa sulla privacy';
+
+  @override
   String get openSourceLicenses => 'Licenze open source';
 
   @override

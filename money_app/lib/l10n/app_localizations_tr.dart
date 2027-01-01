@@ -1847,6 +1847,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get contactUs => 'Bize ulaşın';
 
   @override
+  String get registerAgreement =>
+      'Hesap oluşturarak Kullanım koşullarını ve Gizlilik politikasını kabul etmiş olursunuz.';
+
+  @override
+  String get termsOfUse => 'Kullanım koşulları';
+
+  @override
+  String get privacyPolicy => 'Gizlilik politikası';
+
+  @override
   String get openSourceLicenses => 'Açık kaynak lisansları';
 
   @override

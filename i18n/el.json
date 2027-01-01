@@ -1734,6 +1734,9 @@
     "Type the name of someone already in your debt book to merge the two.": "Γράψε το όνομα κάποιου που υπάρχει ήδη στο βιβλίο χρεών για να συγχωνευτούν.",
     "Similar names": "Παρόμοια ονόματα",
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Ενεργοποίησέ το αν είναι το ίδιο άτομο, ώστε το βιβλίο χρεών να μην το χωρίσει στα δύο.",
-    "Record {0} as {1}": "Καταχώριση: {0} ως {1}"
+    "Record {0} as {1}": "Καταχώριση: {0} ως {1}",
+    "By creating an account, you agree to the Terms of use and the Privacy policy.": "Δημιουργώντας λογαριασμό, αποδέχεστε τους Όρους χρήσης και την Πολιτική απορρήτου.",
+    "Terms of use": "Όροι χρήσης",
+    "Privacy policy": "Πολιτική απορρήτου"
   }
 }

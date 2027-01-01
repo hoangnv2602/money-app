@@ -1773,6 +1773,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get contactUs => 'Liên hệ';
 
   @override
+  String get registerAgreement =>
+      'Tạo tài khoản là bạn đồng ý với Điều khoản sử dụng và Chính sách bảo mật.';
+
+  @override
+  String get termsOfUse => 'Điều khoản sử dụng';
+
+  @override
+  String get privacyPolicy => 'Chính sách bảo mật';
+
+  @override
   String get openSourceLicenses => 'Giấy phép mã nguồn mở';
 
   @override

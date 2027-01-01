@@ -1864,6 +1864,16 @@ class AppLocalizationsCa extends AppLocalizations {
   String get contactUs => 'Contacta amb nosaltres';
 
   @override
+  String get registerAgreement =>
+      'En crear un compte, acceptes les Condicions d\'ús i la Política de privadesa.';
+
+  @override
+  String get termsOfUse => 'Condicions d\'ús';
+
+  @override
+  String get privacyPolicy => 'Política de privadesa';
+
+  @override
   String get openSourceLicenses => 'Llicències de codi obert';
 
   @override

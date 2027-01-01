@@ -1856,6 +1856,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get contactUs => 'Fale conosco';
 
   @override
+  String get registerAgreement =>
+      'Ao criar uma conta, você concorda com os Termos de uso e a Política de privacidade.';
+
+  @override
+  String get termsOfUse => 'Termos de uso';
+
+  @override
+  String get privacyPolicy => 'Política de privacidade';
+
+  @override
   String get openSourceLicenses => 'Licenças de código aberto';
 
   @override

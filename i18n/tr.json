@@ -1734,6 +1734,9 @@
     "Type the name of someone already in your debt book to merge the two.": "İki kişiyi birleştirmek için borç defterinde zaten bulunan birinin adını yaz.",
     "Similar names": "Benzer adlar",
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Aynı kişiyse aç, böylece borç defteri onu iki kişiye bölmez.",
-    "Record {0} as {1}": "{0} adını {1} olarak kaydet"
+    "Record {0} as {1}": "{0} adını {1} olarak kaydet",
+    "By creating an account, you agree to the Terms of use and the Privacy policy.": "Hesap oluşturarak Kullanım koşullarını ve Gizlilik politikasını kabul etmiş olursunuz.",
+    "Terms of use": "Kullanım koşulları",
+    "Privacy policy": "Gizlilik politikası"
   }
 }

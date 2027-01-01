@@ -1734,6 +1734,9 @@
     "Type the name of someone already in your debt book to merge the two.": "대여/차입 장부에 이미 있는 사람의 이름을 입력하면 두 사람을 합칩니다.",
     "Similar names": "비슷한 이름",
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "같은 사람이면 켜세요. 대여/차입 장부에서 두 사람으로 나뉘지 않습니다.",
-    "Record {0} as {1}": "{0} 대신 {1} 이름으로 기록"
+    "Record {0} as {1}": "{0} 대신 {1} 이름으로 기록",
+    "By creating an account, you agree to the Terms of use and the Privacy policy.": "계정을 만들면 이용약관과 개인정보 처리방침에 동의하는 것으로 간주됩니다.",
+    "Terms of use": "이용약관",
+    "Privacy policy": "개인정보 처리방침"
   }
 }

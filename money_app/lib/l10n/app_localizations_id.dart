@@ -1845,6 +1845,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get contactUs => 'Hubungi kami';
 
   @override
+  String get registerAgreement =>
+      'Dengan membuat akun, Anda menyetujui Ketentuan penggunaan dan Kebijakan privasi.';
+
+  @override
+  String get termsOfUse => 'Ketentuan penggunaan';
+
+  @override
+  String get privacyPolicy => 'Kebijakan privasi';
+
+  @override
   String get openSourceLicenses => 'Lisensi sumber terbuka';
 
   @override

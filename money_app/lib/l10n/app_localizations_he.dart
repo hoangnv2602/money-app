@@ -1854,6 +1854,16 @@ class AppLocalizationsHe extends AppLocalizations {
   String get contactUs => 'יצירת קשר';
 
   @override
+  String get registerAgreement =>
+      'ביצירת חשבון, הנך מסכים/ה לתנאי השימוש ולמדיניות הפרטיות.';
+
+  @override
+  String get termsOfUse => 'תנאי השימוש';
+
+  @override
+  String get privacyPolicy => 'מדיניות הפרטיות';
+
+  @override
   String get openSourceLicenses => 'רישיונות קוד פתוח';
 
   @override

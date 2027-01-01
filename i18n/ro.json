@@ -1734,6 +1734,9 @@
     "Type the name of someone already in your debt book to merge the two.": "Scrie numele cuiva care este deja în registrul de datorii pentru a-i combina.",
     "Similar names": "Nume asemănătoare",
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Activează dacă este aceeași persoană, ca registrul de datorii să nu o împartă în două.",
-    "Record {0} as {1}": "Înregistrează {0} ca {1}"
+    "Record {0} as {1}": "Înregistrează {0} ca {1}",
+    "By creating an account, you agree to the Terms of use and the Privacy policy.": "Prin crearea unui cont, accepți Termenii de utilizare și Politica de confidențialitate.",
+    "Terms of use": "Termeni de utilizare",
+    "Privacy policy": "Politica de confidențialitate"
   }
 }

@@ -1829,6 +1829,16 @@ class AppLocalizationsTh extends AppLocalizations {
   String get contactUs => 'ติดต่อเรา';
 
   @override
+  String get registerAgreement =>
+      'การสร้างบัญชีถือว่าคุณยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว';
+
+  @override
+  String get termsOfUse => 'ข้อกำหนดการใช้งาน';
+
+  @override
+  String get privacyPolicy => 'นโยบายความเป็นส่วนตัว';
+
+  @override
   String get openSourceLicenses => 'ใบอนุญาตโอเพนซอร์ส';
 
   @override

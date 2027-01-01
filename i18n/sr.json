@@ -1734,6 +1734,9 @@
     "Type the name of someone already in your debt book to merge the two.": "Упиши име некога ко је већ у књизи дугова да спојиш те две особе.",
     "Similar names": "Слична имена",
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Укључи ако је то иста особа, да је књига дугова не подели на две.",
-    "Record {0} as {1}": "Упиши {0} као {1}"
+    "Record {0} as {1}": "Упиши {0} као {1}",
+    "By creating an account, you agree to the Terms of use and the Privacy policy.": "Отварањем налога прихватате Услове коришћења и Политику приватности.",
+    "Terms of use": "Услови коришћења",
+    "Privacy policy": "Политика приватности"
   }
 }

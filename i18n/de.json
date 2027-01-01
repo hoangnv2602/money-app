@@ -1734,6 +1734,9 @@
     "Type the name of someone already in your debt book to merge the two.": "Gib den Namen einer Person aus dem Schuldenbuch ein, um beide zusammenzuführen.",
     "Similar names": "Ähnliche Namen",
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Aktiviere dies, wenn es dieselbe Person ist, damit das Schuldenbuch sie nicht doppelt führt.",
-    "Record {0} as {1}": "{0} als {1} eintragen"
+    "Record {0} as {1}": "{0} als {1} eintragen",
+    "By creating an account, you agree to the Terms of use and the Privacy policy.": "Mit dem Erstellen eines Kontos stimmst du den Nutzungsbedingungen und der Datenschutzerklärung zu.",
+    "Terms of use": "Nutzungsbedingungen",
+    "Privacy policy": "Datenschutzerklärung"
   }
 }

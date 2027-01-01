@@ -1860,6 +1860,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get contactUs => 'Contact';
 
   @override
+  String get registerAgreement =>
+      'Door een account aan te maken ga je akkoord met de Gebruiksvoorwaarden en het Privacybeleid.';
+
+  @override
+  String get termsOfUse => 'Gebruiksvoorwaarden';
+
+  @override
+  String get privacyPolicy => 'Privacybeleid';
+
+  @override
   String get openSourceLicenses => 'Opensourcelicenties';
 
   @override

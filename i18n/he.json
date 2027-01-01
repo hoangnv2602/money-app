@@ -1734,6 +1734,9 @@
     "Type the name of someone already in your debt book to merge the two.": "כדי למזג, יש להקליד שם של מישהו שכבר קיים בספר החובות.",
     "Similar names": "שמות דומים",
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "כדאי להפעיל אם זה אותו אדם, כדי שספר החובות לא יפצל אותו לשניים.",
-    "Record {0} as {1}": "לרשום את {0} בשם {1}"
+    "Record {0} as {1}": "לרשום את {0} בשם {1}",
+    "By creating an account, you agree to the Terms of use and the Privacy policy.": "ביצירת חשבון, הנך מסכים/ה לתנאי השימוש ולמדיניות הפרטיות.",
+    "Terms of use": "תנאי השימוש",
+    "Privacy policy": "מדיניות הפרטיות"
   }
 }

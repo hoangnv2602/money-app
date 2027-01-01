@@ -1882,6 +1882,16 @@ class AppLocalizationsSk extends AppLocalizations {
   String get contactUs => 'Kontaktujte nás';
 
   @override
+  String get registerAgreement =>
+      'Vytvorením účtu súhlasíte s Podmienkami používania a Zásadami ochrany súkromia.';
+
+  @override
+  String get termsOfUse => 'Podmienky používania';
+
+  @override
+  String get privacyPolicy => 'Zásady ochrany súkromia';
+
+  @override
   String get openSourceLicenses => 'Licencie open source';
 
   @override

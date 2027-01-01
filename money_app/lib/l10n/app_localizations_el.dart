@@ -1867,6 +1867,16 @@ class AppLocalizationsEl extends AppLocalizations {
   String get contactUs => 'Επικοινωνία';
 
   @override
+  String get registerAgreement =>
+      'Δημιουργώντας λογαριασμό, αποδέχεστε τους Όρους χρήσης και την Πολιτική απορρήτου.';
+
+  @override
+  String get termsOfUse => 'Όροι χρήσης';
+
+  @override
+  String get privacyPolicy => 'Πολιτική απορρήτου';
+
+  @override
   String get openSourceLicenses => 'Άδειες ανοιχτού κώδικα';
 
   @override

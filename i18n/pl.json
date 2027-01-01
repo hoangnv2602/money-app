@@ -1734,6 +1734,9 @@
     "Type the name of someone already in your debt book to merge the two.": "Wpisz imię osoby, która jest już w rejestrze długów, aby scalić obie.",
     "Similar names": "Podobne imiona",
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Włącz, jeśli to ta sama osoba, aby rejestr długów nie rozdzielił jej na dwie.",
-    "Record {0} as {1}": "Zapisz {0} jako {1}"
+    "Record {0} as {1}": "Zapisz {0} jako {1}",
+    "By creating an account, you agree to the Terms of use and the Privacy policy.": "Tworząc konto, akceptujesz Warunki korzystania i Politykę prywatności.",
+    "Terms of use": "Warunki korzystania",
+    "Privacy policy": "Polityka prywatności"
   }
 }

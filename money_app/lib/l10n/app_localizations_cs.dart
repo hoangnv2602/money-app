@@ -1878,6 +1878,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get contactUs => 'Kontaktujte nás';
 
   @override
+  String get registerAgreement =>
+      'Vytvořením účtu souhlasíte s Podmínkami používání a Zásadami ochrany soukromí.';
+
+  @override
+  String get termsOfUse => 'Podmínky používání';
+
+  @override
+  String get privacyPolicy => 'Zásady ochrany soukromí';
+
+  @override
   String get openSourceLicenses => 'Licence open source';
 
   @override

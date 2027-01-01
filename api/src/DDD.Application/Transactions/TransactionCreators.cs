@@ -1,11 +1,12 @@
 using DDD.Customers;
+using DDD.Localization;
 
 namespace DDD.Transactions;
 
 /// <summary>Tên người ghi giao dịch, tính theo người đang xem.</summary>
 public static class TransactionCreators
 {
-    public const string DeletedAccountName = "Tài khoản đã xoá";
+    public static string DeletedAccountName => Lang.Pick("Tài khoản đã xoá", "Deleted account");
 
     /// <summary>Giao dịch cũ không ghi người tạo: hồi đó chỉ chủ ví ghi được vào ví.</summary>
     public static Guid? CreatorOf(Transaction transaction) =>

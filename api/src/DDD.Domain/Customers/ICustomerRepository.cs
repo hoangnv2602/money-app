@@ -24,5 +24,11 @@ public interface ICustomerRepository
 
     /// <summary>Chỉ ghi khi khác với lần trước.</summary>
     Task SetTimeZoneAsync(Guid id, string timeZone);
+
+    Task<string?> GetLanguageAsync(Guid id);
+
+    /// <summary>Chỉ ghi khi khác với lần trước.</summary>
+    Task SetLanguageAsync(Guid id, string language);
+
     Task DeleteAsync(Guid id);
 }

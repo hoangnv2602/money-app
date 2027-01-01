@@ -1,3 +1,4 @@
+using DDD.Localization;
 using System.Text.Json;
 using DDD.Abstractions.Infrastructure;
 using DDD.Categories;
@@ -57,9 +58,13 @@ public class AssistantService : IAssistantService
         var customerId = await RequireAllowedAsync();
 
         if (image.Length > MaxImageBytes)
-            throw new ArgumentException($"Ảnh không được nặng quá {MaxImageBytes / 1024 / 1024} MB.");
+            throw new ArgumentException(Lang.Pick(
+                $"Ảnh không được nặng quá {MaxImageBytes / 1024 / 1024} MB.",
+                $"Photos can't be larger than {MaxImageBytes / 1024 / 1024} MB."));
         var contentType = ImageContent.TypeOf(image)
-            ?? throw new ArgumentException("Chỉ nhận ảnh JPG, PNG hoặc WebP.");
+            ?? throw new ArgumentException(Lang.Pick(
+                "Chỉ nhận ảnh JPG, PNG hoặc WebP.",
+                "Only JPG, PNG or WebP photos are supported."));
 
         await TakeAsync(customerId, AiFeature.Receipt, _options.ReceiptsPerDay);
 
@@ -72,7 +77,9 @@ public class AssistantService : IAssistantService
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)
         {
-            throw new ServiceUnavailableException("Chưa đọc được hoá đơn này, hãy thử lại.", ex);
+            throw new ServiceUnavailableException(Lang.Pick(
+                "Chưa đọc được hoá đơn này, hãy thử lại.",
+                "Couldn't read this receipt. Please try again."), ex);
         }
     }
 
@@ -82,9 +89,11 @@ public class AssistantService : IAssistantService
 
         var messages = request.Messages.Where(m => !string.IsNullOrWhiteSpace(m.Text)).TakeLast(MaxMessages).ToList();
         if (messages.LastOrDefault() is not { FromUser: true })
-            throw new ArgumentException("Hãy nhập câu hỏi.");
+            throw new ArgumentException(Lang.Pick("Hãy nhập câu hỏi.", "Please enter a question."));
         if (messages.Any(m => m.Text.Length > (m.FromUser ? MaxQuestionLength : MaxAnswerLength)))
-            throw new ArgumentException($"Câu hỏi không được dài quá {MaxQuestionLength} ký tự.");
+            throw new ArgumentException(Lang.Pick(
+                $"Câu hỏi không được dài quá {MaxQuestionLength} ký tự.",
+                $"Questions can't be longer than {MaxQuestionLength} characters."));
         // Cắt bớt hội thoại có thể để lại câu trả lời đứng đầu, mà dịch vụ AI chỉ nhận hội thoại mở đầu bằng người dùng.
         messages = messages.SkipWhile(m => !m.FromUser).ToList();
 
@@ -100,11 +109,11 @@ public class AssistantService : IAssistantService
 
     private static string Instructions(DateOnly today) => $"""
         Bạn là trợ lý trong một app quản lý chi tiêu cá nhân, giúp người dùng hiểu thu chi của chính họ.
-        Hôm nay là {today:yyyy-MM-dd}, giờ Việt Nam.
+        Hôm nay là {today:yyyy-MM-dd} theo giờ của người dùng.
 
-        - Trả lời bằng tiếng Việt, ngắn gọn, đi thẳng vào con số. Viết chữ thường, không dùng bảng hay ký hiệu Markdown.
+        - Trả lời bằng {Lang.Pick("tiếng Việt", "tiếng Anh")}, ngắn gọn, đi thẳng vào con số. Viết chữ thường, không dùng bảng hay ký hiệu Markdown.
         - Con số nào cũng phải lấy từ công cụ. Không có số liệu thì nói là không có.
-        - Không cộng hai loại tiền với nhau và không tự quy đổi. Viết tiền kiểu 1.250.000 đ hoặc 40 USD.
+        - Không cộng hai loại tiền với nhau và không tự quy đổi. Viết tiền kiểu {Lang.Pick("1.250.000 đ", "1,250,000 đ")} hoặc 40 USD.
         - So sánh với tháng trước khi tháng này chưa hết thì so cùng số ngày, và nói rõ điều đó.
         - Chuyển tiền giữa các ví không phải thu hay chi.
         - Bạn chỉ xem được, không thêm hay sửa được gì. Người dùng nhờ ghi giao dịch thì chỉ họ dùng nút Thêm giao dịch.
@@ -115,14 +124,18 @@ public class AssistantService : IAssistantService
 
     private async Task<Customer> RequireCustomerAsync() =>
         await _customers.GetByIdAsync(_guard.RequireCustomerId())
-        ?? throw new KeyNotFoundException("Không tìm thấy tài khoản.");
+        ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy tài khoản.", "Account not found."));
 
     private async Task<Guid> RequireAllowedAsync()
     {
         var customer = await RequireCustomerAsync();
-        if (!_options.IsEnabled) throw new ServiceUnavailableException("Chức năng này chưa mở.");
+        if (!_options.IsEnabled) throw new ServiceUnavailableException(Lang.Pick(
+            "Chức năng này chưa mở.",
+            "This feature isn't available yet."));
         if (!(await _plan.GetAsync(customer.Id)).IsPremium)
-            throw new PlanLimitReachedException("Quét hoá đơn và trợ lý cần gói Premium.");
+            throw new PlanLimitReachedException(Lang.Pick(
+                "Quét hoá đơn và trợ lý cần gói Premium.",
+                "Receipt scanning and the assistant need a Premium plan."));
         if (customer.AiConsentAt is null) throw new AiConsentRequiredException();
         return customer.Id;
     }
@@ -130,7 +143,9 @@ public class AssistantService : IAssistantService
     private async Task TakeAsync(Guid customerId, AiFeature feature, int limit)
     {
         if (!await _usage.TryTakeAsync(customerId, Today, feature, limit))
-            throw new PlanLimitReachedException($"Bạn đã dùng hết {limit} lượt của hôm nay. Ngày mai dùng tiếp nhé.");
+            throw new PlanLimitReachedException(Lang.Pick(
+                $"Bạn đã dùng hết {limit} lượt của hôm nay. Ngày mai dùng tiếp nhé.",
+                $"You've used all {limit} requests for today. Please come back tomorrow."));
     }
 
     private async Task<int> LeftAsync(Guid customerId, AiFeature feature, int limit) =>

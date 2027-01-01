@@ -1,5 +1,6 @@
 using DDD.Categories;
 using DDD.Common;
+using DDD.Localization;
 using DDD.Notifications;
 using DDD.Transactions;
 using DDD.Wallets;
@@ -101,25 +102,33 @@ public class RecurringRuleService : IRecurringRuleService
         }
 
         if (!Enum.IsDefined(typeof(TransactionType), request.TransactionType))
-            throw new ArgumentException($"Loại giao dịch không hợp lệ: {request.TransactionType}.");
+            throw new ArgumentException(Lang.Pick(
+                $"Loại giao dịch không hợp lệ: {request.TransactionType}.",
+                $"Invalid transaction type: {request.TransactionType}."));
 
         var type = (TransactionType)request.TransactionType;
         if (!type.IsUserSelectable())
-            throw new ArgumentException("Giao dịch định kỳ không tạo được lệnh chuyển tiền.");
+            throw new ArgumentException(Lang.Pick(
+                "Giao dịch định kỳ không tạo được lệnh chuyển tiền.",
+                "Recurring transactions can't be transfers."));
 
         if (request.IsBill && type != TransactionType.Expense)
-            throw new ArgumentException("Hoá đơn chỉ dùng cho khoản chi.");
+            throw new ArgumentException(Lang.Pick("Hoá đơn chỉ dùng cho khoản chi.", "Bills can only be expenses."));
 
         if (request.Amount <= 0)
-            throw new ArgumentException("Số tiền phải lớn hơn 0.");
+            throw new ArgumentException(Lang.Pick("Số tiền phải lớn hơn 0.", "Amount must be greater than 0."));
 
         if (!Enum.IsDefined(typeof(RecurrenceFrequency), request.Frequency))
-            throw new ArgumentException($"Chu kỳ lặp không hợp lệ: {request.Frequency}.");
+            throw new ArgumentException(Lang.Pick(
+                $"Chu kỳ lặp không hợp lệ: {request.Frequency}.",
+                $"Invalid frequency: {request.Frequency}."));
 
         var frequency = (RecurrenceFrequency)request.Frequency;
 
         if (request.DayOfMonth is { } day && day is < 1 or > 31)
-            throw new ArgumentException("Ngày trong tháng phải nằm trong khoảng 1-31.");
+            throw new ArgumentException(Lang.Pick(
+                "Ngày trong tháng phải nằm trong khoảng 1-31.",
+                "Day of the month must be between 1 and 31."));
 
         // Chu kỳ theo tháng luôn cần mốc ngày; không truyền thì lấy theo ngày bắt đầu.
         int? dayOfMonth = frequency.IsMonthBased()
@@ -132,7 +141,9 @@ public class RecurringRuleService : IRecurringRuleService
         var walletId = request.WalletId
             ?? (await _walletRepository.GetDefaultAsync(customerId))?.Id
             ?? throw new InvalidOperationException(
-                "Chưa có ví mặc định. Hãy chọn ví cho giao dịch định kỳ.");
+                Lang.Pick(
+                    "Chưa có ví mặc định. Hãy chọn ví cho giao dịch định kỳ.",
+                    "There's no default wallet. Please choose a wallet for this recurring transaction."));
 
         await _guard.EnsureWalletAsync(walletId);
         await EnsureCategoryMatchesAsync(request.CategoryId, type, customerId);
@@ -161,7 +172,7 @@ public class RecurringRuleService : IRecurringRuleService
     public async Task<RecurringRuleDto> UpdateAsync(Guid id, UpdateRecurringRuleRequest request)
     {
         var rule = await _ruleRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Không tìm thấy giao dịch định kỳ.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy giao dịch định kỳ.", "Recurring transaction not found."));
 
         _guard.EnsureCustomer(rule.CustomerId);
 
@@ -169,20 +180,24 @@ public class RecurringRuleService : IRecurringRuleService
             rule.Description = request.Description;
         if (request.Amount is { } amount)
         {
-            if (amount <= 0) throw new ArgumentException("Số tiền phải lớn hơn 0.");
+            if (amount <= 0) throw new ArgumentException(Lang.Pick("Số tiền phải lớn hơn 0.", "Amount must be greater than 0."));
             rule.Amount = amount;
         }
         if (request.Frequency.HasValue)
         {
             if (!Enum.IsDefined(typeof(RecurrenceFrequency), request.Frequency.Value))
-                throw new ArgumentException($"Chu kỳ lặp không hợp lệ: {request.Frequency.Value}.");
+                throw new ArgumentException(Lang.Pick(
+                    $"Chu kỳ lặp không hợp lệ: {request.Frequency.Value}.",
+                    $"Invalid frequency: {request.Frequency.Value}."));
 
             rule.Frequency = (RecurrenceFrequency)request.Frequency.Value;
         }
         if (request.DayOfMonth.HasValue)
         {
             if (request.DayOfMonth.Value is < 1 or > 31)
-                throw new ArgumentException("Ngày trong tháng phải nằm trong khoảng 1-31.");
+                throw new ArgumentException(Lang.Pick(
+                    "Ngày trong tháng phải nằm trong khoảng 1-31.",
+                    "Day of the month must be between 1 and 31."));
 
             rule.DayOfMonth = request.DayOfMonth.Value;
             rule.AlignBillToDayOfMonth(_guard.Zone);
@@ -199,7 +214,7 @@ public class RecurringRuleService : IRecurringRuleService
     public async Task DeleteAsync(Guid id)
     {
         var rule = await _ruleRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Không tìm thấy giao dịch định kỳ.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy giao dịch định kỳ.", "Recurring transaction not found."));
 
         _guard.EnsureCustomer(rule.CustomerId);
         await _ruleRepository.DeleteAsync(id);
@@ -215,15 +230,16 @@ public class RecurringRuleService : IRecurringRuleService
         Guid categoryId, TransactionType type, Guid customerId)
     {
         var category = await _categoryRepository.GetByIdAsync(categoryId)
-            ?? throw new KeyNotFoundException("Không tìm thấy danh mục.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy danh mục.", "Category not found."));
 
         if (category.TransactionType != type)
             throw new ArgumentException(
-                $"Danh mục '{category.Name}' dùng cho {category.TransactionType.DisplayName()}, " +
-                $"không dùng được cho {type.DisplayName()}.");
+                Lang.Pick(
+                    $"Danh mục '{category.Name}' dùng cho {category.TransactionType.DisplayName()}, không dùng được cho {type.DisplayName()}.",
+                    $"The category '{Lang.Name(category.Name)}' is for {category.TransactionType.DisplayName()} and can't be used for {type.DisplayName()}."));
 
         if (category.CustomerId.HasValue && category.CustomerId != customerId)
-            throw new KeyNotFoundException("Không tìm thấy danh mục.");
+            throw new KeyNotFoundException(Lang.Pick("Không tìm thấy danh mục.", "Category not found."));
     }
 
     /// <summary>Chạy tay qua endpoint admin — chỉ để vận hành, việc chạy đều đặn thật sự là

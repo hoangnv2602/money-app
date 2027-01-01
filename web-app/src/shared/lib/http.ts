@@ -39,6 +39,8 @@ async function send(path: string, { method = "GET", body, blob, auth = true }: O
         "X-Device-Id": getDeviceId(),
         // Server cắt ngày theo múi giờ này.
         "X-Time-Zone": Intl.DateTimeFormat().resolvedOptions().timeZone,
+        // Trình duyệt tự gửi ngôn ngữ của nó, còn câu báo lỗi phải cùng thứ tiếng với trang.
+        "Accept-Language": "vi",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: blob ?? (body === undefined ? undefined : JSON.stringify(body)),

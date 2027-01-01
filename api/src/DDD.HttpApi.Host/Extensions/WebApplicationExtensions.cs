@@ -6,6 +6,8 @@ public static class WebApplicationExtensions
 {
     public static WebApplication UsePresentation(this WebApplication app)
     {
+        app.UseMiddleware<LanguageMiddleware>();
+
         // Global Exception Handler
         app.UseMiddleware<ExceptionHandlingMiddleware>();
 

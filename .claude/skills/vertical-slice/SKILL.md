@@ -30,7 +30,7 @@ một file. Xem `api/CLAUDE.md` cho bản đồ đầy đủ.
    ở Application. Ghi `<exception>` cho từng lỗi nghiệp vụ.
 3. `Application/<Features>/<Tên>Service.cs` — toàn bộ nghiệp vụ. Bắt buộc:
    - `_guard.RequireCustomerId()` để lấy chủ sở hữu, `_guard.EnsureCustomer(...)` khi đọc bản ghi cũ.
-   - Validate ném `ArgumentException` với **thông điệp tiếng Việt** (middleware đổi thành 400).
+   - Validate ném `ArgumentException` với thông điệp hai thứ tiếng qua `Lang.Pick` (middleware đổi thành 400).
    - **Trả DTO, không trả entity.** Map ở service, không map ở controller.
    - Trạng thái nên **suy ra** từ dữ liệu thay vì lưu cột riêng — cột lưu sẵn sẽ lệch.
 4. `HttpApi/<Features>/<Tên>Controller.cs` — `[Authorize]` ở class, route `{id:guid}`, controller
@@ -76,7 +76,7 @@ Rồi:
 - Có trạng thái lỗi kèm nút "Thử lại", có kéo-để-làm-mới.
 - Cách tính nào dễ hiểu nhầm thì đặt ô giải thích ngay trong màn hình.
 - Xoá: nhấn giữ hoặc nút riêng + hộp thoại nói rõ cái gì **không** bị ảnh hưởng.
-- Toàn bộ chữ hiển thị bằng tiếng Việt.
+- Chữ hiển thị có ở cả `app_vi.arb` lẫn `app_en.arb`.
 
 ## Báo cáo
 

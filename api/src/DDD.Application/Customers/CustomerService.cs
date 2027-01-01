@@ -1,4 +1,5 @@
 using DDD.Abstractions.Infrastructure;
+using DDD.Localization;
 using DDD.Wallets;
 
 namespace DDD.Customers;
@@ -41,7 +42,7 @@ public class CustomerService : ICustomerService
         // Check if email already exists
         var existing = await _customerRepository.GetByEmailAsync(request.Email);
         if (existing != null)
-            throw new InvalidOperationException("Email này đã có tài khoản.");
+            throw new InvalidOperationException(Lang.Pick("Email này đã có tài khoản.", "This email already has an account."));
 
         var customer = new Customer
         {
@@ -59,35 +60,35 @@ public class CustomerService : ICustomerService
     public async Task<CustomerDto> UpdateAsync(Guid id, UpdateCustomerRequest request)
     {
         var customer = await _customerRepository.GetByIdAsync(id);
-        if (customer == null) throw new InvalidOperationException("Không tìm thấy khách hàng.");
+        if (customer == null) throw new InvalidOperationException(Lang.Pick("Không tìm thấy khách hàng.", "Customer not found."));
 
         if (request.FullName != null)
         {
-            EnsureTextFits(request.FullName, 100, "Họ và tên");
+            EnsureTextFits(request.FullName, 100, Lang.Pick("Họ và tên", "Full name"));
             customer.FullName = request.FullName;
         }
 
         if (request.PhoneNumber != null)
         {
-            EnsureTextFits(request.PhoneNumber, 20, "Số điện thoại");
+            EnsureTextFits(request.PhoneNumber, 20, Lang.Pick("Số điện thoại", "Phone number"));
             customer.PhoneNumber = request.PhoneNumber;
         }
 
         if (request.AvatarUrl != null)
         {
-            EnsureTextFits(request.AvatarUrl, 255, "Ảnh đại diện");
+            EnsureTextFits(request.AvatarUrl, 255, Lang.Pick("Ảnh đại diện", "Profile photo"));
             customer.AvatarUrl = request.AvatarUrl;
         }
 
         if (request.Address != null)
         {
-            EnsureTextFits(request.Address, 500, "Địa chỉ");
+            EnsureTextFits(request.Address, 500, Lang.Pick("Địa chỉ", "Address"));
             customer.Address = request.Address;
         }
 
         if (request.DateOfBirth.HasValue)
         {
-            EnsureHasTimeZone(request.DateOfBirth.Value, "Ngày sinh");
+            EnsureHasTimeZone(request.DateOfBirth.Value, Lang.Pick("Ngày sinh", "Date of birth"));
             customer.DateOfBirth = request.DateOfBirth;
         }
 
@@ -99,7 +100,9 @@ public class CustomerService : ICustomerService
     private static void EnsureTextFits(string value, int maxLength, string field)
     {
         if (value.Length > maxLength)
-            throw new ArgumentException($"{field} không được dài quá {maxLength} ký tự.");
+            throw new ArgumentException(Lang.Pick(
+                $"{field} không được dài quá {maxLength} ký tự.",
+                $"{field} can't be longer than {maxLength} characters."));
     }
 
     /// <summary>
@@ -109,7 +112,9 @@ public class CustomerService : ICustomerService
     private static void EnsureHasTimeZone(DateTime value, string field)
     {
         if (value.Kind == DateTimeKind.Unspecified)
-            throw new ArgumentException($"{field} phải kèm múi giờ, ví dụ 2026-08-22T10:00:00Z.");
+            throw new ArgumentException(Lang.Pick(
+                $"{field} phải kèm múi giờ, ví dụ 2026-08-22T10:00:00Z.",
+                $"{field} must include a time zone, for example 2026-08-22T10:00:00Z."));
     }
 
     public async Task DeleteAsync(Guid id)

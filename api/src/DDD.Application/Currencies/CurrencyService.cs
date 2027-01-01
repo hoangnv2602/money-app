@@ -1,4 +1,5 @@
 using DDD.Common;
+using DDD.Localization;
 
 namespace DDD.Currencies;
 
@@ -44,16 +45,20 @@ public class CurrencyService : ICurrencyService
         _guard.EnsureAdmin();
 
         if (string.IsNullOrWhiteSpace(request.Code))
-            throw new ArgumentException("Mã đơn vị tiền tệ không được để trống.");
+            throw new ArgumentException(Lang.Pick("Mã đơn vị tiền tệ không được để trống.", "Currency code can't be empty."));
         if (string.IsNullOrWhiteSpace(request.Name))
-            throw new ArgumentException("Tên đơn vị tiền tệ không được để trống.");
+            throw new ArgumentException(Lang.Pick("Tên đơn vị tiền tệ không được để trống.", "Currency name can't be empty."));
         if (string.IsNullOrWhiteSpace(request.Symbol))
-            throw new ArgumentException("Ký hiệu đơn vị tiền tệ không được để trống.");
+            throw new ArgumentException(Lang.Pick(
+                "Ký hiệu đơn vị tiền tệ không được để trống.",
+                "Currency symbol can't be empty."));
 
         var code = request.Code.Trim().ToUpperInvariant();
 
         if (await _repository.GetByCodeAsync(code) != null)
-            throw new ArgumentException($"Đơn vị tiền tệ \"{code}\" đã tồn tại.");
+            throw new ArgumentException(Lang.Pick(
+                $"Đơn vị tiền tệ \"{code}\" đã tồn tại.",
+                $"Currency \"{code}\" already exists."));
 
         var currency = new Currency
         {
@@ -72,7 +77,7 @@ public class CurrencyService : ICurrencyService
         _guard.EnsureAdmin();
 
         var currency = await _repository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Không tìm thấy đơn vị tiền tệ.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy đơn vị tiền tệ.", "Currency not found."));
 
         if (request.Name != null) currency.Name = request.Name.Trim();
         if (request.Symbol != null) currency.Symbol = request.Symbol.Trim();
@@ -88,7 +93,7 @@ public class CurrencyService : ICurrencyService
         _guard.EnsureAdmin();
 
         if (await _repository.GetByIdAsync(id) == null)
-            throw new KeyNotFoundException("Không tìm thấy đơn vị tiền tệ.");
+            throw new KeyNotFoundException(Lang.Pick("Không tìm thấy đơn vị tiền tệ.", "Currency not found."));
 
         await _repository.DeleteAsync(id);
     }

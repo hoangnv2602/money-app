@@ -1,4 +1,5 @@
 using DDD.Exceptions;
+using DDD.Localization;
 using DDD.Wallets;
 
 namespace DDD.Subscriptions;
@@ -31,13 +32,17 @@ public class PlanLimitService : IPlanLimitService
 
         if ((await _walletRepository.GetByCustomerIdAsync(customerId)).Count() >= FreePlan.MaxWallets)
             throw new PlanLimitReachedException(
-                $"Gói miễn phí tạo được tối đa {FreePlan.MaxWallets} ví. Cần gói Premium để tạo thêm.");
+                Lang.Pick(
+                    $"Gói miễn phí tạo được tối đa {FreePlan.MaxWallets} ví. Cần gói Premium để tạo thêm.",
+                    $"The free plan allows up to {FreePlan.MaxWallets} wallets. You need Premium to create more."));
     }
 
     public async Task EnsureCanAddExpenseCategoryAsync(Guid customerId)
     {
         if (!await IsPremiumAsync(customerId))
-            throw new PlanLimitReachedException("Gói miễn phí không tự tạo được danh mục chi. Cần gói Premium.");
+            throw new PlanLimitReachedException(Lang.Pick(
+                "Gói miễn phí không tự tạo được danh mục chi. Cần gói Premium.",
+                "You can't create expense categories on the free plan. You need Premium."));
     }
 
     private async Task<bool> IsPremiumAsync(Guid customerId)

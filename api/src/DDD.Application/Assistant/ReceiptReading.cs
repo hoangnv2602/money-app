@@ -1,3 +1,4 @@
+using DDD.Localization;
 using System.Text.Json;
 using DDD.Categories;
 using DDD.Common;
@@ -42,7 +43,9 @@ public static class ReceiptReading
         var root = document.RootElement;
 
         if (!root.GetProperty("is_receipt").GetBoolean())
-            throw new ArgumentException("Không thấy hoá đơn trong ảnh này. Hãy chụp lại cho rõ, đủ cả phần tổng tiền.");
+            throw new ArgumentException(Lang.Pick(
+                "Không thấy hoá đơn trong ảnh này. Hãy chụp lại cho rõ, đủ cả phần tổng tiền.",
+                "No receipt found in this photo. Please take a clearer one that includes the total."));
 
         string? Text(string name) =>
             root.GetProperty(name) is { ValueKind: JsonValueKind.String } value

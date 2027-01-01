@@ -1,4 +1,5 @@
 using DDD.Common;
+using DDD.Localization;
 
 namespace DDD.Transactions;
 
@@ -33,8 +34,12 @@ public partial class TransactionService
 
     public async Task<TransactionCalendarDto> GetCalendarAsync(int month, int year, Guid? walletId = null)
     {
-        if (month is < 1 or > 12) throw new ArgumentException("Tháng phải nằm trong khoảng 1-12.");
-        if (year is < 2000 or > 2100) throw new ArgumentException("Năm phải nằm trong khoảng 2000-2100.");
+        if (month is < 1 or > 12) throw new ArgumentException(Lang.Pick(
+            "Tháng phải nằm trong khoảng 1-12.",
+            "Month must be between 1 and 12."));
+        if (year is < 2000 or > 2100) throw new ArgumentException(Lang.Pick(
+            "Năm phải nằm trong khoảng 2000-2100.",
+            "Year must be between 2000 and 2100."));
 
         var customerId = await ResolveScopeAsync(walletId);
         var currency = await ResolveCurrencyAsync(customerId, walletId);
@@ -82,11 +87,17 @@ public partial class TransactionService
         var customerId = await ResolveScopeAsync(request.WalletId);
 
         if (request.Keyword?.Trim().Length > MaxKeywordLength)
-            throw new ArgumentException($"Từ khoá không được dài quá {MaxKeywordLength} ký tự.");
+            throw new ArgumentException(Lang.Pick(
+                $"Từ khoá không được dài quá {MaxKeywordLength} ký tự.",
+                $"Search text can't be longer than {MaxKeywordLength} characters."));
         if (request.MinAmount > request.MaxAmount)
-            throw new ArgumentException("Số tiền từ phải nhỏ hơn hoặc bằng số tiền đến.");
+            throw new ArgumentException(Lang.Pick(
+                "Số tiền từ phải nhỏ hơn hoặc bằng số tiền đến.",
+                "The minimum amount can't be greater than the maximum amount."));
         if (request.EndDate < request.StartDate)
-            throw new ArgumentException("Ngày kết thúc phải từ ngày bắt đầu trở đi.");
+            throw new ArgumentException(Lang.Pick(
+                "Ngày kết thúc phải từ ngày bắt đầu trở đi.",
+                "End date can't be before the start date."));
 
         return new TransactionSearchFilter(customerId)
         {
@@ -109,6 +120,6 @@ public partial class TransactionService
         "expense" => [TransactionType.Expense],
         "debt" => [TransactionType.Debt, TransactionType.DebtOut],
         "transfer" => [TransactionType.TransferIn, TransactionType.TransferOut],
-        _ => throw new ArgumentException($"Loại giao dịch không hợp lệ: {type}.")
+        _ => throw new ArgumentException(Lang.Pick($"Loại giao dịch không hợp lệ: {type}.", $"Invalid transaction type: {type}."))
     };
 }

@@ -1,3 +1,5 @@
+using DDD.Localization;
+
 namespace DDD.Transactions;
 
 public partial class TransactionService
@@ -6,8 +8,8 @@ public partial class TransactionService
 
     public async Task<List<TransactionDto>> ExportAsync(Guid? walletId, DateTime? startDate, DateTime? endDate)
     {
-        if (startDate is { } start) EnsureHasTimeZone(start, "Ngày bắt đầu");
-        if (endDate is { } end) EnsureHasTimeZone(end, "Ngày kết thúc");
+        if (startDate is { } start) EnsureHasTimeZone(start, Lang.Pick("Ngày bắt đầu", "Start date"));
+        if (endDate is { } end) EnsureHasTimeZone(end, Lang.Pick("Ngày kết thúc", "End date"));
 
         var customerId = await ResolveScopeAsync(walletId);
         return await MapAsync(
@@ -17,12 +19,16 @@ public partial class TransactionService
     public async Task<int> ImportAsync(IReadOnlyList<CreateTransactionRequest> requests)
     {
         _guard.RequireCustomerId();
-        if (requests.Count == 0) throw new ArgumentException("File không có giao dịch nào để nhập.");
+        if (requests.Count == 0) throw new ArgumentException(Lang.Pick(
+            "File không có giao dịch nào để nhập.",
+            "The file has no transactions to import."));
         if (requests.Count > MaxImport)
-            throw new ArgumentException($"Mỗi lần nhập tối đa {MaxImport:N0} giao dịch. Hãy tách file nhỏ hơn.");
+            throw new ArgumentException(Lang.Pick(
+                $"Mỗi lần nhập tối đa {MaxImport:N0} giao dịch. Hãy tách file nhỏ hơn.",
+                $"You can import up to {MaxImport} transactions at a time. Please split the file."));
         if (requests.Any(r => r.Id is null || r.Id == Guid.Empty)
             || requests.Select(r => r.Id).Distinct().Count() != requests.Count)
-            throw new ArgumentException("Mỗi giao dịch phải có một mã riêng.");
+            throw new ArgumentException(Lang.Pick("Mỗi giao dịch phải có một mã riêng.", "Each transaction needs its own id."));
 
         // Một file dùng lại vài ví và vài chục danh mục, hỏi database theo từng dòng là hàng nghìn lượt.
         var wallets = new Dictionary<Guid, Wallets.Wallet>();

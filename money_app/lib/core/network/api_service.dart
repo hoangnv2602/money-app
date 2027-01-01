@@ -14,6 +14,7 @@ class ApiService {
     FlutterSecureStorage? secureStorage,
     Future<String> Function()? deviceId,
     Future<String?> Function()? timeZone,
+    String Function()? language,
   })  : _dio = dio,
         _secureStorage = secureStorage ?? const FlutterSecureStorage() {
     _dio.interceptors.add(InterceptorsWrapper(
@@ -23,6 +24,8 @@ class ApiService {
         // Server cắt ngày theo múi giờ này. Hỏi lại mỗi lần vì người dùng có thể vừa bay sang nước khác.
         final zone = await timeZone?.call();
         if (zone != null) options.headers['X-Time-Zone'] = zone;
+        // Câu báo lỗi, thông báo và email của server theo ngôn ngữ đang chọn trong app, không theo máy.
+        if (language != null) options.headers['Accept-Language'] = language();
         handler.next(options);
       },
       onResponse: _unwrapEnvelope,

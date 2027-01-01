@@ -41,7 +41,7 @@ phải lỗi 401, nên rất dễ đi tìm nhầm hướng.
 
 **Lỗi không bao giờ trả 200.** Middleware ánh xạ exception sang HTTP: `ArgumentException` → 400,
 `InvalidCredentialsException` → 401, `ForbiddenAccessException` → 403, `KeyNotFoundException` → 404.
-Thông điệp trong `error.message` viết tiếng Việt và hiển thị thẳng cho người dùng được.
+Thông điệp trong `error.message` theo ngôn ngữ của client và hiển thị thẳng cho người dùng được.
 
 ## Ba quy tắc về tiền, vi phạm là ra số sai
 
@@ -147,8 +147,15 @@ người dùng bấm ghi vào sổ. Đừng tự ghi hộ: ngân hàng báo cả
 
 ## Ngôn ngữ
 
-Chữ hiển thị cho người dùng (app, thông điệp lỗi từ API) viết **tiếng Việt**. Tên biến, tên class,
-tên endpoint viết tiếng Anh. Comment viết tiếng Việt, và chỉ viết khi giải thích **vì sao** — cái
+Chữ hiển thị cho người dùng (app, thông điệp lỗi, thông báo, email) luôn có **cả tiếng Việt lẫn tiếng Anh**; trang quản trị và
+email cho quản trị chỉ có tiếng Việt. Client gửi `Accept-Language` theo ngôn ngữ đang chọn. Bên API viết
+`Lang.Pick("câu tiếng Việt", "English text")`; gửi cho người khác người đang gọi thì bọc trong `Lang.Use(ngôn ngữ người nhận)`
+(`Customer.Language`, client báo lần gần nhất).
+
+Danh mục, gói có sẵn vẫn lưu và trả về bằng tên tiếng Việt vì client dùng tên làm khoá, chỉ dịch lúc hiện ra. Thêm hay đổi tên
+thì sửa cả ba bảng: `SystemNames` (api), `system_names.dart` (app), `systemNames.ts` (web).
+
+Tên biến, tên class, tên endpoint viết tiếng Anh. Comment viết tiếng Việt, và chỉ viết khi giải thích **vì sao** — cái
 "làm gì" thì đọc code là ra.
 
 ## Cảnh báo về `docs/`

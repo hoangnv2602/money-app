@@ -3,6 +3,7 @@ using DDD.Budgets;
 using DDD.Common;
 using DDD.Customers;
 using DDD.Devices;
+using DDD.Localization;
 using DDD.RecurringRules;
 using DDD.Reminders;
 using DDD.Transactions;
@@ -62,8 +63,8 @@ public class PushDispatchService : IPushDispatchService
 
             await SendToCustomerAsync(
                 reminder.CustomerId,
-                reminder.Title,
-                reminder.Message ?? string.Empty,
+                () => reminder.Title,
+                () => reminder.Message ?? string.Empty,
                 new Dictionary<string, string>
                 {
                     ["type"] = "reminder",
@@ -86,12 +87,19 @@ public class PushDispatchService : IPushDispatchService
         {
             cancellationToken.ThrowIfCancellationRequested();
 
+            var runDate = DayZone.Of(rule.Customer?.TimeZone).Local(rule.NextRunDate);
             await SendToCustomerAsync(
                 rule.CustomerId,
-                rule.IsBill ? "Hoá đơn sắp đến hạn" : "Giao dịch định kỳ sắp đến hạn",
-                rule.IsBill
-                    ? $"{rule.Description} đến hạn trả ngày {DayZone.Of(rule.Customer?.TimeZone).Local(rule.NextRunDate):dd/MM/yyyy}."
-                    : $"{rule.Description} sẽ tự động ghi nhận vào {DayZone.Of(rule.Customer?.TimeZone).Local(rule.NextRunDate):dd/MM/yyyy}.",
+                () => rule.IsBill
+                    ? Lang.Pick("Hoá đơn sắp đến hạn", "Bill due soon")
+                    : Lang.Pick("Giao dịch định kỳ sắp đến hạn", "Recurring transaction coming up"),
+                () => rule.IsBill
+                    ? Lang.Pick(
+                        $"{rule.Description} đến hạn trả ngày {Lang.Date(runDate)}.",
+                        $"{rule.Description} is due on {Lang.Date(runDate)}.")
+                    : Lang.Pick(
+                        $"{rule.Description} sẽ tự động ghi nhận vào {Lang.Date(runDate)}.",
+                        $"{rule.Description} will be recorded automatically on {Lang.Date(runDate)}."),
                 new Dictionary<string, string>
                 {
                     ["type"] = rule.IsBill ? "bill" : "recurring_rule",
@@ -173,8 +181,10 @@ public class PushDispatchService : IPushDispatchService
 
                 await SendToCustomerAsync(
                     wallet.CustomerId,
-                    $"{wallet.Name} sắp tới hạn trả",
-                    $"Hạn trả {date:dd/MM/yyyy}, đang nợ {PushMoney.Format(owed, wallet.Currency)}.",
+                    () => Lang.Pick($"{wallet.Name} sắp tới hạn trả", $"{wallet.Name} payment due soon"),
+                    () => Lang.Pick(
+                        $"Hạn trả {Lang.Date(date)}, đang nợ {PushMoney.Format(owed, wallet.Currency)}.",
+                        $"Due {Lang.Date(date)}, you owe {PushMoney.Format(owed, wallet.Currency)}."),
                     new Dictionary<string, string> { ["type"] = "credit_due", ["relatedId"] = wallet.Id.ToString() },
                     cancellationToken);
             }, "thẻ tín dụng");
@@ -220,8 +230,8 @@ public class PushDispatchService : IPushDispatchService
 
             await SendToCustomerAsync(
                 customerId,
-                BudgetAlertMessage.Title(budget),
-                BudgetAlertMessage.Body(budget, spent),
+                () => BudgetAlertMessage.Title(budget),
+                () => BudgetAlertMessage.Body(budget, spent),
                 new Dictionary<string, string> { ["type"] = "budget", ["relatedId"] = budget.Id.ToString() },
                 cancellationToken);
         }
@@ -250,8 +260,10 @@ public class PushDispatchService : IPushDispatchService
         {
             await SendToCustomerAsync(
                 wallet.CustomerId,
-                wallet.Name,
-                $"{share.Customer?.FullName ?? share.InvitedEmail} đã đồng ý dùng chung ví",
+                () => wallet.Name,
+                () => Lang.Pick(
+                    $"{share.Customer?.FullName ?? share.InvitedEmail} đã đồng ý dùng chung ví",
+                    $"{share.Customer?.FullName ?? share.InvitedEmail} accepted your wallet invitation"),
                 WalletData(wallet.Id),
                 cancellationToken);
             return;
@@ -263,8 +275,10 @@ public class PushDispatchService : IPushDispatchService
 
         await SendToCustomerAsync(
             invited.Id,
-            "Lời mời dùng chung ví",
-            $"{wallet.Customer?.FullName} mời bạn dùng chung ví {wallet.Name}",
+            () => Lang.Pick("Lời mời dùng chung ví", "Shared wallet invitation"),
+            () => Lang.Pick(
+                $"{wallet.Customer?.FullName} mời bạn dùng chung ví {wallet.Name}",
+                $"{wallet.Customer?.FullName} invited you to share the wallet {wallet.Name}"),
             new Dictionary<string, string> { ["type"] = "wallet_invitation", ["relatedId"] = share.Id.ToString() },
             cancellationToken);
     }
@@ -280,16 +294,17 @@ public class PushDispatchService : IPushDispatchService
         if (members.FirstOrDefault()?.Wallet is not { } wallet) return;
 
         var names = await _customerRepository.GetNamesAsync([actorId]);
-        var body = WalletActivityMessage.Build(
-            names.GetValueOrDefault(actorId, "Tài khoản đã xoá"), wallet.Currency, activities);
-        if (body is null) return;
+        if (Body() is null) return;
 
         var recipients = members.Select(s => s.CustomerId!.Value).Append(wallet.CustomerId)
             .Where(id => id != actorId)
             .Distinct();
 
         foreach (var recipient in recipients)
-            await SendToCustomerAsync(recipient, wallet.Name, body, WalletData(walletId), cancellationToken);
+            await SendToCustomerAsync(recipient, () => wallet.Name, () => Body()!, WalletData(walletId), cancellationToken);
+
+        string? Body() => WalletActivityMessage.Build(
+            names.GetValueOrDefault(actorId, TransactionCreators.DeletedAccountName), wallet.Currency, activities);
     }
 
     /// <summary>Báo các máy khác của chính người vừa ghi, để máy đang mở kéo dữ liệu về ngay.</summary>
@@ -305,18 +320,21 @@ public class PushDispatchService : IPushDispatchService
         var wallet = await _walletRepository.GetByIdAsync(changes[^1].WalletId);
         if (wallet is null) return;
 
-        var body = WalletActivityMessage.Build("Bạn", wallet.Currency, changes);
-        if (body is null) return;
+        if (Body() is null) return;
 
         var name = devices.FirstOrDefault(d => d.DeviceId == deviceId)?.DeviceName;
 
         await SendToDevicesAsync(
             customerId,
             others,
-            string.IsNullOrWhiteSpace(name) ? "Cập nhật từ máy khác" : $"Cập nhật từ {name}",
-            body,
+            () => string.IsNullOrWhiteSpace(name)
+                ? Lang.Pick("Cập nhật từ máy khác", "Updated from another device")
+                : Lang.Pick($"Cập nhật từ {name}", $"Updated from {name}"),
+            () => Body()!,
             new Dictionary<string, string> { ["type"] = "own_activity" },
             cancellationToken);
+
+        string? Body() => WalletActivityMessage.Build(Lang.Pick("Bạn", "You"), wallet.Currency, changes);
     }
 
     private static Dictionary<string, string> WalletData(Guid walletId) =>
@@ -324,8 +342,8 @@ public class PushDispatchService : IPushDispatchService
 
     private async Task SendToCustomerAsync(
         Guid customerId,
-        string title,
-        string body,
+        Func<string> title,
+        Func<string> body,
         IDictionary<string, string> data,
         CancellationToken cancellationToken)
         => await SendToDevicesAsync(
@@ -333,11 +351,12 @@ public class PushDispatchService : IPushDispatchService
             await _deviceRepository.GetActiveByCustomerIdAsync(customerId),
             title, body, data, cancellationToken);
 
+    /// <param name="title">Hàm chứ không phải chữ: gọi tới mới biết người nhận đọc tiếng gì.</param>
     private async Task SendToDevicesAsync(
         Guid customerId,
         IEnumerable<CustomerDevice> devices,
-        string title,
-        string body,
+        Func<string> title,
+        Func<string> body,
         IDictionary<string, string> data,
         CancellationToken cancellationToken)
     {
@@ -349,11 +368,11 @@ public class PushDispatchService : IPushDispatchService
         if (tokens.Count == 0)
         {
             _logger.LogDebug(
-                "Bỏ qua gửi push \"{Title}\" cho khách hàng {CustomerId}: không có thiết bị nào đăng ký nhận.",
-                title, customerId);
+                "Bỏ qua gửi push cho khách hàng {CustomerId}: không có thiết bị nào đăng ký nhận.", customerId);
             return;
         }
 
-        await _pushNotificationService.SendToDeviceTokensAsync(tokens, title, body, data, cancellationToken);
+        using var language = Lang.Use(await _customerRepository.GetLanguageAsync(customerId));
+        await _pushNotificationService.SendToDeviceTokensAsync(tokens, title(), body(), data, cancellationToken);
     }
 }

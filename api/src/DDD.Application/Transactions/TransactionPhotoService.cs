@@ -1,5 +1,6 @@
 using DDD.Abstractions.Infrastructure;
 using DDD.Common;
+using DDD.Localization;
 
 namespace DDD.Transactions;
 
@@ -32,11 +33,17 @@ public class TransactionPhotoService : ITransactionPhotoService
         if (transaction.PhotoIds.Contains(photoId)) return;
 
         if (transaction.PhotoIds.Count >= MaxPhotos)
-            throw new ArgumentException($"Mỗi giao dịch đính kèm được tối đa {MaxPhotos} ảnh.");
+            throw new ArgumentException(Lang.Pick(
+                $"Mỗi giao dịch đính kèm được tối đa {MaxPhotos} ảnh.",
+                $"Each transaction can have at most {MaxPhotos} photos."));
         if (content.Length > MaxBytes)
-            throw new ArgumentException($"Ảnh không được nặng quá {MaxBytes / 1024 / 1024} MB.");
+            throw new ArgumentException(Lang.Pick(
+                $"Ảnh không được nặng quá {MaxBytes / 1024 / 1024} MB.",
+                $"Photos can't be larger than {MaxBytes / 1024 / 1024} MB."));
         if (ImageContent.TypeOf(content) is null)
-            throw new ArgumentException("Chỉ nhận ảnh JPG, PNG hoặc WebP.");
+            throw new ArgumentException(Lang.Pick(
+                "Chỉ nhận ảnh JPG, PNG hoặc WebP.",
+                "Only JPG, PNG or WebP photos are supported."));
 
         // File trước, bản ghi sau: ngược lại mà hỏng giữa chừng thì giao dịch trỏ tới ảnh không có.
         await _storage.SaveAsync(transactionId, photoId, content, cancellationToken);
@@ -58,7 +65,7 @@ public class TransactionPhotoService : ITransactionPhotoService
 
         return content is not null && ImageContent.TypeOf(content) is { } type
             ? new TransactionPhotoDto(content, type)
-            : throw new KeyNotFoundException("Không tìm thấy ảnh.");
+            : throw new KeyNotFoundException(Lang.Pick("Không tìm thấy ảnh.", "Photo not found."));
     }
 
     public async Task DeleteAsync(
@@ -90,5 +97,7 @@ public class TransactionPhotoService : ITransactionPhotoService
     }
 
     private async Task<Transaction> RequireAsync(Guid id) =>
-        await _transactions.GetByIdAsync(id) ?? throw new KeyNotFoundException("Không tìm thấy giao dịch.");
+        await _transactions.GetByIdAsync(id) ?? throw new KeyNotFoundException(Lang.Pick(
+            "Không tìm thấy giao dịch.",
+            "Transaction not found."));
 }

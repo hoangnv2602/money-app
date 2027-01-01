@@ -2,6 +2,7 @@ using DDD.Abstractions;
 using DDD.Auth;
 using DDD.Common;
 using DDD.Exceptions;
+using DDD.Localization;
 using DDD.Subscriptions;
 
 namespace DDD.Devices;
@@ -40,7 +41,7 @@ public class CustomerDeviceService : ICustomerDeviceService
         Guid? revokeDeviceId = null)
     {
         if (string.IsNullOrWhiteSpace(device.DeviceId))
-            throw new ArgumentException("Thiếu thông tin thiết bị.");
+            throw new ArgumentException(Lang.Pick("Thiếu thông tin thiết bị.", "Device information is missing."));
 
         // Nhường chỗ trước khi đếm: người dùng đã chọn thiết bị muốn đăng xuất ở lần gọi
         // trước, và mật khẩu vừa được kiểm ở AuthService nên yêu cầu này là chính chủ.
@@ -113,11 +114,13 @@ public class CustomerDeviceService : ICustomerDeviceService
         var customerId = _guard.RequireCustomerId();
 
         if (string.IsNullOrWhiteSpace(request.DeviceId))
-            throw new ArgumentException("Thiếu thông tin thiết bị.");
+            throw new ArgumentException(Lang.Pick("Thiếu thông tin thiết bị.", "Device information is missing."));
 
         var device = await _deviceRepository.GetByDeviceIdAsync(customerId, request.DeviceId);
         if (device is null || !device.IsActive)
-            throw new KeyNotFoundException("Thiết bị này chưa được đăng ký hoặc đã bị đăng xuất.");
+            throw new KeyNotFoundException(Lang.Pick(
+                "Thiết bị này chưa được đăng ký hoặc đã bị đăng xuất.",
+                "This device isn't registered or has been logged out."));
 
         // Chuỗi rỗng nghĩa là "không nhận push nữa", khác với null của một request thiếu field.
         device.FcmToken = string.IsNullOrWhiteSpace(request.FcmToken) ? null : request.FcmToken;
@@ -132,7 +135,7 @@ public class CustomerDeviceService : ICustomerDeviceService
     private async Task RevokeForCustomerAsync(Guid customerId, Guid deviceId)
     {
         var device = await _deviceRepository.GetByIdAsync(deviceId)
-            ?? throw new KeyNotFoundException("Không tìm thấy thiết bị.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy thiết bị.", "Device not found."));
 
         // So tường minh chứ không dùng ResourceGuard.EnsureCustomer: hàm này còn được gọi
         // trong lúc đăng nhập, khi chưa có token nào để ICurrentUser đọc ra.

@@ -1,6 +1,7 @@
 using DDD.Abstractions;
 using DDD.Customers;
 using DDD.Exceptions;
+using DDD.Localization;
 
 namespace DDD.Auth;
 
@@ -46,9 +47,13 @@ public class EmailVerificationService : IEmailVerificationService
     private async Task<Customer> RequireMeAsync()
     {
         var customerId = _currentUser.CustomerId
-            ?? throw new ForbiddenAccessException("Chỉ tài khoản khách hàng mới cần xác minh email.");
+            ?? throw new ForbiddenAccessException(Lang.Pick(
+                "Chỉ tài khoản khách hàng mới cần xác minh email.",
+                "Only customer accounts need to verify their email."));
 
         return await _customerRepository.GetByIdAsync(customerId)
-            ?? throw new InvalidCredentialsException("Phiên đăng nhập không hợp lệ.");
+            ?? throw new InvalidCredentialsException(Lang.Pick(
+                "Phiên đăng nhập không hợp lệ.",
+                "Invalid session. Please log in again."));
     }
 }

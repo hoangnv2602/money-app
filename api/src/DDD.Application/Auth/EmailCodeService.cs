@@ -1,3 +1,4 @@
+using DDD.Localization;
 using System.Security.Cryptography;
 using DDD.Abstractions.Infrastructure;
 
@@ -41,13 +42,17 @@ public class EmailCodeService : IEmailCodeService
 
         var sameWindow = previous != null && previous.WindowStartedAt > now.AddDays(-1);
         if (sameWindow && previous!.SendCount >= MaxSendsPerDay)
-            throw new ArgumentException("Email này đã nhận quá nhiều mã hôm nay. Vui lòng thử lại vào ngày mai.");
+            throw new ArgumentException(Lang.Pick(
+                "Email này đã nhận quá nhiều mã hôm nay. Vui lòng thử lại vào ngày mai.",
+                "This email has received too many codes today. Please try again tomorrow."));
 
         var code = RandomNumberGenerator.GetInt32(1_000_000).ToString("D6");
 
         // Gửi trước, lưu sau: thư không đi được thì mã cũ vẫn dùng được và được xin lại ngay.
         if (!await _emailService.SendVerificationCodeEmailAsync(email, code, (int)Lifetime.TotalMinutes))
-            throw new InvalidOperationException("Chưa gửi được email. Vui lòng thử lại sau ít phút.");
+            throw new InvalidOperationException(Lang.Pick(
+                "Chưa gửi được email. Vui lòng thử lại sau ít phút.",
+                "Couldn't send the email. Please try again in a few minutes."));
 
         await _codeRepository.SaveAsync(new EmailVerificationCode
         {
@@ -72,10 +77,14 @@ public class EmailCodeService : IEmailCodeService
         var stored = await _codeRepository.GetAsync(key);
 
         if (stored == null || !await _codeRepository.TryUseAttemptAsync(key, MaxAttempts, DateTime.UtcNow))
-            throw new ArgumentException("Mã đã hết hạn hoặc nhập sai quá nhiều lần. Hãy xin mã mới.");
+            throw new ArgumentException(Lang.Pick(
+                "Mã đã hết hạn hoặc nhập sai quá nhiều lần. Hãy xin mã mới.",
+                "This code has expired or was entered wrong too many times. Please request a new one."));
 
         if (!_passwordHasher.Verify((code ?? string.Empty).Trim(), stored.CodeHash))
-            throw new ArgumentException("Mã không đúng. Hãy kiểm tra lại email mới nhất.");
+            throw new ArgumentException(Lang.Pick(
+                "Mã không đúng. Hãy kiểm tra lại email mới nhất.",
+                "Incorrect code. Please check the latest email."));
     }
 
     public Task ForgetAsync(string email) => _codeRepository.DeleteAsync(EmailVerificationCode.KeyOf(email));

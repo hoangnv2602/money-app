@@ -1,3 +1,4 @@
+using DDD.Localization;
 using System.Diagnostics;
 using DDD.Common;
 using DDD.HttpApi.Host.Middleware;
@@ -63,7 +64,7 @@ public class ApiResponseWrapperFilter : IResultFilter
         ValidationProblemDetails validation => new ApiError
         {
             Code = "VALIDATION_ERROR",
-            Message = "Dữ liệu không hợp lệ, hãy kiểm tra lại.",
+            Message = Lang.Pick("Dữ liệu không hợp lệ, hãy kiểm tra lại.", "Some information is invalid. Please check it again."),
             ValidationErrors = validation.Errors
         },
 
@@ -132,11 +133,15 @@ public class ApiResponseWrapperFilter : IResultFilter
 
     private static string DefaultMessageFor(int statusCode) => statusCode switch
     {
-        StatusCodes.Status400BadRequest => "Yêu cầu không hợp lệ.",
-        StatusCodes.Status401Unauthorized => "Bạn cần đăng nhập để tiếp tục.",
-        StatusCodes.Status403Forbidden => "Bạn không có quyền xem mục này.",
-        StatusCodes.Status404NotFound => "Không tìm thấy dữ liệu, có thể đã bị xoá.",
-        StatusCodes.Status409Conflict => "Dữ liệu vừa thay đổi, hãy tải lại rồi thử lại.",
-        _ => "Chưa thực hiện được yêu cầu, hãy thử lại."
+        StatusCodes.Status400BadRequest => Lang.Pick("Yêu cầu không hợp lệ.", "Invalid request."),
+        StatusCodes.Status401Unauthorized => Lang.Pick("Bạn cần đăng nhập để tiếp tục.", "Please log in to continue."),
+        StatusCodes.Status403Forbidden => Lang.Pick("Bạn không có quyền xem mục này.", "You don't have permission to view this."),
+        StatusCodes.Status404NotFound => Lang.Pick(
+            "Không tìm thấy dữ liệu, có thể đã bị xoá.",
+            "Not found. It may have been deleted."),
+        StatusCodes.Status409Conflict => Lang.Pick(
+            "Dữ liệu vừa thay đổi, hãy tải lại rồi thử lại.",
+            "This data has just changed. Please reload and try again."),
+        _ => Lang.Pick("Chưa thực hiện được yêu cầu, hãy thử lại.", "Couldn't complete the request. Please try again.")
     };
 }

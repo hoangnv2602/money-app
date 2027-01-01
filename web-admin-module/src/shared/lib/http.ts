@@ -40,6 +40,8 @@ class ApiClient {
       "Content-Type": "application/json",
       // Server cắt ngày theo múi giờ này.
       "X-Time-Zone": Intl.DateTimeFormat().resolvedOptions().timeZone,
+      // Trang quản trị chỉ có tiếng Việt, trong khi trình duyệt tự gửi ngôn ngữ của nó.
+      "Accept-Language": "vi",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     }
   }

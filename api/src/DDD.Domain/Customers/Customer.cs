@@ -45,6 +45,10 @@ public class Customer
     [MaxLength(64)]
     public string? TimeZone { get; set; }
 
+    /// <summary>"vi" hoặc "en", client báo lần gần nhất. Cho thông báo và email; null thì coi như tiếng Việt.</summary>
+    [MaxLength(8)]
+    public string? Language { get; set; }
+
     /// <summary>Lúc đồng ý gửi dữ liệu cho dịch vụ AI; null là chưa đồng ý hoặc đã rút lại.</summary>
     public DateTime? AiConsentAt { get; set; }
 

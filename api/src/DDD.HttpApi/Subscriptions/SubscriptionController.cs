@@ -1,5 +1,6 @@
 using DDD.Authorization;
 using DDD.HttpApi;
+using DDD.Localization;
 using DDD.Permissions;
 using Microsoft.AspNetCore.Mvc;
 
@@ -125,7 +126,7 @@ public class SubscriptionController : BaseApiController
         [FromQuery] string category = SubscriptionPlanCategories.App)
     {
         var active = await _subscriptionService.GetActiveSubscriptionAsync(CurrentCustomerId, category)
-            ?? throw new KeyNotFoundException("Không có gói nào đang hoạt động.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không có gói nào đang hoạt động.", "There's no active plan."));
 
         return Ok(await _subscriptionService.CancelSubscriptionAsync(active.Id));
     }

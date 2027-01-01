@@ -1,3 +1,4 @@
+using DDD.Localization;
 using System.Diagnostics;
 using System.Net;
 using System.Text.Json.Serialization;
@@ -116,7 +117,9 @@ public class ExceptionHandlingMiddleware
             return new ErrorResponse
             {
                 StatusCode = (int)HttpStatusCode.BadRequest,
-                Message = "Dữ liệu liên quan không còn hoặc đã bị xoá.",
+                Message = Lang.Pick(
+                    "Dữ liệu liên quan không còn hoặc đã bị xoá.",
+                    "Related data no longer exists or has been deleted."),
                 ErrorCode = "FOREIGN_KEY_VIOLATION",
                 TraceId = traceId,
                 Detail = _includeDetails ? exception.Message : null
@@ -128,7 +131,7 @@ public class ExceptionHandlingMiddleware
             return new ErrorResponse
             {
                 StatusCode = (int)HttpStatusCode.BadRequest,
-                Message = "Giá trị này đã có rồi.",
+                Message = Lang.Pick("Giá trị này đã có rồi.", "This value already exists."),
                 ErrorCode = "UNIQUE_CONSTRAINT_VIOLATION",
                 TraceId = traceId,
                 Detail = _includeDetails ? exception.Message : null
@@ -141,7 +144,9 @@ public class ExceptionHandlingMiddleware
             return new ErrorResponse
             {
                 StatusCode = (int)HttpStatusCode.BadRequest,
-                Message = "Dữ liệu không hợp lệ, hãy kiểm tra lại.",
+                Message = Lang.Pick(
+                    "Dữ liệu không hợp lệ, hãy kiểm tra lại.",
+                    "Some information is invalid. Please check it again."),
                 ErrorCode = "CONSTRAINT_VIOLATION",
                 TraceId = traceId,
                 Detail = _includeDetails ? exception.Message : null
@@ -152,7 +157,7 @@ public class ExceptionHandlingMiddleware
         return new ErrorResponse
         {
             StatusCode = (int)HttpStatusCode.BadRequest,
-            Message = "Không lưu được, hãy thử lại.",
+            Message = Lang.Pick("Không lưu được, hãy thử lại.", "Couldn't save. Please try again."),
             ErrorCode = "DB_UPDATE_FAILURE",
             TraceId = traceId,
             Detail = _includeDetails ? exception.Message : null
@@ -167,28 +172,30 @@ public class ExceptionHandlingMiddleware
             // 23503 - foreign_key_violation
             "23503" => (
                 HttpStatusCode.BadRequest,
-                "Dữ liệu liên quan không còn hoặc đã bị xoá.",
+                Lang.Pick("Dữ liệu liên quan không còn hoặc đã bị xoá.", "Related data no longer exists or has been deleted."),
                 "FOREIGN_KEY_VIOLATION"
             ),
 
             // 23505 - unique_violation
             "23505" => (
                 HttpStatusCode.BadRequest,
-                "Giá trị này đã có rồi, hãy dùng giá trị khác.",
+                Lang.Pick(
+                    "Giá trị này đã có rồi, hãy dùng giá trị khác.",
+                    "This value already exists. Please use a different one."),
                 "UNIQUE_VIOLATION"
             ),
 
             // 23502 - not_null_violation
             "23502" => (
                 HttpStatusCode.BadRequest,
-                "Còn thiếu thông tin bắt buộc.",
+                Lang.Pick("Còn thiếu thông tin bắt buộc.", "Some required information is missing."),
                 "NOT_NULL_VIOLATION"
             ),
 
             // 23P01 - exclusion_violation
             "23P01" => (
                 HttpStatusCode.BadRequest,
-                "Dữ liệu bị trùng với dữ liệu đã có.",
+                Lang.Pick("Dữ liệu bị trùng với dữ liệu đã có.", "This overlaps with existing data."),
                 "EXCLUSION_VIOLATION"
             ),
 
@@ -196,42 +203,44 @@ public class ExceptionHandlingMiddleware
             // Đây là lỗi dữ liệu gửi lên, không phải sự cố máy chủ, nên phải là 400.
             "22001" => (
                 HttpStatusCode.BadRequest,
-                "Nội dung nhập vào quá dài. Vui lòng rút ngắn lại.",
+                Lang.Pick("Nội dung nhập vào quá dài. Vui lòng rút ngắn lại.", "The text is too long. Please shorten it."),
                 "VALUE_TOO_LONG"
             ),
 
             // 23514 - check_violation
             "23514" => (
                 HttpStatusCode.BadRequest,
-                "Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.",
+                Lang.Pick("Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.", "Some information is invalid. Please check it again."),
                 "CHECK_VIOLATION"
             ),
 
             // 22003 - numeric_value_out_of_range
             "22003" => (
                 HttpStatusCode.BadRequest,
-                "Con số quá lớn hoặc quá nhỏ.",
+                Lang.Pick("Con số quá lớn hoặc quá nhỏ.", "The number is too large or too small."),
                 "NUMERIC_OUT_OF_RANGE"
             ),
 
             // 22021 - character_not_in_repertoire
             "22021" => (
                 HttpStatusCode.BadRequest,
-                "Nội dung có ký tự không đọc được.",
+                Lang.Pick("Nội dung có ký tự không đọc được.", "The text contains characters that can't be read."),
                 "INVALID_ENCODING"
             ),
 
             // Connection errors
             "08000" or "08003" or "08006" => (
                 HttpStatusCode.ServiceUnavailable,
-                "Máy chủ đang gián đoạn, hãy thử lại sau.",
+                Lang.Pick(
+                    "Máy chủ đang gián đoạn, hãy thử lại sau.",
+                    "The server is temporarily unavailable. Please try again later."),
                 "DB_CONNECTION_ERROR"
             ),
 
             // Default PostgreSQL error
             _ => (
                 HttpStatusCode.InternalServerError,
-                "Máy chủ gặp lỗi, hãy thử lại.",
+                Lang.Pick("Máy chủ gặp lỗi, hãy thử lại.", "Something went wrong on the server. Please try again."),
                 "DATABASE_ERROR"
             )
         };
@@ -287,7 +296,7 @@ public class ExceptionHandlingMiddleware
 
             UnauthorizedAccessException => (
                 HttpStatusCode.Unauthorized,
-                "Bạn cần đăng nhập để làm việc này.",
+                Lang.Pick("Bạn cần đăng nhập để làm việc này.", "Please log in to do this."),
                 "UNAUTHORIZED"
             ),
 
@@ -323,7 +332,7 @@ public class ExceptionHandlingMiddleware
 
             KeyNotFoundException => (
                 HttpStatusCode.NotFound,
-                "Không tìm thấy dữ liệu, có thể đã bị xoá.",
+                Lang.Pick("Không tìm thấy dữ liệu, có thể đã bị xoá.", "Not found. It may have been deleted."),
                 "NOT_FOUND"
             ),
 
@@ -335,20 +344,20 @@ public class ExceptionHandlingMiddleware
 
             NotImplementedException => (
                 HttpStatusCode.NotImplemented,
-                "Chức năng này chưa có.",
+                Lang.Pick("Chức năng này chưa có.", "This feature isn't available yet."),
                 "NOT_IMPLEMENTED"
             ),
 
             OperationCanceledException => (
                 HttpStatusCode.BadRequest,
-                "Yêu cầu đã bị huỷ.",
+                Lang.Pick("Yêu cầu đã bị huỷ.", "The request was cancelled."),
                 "REQUEST_CANCELLED"
             ),
 
             // Fallback for any other exception
             _ => (
                 HttpStatusCode.InternalServerError,
-                "Máy chủ gặp lỗi, hãy thử lại sau.",
+                Lang.Pick("Máy chủ gặp lỗi, hãy thử lại sau.", "Something went wrong on the server. Please try again later."),
                 "INTERNAL_ERROR"
             )
         };

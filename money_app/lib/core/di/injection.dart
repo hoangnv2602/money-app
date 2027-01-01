@@ -8,6 +8,7 @@ import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/app_constants.dart';
+import '../locale/app_text.dart';
 import '../locale/locale_cubit.dart';
 import '../push/push_notification_service.dart';
 import '../settings/theme_mode_cubit.dart';
@@ -164,6 +165,7 @@ Future<void> initializeDependencies() async {
       secureStorage: sl<FlutterSecureStorage>(),
       deviceId: () => sl<DeviceIdentity>().deviceId(),
       timeZone: deviceTimeZone,
+      language: () => appText.localeName,
     ),
   );
   sl.registerLazySingleton<ExchangeRateService>(() => ExchangeRateService(sl<ApiService>()));

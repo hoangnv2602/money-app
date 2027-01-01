@@ -1,4 +1,5 @@
 using DDD.Common;
+using DDD.Localization;
 using DDD.Subscriptions;
 using DDD.Transactions;
 using DDD.WalletShares;
@@ -99,19 +100,21 @@ public class WalletService : IWalletService
         _guard.EnsureCustomer(customerId);
 
         if (!Enum.IsDefined(typeof(WalletType), request.WalletType))
-            throw new ArgumentException($"Loại ví không hợp lệ: {request.WalletType}.");
+            throw new ArgumentException(Lang.Pick(
+                $"Loại ví không hợp lệ: {request.WalletType}.",
+                $"Invalid wallet type: {request.WalletType}."));
 
         EnsureNoteFits(request.Note);
 
         if (request.TargetAmount is { } newTarget && newTarget < 0)
-            throw new ArgumentException("Số tiền mục tiêu phải lớn hơn 0.");
+            throw new ArgumentException(Lang.Pick("Số tiền mục tiêu phải lớn hơn 0.", "Goal amount must be greater than 0."));
 
         if (request.TargetDate.HasValue)
-            EnsureHasTimeZone(request.TargetDate.Value, "Ngày kết thúc mục tiêu");
+            EnsureHasTimeZone(request.TargetDate.Value, Lang.Pick("Ngày kết thúc mục tiêu", "Goal end date"));
 
         var isCredit = request.WalletType == (int)WalletType.Credit;
         if (isCredit && request.CreditLimit is null)
-            throw new ArgumentException("Ví tín dụng phải có hạn mức.");
+            throw new ArgumentException(Lang.Pick("Ví tín dụng phải có hạn mức.", "A credit wallet needs a credit limit."));
 
         EnsureCreditFits(request.CreditLimit, request.StatementDay, request.PaymentDueDay);
 
@@ -163,7 +166,7 @@ public class WalletService : IWalletService
     public async Task<WalletDto> UpdateAsync(Guid id, UpdateWalletRequest request)
     {
         var wallet = await _walletRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Không tìm thấy ví.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy ví.", "Wallet not found."));
 
         _guard.EnsureCustomer(wallet.CustomerId);
 
@@ -190,7 +193,9 @@ public class WalletService : IWalletService
             else
             {
                 if (request.TargetAmount.Value < 0)
-                    throw new ArgumentException("Số tiền mục tiêu phải lớn hơn 0.");
+                    throw new ArgumentException(Lang.Pick(
+                        "Số tiền mục tiêu phải lớn hơn 0.",
+                        "Goal amount must be greater than 0."));
 
                 wallet.TargetAmount = request.TargetAmount.Value;
             }
@@ -204,7 +209,7 @@ public class WalletService : IWalletService
             }
             else
             {
-                EnsureHasTimeZone(request.TargetDate.Value, "Ngày kết thúc mục tiêu");
+                EnsureHasTimeZone(request.TargetDate.Value, Lang.Pick("Ngày kết thúc mục tiêu", "Goal end date"));
                 wallet.TargetDate = request.TargetDate.Value;
             }
         }
@@ -240,9 +245,15 @@ public class WalletService : IWalletService
 
     private static void EnsureCreditFits(decimal? limit, int? statementDay, int? dueDay)
     {
-        if (limit <= 0) throw new ArgumentException("Hạn mức tín dụng phải lớn hơn 0.");
-        if (statementDay is < 0 or > 31) throw new ArgumentException("Ngày sao kê phải từ 1 đến 31.");
-        if (dueDay is < 0 or > 31) throw new ArgumentException("Ngày đến hạn phải từ 1 đến 31.");
+        if (limit <= 0) throw new ArgumentException(Lang.Pick(
+            "Hạn mức tín dụng phải lớn hơn 0.",
+            "Credit limit must be greater than 0."));
+        if (statementDay is < 0 or > 31) throw new ArgumentException(Lang.Pick(
+            "Ngày sao kê phải từ 1 đến 31.",
+            "Statement day must be between 1 and 31."));
+        if (dueDay is < 0 or > 31) throw new ArgumentException(Lang.Pick(
+            "Ngày đến hạn phải từ 1 đến 31.",
+            "Due day must be between 1 and 31."));
     }
 
     private static int? DayOrNull(int? day) => day is > 0 ? day : null;
@@ -251,7 +262,9 @@ public class WalletService : IWalletService
     {
         var distinct = (ids ?? []).Distinct().ToList();
         if (distinct.Count > MaxHiddenCategories)
-            throw new ArgumentException("Danh sách danh mục bị tắt quá dài.");
+            throw new ArgumentException(Lang.Pick(
+                "Danh sách danh mục bị tắt quá dài.",
+                "The list of hidden categories is too long."));
         return distinct;
     }
 
@@ -262,7 +275,9 @@ public class WalletService : IWalletService
     private static void EnsureNoteFits(string? note)
     {
         if (note is { Length: > MaxNoteLength })
-            throw new ArgumentException($"Ghi chú không được dài quá {MaxNoteLength} ký tự.");
+            throw new ArgumentException(Lang.Pick(
+                $"Ghi chú không được dài quá {MaxNoteLength} ký tự.",
+                $"Notes can't be longer than {MaxNoteLength} characters."));
     }
 
     /// <summary>
@@ -272,7 +287,9 @@ public class WalletService : IWalletService
     private static void EnsureHasTimeZone(DateTime value, string field)
     {
         if (value.Kind == DateTimeKind.Unspecified)
-            throw new ArgumentException($"{field} phải kèm múi giờ, ví dụ 2026-08-22T10:00:00Z.");
+            throw new ArgumentException(Lang.Pick(
+                $"{field} phải kèm múi giờ, ví dụ 2026-08-22T10:00:00Z.",
+                $"{field} must include a time zone, for example 2026-08-22T10:00:00Z."));
     }
 
     /// <summary>
@@ -354,9 +371,9 @@ public class WalletService : IWalletService
 
     private static string GoalStatusName(GoalStatus status) => status switch
     {
-        GoalStatus.Completed => "Hoàn thành",
-        GoalStatus.Expired => "Quá hạn",
-        _ => "Đang thực hiện"
+        GoalStatus.Completed => Lang.Pick("Hoàn thành", "Completed"),
+        GoalStatus.Expired => Lang.Pick("Quá hạn", "Overdue"),
+        _ => Lang.Pick("Đang thực hiện", "In progress")
     };
 
     /// <summary>Chia đều phần còn thiếu cho số tháng còn lại, tối thiểu một tháng.</summary>

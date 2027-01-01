@@ -1,3 +1,5 @@
+using DDD.Localization;
+
 namespace DDD.RecurringRules;
 
 /// <summary>
@@ -25,12 +27,12 @@ public static class RecurrenceFrequencyExtensions
 
     public static string DisplayName(this RecurrenceFrequency frequency) => frequency switch
     {
-        RecurrenceFrequency.Daily => "Hàng ngày",
-        RecurrenceFrequency.Weekly => "Hàng tuần",
-        RecurrenceFrequency.BiWeekly => "Hai tuần một lần",
-        RecurrenceFrequency.Monthly => "Hàng tháng",
-        RecurrenceFrequency.Quarterly => "Hàng quý",
-        RecurrenceFrequency.Yearly => "Hàng năm",
-        _ => "Khác"
+        RecurrenceFrequency.Daily => Lang.Pick("Hàng ngày", "Daily"),
+        RecurrenceFrequency.Weekly => Lang.Pick("Hàng tuần", "Weekly"),
+        RecurrenceFrequency.BiWeekly => Lang.Pick("Hai tuần một lần", "Every two weeks"),
+        RecurrenceFrequency.Monthly => Lang.Pick("Hàng tháng", "Monthly"),
+        RecurrenceFrequency.Quarterly => Lang.Pick("Hàng quý", "Quarterly"),
+        RecurrenceFrequency.Yearly => Lang.Pick("Hàng năm", "Yearly"),
+        _ => Lang.Pick("Khác", "Other")
     };
 }

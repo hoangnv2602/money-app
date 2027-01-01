@@ -1,5 +1,6 @@
 using DDD.AdminUsers;
 using DDD.Common;
+using DDD.Localization;
 using DDD.Subscriptions;
 using DDD.Transactions;
 
@@ -87,7 +88,9 @@ public class CategoryService : ICategoryService
         _guard.EnsureAdmin();
 
         var group = await _categoryGroupRepository.GetByIdAsync(id);
-        if (group == null) throw new KeyNotFoundException("Không tìm thấy nhóm danh mục.");
+        if (group == null) throw new KeyNotFoundException(Lang.Pick(
+            "Không tìm thấy nhóm danh mục.",
+            "Category group not found."));
 
         if (request.Name != null) group.Name = request.Name;
         if (request.Color != null) group.Color = request.Color;
@@ -136,11 +139,15 @@ public class CategoryService : ICategoryService
         }
 
         if (!Enum.IsDefined(typeof(TransactionType), request.TransactionType))
-            throw new ArgumentException($"Loại giao dịch không hợp lệ: {request.TransactionType}.");
+            throw new ArgumentException(Lang.Pick(
+                $"Loại giao dịch không hợp lệ: {request.TransactionType}.",
+                $"Invalid transaction type: {request.TransactionType}."));
 
         var type = (TransactionType)request.TransactionType;
         if (!type.IsUserSelectable())
-            throw new ArgumentException("Danh mục chỉ dùng cho thu nhập, chi tiêu hoặc vay/nợ.");
+            throw new ArgumentException(Lang.Pick(
+                "Danh mục chỉ dùng cho thu nhập, chi tiêu hoặc vay/nợ.",
+                "Categories can only be used for income, expense or debt."));
 
         var name = RequireName(request.Name);
 
@@ -174,7 +181,7 @@ public class CategoryService : ICategoryService
     public async Task<CategoryDto> UpdateCategoryAsync(Guid id, UpdateCategoryRequest request)
     {
         var category = await _categoryRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Không tìm thấy danh mục.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy danh mục.", "Category not found."));
 
         EnsureCanModify(category);
 
@@ -190,7 +197,9 @@ public class CategoryService : ICategoryService
                 // vượt quá 2 cấp cho phép.
                 if (await _categoryRepository.HasChildrenAsync(category.Id))
                     throw new ArgumentException(
-                        "Danh mục này đang có danh mục con nên không thể trở thành danh mục con của nơi khác.");
+                        Lang.Pick(
+                            "Danh mục này đang có danh mục con nên không thể trở thành danh mục con của nơi khác.",
+                            "This category has subcategories, so it can't become a subcategory itself."));
 
                 await ValidateParentAsync(
                     request.ParentCategoryId, category.CategoryGroupId, category.TransactionType,
@@ -214,20 +223,24 @@ public class CategoryService : ICategoryService
     public async Task DeleteCategoryAsync(Guid id)
     {
         var category = await _categoryRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Không tìm thấy danh mục.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy danh mục.", "Category not found."));
 
         EnsureCanModify(category);
 
         // Xoá danh mục đang được tham chiếu sẽ làm hỏng lịch sử giao dịch; ẩn đi là đủ.
         if (await _categoryRepository.IsInUseAsync(id))
             throw new InvalidOperationException(
-                "Danh mục đang được dùng nên không xoá được. Bạn có thể ẩn danh mục này thay vì xoá.");
+                Lang.Pick(
+                    "Danh mục đang được dùng nên không xoá được. Bạn có thể ẩn danh mục này thay vì xoá.",
+                    "This category is in use and can't be deleted. You can hide it instead."));
 
         // Xoá danh mục cha mà còn con thì các con thành mồ côi, hiện lẫn vào cấp cao nhất
         // ngoài ý muốn — bắt xử lý con trước.
         if (await _categoryRepository.HasChildrenAsync(id))
             throw new InvalidOperationException(
-                "Danh mục đang có danh mục con nên không xoá được. Hãy xoá hoặc chuyển các danh mục con trước.");
+                Lang.Pick(
+                    "Danh mục đang có danh mục con nên không xoá được. Hãy xoá hoặc chuyển các danh mục con trước.",
+                    "This category has subcategories and can't be deleted. Delete or move them first."));
 
         await _categoryRepository.DeleteAsync(id);
     }
@@ -238,28 +251,40 @@ public class CategoryService : ICategoryService
     public async Task<CategoryDto> MergeCategoryAsync(Guid id, MergeCategoryRequest request)
     {
         var source = await _categoryRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Không tìm thấy danh mục cần gộp.");
+            ?? throw new KeyNotFoundException(Lang.Pick(
+                "Không tìm thấy danh mục cần gộp.",
+                "The category to merge was not found."));
 
         EnsureCanModify(source);
 
         if (request.TargetCategoryId == id)
-            throw new ArgumentException("Hãy chọn một danh mục khác để gộp vào.");
+            throw new ArgumentException(Lang.Pick(
+                "Hãy chọn một danh mục khác để gộp vào.",
+                "Please choose a different category to merge into."));
 
         var target = await _categoryRepository.GetByIdAsync(request.TargetCategoryId);
         if (target == null || !CanRead(target))
-            throw new ArgumentException("Không tìm thấy danh mục để gộp vào.");
+            throw new ArgumentException(Lang.Pick(
+                "Không tìm thấy danh mục để gộp vào.",
+                "The category to merge into was not found."));
 
         // Danh mục hệ thống là của mọi người, gộp vào danh mục riêng thì giao dịch của người
         // khác trỏ sang một danh mục họ không thấy.
         if (source.IsSystem && !target.IsSystem)
-            throw new ArgumentException("Danh mục hệ thống chỉ gộp được vào danh mục hệ thống khác.");
+            throw new ArgumentException(Lang.Pick(
+                "Danh mục hệ thống chỉ gộp được vào danh mục hệ thống khác.",
+                "Built-in categories can only be merged into other built-in categories."));
 
         if (target.TransactionType != source.TransactionType)
-            throw new ArgumentException("Chỉ gộp được hai danh mục cùng loại thu/chi.");
+            throw new ArgumentException(Lang.Pick(
+                "Chỉ gộp được hai danh mục cùng loại thu/chi.",
+                "Only categories of the same type can be merged."));
 
         if (target.ParentCategoryId != null && await _categoryRepository.HasChildrenAsync(id))
             throw new ArgumentException(
-                "Danh mục này có danh mục con nên chỉ gộp được vào danh mục cấp cao nhất.");
+                Lang.Pick(
+                    "Danh mục này có danh mục con nên chỉ gộp được vào danh mục cấp cao nhất.",
+                    "This category has subcategories, so it can only be merged into a top-level category."));
 
         await _categoryRepository.MergeAsync(source, target);
         return MapCategoryToDto(target);
@@ -275,28 +300,40 @@ public class CategoryService : ICategoryService
         if (parentCategoryId is not { } parentId || parentId == Guid.Empty) return;
 
         if (parentId == excludeCategoryId)
-            throw new ArgumentException("Danh mục không thể là cha của chính nó.");
+            throw new ArgumentException(Lang.Pick(
+                "Danh mục không thể là cha của chính nó.",
+                "A category can't be its own parent."));
 
         var parent = await _categoryRepository.GetByIdAsync(parentId);
         if (parent == null || !CanRead(parent))
-            throw new ArgumentException("Không tìm thấy danh mục cha.");
+            throw new ArgumentException(Lang.Pick("Không tìm thấy danh mục cha.", "Parent category not found."));
 
         if (parent.ParentCategoryId != null)
             throw new ArgumentException(
-                "Danh mục cha đã là danh mục con của một danh mục khác, chỉ lồng được tối đa 2 cấp.");
+                Lang.Pick(
+                    "Danh mục cha đã là danh mục con của một danh mục khác, chỉ lồng được tối đa 2 cấp.",
+                    "The parent category is already a subcategory. Only 2 levels are allowed."));
 
         if (parent.CategoryGroupId != categoryGroupId)
-            throw new ArgumentException("Danh mục con phải cùng nhóm với danh mục cha.");
+            throw new ArgumentException(Lang.Pick(
+                "Danh mục con phải cùng nhóm với danh mục cha.",
+                "A subcategory must be in the same group as its parent."));
 
         if (parent.TransactionType != type)
-            throw new ArgumentException("Danh mục con phải cùng loại thu/chi với danh mục cha.");
+            throw new ArgumentException(Lang.Pick(
+                "Danh mục con phải cùng loại thu/chi với danh mục cha.",
+                "A subcategory must be the same type as its parent."));
     }
 
     private static string RequireName(string? name)
     {
         var trimmed = name?.Trim();
-        if (string.IsNullOrEmpty(trimmed)) throw new ArgumentException("Tên danh mục không được để trống.");
-        if (trimmed.Length > 100) throw new ArgumentException("Tên danh mục tối đa 100 ký tự.");
+        if (string.IsNullOrEmpty(trimmed)) throw new ArgumentException(Lang.Pick(
+            "Tên danh mục không được để trống.",
+            "Category name can't be empty."));
+        if (trimmed.Length > 100) throw new ArgumentException(Lang.Pick(
+            "Tên danh mục tối đa 100 ký tự.",
+            "Category name can't be longer than 100 characters."));
         return trimmed;
     }
 

@@ -1,3 +1,5 @@
+using DDD.Localization;
+
 namespace DDD.Exceptions;
 
 /// <summary>
@@ -11,7 +13,7 @@ namespace DDD.Exceptions;
 public class InvalidCredentialsException : Exception
 {
     public InvalidCredentialsException()
-        : base("Email hoặc mật khẩu không đúng.")
+        : base(Lang.Pick("Email hoặc mật khẩu không đúng.", "Incorrect email or password."))
     {
     }
 

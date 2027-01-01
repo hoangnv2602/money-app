@@ -1,3 +1,4 @@
+using DDD.Localization;
 using System.Net.Mail;
 using DDD.Abstractions.Infrastructure;
 using DDD.Common;
@@ -53,15 +54,21 @@ public class WalletShareService : IWalletShareService
         var owner = await RequireVerifiedMeAsync();
 
         if (WalletShare.NormalizeEmail(owner.Email) == email)
-            throw new ArgumentException("Đây là email của bạn. Hãy nhập email của người muốn chia sẻ.");
+            throw new ArgumentException(Lang.Pick(
+                "Đây là email của bạn. Hãy nhập email của người muốn chia sẻ.",
+                "This is your own email. Enter the email of the person you want to share with."));
 
         var existing = await _shareRepository.GetByWalletAsync(walletId);
 
         if (existing.Any(s => s.InvitedEmail == email))
-            throw new ArgumentException("Email này đã có trong danh sách chia sẻ của ví.");
+            throw new ArgumentException(Lang.Pick(
+                "Email này đã có trong danh sách chia sẻ của ví.",
+                "This wallet is already shared with this email."));
 
         if (existing.Count >= MaxPeoplePerWallet)
-            throw new ArgumentException($"Mỗi ví chỉ chia sẻ được cho tối đa {MaxPeoplePerWallet} người.");
+            throw new ArgumentException(Lang.Pick(
+                $"Mỗi ví chỉ chia sẻ được cho tối đa {MaxPeoplePerWallet} người.",
+                $"Each wallet can be shared with up to {MaxPeoplePerWallet} people."));
 
         var wallet = await _guard.RequireViewableWalletAsync(walletId);
         var share = new WalletShare { WalletId = walletId, InvitedEmail = email, Permission = permission };
@@ -69,6 +76,7 @@ public class WalletShareService : IWalletShareService
         await _shareRepository.AddAsync(share);
         _walletActivity.EnqueueShare(share.Id);
 
+        // Viết theo ngôn ngữ của người mời: tra ngôn ngữ của người nhận là tra xem họ có tài khoản không.
         await _emailService.SendWalletInvitationEmailAsync(
             email, owner.FullName, wallet.Name, permission == WalletSharePermission.Write);
 
@@ -118,7 +126,9 @@ public class WalletShareService : IWalletShareService
         var share = await RequireShareAsync(shareId);
 
         if (!await IsInvitedAsync(share))
-            throw new ForbiddenAccessException("Lời mời này không gửi cho tài khoản của bạn.");
+            throw new ForbiddenAccessException(Lang.Pick(
+                "Lời mời này không gửi cho tài khoản của bạn.",
+                "This invitation wasn't sent to your account."));
 
         // Bấm hai lần, hoặc mạng chập chờn gửi lại, thì lần sau không làm gì thêm.
         if (share.AcceptedAt.HasValue) return;
@@ -132,18 +142,18 @@ public class WalletShareService : IWalletShareService
     public async Task LeaveAsync(Guid walletId)
     {
         var share = await _shareRepository.GetAcceptedAsync(walletId, _guard.RequireCustomerId())
-            ?? throw new KeyNotFoundException("Bạn không còn dùng chung ví này.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Bạn không còn dùng chung ví này.", "You no longer share this wallet."));
 
         await _shareRepository.DeleteAsync(share);
     }
 
     private async Task<WalletShare> RequireShareAsync(Guid shareId) =>
         await _shareRepository.GetByIdAsync(shareId)
-            ?? throw new KeyNotFoundException("Lời mời này không còn nữa.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Lời mời này không còn nữa.", "This invitation is no longer available."));
 
     private async Task<Customer> RequireMeAsync() =>
         await _customerRepository.GetByIdAsync(_guard.RequireCustomerId())
-            ?? throw new KeyNotFoundException("Không tìm thấy tài khoản.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy tài khoản.", "Account not found."));
 
     /// <summary>
     /// Lời mời gửi theo email, nên phải chắc người này giữ hộp thư đó: ai cũng đăng ký được
@@ -172,7 +182,9 @@ public class WalletShareService : IWalletShareService
         var email = WalletShare.NormalizeEmail(value ?? string.Empty);
 
         if (email.Length == 0)
-            throw new ArgumentException("Hãy nhập email của người muốn chia sẻ.");
+            throw new ArgumentException(Lang.Pick(
+                "Hãy nhập email của người muốn chia sẻ.",
+                "Enter the email of the person you want to share with."));
 
         // So lại Address: MailAddress nhận cả "Tên <a@b.com>", lưu nguyên chuỗi đó thì
         // không bao giờ khớp với email tài khoản nào.
@@ -181,7 +193,7 @@ public class WalletShareService : IWalletShareService
             || parsed.Address != email
             || !parsed.Host.Contains('.'))
         {
-            throw new ArgumentException("Email không hợp lệ.");
+            throw new ArgumentException(Lang.Pick("Email không hợp lệ.", "Invalid email address."));
         }
 
         return email;
@@ -190,7 +202,7 @@ public class WalletShareService : IWalletShareService
     private static WalletSharePermission ParsePermission(int value) =>
         Enum.IsDefined(typeof(WalletSharePermission), value)
             ? (WalletSharePermission)value
-            : throw new ArgumentException("Quyền chia sẻ không hợp lệ.");
+            : throw new ArgumentException(Lang.Pick("Quyền chia sẻ không hợp lệ.", "Invalid sharing permission."));
 
     private static WalletShareDto MapToDto(WalletShare share) => new()
     {

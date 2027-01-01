@@ -93,6 +93,14 @@ public class CustomerRepository : ICustomerRepository
             .Where(c => c.Id == id && c.TimeZone != timeZone)
             .ExecuteUpdateAsync(s => s.SetProperty(c => c.TimeZone, timeZone));
 
+    public async Task<string?> GetLanguageAsync(Guid id) =>
+        await _context.Customers.Where(c => c.Id == id).Select(c => c.Language).FirstOrDefaultAsync();
+
+    public async Task SetLanguageAsync(Guid id, string language) =>
+        await _context.Customers
+            .Where(c => c.Id == id && c.Language != language)
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.Language, language));
+
     public async Task MarkEmailVerifiedAsync(Guid id) =>
         await _context.Customers
             .Where(c => c.Id == id)

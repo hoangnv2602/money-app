@@ -52,12 +52,12 @@ ra khỏi payload.
 ## Lỗi: chỉ có một kiểu, và thông điệp hiện thẳng cho người dùng được
 
 `ApiService` quy mọi `DioException` về `AppException` (`core/errors/app_exception.dart`), lấy
-`error.message` tiếng Việt mà API trả sẵn trong lớp vỏ. Cubit emit `AppException.from(e).message`,
+`error.message` mà API trả sẵn trong lớp vỏ. Cubit emit `AppException.from(e).message`,
 **không emit `e.toString()`** — làm vậy là đẩy `DioException [bad response]: ...` ra thẳng màn hình
 người dùng, đúng như trước đây.
 
-Không có mạng, quá thời gian chờ, hay 4xx/5xx không kèm body thì `AppException` tự chọn câu tiếng
-Việt tương ứng theo mã HTTP.
+Không có mạng, quá thời gian chờ, hay 4xx/5xx không kèm body thì `AppException` tự chọn câu
+tương ứng theo mã HTTP.
 
 ## Lệnh
 

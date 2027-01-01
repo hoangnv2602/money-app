@@ -1,4 +1,5 @@
 using DDD.Common;
+using DDD.Localization;
 
 namespace DDD.Subscriptions;
 
@@ -79,7 +80,7 @@ public class SubscriptionService : ISubscriptionService
         _guard.EnsureAdmin();
 
         var plan = await _planRepository.GetByIdAsync(id);
-        if (plan == null) throw new InvalidOperationException("Không tìm thấy gói đăng ký.");
+        if (plan == null) throw new InvalidOperationException(Lang.Pick("Không tìm thấy gói đăng ký.", "Plan not found."));
 
         if (request.Name != null) plan.Name = request.Name;
         if (request.Description != null) plan.Description = request.Description;
@@ -100,19 +101,27 @@ public class SubscriptionService : ISubscriptionService
 
     private static void EnsureSellable(SubscriptionPlan plan)
     {
-        if (plan.Price < 0) throw new ArgumentException("Giá gói không được âm.");
+        if (plan.Price < 0) throw new ArgumentException(Lang.Pick("Giá gói không được âm.", "Plan price can't be negative."));
         // Khách trả theo giá khuyến mãi: để cao hơn giá gốc thì hạ giá gốc mà khách vẫn bị thu giá cũ.
         if (plan.DiscountedPrice is { } sale && (sale <= 0 || sale >= plan.Price))
-            throw new ArgumentException("Giá khuyến mãi phải lớn hơn 0 và thấp hơn giá gốc.");
-        if (plan.DurationDays < 1) throw new ArgumentException("Thời hạn gói phải từ 1 ngày.");
-        if (plan.MaxDevices is < 1 or > 50) throw new ArgumentException("Số thiết bị phải từ 1 đến 50.");
+            throw new ArgumentException(Lang.Pick(
+                "Giá khuyến mãi phải lớn hơn 0 và thấp hơn giá gốc.",
+                "The sale price must be greater than 0 and lower than the regular price."));
+        if (plan.DurationDays < 1) throw new ArgumentException(Lang.Pick(
+            "Thời hạn gói phải từ 1 ngày.",
+            "Plan duration must be at least 1 day."));
+        if (plan.MaxDevices is < 1 or > 50) throw new ArgumentException(Lang.Pick(
+            "Số thiết bị phải từ 1 đến 50.",
+            "Number of devices must be between 1 and 50."));
     }
 
     public async Task DeletePlanAsync(Guid id)
     {
         _guard.EnsureAdmin();
         if (await _planRepository.IsUsedAsync(id))
-            throw new InvalidOperationException("Gói này đã có người mua nên không xoá được. Hãy tắt gói để ngừng bán.");
+            throw new InvalidOperationException(Lang.Pick(
+                "Gói này đã có người mua nên không xoá được. Hãy tắt gói để ngừng bán.",
+                "This plan has been purchased and can't be deleted. Turn it off to stop selling it."));
         await _planRepository.DeleteAsync(id);
     }
 
@@ -120,7 +129,9 @@ public class SubscriptionService : ISubscriptionService
     {
         // Chưa nối cổng thanh toán nào: PaymentId do client gửi lên không ai xác minh, nhận
         // là cho không gói trả phí. Mở lại khi đã kiểm được giao dịch với bên thu tiền.
-        throw new InvalidOperationException("Gói nâng cấp sắp ra mắt, hiện chưa đăng ký được.");
+        throw new InvalidOperationException(Lang.Pick(
+            "Gói nâng cấp sắp ra mắt, hiện chưa đăng ký được.",
+            "Paid plans are coming soon and aren't available yet."));
     }
 
     public async Task<SubscriptionDto> CreateSubscriptionAsync(CreateSubscriptionRequest request)
@@ -129,7 +140,7 @@ public class SubscriptionService : ISubscriptionService
         _guard.EnsureAdmin();
 
         var plan = await _planRepository.GetByIdAsync(request.SubscriptionPlanId);
-        if (plan == null) throw new InvalidOperationException("Không tìm thấy gói đăng ký.");
+        if (plan == null) throw new InvalidOperationException(Lang.Pick("Không tìm thấy gói đăng ký.", "Plan not found."));
 
         var subscription = new Subscription
         {
@@ -150,7 +161,9 @@ public class SubscriptionService : ISubscriptionService
     public async Task<SubscriptionDto> CancelSubscriptionAsync(Guid id)
     {
         var subscription = await _subscriptionRepository.GetByIdAsync(id);
-        if (subscription == null) throw new InvalidOperationException("Không tìm thấy lượt đăng ký gói.");
+        if (subscription == null) throw new InvalidOperationException(Lang.Pick(
+            "Không tìm thấy lượt đăng ký gói.",
+            "Subscription not found."));
 
         _guard.EnsureCustomer(subscription.CustomerId);
 

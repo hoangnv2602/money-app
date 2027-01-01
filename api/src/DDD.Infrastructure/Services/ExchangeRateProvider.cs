@@ -1,3 +1,4 @@
+using DDD.Localization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using DDD.Abstractions.Infrastructure;
@@ -41,7 +42,9 @@ public class ExchangeRateProvider : ICurrencyRateProvider
         var rates = await GetRatesForBaseAsync(fromCode, cancellationToken);
 
         if (!rates.TryGetValue(toCode, out var rate))
-            throw new InvalidOperationException($"Không tìm thấy tỉ giá cho {toCode}.");
+            throw new InvalidOperationException(Lang.Pick(
+                $"Không tìm thấy tỉ giá cho {toCode}.",
+                $"No exchange rate found for {toCode}."));
 
         return rate;
     }
@@ -64,7 +67,9 @@ public class ExchangeRateProvider : ICurrencyRateProvider
                 stream, JsonOptions, cancellationToken);
 
             if (payload is not { Result: "success", Rates: not null })
-                throw new InvalidOperationException("Không lấy được tỉ giá lúc này, vui lòng thử lại.");
+                throw new InvalidOperationException(Lang.Pick(
+                    "Không lấy được tỉ giá lúc này, vui lòng thử lại.",
+                    "Couldn't get exchange rates right now. Please try again."));
 
             _cache.Set(cacheKey, payload.Rates, CacheTtl);
             return payload.Rates;
@@ -72,12 +77,16 @@ public class ExchangeRateProvider : ICurrencyRateProvider
         catch (HttpRequestException ex)
         {
             _logger.LogError(ex, "Gọi API tỉ giá thất bại cho loại tiền gốc {BaseCode}", baseCode);
-            throw new InvalidOperationException("Không lấy được tỉ giá lúc này, vui lòng thử lại.", ex);
+            throw new InvalidOperationException(Lang.Pick(
+                "Không lấy được tỉ giá lúc này, vui lòng thử lại.",
+                "Couldn't get exchange rates right now. Please try again."), ex);
         }
         catch (JsonException ex)
         {
             _logger.LogError(ex, "Phân tích JSON tỉ giá thất bại cho loại tiền gốc {BaseCode}", baseCode);
-            throw new InvalidOperationException("Không lấy được tỉ giá lúc này, vui lòng thử lại.", ex);
+            throw new InvalidOperationException(Lang.Pick(
+                "Không lấy được tỉ giá lúc này, vui lòng thử lại.",
+                "Couldn't get exchange rates right now. Please try again."), ex);
         }
     }
 

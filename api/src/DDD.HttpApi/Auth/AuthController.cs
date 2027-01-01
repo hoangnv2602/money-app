@@ -1,4 +1,5 @@
 using DDD.Customers;
+using DDD.Localization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -107,7 +108,9 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
     {
         await _authService.ForgotPasswordAsync(request.Email);
-        return Ok(new { message = "Nếu email tồn tại, hướng dẫn đặt lại mật khẩu đã được gửi." });
+        return Ok(new { message = Lang.Pick(
+            "Nếu email tồn tại, hướng dẫn đặt lại mật khẩu đã được gửi.",
+            "If the email exists, password reset instructions have been sent.") });
     }
 
     /// <summary>Đặt mật khẩu mới bằng token nhận qua email.</summary>
@@ -116,7 +119,7 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
     {
         await _authService.ResetPasswordAsync(request.Token, request.NewPassword);
-        return Ok(new { message = "Đặt lại mật khẩu thành công." });
+        return Ok(new { message = Lang.Pick("Đặt lại mật khẩu thành công.", "Your password has been reset.") });
     }
 
     /// <summary>Gửi mã xác minh tới email của chính người đang đăng nhập.</summary>

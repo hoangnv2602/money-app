@@ -1,3 +1,5 @@
+using DDD.Localization;
+
 namespace DDD.Budgets;
 
 /// <summary>
@@ -26,11 +28,11 @@ public static class BudgetPeriodTypeExtensions
 {
     public static string DisplayName(this BudgetPeriodType type) => type switch
     {
-        BudgetPeriodType.Week => "Tuần",
-        BudgetPeriodType.Month => "Tháng",
-        BudgetPeriodType.Quarter => "Quý",
-        BudgetPeriodType.Year => "Năm",
-        BudgetPeriodType.Custom => "Tuỳ chỉnh",
-        _ => "Khác"
+        BudgetPeriodType.Week => Lang.Pick("Tuần", "Week"),
+        BudgetPeriodType.Month => Lang.Pick("Tháng", "Month"),
+        BudgetPeriodType.Quarter => Lang.Pick("Quý", "Quarter"),
+        BudgetPeriodType.Year => Lang.Pick("Năm", "Year"),
+        BudgetPeriodType.Custom => Lang.Pick("Tuỳ chỉnh", "Custom"),
+        _ => Lang.Pick("Khác", "Other")
     };
 }

@@ -46,6 +46,8 @@ public class SyncService : ISyncService
         // App gọi vào đây mỗi phút, nên người dùng đi nước khác là việc chạy nền theo kịp ngay.
         if (_guard.ReportedTimeZone is { Length: > 0 } timeZone)
             await _customerRepository.SetTimeZoneAsync(customerId, timeZone);
+        if (_guard.ReportedLanguage is { Length: > 0 } language)
+            await _customerRepository.SetLanguageAsync(customerId, language);
 
         // Chốt mốc trước khi đọc: đọc xong mới lấy giờ thì những bản ghi được ghi trong
         // lúc đang đọc sẽ nằm dưới mốc trả về và không bao giờ được gửi xuống nữa.

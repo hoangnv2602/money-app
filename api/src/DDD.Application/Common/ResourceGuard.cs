@@ -2,6 +2,7 @@ using DDD.Abstractions;
 using DDD.AdminUsers;
 using DDD.Customers;
 using DDD.Exceptions;
+using DDD.Localization;
 using DDD.Transactions;
 using DDD.Wallets;
 using DDD.WalletShares;
@@ -32,7 +33,9 @@ public class ResourceGuard
     public Guid RequireCustomerId()
     {
         return _currentUser.CustomerId
-            ?? throw new ForbiddenAccessException("Chức năng này chỉ dành cho tài khoản người dùng.");
+            ?? throw new ForbiddenAccessException(Lang.Pick(
+                "Chức năng này chỉ dành cho tài khoản người dùng.",
+                "This feature is only for customer accounts."));
     }
 
     /// <summary>Người đang xem; null với admin.</summary>
@@ -47,6 +50,9 @@ public class ResourceGuard
     /// <summary>Null khi client không gửi; khác với <see cref="Zone"/>, không tự đoán.</summary>
     public string? ReportedTimeZone => _currentUser.TimeZone;
 
+    /// <summary>Null khi client không gửi.</summary>
+    public string? ReportedLanguage => _currentUser.Language;
+
     public bool IsAdmin => _currentUser.IsAdmin;
 
     /// <summary>
@@ -59,7 +65,7 @@ public class ResourceGuard
     public void EnsureAdmin()
     {
         if (!_currentUser.IsAdmin)
-            throw new ForbiddenAccessException("Việc này cần tài khoản quản trị.");
+            throw new ForbiddenAccessException(Lang.Pick("Việc này cần tài khoản quản trị.", "This needs an admin account."));
     }
 
     public void EnsureCustomer(Guid customerId)
@@ -79,7 +85,7 @@ public class ResourceGuard
         if (_currentUser.IsAdmin) return;
 
         var wallet = await _walletRepository.GetByIdAsync(walletId)
-            ?? throw new KeyNotFoundException("Không tìm thấy ví.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy ví.", "Wallet not found."));
 
         if (wallet.CustomerId != _currentUser.CustomerId)
             throw new ForbiddenAccessException();
@@ -100,7 +106,9 @@ public class ResourceGuard
         return permission switch
         {
             WalletSharePermission.Write => wallet,
-            WalletSharePermission.View => throw new ForbiddenAccessException("Bạn chỉ được xem ví này."),
+            WalletSharePermission.View => throw new ForbiddenAccessException(Lang.Pick(
+                "Bạn chỉ được xem ví này.",
+                "You can only view this wallet.")),
             _ => throw new ForbiddenAccessException()
         };
     }
@@ -114,7 +122,9 @@ public class ResourceGuard
         var wallet = await RequireWritableWalletAsync(transaction.WalletId);
 
         if (!Owns(wallet) && (transaction.CreatedByCustomerId ?? wallet.CustomerId) != ViewerId)
-            throw new ForbiddenAccessException("Bạn chỉ sửa, xoá được giao dịch do chính mình ghi.");
+            throw new ForbiddenAccessException(Lang.Pick(
+                "Bạn chỉ sửa, xoá được giao dịch do chính mình ghi.",
+                "You can only edit or delete transactions you recorded."));
 
         return wallet;
     }
@@ -124,7 +134,7 @@ public class ResourceGuard
     private async Task<(Wallet, WalletSharePermission?)> LoadAccessAsync(Guid walletId)
     {
         var wallet = await _walletRepository.GetByIdAsync(walletId)
-            ?? throw new KeyNotFoundException("Không tìm thấy ví.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy ví.", "Wallet not found."));
 
         if (Owns(wallet)) return (wallet, WalletSharePermission.Write);
         if (_currentUser.CustomerId is not { } viewerId) return (wallet, null);

@@ -1,4 +1,5 @@
 using DDD.Abstractions.Infrastructure;
+using DDD.Localization;
 
 namespace DDD.ExchangeRates;
 
@@ -14,7 +15,7 @@ public class ExchangeRateService : IExchangeRateService
     public async Task<ExchangeRateDto> GetRateAsync(string from, string to)
     {
         if (string.IsNullOrWhiteSpace(from) || string.IsNullOrWhiteSpace(to))
-            throw new ArgumentException("Thiếu loại tiền cần quy đổi.");
+            throw new ArgumentException(Lang.Pick("Thiếu loại tiền cần quy đổi.", "Please choose the currencies to convert."));
 
         var fromCode = from.Trim().ToUpperInvariant();
         var toCode = to.Trim().ToUpperInvariant();

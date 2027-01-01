@@ -1,3 +1,4 @@
+using DDD.Localization;
 using System.Security.Cryptography;
 using DDD.Abstractions;
 using DDD.Abstractions.Infrastructure;
@@ -66,17 +67,21 @@ public class PaymentService : IPaymentService
     public async Task<TransferOrderDto> CreateOrderAsync(Guid customerId, CreateTransferOrderRequest request)
     {
         if (await _payments.GetBankAccountAsync() is not { IsEnabled: true })
-            throw new InvalidOperationException("Hiện chưa nhận thanh toán bằng chuyển khoản.");
+            throw new InvalidOperationException(Lang.Pick(
+                "Hiện chưa nhận thanh toán bằng chuyển khoản.",
+                "Bank transfer payments aren't available right now."));
 
         var plan = await _plans.GetByIdAsync(request.SubscriptionPlanId);
         var amount = plan?.DiscountedPrice ?? plan?.Price ?? 0;
         // Gói liên kết ngân hàng chưa có tính năng nào để dùng, bán là thu tiền không.
         if (plan is not { IsActive: true, Category: SubscriptionPlanCategories.App } || amount <= 0)
-            throw new InvalidOperationException("Gói này hiện không bán.");
+            throw new InvalidOperationException(Lang.Pick("Gói này hiện không bán.", "This plan isn't for sale right now."));
 
         var latest = await _payments.GetLatestOrderAsync(customerId);
         if (latest?.Status == TransferOrderStatus.Reported)
-            throw new InvalidOperationException("Bạn đang có một đơn chờ xác nhận. Vui lòng đợi xử lý xong.");
+            throw new InvalidOperationException(Lang.Pick(
+                "Bạn đang có một đơn chờ xác nhận. Vui lòng đợi xử lý xong.",
+                "You already have an order waiting for confirmation. Please wait until it's processed."));
 
         if (latest?.Status == TransferOrderStatus.Pending)
         {
@@ -103,7 +108,7 @@ public class PaymentService : IPaymentService
     {
         var order = await _payments.GetOrderAsync(orderId);
         if (order == null || order.CustomerId != customerId)
-            throw new KeyNotFoundException("Không tìm thấy đơn.");
+            throw new KeyNotFoundException(Lang.Pick("Không tìm thấy đơn.", "Order not found."));
 
         // Bấm hai lần hoặc quản trị vừa xác nhận xong thì giữ nguyên trạng thái đang có.
         if (await _payments.TryMoveAsync(
@@ -129,18 +134,20 @@ public class PaymentService : IPaymentService
         var number = request.AccountNumber.Replace(" ", "");
         // Có ngân hàng cho dùng tên làm số tài khoản, nên nhận cả chữ.
         if (number.Length is < 4 or > 30 || !number.All(char.IsAsciiLetterOrDigit))
-            throw new ArgumentException("Số tài khoản phải từ 4 đến 30 chữ số hoặc chữ cái.");
+            throw new ArgumentException(Lang.Pick(
+                "Số tài khoản phải từ 4 đến 30 chữ số hoặc chữ cái.",
+                "Account number must be 4 to 30 letters or digits."));
 
         var bankBin = string.IsNullOrWhiteSpace(request.BankBin) ? null : request.BankBin.Trim();
         if (bankBin != null && (bankBin.Length != 6 || !bankBin.All(char.IsAsciiDigit)))
-            throw new ArgumentException("Mã ngân hàng phải gồm đúng 6 chữ số.");
+            throw new ArgumentException(Lang.Pick("Mã ngân hàng phải gồm đúng 6 chữ số.", "Bank code must be exactly 6 digits."));
 
         var account = new BankAccount
         {
             BankBin = bankBin,
-            BankName = Require(request.BankName, "tên ngân hàng"),
+            BankName = Require(request.BankName, Lang.Pick("tên ngân hàng", "the bank name")),
             AccountNumber = number,
-            AccountName = Require(request.AccountName, "tên chủ tài khoản"),
+            AccountName = Require(request.AccountName, Lang.Pick("tên chủ tài khoản", "the account holder name")),
             IsEnabled = request.IsEnabled,
             UpdatedAt = DateTime.UtcNow,
             UpdatedBy = _currentUser.UserId
@@ -181,11 +188,15 @@ public class PaymentService : IPaymentService
             Status = "Active"
         }, now, _currentUser.UserId);
 
-        if (!opened) throw new InvalidOperationException("Đơn này đã được xác nhận trước đó.");
+        if (!opened) throw new InvalidOperationException(Lang.Pick(
+            "Đơn này đã được xác nhận trước đó.",
+            "This order has already been confirmed."));
 
         if (order.Customer is { } customer)
         {
             var lastDay = DayZone.Of(customer.TimeZone).Today(from.AddDays(plan.DurationDays));
+            // Người bấm là quản trị, người đọc thư là khách.
+            using var language = Lang.Use(customer.Language);
             _ = _email.SendPlanActivatedEmailAsync(
                 customer.Email, new PlanActivatedEmail(plan.Name, order.Amount, order.Code, lastDay));
         }
@@ -204,6 +215,8 @@ public class PaymentService : IPaymentService
             order.Customer?.FullName ?? string.Empty, order.Customer?.Email ?? string.Empty,
             order.SubscriptionPlan?.Name ?? string.Empty, order.Amount, order.Code, reviewUrl);
 
+        // Người bấm là khách, người đọc thư là quản trị.
+        using var language = Lang.Use(Lang.Vietnamese);
         foreach (var to in await _admins.GetEmailsWithPermissionAsync(PermissionDefinitions.Payments.Confirm))
             _ = _email.SendTransferReportedEmailAsync(to, email);
     }
@@ -215,20 +228,26 @@ public class PaymentService : IPaymentService
         if (!await _payments.TryMoveAsync(
                 orderId, [TransferOrderStatus.Pending, TransferOrderStatus.Reported],
                 TransferOrderStatus.Rejected, DateTime.UtcNow, _currentUser.UserId))
-            throw new InvalidOperationException("Đơn này đã được xử lý trước đó.");
+            throw new InvalidOperationException(Lang.Pick(
+                "Đơn này đã được xử lý trước đó.",
+                "This order has already been processed."));
         return MapOrderForAdmin((await _payments.GetOrderAsync(orderId))!);
     }
 
     private async Task<TransferOrder> RequireOrderAsync(Guid id)
     {
         _guard.EnsureAdmin();
-        return await _payments.GetOrderAsync(id) ?? throw new KeyNotFoundException("Không tìm thấy đơn.");
+        return await _payments.GetOrderAsync(id) ?? throw new KeyNotFoundException(Lang.Pick(
+            "Không tìm thấy đơn.",
+            "Order not found."));
     }
 
     private static string Require(string value, string what)
     {
         var text = value.Trim();
-        if (text.Length is 0 or > 100) throw new ArgumentException($"Nhập {what}, tối đa 100 ký tự.");
+        if (text.Length is 0 or > 100) throw new ArgumentException(Lang.Pick(
+            $"Nhập {what}, tối đa 100 ký tự.",
+            $"Enter {what}, up to 100 characters."));
         return text;
     }
 

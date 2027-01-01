@@ -1,3 +1,5 @@
+using DDD.Localization;
+
 namespace DDD.Transactions;
 
 /// <summary>
@@ -71,14 +73,16 @@ public static class TransactionTypeExtensions
 
     public static string DisplayName(this TransactionType type) => type switch
     {
-        TransactionType.Income => "Thu nhập",
-        TransactionType.Expense => "Chi tiêu",
-        TransactionType.Debt => "Vay/Nợ",
-        TransactionType.TransferOut => "Chuyển đi",
-        TransactionType.TransferIn => "Nhận về",
-        TransactionType.DebtOut => "Vay/Nợ",
-        TransactionType.AdjustmentIncrease or TransactionType.AdjustmentDecrease => "Điều chỉnh số dư",
-        _ => "Khác"
+        TransactionType.Income => Lang.Pick("Thu nhập", "Income"),
+        TransactionType.Expense => Lang.Pick("Chi tiêu", "Expense"),
+        TransactionType.Debt => Lang.Pick("Vay/Nợ", "Debt"),
+        TransactionType.TransferOut => Lang.Pick("Chuyển đi", "Transfer out"),
+        TransactionType.TransferIn => Lang.Pick("Nhận về", "Transfer in"),
+        TransactionType.DebtOut => Lang.Pick("Vay/Nợ", "Debt"),
+        TransactionType.AdjustmentIncrease or TransactionType.AdjustmentDecrease => Lang.Pick(
+            "Điều chỉnh số dư",
+            "Balance adjustment"),
+        _ => Lang.Pick("Khác", "Other")
     };
 
     /// <summary>Giá trị hợp lệ khi người dùng tự nhập một giao dịch thường, có chọn danh mục.</summary>

@@ -1,4 +1,5 @@
 using DDD.Devices;
+using DDD.Localization;
 
 namespace DDD.Exceptions;
 
@@ -16,8 +17,9 @@ public class DeviceLimitReachedException : Exception
     public IReadOnlyList<CustomerDeviceDto> Devices { get; }
 
     public DeviceLimitReachedException(int maxDevices, IReadOnlyList<CustomerDeviceDto> devices)
-        : base($"Gói của bạn cho phép {maxDevices} thiết bị. " +
-               "Hãy đăng xuất một thiết bị rồi thử lại.")
+        : base(Lang.Pick(
+            $"Gói của bạn cho phép {maxDevices} thiết bị. Hãy đăng xuất một thiết bị rồi thử lại.",
+            $"Your plan allows {maxDevices} devices. Log out of one device and try again."))
     {
         MaxDevices = maxDevices;
         Devices = devices;

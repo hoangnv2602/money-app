@@ -1,5 +1,6 @@
 using DDD.Categories;
 using DDD.Common;
+using DDD.Localization;
 
 namespace DDD.Transactions;
 
@@ -70,9 +71,11 @@ public partial class TransactionService
     {
         var dates = request.Dates;
         if (dates.Count is < 2 or > MaxCashFlowPeriods + 1)
-            throw new ArgumentException($"Chỉ xem được từ 1 đến {MaxCashFlowPeriods} kỳ một lần.");
+            throw new ArgumentException(Lang.Pick(
+                $"Chỉ xem được từ 1 đến {MaxCashFlowPeriods} kỳ một lần.",
+                $"You can only view 1 to {MaxCashFlowPeriods} periods at a time."));
         if (dates.Zip(dates.Skip(1)).Any(pair => pair.First >= pair.Second))
-            throw new ArgumentException("Các mốc thời gian phải tăng dần.");
+            throw new ArgumentException(Lang.Pick("Các mốc thời gian phải tăng dần.", "The dates must be in increasing order."));
         EnsureReportRange(dates[0], dates[^1]);
 
         var customerId = await ResolveScopeAsync(request.WalletId);
@@ -113,11 +116,13 @@ public partial class TransactionService
     private static void EnsureReportRange(DateOnly from, DateOnly to)
     {
         if (from.Year < 2000 || to.Year > 2100)
-            throw new ArgumentException("Năm phải nằm trong khoảng 2000-2100.");
+            throw new ArgumentException(Lang.Pick("Năm phải nằm trong khoảng 2000-2100.", "Year must be between 2000 and 2100."));
         if (to < from)
-            throw new ArgumentException("Ngày kết thúc phải từ ngày bắt đầu trở đi.");
+            throw new ArgumentException(Lang.Pick(
+                "Ngày kết thúc phải từ ngày bắt đầu trở đi.",
+                "End date can't be before the start date."));
         if (to.DayNumber - from.DayNumber > MaxReportDays)
-            throw new ArgumentException("Khoảng thời gian quá dài.");
+            throw new ArgumentException(Lang.Pick("Khoảng thời gian quá dài.", "The date range is too long."));
     }
 
     /// <summary>Kỳ đang diễn ra thì đếm tới hôm nay; kỳ đã qua, hoặc chưa tới, thì trọn kỳ.</summary>
@@ -141,7 +146,9 @@ public partial class TransactionService
             return new ReportCategoryDto
             {
                 CategoryId = id,
-                Name = category?.Name ?? (id == null ? "Không có danh mục" : "Danh mục đã xoá"),
+                Name = category?.Name ?? (id == null ? Lang.Pick(
+                    "Không có danh mục",
+                    "No category") : Lang.Pick("Danh mục đã xoá", "Deleted category")),
                 Icon = category?.Icon,
                 Color = category?.Color,
                 Amount = amount,

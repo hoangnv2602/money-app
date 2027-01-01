@@ -1,3 +1,5 @@
+using DDD.Localization;
+
 namespace DDD.Exceptions;
 
 /// <summary>
@@ -7,7 +9,9 @@ namespace DDD.Exceptions;
 public class EmailNotVerifiedException : Exception
 {
     public EmailNotVerifiedException()
-        : base("Hãy xác minh email của bạn trước khi dùng tính năng chia sẻ ví.")
+        : base(Lang.Pick(
+            "Hãy xác minh email của bạn trước khi dùng tính năng chia sẻ ví.",
+            "Please verify your email before using wallet sharing."))
     {
     }
 }

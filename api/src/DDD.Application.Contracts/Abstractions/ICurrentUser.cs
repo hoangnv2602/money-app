@@ -31,4 +31,7 @@ public interface ICurrentUser
 
     /// <summary>Múi giờ máy đang gọi, tên IANA; null khi client không gửi hoặc gửi tên lạ.</summary>
     string? TimeZone { get; }
+
+    /// <summary>"vi" hoặc "en" theo Accept-Language; null khi client không gửi.</summary>
+    string? Language { get; }
 }

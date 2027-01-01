@@ -1,3 +1,4 @@
+using DDD.Localization;
 using System.Net.Mail;
 using System.Security.Cryptography;
 using DDD.Abstractions.Infrastructure;
@@ -160,7 +161,9 @@ public class AuthService : IAuthService
         var payload = await _googleAuthVerifier.VerifyAsync(request.IdToken);
 
         if (!payload.EmailVerified)
-            throw new InvalidCredentialsException("Email Google chưa được xác thực.");
+            throw new InvalidCredentialsException(Lang.Pick(
+                "Email Google chưa được xác thực.",
+                "This Google email hasn't been verified."));
 
         var customer = await _customerRepository.GetByEmailAsync(payload.Email);
 
@@ -200,7 +203,7 @@ public class AuthService : IAuthService
         }
         else if (!customer.IsActive)
         {
-            throw new ForbiddenAccessException("Tài khoản đã bị khoá.");
+            throw new ForbiddenAccessException(Lang.Pick("Tài khoản đã bị khoá.", "This account has been locked."));
         }
         else if (!customer.EmailVerified)
         {
@@ -261,7 +264,9 @@ public class AuthService : IAuthService
     {
         if (await _customerRepository.GetByEmailAsync(email) != null)
             throw new InvalidOperationException(
-                "Email này đã có tài khoản. Nếu đây là email của bạn, hãy dùng Quên mật khẩu để vào.");
+                Lang.Pick(
+                    "Email này đã có tài khoản. Nếu đây là email của bạn, hãy dùng Quên mật khẩu để vào.",
+                    "This email already has an account. If it's yours, use Forgot password to get in."));
     }
 
     private static string ValidateEmail(string? value)
@@ -274,7 +279,7 @@ public class AuthService : IAuthService
             && parsed.Address == email
             && parsed.Host.Contains('.')
                 ? email
-                : throw new ArgumentException("Email không hợp lệ.");
+                : throw new ArgumentException(Lang.Pick("Email không hợp lệ.", "Invalid email address."));
     }
 
     /// <summary>
@@ -290,11 +295,17 @@ public class AuthService : IAuthService
         var phoneNumber = request.PhoneNumber?.Trim();
 
         if (fullName.Length is 0 or > 100)
-            throw new ArgumentException("Họ tên phải có từ 1 đến 100 ký tự.");
+            throw new ArgumentException(Lang.Pick(
+                "Họ tên phải có từ 1 đến 100 ký tự.",
+                "Full name must be 1 to 100 characters."));
         if (string.IsNullOrWhiteSpace(password) || password.Length < 6)
-            throw new ArgumentException("Mật khẩu phải có ít nhất 6 ký tự.");
+            throw new ArgumentException(Lang.Pick(
+                "Mật khẩu phải có ít nhất 6 ký tự.",
+                "Password must be at least 6 characters."));
         if (phoneNumber?.Length > 20)
-            throw new ArgumentException("Số điện thoại không được dài quá 20 ký tự.");
+            throw new ArgumentException(Lang.Pick(
+                "Số điện thoại không được dài quá 20 ký tự.",
+                "Phone number can't be longer than 20 characters."));
 
         var device = RequireDevice(request.Device);
 
@@ -369,7 +380,7 @@ public class AuthService : IAuthService
     /// </summary>
     private static DeviceRegistrationDto RequireDevice(DeviceRegistrationDto? device)
         => device is null || string.IsNullOrWhiteSpace(device.DeviceId)
-            ? throw new ArgumentException("Thiếu thông tin thiết bị.")
+            ? throw new ArgumentException(Lang.Pick("Thiếu thông tin thiết bị.", "Device information is missing."))
             : device;
 
     /// <summary>
@@ -381,17 +392,23 @@ public class AuthService : IAuthService
         // Open only for the very first admin; after that it takes an admin to create an admin.
         var existingAdmins = await _adminRepository.GetAllAsync(page: 1, pageSize: 1);
         if (existingAdmins.Total > 0 && !_currentUser.IsAdmin)
-            throw new ForbiddenAccessException("Chỉ quản trị viên mới tạo được tài khoản quản trị.");
+            throw new ForbiddenAccessException(Lang.Pick(
+                "Chỉ quản trị viên mới tạo được tài khoản quản trị.",
+                "Only administrators can create admin accounts."));
 
         // Check if email already exists in admins
         var existingAdmin = await _adminRepository.GetByEmailAsync(email);
         if (existingAdmin != null)
-            throw new InvalidOperationException("Email này đã là tài khoản quản trị.");
+            throw new InvalidOperationException(Lang.Pick(
+                "Email này đã là tài khoản quản trị.",
+                "This email already belongs to an admin account."));
 
         // Also check if email exists in customers (optional - you may want to prevent same email across tables)
         var existingCustomer = await _customerRepository.GetByEmailAsync(email);
         if (existingCustomer != null)
-            throw new InvalidOperationException("Email này đã là tài khoản khách hàng.");
+            throw new InvalidOperationException(Lang.Pick(
+                "Email này đã là tài khoản khách hàng.",
+                "This email already belongs to a customer account."));
 
         // Validate role exists if provided
         Guid? validatedRoleId = null;
@@ -437,10 +454,14 @@ public class AuthService : IAuthService
     {
         var token = await _refreshTokenRepository.GetByTokenHashAsync(HashToken(refreshToken));
         if (token == null || !token.IsUsable(DateTime.UtcNow))
-            throw new InvalidCredentialsException("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
+            throw new InvalidCredentialsException(Lang.Pick(
+                "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.",
+                "Your session has expired. Please log in again."));
 
         var customer = await _customerRepository.GetByIdAsync(token.CustomerId)
-            ?? throw new InvalidCredentialsException("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
+            ?? throw new InvalidCredentialsException(Lang.Pick(
+                "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.",
+                "Your session has expired. Please log in again."));
 
         // Rotate: the presented token is burned and replaced.
         token.RevokedAt = DateTime.UtcNow;
@@ -474,16 +495,20 @@ public class AuthService : IAuthService
     public async Task<CurrentUserDto> GetCurrentUserAsync()
     {
         var userId = _currentUser.UserId
-            ?? throw new InvalidCredentialsException("Phiên đăng nhập không hợp lệ.");
+            ?? throw new InvalidCredentialsException(Lang.Pick(
+                "Phiên đăng nhập không hợp lệ.",
+                "Invalid session. Please log in again."));
 
         if (_currentUser.IsAdmin)
         {
             var admin = await _adminRepository.GetByIdAsync(userId)
-                ?? throw new InvalidCredentialsException("Phiên đăng nhập không hợp lệ.");
+                ?? throw new InvalidCredentialsException(Lang.Pick(
+                    "Phiên đăng nhập không hợp lệ.",
+                    "Invalid session. Please log in again."));
 
             // Tài khoản bị khoá sau khi token đã phát hành thì phiên phải chết theo.
             if (!admin.IsActive)
-                throw new ForbiddenAccessException("Tài khoản đã bị khoá.");
+                throw new ForbiddenAccessException(Lang.Pick("Tài khoản đã bị khoá.", "This account has been locked."));
 
             return new CurrentUserDto
             {
@@ -501,10 +526,12 @@ public class AuthService : IAuthService
         }
 
         var customer = await _customerRepository.GetByIdAsync(userId)
-            ?? throw new InvalidCredentialsException("Phiên đăng nhập không hợp lệ.");
+            ?? throw new InvalidCredentialsException(Lang.Pick(
+                "Phiên đăng nhập không hợp lệ.",
+                "Invalid session. Please log in again."));
 
         if (!customer.IsActive)
-            throw new ForbiddenAccessException("Tài khoản đã bị khoá.");
+            throw new ForbiddenAccessException(Lang.Pick("Tài khoản đã bị khoá.", "This account has been locked."));
 
         return new CurrentUserDto
         {
@@ -529,7 +556,9 @@ public class AuthService : IAuthService
     public async Task<CurrentUserDto> UpdateProfileAsync(UpdateCustomerRequest request)
     {
         var customerId = _currentUser.CustomerId
-            ?? throw new ForbiddenAccessException("Chỉ tài khoản khách hàng mới sửa được hồ sơ này.");
+            ?? throw new ForbiddenAccessException(Lang.Pick(
+                "Chỉ tài khoản khách hàng mới sửa được hồ sơ này.",
+                "Only customer accounts can edit this profile."));
 
         var updated = await _customerService.UpdateAsync(customerId, request);
 
@@ -591,21 +620,31 @@ public class AuthService : IAuthService
     public async Task ChangePasswordAsync(string currentPassword, string newPassword, bool logoutAllDevices)
     {
         if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 6)
-            throw new ArgumentException("Mật khẩu mới phải có ít nhất 6 ký tự.", nameof(newPassword));
+            throw new ArgumentException(Lang.Pick(
+                "Mật khẩu mới phải có ít nhất 6 ký tự.",
+                "New password must be at least 6 characters."), nameof(newPassword));
 
         if (currentPassword == newPassword)
-            throw new ArgumentException("Mật khẩu mới phải khác mật khẩu hiện tại.");
+            throw new ArgumentException(Lang.Pick(
+                "Mật khẩu mới phải khác mật khẩu hiện tại.",
+                "New password must be different from the current one."));
 
         var userId = _currentUser.UserId
-            ?? throw new InvalidCredentialsException("Phiên đăng nhập không hợp lệ.");
+            ?? throw new InvalidCredentialsException(Lang.Pick(
+                "Phiên đăng nhập không hợp lệ.",
+                "Invalid session. Please log in again."));
 
         if (_currentUser.IsAdmin)
         {
             var admin = await _adminRepository.GetByIdAsync(userId)
-                ?? throw new InvalidCredentialsException("Phiên đăng nhập không hợp lệ.");
+                ?? throw new InvalidCredentialsException(Lang.Pick(
+                    "Phiên đăng nhập không hợp lệ.",
+                    "Invalid session. Please log in again."));
 
             if (!_passwordHasher.Verify(currentPassword, admin.PasswordHash))
-                throw new InvalidCredentialsException("Mật khẩu hiện tại không đúng.");
+                throw new InvalidCredentialsException(Lang.Pick(
+                    "Mật khẩu hiện tại không đúng.",
+                    "Current password is incorrect."));
 
             admin.PasswordHash = _passwordHasher.Hash(newPassword);
             admin.UpdatedAt = DateTime.UtcNow;
@@ -614,10 +653,12 @@ public class AuthService : IAuthService
         }
 
         var customer = await _customerRepository.GetByIdAsync(userId)
-            ?? throw new InvalidCredentialsException("Phiên đăng nhập không hợp lệ.");
+            ?? throw new InvalidCredentialsException(Lang.Pick(
+                "Phiên đăng nhập không hợp lệ.",
+                "Invalid session. Please log in again."));
 
         if (!_passwordHasher.Verify(currentPassword, customer.PasswordHash))
-            throw new InvalidCredentialsException("Mật khẩu hiện tại không đúng.");
+            throw new InvalidCredentialsException(Lang.Pick("Mật khẩu hiện tại không đúng.", "Current password is incorrect."));
 
         customer.PasswordHash = _passwordHasher.Hash(newPassword);
         customer.UpdatedAt = DateTime.UtcNow;
@@ -633,10 +674,14 @@ public class AuthService : IAuthService
     public async Task DeleteAccountAsync(DeleteAccountRequest request)
     {
         var customerId = _currentUser.CustomerId
-            ?? throw new ForbiddenAccessException("Chỉ tài khoản khách hàng mới tự xoá được tài khoản.");
+            ?? throw new ForbiddenAccessException(Lang.Pick(
+                "Chỉ tài khoản khách hàng mới tự xoá được tài khoản.",
+                "Only customer accounts can delete themselves."));
 
         var customer = await _customerRepository.GetByIdAsync(customerId)
-            ?? throw new InvalidCredentialsException("Phiên đăng nhập không hợp lệ.");
+            ?? throw new InvalidCredentialsException(Lang.Pick(
+                "Phiên đăng nhập không hợp lệ.",
+                "Invalid session. Please log in again."));
 
         if (!string.IsNullOrWhiteSpace(request.GoogleIdToken))
         {
@@ -644,14 +689,16 @@ public class AuthService : IAuthService
 
             if (!payload.EmailVerified
                 || !string.Equals(payload.Email, customer.Email, StringComparison.OrdinalIgnoreCase))
-                throw new ArgumentException("Tài khoản Google vừa chọn không khớp với tài khoản đang đăng nhập.");
+                throw new ArgumentException(Lang.Pick(
+                    "Tài khoản Google vừa chọn không khớp với tài khoản đang đăng nhập.",
+                    "The Google account you chose doesn't match the one you're logged in with."));
         }
         // Sai mật khẩu ở đây là 400 chứ không phải 401: phiên vẫn hợp lệ, trả 401 thì app
         // tưởng token hết hạn, đi làm mới phiên rồi gửi lại yêu cầu xoá lần nữa.
         else if (string.IsNullOrEmpty(request.Password)
             || !_passwordHasher.Verify(request.Password, customer.PasswordHash))
         {
-            throw new ArgumentException("Mật khẩu không đúng.");
+            throw new ArgumentException(Lang.Pick("Mật khẩu không đúng.", "Incorrect password."));
         }
 
         await _customerRepository.DeleteAsync(customer.Id);
@@ -705,13 +752,17 @@ public class AuthService : IAuthService
     public async Task ResetPasswordAsync(string token, string newPassword)
     {
         if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 6)
-            throw new ArgumentException("Mật khẩu mới phải có ít nhất 6 ký tự.", nameof(newPassword));
+            throw new ArgumentException(Lang.Pick(
+                "Mật khẩu mới phải có ít nhất 6 ký tự.",
+                "New password must be at least 6 characters."), nameof(newPassword));
 
         var resetToken = await _passwordResetTokenRepository.GetByTokenHashAsync(HashToken(token));
 
         var now = DateTime.UtcNow;
         if (resetToken == null || !resetToken.IsUsable(now))
-            throw new InvalidOperationException("Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.");
+            throw new InvalidOperationException(Lang.Pick(
+                "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.",
+                "This password reset link is invalid or has expired."));
 
         var passwordHash = _passwordHasher.Hash(newPassword);
 
@@ -719,7 +770,9 @@ public class AuthService : IAuthService
         if (resetToken.UserType == AccountType.Admin)
         {
             var admin = await _adminRepository.GetByEmailAsync(resetToken.Email)
-                ?? throw new InvalidOperationException("Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.");
+                ?? throw new InvalidOperationException(Lang.Pick(
+                    "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.",
+                    "This password reset link is invalid or has expired."));
 
             admin.PasswordHash = passwordHash;
             await _adminRepository.UpdateAsync(admin);
@@ -727,7 +780,9 @@ public class AuthService : IAuthService
         else
         {
             var customer = await _customerRepository.GetByEmailAsync(resetToken.Email)
-                ?? throw new InvalidOperationException("Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.");
+                ?? throw new InvalidOperationException(Lang.Pick(
+                    "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.",
+                    "This password reset link is invalid or has expired."));
 
             customer.PasswordHash = passwordHash;
             // Bấm được liên kết trong thư tức là giữ hộp thư đó.
@@ -755,9 +810,11 @@ public class AuthService : IAuthService
     /// </summary>
     private async Task<string> IssueRefreshTokenAsync(Guid customerId, Guid? customerDeviceId)
     {
-        // Mọi lối đăng nhập đều qua đây. Bản web không đồng bộ như app nên đây là chỗ duy nhất biết múi giờ của họ.
+        // Mọi lối đăng nhập đều qua đây. Bản web không đồng bộ như app nên đây là chỗ duy nhất biết múi giờ và ngôn ngữ của họ.
         if (_currentUser.TimeZone is { Length: > 0 } timeZone)
             await _customerRepository.SetTimeZoneAsync(customerId, timeZone);
+        if (_currentUser.Language is { Length: > 0 } language)
+            await _customerRepository.SetLanguageAsync(customerId, language);
 
         var rawToken = GenerateUrlSafeToken();
 

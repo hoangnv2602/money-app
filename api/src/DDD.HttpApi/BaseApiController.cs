@@ -1,5 +1,6 @@
 using DDD.Abstractions;
 using DDD.Exceptions;
+using DDD.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -20,5 +21,7 @@ public abstract class BaseApiController : ControllerBase
     /// <summary>Customer id of the caller; throws 403 for admin tokens.</summary>
     protected Guid CurrentCustomerId =>
         CurrentUser.CustomerId
-        ?? throw new ForbiddenAccessException("Chức năng này chỉ dành cho tài khoản người dùng.");
+        ?? throw new ForbiddenAccessException(Lang.Pick(
+            "Chức năng này chỉ dành cho tài khoản người dùng.",
+            "This feature is only for customer accounts."));
 }

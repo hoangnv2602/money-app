@@ -3,6 +3,7 @@ using DDD.Common;
 using DDD.Customers;
 using DDD.Events;
 using DDD.Exceptions;
+using DDD.Localization;
 using DDD.Notifications;
 using DDD.RecurringRules;
 using DDD.Wallets;
@@ -62,7 +63,9 @@ public partial class TransactionService : ITransactionService
         await _guard.RequireViewableWalletAsync(walletId);
 
         if (endDate < startDate)
-            throw new ArgumentException("endDate phải lớn hơn hoặc bằng startDate.");
+            throw new ArgumentException(Lang.Pick(
+                "endDate phải lớn hơn hoặc bằng startDate.",
+                "endDate can't be before startDate."));
 
         var (items, total) = await _transactionRepository.GetByDateRangeAsync(
             walletId, startDate, endDate, page, pageSize);
@@ -76,7 +79,9 @@ public partial class TransactionService : ITransactionService
         var customerId = await ResolveScopeAsync(walletId);
 
         if (startDate.HasValue && endDate.HasValue && endDate < startDate)
-            throw new ArgumentException("endDate phải lớn hơn hoặc bằng startDate.");
+            throw new ArgumentException(Lang.Pick(
+                "endDate phải lớn hơn hoặc bằng startDate.",
+                "endDate can't be before startDate."));
 
         var (items, total) = await _transactionRepository.GetByCustomerAsync(
             customerId, walletId, startDate, endDate, page, pageSize);
@@ -141,10 +146,10 @@ public partial class TransactionService : ITransactionService
         var customerId = await ResolveScopeAsync(walletId);
 
         if (month is < 1 or > 12)
-            throw new ArgumentException("Tháng phải nằm trong khoảng 1-12.");
+            throw new ArgumentException(Lang.Pick("Tháng phải nằm trong khoảng 1-12.", "Month must be between 1 and 12."));
 
         if (year is < 2000 or > 2100)
-            throw new ArgumentException("Năm phải nằm trong khoảng 2000-2100.");
+            throw new ArgumentException(Lang.Pick("Năm phải nằm trong khoảng 2000-2100.", "Year must be between 2000 and 2100."));
 
         var today = _guard.Zone.Today(DateTime.UtcNow);
         var current = FinancialMonth.Of(today, monthStartDay);
@@ -245,14 +250,16 @@ public partial class TransactionService : ITransactionService
         EnsureMayAdjust(type, wallet);
         EnsureAmountPositive(request.Amount);
         EnsureTextFits(request.Description, request.Note);
-        EnsureHasTimeZone(request.TransactionDate, "Ngày giao dịch");
+        EnsureHasTimeZone(request.TransactionDate, Lang.Pick("Ngày giao dịch", "Transaction date"));
 
         // Điều chỉnh số dư không thuộc danh mục nào, giống hai vế chuyển ví — ngược lại,
         // giao dịch thường luôn phải có danh mục.
         if (type.IsAdjustment() && request.CategoryId.HasValue)
-            throw new ArgumentException("Giao dịch điều chỉnh số dư không được gán danh mục.");
+            throw new ArgumentException(Lang.Pick(
+                "Giao dịch điều chỉnh số dư không được gán danh mục.",
+                "Balance adjustments can't have a category."));
         if (!type.IsAdjustment() && !request.CategoryId.HasValue)
-            throw new ArgumentException("Phải chọn danh mục.");
+            throw new ArgumentException(Lang.Pick("Phải chọn danh mục.", "Please choose a category."));
 
         var transaction = new Transaction
         {
@@ -286,33 +293,37 @@ public partial class TransactionService : ITransactionService
     public async Task<TransferDto> CreateTransferAsync(CreateTransferRequest request)
     {
         if (request.FromWalletId == request.ToWalletId)
-            throw new ArgumentException("Ví nguồn và ví đích phải khác nhau.");
+            throw new ArgumentException(Lang.Pick("Ví nguồn và ví đích phải khác nhau.", "The two wallets must be different."));
 
         await _guard.EnsureWalletAsync(request.FromWalletId);
         await _guard.EnsureWalletAsync(request.ToWalletId);
 
         if (request.OutgoingId.HasValue != request.IncomingId.HasValue
             || (request.OutgoingId.HasValue && request.OutgoingId == request.IncomingId))
-            throw new ArgumentException("Hai vế chuyển tiền phải có hai mã khác nhau.");
+            throw new ArgumentException(Lang.Pick(
+                "Hai vế chuyển tiền phải có hai mã khác nhau.",
+                "The two sides of a transfer must have different ids."));
 
         if (await FindSentTransferAsync(request) is { } sent) return sent;
 
         EnsureAmountPositive(request.Amount);
         EnsureTextFits(request.Description, request.Note);
-        EnsureHasTimeZone(request.TransactionDate, "Ngày giao dịch");
+        EnsureHasTimeZone(request.TransactionDate, Lang.Pick("Ngày giao dịch", "Transaction date"));
 
         var receivedAmount = request.ReceivedAmount ?? request.Amount;
         EnsureAmountPositive(receivedAmount);
 
         var from = await _walletRepository.GetByIdAsync(request.FromWalletId)
-            ?? throw new KeyNotFoundException("Không tìm thấy ví.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy ví.", "Wallet not found."));
         var to = await _walletRepository.GetByIdAsync(request.ToWalletId)
-            ?? throw new KeyNotFoundException("Không tìm thấy ví.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy ví.", "Wallet not found."));
 
         // Hai ví khác loại tiền thì số tiền nhận không thể suy ra được, phải do client quy đổi.
         if (from.Currency != to.Currency && !request.ReceivedAmount.HasValue)
             throw new ArgumentException(
-                $"Hai ví khác loại tiền ({from.Currency} và {to.Currency}), phải truyền receivedAmount đã quy đổi.");
+                Lang.Pick(
+                    $"Hai ví khác loại tiền ({from.Currency} và {to.Currency}), phải truyền receivedAmount đã quy đổi.",
+                    $"The wallets use different currencies ({from.Currency} and {to.Currency}), so a converted receivedAmount is required."));
 
         // App cũng lấy id vế đi làm mã nhóm, nên cặp ghi lúc mất mạng khớp sẵn với bản ở đây.
         var groupId = request.OutgoingId ?? Guid.NewGuid();
@@ -321,10 +332,10 @@ public partial class TransactionService : ITransactionService
         // nằm ở CounterWalletName, và client hiện nó ở dòng phụ. Ghép cả hai tên vào
         // description làm dòng tiêu đề dài ra rồi lặp lại đúng thứ ngay bên dưới.
         var outgoingDescription = string.IsNullOrWhiteSpace(request.Description)
-            ? "Chuyển tiền"
+            ? Lang.Pick("Chuyển tiền", "Transfer out")
             : request.Description;
         var incomingDescription = string.IsNullOrWhiteSpace(request.Description)
-            ? "Nhận tiền"
+            ? Lang.Pick("Nhận tiền", "Transfer in")
             : request.Description;
 
         var outgoing = new Transaction
@@ -379,7 +390,9 @@ public partial class TransactionService : ITransactionService
         if (outgoing is null && incoming is null) return null;
 
         if (outgoing?.TransferGroupId is not { } groupId || incoming?.TransferGroupId != groupId)
-            throw new ArgumentException("Mã giao dịch chuyển tiền đã được dùng.");
+            throw new ArgumentException(Lang.Pick(
+                "Mã giao dịch chuyển tiền đã được dùng.",
+                "This transfer id has already been used."));
 
         await _guard.EnsureWalletAsync(outgoing.WalletId);
         await _guard.EnsureWalletAsync(incoming.WalletId);
@@ -395,14 +408,16 @@ public partial class TransactionService : ITransactionService
     public async Task<TransactionDto> UpdateAsync(Guid id, UpdateTransactionRequest request)
     {
         var transaction = await _transactionRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Không tìm thấy giao dịch.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy giao dịch.", "Transaction not found."));
 
         var wallet = await _guard.RequireEditableTransactionAsync(transaction);
 
         // Sửa lẻ một vế chuyển tiền sẽ làm hai vế lệch nhau. Muốn đổi thì xoá rồi tạo lại.
         if (transaction.TransferGroupId.HasValue)
             throw new InvalidOperationException(
-                "Không sửa được một vế của giao dịch chuyển tiền. Hãy xoá và tạo lại.");
+                Lang.Pick(
+                    "Không sửa được một vế của giao dịch chuyển tiền. Hãy xoá và tạo lại.",
+                    "One side of a transfer can't be edited. Please delete it and create it again."));
 
         // Chụp lại trước khi sửa: người ở ví cũ phải thấy khoản của họ mất đi, không phải khoản mới.
         var before = _guard.ViewerId is { } editorId
@@ -426,7 +441,7 @@ public partial class TransactionService : ITransactionService
 
         EnsureTextFits(request.Description, request.Note);
         if (request.TransactionDate.HasValue)
-            EnsureHasTimeZone(request.TransactionDate.Value, "Ngày giao dịch");
+            EnsureHasTimeZone(request.TransactionDate.Value, Lang.Pick("Ngày giao dịch", "Transaction date"));
 
         if (request.Description != null) transaction.Description = request.Description;
         if (request.Amount.HasValue)
@@ -458,7 +473,9 @@ public partial class TransactionService : ITransactionService
         // Danh mục riêng, người ghi và lượt đồng bộ của hai chủ ví đều khác nhau.
         if (to.CustomerId != from.CustomerId)
             throw new ArgumentException(
-                "Không chuyển được giao dịch sang ví của người khác. Hãy xoá rồi ghi lại ở ví kia.");
+                Lang.Pick(
+                    "Không chuyển được giao dịch sang ví của người khác. Hãy xoá rồi ghi lại ở ví kia.",
+                    "You can't move a transaction to someone else's wallet. Delete it and record it there instead."));
 
         if (await _shareRepository.HasMembersAsync(from.Id))
             transaction.MovedFromWalletId = from.Id;
@@ -469,7 +486,7 @@ public partial class TransactionService : ITransactionService
     public async Task DeleteAsync(Guid id)
     {
         var transaction = await _transactionRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Không tìm thấy giao dịch.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy giao dịch.", "Transaction not found."));
 
         await _guard.RequireEditableTransactionAsync(transaction);
 
@@ -508,12 +525,16 @@ public partial class TransactionService : ITransactionService
     private static TransactionType ParseUserType(int value)
     {
         if (!Enum.IsDefined(typeof(TransactionType), value))
-            throw new ArgumentException($"Loại giao dịch không hợp lệ: {value}.");
+            throw new ArgumentException(Lang.Pick(
+                $"Loại giao dịch không hợp lệ: {value}.",
+                $"Invalid transaction type: {value}."));
 
         var type = (TransactionType)value;
 
         if (!type.IsUserSelectable() && !type.IsAdjustment())
-            throw new ArgumentException("Giao dịch chuyển tiền phải tạo qua endpoint chuyển tiền.");
+            throw new ArgumentException(Lang.Pick(
+                "Giao dịch chuyển tiền phải tạo qua endpoint chuyển tiền.",
+                "Transfers must be created through the transfer endpoint."));
 
         return type;
     }
@@ -522,7 +543,9 @@ public partial class TransactionService : ITransactionService
     private void EnsureMayAdjust(TransactionType type, Wallet wallet)
     {
         if (type.IsAdjustment() && !_guard.Owns(wallet))
-            throw new ForbiddenAccessException("Chỉ chủ ví mới điều chỉnh được số dư.");
+            throw new ForbiddenAccessException(Lang.Pick(
+                "Chỉ chủ ví mới điều chỉnh được số dư.",
+                "Only the wallet owner can adjust the balance."));
     }
 
     /// <summary>
@@ -542,7 +565,9 @@ public partial class TransactionService : ITransactionService
         {
             var name = counterparty.Trim();
             if (name.Length > MaxCounterpartyLength)
-                throw new ArgumentException($"Tên người vay/cho vay không được dài quá {MaxCounterpartyLength} ký tự.");
+                throw new ArgumentException(Lang.Pick(
+                    $"Tên người vay/cho vay không được dài quá {MaxCounterpartyLength} ký tự.",
+                    $"The lender/borrower name can't be longer than {MaxCounterpartyLength} characters."));
 
             transaction.Counterparty = name.Length == 0 ? null : name;
         }
@@ -555,7 +580,7 @@ public partial class TransactionService : ITransactionService
             return;
         }
 
-        EnsureHasTimeZone(due, "Hạn trả");
+        EnsureHasTimeZone(due, Lang.Pick("Hạn trả", "Due date"));
         transaction.DueDate = due;
     }
 
@@ -576,7 +601,7 @@ public partial class TransactionService : ITransactionService
     private static void EnsureAmountPositive(decimal amount)
     {
         if (amount <= 0)
-            throw new ArgumentException("Số tiền phải lớn hơn 0.");
+            throw new ArgumentException(Lang.Pick("Số tiền phải lớn hơn 0.", "Amount must be greater than 0."));
     }
 
     /// <summary>
@@ -591,7 +616,9 @@ public partial class TransactionService : ITransactionService
     {
         if (value.Kind == DateTimeKind.Unspecified)
             throw new ArgumentException(
-                $"{field} phải kèm múi giờ, ví dụ 2026-08-22T10:00:00Z.");
+                Lang.Pick(
+                    $"{field} phải kèm múi giờ, ví dụ 2026-08-22T10:00:00Z.",
+                    $"{field} must include a time zone, for example 2026-08-22T10:00:00Z."));
     }
 
     /// <summary>Giới hạn của cột trong DB, xem TransactionConfiguration.</summary>
@@ -607,11 +634,15 @@ public partial class TransactionService : ITransactionService
     {
         if (description is { Length: > MaxDescriptionLength })
             throw new ArgumentException(
-                $"Tên giao dịch không được dài quá {MaxDescriptionLength} ký tự.");
+                Lang.Pick(
+                    $"Tên giao dịch không được dài quá {MaxDescriptionLength} ký tự.",
+                    $"Transaction name can't be longer than {MaxDescriptionLength} characters."));
 
         if (note is { Length: > MaxNoteLength })
             throw new ArgumentException(
-                $"Ghi chú không được dài quá {MaxNoteLength} ký tự.");
+                Lang.Pick(
+                    $"Ghi chú không được dài quá {MaxNoteLength} ký tự.",
+                    $"Notes can't be longer than {MaxNoteLength} characters."));
     }
 
     /// <summary>
@@ -621,20 +652,21 @@ public partial class TransactionService : ITransactionService
     private async Task EnsureCategoryMatchesAsync(Guid categoryId, TransactionType type, Guid walletId)
     {
         var category = await _categoryRepository.GetByIdAsync(categoryId)
-            ?? throw new KeyNotFoundException("Không tìm thấy danh mục.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy danh mục.", "Category not found."));
 
         if (category.TransactionType != type)
             throw new ArgumentException(
-                $"Danh mục '{category.Name}' dùng cho {DetailedTypeName(category.TransactionType)}, " +
-                $"không dùng được cho {DetailedTypeName(type)}.");
+                Lang.Pick(
+                    $"Danh mục '{category.Name}' dùng cho {DetailedTypeName(category.TransactionType)}, không dùng được cho {DetailedTypeName(type)}.",
+                    $"The category '{Lang.Name(category.Name)}' is for {DetailedTypeName(category.TransactionType)} and can't be used for {DetailedTypeName(type)}."));
 
         if (category.CustomerId.HasValue)
         {
             var wallet = await _walletRepository.GetByIdAsync(walletId)
-                ?? throw new KeyNotFoundException("Không tìm thấy ví.");
+                ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy ví.", "Wallet not found."));
 
             if (category.CustomerId != wallet.CustomerId)
-                throw new KeyNotFoundException("Không tìm thấy danh mục.");
+                throw new KeyNotFoundException(Lang.Pick("Không tìm thấy danh mục.", "Category not found."));
         }
     }
 
@@ -646,8 +678,8 @@ public partial class TransactionService : ITransactionService
     /// </summary>
     private static string DetailedTypeName(TransactionType type) => type switch
     {
-        TransactionType.Debt => "Vay/Nợ (tiền vào)",
-        TransactionType.DebtOut => "Vay/Nợ (tiền ra)",
+        TransactionType.Debt => Lang.Pick("Vay/Nợ (tiền vào)", "Debt (money in)"),
+        TransactionType.DebtOut => Lang.Pick("Vay/Nợ (tiền ra)", "Debt (money out)"),
         _ => type.DisplayName()
     };
 

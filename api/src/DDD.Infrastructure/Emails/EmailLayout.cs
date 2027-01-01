@@ -1,4 +1,5 @@
 using System.Net;
+using DDD.Localization;
 
 namespace DDD.Infrastructure.Emails;
 
@@ -11,6 +12,11 @@ internal static class EmailLayout
 {
     public const string Brand = "Chi Gọn";
 
+    private static string Tagline => Lang.Pick("Quản lý chi tiêu cá nhân", "Personal finance manager");
+
+    private static string NoReply =>
+        Lang.Pick("Thư gửi tự động, vui lòng không trả lời.", "This is an automated email, please don't reply.");
+
     private const string Primary = "#6366f1";
     private const string Ink = "#1e293b";
     private const string Muted = "#64748b";
@@ -22,7 +28,7 @@ internal static class EmailLayout
     /// <param name="noteHtml">Chữ nhỏ cuối thẻ, thường là "không phải bạn thì làm gì".</param>
     public static string Render(string title, string preview, string contentHtml, string noteHtml) => $"""
         <!DOCTYPE html>
-        <html lang="vi">
+        <html lang="{Lang.Current}">
         <head>
           <meta charset="utf-8">
           <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -52,7 +58,7 @@ internal static class EmailLayout
                   </tr>
                   <tr>
                     <td align="center" style="padding:20px 8px 0;{Font};font-size:12px;line-height:1.6;color:{Muted}">
-                      {Brand} · Quản lý chi tiêu cá nhân<br>Thư gửi tự động, vui lòng không trả lời.
+                      {Brand} · {Tagline}<br>{NoReply}
                     </td>
                   </tr>
                 </table>
@@ -88,7 +94,7 @@ internal static class EmailLayout
                 </td>
               </tr>
             </table>
-            <p style="margin:0 0 20px;{Font};font-size:13px;line-height:1.6;color:{Muted};word-break:break-all">Nút không bấm được? Mở liên kết này:<br><a href="{href}" style="color:{Primary}">{href}</a></p>
+            <p style="margin:0 0 20px;{Font};font-size:13px;line-height:1.6;color:{Muted};word-break:break-all">{Lang.Pick("Nút không bấm được? Mở liên kết này:", "Button not working? Open this link:")}<br><a href="{href}" style="color:{Primary}">{href}</a></p>
             """;
     }
 
@@ -127,7 +133,7 @@ internal static class EmailLayout
     public static string TextFooter => $"""
 
         --
-        {Brand} · Quản lý chi tiêu cá nhân
-        Thư gửi tự động, vui lòng không trả lời.
+        {Brand} · {Tagline}
+        {NoReply}
         """;
 }

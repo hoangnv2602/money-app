@@ -1,3 +1,5 @@
+using DDD.Localization;
+
 namespace DDD.Common;
 
 /// <summary>
@@ -32,6 +34,8 @@ public readonly record struct FinancialMonth(int Year, int Month, int StartDay =
     public static void EnsureStartDay(int startDay)
     {
         if (startDay is < 1 or > MaxStartDay)
-            throw new ArgumentException($"Ngày bắt đầu tháng phải từ 1 đến {MaxStartDay}.");
+            throw new ArgumentException(Lang.Pick(
+                $"Ngày bắt đầu tháng phải từ 1 đến {MaxStartDay}.",
+                $"The first day of the month must be between 1 and {MaxStartDay}."));
     }
 }

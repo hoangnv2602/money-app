@@ -1,3 +1,4 @@
+using DDD.Localization;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -39,9 +40,13 @@ public class BankLinkService : IBankLinkService
 
         var wallet = (await _wallets.GetByIdAsync(walletId))!;
         if (wallet.Currency != "VND")
-            throw new ArgumentException("Chỉ liên kết ngân hàng được với ví dùng VND.");
+            throw new ArgumentException(Lang.Pick(
+                "Chỉ liên kết ngân hàng được với ví dùng VND.",
+                "Only VND wallets can be linked to a bank."));
         if (!(await _plan.GetAsync(customerId)).IsPremium)
-            throw new PlanLimitReachedException("Liên kết ngân hàng cần gói Premium.");
+            throw new PlanLimitReachedException(Lang.Pick(
+                "Liên kết ngân hàng cần gói Premium.",
+                "Bank linking needs a Premium plan."));
 
         var key = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
         var link = await _links.GetByWalletIdAsync(walletId);
@@ -85,7 +90,7 @@ public class BankLinkService : IBankLinkService
     {
         _guard.RequireCustomerId();
         var transaction = await _links.GetTransactionAsync(id)
-            ?? throw new KeyNotFoundException("Không tìm thấy giao dịch ngân hàng.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy giao dịch ngân hàng.", "Bank transaction not found."));
         await _guard.EnsureWalletAsync(transaction.BankLink!.WalletId);
         await _links.MarkHandledAsync(id);
     }
@@ -99,12 +104,14 @@ public class BankLinkService : IBankLinkService
         if (link is null) throw new UnauthorizedAccessException();
 
         if (request.Id <= 0 || request.TransferAmount is <= 0 or >= 1_000_000_000_000)
-            throw new ArgumentException("Giao dịch ngân hàng không hợp lệ.");
+            throw new ArgumentException(Lang.Pick("Giao dịch ngân hàng không hợp lệ.", "Invalid bank transaction."));
         var isIncome = request.TransferType switch
         {
             "in" => true,
             "out" => false,
-            _ => throw new ArgumentException("Không rõ tiền vào hay tiền ra.")
+            _ => throw new ArgumentException(Lang.Pick(
+                "Không rõ tiền vào hay tiền ra.",
+                "Can't tell whether this is money in or money out."))
         };
         // Mất ngày giờ thì lấy lúc nhận, còn hơn bỏ mất khoản tiền.
         var occurredAt = DateTime.TryParseExact(

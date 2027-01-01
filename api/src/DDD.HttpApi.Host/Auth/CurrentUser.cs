@@ -2,6 +2,7 @@ using System.Security.Claims;
 using DDD.Abstractions;
 using DDD.AdminUsers;
 using DDD.Common;
+using DDD.Localization;
 using DDD.Roles;
 
 namespace DDD.HttpApi.Host.Auth;
@@ -46,6 +47,9 @@ public class CurrentUser : ICurrentUser
         => _httpContextAccessor.HttpContext?.Request.Headers[TimeZoneHeader].ToString() is { } id && DayZone.IsKnown(id)
             ? id
             : null;
+
+    public string? Language
+        => Lang.Parse(_httpContextAccessor.HttpContext?.Request.Headers.AcceptLanguage.ToString());
 
     private static Guid? ParseGuid(string? value)
         => Guid.TryParse(value, out var parsed) ? parsed : null;

@@ -1,5 +1,6 @@
 using DDD.Categories;
 using DDD.Common;
+using DDD.Localization;
 using DDD.Transactions;
 using DDD.Wallets;
 
@@ -81,7 +82,7 @@ public class BudgetService : IBudgetService
         var customerId = _guard.RequireCustomerId();
 
         if (request.Amount <= 0)
-            throw new ArgumentException("Hạn mức ngân sách phải lớn hơn 0.");
+            throw new ArgumentException(Lang.Pick("Hạn mức ngân sách phải lớn hơn 0.", "Budget limit must be greater than 0."));
 
         if (request.WalletId.HasValue)
             await _guard.EnsureWalletAsync(request.WalletId.Value);
@@ -126,8 +127,10 @@ public class BudgetService : IBudgetService
         var overlap = await _budgetRepository.FindOverlappingAsync(budget, startDate, endDate);
         if (overlap != null)
             throw new InvalidOperationException(
-                $"Đã có ngân sách \"{overlap.Name}\" ({currency}) trùng danh mục trong khoảng "
-                + $"{overlap.StartDate:dd/MM/yyyy} - {overlap.EndDate:dd/MM/yyyy}.");
+                Lang.Pick(
+                    $"Đã có ngân sách \"{overlap.Name}\" ({currency}) trùng danh mục trong khoảng ",
+                    $"The budget \"{Lang.Name(overlap.Name)}\" ({currency}) already covers the same categories during ")
+                + $"{Lang.Date(overlap.StartDate)} - {Lang.Date(overlap.EndDate)}.");
 
         var spent = await _transactionRepository.GetSpentAmountAsync(budget, _guard.Zone);
 
@@ -141,7 +144,7 @@ public class BudgetService : IBudgetService
     public async Task<BudgetDto> UpdateAsync(Guid id, UpdateBudgetRequest request)
     {
         var budget = await _budgetRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Không tìm thấy ngân sách.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy ngân sách.", "Budget not found."));
 
         _guard.EnsureCustomer(budget.CustomerId);
 
@@ -149,7 +152,9 @@ public class BudgetService : IBudgetService
         if (request.Amount.HasValue)
         {
             if (request.Amount.Value <= 0)
-                throw new ArgumentException("Hạn mức ngân sách phải lớn hơn 0.");
+                throw new ArgumentException(Lang.Pick(
+                    "Hạn mức ngân sách phải lớn hơn 0.",
+                    "Budget limit must be greater than 0."));
 
             budget.Amount = request.Amount.Value;
         }
@@ -171,7 +176,7 @@ public class BudgetService : IBudgetService
     public async Task DeleteAsync(Guid id)
     {
         var budget = await _budgetRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Không tìm thấy ngân sách.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy ngân sách.", "Budget not found."));
 
         _guard.EnsureCustomer(budget.CustomerId);
         await _budgetRepository.DeleteAsync(id);
@@ -277,9 +282,13 @@ public class BudgetService : IBudgetService
             .ToList();
 
         if (request.IsRemaining && ids.Count > 0)
-            throw new ArgumentException("Ngân sách cho các danh mục còn lại thì không chọn danh mục.");
+            throw new ArgumentException(Lang.Pick(
+                "Ngân sách cho các danh mục còn lại thì không chọn danh mục.",
+                "A budget for the remaining categories can't have its own categories."));
         if (ids.Count > MaxCategories)
-            throw new ArgumentException($"Một ngân sách gồm được tối đa {MaxCategories} danh mục.");
+            throw new ArgumentException(Lang.Pick(
+                $"Một ngân sách gồm được tối đa {MaxCategories} danh mục.",
+                $"A budget can include at most {MaxCategories} categories."));
 
         return ids;
     }
@@ -294,20 +303,26 @@ public class BudgetService : IBudgetService
     private (BudgetPeriodType Type, DateTime Start, DateTime End) ResolvePeriod(CreateBudgetRequest request)
     {
         if (!Enum.IsDefined(typeof(BudgetPeriodType), request.PeriodType))
-            throw new ArgumentException($"Loại kỳ không hợp lệ: {request.PeriodType}.");
+            throw new ArgumentException(Lang.Pick(
+                $"Loại kỳ không hợp lệ: {request.PeriodType}.",
+                $"Invalid period type: {request.PeriodType}."));
 
         var type = (BudgetPeriodType)request.PeriodType;
 
         if (type == BudgetPeriodType.Custom)
         {
             if (request.StartDate is not { } start || request.EndDate is not { } end)
-                throw new ArgumentException("Kỳ tuỳ chỉnh phải có đủ ngày bắt đầu và ngày kết thúc.");
+                throw new ArgumentException(Lang.Pick(
+                    "Kỳ tuỳ chỉnh phải có đủ ngày bắt đầu và ngày kết thúc.",
+                    "A custom period needs both a start date and an end date."));
 
             EnsureHasTimeZone(start, nameof(request.StartDate));
             EnsureHasTimeZone(end, nameof(request.EndDate));
 
             if (end.Date < start.Date)
-                throw new ArgumentException("Ngày kết thúc phải sau ngày bắt đầu.");
+                throw new ArgumentException(Lang.Pick(
+                    "Ngày kết thúc phải sau ngày bắt đầu.",
+                    "End date must be after the start date."));
 
             return (type, start.Date, end.Date);
         }
@@ -364,7 +379,9 @@ public class BudgetService : IBudgetService
     {
         if (value.Kind == DateTimeKind.Unspecified)
             throw new ArgumentException(
-                $"{paramName} phải kèm múi giờ, ví dụ \"2026-08-22T00:00:00Z\".", paramName);
+                Lang.Pick(
+                    $"{paramName} phải kèm múi giờ, ví dụ \"2026-08-22T00:00:00Z\".",
+                    $"{paramName} must include a time zone, for example \"2026-08-22T00:00:00Z\"."), paramName);
     }
 
     private static BudgetDto MapBudgetToDto(Budget budget, decimal spentAmount)

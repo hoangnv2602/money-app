@@ -1,5 +1,6 @@
 using DDD.Budgets;
 using DDD.Common;
+using DDD.Localization;
 using DDD.RecurringRules;
 using DDD.Wallets;
 
@@ -77,10 +78,10 @@ public class ReminderService : IReminderService
         }
 
         if (string.IsNullOrWhiteSpace(request.Title))
-            throw new ArgumentException("Tiêu đề nhắc nhở không được để trống.");
+            throw new ArgumentException(Lang.Pick("Tiêu đề nhắc nhở không được để trống.", "Reminder title can't be empty."));
 
         if (request.RemindAt == default)
-            throw new ArgumentException("Thời điểm nhắc không được để trống.");
+            throw new ArgumentException(Lang.Pick("Thời điểm nhắc không được để trống.", "Reminder time can't be empty."));
 
         var type = ParseType(request.ReminderType);
         await EnsureRelatedOwnedAsync(type, request.RelatedId);
@@ -105,14 +106,14 @@ public class ReminderService : IReminderService
     public async Task<ReminderDto> UpdateAsync(Guid id, UpdateReminderRequest request)
     {
         var reminder = await _reminderRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Không tìm thấy nhắc nhở.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy nhắc nhở.", "Reminder not found."));
 
         _guard.EnsureCustomer(reminder.CustomerId);
 
         if (request.Title != null)
         {
             if (string.IsNullOrWhiteSpace(request.Title))
-                throw new ArgumentException("Tiêu đề nhắc nhở không được để trống.");
+                throw new ArgumentException(Lang.Pick("Tiêu đề nhắc nhở không được để trống.", "Reminder title can't be empty."));
 
             reminder.Title = request.Title.Trim();
         }
@@ -140,7 +141,7 @@ public class ReminderService : IReminderService
     public async Task DeleteAsync(Guid id)
     {
         var reminder = await _reminderRepository.GetByIdAsync(id)
-            ?? throw new KeyNotFoundException("Không tìm thấy nhắc nhở.");
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy nhắc nhở.", "Reminder not found."));
 
         _guard.EnsureCustomer(reminder.CustomerId);
         await _reminderRepository.DeleteAsync(id);
@@ -153,7 +154,9 @@ public class ReminderService : IReminderService
         if (value is null) return ReminderType.Custom;
 
         if (!Enum.IsDefined(typeof(ReminderType), value.Value))
-            throw new ArgumentException($"Loại nhắc nhở không hợp lệ: {value.Value}.");
+            throw new ArgumentException(Lang.Pick(
+                $"Loại nhắc nhở không hợp lệ: {value.Value}.",
+                $"Invalid reminder type: {value.Value}."));
 
         return (ReminderType)value.Value;
     }
@@ -166,19 +169,21 @@ public class ReminderService : IReminderService
         {
             case ReminderType.Budget:
                 var budget = await _budgetRepository.GetByIdAsync(relatedId.Value)
-                    ?? throw new KeyNotFoundException("Không tìm thấy ngân sách.");
+                    ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy ngân sách.", "Budget not found."));
                 _guard.EnsureCustomer(budget.CustomerId);
                 break;
 
             case ReminderType.Goal:
                 var wallet = await _walletRepository.GetByIdAsync(relatedId.Value)
-                    ?? throw new KeyNotFoundException("Không tìm thấy ví.");
+                    ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy ví.", "Wallet not found."));
                 _guard.EnsureCustomer(wallet.CustomerId);
                 break;
 
             case ReminderType.Recurring:
                 var rule = await _recurringRuleRepository.GetByIdAsync(relatedId.Value)
-                    ?? throw new KeyNotFoundException("Không tìm thấy giao dịch định kỳ.");
+                    ?? throw new KeyNotFoundException(Lang.Pick(
+                        "Không tìm thấy giao dịch định kỳ.",
+                        "Recurring transaction not found."));
                 _guard.EnsureCustomer(rule.CustomerId);
                 break;
         }
@@ -226,10 +231,10 @@ public class ReminderService : IReminderService
 
     private static string TypeName(ReminderType type) => type switch
     {
-        ReminderType.Budget => "Ngân sách",
-        ReminderType.Bill => "Hoá đơn",
-        ReminderType.Goal => "Mục tiêu",
-        ReminderType.Recurring => "Định kỳ",
-        _ => "Tự đặt"
+        ReminderType.Budget => Lang.Pick("Ngân sách", "Budget"),
+        ReminderType.Bill => Lang.Pick("Hoá đơn", "Bill"),
+        ReminderType.Goal => Lang.Pick("Mục tiêu", "Goal"),
+        ReminderType.Recurring => Lang.Pick("Định kỳ", "Recurring"),
+        _ => Lang.Pick("Tự đặt", "Custom")
     };
 }

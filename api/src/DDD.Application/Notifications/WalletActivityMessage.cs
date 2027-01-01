@@ -1,3 +1,5 @@
+using DDD.Localization;
+
 namespace DDD.Notifications;
 
 /// <summary>Gộp các thay đổi của một người trong một ví thành một câu thông báo.</summary>
@@ -15,13 +17,15 @@ public static class WalletActivityMessage
         if (changes.Count == 0) return null;
 
         var kinds = changes.Select(c => c.Kind).Distinct().ToList();
-        var verb = kinds.Count > 1 ? "thay đổi" : Verb(kinds[0]);
+        var verb = kinds.Count > 1 ? Lang.Pick("thay đổi", "changed") : Verb(kinds[0]);
 
         // Nhiều giao dịch thì chỉ nói số lượng: cộng khoản thu với khoản chi ra một con số
         // không ai hiểu.
         return changes.Count == 1
-            ? $"{actorName} đã {verb} {Describe(changes[0], currency)}"
-            : $"{actorName} đã {verb} {changes.Count} giao dịch";
+            ? Lang.Pick(
+                $"{actorName} đã {verb} {Describe(changes[0], currency)}",
+                $"{actorName} {verb} {Describe(changes[0], currency)}")
+            : Lang.Pick($"{actorName} đã {verb} {changes.Count} giao dịch", $"{actorName} {verb} {changes.Count} transactions");
     }
 
     private static WalletActivity? Collapse(IEnumerable<WalletActivity> sameTransaction)
@@ -41,14 +45,14 @@ public static class WalletActivityMessage
 
     private static string Verb(WalletActivityKind kind) => kind switch
     {
-        WalletActivityKind.Created => "ghi",
-        WalletActivityKind.Updated => "sửa",
-        _ => "xoá"
+        WalletActivityKind.Created => Lang.Pick("ghi", "added"),
+        WalletActivityKind.Updated => Lang.Pick("sửa", "edited"),
+        _ => Lang.Pick("xoá", "deleted")
     };
 
     private static string Describe(WalletActivity activity, string currency)
     {
-        if (activity.SignedAmount is not { } signed) return "một khoản chuyển tiền";
+        if (activity.SignedAmount is not { } signed) return Lang.Pick("một khoản chuyển tiền", "a transfer");
 
         var sign = signed < 0 ? "-" : "+";
         var amount = sign + PushMoney.Format(Math.Abs(signed), currency);

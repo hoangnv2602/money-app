@@ -1,3 +1,5 @@
+using DDD.Localization;
+
 namespace DDD.Exceptions;
 
 /// <summary>
@@ -7,7 +9,7 @@ namespace DDD.Exceptions;
 public class ForbiddenAccessException : Exception
 {
     public ForbiddenAccessException()
-        : base("You do not have access to this resource.")
+        : base(Lang.Pick("Bạn không có quyền xem mục này.", "You don't have permission to view this."))
     {
     }
 

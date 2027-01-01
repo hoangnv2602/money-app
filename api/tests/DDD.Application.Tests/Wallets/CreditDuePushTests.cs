@@ -19,6 +19,7 @@ public class CreditDuePushTests
     private readonly ITransactionRepository _transactions = Substitute.For<ITransactionRepository>();
     private readonly ICustomerDeviceRepository _devices = Substitute.For<ICustomerDeviceRepository>();
     private readonly IPushNotificationService _push = Substitute.For<IPushNotificationService>();
+    private readonly ICustomerRepository _customers = Substitute.For<ICustomerRepository>();
     private readonly List<string> _sent = [];
 
     private readonly Wallet _card = new()
@@ -47,7 +48,7 @@ public class CreditDuePushTests
     /// <summary>Giờ Việt Nam.</summary>
     private Task At(int day, int hour = 9, int month = 12) => new PushDispatchService(
         Substitute.For<IReminderRepository>(), Substitute.For<IRecurringRuleRepository>(), _devices,
-        Substitute.For<IWalletShareRepository>(), Substitute.For<ICustomerRepository>(),
+        Substitute.For<IWalletShareRepository>(), _customers,
         Substitute.For<IBudgetRepository>(), _transactions, _wallets, new WalletActivityQueue(), _push,
         NullLogger<PushDispatchService>.Instance)
         .NotifyCreditDueAsync(new DateTime(2026, month, day, hour, 0, 0, DateTimeKind.Utc).AddHours(-7));
@@ -67,6 +68,15 @@ public class CreditDuePushTests
         _card.CreditDueNotifiedFor = new DateOnly(2026, 11, 10);
         await At(8);
         Assert.Equal(2, _sent.Count);
+    }
+
+    [Fact]
+    public async Task Viet_bang_ngon_ngu_cua_nguoi_nhan()
+    {
+        _customers.GetLanguageAsync(_card.CustomerId).Returns("en");
+
+        await At(5);
+        Assert.Equal(["Visa payment due soon: Due Dec 10, 2026, you owe 1,500,000 đ."], _sent);
     }
 
     [Fact]

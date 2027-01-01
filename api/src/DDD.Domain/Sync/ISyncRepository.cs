@@ -10,6 +10,8 @@ namespace DDD.Sync;
 ///
 /// Khác mọi repository còn lại ở một điểm: các hàm ở đây **phải** trả cả bản ghi đã xoá
 /// mềm, vì client cần biết bản ghi nào đã biến mất để xoá theo.
+///
+/// <c>limit</c> là trần mềm: các bản ghi cùng mốc với bản ghi cuối luôn được trả đủ.
 /// </summary>
 public interface ISyncRepository
 {

@@ -67,10 +67,10 @@ public class SyncService : ISyncService
         var creatorName = await TransactionCreators.NamesForAsync(
             transactions, customerId, _customerRepository);
 
-        var truncated = wallets.Count == PageSize
-            || transactions.Count == PageSize
-            || categories.Count == PageSize
-            || budgets.Count == PageSize;
+        var truncated = wallets.Count >= PageSize
+            || transactions.Count >= PageSize
+            || categories.Count >= PageSize
+            || budgets.Count >= PageSize;
 
         var result = new SyncChangesDto
         {
@@ -102,19 +102,7 @@ public class SyncService : ISyncService
     /// trỏ chỉ nhích đúng một bản ghi: sổ vài nghìn giao dịch không bao giờ tải hết.
     /// </summary>
     private static DateTime NextCursor(params List<SyncItemDto<object>>[] lists) =>
-        lists.Where(list => list.Count == PageSize).Min(LastSafeStamp);
-
-    /// <summary>
-    /// Lùi về trước nhóm bản ghi cuối cùng có cùng mốc: chúng có thể bị cắt làm đôi, mà lượt
-    /// sau hỏi "lớn hơn mốc này" nên nửa còn lại sẽ mất. Gửi lặp vài bản ghi thì vô hại.
-    /// </summary>
-    private static DateTime LastSafeStamp(List<SyncItemDto<object>> list)
-    {
-        var last = list[^1].UpdatedAt;
-        var earlier = list.Where(i => i.UpdatedAt < last).ToList();
-
-        return earlier.Count == 0 ? last : earlier[^1].UpdatedAt;
-    }
+        lists.Where(list => list.Count >= PageSize).Min(list => list[^1].UpdatedAt);
 
     /// <summary>
     /// Bản ghi đã xoá gửi xuống với phần dữ liệu để trống: client chỉ cần biết id và

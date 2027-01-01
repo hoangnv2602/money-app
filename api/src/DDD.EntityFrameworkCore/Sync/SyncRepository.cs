@@ -78,9 +78,19 @@ public class SyncRepository : ISyncRepository
         if (since.HasValue)
             query = query.Where(e => e.UpdatedAt > since.Value);
 
-        return await query
+        var page = await query
             .OrderBy(e => e.UpdatedAt)
             .Take(limit)
             .ToListAsync();
+
+        if (page.Count < limit || page[^1].UpdatedAt is not { } last) return page;
+
+        // Nhập file hay gộp danh mục ghi cả nghìn bản ghi cùng một mốc. Client hỏi tiếp "sau mốc này" nên cắt
+        // ngang nhóm đó là phần còn lại không bao giờ tới máy: gửi trọn nhóm, dù vượt trần.
+        return
+        [
+            .. page.Where(e => e.UpdatedAt < last),
+            .. await query.Where(e => e.UpdatedAt == last).ToListAsync(),
+        ];
     }
 }

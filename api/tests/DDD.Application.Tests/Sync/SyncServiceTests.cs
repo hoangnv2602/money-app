@@ -120,8 +120,7 @@ public class SyncServiceTests
 
         Assert.True(changes.HasMore);
 
-        // Lùi đúng một bản ghi, phòng bản ghi cuối còn người cùng mốc nằm ngoài trang.
-        Assert.Equal(page[^2].UpdatedAt, changes.ServerTime);
+        Assert.Equal(page[^1].UpdatedAt, changes.ServerTime);
     }
 
     [Fact]
@@ -137,16 +136,18 @@ public class SyncServiceTests
             Arg.Any<int>());
     }
 
+    /// <summary>Nhập một file là cả nghìn giao dịch cùng mốc, kho trả trọn nhóm nên trang dài hơn trần.</summary>
     [Fact]
-    public async Task Bản_ghi_cùng_mốc_ở_cuối_trang_được_gửi_lại_ở_lượt_sau()
+    public async Task Trang_dài_hơn_trần_vẫn_báo_còn_nữa()
     {
-        var page = Enumerable.Range(1, 500).Select(Txn).ToArray();
-        page[^2].UpdatedAt = page[^1].UpdatedAt;
+        var page = Enumerable.Range(1, 800).Select(_ => Txn(1)).ToArray();
         _sync.GetChangedTransactionsAsync(default, default, default).ReturnsForAnyArgs(page);
 
         var changes = await CreateService().GetChangesAsync(null);
 
-        Assert.Equal(page[^3].UpdatedAt, changes.ServerTime);
+        Assert.True(changes.HasMore);
+        Assert.Equal(800, changes.Transactions.Count);
+        Assert.Equal(page[0].UpdatedAt, changes.ServerTime);
     }
 
     /// <summary>Ví ít thay đổi không được kéo con trỏ của trang giao dịch về lại từ đầu.</summary>
@@ -160,7 +161,7 @@ public class SyncServiceTests
 
         var changes = await CreateService().GetChangesAsync(null);
 
-        Assert.Equal(page[^2].UpdatedAt, changes.ServerTime);
+        Assert.Equal(page[^1].UpdatedAt, changes.ServerTime);
     }
 
     [Fact]

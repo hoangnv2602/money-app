@@ -3643,6 +3643,22 @@ class AppLocalizationsPl extends AppLocalizations {
   String get notificationChannel => 'Powiadomienia';
 
   @override
+  String get notificationsTitle => 'Powiadomienia';
+
+  @override
+  String get noNotificationsYet => 'Nie ma jeszcze powiadomień';
+
+  @override
+  String get notificationsExplanation =>
+      'Tutaj pojawią się przypomnienia, rachunki, budżety i zmiany we wspólnych portfelach.';
+
+  @override
+  String get couldNotLoadNotifications => 'Nie udało się wczytać powiadomień';
+
+  @override
+  String get unreadLabel => 'Nieprzeczytane';
+
+  @override
   String get csvType => 'Typ';
 
   @override

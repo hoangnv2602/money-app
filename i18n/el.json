@@ -1808,6 +1808,12 @@
     "This Google Play product ID is already used by {0}.": "Αυτό το αναγνωριστικό προϊόντος του Google Play χρησιμοποιείται ήδη από: {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Αυτό το πρόγραμμα αγοράστηκε μέσω του Google Play. Ακύρωσέ το στο Google Play.",
     "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Ο έλεγχος στο Google Play απέτυχε. Αν έχεις ήδη πληρώσει, το πρόγραμμα θα ενεργοποιηθεί όταν αποκατασταθεί η σύνδεση.",
-    "People who share a wallet also see the events set to that wallet.": "Όσοι μοιράζονται ένα πορτοφόλι βλέπουν και τις εκδηλώσεις που έχουν οριστεί για αυτό."
+    "People who share a wallet also see the events set to that wallet.": "Όσοι μοιράζονται ένα πορτοφόλι βλέπουν και τις εκδηλώσεις που έχουν οριστεί για αυτό.",
+    "No notifications yet": "Δεν υπάρχουν ακόμη ειδοποιήσεις",
+    "Reminders, bills, budgets and changes in shared wallets will show up here.": "Εδώ θα εμφανίζονται υπενθυμίσεις, λογαριασμοί πληρωμής, προϋπολογισμοί και αλλαγές στα κοινά πορτοφόλια.",
+    "Couldn't load notifications": "Δεν ήταν δυνατή η φόρτωση των ειδοποιήσεων",
+    "Unread": "Μη αναγνωσμένη",
+    "Notifications, {0} unread": "Ειδοποιήσεις, μη αναγνωσμένες: {0}",
+    "The time must include a time zone.": "Η ώρα πρέπει να περιλαμβάνει ζώνη ώρας."
   }
 }

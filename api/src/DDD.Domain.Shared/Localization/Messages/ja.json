@@ -104,6 +104,7 @@
     "{0} must include a time zone, for example 2026-08-22T00:00:00Z.": "{0}にはタイムゾーンが必要です。例：2026-08-22T00:00:00Z。",
     "End date can't be before the start date.": "終了日は開始日より前にできません。",
     "Please choose the currencies to convert.": "換算する通貨を選んでください。",
+    "The time must include a time zone.": "時刻にはタイムゾーンが必要です。",
     "{0} budget": "{0}の予算",
     "Remaining categories": "残りのカテゴリ",
     "{0} over the {1} limit.": "上限{1}を{0}超えています。",

@@ -3606,6 +3606,22 @@ class AppLocalizationsSr extends AppLocalizations {
   String get notificationChannel => 'Обавештења';
 
   @override
+  String get notificationsTitle => 'Обавештења';
+
+  @override
+  String get noNotificationsYet => 'Још нема обавештења';
+
+  @override
+  String get notificationsExplanation =>
+      'Овде ће се појављивати подсетници, рачуни, буџети и промене у заједничким новчаницима.';
+
+  @override
+  String get couldNotLoadNotifications => 'Учитавање обавештења није успело';
+
+  @override
+  String get unreadLabel => 'Непрочитано';
+
+  @override
   String get csvType => 'Врста';
 
   @override

@@ -3596,6 +3596,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notificationChannel => 'Notifications';
 
   @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get noNotificationsYet => 'Aucune notification pour le moment';
+
+  @override
+  String get notificationsExplanation =>
+      'Les rappels, factures, budgets et changements dans les portefeuilles partagés s\'afficheront ici.';
+
+  @override
+  String get couldNotLoadNotifications =>
+      'Impossible de charger les notifications';
+
+  @override
+  String get unreadLabel => 'Non lue';
+
+  @override
   String get csvType => 'Type';
 
   @override

@@ -104,6 +104,7 @@
     "{0} must include a time zone, for example 2026-08-22T00:00:00Z.": "{0} harus menyertakan zona waktu, misalnya 2026-08-22T00:00:00Z.",
     "End date can't be before the start date.": "Tanggal akhir tidak boleh sebelum tanggal mulai.",
     "Please choose the currencies to convert.": "Silakan pilih mata uang yang akan dikonversi.",
+    "The time must include a time zone.": "Waktu harus menyertakan zona waktu.",
     "{0} budget": "Anggaran {0}",
     "Remaining categories": "Kategori lainnya",
     "{0} over the {1} limit.": "Lebih {0} dari batas {1}.",

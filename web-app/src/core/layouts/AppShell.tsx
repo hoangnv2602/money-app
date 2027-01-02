@@ -9,7 +9,7 @@ import { APP_NAME } from "@/configs/constants"
 import { useAssistantStatus } from "@/modules/assistant"
 import { useLogout } from "@/modules/auth"
 import { NavIcon, type NavIconName } from "@/modules/categories"
-import { PushListener } from "@/modules/notifications"
+import { NotificationBell, PushListener } from "@/modules/notifications"
 import { TransactionDialogProvider, useTransactionDialog } from "@/modules/transactions"
 import { t } from "@/shared/lib/i18n"
 import { useAuthStatus, useSessionUser } from "@/shared/lib/session"
@@ -76,7 +76,10 @@ function Sidebar() {
 
   return (
     <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-e bg-card p-4 lg:flex">
-      <p className="px-3 py-2 text-lg font-bold text-primary">{APP_NAME}</p>
+      <div className="flex items-center justify-between">
+        <p className="px-3 py-2 text-lg font-bold text-primary">{APP_NAME}</p>
+        <NotificationBell />
+      </div>
       <Button className="my-4" onClick={() => openNew()}>
         <Plus /> {t("Thêm giao dịch", "Add transaction")}
       </Button>
@@ -131,6 +134,7 @@ function MobileBars() {
       <header className="flex items-center justify-between border-b bg-card px-4 py-2 lg:hidden">
         <span className="font-bold text-primary">{APP_NAME}</span>
         <span className="flex items-center gap-2">
+          <NotificationBell />
           <ThemeButton />
           <LogoutButton />
           <OptionMenu

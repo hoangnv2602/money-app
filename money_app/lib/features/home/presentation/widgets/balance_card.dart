@@ -20,9 +20,12 @@ class BalanceCard extends StatefulWidget {
   final Widget? betweenBalanceAndWallets;
 
   final VoidCallback? onSearch;
-  final VoidCallback? onReminders;
+  final VoidCallback? onNotifications;
 
-  const BalanceCard({super.key, this.betweenBalanceAndWallets, this.onSearch, this.onReminders});
+  /// Số thông báo chưa đọc, hiện trên cái chuông.
+  final int unreadCount;
+
+  const BalanceCard({super.key, this.betweenBalanceAndWallets, this.onSearch, this.onNotifications, this.unreadCount = 0});
 
   @override
   State<BalanceCard> createState() => _BalanceCardState();
@@ -97,8 +100,9 @@ class _BalanceCardState extends State<BalanceCard> {
                           CircleIconButton(
                             onDark: true,
                             icon: Icons.notifications_outlined,
-                            tooltip: l10n.remindersTitle,
-                            onPressed: widget.onReminders,
+                            badge: widget.unreadCount,
+                            tooltip: l10n.notificationsTitle,
+                            onPressed: widget.onNotifications,
                           ),
                         ],
                       ),

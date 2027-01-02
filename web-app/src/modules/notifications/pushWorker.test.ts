@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { runInNewContext } from "node:vm"
+import { notificationRoute } from "./notificationRoute.ts"
 
 type Handler = (event: object) => void
 
@@ -43,6 +44,15 @@ test("hiện thông báo, bấm vào thì mở đúng trang", async () => {
     assert.equal(worker.shown.at(-1)?.title, "Tiêu đề")
     await worker.click()
     assert.equal(worker.opened.at(-1), url)
+  }
+})
+
+test("bấm trong danh sách mở cùng trang với bấm thông báo đẩy", async () => {
+  const worker = load()
+  for (const type of ["reminder", "recurring_rule", "bill", "budget", "credit_due", "wallet_invitation", "own_activity", "shared_wallet"]) {
+    await worker.push({ type, relatedId: "a b" })
+    await worker.click()
+    assert.equal(notificationRoute({ type, relatedId: "a b" }), worker.opened.at(-1))
   }
 })
 

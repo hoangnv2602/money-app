@@ -3352,6 +3352,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notificationChannel => 'Thông báo';
 
   @override
+  String get notificationsTitle => 'Thông báo';
+
+  @override
+  String get noNotificationsYet => 'Chưa có thông báo nào';
+
+  @override
+  String get notificationsExplanation =>
+      'Nhắc nhở, hoá đơn, ngân sách và thay đổi ở ví dùng chung sẽ hiện ở đây.';
+
+  @override
+  String get couldNotLoadNotifications => 'Không tải được thông báo';
+
+  @override
+  String get unreadLabel => 'Chưa đọc';
+
+  @override
   String get csvType => 'Loại giao dịch';
 
   @override

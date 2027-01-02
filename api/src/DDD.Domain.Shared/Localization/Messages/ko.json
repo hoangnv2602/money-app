@@ -104,6 +104,7 @@
     "{0} must include a time zone, for example 2026-08-22T00:00:00Z.": "{0}에는 시간대가 포함되어야 합니다. 예: 2026-08-22T00:00:00Z.",
     "End date can't be before the start date.": "종료일은 시작일보다 빠를 수 없습니다.",
     "Please choose the currencies to convert.": "변환할 통화를 선택하세요.",
+    "The time must include a time zone.": "시간에는 시간대가 포함되어야 합니다.",
     "{0} budget": "{0} 예산",
     "Remaining categories": "나머지 카테고리",
     "{0} over the {1} limit.": "한도 {1}에서 {0} 초과했습니다.",

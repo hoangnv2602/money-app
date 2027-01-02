@@ -51,6 +51,9 @@ class PushNotificationService {
   /// ngay, không thì thông báo nói một đằng còn danh sách bên dưới vẫn như cũ.
   final ValueNotifier<int> remoteChangeTick = ValueNotifier(0);
 
+  /// Tăng mỗi khi có thông báo tới lúc app đang mở, để số trên cái chuông đổi theo ngay.
+  final ValueNotifier<int> receivedTick = ValueNotifier(0);
+
   Future<void> initialize() async {
     if (_initialized) return;
     _initialized = true;
@@ -168,6 +171,7 @@ class PushNotificationService {
 
     final notification = message.notification;
     if (notification == null) return;
+    receivedTick.value++;
 
     final details = NotificationDetails(
       android: AndroidNotificationDetails(
@@ -207,7 +211,6 @@ class PushNotificationService {
     }
   }
 
-  @visibleForTesting
   static String? routeOf(Map<String, dynamic> data) => switch (data['type']) {
         'reminder' => '/reminders',
         'recurring_rule' => '/recurring',

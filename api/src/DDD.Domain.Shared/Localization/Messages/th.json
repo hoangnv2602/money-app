@@ -104,6 +104,7 @@
     "{0} must include a time zone, for example 2026-08-22T00:00:00Z.": "{0} ต้องระบุเขตเวลา เช่น 2026-08-22T00:00:00Z",
     "End date can't be before the start date.": "วันที่สิ้นสุดต้องไม่อยู่ก่อนวันที่เริ่ม",
     "Please choose the currencies to convert.": "โปรดเลือกสกุลเงินที่จะแปลง",
+    "The time must include a time zone.": "เวลาต้องระบุเขตเวลา",
     "{0} budget": "งบประมาณ {0}",
     "Remaining categories": "หมวดหมู่ที่เหลือ",
     "{0} over the {1} limit.": "เกินวงเงิน {1} ไป {0}",

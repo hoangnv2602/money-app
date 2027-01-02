@@ -1808,6 +1808,12 @@
     "This Google Play product ID is already used by {0}.": "{0} 已在使用此 Google Play 商品 ID。",
     "This plan was bought through Google Play. Cancel it in Google Play.": "此套餐是通过 Google Play 购买的。请在 Google Play 中取消。",
     "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "无法向 Google Play 核实。如果您已付款，连接恢复后套餐就会开通。",
-    "People who share a wallet also see the events set to that wallet.": "共用钱包的人也能看到与该钱包关联的活动。"
+    "People who share a wallet also see the events set to that wallet.": "共用钱包的人也能看到与该钱包关联的活动。",
+    "No notifications yet": "还没有通知",
+    "Reminders, bills, budgets and changes in shared wallets will show up here.": "提醒、账单、预算和共享钱包的变动会显示在这里。",
+    "Couldn't load notifications": "无法加载通知",
+    "Unread": "未读",
+    "Notifications, {0} unread": "通知，{0} 条未读",
+    "The time must include a time zone.": "时间必须包含时区。"
   }
 }

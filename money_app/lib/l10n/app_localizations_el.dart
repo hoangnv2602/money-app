@@ -3590,6 +3590,23 @@ class AppLocalizationsEl extends AppLocalizations {
   String get notificationChannel => 'Ειδοποιήσεις';
 
   @override
+  String get notificationsTitle => 'Ειδοποιήσεις';
+
+  @override
+  String get noNotificationsYet => 'Δεν υπάρχουν ακόμη ειδοποιήσεις';
+
+  @override
+  String get notificationsExplanation =>
+      'Εδώ θα εμφανίζονται υπενθυμίσεις, λογαριασμοί πληρωμής, προϋπολογισμοί και αλλαγές στα κοινά πορτοφόλια.';
+
+  @override
+  String get couldNotLoadNotifications =>
+      'Δεν ήταν δυνατή η φόρτωση των ειδοποιήσεων';
+
+  @override
+  String get unreadLabel => 'Μη αναγνωσμένη';
+
+  @override
   String get csvType => 'Τύπος';
 
   @override

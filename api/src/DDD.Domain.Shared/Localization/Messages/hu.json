@@ -104,6 +104,7 @@
     "{0} must include a time zone, for example 2026-08-22T00:00:00Z.": "A(z) {0} értékének tartalmaznia kell időzónát, például 2026-08-22T00:00:00Z.",
     "End date can't be before the start date.": "A záró dátum nem lehet korábbi a kezdő dátumnál.",
     "Please choose the currencies to convert.": "Válaszd ki az átváltandó pénznemeket.",
+    "The time must include a time zone.": "Az időpontnak tartalmaznia kell időzónát.",
     "{0} budget": "{0} költségkeret",
     "Remaining categories": "Többi kategória",
     "{0} over the {1} limit.": "{0} túllépés a(z) {1} kerethez képest.",

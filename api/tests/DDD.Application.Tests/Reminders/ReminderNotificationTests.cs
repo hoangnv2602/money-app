@@ -33,6 +33,7 @@ public class ReminderNotificationTests
         _reminders.GetPendingAsync(Arg.Any<DateTime>()).Returns([reminder]);
         var devices = Substitute.For<ICustomerDeviceRepository>();
         devices.GetActiveByCustomerIdAsync(CustomerId).Returns([]);
+        var notices = Substitute.For<IAppNotificationRepository>();
         var service = new PushDispatchService(_reminders, _rules, devices,
             Substitute.For<DDD.WalletShares.IWalletShareRepository>(),
             Substitute.For<DDD.Customers.ICustomerRepository>(),
@@ -41,12 +42,16 @@ public class ReminderNotificationTests
             Substitute.For<DDD.Wallets.IWalletRepository>(),
             new WalletActivityQueue(),
             Substitute.For<IPushNotificationService>(),
+            notices,
             NullLogger<PushDispatchService>.Instance);
 
         await service.ProcessDueRemindersAsync();
 
         await _reminders.Received(1).MarkAsNotifiedAsync(reminder.Id);
         Assert.False(reminder.IsSent);
+        // Không máy nào nhận được push thì vẫn phải xem lại được trong app.
+        await notices.Received(1).AddAsync(Arg.Is<AppNotification>(n =>
+            n.CustomerId == CustomerId && n.Type == "reminder" && n.Title == reminder.Title && n.ReadAt == null));
     }
 
     [Fact]

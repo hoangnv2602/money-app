@@ -3571,6 +3571,23 @@ class AppLocalizationsSv extends AppLocalizations {
   String get notificationChannel => 'Aviseringar';
 
   @override
+  String get notificationsTitle => 'Aviseringar';
+
+  @override
+  String get noNotificationsYet => 'Inga aviseringar ännu';
+
+  @override
+  String get notificationsExplanation =>
+      'Påminnelser, räkningar, budgetar och ändringar i delade plånböcker visas här.';
+
+  @override
+  String get couldNotLoadNotifications =>
+      'Det gick inte att ladda aviseringarna';
+
+  @override
+  String get unreadLabel => 'Oläst';
+
+  @override
   String get csvType => 'Typ';
 
   @override

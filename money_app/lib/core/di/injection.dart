@@ -111,6 +111,9 @@ import '../../features/budget/data/datasources/budget_local_datasource.dart';
 import '../../features/category/data/datasources/category_local_datasource.dart';
 import '../sync/sync_api.dart';
 import '../sync/offline_writer.dart';
+import '../../features/notification/data/repositories/notification_repository_impl.dart';
+import '../../features/notification/domain/repositories/notification_repository.dart';
+import '../../features/notification/presentation/cubit/notification_cubit.dart';
 import '../sync/record_cache.dart';
 import '../sync/sync_engine.dart';
 import '../device/device_identity.dart';
@@ -432,6 +435,14 @@ Future<void> initializeDependencies() async {
     () => WalletInvitationCubit(sl<WalletShareRepository>()),
   );
 
+  sl.registerLazySingleton<NotificationRepository>(
+    () => NotificationRepositoryImpl(sl<ApiService>(), sl<RecordCache>()),
+  );
+  // Singleton: số trên cái chuông ở Tổng quan và màn danh sách cùng một bản.
+  sl.registerLazySingleton<NotificationCubit>(
+    () => NotificationCubit(sl<NotificationRepository>()),
+  );
+
   sl.registerFactory<AuthCubit>(() => AuthCubit(sl<AuthRepository>()));
 
   sl.registerFactory<TransactionCubit>(
@@ -544,6 +555,7 @@ Future<void> _forgetUserState() async {
   sl<PlanPurchaseCubit>().clear();
   await sl<BankNotificationDataSource>().turnOff();
   sl<BankInboxCubit>().clear();
+  sl<NotificationCubit>().clear();
   sl<AssistantStatusCubit>().clear();
 }
 

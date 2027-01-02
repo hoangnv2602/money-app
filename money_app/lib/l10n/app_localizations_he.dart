@@ -3574,6 +3574,22 @@ class AppLocalizationsHe extends AppLocalizations {
   String get notificationChannel => 'התראות';
 
   @override
+  String get notificationsTitle => 'התראות';
+
+  @override
+  String get noNotificationsYet => 'אין עדיין התראות';
+
+  @override
+  String get notificationsExplanation =>
+      'כאן יופיעו תזכורות, חשבונות לתשלום, תקציבים ושינויים בארנקים משותפים.';
+
+  @override
+  String get couldNotLoadNotifications => 'לא ניתן לטעון את ההתראות';
+
+  @override
+  String get unreadLabel => 'לא נקראה';
+
+  @override
   String get csvType => 'סוג';
 
   @override

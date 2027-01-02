@@ -104,6 +104,7 @@
     "{0} must include a time zone, for example 2026-08-22T00:00:00Z.": "{0} musí obsahovat časové pásmo, například 2026-08-22T00:00:00Z.",
     "End date can't be before the start date.": "Datum konce nesmí být dřív než datum začátku.",
     "Please choose the currencies to convert.": "Vyberte prosím měny k přepočtu.",
+    "The time must include a time zone.": "Čas musí obsahovat časové pásmo.",
     "{0} budget": "Rozpočet {0}",
     "Remaining categories": "Zbývající kategorie",
     "{0} over the {1} limit.": "{0} nad limit {1}.",

@@ -3585,6 +3585,23 @@ class AppLocalizationsNl extends AppLocalizations {
   String get notificationChannel => 'Meldingen';
 
   @override
+  String get notificationsTitle => 'Meldingen';
+
+  @override
+  String get noNotificationsYet => 'Nog geen meldingen';
+
+  @override
+  String get notificationsExplanation =>
+      'Herinneringen, rekeningen, budgetten en wijzigingen in gedeelde portemonnees verschijnen hier.';
+
+  @override
+  String get couldNotLoadNotifications =>
+      'Meldingen kunnen niet worden geladen';
+
+  @override
+  String get unreadLabel => 'Ongelezen';
+
+  @override
   String get csvType => 'Type';
 
   @override

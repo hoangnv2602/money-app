@@ -1808,6 +1808,12 @@
     "This Google Play product ID is already used by {0}.": "Този идентификатор на продукт в Google Play вече се използва от {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Този план е купен чрез Google Play. Откажете го в Google Play.",
     "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Неуспешна проверка в Google Play. Ако вече сте платили, планът ще се активира, когато връзката се възстанови.",
-    "People who share a wallet also see the events set to that wallet.": "Хората, с които споделяте портфейл, виждат и събитията, свързани с него."
+    "People who share a wallet also see the events set to that wallet.": "Хората, с които споделяте портфейл, виждат и събитията, свързани с него.",
+    "No notifications yet": "Все още няма известия",
+    "Reminders, bills, budgets and changes in shared wallets will show up here.": "Тук ще се показват напомняния, сметки, бюджети и промени в споделените портфейли.",
+    "Couldn't load notifications": "Известията не можаха да се заредят",
+    "Unread": "Непрочетено",
+    "Notifications, {0} unread": "Известия, непрочетени: {0}",
+    "The time must include a time zone.": "Времето трябва да съдържа часова зона."
   }
 }

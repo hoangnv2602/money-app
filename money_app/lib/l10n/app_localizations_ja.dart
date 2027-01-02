@@ -3453,6 +3453,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationChannel => '通知';
 
   @override
+  String get notificationsTitle => '通知';
+
+  @override
+  String get noNotificationsYet => 'まだ通知はありません';
+
+  @override
+  String get notificationsExplanation => 'リマインダー、請求書、予算、共有ウォレットの変更がここに表示されます。';
+
+  @override
+  String get couldNotLoadNotifications => '通知を読み込めませんでした';
+
+  @override
+  String get unreadLabel => '未読';
+
+  @override
   String get csvType => '種類';
 
   @override

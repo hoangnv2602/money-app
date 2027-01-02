@@ -3545,6 +3545,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get notificationChannel => 'Notifikasi';
 
   @override
+  String get notificationsTitle => 'Notifikasi';
+
+  @override
+  String get noNotificationsYet => 'Belum ada notifikasi';
+
+  @override
+  String get notificationsExplanation =>
+      'Pengingat, tagihan, anggaran, dan perubahan di dompet bersama akan muncul di sini.';
+
+  @override
+  String get couldNotLoadNotifications => 'Gagal memuat notifikasi';
+
+  @override
+  String get unreadLabel => 'Belum dibaca';
+
+  @override
   String get csvType => 'Jenis';
 
   @override

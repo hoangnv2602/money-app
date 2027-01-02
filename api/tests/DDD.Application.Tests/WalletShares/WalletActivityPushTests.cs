@@ -52,10 +52,12 @@ public class WalletActivityPushTests
         return share;
     }
 
+    private readonly IAppNotificationRepository _notices = Substitute.For<IAppNotificationRepository>();
+
     private Task FlushAsync() => new PushDispatchService(
         Substitute.For<IReminderRepository>(), Substitute.For<IRecurringRuleRepository>(), _devices,
         _shares, _customers, Substitute.For<DDD.Budgets.IBudgetRepository>(),
-        Substitute.For<DDD.Transactions.ITransactionRepository>(), _wallets, _queue, _push, NullLogger<PushDispatchService>.Instance)
+        Substitute.For<DDD.Transactions.ITransactionRepository>(), _wallets, _queue, _push, _notices, NullLogger<PushDispatchService>.Instance)
         .NotifyWalletActivityAsync();
 
     private void Act(
@@ -225,6 +227,8 @@ public class WalletActivityPushTests
         Assert.Equal(["A", "C"], _push.Sent.Select(s => s.Token));
         Assert.All(_push.Sent, s => Assert.Equal(
             ("Cập nhật từ máy khác", "Bạn đã ghi một khoản chuyển tiền"), (s.Title, s.Body)));
+        await _notices.Received(1).AddAsync(Arg.Is<DDD.Notifications.AppNotification>(n =>
+            n.Type == "own_activity" && n.ReadAt != null && n.Body == "Bạn đã ghi một khoản chuyển tiền"));
     }
 
     [Fact]

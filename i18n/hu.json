@@ -1808,6 +1808,12 @@
     "This Google Play product ID is already used by {0}.": "Ezt a Google Play-termékazonosítót már használja: {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Ezt a csomagot a Google Playen keresztül vásárolták. A Google Playen mondd le.",
     "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "A Google Play ellenőrzése nem sikerült. Ha már fizettél, a csomagod aktiválódik, amint helyreáll a kapcsolat.",
-    "People who share a wallet also see the events set to that wallet.": "Akik közösen használnak egy tárcát, az ahhoz rendelt eseményeket is látják."
+    "People who share a wallet also see the events set to that wallet.": "Akik közösen használnak egy tárcát, az ahhoz rendelt eseményeket is látják.",
+    "No notifications yet": "Még nincsenek értesítések",
+    "Reminders, bills, budgets and changes in shared wallets will show up here.": "Itt jelennek meg az emlékeztetők, a számlák, a költségkeretek és a közös tárcák változásai.",
+    "Couldn't load notifications": "Nem sikerült betölteni az értesítéseket",
+    "Unread": "Olvasatlan",
+    "Notifications, {0} unread": "Értesítések, {0} olvasatlan",
+    "The time must include a time zone.": "Az időpontnak tartalmaznia kell időzónát."
   }
 }

@@ -1808,6 +1808,12 @@
     "This Google Play product ID is already used by {0}.": "Det här produkt-id:t i Google Play används redan av {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Abonnemanget köptes via Google Play. Säg upp det i Google Play.",
     "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Det gick inte att kontrollera med Google Play. Om du redan har betalat aktiveras ditt abonnemang när anslutningen är tillbaka.",
-    "People who share a wallet also see the events set to that wallet.": "De som delar en plånbok ser även händelserna som är kopplade till den plånboken."
+    "People who share a wallet also see the events set to that wallet.": "De som delar en plånbok ser även händelserna som är kopplade till den plånboken.",
+    "No notifications yet": "Inga aviseringar ännu",
+    "Reminders, bills, budgets and changes in shared wallets will show up here.": "Påminnelser, räkningar, budgetar och ändringar i delade plånböcker visas här.",
+    "Couldn't load notifications": "Det gick inte att ladda aviseringarna",
+    "Unread": "Oläst",
+    "Notifications, {0} unread": "Aviseringar, {0} olästa",
+    "The time must include a time zone.": "Tiden måste innehålla en tidszon."
   }
 }

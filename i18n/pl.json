@@ -1808,6 +1808,12 @@
     "This Google Play product ID is already used by {0}.": "Tego identyfikatora produktu w Google Play używa już {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Ten plan kupiono przez Google Play. Anuluj go w Google Play.",
     "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Nie udało się sprawdzić zakupu w Google Play. Jeśli płatność została już pobrana, plan włączy się po przywróceniu połączenia.",
-    "People who share a wallet also see the events set to that wallet.": "Osoby współdzielące portfel widzą też wydarzenia przypisane do tego portfela."
+    "People who share a wallet also see the events set to that wallet.": "Osoby współdzielące portfel widzą też wydarzenia przypisane do tego portfela.",
+    "No notifications yet": "Nie ma jeszcze powiadomień",
+    "Reminders, bills, budgets and changes in shared wallets will show up here.": "Tutaj pojawią się przypomnienia, rachunki, budżety i zmiany we wspólnych portfelach.",
+    "Couldn't load notifications": "Nie udało się wczytać powiadomień",
+    "Unread": "Nieprzeczytane",
+    "Notifications, {0} unread": "Powiadomienia, nieprzeczytane: {0}",
+    "The time must include a time zone.": "Czas musi zawierać strefę czasową."
   }
 }

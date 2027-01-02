@@ -1808,6 +1808,12 @@
     "This Google Play product ID is already used by {0}.": "מזהה המוצר הזה ב-Google Play כבר בשימוש של {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "התוכנית הזו נרכשה דרך Google Play. יש לבטל אותה ב-Google Play.",
     "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "הבדיקה מול Google Play נכשלה. אם כבר שילמת, התוכנית תיפתח כשהחיבור יחזור.",
-    "People who share a wallet also see the events set to that wallet.": "מי שמשתפים ארנק רואים גם את האירועים שמשויכים אליו."
+    "People who share a wallet also see the events set to that wallet.": "מי שמשתפים ארנק רואים גם את האירועים שמשויכים אליו.",
+    "No notifications yet": "אין עדיין התראות",
+    "Reminders, bills, budgets and changes in shared wallets will show up here.": "כאן יופיעו תזכורות, חשבונות לתשלום, תקציבים ושינויים בארנקים משותפים.",
+    "Couldn't load notifications": "לא ניתן לטעון את ההתראות",
+    "Unread": "לא נקראה",
+    "Notifications, {0} unread": "התראות, לא נקראו: {0}",
+    "The time must include a time zone.": "השעה חייבת לכלול אזור זמן."
   }
 }

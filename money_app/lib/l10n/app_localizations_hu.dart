@@ -3577,6 +3577,23 @@ class AppLocalizationsHu extends AppLocalizations {
   String get notificationChannel => 'Értesítések';
 
   @override
+  String get notificationsTitle => 'Értesítések';
+
+  @override
+  String get noNotificationsYet => 'Még nincsenek értesítések';
+
+  @override
+  String get notificationsExplanation =>
+      'Itt jelennek meg az emlékeztetők, a számlák, a költségkeretek és a közös tárcák változásai.';
+
+  @override
+  String get couldNotLoadNotifications =>
+      'Nem sikerült betölteni az értesítéseket';
+
+  @override
+  String get unreadLabel => 'Olvasatlan';
+
+  @override
   String get csvType => 'Típus';
 
   @override

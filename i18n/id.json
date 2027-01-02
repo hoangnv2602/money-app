@@ -1808,6 +1808,12 @@
     "This Google Play product ID is already used by {0}.": "ID produk Google Play ini sudah digunakan oleh {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Paket ini dibeli melalui Google Play. Batalkan di Google Play.",
     "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Pemeriksaan ke Google Play gagal. Jika Anda sudah membayar, paket akan aktif saat koneksi pulih.",
-    "People who share a wallet also see the events set to that wallet.": "Orang yang berbagi dompet juga melihat acara yang terkait dengan dompet itu."
+    "People who share a wallet also see the events set to that wallet.": "Orang yang berbagi dompet juga melihat acara yang terkait dengan dompet itu.",
+    "No notifications yet": "Belum ada notifikasi",
+    "Reminders, bills, budgets and changes in shared wallets will show up here.": "Pengingat, tagihan, anggaran, dan perubahan di dompet bersama akan muncul di sini.",
+    "Couldn't load notifications": "Gagal memuat notifikasi",
+    "Unread": "Belum dibaca",
+    "Notifications, {0} unread": "Notifikasi, {0} belum dibaca",
+    "The time must include a time zone.": "Waktu harus menyertakan zona waktu."
   }
 }

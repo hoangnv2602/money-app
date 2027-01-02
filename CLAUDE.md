@@ -101,6 +101,12 @@ Ngày lịch (kỳ ngân sách, hạn nợ, hạn mục tiêu, ngày sự kiện
 `FinanceService.resolveCurrency` bên app, hai bản phải ra cùng kết quả). Chưa có ví nào thì đoán theo nước trên máy
 (`DeviceCurrency` bên app, `guessCurrency` bên web). Thêm loại tiền ở `CurrencySeeder` thì thêm cả hai bảng đó.
 
+## Danh sách thông báo
+
+Cái chuông ở Tổng quan mở danh sách mọi thông báo app đã gửi (bảng `Notifications`), không phải màn Nhắc nhở. Mọi push có chữ đi qua
+`PushDispatchService.SendToDevicesAsync`, chỗ đó tự lưu, kể cả khi không máy nào nhận được. Push báo ngầm (`SendSignalAsync`) thì không lưu.
+Thêm `type` mới thì sửa `routeOf` ở app, `push-sw.js` và `notificationRoute.ts` ở web.
+
 ## Quyền sở hữu dữ liệu
 
 Không endpoint nào của người dùng cuối nhận `customerId` từ client. Danh tính lấy từ JWT qua

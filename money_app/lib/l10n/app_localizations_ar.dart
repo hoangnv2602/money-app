@@ -3692,6 +3692,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationChannel => 'الإشعارات';
 
   @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String get noNotificationsYet => 'لا توجد إشعارات بعد';
+
+  @override
+  String get notificationsExplanation =>
+      'ستظهر هنا التذكيرات والفواتير والميزانيات والتغييرات في المحافظ المشتركة.';
+
+  @override
+  String get couldNotLoadNotifications => 'تعذر تحميل الإشعارات';
+
+  @override
+  String get unreadLabel => 'غير مقروء';
+
+  @override
   String get csvType => 'النوع';
 
   @override

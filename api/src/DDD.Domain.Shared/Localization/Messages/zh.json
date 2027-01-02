@@ -104,6 +104,7 @@
     "{0} must include a time zone, for example 2026-08-22T00:00:00Z.": "{0}必须包含时区，例如 2026-08-22T00:00:00Z。",
     "End date can't be before the start date.": "结束日期不能早于开始日期。",
     "Please choose the currencies to convert.": "请选择要换算的货币。",
+    "The time must include a time zone.": "时间必须包含时区。",
     "{0} budget": "{0}预算",
     "Remaining categories": "其余分类",
     "{0} over the {1} limit.": "已超出 {1} 的限额 {0}。",

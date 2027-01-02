@@ -3641,6 +3641,22 @@ class AppLocalizationsSk extends AppLocalizations {
   String get notificationChannel => 'Upozornenia';
 
   @override
+  String get notificationsTitle => 'Upozornenia';
+
+  @override
+  String get noNotificationsYet => 'Zatiaľ žiadne upozornenia';
+
+  @override
+  String get notificationsExplanation =>
+      'Tu sa zobrazia pripomienky, účty na zaplatenie, rozpočty a zmeny v zdieľaných peňaženkách.';
+
+  @override
+  String get couldNotLoadNotifications => 'Upozornenia sa nepodarilo načítať';
+
+  @override
+  String get unreadLabel => 'Neprečítané';
+
+  @override
   String get csvType => 'Typ';
 
   @override

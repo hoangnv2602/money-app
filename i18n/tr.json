@@ -1808,6 +1808,12 @@
     "This Google Play product ID is already used by {0}.": "Bu Google Play ürün kimliği zaten şu planda kullanılıyor: {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Bu plan Google Play üzerinden satın alındı. Google Play'den iptal edin.",
     "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Google Play ile doğrulama yapılamadı. Ödeme yaptıysanız bağlantı geri geldiğinde planınız açılacak.",
-    "People who share a wallet also see the events set to that wallet.": "Bir cüzdanı paylaşan kişiler, o cüzdana bağlı etkinlikleri de görür."
+    "People who share a wallet also see the events set to that wallet.": "Bir cüzdanı paylaşan kişiler, o cüzdana bağlı etkinlikleri de görür.",
+    "No notifications yet": "Henüz bildirim yok",
+    "Reminders, bills, budgets and changes in shared wallets will show up here.": "Hatırlatıcılar, faturalar, bütçeler ve ortak cüzdanlardaki değişiklikler burada görünür.",
+    "Couldn't load notifications": "Bildirimler yüklenemedi",
+    "Unread": "Okunmadı",
+    "Notifications, {0} unread": "Bildirimler, {0} okunmamış",
+    "The time must include a time zone.": "Saat, saat dilimi içermeli."
   }
 }

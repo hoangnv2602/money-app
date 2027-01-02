@@ -3611,6 +3611,23 @@ class AppLocalizationsRo extends AppLocalizations {
   String get notificationChannel => 'Notificări';
 
   @override
+  String get notificationsTitle => 'Notificări';
+
+  @override
+  String get noNotificationsYet => 'Nu există încă notificări';
+
+  @override
+  String get notificationsExplanation =>
+      'Aici vor apărea mementourile, facturile, bugetele și modificările din portofelele comune.';
+
+  @override
+  String get couldNotLoadNotifications =>
+      'Notificările nu au putut fi încărcate';
+
+  @override
+  String get unreadLabel => 'Necitită';
+
+  @override
   String get csvType => 'Tip';
 
   @override

@@ -104,6 +104,7 @@
     "{0} must include a time zone, for example 2026-08-22T00:00:00Z.": "يجب أن يتضمن {0} المنطقة الزمنية، مثال 2026-08-22T00:00:00Z.",
     "End date can't be before the start date.": "لا يمكن أن يسبق تاريخ الانتهاء تاريخ البدء.",
     "Please choose the currencies to convert.": "يُرجى اختيار العملتين المراد التحويل بينهما.",
+    "The time must include a time zone.": "يجب أن يتضمن الوقت المنطقة الزمنية.",
     "{0} budget": "ميزانية {0}",
     "Remaining categories": "الفئات المتبقية",
     "{0} over the {1} limit.": "تجاوز بمقدار {0} عن الحد {1}.",

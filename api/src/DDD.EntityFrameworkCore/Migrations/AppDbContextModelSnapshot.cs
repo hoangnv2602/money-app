@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270102060754_GooglePlayPurchases";
+    public override string LastMigrationId => "20270102112529_AddNotifications";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -671,6 +671,45 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("WalletId");
 
                 b.ToTable("Events");
+            });
+
+        modelBuilder.Entity("DDD.Notifications.AppNotification", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Body")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("CustomerId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime?>("ReadAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("RelatedId")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CustomerId", "CreatedAt");
+
+                b.ToTable("Notifications");
             });
 
         modelBuilder.Entity("DDD.Payments.BankAccount", b =>
@@ -1521,6 +1560,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Customer");
 
                 b.Navigation("Wallet");
+            });
+
+        modelBuilder.Entity("DDD.Notifications.AppNotification", b =>
+            {
+                b.HasOne("DDD.Customers.Customer", "Customer")
+                    .WithMany()
+                    .HasForeignKey("CustomerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Customer");
             });
 
         modelBuilder.Entity("DDD.Payments.TransferOrder", b =>

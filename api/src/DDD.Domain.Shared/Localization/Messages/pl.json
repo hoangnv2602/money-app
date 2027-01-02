@@ -104,6 +104,7 @@
     "{0} must include a time zone, for example 2026-08-22T00:00:00Z.": "{0} musi zawierać strefę czasową, na przykład 2026-08-22T00:00:00Z.",
     "End date can't be before the start date.": "Data końcowa nie może być wcześniejsza niż początkowa.",
     "Please choose the currencies to convert.": "Wybierz waluty do przeliczenia.",
+    "The time must include a time zone.": "Czas musi zawierać strefę czasową.",
     "{0} budget": "Budżet {0}",
     "Remaining categories": "Pozostałe kategorie",
     "{0} over the {1} limit.": "{0} ponad limit {1}.",

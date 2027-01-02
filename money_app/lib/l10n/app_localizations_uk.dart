@@ -3635,6 +3635,22 @@ class AppLocalizationsUk extends AppLocalizations {
   String get notificationChannel => 'Сповіщення';
 
   @override
+  String get notificationsTitle => 'Сповіщення';
+
+  @override
+  String get noNotificationsYet => 'Сповіщень поки немає';
+
+  @override
+  String get notificationsExplanation =>
+      'Тут з’являтимуться нагадування, рахунки, бюджети та зміни у спільних гаманцях.';
+
+  @override
+  String get couldNotLoadNotifications => 'Не вдалося завантажити сповіщення';
+
+  @override
+  String get unreadLabel => 'Не прочитано';
+
+  @override
   String get csvType => 'Тип';
 
   @override

@@ -3586,6 +3586,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notificationChannel => 'Notificaciones';
 
   @override
+  String get notificationsTitle => 'Notificaciones';
+
+  @override
+  String get noNotificationsYet => 'Aún no hay notificaciones';
+
+  @override
+  String get notificationsExplanation =>
+      'Aquí aparecerán los recordatorios, las facturas, los presupuestos y los cambios en las billeteras compartidas.';
+
+  @override
+  String get couldNotLoadNotifications =>
+      'No se pudieron cargar las notificaciones';
+
+  @override
+  String get unreadLabel => 'Sin leer';
+
+  @override
   String get csvType => 'Tipo';
 
   @override

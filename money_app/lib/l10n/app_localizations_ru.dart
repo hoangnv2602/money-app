@@ -3637,6 +3637,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notificationChannel => 'Уведомления';
 
   @override
+  String get notificationsTitle => 'Уведомления';
+
+  @override
+  String get noNotificationsYet => 'Уведомлений пока нет';
+
+  @override
+  String get notificationsExplanation =>
+      'Здесь появятся напоминания, счета, бюджеты и изменения в общих кошельках.';
+
+  @override
+  String get couldNotLoadNotifications => 'Не удалось загрузить уведомления';
+
+  @override
+  String get unreadLabel => 'Не прочитано';
+
+  @override
   String get csvType => 'Тип';
 
   @override

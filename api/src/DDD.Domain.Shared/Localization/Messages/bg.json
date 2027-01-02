@@ -104,6 +104,7 @@
     "{0} must include a time zone, for example 2026-08-22T00:00:00Z.": "Полето {0} трябва да съдържа часова зона, например 2026-08-22T00:00:00Z.",
     "End date can't be before the start date.": "Крайната дата не може да е преди началната.",
     "Please choose the currencies to convert.": "Изберете валутите за превалутиране.",
+    "The time must include a time zone.": "Времето трябва да съдържа часова зона.",
     "{0} budget": "Бюджет „{0}“",
     "Remaining categories": "Останалите категории",
     "{0} over the {1} limit.": "Лимитът {1} е надхвърлен с {0}.",

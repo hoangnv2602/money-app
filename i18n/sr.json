@@ -1808,6 +1808,12 @@
     "This Google Play product ID is already used by {0}.": "Овај ИД производа у Google Play-у већ користи {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Овај пакет је купљен преко Google Play-а. Откажите га у Google Play-у.",
     "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Провера у Google Play-у није успела. Ако сте већ платили, пакет ће се активирати када се веза врати.",
-    "People who share a wallet also see the events set to that wallet.": "Особе које деле новчаник виде и догађаје везане за тај новчаник."
+    "People who share a wallet also see the events set to that wallet.": "Особе које деле новчаник виде и догађаје везане за тај новчаник.",
+    "No notifications yet": "Још нема обавештења",
+    "Reminders, bills, budgets and changes in shared wallets will show up here.": "Овде ће се појављивати подсетници, рачуни, буџети и промене у заједничким новчаницима.",
+    "Couldn't load notifications": "Учитавање обавештења није успело",
+    "Unread": "Непрочитано",
+    "Notifications, {0} unread": "Обавештења, непрочитаних: {0}",
+    "The time must include a time zone.": "Време мора садржати временску зону."
   }
 }

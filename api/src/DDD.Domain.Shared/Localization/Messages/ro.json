@@ -104,6 +104,7 @@
     "{0} must include a time zone, for example 2026-08-22T00:00:00Z.": "{0} trebuie să includă un fus orar, de exemplu 2026-08-22T00:00:00Z.",
     "End date can't be before the start date.": "Data de încheiere nu poate fi înaintea datei de început.",
     "Please choose the currencies to convert.": "Alege monedele de convertit.",
+    "The time must include a time zone.": "Ora trebuie să includă un fus orar.",
     "{0} budget": "Buget: {0}",
     "Remaining categories": "Categoriile rămase",
     "{0} over the {1} limit.": "{0} peste limita de {1}.",

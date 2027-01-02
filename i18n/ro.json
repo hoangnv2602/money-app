@@ -1808,6 +1808,12 @@
     "This Google Play product ID is already used by {0}.": "Acest ID de produs Google Play este deja folosit de {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Acest plan a fost cumpărat prin Google Play. Anulează-l în Google Play.",
     "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Verificarea la Google Play nu a reușit. Dacă ai plătit deja, planul se va activa când revine conexiunea.",
-    "People who share a wallet also see the events set to that wallet.": "Persoanele care folosesc același portofel văd și evenimentele asociate acelui portofel."
+    "People who share a wallet also see the events set to that wallet.": "Persoanele care folosesc același portofel văd și evenimentele asociate acelui portofel.",
+    "No notifications yet": "Nu există încă notificări",
+    "Reminders, bills, budgets and changes in shared wallets will show up here.": "Aici vor apărea mementourile, facturile, bugetele și modificările din portofelele comune.",
+    "Couldn't load notifications": "Notificările nu au putut fi încărcate",
+    "Unread": "Necitită",
+    "Notifications, {0} unread": "Notificări, necitite: {0}",
+    "The time must include a time zone.": "Ora trebuie să includă un fus orar."
   }
 }

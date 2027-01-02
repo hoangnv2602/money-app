@@ -49,7 +49,7 @@ public class CreditDuePushTests
     private Task At(int day, int hour = 9, int month = 12) => new PushDispatchService(
         Substitute.For<IReminderRepository>(), Substitute.For<IRecurringRuleRepository>(), _devices,
         Substitute.For<IWalletShareRepository>(), _customers,
-        Substitute.For<IBudgetRepository>(), _transactions, _wallets, new WalletActivityQueue(), _push,
+        Substitute.For<IBudgetRepository>(), _transactions, _wallets, new WalletActivityQueue(), _push, Substitute.For<IAppNotificationRepository>(),
         NullLogger<PushDispatchService>.Instance)
         .NotifyCreditDueAsync(new DateTime(2026, month, day, hour, 0, 0, DateTimeKind.Utc).AddHours(-7));
 

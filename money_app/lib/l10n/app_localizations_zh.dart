@@ -3421,6 +3421,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notificationChannel => '通知';
 
   @override
+  String get notificationsTitle => '通知';
+
+  @override
+  String get noNotificationsYet => '还没有通知';
+
+  @override
+  String get notificationsExplanation => '提醒、账单、预算和共享钱包的变动会显示在这里。';
+
+  @override
+  String get couldNotLoadNotifications => '无法加载通知';
+
+  @override
+  String get unreadLabel => '未读';
+
+  @override
   String get csvType => '类型';
 
   @override
@@ -6991,6 +7006,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get notificationChannel => '通知';
+
+  @override
+  String get notificationsTitle => '通知';
+
+  @override
+  String get noNotificationsYet => '還沒有通知';
+
+  @override
+  String get notificationsExplanation => '提醒、帳單、預算和共用錢包的變動會顯示在這裡。';
+
+  @override
+  String get couldNotLoadNotifications => '無法載入通知';
+
+  @override
+  String get unreadLabel => '未讀';
 
   @override
   String get csvType => '類型';

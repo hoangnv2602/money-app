@@ -3569,6 +3569,22 @@ class AppLocalizationsBg extends AppLocalizations {
   String get notificationChannel => 'Известия';
 
   @override
+  String get notificationsTitle => 'Известия';
+
+  @override
+  String get noNotificationsYet => 'Все още няма известия';
+
+  @override
+  String get notificationsExplanation =>
+      'Тук ще се показват напомняния, сметки, бюджети и промени в споделените портфейли.';
+
+  @override
+  String get couldNotLoadNotifications => 'Известията не можаха да се заредят';
+
+  @override
+  String get unreadLabel => 'Непрочетено';
+
+  @override
   String get csvType => 'Вид';
 
   @override

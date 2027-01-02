@@ -3457,6 +3457,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notificationChannel => '알림';
 
   @override
+  String get notificationsTitle => '알림';
+
+  @override
+  String get noNotificationsYet => '아직 알림이 없습니다';
+
+  @override
+  String get notificationsExplanation =>
+      '미리 알림, 청구서, 예산, 공유 지갑의 변경 내용이 여기에 표시됩니다.';
+
+  @override
+  String get couldNotLoadNotifications => '알림을 불러오지 못했습니다';
+
+  @override
+  String get unreadLabel => '읽지 않음';
+
+  @override
   String get csvType => '유형';
 
   @override

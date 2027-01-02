@@ -1808,6 +1808,12 @@
     "This Google Play product ID is already used by {0}.": "Toto ID produktu v Google Play už používa {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Tento plán bol zakúpený cez Google Play. Zrušte ho v Google Play.",
     "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Overenie v Google Play zlyhalo. Ak ste už zaplatili, plán sa aktivuje po obnovení spojenia.",
-    "People who share a wallet also see the events set to that wallet.": "Ľudia, ktorí zdieľajú peňaženku, vidia aj udalosti k nej priradené."
+    "People who share a wallet also see the events set to that wallet.": "Ľudia, ktorí zdieľajú peňaženku, vidia aj udalosti k nej priradené.",
+    "No notifications yet": "Zatiaľ žiadne upozornenia",
+    "Reminders, bills, budgets and changes in shared wallets will show up here.": "Tu sa zobrazia pripomienky, účty na zaplatenie, rozpočty a zmeny v zdieľaných peňaženkách.",
+    "Couldn't load notifications": "Upozornenia sa nepodarilo načítať",
+    "Unread": "Neprečítané",
+    "Notifications, {0} unread": "Upozornenia, neprečítané: {0}",
+    "The time must include a time zone.": "Čas musí obsahovať časové pásmo."
   }
 }

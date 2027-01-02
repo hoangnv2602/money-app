@@ -3505,6 +3505,22 @@ class AppLocalizationsTh extends AppLocalizations {
   String get notificationChannel => 'การแจ้งเตือน';
 
   @override
+  String get notificationsTitle => 'การแจ้งเตือน';
+
+  @override
+  String get noNotificationsYet => 'ยังไม่มีการแจ้งเตือน';
+
+  @override
+  String get notificationsExplanation =>
+      'การเตือน บิล งบประมาณ และการเปลี่ยนแปลงในกระเป๋าที่ใช้ร่วมกันจะแสดงที่นี่';
+
+  @override
+  String get couldNotLoadNotifications => 'โหลดการแจ้งเตือนไม่ได้';
+
+  @override
+  String get unreadLabel => 'ยังไม่ได้อ่าน';
+
+  @override
   String get csvType => 'ประเภท';
 
   @override

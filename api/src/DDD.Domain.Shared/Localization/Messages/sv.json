@@ -104,6 +104,7 @@
     "{0} must include a time zone, for example 2026-08-22T00:00:00Z.": "{0} måste innehålla en tidszon, till exempel 2026-08-22T00:00:00Z.",
     "End date can't be before the start date.": "Slutdatumet kan inte vara före startdatumet.",
     "Please choose the currencies to convert.": "Välj valutorna att räkna om.",
+    "The time must include a time zone.": "Tiden måste innehålla en tidszon.",
     "{0} budget": "Budget: {0}",
     "Remaining categories": "Övriga kategorier",
     "{0} over the {1} limit.": "{0} över gränsen på {1}.",

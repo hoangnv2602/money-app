@@ -1808,6 +1808,12 @@
     "This Google Play product ID is already used by {0}.": "このGoogle PlayのアイテムIDは、すでに{0}で使われています。",
     "This plan was bought through Google Play. Cancel it in Google Play.": "このプランはGoogle Playで購入されています。Google Playで解約してください。",
     "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Google Playに確認できませんでした。お支払い済みの場合は、接続が回復するとプランが有効になります。",
-    "People who share a wallet also see the events set to that wallet.": "ウォレットを共有している人には、そのウォレットに設定したイベントも表示されます。"
+    "People who share a wallet also see the events set to that wallet.": "ウォレットを共有している人には、そのウォレットに設定したイベントも表示されます。",
+    "No notifications yet": "まだ通知はありません",
+    "Reminders, bills, budgets and changes in shared wallets will show up here.": "リマインダー、請求書、予算、共有ウォレットの変更がここに表示されます。",
+    "Couldn't load notifications": "通知を読み込めませんでした",
+    "Unread": "未読",
+    "Notifications, {0} unread": "通知、未読{0}件",
+    "The time must include a time zone.": "時刻にはタイムゾーンが必要です。"
   }
 }

@@ -5917,6 +5917,36 @@ abstract class AppLocalizations {
   /// **'Thông báo'**
   String get notificationChannel;
 
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo'**
+  String get notificationsTitle;
+
+  /// No description provided for @noNotificationsYet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thông báo nào'**
+  String get noNotificationsYet;
+
+  /// No description provided for @notificationsExplanation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc nhở, hoá đơn, ngân sách và thay đổi ở ví dùng chung sẽ hiện ở đây.'**
+  String get notificationsExplanation;
+
+  /// No description provided for @couldNotLoadNotifications.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được thông báo'**
+  String get couldNotLoadNotifications;
+
+  /// No description provided for @unreadLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc'**
+  String get unreadLabel;
+
   /// No description provided for @csvType.
   ///
   /// In vi, this message translates to:

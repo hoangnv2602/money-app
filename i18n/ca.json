@@ -1808,6 +1808,12 @@
     "This Google Play product ID is already used by {0}.": "{0} ja fa servir aquest identificador de producte de Google Play.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Aquest pla es va comprar a través de Google Play. Cancel·la'l a Google Play.",
     "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "No s'ha pogut comprovar amb Google Play. Si ja has pagat, el pla s'activarà quan es recuperi la connexió.",
-    "People who share a wallet also see the events set to that wallet.": "Les persones que comparteixen una cartera també veuen els esdeveniments vinculats a aquella cartera."
+    "People who share a wallet also see the events set to that wallet.": "Les persones que comparteixen una cartera també veuen els esdeveniments vinculats a aquella cartera.",
+    "No notifications yet": "Encara no hi ha notificacions",
+    "Reminders, bills, budgets and changes in shared wallets will show up here.": "Aquí apareixeran els recordatoris, les factures, els pressupostos i els canvis a les carteres compartides.",
+    "Couldn't load notifications": "No s'han pogut carregar les notificacions",
+    "Unread": "No llegida",
+    "Notifications, {0} unread": "Notificacions, {0} sense llegir",
+    "The time must include a time zone.": "L'hora ha d'incloure una zona horària."
   }
 }

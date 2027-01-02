@@ -104,6 +104,7 @@
     "{0} must include a time zone, for example 2026-08-22T00:00:00Z.": "{0} doit inclure un fuseau horaire, par exemple 2026-08-22T00:00:00Z.",
     "End date can't be before the start date.": "La date de fin ne peut pas précéder la date de début.",
     "Please choose the currencies to convert.": "Veuillez choisir les devises à convertir.",
+    "The time must include a time zone.": "L'heure doit inclure un fuseau horaire.",
     "{0} budget": "Budget {0}",
     "Remaining categories": "Catégories restantes",
     "{0} over the {1} limit.": "{0} au-dessus de la limite de {1}.",

@@ -1808,6 +1808,12 @@
     "This Google Play product ID is already used by {0}.": "Deze product-ID van Google Play wordt al gebruikt door {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Dit abonnement is gekocht via Google Play. Zeg het op in Google Play.",
     "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Controleren bij Google Play is niet gelukt. Als je al hebt betaald, wordt je abonnement actief zodra de verbinding is hersteld.",
-    "People who share a wallet also see the events set to that wallet.": "Mensen die een portemonnee delen, zien ook de gebeurtenissen die bij die portemonnee horen."
+    "People who share a wallet also see the events set to that wallet.": "Mensen die een portemonnee delen, zien ook de gebeurtenissen die bij die portemonnee horen.",
+    "No notifications yet": "Nog geen meldingen",
+    "Reminders, bills, budgets and changes in shared wallets will show up here.": "Herinneringen, rekeningen, budgetten en wijzigingen in gedeelde portemonnees verschijnen hier.",
+    "Couldn't load notifications": "Meldingen kunnen niet worden geladen",
+    "Unread": "Ongelezen",
+    "Notifications, {0} unread": "Meldingen, {0} ongelezen",
+    "The time must include a time zone.": "De tijd moet een tijdzone bevatten."
   }
 }

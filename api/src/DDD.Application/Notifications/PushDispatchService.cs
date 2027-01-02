@@ -25,6 +25,7 @@ public class PushDispatchService : IPushDispatchService
     private readonly IWalletRepository _walletRepository;
     private readonly WalletActivityQueue _walletActivity;
     private readonly IPushNotificationService _pushNotificationService;
+    private readonly IAppNotificationRepository _notifications;
     private readonly ILogger<PushDispatchService> _logger;
 
     public PushDispatchService(
@@ -38,6 +39,7 @@ public class PushDispatchService : IPushDispatchService
         IWalletRepository walletRepository,
         WalletActivityQueue walletActivity,
         IPushNotificationService pushNotificationService,
+        IAppNotificationRepository notifications,
         ILogger<PushDispatchService> logger)
     {
         _reminderRepository = reminderRepository;
@@ -50,6 +52,7 @@ public class PushDispatchService : IPushDispatchService
         _walletRepository = walletRepository;
         _walletActivity = walletActivity;
         _pushNotificationService = pushNotificationService;
+        _notifications = notifications;
         _logger = logger;
     }
 
@@ -360,10 +363,27 @@ public class PushDispatchService : IPushDispatchService
         IDictionary<string, string> data,
         CancellationToken cancellationToken)
     {
+        // Việc chính mình vừa làm ở máy khác: không phải tin mới nên coi như đã đọc, và không máy nào được báo thì
+        // khỏi lưu, kẻo danh sách toàn những khoản tự mình ghi.
+        var isOwnActivity = data["type"] == "own_activity";
+
+        using var language = Lang.Use(await _customerRepository.GetLanguageAsync(customerId));
+        var notification = new AppNotification
+        {
+            CustomerId = customerId,
+            Type = data["type"],
+            RelatedId = data.TryGetValue("relatedId", out var relatedId) ? relatedId : null,
+            Title = title(),
+            Body = body(),
+            ReadAt = isOwnActivity ? DateTime.UtcNow : null,
+        };
         var tokens = devices
             .Where(d => !string.IsNullOrWhiteSpace(d.FcmToken))
             .Select(d => d.FcmToken!)
             .ToList();
+
+        // Lưu trước khi gửi: app nhận push là hỏi lại danh sách ngay.
+        if (!isOwnActivity || tokens.Count > 0) await _notifications.AddAsync(notification);
 
         if (tokens.Count == 0)
         {
@@ -372,7 +392,7 @@ public class PushDispatchService : IPushDispatchService
             return;
         }
 
-        using var language = Lang.Use(await _customerRepository.GetLanguageAsync(customerId));
-        await _pushNotificationService.SendToDeviceTokensAsync(tokens, title(), body(), data, cancellationToken);
+        await _pushNotificationService.SendToDeviceTokensAsync(
+            tokens, notification.Title, notification.Body, data, cancellationToken);
     }
 }

@@ -11,4 +11,4 @@ export interface LegalDocument {
 export type LegalLanguage = "vi" | "en"
 export type LegalText = Record<LegalLanguage, LegalDocument>
 
-export const UPDATED_AT = new Date(Date.UTC(2027, 0, 1))
+export const UPDATED_AT = new Date(Date.UTC(2027, 0, 2))

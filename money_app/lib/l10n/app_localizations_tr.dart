@@ -3563,6 +3563,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notificationChannel => 'Bildirimler';
 
   @override
+  String get notificationsTitle => 'Bildirimler';
+
+  @override
+  String get noNotificationsYet => 'Henüz bildirim yok';
+
+  @override
+  String get notificationsExplanation =>
+      'Hatırlatıcılar, faturalar, bütçeler ve ortak cüzdanlardaki değişiklikler burada görünür.';
+
+  @override
+  String get couldNotLoadNotifications => 'Bildirimler yüklenemedi';
+
+  @override
+  String get unreadLabel => 'Okunmadı';
+
+  @override
   String get csvType => 'Tür';
 
   @override

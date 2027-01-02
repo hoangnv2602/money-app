@@ -53,7 +53,8 @@ import '../../../quick_entry/presentation/quick_entry_sheet.dart';
 import '../../../event/domain/repositories/event_repository.dart';
 import '../../../event/presentation/cubit/travel_mode_cubit.dart';
 import '../../../reminder/domain/repositories/reminder_repository.dart';
-import '../../../reminder/presentation/pages/reminder_list_page.dart';
+import '../../../notification/presentation/cubit/notification_cubit.dart';
+import '../../../notification/presentation/pages/notification_list_page.dart';
 import '../../../wallet/presentation/pages/savings_goal_list_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/utils/category_icon_set.dart';
@@ -119,6 +120,7 @@ class _MainPageState extends State<MainPage> {
     sl<WalletInvitationCubit>().start();
     sl<AssistantStatusCubit>().load();
     sl<BankInboxCubit>().load();
+    _loadNotifications();
     _lifecycle = AppLifecycleListener(onResume: _onResume, onHide: _onHide);
     _startPolling();
 
@@ -129,6 +131,7 @@ class _MainPageState extends State<MainPage> {
     });
 
     _remoteChangeTick.addListener(_onResume);
+    _receivedTick.addListener(_loadNotifications);
     _pendingRoute.addListener(_openPendingRoute);
     WidgetsBinding.instance.addPostFrameCallback((_) => _openPendingRoute());
 
@@ -200,6 +203,8 @@ class _MainPageState extends State<MainPage> {
 
   ValueNotifier<int> get _remoteChangeTick => PushNotificationService.instance.remoteChangeTick;
 
+  ValueNotifier<int> get _receivedTick => PushNotificationService.instance.receivedTick;
+
   void _openPendingRoute() {
     final route = _pendingRoute.value;
     if (route == null || !mounted) return;
@@ -215,7 +220,10 @@ class _MainPageState extends State<MainPage> {
     _syncInBackground();
     sl<WalletInvitationCubit>().load();
     sl<BankInboxCubit>().load();
+    _loadNotifications();
   }
+
+  void _loadNotifications() => sl<NotificationCubit>().load();
 
   /// Máy khác vừa ghi thì push báo ngay, nhưng web không có push và người dùng có thể đã tắt
   /// thông báo. Chỉ hỏi khi app đang hiện để khỏi tốn pin.
@@ -223,6 +231,7 @@ class _MainPageState extends State<MainPage> {
     _poll ??= Timer.periodic(const Duration(minutes: 1), (_) {
       _syncInBackground();
       sl<BankInboxCubit>().load();
+      _loadNotifications();
     });
   }
 
@@ -242,6 +251,7 @@ class _MainPageState extends State<MainPage> {
     _stopPolling();
     _lifecycle.dispose();
     _remoteChangeTick.removeListener(_onResume);
+    _receivedTick.removeListener(_loadNotifications);
     _pendingRoute.removeListener(_openPendingRoute);
     _connectionSub?.cancel();
     _serverSub?.cancel();
@@ -552,14 +562,18 @@ class _MainPageState extends State<MainPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                BalanceCard(
-                  onSearch: () {
-                    setState(() => _currentIndex = 1);
-                    _searchTick.value++;
-                  },
-                  onReminders: () => _openPage(const ReminderListPage()),
-                  betweenBalanceAndWallets: DailyAllowanceCard(
-                    onTap: () => setState(() => _currentIndex = 2),
+                BlocBuilder<NotificationCubit, NotificationState>(
+                  bloc: sl<NotificationCubit>(),
+                  builder: (_, notifications) => BalanceCard(
+                    onSearch: () {
+                      setState(() => _currentIndex = 1);
+                      _searchTick.value++;
+                    },
+                    unreadCount: notifications.unreadCount,
+                    onNotifications: () => _openPage(const NotificationListPage()),
+                    betweenBalanceAndWallets: DailyAllowanceCard(
+                      onTap: () => setState(() => _currentIndex = 2),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),

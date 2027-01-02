@@ -8,6 +8,9 @@ class CircleIconButton extends StatelessWidget {
   final String? tooltip;
   final VoidCallback? onPressed;
 
+  /// Số hiện ở góc icon; 0 thì không hiện.
+  final int badge;
+
   /// Nằm trên nền màu đậm.
   final bool onDark;
 
@@ -17,11 +20,16 @@ class CircleIconButton extends StatelessWidget {
     this.tooltip,
     required this.onPressed,
     this.onDark = false,
+    this.badge = 0,
   });
 
   @override
   Widget build(BuildContext context) => IconButton(
-        icon: Icon(icon, size: 20, color: onDark ? Colors.white : AppTheme.textSecondary),
+        icon: Badge.count(
+          count: badge,
+          isLabelVisible: badge > 0,
+          child: Icon(icon, size: 20, color: onDark ? Colors.white : AppTheme.textSecondary),
+        ),
         tooltip: tooltip,
         style: IconButton.styleFrom(
           backgroundColor: onDark ? Colors.white.withValues(alpha: 0.18) : AppTheme.cardColor,

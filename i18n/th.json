@@ -1808,6 +1808,12 @@
     "This Google Play product ID is already used by {0}.": "รหัสสินค้าของ Google Play นี้ถูกใช้โดย {0} แล้ว",
     "This plan was bought through Google Play. Cancel it in Google Play.": "แพ็กเกจนี้ซื้อผ่าน Google Play โปรดยกเลิกใน Google Play",
     "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "ตรวจสอบกับ Google Play ไม่สำเร็จ หากคุณชำระเงินแล้ว แพ็กเกจจะเปิดใช้งานเมื่อการเชื่อมต่อกลับมา",
-    "People who share a wallet also see the events set to that wallet.": "คนที่ใช้กระเป๋าร่วมกันจะเห็นกิจกรรมที่ผูกกับกระเป๋านั้นด้วย"
+    "People who share a wallet also see the events set to that wallet.": "คนที่ใช้กระเป๋าร่วมกันจะเห็นกิจกรรมที่ผูกกับกระเป๋านั้นด้วย",
+    "No notifications yet": "ยังไม่มีการแจ้งเตือน",
+    "Reminders, bills, budgets and changes in shared wallets will show up here.": "การเตือน บิล งบประมาณ และการเปลี่ยนแปลงในกระเป๋าที่ใช้ร่วมกันจะแสดงที่นี่",
+    "Couldn't load notifications": "โหลดการแจ้งเตือนไม่ได้",
+    "Unread": "ยังไม่ได้อ่าน",
+    "Notifications, {0} unread": "การแจ้งเตือน ยังไม่ได้อ่าน {0} รายการ",
+    "The time must include a time zone.": "เวลาต้องระบุเขตเวลา"
   }
 }

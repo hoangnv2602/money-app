@@ -3593,6 +3593,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notificationChannel => 'Benachrichtigungen';
 
   @override
+  String get notificationsTitle => 'Benachrichtigungen';
+
+  @override
+  String get noNotificationsYet => 'Noch keine Benachrichtigungen';
+
+  @override
+  String get notificationsExplanation =>
+      'Hier erscheinen Erinnerungen, Rechnungen, Budgets und Änderungen in geteilten Wallets.';
+
+  @override
+  String get couldNotLoadNotifications =>
+      'Benachrichtigungen konnten nicht geladen werden';
+
+  @override
+  String get unreadLabel => 'Ungelesen';
+
+  @override
   String get csvType => 'Art';
 
   @override

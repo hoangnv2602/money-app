@@ -3638,6 +3638,22 @@ class AppLocalizationsCs extends AppLocalizations {
   String get notificationChannel => 'Oznámení';
 
   @override
+  String get notificationsTitle => 'Oznámení';
+
+  @override
+  String get noNotificationsYet => 'Zatím žádná oznámení';
+
+  @override
+  String get notificationsExplanation =>
+      'Zde se zobrazí připomínky, účty k zaplacení, rozpočty a změny ve sdílených peněženkách.';
+
+  @override
+  String get couldNotLoadNotifications => 'Oznámení se nepodařilo načíst';
+
+  @override
+  String get unreadLabel => 'Nepřečtené';
+
+  @override
   String get csvType => 'Typ';
 
   @override

@@ -104,6 +104,7 @@
     "{0} must include a time zone, for example 2026-08-22T00:00:00Z.": "Поле {0} має містити часовий пояс, наприклад 2026-08-22T00:00:00Z.",
     "End date can't be before the start date.": "Дата завершення не може бути раніше за дату початку.",
     "Please choose the currencies to convert.": "Виберіть валюти для перерахунку.",
+    "The time must include a time zone.": "Час має містити часовий пояс.",
     "{0} budget": "Бюджет «{0}»",
     "Remaining categories": "Решта категорій",
     "{0} over the {1} limit.": "Ліміт {1} перевищено на {0}.",

@@ -104,6 +104,7 @@
     "{0} must include a time zone, for example 2026-08-22T00:00:00Z.": "יש לכלול אזור זמן בשדה {0}, לדוגמה 2026-08-22T00:00:00Z.",
     "End date can't be before the start date.": "תאריך הסיום לא יכול להיות לפני תאריך ההתחלה.",
     "Please choose the currencies to convert.": "יש לבחור את המטבעות להמרה.",
+    "The time must include a time zone.": "השעה חייבת לכלול אזור זמן.",
     "{0} budget": "תקציב {0}",
     "Remaining categories": "שאר הקטגוריות",
     "{0} over the {1} limit.": "חריגה של {0} מהמגבלה {1}.",

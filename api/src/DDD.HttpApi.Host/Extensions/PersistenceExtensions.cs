@@ -1,3 +1,4 @@
+using DDD.Notifications;
 using System.Reflection;
 using DDD.AdminUsers;
 using DDD.Assistant;
@@ -66,6 +67,7 @@ public static class PersistenceExtensions
         services.AddScoped<IBudgetRepository, BudgetRepository>();
         services.AddScoped<IRecurringRuleRepository, RecurringRuleRepository>();
         services.AddScoped<IEventRepository, EventRepository>();
+        services.AddScoped<IAppNotificationRepository, AppNotificationRepository>();
         services.AddScoped<IReminderRepository, ReminderRepository>();
         services.AddScoped<ISyncRepository, SyncRepository>();
         services.AddScoped<ISubscriptionPlanRepository, SubscriptionPlanRepository>();

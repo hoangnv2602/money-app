@@ -1808,6 +1808,12 @@
     "This Google Play product ID is already used by {0}.": "이 Google Play 제품 ID는 이미 {0}에서 사용 중입니다.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "이 요금제는 Google Play에서 구매되었습니다. Google Play에서 취소하세요.",
     "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Google Play에서 확인하지 못했습니다. 이미 결제했다면 연결이 복구될 때 요금제가 활성화됩니다.",
-    "People who share a wallet also see the events set to that wallet.": "지갑을 함께 쓰는 사람은 그 지갑에 지정된 이벤트도 볼 수 있습니다."
+    "People who share a wallet also see the events set to that wallet.": "지갑을 함께 쓰는 사람은 그 지갑에 지정된 이벤트도 볼 수 있습니다.",
+    "No notifications yet": "아직 알림이 없습니다",
+    "Reminders, bills, budgets and changes in shared wallets will show up here.": "미리 알림, 청구서, 예산, 공유 지갑의 변경 내용이 여기에 표시됩니다.",
+    "Couldn't load notifications": "알림을 불러오지 못했습니다",
+    "Unread": "읽지 않음",
+    "Notifications, {0} unread": "알림, 읽지 않음 {0}개",
+    "The time must include a time zone.": "시간에는 시간대가 포함되어야 합니다."
   }
 }

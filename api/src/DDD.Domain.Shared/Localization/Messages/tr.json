@@ -104,6 +104,7 @@
     "{0} must include a time zone, for example 2026-08-22T00:00:00Z.": "{0} saat dilimi içermeli, örneğin 2026-08-22T00:00:00Z.",
     "End date can't be before the start date.": "Bitiş tarihi başlangıç tarihinden önce olamaz.",
     "Please choose the currencies to convert.": "Lütfen çevrilecek para birimlerini seçin.",
+    "The time must include a time zone.": "Saat, saat dilimi içermeli.",
     "{0} budget": "{0} bütçesi",
     "Remaining categories": "Kalan kategoriler",
     "{0} over the {1} limit.": "{1} limiti {0} aşıldı.",

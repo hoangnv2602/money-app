@@ -49,6 +49,7 @@ public static class ApplicationExtensions
         services.AddScoped<IWalletShareService, WalletShareService>();
         services.AddScoped<IRecurringRuleService, RecurringRuleService>();
         services.AddScoped<IEventService, EventService>();
+        services.AddScoped<IAppNotificationService, AppNotificationService>();
         services.AddScoped<IReminderService, ReminderService>();
         services.AddScoped<ISyncService, SyncService>();
         services.AddScoped<IStorePurchaseService, StorePurchaseService>();

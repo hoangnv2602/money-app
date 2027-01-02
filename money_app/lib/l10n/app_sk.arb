@@ -509,7 +509,7 @@
   "deleteCategoryMessage": "Vašich transakcií ani rozpočtov sa to netýka. Používanú kategóriu možno len skryť, nie odstrániť.",
   "accountGroupInfo": "Informácie",
   "contactUs": "Kontaktujte nás",
-  "registerAgreement": "Vytvorením účtu súhlasíte s Podmienkami používania a Zásadami ochrany súkromia.",
+  "registerAgreement": "Vytvorením účtu súhlasíte s [Podmienkami používania] a [Zásadami ochrany súkromia].",
   "termsOfUse": "Podmienky používania",
   "privacyPolicy": "Zásady ochrany súkromia",
   "openSourceLicenses": "Licencie open source",

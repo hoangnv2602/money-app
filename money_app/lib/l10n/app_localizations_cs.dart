@@ -1855,7 +1855,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'Vytvořením účtu souhlasíte s Podmínkami používání a Zásadami ochrany soukromí.';
+      'Vytvořením účtu souhlasíte s [Podmínkami používání] a [Zásadami ochrany soukromí].';
 
   @override
   String get termsOfUse => 'Podmínky používání';

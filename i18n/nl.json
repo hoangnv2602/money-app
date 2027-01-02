@@ -1714,6 +1714,7 @@
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Zet aan als het dezelfde persoon is, zodat het schuldenboek er geen twee van maakt.",
     "Record {0} as {1}": "{0} noteren als {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "Door een account aan te maken ga je akkoord met de Gebruiksvoorwaarden en het Privacybeleid.",
+    "By creating an account, you agree to the [Terms of use] and the [Privacy policy].": "Door een account aan te maken ga je akkoord met de [Gebruiksvoorwaarden] en het [Privacybeleid].",
     "Terms of use": "Gebruiksvoorwaarden",
     "Privacy policy": "Privacybeleid",
     "This browser doesn't support notifications.": "Deze browser ondersteunt geen meldingen.",

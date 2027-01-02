@@ -1844,7 +1844,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'Δημιουργώντας λογαριασμό, αποδέχεστε τους Όρους χρήσης και την Πολιτική απορρήτου.';
+      'Δημιουργώντας λογαριασμό, αποδέχεστε τους [Όρους χρήσης] και την [Πολιτική απορρήτου].';
 
   @override
   String get termsOfUse => 'Όροι χρήσης';

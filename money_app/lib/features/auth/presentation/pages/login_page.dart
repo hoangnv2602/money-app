@@ -154,9 +154,8 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: 60),
-                    const Center(child: AppLogo(size: 80)),
-                    const SizedBox(height: 24),
+                    const Center(child: AppLogo(size: 64)),
+                    const SizedBox(height: 16),
                     Text(
                       _isLogin
                           ? l10n.loginWelcomeBack
@@ -178,7 +177,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 48),
+                    const SizedBox(height: 24),
                     FormCard(
                       children: [
                         if (!_isLogin) ...[
@@ -242,10 +241,11 @@ class _LoginPageState extends State<LoginPage> {
                         alignment: AlignmentDirectional.centerEnd,
                         child: TextButton(
                           onPressed: _openForgotPassword,
+                          style: TextButton.styleFrom(backgroundColor: Colors.transparent),
                           child: Text(l10n.forgotPassword),
                         ),
                       ),
-                    SizedBox(height: _isLogin ? 12 : 32),
+                    SizedBox(height: _isLogin ? 4 : 24),
                     BlocBuilder<AuthCubit, AuthState>(
                       builder: (context, state) => switch (state) {
                         AuthError(:final message) => Padding(
@@ -277,10 +277,10 @@ class _LoginPageState extends State<LoginPage> {
                       },
                     ),
                     if (canSignInWithGoogle) ...[
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
                       Row(
                         children: [
-                          const Expanded(child: Divider()),
+                          Expanded(child: Divider(color: AppTheme.textSecondary.withValues(alpha: 0.35))),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             child: Text(
@@ -288,10 +288,10 @@ class _LoginPageState extends State<LoginPage> {
                               style: TextStyle(color: AppTheme.textSecondary),
                             ),
                           ),
-                          const Expanded(child: Divider()),
+                          Expanded(child: Divider(color: AppTheme.textSecondary.withValues(alpha: 0.35))),
                         ],
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
                       BlocBuilder<AuthCubit, AuthState>(
                         builder: (context, state) {
                           final isLoading = state is AuthLoading;

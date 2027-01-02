@@ -1832,7 +1832,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'Ao criar uma conta, você concorda com os Termos de uso e a Política de privacidade.';
+      'Ao criar uma conta, você concorda com os [Termos de uso] e a [Política de privacidade].';
 
   @override
   String get termsOfUse => 'Termos de uso';

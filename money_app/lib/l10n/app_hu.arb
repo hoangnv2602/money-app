@@ -509,7 +509,7 @@
   "deleteCategoryMessage": "A tranzakcióidat és a költségkereteidet ez nem érinti. A használatban lévő kategória csak elrejthető, nem törölhető.",
   "accountGroupInfo": "Információ",
   "contactUs": "Kapcsolat",
-  "registerAgreement": "A fiók létrehozásával elfogadod a Felhasználási feltételeket és az Adatvédelmi szabályzatot.",
+  "registerAgreement": "A fiók létrehozásával elfogadod a [Felhasználási feltételeket] és az [Adatvédelmi szabályzatot].",
   "termsOfUse": "Felhasználási feltételek",
   "privacyPolicy": "Adatvédelmi szabályzat",
   "openSourceLicenses": "Nyílt forráskódú licencek",

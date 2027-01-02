@@ -1714,6 +1714,7 @@
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Aktifkan jika orangnya sama, agar buku utang tidak memisahkannya menjadi dua.",
     "Record {0} as {1}": "Catat {0} sebagai {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "Dengan membuat akun, Anda menyetujui Ketentuan penggunaan dan Kebijakan privasi.",
+    "By creating an account, you agree to the [Terms of use] and the [Privacy policy].": "Dengan membuat akun, Anda menyetujui [Ketentuan penggunaan] dan [Kebijakan privasi].",
     "Terms of use": "Ketentuan penggunaan",
     "Privacy policy": "Kebijakan privasi",
     "This browser doesn't support notifications.": "Browser ini tidak mendukung notifikasi.",

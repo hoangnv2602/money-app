@@ -1836,7 +1836,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'Creando un account, accetti i Termini di utilizzo e l\'Informativa sulla privacy.';
+      'Creando un account, accetti i [Termini di utilizzo] e l\'[Informativa sulla privacy].';
 
   @override
   String get termsOfUse => 'Termini di utilizzo';

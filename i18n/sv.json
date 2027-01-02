@@ -1714,6 +1714,7 @@
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Slå på om det är samma person, så att skuldboken inte delar upp den i två.",
     "Record {0} as {1}": "Registrera {0} som {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "Genom att skapa ett konto godkänner du Användarvillkoren och Integritetspolicyn.",
+    "By creating an account, you agree to the [Terms of use] and the [Privacy policy].": "Genom att skapa ett konto godkänner du [Användarvillkoren] och [Integritetspolicyn].",
     "Terms of use": "Användarvillkor",
     "Privacy policy": "Integritetspolicy",
     "This browser doesn't support notifications.": "Den här webbläsaren stöder inte aviseringar.",

@@ -3214,7 +3214,7 @@ abstract class AppLocalizations {
   /// No description provided for @registerAgreement.
   ///
   /// In vi, this message translates to:
-  /// **'Tạo tài khoản là bạn đồng ý với Điều khoản sử dụng và Chính sách bảo mật.'**
+  /// **'Tạo tài khoản là bạn đồng ý với [Điều khoản sử dụng] và [Chính sách bảo mật].'**
   String get registerAgreement;
 
   /// No description provided for @termsOfUse.

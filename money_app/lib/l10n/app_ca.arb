@@ -509,7 +509,7 @@
   "deleteCategoryMessage": "Les teves transaccions i pressupostos no es veuen afectats. Una categoria en ús només es pot amagar, no suprimir.",
   "accountGroupInfo": "Informació",
   "contactUs": "Contacta amb nosaltres",
-  "registerAgreement": "En crear un compte, acceptes les Condicions d'ús i la Política de privadesa.",
+  "registerAgreement": "En crear un compte, acceptes les [Condicions d'ús] i la [Política de privadesa].",
   "termsOfUse": "Condicions d'ús",
   "privacyPolicy": "Política de privadesa",
   "openSourceLicenses": "Llicències de codi obert",

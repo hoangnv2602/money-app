@@ -509,7 +509,7 @@
   "deleteCategoryMessage": "Vos transactions et budgets ne sont pas affectés. Une catégorie utilisée peut seulement être masquée, pas supprimée.",
   "accountGroupInfo": "Informations",
   "contactUs": "Nous contacter",
-  "registerAgreement": "En créant un compte, vous acceptez les Conditions d'utilisation et la Politique de confidentialité.",
+  "registerAgreement": "En créant un compte, vous acceptez les [Conditions d'utilisation] et la [Politique de confidentialité].",
   "termsOfUse": "Conditions d'utilisation",
   "privacyPolicy": "Politique de confidentialité",
   "openSourceLicenses": "Licences open source",

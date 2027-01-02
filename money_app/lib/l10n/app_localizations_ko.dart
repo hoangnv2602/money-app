@@ -1788,7 +1788,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get contactUs => '문의하기';
 
   @override
-  String get registerAgreement => '계정을 만들면 이용약관과 개인정보 처리방침에 동의하는 것으로 간주됩니다.';
+  String get registerAgreement =>
+      '계정을 만들면 [이용약관]과 [개인정보 처리방침]에 동의하는 것으로 간주됩니다.';
 
   @override
   String get termsOfUse => '이용약관';

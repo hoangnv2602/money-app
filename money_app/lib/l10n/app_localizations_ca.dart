@@ -1841,7 +1841,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'En crear un compte, acceptes les Condicions d\'ús i la Política de privadesa.';
+      'En crear un compte, acceptes les [Condicions d\'ús] i la [Política de privadesa].';
 
   @override
   String get termsOfUse => 'Condicions d\'ús';

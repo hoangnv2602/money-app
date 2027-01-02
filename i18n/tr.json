@@ -1714,6 +1714,7 @@
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Aynı kişiyse aç, böylece borç defteri onu iki kişiye bölmez.",
     "Record {0} as {1}": "{0} adını {1} olarak kaydet",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "Hesap oluşturarak Kullanım koşullarını ve Gizlilik politikasını kabul etmiş olursunuz.",
+    "By creating an account, you agree to the [Terms of use] and the [Privacy policy].": "Hesap oluşturarak [Kullanım koşullarını] ve [Gizlilik politikasını] kabul etmiş olursunuz.",
     "Terms of use": "Kullanım koşulları",
     "Privacy policy": "Gizlilik politikası",
     "This browser doesn't support notifications.": "Bu tarayıcı bildirimleri desteklemiyor.",

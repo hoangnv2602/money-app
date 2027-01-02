@@ -1852,7 +1852,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'Створюючи обліковий запис, ви приймаєте Умови використання та Політику конфіденційності.';
+      'Створюючи обліковий запис, ви приймаєте [Умови використання] та [Політику конфіденційності].';
 
   @override
   String get termsOfUse => 'Умови використання';

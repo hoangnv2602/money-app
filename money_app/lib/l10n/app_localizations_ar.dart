@@ -1873,7 +1873,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'بإنشاء حساب، فإنك توافق على شروط الاستخدام وسياسة الخصوصية.';
+      'بإنشاء حساب، فإنك توافق على [شروط الاستخدام] و[سياسة الخصوصية].';
 
   @override
   String get termsOfUse => 'شروط الاستخدام';

@@ -1837,7 +1837,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'Door een account aan te maken ga je akkoord met de Gebruiksvoorwaarden en het Privacybeleid.';
+      'Door een account aan te maken ga je akkoord met de [Gebruiksvoorwaarden] en het [Privacybeleid].';
 
   @override
   String get termsOfUse => 'Gebruiksvoorwaarden';

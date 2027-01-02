@@ -509,7 +509,7 @@
   "deleteCategoryMessage": "İşlemleriniz ve bütçeleriniz etkilenmez. Kullanımdaki bir kategori silinemez, yalnızca gizlenebilir.",
   "accountGroupInfo": "Bilgiler",
   "contactUs": "Bize ulaşın",
-  "registerAgreement": "Hesap oluşturarak Kullanım koşullarını ve Gizlilik politikasını kabul etmiş olursunuz.",
+  "registerAgreement": "Hesap oluşturarak [Kullanım koşullarını] ve [Gizlilik politikasını] kabul etmiş olursunuz.",
   "termsOfUse": "Kullanım koşulları",
   "privacyPolicy": "Gizlilik politikası",
   "openSourceLicenses": "Açık kaynak lisansları",

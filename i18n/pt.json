@@ -1714,6 +1714,7 @@
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Ative se for a mesma pessoa, para que o caderno de dívidas não a divida em duas.",
     "Record {0} as {1}": "Registrar {0} como {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "Ao criar uma conta, você concorda com os Termos de uso e a Política de privacidade.",
+    "By creating an account, you agree to the [Terms of use] and the [Privacy policy].": "Ao criar uma conta, você concorda com os [Termos de uso] e a [Política de privacidade].",
     "Terms of use": "Termos de uso",
     "Privacy policy": "Política de privacidade",
     "This browser doesn't support notifications.": "Este navegador não oferece suporte a notificações.",

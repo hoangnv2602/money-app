@@ -1830,7 +1830,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'Genom att skapa ett konto godkänner du Användarvillkoren och Integritetspolicyn.';
+      'Genom att skapa ett konto godkänner du [Användarvillkoren] och [Integritetspolicyn].';
 
   @override
   String get termsOfUse => 'Användarvillkor';

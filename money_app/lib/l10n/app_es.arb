@@ -509,7 +509,7 @@
   "deleteCategoryMessage": "Tus transacciones y presupuestos no se ven afectados. Una categoría en uso solo se puede ocultar, no eliminar.",
   "accountGroupInfo": "Información",
   "contactUs": "Contáctanos",
-  "registerAgreement": "Al crear una cuenta, aceptas los Términos de uso y la Política de privacidad.",
+  "registerAgreement": "Al crear una cuenta, aceptas los [Términos de uso] y la [Política de privacidad].",
   "termsOfUse": "Términos de uso",
   "privacyPolicy": "Política de privacidad",
   "openSourceLicenses": "Licencias de código abierto",

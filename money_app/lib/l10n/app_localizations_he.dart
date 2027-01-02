@@ -1831,7 +1831,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'ביצירת חשבון, הנך מסכים/ה לתנאי השימוש ולמדיניות הפרטיות.';
+      'ביצירת חשבון, הנך מסכים/ה ל[תנאי השימוש] ול[מדיניות הפרטיות].';
 
   @override
   String get termsOfUse => 'תנאי השימוש';

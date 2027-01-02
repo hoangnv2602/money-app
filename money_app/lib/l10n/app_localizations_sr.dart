@@ -1845,7 +1845,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'Отварањем налога прихватате Услове коришћења и Политику приватности.';
+      'Отварањем налога прихватате [Услове коришћења] и [Политику приватности].';
 
   @override
   String get termsOfUse => 'Услови коришћења';

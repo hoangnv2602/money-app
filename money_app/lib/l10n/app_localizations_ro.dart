@@ -1846,7 +1846,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'Prin crearea unui cont, accepți Termenii de utilizare și Politica de confidențialitate.';
+      'Prin crearea unui cont, accepți [Termenii de utilizare] și [Politica de confidențialitate].';
 
   @override
   String get termsOfUse => 'Termeni de utilizare';

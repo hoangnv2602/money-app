@@ -571,7 +571,7 @@
   "deleteCategoryMessage": "Your transactions and budgets aren't affected. A category that's in use can only be hidden, not deleted.",
   "accountGroupInfo": "Information",
   "contactUs": "Contact us",
-  "registerAgreement": "By creating an account, you agree to the Terms of use and the Privacy policy.",
+  "registerAgreement": "By creating an account, you agree to the [Terms of use] and the [Privacy policy].",
   "termsOfUse": "Terms of use",
   "privacyPolicy": "Privacy policy",
   "openSourceLicenses": "Open source licenses",

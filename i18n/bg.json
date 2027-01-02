@@ -1714,6 +1714,7 @@
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Включи, ако е един и същ човек, за да не го раздели тефтерът с дългове на двама.",
     "Record {0} as {1}": "Записване на {0} като {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "Със създаването на акаунт приемате Условията за ползване и Политиката за поверителност.",
+    "By creating an account, you agree to the [Terms of use] and the [Privacy policy].": "Със създаването на акаунт приемате [Условията за ползване] и [Политиката за поверителност].",
     "Terms of use": "Условия за ползване",
     "Privacy policy": "Политика за поверителност",
     "This browser doesn't support notifications.": "Този браузър не поддържа известия.",

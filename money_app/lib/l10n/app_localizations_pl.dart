@@ -1855,7 +1855,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'Tworząc konto, akceptujesz Warunki korzystania i Politykę prywatności.';
+      'Tworząc konto, akceptujesz [Warunki korzystania] i [Politykę prywatności].';
 
   @override
   String get termsOfUse => 'Warunki korzystania';

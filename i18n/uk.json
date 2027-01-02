@@ -1714,6 +1714,7 @@
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Увімкніть, якщо це та сама людина, щоб книга боргів не розділила її на двох.",
     "Record {0} as {1}": "Записати {0} як {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "Створюючи обліковий запис, ви приймаєте Умови використання та Політику конфіденційності.",
+    "By creating an account, you agree to the [Terms of use] and the [Privacy policy].": "Створюючи обліковий запис, ви приймаєте [Умови використання] та [Політику конфіденційності].",
     "Terms of use": "Умови використання",
     "Privacy policy": "Політика конфіденційності",
     "This browser doesn't support notifications.": "Цей браузер не підтримує сповіщення.",

@@ -1714,6 +1714,7 @@
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Activează dacă este aceeași persoană, ca registrul de datorii să nu o împartă în două.",
     "Record {0} as {1}": "Înregistrează {0} ca {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "Prin crearea unui cont, accepți Termenii de utilizare și Politica de confidențialitate.",
+    "By creating an account, you agree to the [Terms of use] and the [Privacy policy].": "Prin crearea unui cont, accepți [Termenii de utilizare] și [Politica de confidențialitate].",
     "Terms of use": "Termeni de utilizare",
     "Privacy policy": "Politica de confidențialitate",
     "This browser doesn't support notifications.": "Acest browser nu acceptă notificări.",

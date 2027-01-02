@@ -509,7 +509,7 @@
   "deleteCategoryMessage": "Transaksi dan anggaran Anda tidak terpengaruh. Kategori yang sedang dipakai hanya bisa disembunyikan, tidak bisa dihapus.",
   "accountGroupInfo": "Informasi",
   "contactUs": "Hubungi kami",
-  "registerAgreement": "Dengan membuat akun, Anda menyetujui Ketentuan penggunaan dan Kebijakan privasi.",
+  "registerAgreement": "Dengan membuat akun, Anda menyetujui [Ketentuan penggunaan] dan [Kebijakan privasi].",
   "termsOfUse": "Ketentuan penggunaan",
   "privacyPolicy": "Kebijakan privasi",
   "openSourceLicenses": "Lisensi sumber terbuka",

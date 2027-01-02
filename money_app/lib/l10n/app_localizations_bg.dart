@@ -1831,7 +1831,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'Със създаването на акаунт приемате Условията за ползване и Политиката за поверителност.';
+      'Със създаването на акаунт приемате [Условията за ползване] и [Политиката за поверителност].';
 
   @override
   String get termsOfUse => 'Условия за ползване';

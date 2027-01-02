@@ -1776,7 +1776,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get contactUs => '联系我们';
 
   @override
-  String get registerAgreement => '创建账户即表示你同意《使用条款》和《隐私政策》。';
+  String get registerAgreement => '创建账户即表示你同意《[使用条款]》和《[隐私政策]》。';
 
   @override
   String get termsOfUse => '使用条款';
@@ -5360,7 +5360,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get contactUs => '聯絡我們';
 
   @override
-  String get registerAgreement => '建立帳戶即表示你同意《使用條款》和《隱私權政策》。';
+  String get registerAgreement => '建立帳戶即表示你同意《[使用條款]》和《[隱私權政策]》。';
 
   @override
   String get termsOfUse => '使用條款';

@@ -1714,6 +1714,7 @@
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Zapnite, ak ide o tú istú osobu, aby ju kniha dlhov nerozdelila na dve.",
     "Record {0} as {1}": "Zapísať {0} ako {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "Vytvorením účtu súhlasíte s Podmienkami používania a Zásadami ochrany súkromia.",
+    "By creating an account, you agree to the [Terms of use] and the [Privacy policy].": "Vytvorením účtu súhlasíte s [Podmienkami používania] a [Zásadami ochrany súkromia].",
     "Terms of use": "Podmienky používania",
     "Privacy policy": "Zásady ochrany súkromia",
     "This browser doesn't support notifications.": "Tento prehliadač nepodporuje upozornenia.",

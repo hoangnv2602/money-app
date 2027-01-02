@@ -509,7 +509,7 @@
   "deleteCategoryMessage": "Deine Buchungen und Budgets sind nicht betroffen. Eine verwendete Kategorie kann nur ausgeblendet, nicht gelöscht werden.",
   "accountGroupInfo": "Informationen",
   "contactUs": "Kontakt",
-  "registerAgreement": "Mit dem Erstellen eines Kontos stimmst du den Nutzungsbedingungen und der Datenschutzerklärung zu.",
+  "registerAgreement": "Mit dem Erstellen eines Kontos stimmst du den [Nutzungsbedingungen] und der [Datenschutzerklärung] zu.",
   "termsOfUse": "Nutzungsbedingungen",
   "privacyPolicy": "Datenschutzerklärung",
   "openSourceLicenses": "Open-Source-Lizenzen",

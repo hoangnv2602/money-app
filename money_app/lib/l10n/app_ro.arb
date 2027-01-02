@@ -509,7 +509,7 @@
   "deleteCategoryMessage": "Tranzacțiile și bugetele tale nu sunt afectate. O categorie folosită poate fi doar ascunsă, nu ștearsă.",
   "accountGroupInfo": "Informații",
   "contactUs": "Contactează-ne",
-  "registerAgreement": "Prin crearea unui cont, accepți Termenii de utilizare și Politica de confidențialitate.",
+  "registerAgreement": "Prin crearea unui cont, accepți [Termenii de utilizare] și [Politica de confidențialitate].",
   "termsOfUse": "Termeni de utilizare",
   "privacyPolicy": "Politica de confidențialitate",
   "openSourceLicenses": "Licențe open source",

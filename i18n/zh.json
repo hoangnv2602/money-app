@@ -1714,6 +1714,7 @@
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "如果是同一个人，请打开，以免借贷账本将其分成两人。",
     "Record {0} as {1}": "将{0}记为{1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "创建账户即表示你同意《使用条款》和《隐私政策》。",
+    "By creating an account, you agree to the [Terms of use] and the [Privacy policy].": "创建账户即表示你同意《[使用条款]》和《[隐私政策]》。",
     "Terms of use": "使用条款",
     "Privacy policy": "隐私政策",
     "This browser doesn't support notifications.": "此浏览器不支持通知。",

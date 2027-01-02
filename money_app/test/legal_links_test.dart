@@ -22,8 +22,17 @@ void main() {
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: RegisterAgreement()),
     ));
-    expect(find.text('Nutzungsbedingungen'), findsOneWidget);
-    expect(find.text('Datenschutzerklärung'), findsOneWidget);
+    expect(
+      find.textContaining('den Nutzungsbedingungen und der Datenschutzerklärung zu.', findRichText: true),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
+  });
+
+  test('mọi thứ tiếng đều đánh dấu đủ hai văn bản', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final text = lookupAppLocalizations(locale).registerAgreement;
+      expect(RegExp(r'\[[^\[\]]+\]').allMatches(text), hasLength(2), reason: '$locale: $text');
+    }
   });
 }

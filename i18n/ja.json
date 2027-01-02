@@ -1714,6 +1714,7 @@
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "同じ人の場合はオンにすると、貸し借り帳で2人に分かれません。",
     "Record {0} as {1}": "{0}を{1}として記録",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "アカウントを作成すると、利用規約とプライバシーポリシーに同意したことになります。",
+    "By creating an account, you agree to the [Terms of use] and the [Privacy policy].": "アカウントを作成すると、[利用規約]と[プライバシーポリシー]に同意したことになります。",
     "Terms of use": "利用規約",
     "Privacy policy": "プライバシーポリシー",
     "This browser doesn't support notifications.": "このブラウザは通知に対応していません。",

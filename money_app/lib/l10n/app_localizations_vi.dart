@@ -1750,7 +1750,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'Tạo tài khoản là bạn đồng ý với Điều khoản sử dụng và Chính sách bảo mật.';
+      'Tạo tài khoản là bạn đồng ý với [Điều khoản sử dụng] và [Chính sách bảo mật].';
 
   @override
   String get termsOfUse => 'Điều khoản sử dụng';

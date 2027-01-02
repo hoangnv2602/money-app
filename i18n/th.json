@@ -1714,6 +1714,7 @@
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "เปิดหากเป็นคนเดียวกัน เพื่อไม่ให้สมุดหนี้แยกเป็นสองคน",
     "Record {0} as {1}": "บันทึก {0} เป็น {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "การสร้างบัญชีถือว่าคุณยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว",
+    "By creating an account, you agree to the [Terms of use] and the [Privacy policy].": "การสร้างบัญชีถือว่าคุณยอมรับ[ข้อกำหนดการใช้งาน]และ[นโยบายความเป็นส่วนตัว]",
     "Terms of use": "ข้อกำหนดการใช้งาน",
     "Privacy policy": "นโยบายความเป็นส่วนตัว",
     "This browser doesn't support notifications.": "เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน",

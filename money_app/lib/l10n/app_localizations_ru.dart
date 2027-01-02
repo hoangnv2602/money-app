@@ -1853,7 +1853,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'Создавая аккаунт, вы принимаете Условия использования и Политику конфиденциальности.';
+      'Создавая аккаунт, вы принимаете [Условия использования] и [Политику конфиденциальности].';
 
   @override
   String get termsOfUse => 'Условия использования';

@@ -509,7 +509,7 @@
   "deleteCategoryMessage": "Dina transaktioner och budgetar påverkas inte. En kategori som används kan bara döljas, inte tas bort.",
   "accountGroupInfo": "Information",
   "contactUs": "Kontakta oss",
-  "registerAgreement": "Genom att skapa ett konto godkänner du Användarvillkoren och Integritetspolicyn.",
+  "registerAgreement": "Genom att skapa ett konto godkänner du [Användarvillkoren] och [Integritetspolicyn].",
   "termsOfUse": "Användarvillkor",
   "privacyPolicy": "Integritetspolicy",
   "openSourceLicenses": "Licenser för öppen källkod",

@@ -1832,7 +1832,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'A fiók létrehozásával elfogadod a Felhasználási feltételeket és az Adatvédelmi szabályzatot.';
+      'A fiók létrehozásával elfogadod a [Felhasználási feltételeket] és az [Adatvédelmi szabályzatot].';
 
   @override
   String get termsOfUse => 'Felhasználási feltételek';

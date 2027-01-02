@@ -1806,7 +1806,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'การสร้างบัญชีถือว่าคุณยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว';
+      'การสร้างบัญชีถือว่าคุณยอมรับ[ข้อกำหนดการใช้งาน]และ[นโยบายความเป็นส่วนตัว]';
 
   @override
   String get termsOfUse => 'ข้อกำหนดการใช้งาน';

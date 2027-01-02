@@ -1714,6 +1714,7 @@
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "فعّل هذا الخيار إذا كانا الشخص نفسه، حتى لا يقسمه دفتر الديون إلى شخصين.",
     "Record {0} as {1}": "تسجيل {0} باسم {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "بإنشاء حساب، فإنك توافق على شروط الاستخدام وسياسة الخصوصية.",
+    "By creating an account, you agree to the [Terms of use] and the [Privacy policy].": "بإنشاء حساب، فإنك توافق على [شروط الاستخدام] و[سياسة الخصوصية].",
     "Terms of use": "شروط الاستخدام",
     "Privacy policy": "سياسة الخصوصية",
     "This browser doesn't support notifications.": "هذا المتصفح لا يدعم الإشعارات.",

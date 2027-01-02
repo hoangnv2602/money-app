@@ -1859,7 +1859,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'Vytvorením účtu súhlasíte s Podmienkami používania a Zásadami ochrany súkromia.';
+      'Vytvorením účtu súhlasíte s [Podmienkami používania] a [Zásadami ochrany súkromia].';
 
   @override
   String get termsOfUse => 'Podmienky používania';

@@ -1714,6 +1714,7 @@
     "Turn on if they are the same person, so the debt book doesn't split them in two.": "Activez cette option s’il s’agit de la même personne, pour que le carnet de dettes ne la sépare pas en deux.",
     "Record {0} as {1}": "Enregistrer {0} sous le nom {1}",
     "By creating an account, you agree to the Terms of use and the Privacy policy.": "En créant un compte, vous acceptez les Conditions d'utilisation et la Politique de confidentialité.",
+    "By creating an account, you agree to the [Terms of use] and the [Privacy policy].": "En créant un compte, vous acceptez les [Conditions d'utilisation] et la [Politique de confidentialité].",
     "Terms of use": "Conditions d'utilisation",
     "Privacy policy": "Politique de confidentialité",
     "This browser doesn't support notifications.": "Ce navigateur ne prend pas en charge les notifications.",

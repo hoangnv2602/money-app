@@ -1822,7 +1822,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'Dengan membuat akun, Anda menyetujui Ketentuan penggunaan dan Kebijakan privasi.';
+      'Dengan membuat akun, Anda menyetujui [Ketentuan penggunaan] dan [Kebijakan privasi].';
 
   @override
   String get termsOfUse => 'Ketentuan penggunaan';

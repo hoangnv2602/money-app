@@ -1824,7 +1824,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get registerAgreement =>
-      'Hesap oluşturarak Kullanım koşullarını ve Gizlilik politikasını kabul etmiş olursunuz.';
+      'Hesap oluşturarak [Kullanım koşullarını] ve [Gizlilik politikasını] kabul etmiş olursunuz.';
 
   @override
   String get termsOfUse => 'Kullanım koşulları';

@@ -509,7 +509,7 @@
   "deleteCategoryMessage": "取引と予算には影響しません。使用中のカテゴリは削除できず、非表示にのみできます。",
   "accountGroupInfo": "情報",
   "contactUs": "お問い合わせ",
-  "registerAgreement": "アカウントを作成すると、利用規約とプライバシーポリシーに同意したことになります。",
+  "registerAgreement": "アカウントを作成すると、[利用規約]と[プライバシーポリシー]に同意したことになります。",
   "termsOfUse": "利用規約",
   "privacyPolicy": "プライバシーポリシー",
   "openSourceLicenses": "オープンソースライセンス",

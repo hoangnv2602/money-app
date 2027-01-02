@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/widgets/category_glyph.dart';
+import '../../../../core/widgets/form_card.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_money_format.dart';
@@ -261,23 +263,13 @@ class _TypeIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = _colorOf(transaction);
 
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Icon(
-        transaction.isTransfer
-            ? Icons.swap_horiz
-            : transaction.isAdjustment
-                ? Icons.tune
-                : categoryIcon(transaction.categoryIcon),
-        color: color,
-        size: 20,
-      ),
-    );
+    return transaction.isTransfer || transaction.isAdjustment
+        ? LeadingIconChip(
+            icon: transaction.isTransfer ? Icons.swap_horiz : Icons.tune,
+            color: color,
+            isRound: true,
+          )
+        : CategoryIconTile(transaction.categoryIcon, color: color);
   }
 }
 

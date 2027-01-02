@@ -37,6 +37,7 @@ dependencies:
   # Đăng nhập bằng Google
   google_sign_in: ^6.3.0
   flutter_svg: ^2.2.1
+  path_parsing: ^1.1.0
 
   # Push notification
   firebase_core: ^4.14.0

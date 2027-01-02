@@ -3157,11 +3157,23 @@ abstract class AppLocalizations {
   /// **'Chọn nhóm'**
   String get chooseCategoryGroup;
 
-  /// No description provided for @colorLabel.
+  /// No description provided for @chooseIcon.
   ///
   /// In vi, this message translates to:
-  /// **'Màu'**
-  String get colorLabel;
+  /// **'Chọn biểu tượng'**
+  String get chooseIcon;
+
+  /// No description provided for @iconGroupFamily.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia đình'**
+  String get iconGroupFamily;
+
+  /// No description provided for @iconGroupMoney.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền bạc'**
+  String get iconGroupMoney;
 
   /// No description provided for @iconLabel.
   ///

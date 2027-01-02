@@ -1,31 +1,12 @@
-import {
-  ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Baby, Banknote, BookOpen, Briefcase, Car,
-  Clapperboard, Coffee, Dumbbell, Flower2, Fuel, Gamepad2, Gift, GraduationCap, Handshake, HeartHandshake,
-  House, PartyPopper, PawPrint, PiggyBank, Plane, ReceiptText, Shapes, Shirt, ShoppingBag, ShoppingCart,
-  Smartphone, Star, Stethoscope, TrendingUp, Utensils, Wifi, type LucideIcon,
-} from "lucide-react"
 import { cn } from "@/shared/utils/cn"
+import { categoryIconAliases, categoryIconArt } from "./categoryIconSet"
 
-/** Cùng bộ tên icon với `category_icons.dart` bên app. Thêm tên mới thì thêm ở cả hai nơi. */
-const icons: Record<string, LucideIcon> = {
-  school: GraduationCap, shopping_bag: ShoppingBag, receipt: ReceiptText, receipt_long: ReceiptText,
-  restaurant: Utensils, directions_car: Car, sports_esports: Gamepad2, medical_services: Stethoscope,
-  local_hospital: Stethoscope, home: House, house: House, work: Briefcase, card_giftcard: Gift,
-  trending_up: TrendingUp, borrow: ArrowRight, lend: ArrowLeft, repay: ArrowUpRight, collect: ArrowDownLeft,
-  coffee: Coffee, free_breakfast: Coffee, shopping_cart: ShoppingCart, handshake: Handshake, star: Star,
-  movie: Clapperboard, child_care: Baby, payments: Banknote, pets: PawPrint, fitness_center: Dumbbell,
-  flight: Plane, savings: PiggyBank, smartphone: Smartphone, wifi: Wifi, local_gas_station: Fuel,
-  checkroom: Shirt, spa: Flower2, menu_book: BookOpen, celebration: PartyPopper,
-  volunteer_activism: HeartHandshake,
-}
+const artOf = (icon: string) => categoryIconArt[categoryIconAliases[icon] ?? icon]
 
-/** Icon chọn được khi tự tạo danh mục, khớp `pickableCategoryIcons` bên app. */
-export const PICKABLE_ICONS = [
-  "star", "restaurant", "coffee", "shopping_bag", "checkroom", "home", "receipt", "wifi", "smartphone", "directions_car",
-  "local_gas_station", "flight", "medical_services", "fitness_center", "spa", "school", "menu_book", "movie", "sports_esports",
-  "child_care", "pets", "card_giftcard", "celebration", "volunteer_activism", "work", "payments", "trending_up", "savings", "handshake",
-]
+/** Màu đi theo icon, người dùng không chọn riêng. */
+export const iconColor = (icon: string) => (artOf(icon) ?? categoryIconArt.category).color
 
+/** `color` là màu đã lưu, chỉ dùng cho danh mục chưa có hình riêng. */
 export function CategoryIcon({
   icon,
   color,
@@ -35,15 +16,14 @@ export function CategoryIcon({
   color?: string | null
   className?: string
 }) {
-  const Icon = icons[icon ?? ""] ?? Shapes
-  const tint = color || "var(--primary)"
+  const known = icon && icon !== "category" ? artOf(icon) : undefined
+  const art = known ?? categoryIconArt.category
   return (
-    <span
-      aria-hidden
-      className={cn("grid size-10 shrink-0 place-items-center rounded-xl", className)}
-      style={{ color: tint, backgroundColor: `color-mix(in srgb, ${tint} 14%, transparent)` }}
-    >
-      <Icon className="size-5" />
-    </span>
+    <svg aria-hidden viewBox="0 0 24 24" className={cn("size-10 shrink-0", className)} fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx={12} cy={12} r={12} fill={known ? art.color : color || art.color} />
+      {art.layers.map((layer, i) =>
+        layer.width ? <path key={i} d={layer.d} stroke={layer.color} strokeWidth={layer.width} /> : <path key={i} d={layer.d} fill={layer.color} />,
+      )}
+    </svg>
   )
 }

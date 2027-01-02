@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/category_glyph.dart';
 import '../../../../core/widgets/picker_pill.dart';
 import '../../../../core/widgets/sheet_header.dart';
 import '../../../../core/widgets/status_view.dart';
@@ -10,7 +11,6 @@ import '../../../../core/finance/finance_service.dart';
 import '../../../../core/settings/week_start_cubit.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
-import '../../../../core/utils/category_icons.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../category/domain/entities/category.dart';
 import '../../../category/domain/repositories/category_repository.dart';
@@ -620,23 +620,9 @@ class _GroupReportPageState extends State<GroupReportPage>
     final selected = _selected;
 
     return PickerPill(
-      leading: Container(
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: selected == null
-                    ? AppTheme.borderColor
-                    : parseCategoryColor(selected.color),
-              ),
-              child: selected == null
-                  ? null
-                  : Icon(
-                      categoryIcon(selected.icon),
-                      color: Colors.white,
-                      size: 12,
-                    ),
-            ),
+      leading: selected == null
+          ? Icon(Icons.category_outlined, size: 20, color: AppTheme.textSecondary)
+          : CategoryIconTile(selected.icon, size: 24),
       label: selected?.name ?? l10n.chooseGroupLabel,
       onTap: _pickCategory,
     );
@@ -916,17 +902,12 @@ class _GroupReportPageState extends State<GroupReportPage>
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 28,
-              height: 28,
+              padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: color.withValues(alpha: 0.15),
+                border: Border.all(color: color, width: 2),
               ),
-              child: Icon(
-                categoryIcon(item.category.icon),
-                color: color,
-                size: 14,
-              ),
+              child: CategoryIconTile(item.category.icon, size: 26),
             ),
             const SizedBox(height: 2),
             Text(
@@ -986,19 +967,7 @@ class _GroupReportPageState extends State<GroupReportPage>
         decoration: AppTheme.cardDecoration,
         child: Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: parseCategoryColor(item.category.color),
-              ),
-              child: Icon(
-                categoryIcon(item.category.icon),
-                color: Colors.white,
-                size: 18,
-              ),
-            ),
+            CategoryIconTile(item.category.icon, size: 36),
             const SizedBox(width: 12),
             Expanded(
               child: Text(

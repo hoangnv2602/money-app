@@ -1,0 +1,77 @@
+// Sinh hình icon danh mục cho app và web từ category-icons.mjs: node icons/build.mjs
+import { writeFileSync } from "node:fs"
+import { aliases, colors, groups, hidden } from "./category-icons.mjs"
+
+const root = new URL("..", import.meta.url)
+const num = (value) => String(+value.toFixed(3))
+
+const ellipse = (x, y, rx, ry = rx) =>
+  `M${num(x - rx)} ${num(y)}a${num(rx)} ${num(ry)} 0 1 1 ${num(2 * rx)} 0a${num(rx)} ${num(ry)} 0 1 1 ${num(-2 * rx)} 0Z`
+
+const rect = (x, y, w, h, r) => {
+  if (!r) return `M${num(x)} ${num(y)}h${num(w)}v${num(h)}h${num(-w)}Z`
+  const arc = (dx, dy) => `a${num(r)} ${num(r)} 0 0 1 ${num(dx)} ${num(dy)}`
+  return `M${num(x + r)} ${num(y)}h${num(w - 2 * r)}${arc(r, r)}v${num(h - 2 * r)}${arc(-r, r)}h${num(2 * r - w)}${arc(-r, -r)}v${num(2 * r - h)}${arc(r, -r)}Z`
+}
+
+const shapes = { c: ellipse, e: ellipse, r: rect }
+const expand = (d) =>
+  d
+    .replace(/([cer])\((.*?)\)/g, (_, kind, args) => shapes[kind](...args.split(",").map(Number)))
+    .replace(/\.\d+/g, (digits) => digits.replace(/\.?0+$/, ""))
+
+const parse = (layer) => {
+  const [, color, width, d] = layer.match(/^([^ /]+)(?:\/([\d.]+))? (.+)$/)
+  const fill = color[0] === "#" ? color : colors[color]
+  if (!fill) throw new Error(`Không có màu ${color}`)
+  return { color: fill, width: width ? +width : 0, d: expand(d) }
+}
+
+const names = Object.fromEntries(Object.entries(groups).map(([group, set]) => [group, Object.keys(set)]))
+export const icons = Object.fromEntries(
+  Object.entries({ ...Object.assign({}, ...Object.values(groups)), ...hidden }).map(([name, [color, ...layers]]) => [name, { color, layers: layers.map(parse) }]),
+)
+
+const note = "Sinh bởi `node icons/build.mjs` từ icons/category-icons.mjs, đừng sửa tay."
+// #RRGGBBAA của web thành 0xAARRGGBB của Flutter.
+const argb = (hex) => `0x${(hex.slice(7) || "FF") + hex.slice(1, 7)}`
+
+writeFileSync(
+  new URL("money_app/lib/core/utils/category_icon_set.dart", root),
+  `// ${note}
+// ignore_for_file: lines_longer_than_80_chars
+
+/// \`width\` bằng 0 là tô đặc, còn lại là độ dày nét.
+typedef IconLayer = ({int color, double width, String d});
+typedef CategoryIconArt = ({String color, List<IconLayer> layers});
+
+const categoryIconAliases = <String, String>{
+${Object.entries(aliases).map(([old, name]) => `  '${old}': '${name}',`).join("\n")}
+};
+
+const categoryIconArt = <String, CategoryIconArt>{
+${Object.entries(icons)
+  .map(([name, i]) => `  '${name}': (\n    color: '${i.color}',\n    layers: [\n${i.layers.map((l) => `      (color: ${argb(l.color)}, width: ${l.width}, d: '${l.d}'),`).join("\n")}\n    ],\n  ),`)
+  .join("\n")}
+};
+
+const categoryIconGroups = <String, List<String>>{
+${Object.entries(names).map(([group, list]) => `  '${group}': [${list.map((n) => `'${n}'`).join(", ")}],`).join("\n")}
+};
+`,
+)
+writeFileSync(
+  new URL("web-app/src/modules/categories/categoryIconSet.ts", root),
+  `// ${note}
+
+/** \`width\` bằng 0 là tô đặc, còn lại là độ dày nét. */
+export type CategoryIconArt = { color: string; layers: { color: string; width: number; d: string }[] }
+
+export const categoryIconAliases: Record<string, string> = ${JSON.stringify(aliases, null, 2)}
+
+export const categoryIconArt: Record<string, CategoryIconArt> = ${JSON.stringify(icons, null, 2)}
+
+export const categoryIconGroups = ${JSON.stringify(names, null, 2)}
+`,
+)
+console.log(`${Object.keys(icons).length} icon, ${Object.values(names).flat().length} icon cho chọn`)

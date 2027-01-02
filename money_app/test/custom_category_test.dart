@@ -7,7 +7,10 @@ import 'package:money_app/features/transaction/domain/repositories/transaction_r
 import 'package:money_app/core/plan/plan_limits.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/core/errors/app_exception.dart';
+import 'package:money_app/core/utils/category_icon_set.dart';
 import 'package:money_app/core/utils/category_icons.dart';
+import 'package:money_app/core/widgets/category_glyph.dart';
+import 'package:path_parsing/path_parsing.dart';
 import 'package:money_app/features/category/domain/entities/category.dart';
 import 'package:money_app/features/category/domain/entities/category_group.dart';
 import 'package:money_app/features/category/domain/repositories/category_repository.dart';
@@ -72,6 +75,17 @@ class _FakeRepository implements CategoryRepository {
     if (deleteFailure case final f?) throw f;
     categories = categories.where((c) => c.id != id).toList();
   }
+}
+
+class _NoPath extends PathProxy {
+  @override
+  void moveTo(double x, double y) {}
+  @override
+  void lineTo(double x, double y) {}
+  @override
+  void cubicTo(double x1, double y1, double x2, double y2, double x3, double y3) {}
+  @override
+  void close() {}
 }
 
 class _Transactions implements TransactionRepository {
@@ -144,10 +158,36 @@ void main() {
     expect(find.text('Của tôi'), findsNothing, reason: 'là khoản chi');
   });
 
-  test('mọi icon cho chọn đều có hình riêng, không rơi về icon mặc định', () {
-    for (final name in pickableCategoryIcons) {
-      expect(categoryIcon(name), isNot(Icons.category_outlined), reason: name);
+  test('icon nào cũng vẽ được, tên lạ thì về hình mặc định', () {
+    for (final MapEntry(key: name, value: art) in categoryIconArt.entries) {
+      for (final layer in art.layers) {
+        expect(() => writeSvgPathDataToPath(layer.d, _NoPath()), returnsNormally, reason: name);
+      }
     }
+    expect(categoryIconColor('không có'), categoryIconColor('category'));
+  });
+
+  testWidgets('gõ tên thì đoán icon, tự chọn rồi thì thôi đoán, màu theo icon', (tester) async {
+    await pump(tester, const CategoryFormPage());
+    String? shown() => tester.widget<CategoryIconTile>(find.byType(CategoryIconTile)).icon;
+
+    expect(shown(), 'star');
+    await tester.enterText(find.byType(TextField), 'Trà sữa');
+    await tester.pump();
+    expect(shown(), 'coffee');
+
+    await tester.tap(find.byTooltip('Chọn biểu tượng'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('icon-cake')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Xăng xe');
+    await tester.pump();
+    expect(shown(), 'cake');
+
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(repository.created.single.icon, 'cake');
+    expect(repository.created.single.color, categoryIconColor('cake'));
   });
 
   testWidgets('tạo khoản chi gửi đúng loại và nhóm', (tester) async {

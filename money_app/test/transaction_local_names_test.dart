@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money_app/core/utils/category_icons.dart';
 import 'package:money_app/core/database/app_database.dart';
 import 'package:money_app/core/finance/finance_local_datasource.dart';
 import 'package:money_app/core/utils/app_percent.dart';
@@ -51,7 +52,7 @@ void main() {
     expect(row.title, 'Nhà cửa');
     expect(row.subtitle, 'Tiền nhà hàng tháng');
     expect(row.categoryIcon, 'home');
-    expect(row.categoryColor, '#EF4444');
+    expect(row.categoryColor, categoryIconColor('home'));
     expect(row.walletName, 'Vietcombank');
     expect((await source.getTransaction('t1'))?.categoryName, 'Nhà cửa');
   });

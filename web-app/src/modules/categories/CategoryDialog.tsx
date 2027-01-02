@@ -7,19 +7,17 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
 import { DeleteButton, FormDialog, FormLayout, FormNotice, Toggle } from "@/shared/components/FormDialog"
-import { en, language, t } from "@/shared/lib/i18n"
+import { language, t } from "@/shared/lib/i18n"
 import { usePlanLimits } from "@/shared/lib/planLimits"
 import { TransactionType } from "@/shared/lib/transactionType"
 import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
 import { systemName } from "@/shared/utils/systemNames"
-import { CategoryIcon, PICKABLE_ICONS } from "./CategoryIcon"
+import { iconColor } from "./CategoryIcon"
+import { CategoryIconPicker } from "./CategoryIconPicker"
 import { useCategoryGroups, useCreateCategory, useDeleteCategory, useUpdateCategory, type Category } from "./categories.api"
 
-const COLORS = [
-  "#EF4444", "#F97316", "#F59E0B", "#22C55E", "#14B8A6", "#06B6D4",
-  "#2563EB", "#6366F1", "#8B5CF6", "#EC4899", "#A16207", "#64748B",
-]
+const DEFAULT_ICON = "star"
 
 export const CATEGORY_TYPES = [
   { value: String(TransactionType.Expense), label: t("Khoản chi", "Expense") },
@@ -76,8 +74,8 @@ export function CategoryDialog({
       name: existing?.name ?? "",
       groupId: existing?.categoryGroupId ?? "",
       parentId: existing?.parentCategoryId ?? "",
-      icon: existing?.icon ?? PICKABLE_ICONS[0],
-      color: existing?.color ?? COLORS[0],
+      icon: existing?.icon ?? DEFAULT_ICON,
+      color: existing?.color ?? iconColor(DEFAULT_ICON),
       hidden: existing ? !existing.isActive : false,
     },
   })
@@ -132,8 +130,6 @@ export function CategoryDialog({
     )
   })
 
-  const swatch = "relative cursor-pointer has-checked:ring-2 has-checked:ring-primary has-focus-visible:outline-2 has-focus-visible:outline-primary"
-
   return (
     <FormDialog title={existing ? t("Sửa danh mục", "Edit category") : t("Thêm danh mục", "Add category")} onClose={onClose}>
       <FormLayout
@@ -157,14 +153,17 @@ export function CategoryDialog({
           />
         )}
         {blocked && <FormNotice>{t("Gói miễn phí không tự tạo được danh mục chi. Bạn vẫn dùng được các danh mục có sẵn.", "You can't create expense categories on the free plan. You can still use the built-in ones.")}{" "}<Link href="/premium" className="font-medium text-primary underline">{t("Xem gói Premium", "See Premium plans")}</Link></FormNotice>}
-        <div className="flex items-end gap-3">
-          <CategoryIcon icon={icon} color={color} className="size-11" />
-          <div className="flex-1">
-            <Field label={t("Tên danh mục", "Category name")} error={errors.name?.message}>
-              {(props) => <Input {...props} autoFocus {...register("name")} />}
-            </Field>
-          </div>
-        </div>
+        <CategoryIconPicker
+          icon={icon}
+          color={color}
+          onPick={(name) => {
+            setValue("icon", name, { shouldDirty: true })
+            setValue("color", iconColor(name), { shouldDirty: true })
+          }}
+        />
+        <Field label={t("Tên danh mục", "Category name")} error={errors.name?.message}>
+          {(props) => <Input {...props} autoFocus {...register("name")} />}
+        </Field>
         {parents.length > 0 && (
           <Field label={t("Danh mục cha", "Parent category")}>
             {(props) => (
@@ -205,27 +204,6 @@ export function CategoryDialog({
             )}
           </Field>
         )}
-        <fieldset>
-          <legend className="mb-1.5 text-xs text-muted">{t("Biểu tượng", "Icon")}</legend>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-2">
-            {PICKABLE_ICONS.map((name) => (
-              <label key={name} className={`${swatch} grid place-items-center rounded-xl p-0.5`}>
-                <input type="radio" value={name} aria-label={name.replaceAll("_", " ")} className="sr-only" {...register("icon")} />
-                <CategoryIcon icon={name} color={icon === name ? color : "var(--muted)"} />
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend className="mb-1.5 text-xs text-muted">{t("Màu", "Color")}</legend>
-          <div className="flex flex-wrap gap-2.5">
-            {COLORS.map((value) => (
-              <label key={value} className={`${swatch} size-8 rounded-full ring-offset-2 ring-offset-card`} style={{ backgroundColor: value }}>
-                <input type="radio" value={value} aria-label={t(`Màu ${value}`, en`Color ${value}`)} className="sr-only" {...register("color")} />
-              </label>
-            ))}
-          </div>
-        </fieldset>
         {existing && <Toggle label={t("Ẩn danh mục", "Hide category")} hint={t("Không hiện khi chọn danh mục nữa. Giao dịch cũ vẫn giữ nguyên.", "It won't appear when choosing a category. Existing transactions don't change.")} {...register("hidden")} />}
       </FormLayout>
     </FormDialog>

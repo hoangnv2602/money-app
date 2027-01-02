@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/category_glyph.dart';
 import '../../../../core/widgets/sheet_header.dart';
 import '../../../../features/transaction/presentation/widgets/period_bar.dart';
 import '../report_refresh_mixin.dart';
@@ -692,19 +693,12 @@ class _CategoryBreakdownDetailPageState
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 28,
-              height: 28,
+              padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: color.withValues(alpha: 0.15),
+                border: Border.all(color: color, width: 2),
               ),
-              child: Icon(
-                item.category != null
-                    ? categoryIcon(item.category!.icon)
-                    : Icons.category_outlined,
-                color: color,
-                size: 14,
-              ),
+              child: CategoryIconTile(item.category?.icon, size: 26),
             ),
             const SizedBox(height: 2),
             Text(
@@ -761,18 +755,7 @@ class _CategoryBreakdownDetailPageState
         decoration: AppTheme.cardDecoration,
         child: Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-              child: Icon(
-                category != null
-                    ? categoryIcon(category.icon)
-                    : Icons.category_outlined,
-                color: Colors.white,
-                size: 18,
-              ),
-            ),
+            CategoryIconTile(category?.icon, color: color, size: 36),
             const SizedBox(width: 12),
             Expanded(
               child: Text(

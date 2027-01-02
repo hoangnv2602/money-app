@@ -1775,7 +1775,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get chooseCategoryGroup => 'เลือกกลุ่ม';
 
   @override
-  String get colorLabel => 'สี';
+  String get chooseIcon => 'เลือกไอคอน';
+
+  @override
+  String get iconGroupFamily => 'ครอบครัว';
+
+  @override
+  String get iconGroupMoney => 'เงิน';
 
   @override
   String get iconLabel => 'ไอคอน';

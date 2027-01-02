@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/category_glyph.dart';
+import '../../../../core/widgets/form_card.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
@@ -13,14 +15,15 @@ import '../../../../core/widgets/money_text.dart';
 class BudgetProgressRow extends StatelessWidget {
   final Budget budget;
   final String name;
-  final IconData icon;
+  /// Icon của danh mục, null = ngân sách tổng.
+  final String? icon;
   final Color color;
 
   const BudgetProgressRow({
     super.key,
     required this.budget,
     required this.name,
-    required this.icon,
+    this.icon,
     required this.color,
   });
 
@@ -42,19 +45,13 @@ class BudgetProgressRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 14),
       child: Row(
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: tileColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              isOver ? Icons.warning_amber_rounded : icon,
-              color: tileColor,
-              size: 18,
-            ),
-          ),
+          isOver || icon == null
+              ? LeadingIconChip(
+                  icon: isOver ? Icons.warning_amber_rounded : Icons.pie_chart,
+                  color: tileColor,
+                  isRound: true,
+                )
+              : CategoryIconTile(icon, color: tileColor),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

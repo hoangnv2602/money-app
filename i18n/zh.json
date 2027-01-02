@@ -479,7 +479,6 @@
     "Category name": "分类名称",
     "Group": "分组",
     "Choose a group": "选择分组",
-    "Color": "颜色",
     "Icon": "图标",
     "Yours": "我的",
     "Built-in": "内置",
@@ -1071,7 +1070,6 @@
     "You can't create expense categories on the free plan. You can still use the built-in ones.": "免费套餐无法创建支出分类。您仍可使用内置分类。",
     "See Premium plans": "查看 Premium 套餐",
     "This category has subcategories, so it can't have a parent.": "此分类含有子分类，因此不能有上级分类。",
-    "Color {0}": "颜色 {0}",
     "Hide category": "隐藏分类",
     "It won't appear when choosing a category. Existing transactions don't change.": "选择分类时不再显示。现有交易不变。",
     "Wallets using {0}": "使用“{0}”的钱包",
@@ -1734,6 +1732,9 @@
     "This browser doesn't support notifications.": "此浏览器不支持通知。",
     "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "此网站的通知已被屏蔽。请在浏览器设置中允许，然后重新加载页面。",
     "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "在此浏览器中接收提醒、到期账单、预算警告和共享钱包的变动。",
-    "Description": "说明"
+    "Description": "说明",
+    "Choose an icon": "选择图标",
+    "Family": "家庭",
+    "Money": "金钱"
   }
 }

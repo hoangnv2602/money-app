@@ -479,7 +479,6 @@
     "Category name": "Име на категорията",
     "Group": "Група",
     "Choose a group": "Изберете група",
-    "Color": "Цвят",
     "Icon": "Икона",
     "Yours": "Ваши",
     "Built-in": "Вградени",
@@ -1071,7 +1070,6 @@
     "You can't create expense categories on the free plan. You can still use the built-in ones.": "С безплатния план не можете да създавате категории за разходи. Вградените остават достъпни.",
     "See Premium plans": "Вижте плановете Premium",
     "This category has subcategories, so it can't have a parent.": "Тази категория има подкатегории, затова не може да има основна категория.",
-    "Color {0}": "Цвят {0}",
     "Hide category": "Скриване на категорията",
     "It won't appear when choosing a category. Existing transactions don't change.": "Няма да се показва при избор на категория. Съществуващите транзакции не се променят.",
     "Wallets using {0}": "Портфейли, които използват „{0}“",
@@ -1734,6 +1732,9 @@
     "This browser doesn't support notifications.": "Този браузър не поддържа известия.",
     "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "Известията са блокирани за този сайт. Разрешете ги в настройките на браузъра и презаредете страницата.",
     "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "Получавайте в този браузър напомняния, сметки с наближаващ срок, предупреждения за бюджета и промени в споделените портфейли.",
-    "Description": "Описание"
+    "Description": "Описание",
+    "Choose an icon": "Изберете икона",
+    "Family": "Семейство",
+    "Money": "Пари"
   }
 }

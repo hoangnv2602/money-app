@@ -1798,7 +1798,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get chooseCategoryGroup => 'Välj en grupp';
 
   @override
-  String get colorLabel => 'Färg';
+  String get chooseIcon => 'Välj en ikon';
+
+  @override
+  String get iconGroupFamily => 'Familj';
+
+  @override
+  String get iconGroupMoney => 'Pengar';
 
   @override
   String get iconLabel => 'Ikon';

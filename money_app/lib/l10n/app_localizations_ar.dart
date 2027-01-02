@@ -1842,7 +1842,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chooseCategoryGroup => 'اختيار مجموعة';
 
   @override
-  String get colorLabel => 'اللون';
+  String get chooseIcon => 'اختر أيقونة';
+
+  @override
+  String get iconGroupFamily => 'العائلة';
+
+  @override
+  String get iconGroupMoney => 'المال';
 
   @override
   String get iconLabel => 'الأيقونة';

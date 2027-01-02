@@ -479,7 +479,6 @@
     "Category name": "Nazwa kategorii",
     "Group": "Grupa",
     "Choose a group": "Wybierz grupę",
-    "Color": "Kolor",
     "Icon": "Ikona",
     "Yours": "Twoje",
     "Built-in": "Wbudowane",
@@ -1071,7 +1070,6 @@
     "You can't create expense categories on the free plan. You can still use the built-in ones.": "W planie darmowym nie można tworzyć kategorii wydatków. Nadal możesz używać wbudowanych.",
     "See Premium plans": "Zobacz plany Premium",
     "This category has subcategories, so it can't have a parent.": "Ta kategoria ma podkategorie, więc nie może mieć kategorii nadrzędnej.",
-    "Color {0}": "Kolor {0}",
     "Hide category": "Ukryj kategorię",
     "It won't appear when choosing a category. Existing transactions don't change.": "Nie będzie widoczna przy wybieraniu kategorii. Istniejące transakcje się nie zmienią.",
     "Wallets using {0}": "Portfele używające: {0}",
@@ -1734,6 +1732,9 @@
     "This browser doesn't support notifications.": "Ta przeglądarka nie obsługuje powiadomień.",
     "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "Powiadomienia są zablokowane dla tej witryny. Zezwól na nie w ustawieniach przeglądarki i odśwież stronę.",
     "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "Otrzymuj w tej przeglądarce przypomnienia, informacje o rachunkach do zapłaty, alerty budżetowe i zmiany we wspólnych portfelach.",
-    "Description": "Opis"
+    "Description": "Opis",
+    "Choose an icon": "Wybierz ikonę",
+    "Family": "Rodzina",
+    "Money": "Pieniądze"
   }
 }

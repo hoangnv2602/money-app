@@ -1760,7 +1760,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chooseCategoryGroup => 'グループを選択';
 
   @override
-  String get colorLabel => '色';
+  String get chooseIcon => 'アイコンを選択';
+
+  @override
+  String get iconGroupFamily => '家族';
+
+  @override
+  String get iconGroupMoney => 'お金';
 
   @override
   String get iconLabel => 'アイコン';

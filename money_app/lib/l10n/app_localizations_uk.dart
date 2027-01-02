@@ -1820,7 +1820,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get chooseCategoryGroup => 'Виберіть групу';
 
   @override
-  String get colorLabel => 'Колір';
+  String get chooseIcon => 'Виберіть значок';
+
+  @override
+  String get iconGroupFamily => 'Сім’я';
+
+  @override
+  String get iconGroupMoney => 'Гроші';
 
   @override
   String get iconLabel => 'Значок';

@@ -479,7 +479,6 @@
     "Category name": "カテゴリ名",
     "Group": "グループ",
     "Choose a group": "グループを選択",
-    "Color": "色",
     "Icon": "アイコン",
     "Yours": "自分で作成",
     "Built-in": "最初からあるもの",
@@ -1071,7 +1070,6 @@
     "You can't create expense categories on the free plan. You can still use the built-in ones.": "無料プランでは支出カテゴリを作成できません。最初からあるカテゴリは引き続き使えます。",
     "See Premium plans": "Premiumプランを見る",
     "This category has subcategories, so it can't have a parent.": "このカテゴリにはサブカテゴリがあるため、親カテゴリを設定できません。",
-    "Color {0}": "色 {0}",
     "Hide category": "カテゴリを非表示",
     "It won't appear when choosing a category. Existing transactions don't change.": "カテゴリの選択肢に表示されなくなります。既存の取引は変わりません。",
     "Wallets using {0}": "{0}を使うウォレット",
@@ -1734,6 +1732,9 @@
     "This browser doesn't support notifications.": "このブラウザは通知に対応していません。",
     "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "このサイトの通知はブロックされています。ブラウザの設定で許可してから、ページを再読み込みしてください。",
     "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "リマインダー、請求書の期限、予算のアラート、共有ウォレットの更新をこのブラウザで受け取ります。",
-    "Description": "内容"
+    "Description": "内容",
+    "Choose an icon": "アイコンを選択",
+    "Family": "家族",
+    "Money": "お金"
   }
 }

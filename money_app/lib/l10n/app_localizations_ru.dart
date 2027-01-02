@@ -1821,7 +1821,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get chooseCategoryGroup => 'Выберите группу';
 
   @override
-  String get colorLabel => 'Цвет';
+  String get chooseIcon => 'Выберите значок';
+
+  @override
+  String get iconGroupFamily => 'Семья';
+
+  @override
+  String get iconGroupMoney => 'Деньги';
 
   @override
   String get iconLabel => 'Значок';

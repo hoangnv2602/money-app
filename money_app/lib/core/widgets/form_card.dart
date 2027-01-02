@@ -48,11 +48,15 @@ class LeadingIconChip extends StatelessWidget {
   final Color? color;
   final double size;
 
+  /// Nền tròn, khi đứng chung danh sách với hình danh mục.
+  final bool isRound;
+
   const LeadingIconChip({
     super.key,
     required this.icon,
     this.color,
     this.size = 40,
+    this.isRound = false,
   });
 
   @override
@@ -64,7 +68,7 @@ class LeadingIconChip extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(size * 0.25),
+        borderRadius: BorderRadius.circular(size * (isRound ? 0.5 : 0.25)),
       ),
       child: Icon(icon, color: color, size: size * 0.5),
     );
@@ -323,7 +327,8 @@ class FormTextField extends StatefulWidget {
 
   /// Thay cho [icon].
   final Widget? leading;
-  final String label;
+  /// Null = chỉ có gợi ý trong ô, cho dòng tên đứng cạnh hình lớn.
+  final String? label;
   final TextEditingController controller;
   final String? hintText;
   final int maxLines;
@@ -343,7 +348,7 @@ class FormTextField extends StatefulWidget {
     this.icon,
     this.iconColor,
     this.leading,
-    required this.label,
+    this.label,
     required this.controller,
     this.hintText,
     this.maxLines = 1,
@@ -388,8 +393,10 @@ class _FormTextFieldState extends State<FormTextField> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(widget.label, style: _labelStyle),
-                  const SizedBox(height: 2),
+                  if (widget.label case final label?) ...[
+                    Text(label, style: _labelStyle),
+                    const SizedBox(height: 2),
+                  ],
                   TextFormField(
                     controller: widget.controller,
                     focusNode: _focus,
@@ -403,10 +410,11 @@ class _FormTextFieldState extends State<FormTextField> {
                     onChanged: widget.onChanged,
                     onFieldSubmitted: widget.onSubmitted,
                     validator: widget.validator,
-                    style: _valueStyle,
+                    style: widget.label == null ? _valueStyle.copyWith(fontSize: 20) : _valueStyle,
                     decoration: InputDecoration(
                       hintText: widget.hintText ?? (widget.isPassword ? '••••••••' : null),
                       hintStyle: _valueStyle.copyWith(
+                        fontSize: widget.label == null ? 20 : null,
                         fontWeight: FontWeight.normal,
                         color: AppTheme.textSecondary,
                       ),

@@ -479,7 +479,6 @@
     "Category name": "Numele categoriei",
     "Group": "Grup",
     "Choose a group": "Alege un grup",
-    "Color": "Culoare",
     "Icon": "Pictogramă",
     "Yours": "Ale tale",
     "Built-in": "Incluse",
@@ -1071,7 +1070,6 @@
     "You can't create expense categories on the free plan. You can still use the built-in ones.": "În planul gratuit nu poți crea categorii de cheltuieli. Le poți folosi în continuare pe cele incluse.",
     "See Premium plans": "Vezi planurile Premium",
     "This category has subcategories, so it can't have a parent.": "Această categorie are subcategorii, deci nu poate avea o categorie părinte.",
-    "Color {0}": "Culoarea {0}",
     "Hide category": "Ascunde categoria",
     "It won't appear when choosing a category. Existing transactions don't change.": "Nu va mai apărea la alegerea categoriei. Tranzacțiile existente nu se schimbă.",
     "Wallets using {0}": "Portofele care folosesc {0}",
@@ -1734,6 +1732,9 @@
     "This browser doesn't support notifications.": "Acest browser nu acceptă notificări.",
     "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "Notificările sunt blocate pentru acest site. Permite-le din setările browserului, apoi reîncarcă pagina.",
     "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "Primește în acest browser mementouri, facturi scadente, alerte de buget și modificări în portofelele comune.",
-    "Description": "Descriere"
+    "Description": "Descriere",
+    "Choose an icon": "Alege o pictogramă",
+    "Family": "Familie",
+    "Money": "Bani"
   }
 }

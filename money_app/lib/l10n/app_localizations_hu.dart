@@ -1800,7 +1800,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get chooseCategoryGroup => 'Válassz egy csoportot';
 
   @override
-  String get colorLabel => 'Szín';
+  String get chooseIcon => 'Válassz ikont';
+
+  @override
+  String get iconGroupFamily => 'Család';
+
+  @override
+  String get iconGroupMoney => 'Pénz';
 
   @override
   String get iconLabel => 'Ikon';

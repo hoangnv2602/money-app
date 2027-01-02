@@ -5,7 +5,10 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
+import '../../../../core/locale/system_names.dart';
 import '../../../../core/utils/category_icons.dart';
+import '../../../../core/utils/category_look.dart';
+import '../../../../core/widgets/category_glyph.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/form_page.dart';
 import '../../../../core/widgets/sheet_header.dart';
@@ -16,7 +19,7 @@ import '../../domain/repositories/category_repository.dart';
 import '../../domain/requests/create_category_request.dart';
 import '../../domain/requests/update_category_request.dart';
 import '../widgets/category_avatar.dart';
-import '../../../../core/locale/system_names.dart';
+import '../widgets/category_icon_picker.dart';
 
 /// Tạo hoặc sửa một danh mục của riêng người dùng. Trả về [Category] vừa lưu.
 ///
@@ -43,15 +46,14 @@ class CategoryFormPage extends StatefulWidget {
 }
 
 class _CategoryFormPageState extends State<CategoryFormPage> {
-  static const _colors = [
-    '#EF4444', '#F97316', '#F59E0B', '#22C55E', '#14B8A6', '#06B6D4', //
-    '#2563EB', '#6366F1', '#8B5CF6', '#EC4899', '#A16207', '#64748B',
-  ];
+  static const _defaultIcon = 'star';
 
   late final _nameController = TextEditingController(text: widget.existing?.name);
   late int _type = widget.existing?.type ?? widget.initialType;
-  late String _icon = widget.existing?.icon ?? pickableCategoryIcons.first;
-  late String _color = widget.existing?.color ?? _colors.first;
+  late String _icon = widget.existing?.icon ?? _defaultIcon;
+
+  /// Chưa tự chọn icon thì icon đoán theo tên đang gõ.
+  late bool _iconPicked = _isEditing;
 
   List<CategoryGroup> _groups = const [];
   CategoryGroup? _group;
@@ -95,7 +97,7 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
   bool get _needsPremium => !_isEditing && _type == 2 && !_limits.canCreateExpenseCategory;
 
   bool get _canSave =>
-      !_needsPremium && _nameController.text.trim().isNotEmpty && (_isEditing || _group != null);
+      !_needsPremium && _nameController.text.trim().isNotEmpty;
 
   @override
   void initState() {
@@ -141,16 +143,17 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
       setState(() {
         _groups = groups;
         _error = null;
-        _selectOnlyGroup();
+        _selectDefaultGroup();
       });
     } catch (e) {
       if (mounted) setState(() => _error = AppException.from(e).message);
     }
   }
 
-  void _selectOnlyGroup() {
+  /// Không hỏi người dùng nhóm: app không hiện nhóm ở đâu cả, server thì bắt buộc phải có.
+  void _selectDefaultGroup() {
     final options = _groupsOfType;
-    _group = options.length == 1 ? options.single : null;
+    _group = options.where((g) => g.name == personalGroupName).firstOrNull ?? options.firstOrNull;
     _parent = null;
   }
 
@@ -159,6 +162,13 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
       _saving = true;
       _error = null;
     });
+
+    // Lần tải lúc mở form có thể hỏng vì mất mạng.
+    if (!_isEditing && _group == null) {
+      await _loadGroups();
+      if (!mounted) return;
+      if (_group == null) return setState(() => _saving = false);
+    }
 
     final repository = sl<CategoryRepository>();
     final name = _nameController.text.trim();
@@ -171,7 +181,7 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
               UpdateCategoryRequest(
                 name: name,
                 icon: _icon,
-                color: _color,
+                color: categoryIconColor(_icon),
                 parentCategoryId: _changedParentId(existing),
               ),
             )
@@ -179,7 +189,7 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
               CreateCategoryRequest(
                 name: name,
                 icon: _icon,
-                color: _color,
+                color: categoryIconColor(_icon),
                 categoryGroupId: _group!.id,
                 parentCategoryId: _parent?.id,
                 transactionType: _type,
@@ -199,6 +209,23 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
     // Danh sách chưa tải được thì không biết cha cũ là ai, đừng gỡ nhầm.
     if (_categories.isEmpty || _parent?.id == existing.parentCategoryId) return null;
     return _parent?.id ?? UpdateCategoryRequest.noParent;
+  }
+
+  void _onNameChanged(String name) => setState(() {
+        _error = null;
+        if (_iconPicked) return;
+        final guess = CategoryLook.of(name, null, null).$1;
+        _icon = guess == CategoryLook.defaultIcon ? _defaultIcon : guess;
+      });
+
+  Future<void> _pickIcon() async {
+    FocusScope.of(context).unfocus();
+    final picked = await showCategoryIconPicker(context, selected: _icon);
+    if (picked == null || !mounted) return;
+    setState(() {
+      _iconPicked = true;
+      _icon = picked;
+    });
   }
 
   Future<void> _pickParent() async {
@@ -242,41 +269,29 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
     });
   }
 
-  Future<void> _pickGroup() async {
-    // Lần tải lúc mở form có thể hỏng vì mất mạng; chạm vào ô là thử lại.
-    if (_groups.isEmpty) await _loadGroups();
-    if (!mounted || _groupsOfType.isEmpty) return;
-
-    final picked = await showModalBottomSheet<CategoryGroup>(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              SheetHeader(AppLocalizations.of(ctx)!.chooseCategoryGroup),
-              for (final group in _groupsOfType)
-                ListTile(
-                  title: Text(systemName(group.name)),
-                  trailing: group == _group
-                      ? Icon(Icons.check, color: AppTheme.primaryColor)
-                      : null,
-                  onTap: () => Navigator.pop(ctx, group),
-                ),
-            ],
+  /// Hình đứng ngay trước tên, bấm vào để đổi.
+  Widget _buildIconButton(AppLocalizations l10n) => Tooltip(
+        message: l10n.chooseIcon,
+        child: Material(
+          color: AppTheme.subtleColor,
+          borderRadius: BorderRadius.circular(28),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(28),
+            onTap: _pickIcon,
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CategoryIconTile(_icon, size: 44),
+                  const SizedBox(width: 2),
+                  Icon(Icons.unfold_more, size: 20, color: AppTheme.textSecondary),
+                ],
+              ),
+            ),
           ),
         ),
-      ),
-    );
-
-    if (picked == null) return;
-    setState(() {
-      _group = picked;
-      if (_parent?.groupName != picked.name) _parent = null;
-    });
-  }
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -294,28 +309,18 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
             selected: _type,
             onSelected: (type) => setState(() {
               _type = type;
-              _selectOnlyGroup();
+              _selectDefaultGroup();
             }),
           ),
         FormCard(children: [
           FormTextField(
-            leading: LeadingIconChip(icon: categoryIcon(_icon), color: parseCategoryColor(_color)),
-            label: l10n.categoryNameHint,
+            leading: _buildIconButton(l10n),
+            hintText: l10n.categoryNameHint,
             controller: _nameController,
             autofocus: !_isEditing,
             maxLength: 100,
-            onChanged: (_) => setState(() => _error = null),
+            onChanged: _onNameChanged,
           ),
-          if (!_isEditing) ...[
-            const FormDivider(),
-            FormFieldRow(
-              icon: Icons.folder_outlined,
-              label: l10n.categoryGroupLabel,
-              value: _group?.name ?? l10n.chooseCategoryGroup,
-              isEmpty: _group == null,
-              onTap: _pickGroup,
-            ),
-          ],
           if (_parentOptions.isNotEmpty) ...[
             const FormDivider(),
             FormFieldRow(
@@ -327,60 +332,7 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
             ),
           ],
         ]),
-        _buildChoices(l10n.colorLabel, [for (final color in _colors) _buildColorDot(color)]),
-        _buildChoices(l10n.iconLabel, [
-          for (final icon in pickableCategoryIcons)
-            InkWell(
-              onTap: () => setState(() => _icon = icon),
-              borderRadius: BorderRadius.circular(10),
-              child: _buildIconTile(icon, isSelected: icon == _icon),
-            ),
-        ]),
       ],
-    );
-  }
-
-  Widget _buildChoices(String label, List<Widget> choices) => FormCard(children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
-            children: [
-              Text(label, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-              Wrap(spacing: 12, runSpacing: 12, children: choices),
-            ],
-          ),
-        ),
-      ]);
-
-  Widget _buildColorDot(String hex) {
-    final isSelected = hex.toUpperCase() == _color.toUpperCase();
-
-    return InkWell(
-      onTap: () => setState(() => _color = hex),
-      customBorder: const CircleBorder(),
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(color: parseCategoryColor(hex), shape: BoxShape.circle),
-        child: isSelected ? const Icon(Icons.check, color: Colors.white, size: 20) : null,
-      ),
-    );
-  }
-
-  Widget _buildIconTile(String icon, {required bool isSelected}) {
-    final color = parseCategoryColor(_color);
-
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: isSelected ? color : Colors.transparent, width: 2),
-      ),
-      child: Icon(categoryIcon(icon), color: color, size: 20),
     );
   }
 }

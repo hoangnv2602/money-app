@@ -479,7 +479,6 @@
     "Category name": "ชื่อหมวดหมู่",
     "Group": "กลุ่ม",
     "Choose a group": "เลือกกลุ่ม",
-    "Color": "สี",
     "Icon": "ไอคอน",
     "Yours": "ของคุณ",
     "Built-in": "มีมาให้",
@@ -1071,7 +1070,6 @@
     "You can't create expense categories on the free plan. You can still use the built-in ones.": "แพ็กเกจฟรีสร้างหมวดหมู่รายจ่ายไม่ได้ แต่ยังใช้หมวดหมู่ที่มีมาให้ได้",
     "See Premium plans": "ดูแพ็กเกจ Premium",
     "This category has subcategories, so it can't have a parent.": "หมวดหมู่นี้มีหมวดหมู่ย่อย จึงมีหมวดหมู่หลักไม่ได้",
-    "Color {0}": "สี {0}",
     "Hide category": "ซ่อนหมวดหมู่",
     "It won't appear when choosing a category. Existing transactions don't change.": "หมวดหมู่นี้จะไม่แสดงเมื่อเลือกหมวดหมู่ รายการที่มีอยู่ไม่เปลี่ยน",
     "Wallets using {0}": "กระเป๋าที่ใช้ {0}",
@@ -1734,6 +1732,9 @@
     "This browser doesn't support notifications.": "เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน",
     "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "การแจ้งเตือนของเว็บไซต์นี้ถูกบล็อก โปรดอนุญาตในการตั้งค่าเบราว์เซอร์แล้วโหลดหน้าใหม่",
     "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "รับการเตือนความจำ บิลที่ถึงกำหนด การเตือนงบประมาณ และการเปลี่ยนแปลงในกระเป๋าที่ใช้ร่วมกันบนเบราว์เซอร์นี้",
-    "Description": "รายละเอียด"
+    "Description": "รายละเอียด",
+    "Choose an icon": "เลือกไอคอน",
+    "Family": "ครอบครัว",
+    "Money": "เงิน"
   }
 }

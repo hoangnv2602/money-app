@@ -1813,7 +1813,13 @@ class AppLocalizationsSr extends AppLocalizations {
   String get chooseCategoryGroup => 'Изаберите групу';
 
   @override
-  String get colorLabel => 'Боја';
+  String get chooseIcon => 'Изаберите иконицу';
+
+  @override
+  String get iconGroupFamily => 'Породица';
+
+  @override
+  String get iconGroupMoney => 'Новац';
 
   @override
   String get iconLabel => 'Икона';

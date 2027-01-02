@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/widgets/category_glyph.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -142,19 +143,7 @@ class _DebtTransactionsPageState extends State<DebtTransactionsPage> {
         decoration: AppTheme.cardDecoration,
         child: Row(
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                categoryIcon(tx.categoryIcon),
-                color: color,
-                size: 20,
-              ),
-            ),
+            CategoryIconTile(tx.categoryIcon, color: color, size: 40),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

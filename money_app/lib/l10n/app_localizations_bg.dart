@@ -1799,7 +1799,13 @@ class AppLocalizationsBg extends AppLocalizations {
   String get chooseCategoryGroup => 'Изберете група';
 
   @override
-  String get colorLabel => 'Цвят';
+  String get chooseIcon => 'Изберете икона';
+
+  @override
+  String get iconGroupFamily => 'Семейство';
+
+  @override
+  String get iconGroupMoney => 'Пари';
 
   @override
   String get iconLabel => 'Икона';

@@ -1827,7 +1827,13 @@ class AppLocalizationsSk extends AppLocalizations {
   String get chooseCategoryGroup => 'Vyberte skupinu';
 
   @override
-  String get colorLabel => 'Farba';
+  String get chooseIcon => 'Vyberte ikonu';
+
+  @override
+  String get iconGroupFamily => 'Rodina';
+
+  @override
+  String get iconGroupMoney => 'Peniaze';
 
   @override
   String get iconLabel => 'Ikona';

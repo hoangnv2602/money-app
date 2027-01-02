@@ -1719,7 +1719,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chooseCategoryGroup => 'Chọn nhóm';
 
   @override
-  String get colorLabel => 'Màu';
+  String get chooseIcon => 'Chọn biểu tượng';
+
+  @override
+  String get iconGroupFamily => 'Gia đình';
+
+  @override
+  String get iconGroupMoney => 'Tiền bạc';
 
   @override
   String get iconLabel => 'Biểu tượng';

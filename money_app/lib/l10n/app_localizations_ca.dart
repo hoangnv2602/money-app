@@ -1809,7 +1809,13 @@ class AppLocalizationsCa extends AppLocalizations {
   String get chooseCategoryGroup => 'Tria un grup';
 
   @override
-  String get colorLabel => 'Color';
+  String get chooseIcon => 'Tria una icona';
+
+  @override
+  String get iconGroupFamily => 'Família';
+
+  @override
+  String get iconGroupMoney => 'Diners';
 
   @override
   String get iconLabel => 'Icona';

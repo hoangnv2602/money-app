@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/widgets/category_glyph.dart';
+import '../../../../core/widgets/form_card.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
@@ -114,11 +116,6 @@ class RecentTransactions extends StatelessWidget {
   ) {
 
     // Icon và màu lấy từ danh mục do API trả về, không đoán theo id nữa.
-    final icon = tx.isTransfer
-        ? Icons.swap_horiz
-        : tx.isAdjustment
-            ? Icons.tune
-            : categoryIcon(tx.categoryIcon);
     final color = tx.isTransfer ? Colors.blueGrey : parseCategoryColor(tx.categoryColor);
 
     return GestureDetector(
@@ -128,15 +125,9 @@ class RecentTransactions extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: color, size: 20),
-            ),
+            tx.isTransfer || tx.isAdjustment
+                ? LeadingIconChip(icon: tx.isTransfer ? Icons.swap_horiz : Icons.tune, color: color, isRound: true)
+                : CategoryIconTile(tx.categoryIcon, color: color),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

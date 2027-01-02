@@ -1801,7 +1801,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get chooseCategoryGroup => 'Escolha um grupo';
 
   @override
-  String get colorLabel => 'Cor';
+  String get chooseIcon => 'Escolha um ícone';
+
+  @override
+  String get iconGroupFamily => 'Família';
+
+  @override
+  String get iconGroupMoney => 'Dinheiro';
 
   @override
   String get iconLabel => 'Ícone';

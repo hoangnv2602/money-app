@@ -1823,7 +1823,13 @@ class AppLocalizationsCs extends AppLocalizations {
   String get chooseCategoryGroup => 'Vyberte skupinu';
 
   @override
-  String get colorLabel => 'Barva';
+  String get chooseIcon => 'Vyberte ikonu';
+
+  @override
+  String get iconGroupFamily => 'Rodina';
+
+  @override
+  String get iconGroupMoney => 'Peníze';
 
   @override
   String get iconLabel => 'Ikona';

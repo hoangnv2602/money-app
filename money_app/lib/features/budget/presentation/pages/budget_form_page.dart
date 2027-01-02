@@ -11,10 +11,10 @@ import '../../../../core/utils/app_log.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/form_page.dart';
 import '../../../../core/widgets/sheet_header.dart';
+import '../../../category/presentation/widgets/category_avatar.dart';
 import '../../../category/domain/entities/category.dart';
 import '../../../category/domain/repositories/category_repository.dart';
 import '../../../category/presentation/pages/category_picker_page.dart';
-import '../../../../core/utils/category_icons.dart';
 import '../../domain/entities/budget.dart';
 import '../../domain/entities/budget_period_calculator.dart';
 import '../../domain/entities/budget_period_type.dart';
@@ -266,8 +266,8 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
       // name/amount/isActive/isRecurring.
       opacity: isEditing ? 0.6 : 1,
       child: FormFieldRow(
-        icon: first != null ? categoryIcon(first.icon) : Icons.category_outlined,
-        iconColor: first != null ? parseCategoryColor(first.color) : AppTheme.primaryColor,
+        icon: Icons.category_outlined,
+        leading: first == null ? null : CategoryAvatar(category: first),
         label: l10n.category,
         value: _scopeLabel(l10n),
         onTap: isEditing ? null : () => _pickScope(l10n),

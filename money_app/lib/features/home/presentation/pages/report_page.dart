@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/category_glyph.dart';
 import '../../../../core/widgets/picker_pill.dart';
 import '../../../../core/widgets/sheet_header.dart';
 import '../../../../features/transaction/presentation/widgets/period_bar.dart';
@@ -1301,15 +1302,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
         padding: const EdgeInsets.only(bottom: 12),
         child: Row(
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(categoryIcon(category?.icon), color: color, size: 20),
-            ),
+            CategoryIconTile(category?.icon, color: color, size: 40),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

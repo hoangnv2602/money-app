@@ -1809,7 +1809,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chooseCategoryGroup => 'Choisissez un groupe';
 
   @override
-  String get colorLabel => 'Couleur';
+  String get chooseIcon => 'Choisir une icône';
+
+  @override
+  String get iconGroupFamily => 'Famille';
+
+  @override
+  String get iconGroupMoney => 'Argent';
 
   @override
   String get iconLabel => 'Icône';

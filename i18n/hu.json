@@ -479,7 +479,6 @@
     "Category name": "Kategória neve",
     "Group": "Csoport",
     "Choose a group": "Válassz egy csoportot",
-    "Color": "Szín",
     "Icon": "Ikon",
     "Yours": "Saját",
     "Built-in": "Beépített",
@@ -1071,7 +1070,6 @@
     "You can't create expense categories on the free plan. You can still use the built-in ones.": "Az ingyenes csomagban nem hozhatsz létre kiadási kategóriát. A beépítetteket továbbra is használhatod.",
     "See Premium plans": "Premium csomagok megtekintése",
     "This category has subcategories, so it can't have a parent.": "Ennek a kategóriának alkategóriái vannak, ezért nem lehet főkategóriája.",
-    "Color {0}": "{0}. szín",
     "Hide category": "Kategória elrejtése",
     "It won't appear when choosing a category. Existing transactions don't change.": "Kategóriaválasztáskor nem jelenik meg. A meglévő tranzakciók nem változnak.",
     "Wallets using {0}": "Ezt használó tárcák: {0}",
@@ -1734,6 +1732,9 @@
     "This browser doesn't support notifications.": "Ez a böngésző nem támogatja az értesítéseket.",
     "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "Az értesítések le vannak tiltva ezen az oldalon. Engedélyezd őket a böngésző beállításaiban, majd töltsd újra az oldalt.",
     "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "Kapj ebben a böngészőben emlékeztetőket, értesítést az esedékes számlákról, a költségkeretekről és a közös tárcák változásairól.",
-    "Description": "Leírás"
+    "Description": "Leírás",
+    "Choose an icon": "Válassz ikont",
+    "Family": "Család",
+    "Money": "Pénz"
   }
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money_app/core/di/injection.dart';
-import 'package:money_app/core/utils/category_icons.dart';
+import 'package:money_app/core/widgets/category_glyph.dart';
 import 'package:money_app/features/category/domain/entities/category.dart';
 import 'package:money_app/features/category/presentation/pages/category_picker_page.dart';
 import 'package:money_app/features/category/presentation/widgets/category_avatar.dart';
@@ -271,7 +271,7 @@ void main() {
       await pumpHierarchy(tester);
 
       Size avatar(String icon) => tester.getSize(find.ancestor(
-            of: find.byIcon(categoryIcon(icon)),
+            of: find.byWidgetPredicate((w) => w is CategoryIconTile && w.icon == icon),
             matching: find.byType(CategoryAvatar),
           ));
 

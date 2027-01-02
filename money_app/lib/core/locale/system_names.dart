@@ -97,3 +97,16 @@ const _currencies = {
   'COP': 'Colombian peso',
   'PEN': 'Peruvian sol',
 };
+
+/// Nhóm mặc định cho danh mục người dùng tự tạo.
+const personalGroupName = 'Chi tiêu cá nhân';
+
+/// Nhóm icon trùng tên danh mục có sẵn thì dùng luôn bản dịch của danh mục đó.
+const iconGroupNames = {
+  'food': 'Ăn uống',
+  'shopping': 'Mua sắm',
+  'bills': 'Nhà cửa',
+  'transport': 'Di chuyển',
+  'health': 'Sức khoẻ',
+  'fun': 'Giải trí',
+};

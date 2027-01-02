@@ -181,6 +181,11 @@ thì sửa cả ba bảng: `SystemNames` (api), `system_names.dart` (app), `syst
 Tên biến, tên class, tên endpoint viết tiếng Anh. Comment viết tiếng Việt, và chỉ viết khi giải thích **vì sao** — cái
 "làm gì" thì đọc code là ra.
 
+## Icon danh mục
+
+Bộ icon tự vẽ nằm ở `icons/category-icons.mjs`, app và web dùng chung. Sửa hay thêm icon thì chạy `node icons/build.mjs` để sinh lại
+`category_icon_set.dart` và `categoryIconSet.ts`, đừng sửa tay hai file đó. Tên icon được lưu trong dữ liệu nên đừng đổi hay xoá tên cũ.
+
 ## Cảnh báo về `docs/`
 
 `docs/` là tài liệu thiết kế viết **trước** khi code, và 6/12 file còn mô tả khái niệm `Book` — mô

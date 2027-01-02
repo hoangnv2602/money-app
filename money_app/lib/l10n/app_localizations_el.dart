@@ -1812,7 +1812,13 @@ class AppLocalizationsEl extends AppLocalizations {
   String get chooseCategoryGroup => 'Επίλεξε ομάδα';
 
   @override
-  String get colorLabel => 'Χρώμα';
+  String get chooseIcon => 'Επιλέξτε εικονίδιο';
+
+  @override
+  String get iconGroupFamily => 'Οικογένεια';
+
+  @override
+  String get iconGroupMoney => 'Χρήματα';
 
   @override
   String get iconLabel => 'Εικονίδιο';

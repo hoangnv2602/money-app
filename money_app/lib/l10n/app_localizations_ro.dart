@@ -1814,7 +1814,13 @@ class AppLocalizationsRo extends AppLocalizations {
   String get chooseCategoryGroup => 'Alege un grup';
 
   @override
-  String get colorLabel => 'Culoare';
+  String get chooseIcon => 'Alege o pictogramă';
+
+  @override
+  String get iconGroupFamily => 'Familie';
+
+  @override
+  String get iconGroupMoney => 'Bani';
 
   @override
   String get iconLabel => 'Pictogramă';

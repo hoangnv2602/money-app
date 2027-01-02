@@ -1747,7 +1747,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chooseCategoryGroup => '选择分组';
 
   @override
-  String get colorLabel => '颜色';
+  String get chooseIcon => '选择图标';
+
+  @override
+  String get iconGroupFamily => '家庭';
+
+  @override
+  String get iconGroupMoney => '金钱';
 
   @override
   String get iconLabel => '图标';
@@ -5271,7 +5277,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get chooseCategoryGroup => '選擇群組';
 
   @override
-  String get colorLabel => '顏色';
+  String get chooseIcon => '選擇圖示';
+
+  @override
+  String get iconGroupFamily => '家庭';
+
+  @override
+  String get iconGroupMoney => '金錢';
 
   @override
   String get iconLabel => '圖示';

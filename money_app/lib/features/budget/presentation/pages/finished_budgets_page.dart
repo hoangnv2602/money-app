@@ -107,7 +107,7 @@ class _FinishedBudgetsPageState extends State<FinishedBudgetsPage> {
     return BudgetProgressRow(
       budget: budget,
       name: budgetLabel(l10n, budget, widget.categories),
-      icon: category == null ? Icons.pie_chart : categoryIcon(category.icon),
+      icon: category?.icon,
       color: category == null ? AppTheme.primaryColor : parseCategoryColor(category.color),
     );
   }

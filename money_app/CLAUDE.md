@@ -107,6 +107,7 @@ và nhận 400 từ mọi endpoint.
   `FormSegments`, câu giải thích dùng `FormHelpText` (trong thẻ) hoặc `FormNote` (ngoài thẻ). Số tiền chính của form để `AmountField(prominent: true)` ở dòng đầu. Đừng vẽ dòng riêng.
 - Trong danh sách giao dịch chỉ tiền vào có màu xanh, tiền ra để màu chữ thường: gần như dòng nào cũng là chi, tô đỏ hết thì không còn gì nổi bật.
 - Icon và màu danh mục lấy qua `CategoryLook.of` ở chỗ đọc dữ liệu: danh mục nhập từ app khác chưa có hình thì đoán theo tên.
+  Vẽ bằng `CategoryIconTile` (hoặc `CategoryAvatar`), đừng bọc thêm ô nền: hình đã có nền tròn sẵn. Màu đi theo icon nên form không cho chọn màu.
 - Khối nào ở Tổng quan chưa có dữ liệu thì ẩn hẳn, đừng để ô trống. Nút cộng mở thẳng form ghi giao dịch, nhấn giữ mới ra menu.
 - Nút, đường dẫn và icon menu chỉ dùng `primaryColor`. Xanh lá và đỏ chỉ dành cho tiền vào, tiền ra (đỏ thêm cho việc xoá). Nhãn viết hoa chữ đầu câu, không viết hoa từng từ.
 - Font: Roboto đóng gói trong `assets/fonts/`, khai báo ở `pubspec.yaml`, bật ở `AppTheme.theme`.

@@ -479,7 +479,6 @@
     "Category name": "Názov kategórie",
     "Group": "Skupina",
     "Choose a group": "Vyberte skupinu",
-    "Color": "Farba",
     "Icon": "Ikona",
     "Yours": "Vlastné",
     "Built-in": "Vstavané",
@@ -1071,7 +1070,6 @@
     "You can't create expense categories on the free plan. You can still use the built-in ones.": "V bezplatnom pláne nemožno vytvárať kategórie výdavkov. Naďalej môžete používať vstavané.",
     "See Premium plans": "Zobraziť plány Premium",
     "This category has subcategories, so it can't have a parent.": "Táto kategória má podkategórie, takže nemôže mať nadradenú kategóriu.",
-    "Color {0}": "Farba {0}",
     "Hide category": "Skryť kategóriu",
     "It won't appear when choosing a category. Existing transactions don't change.": "Pri výbere kategórie sa nezobrazí. Existujúce transakcie sa nezmenia.",
     "Wallets using {0}": "Peňaženky používajúce: {0}",
@@ -1734,6 +1732,9 @@
     "This browser doesn't support notifications.": "Tento prehliadač nepodporuje upozornenia.",
     "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "Upozornenia sú pre túto stránku zablokované. Povoľte ich v nastaveniach prehliadača a načítajte stránku znova.",
     "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "Dostávajte v tomto prehliadači pripomienky, splatné účty, upozornenia na rozpočet a zmeny v zdieľaných peňaženkách.",
-    "Description": "Popis"
+    "Description": "Popis",
+    "Choose an icon": "Vyberte ikonu",
+    "Family": "Rodina",
+    "Money": "Peniaze"
   }
 }

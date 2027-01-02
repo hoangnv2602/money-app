@@ -1807,7 +1807,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chooseCategoryGroup => 'Elegir un grupo';
 
   @override
-  String get colorLabel => 'Color';
+  String get chooseIcon => 'Elige un ícono';
+
+  @override
+  String get iconGroupFamily => 'Familia';
+
+  @override
+  String get iconGroupMoney => 'Dinero';
 
   @override
   String get iconLabel => 'Ícono';

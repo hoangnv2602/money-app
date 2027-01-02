@@ -1792,7 +1792,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chooseCategoryGroup => 'Bir grup seçin';
 
   @override
-  String get colorLabel => 'Renk';
+  String get chooseIcon => 'Bir simge seçin';
+
+  @override
+  String get iconGroupFamily => 'Aile';
+
+  @override
+  String get iconGroupMoney => 'Para';
 
   @override
   String get iconLabel => 'Simge';

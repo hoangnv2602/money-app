@@ -512,7 +512,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
       child: BudgetProgressRow(
         budget: budget,
         name: budgetLabel(AppLocalizations.of(context)!, budget, _categories),
-        icon: category == null ? Icons.pie_chart : categoryIcon(category.icon),
+        icon: category?.icon,
         color: category == null
             ? AppTheme.primaryColor
             : parseCategoryColor(category.color),

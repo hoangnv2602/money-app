@@ -479,7 +479,6 @@
     "Category name": "اسم الفئة",
     "Group": "المجموعة",
     "Choose a group": "اختيار مجموعة",
-    "Color": "اللون",
     "Icon": "الأيقونة",
     "Yours": "فئاتك",
     "Built-in": "جاهزة",
@@ -1071,7 +1070,6 @@
     "You can't create expense categories on the free plan. You can still use the built-in ones.": "لا يمكنك إنشاء فئات مصروفات في الباقة المجانية. لا يزال بإمكانك استخدام الفئات الجاهزة.",
     "See Premium plans": "عرض باقات Premium",
     "This category has subcategories, so it can't have a parent.": "لهذه الفئة فئات فرعية، لذا لا يمكن أن تكون لها فئة رئيسية.",
-    "Color {0}": "اللون {0}",
     "Hide category": "إخفاء الفئة",
     "It won't appear when choosing a category. Existing transactions don't change.": "لن تظهر عند اختيار فئة. ولا تتغير المعاملات الحالية.",
     "Wallets using {0}": "المحافظ التي تستخدم {0}",
@@ -1734,6 +1732,9 @@
     "This browser doesn't support notifications.": "هذا المتصفح لا يدعم الإشعارات.",
     "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "الإشعارات محظورة لهذا الموقع. اسمح بها في إعدادات المتصفح ثم أعد تحميل الصفحة.",
     "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "تلقَّ في هذا المتصفح التذكيرات والفواتير المستحقة وتنبيهات الميزانية وتحديثات المحافظ المشتركة.",
-    "Description": "الوصف"
+    "Description": "الوصف",
+    "Choose an icon": "اختر أيقونة",
+    "Family": "العائلة",
+    "Money": "المال"
   }
 }

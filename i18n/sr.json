@@ -479,7 +479,6 @@
     "Category name": "Назив категорије",
     "Group": "Група",
     "Choose a group": "Изаберите групу",
-    "Color": "Боја",
     "Icon": "Икона",
     "Yours": "Ваше",
     "Built-in": "Уграђене",
@@ -1071,7 +1070,6 @@
     "You can't create expense categories on the free plan. You can still use the built-in ones.": "У бесплатном пакету не можете правити категорије расхода. И даље можете користити уграђене.",
     "See Premium plans": "Погледај Premium пакете",
     "This category has subcategories, so it can't have a parent.": "Ова категорија има поткатегорије, па не може имати надређену категорију.",
-    "Color {0}": "Боја {0}",
     "Hide category": "Сакриј категорију",
     "It won't appear when choosing a category. Existing transactions don't change.": "Неће се појављивати при избору категорије. Постојеће трансакције се не мењају.",
     "Wallets using {0}": "Новчаници који користе {0}",
@@ -1734,6 +1732,9 @@
     "This browser doesn't support notifications.": "Овај прегледач не подржава обавештења.",
     "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "Обавештења су блокирана за овај сајт. Дозволите их у подешавањима прегледача, па поново учитајте страницу.",
     "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "Примајте у овом прегледачу подсетнике, рачуне који доспевају, упозорења о буџету и промене у заједничким новчаницима.",
-    "Description": "Опис"
+    "Description": "Опис",
+    "Choose an icon": "Изаберите иконицу",
+    "Family": "Породица",
+    "Money": "Новац"
   }
 }

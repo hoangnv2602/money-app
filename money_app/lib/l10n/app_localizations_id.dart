@@ -1790,7 +1790,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get chooseCategoryGroup => 'Pilih kelompok';
 
   @override
-  String get colorLabel => 'Warna';
+  String get chooseIcon => 'Pilih ikon';
+
+  @override
+  String get iconGroupFamily => 'Keluarga';
+
+  @override
+  String get iconGroupMoney => 'Uang';
 
   @override
   String get iconLabel => 'Ikon';

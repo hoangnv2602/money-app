@@ -1758,7 +1758,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chooseCategoryGroup => '그룹 선택';
 
   @override
-  String get colorLabel => '색상';
+  String get chooseIcon => '아이콘 선택';
+
+  @override
+  String get iconGroupFamily => '가족';
+
+  @override
+  String get iconGroupMoney => '돈';
 
   @override
   String get iconLabel => '아이콘';

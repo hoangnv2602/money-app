@@ -479,7 +479,6 @@
     "Category name": "Nom de la categoria",
     "Group": "Grup",
     "Choose a group": "Tria un grup",
-    "Color": "Color",
     "Icon": "Icona",
     "Yours": "Teves",
     "Built-in": "Integrades",
@@ -1071,7 +1070,6 @@
     "You can't create expense categories on the free plan. You can still use the built-in ones.": "Amb el pla gratuït no pots crear categories de despesa. Pots continuar fent servir les integrades.",
     "See Premium plans": "Mostra els plans Premium",
     "This category has subcategories, so it can't have a parent.": "Aquesta categoria té subcategories i no pot tenir una categoria principal.",
-    "Color {0}": "Color {0}",
     "Hide category": "Amaga la categoria",
     "It won't appear when choosing a category. Existing transactions don't change.": "No apareixerà quan triïs una categoria. Les transaccions existents no canvien.",
     "Wallets using {0}": "Carteres que fan servir {0}",
@@ -1734,6 +1732,9 @@
     "This browser doesn't support notifications.": "Aquest navegador no admet notificacions.",
     "Notifications are blocked for this site. Allow them in your browser settings, then reload the page.": "Les notificacions estan bloquejades per a aquest lloc. Permet-les a la configuració del navegador i torna a carregar la pàgina.",
     "Get reminders, due bills, budget alerts and shared wallet updates in this browser.": "Rep en aquest navegador recordatoris, factures pendents, avisos de pressupost i canvis a les carteres compartides.",
-    "Description": "Descripció"
+    "Description": "Descripció",
+    "Choose an icon": "Tria una icona",
+    "Family": "Família",
+    "Money": "Diners"
   }
 }

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/category_glyph.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/settings/month_start_cubit.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/utils/app_money_format.dart';
-import '../../../../core/utils/category_icons.dart';
 import '../../../transaction/domain/entities/transaction_period.dart';
 import '../../domain/entities/home_overview.dart';
 import '../cubit/home_cubit.dart';
@@ -139,15 +139,7 @@ class TopSpending extends StatelessWidget {
 
     return Row(
       children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(categoryIcon(item.icon), color: color, size: 20),
-        ),
+        CategoryIconTile(item.icon, color: color, size: 40),
         const SizedBox(width: 12),
         Expanded(
           child: Column(

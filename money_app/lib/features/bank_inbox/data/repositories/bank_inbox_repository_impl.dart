@@ -15,6 +15,9 @@ class BankInboxRepositoryImpl implements BankInboxRepository {
   bool get canReadNotifications => _notifications.isSupported;
 
   @override
+  Stream<void> get notificationChanges => _notifications.changes;
+
+  @override
   Future<List<BankItem>> getLinkedItems() => _remote.getTransactions();
 
   @override

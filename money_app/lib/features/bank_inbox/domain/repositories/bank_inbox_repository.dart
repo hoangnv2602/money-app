@@ -5,6 +5,9 @@ abstract class BankInboxRepository {
   /// Chỉ Android cho app đọc thông báo của app khác.
   bool get canReadNotifications;
 
+  /// Bắn khi máy vừa đọc thêm được một thông báo.
+  Stream<void> get notificationChanges;
+
   Future<List<BankItem>> getLinkedItems();
   Future<List<BankItem>> getNotifiedItems();
 

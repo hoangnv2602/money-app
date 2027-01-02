@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -8,6 +10,18 @@ class BankNotificationDataSource {
   static const _channel = MethodChannel('supper_app/bank_notifications');
 
   bool get isSupported => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  final _changes = StreamController<void>.broadcast();
+
+  /// Bắn khi vừa giữ thêm một thông báo trong lúc app đang mở.
+  Stream<void> get changes {
+    if (isSupported) {
+      _channel.setMethodCallHandler((call) async {
+        if (call.method == 'changed') _changes.add(null);
+      });
+    }
+    return _changes.stream;
+  }
 
   Future<List<BankNotification>> getAll() async {
     if (!isSupported) return const [];

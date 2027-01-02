@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money_app/core/errors/app_exception.dart';
 import 'package:money_app/features/bank_inbox/domain/entities/bank_item.dart';
@@ -68,14 +70,21 @@ class _Repository implements BankInboxRepository {
   List<BankItem> linked = [];
   List<BankItem> notified = [];
   bool online = true;
+  int serverCalls = 0;
+  final changes = StreamController<void>.broadcast();
 
+  @override
+  Stream<void> get notificationChanges => changes.stream;
   @override
   bool get canReadNotifications => true;
   @override
   Future<bool> isReadingNotifications() async => true;
   @override
-  Future<List<BankItem>> getLinkedItems() async =>
-      online ? [...linked] : throw const AppException('Mất mạng', isOffline: true);
+  Future<List<BankItem>> getLinkedItems() async {
+    serverCalls++;
+    return online ? [...linked] : throw const AppException('Mất mạng', isOffline: true);
+  }
+
   @override
   Future<List<BankItem>> getNotifiedItems() async => [...notified];
   @override
@@ -192,6 +201,23 @@ void main() {
 
     await cubit.markHandled(cubit.state.items.firstWhere((i) => i.id == 'server'));
     expect(cubit.state.items.map((i) => i.id), ['khac']);
+  });
+
+  test('máy vừa đọc được thông báo mới thì khoản đó tự hiện, không gọi lại máy chủ', () async {
+    final repository = _Repository()..linked = [_item('server')];
+    final cubit = BankInboxCubit(repository, _Ledger());
+    await cubit.load();
+
+    // Hai tin tới sát nhau: lượt đọc chạy chồng mà vẫn phải đủ cả hai.
+    for (final (id, amount) in [('m1', 9000.0), ('m2', 7000.0)]) {
+      repository.notified.add(_item(id, source: BankItemSource.notification, amount: amount));
+      repository.changes.add(null);
+    }
+    await pumpEventQueue();
+
+    expect(cubit.state.items.map((i) => i.id), unorderedEquals(['server', 'm1', 'm2']));
+    expect(repository.serverCalls, 1);
+    await cubit.close();
   });
 
   test('hai khoản giống nhau thật thì không gộp mất một', () {

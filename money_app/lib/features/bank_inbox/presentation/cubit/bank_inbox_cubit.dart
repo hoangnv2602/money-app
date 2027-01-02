@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/cubit/safe_cubit.dart';
@@ -18,17 +20,37 @@ class BankInboxCubit extends SafeCubit<BankInboxState> {
   /// Khoản từ máy chủ lần tải được gần nhất, để mất mạng không làm danh sách co lại.
   List<BankItem> _linked = const [];
 
+  String? _linkedError;
+
+  late final StreamSubscription<void> _changes;
+
+  /// Nhiều thông báo tới sát nhau thì nhiều lượt đọc chạy chồng; chỉ lượt cuối được hiện.
+  int _turn = 0;
+
   BankInboxCubit(this._repository, this._transactions)
-      : super(BankInboxState(canRead: _repository.canReadNotifications));
+      : super(BankInboxState(canRead: _repository.canReadNotifications)) {
+    _changes = _repository.notificationChanges.listen((_) => _show());
+  }
+
+  @override
+  Future<void> close() {
+    _changes.cancel();
+    return super.close();
+  }
 
   Future<void> load() async {
-    String? error;
     try {
       _linked = await _repository.getLinkedItems();
+      _linkedError = null;
     } catch (e) {
-      error = AppException.from(e).message;
+      _linkedError = AppException.from(e).message;
     }
+    await _show();
+  }
 
+  /// Ghép với thông báo đang giữ trên máy, không gọi máy chủ.
+  Future<void> _show() async {
+    final turn = ++_turn;
     var notified = const <BankItem>[];
     var isReading = false;
     try {
@@ -39,13 +61,16 @@ class BankInboxCubit extends SafeCubit<BankInboxState> {
     }
 
     final items = BankInbox.merge(_linked, notified);
+    final recordedIds = await _recordedAmong(items);
+    if (turn != _turn) return;
+
     emit(BankInboxState(
       items: items,
-      recordedIds: await _recordedAmong(items),
+      recordedIds: recordedIds,
       canRead: _repository.canReadNotifications,
       isReading: isReading,
       isLoading: false,
-      error: error,
+      error: _linkedError,
     ));
   }
 
@@ -86,7 +111,9 @@ class BankInboxCubit extends SafeCubit<BankInboxState> {
   }
 
   void clear() {
+    _turn++;
     _linked = const [];
+    _linkedError = null;
     emit(BankInboxState(canRead: _repository.canReadNotifications));
   }
 }

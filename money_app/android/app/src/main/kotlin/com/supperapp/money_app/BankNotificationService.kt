@@ -70,6 +70,10 @@ object BankNotificationStore {
     private const val MAX_ITEMS = 200
     private const val REPEAT_WINDOW_MS = 2 * 60 * 1000L
 
+    /** App đang mở thì báo cho màn hình nạp lại; đang đóng thì null. */
+    @Volatile
+    var onAdded: (() -> Unit)? = null
+
     private fun file(context: Context) = File(context.noBackupFilesDir, "bank_notifications.json")
 
     private fun read(context: Context): JSONObject = try {
@@ -115,6 +119,7 @@ object BankNotificationStore {
             .put("text", text)
             .put("postedAt", postedAt)
         write(context, true, (items + item).takeLast(MAX_ITEMS))
+        onAdded?.invoke()
     }
 
     @Synchronized

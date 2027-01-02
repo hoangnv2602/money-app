@@ -88,30 +88,33 @@ class _NotificationListPageState extends State<NotificationListPage> {
     final route = PushNotificationService.routeOf({'type': item.type, 'relatedId': item.relatedId});
 
     return AppCard(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       onTap: route == null ? null : () => context.push(route),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppIconTile(_iconOf(item.type)),
-          const SizedBox(width: 12),
+          AppIconTile(_iconOf(item.type), size: 32),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   item.title,
-                  style: TextStyle(fontWeight: isFresh ? FontWeight.w700 : FontWeight.w500),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: isFresh ? FontWeight.w700 : FontWeight.w500,
+                  ),
                 ),
                 if (item.body.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(item.body, style: const TextStyle(fontSize: 13)),
+                  const SizedBox(height: 1),
+                  Text(item.body, style: const TextStyle(fontSize: 12.5)),
                 ],
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Text(
                   '${DateFormat.Hm().format(time)} · ${AppDateFormat.date(time)}',
-                  style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                  style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
                 ),
               ],
             ),

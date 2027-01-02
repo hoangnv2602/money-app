@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -172,6 +173,11 @@ class _ExportPageState extends State<ExportPage> {
         ),
       );
 
+  Future<void> _pickWallet() async {
+    final picked = await showWalletPicker(context: context, wallets: _wallets, selected: _wallet);
+    if (picked != null && mounted) setState(() => _wallet = picked);
+  }
+
   Future<void> _pickDate({required bool isFrom}) async {
     final picked = await showAppDatePicker(
       context: context,
@@ -244,12 +250,8 @@ class _ExportPageState extends State<ExportPage> {
             leading: _wallet == null ? null : WalletIconTile(_wallet!),
             label: l10n.walletLabel,
             value: _wallet?.name ?? l10n.allWallets,
-            onTap: () => _choose<Wallet?>(
-              l10n.walletLabel,
-              [(null, l10n.allWallets), for (final w in _wallets) (w, w.name)],
-              _wallet,
-              (w) => _wallet = w,
-            ),
+            onTap: _pickWallet,
+            onClear: _wallet == null ? null : () => setState(() => _wallet = null),
           ),
           const FormDivider(),
           FormFieldRow(

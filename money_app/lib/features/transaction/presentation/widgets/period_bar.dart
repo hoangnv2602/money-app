@@ -10,7 +10,7 @@ import '../../domain/entities/transaction_period.dart';
 class PeriodStepper extends StatelessWidget {
   final String label;
 
-  /// Khoảng ngày, khi tên kỳ chưa nói rõ.
+  /// Khoảng ngày, chữ nhỏ ở dòng dưới, khi tên kỳ chưa nói rõ.
   final String? detail;
   final String previousTooltip;
   final String nextTooltip;
@@ -54,31 +54,33 @@ class PeriodStepper extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: Column(
                   children: [
-                    Flexible(
-                      child: Text(
-                        label,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.textPrimary,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            label,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.textPrimary,
+                            ),
+                          ),
                         ),
-                      ),
+                        if (onTap != null) ...[
+                          const SizedBox(width: 4),
+                          Icon(Icons.expand_more, size: 18, color: AppTheme.textSecondary),
+                        ],
+                      ],
                     ),
-                    if (detail case final detail?) ...[
-                      const SizedBox(width: 8),
+                    if (detail case final detail?)
                       Text(
                         detail,
-                        style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                        style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                       ),
-                    ],
-                    if (onTap != null) ...[
-                      const SizedBox(width: 4),
-                      Icon(Icons.expand_more, size: 18, color: AppTheme.textSecondary),
-                    ],
                   ],
                 ),
               ),

@@ -1465,7 +1465,7 @@ class _TransactionListPageState extends State<TransactionListPage>
             main,
             style: TextStyle(
               color: AppTheme.textPrimary,
-              fontSize: 28,
+              fontSize: 22,
               fontWeight: FontWeight.bold,
             ),
           ),

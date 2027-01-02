@@ -167,7 +167,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
             overview == null ? '—' : AppMoneyFormat.currency(overview.primaryBalance, overview.currency),
             style: TextStyle(
               color: AppTheme.primaryColor,
-              fontSize: 28,
+              fontSize: 22,
               fontWeight: FontWeight.bold,
             ),
           ),

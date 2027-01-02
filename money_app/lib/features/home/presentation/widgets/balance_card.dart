@@ -117,7 +117,7 @@ class _BalanceCardState extends State<BalanceCard> {
                                               : '●●●●●●●●',
                                       style: TextStyle(
                                         color: Colors.white,
-                                        fontSize: 30,
+                                        fontSize: 24,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),

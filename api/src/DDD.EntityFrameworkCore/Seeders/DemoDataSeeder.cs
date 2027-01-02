@@ -582,7 +582,7 @@ public class DemoDataSeeder
             },
             new SubscriptionPlan
             {
-                Id = YearlyPlanId, Name = "Premium năm", Description = "Tiết kiệm 2 tháng so với gói tháng",
+                Id = YearlyPlanId, Name = "Premium năm", Description = "Rẻ hơn trả theo từng tháng",
                 PlanType = "Yearly", Price = 490_000m, DiscountedPrice = 390_000m, DurationDays = 365,
                 SortOrder = 2, IsActive = true, MaxDevices = 5, CreatedAt = now
             },

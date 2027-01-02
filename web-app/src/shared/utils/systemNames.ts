@@ -91,7 +91,7 @@ export const ENGLISH_NAMES: Record<string, string> = {
   "Premium năm": "Premium yearly",
   "Liên kết ngân hàng": "Bank linking",
   "Không giới hạn số ví": "Unlimited wallets",
-  "Tiết kiệm 2 tháng so với gói tháng": "Two months free compared with monthly",
+  "Rẻ hơn trả theo từng tháng": "Cheaper than paying monthly",
   "Mở khoá liên kết tài khoản ngân hàng vào ví": "Link bank accounts to your wallets",
 }
 

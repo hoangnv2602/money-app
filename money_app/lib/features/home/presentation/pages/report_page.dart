@@ -107,7 +107,6 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
 
   bool _initializing = true;
   String _currency = FinanceService.defaultCurrency;
-  double _liveBalance = 0;
   Map<String, Category> _categoriesById = {};
 
   /// Số liệu theo kỳ, nhớ tạm để đổi tab không phải tải lại — dọn sạch mỗi khi đổi ví
@@ -161,7 +160,6 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
 
     final categories = await sl<CategoryRepository>().getCategories();
     final currency = await service.resolveCurrency(_selectedWalletId);
-    final liveBalance = await _fetchLiveBalance(currency, _selectedWalletId);
 
     if (!mounted) return;
 
@@ -170,7 +168,6 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
     setState(() {
       _categoriesById = {for (final c in categories) c.id: c};
       _currency = currency;
-      _liveBalance = liveBalance;
       _initializing = false;
     });
   }
@@ -179,23 +176,8 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
   Future<void> onDataChanged() async {
     if (_initializing) return;
 
-    final walletId = _selectedWalletId;
-    final balance = await _fetchLiveBalance(_currency, walletId);
-    if (!mounted || walletId != _selectedWalletId) return;
-
-    setState(() {
-      _liveBalance = balance;
-      _periodDataCache.clear();
-    });
+    setState(_periodDataCache.clear);
   }
-
-  Future<double> _fetchLiveBalance(String currency, String? walletId) async =>
-      (await sl<FinanceService>().periodBalance(
-        currency: currency,
-        walletId: walletId,
-        countedOnly: true,
-        end: sl<FinanceService>().endOfToday,
-      )).$2;
 
   TabController _newTabController() {
     final controller = TabController(
@@ -445,13 +427,11 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
 
     final service = sl<FinanceService>();
     final currency = await service.resolveCurrency(walletId);
-    final liveBalance = await _fetchLiveBalance(currency, walletId);
 
     if (!mounted) return;
     setState(() {
       _selectedWalletId = walletId;
       _currency = currency;
-      _liveBalance = liveBalance;
       _periodDataCache.clear();
     });
   }
@@ -485,26 +465,11 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
                 // Cùng bố cục với đầu Sổ giao dịch: hai màn hay được mở qua lại.
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildWalletPill(l10n),
-                      const SizedBox(height: 12),
-                      Text(
-                        l10n.balanceLabel,
-                        style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
-                      ),
-                      const SizedBox(height: 4),
-                      MoneyText(
-                        AppMoneyFormat.currency(_liveBalance, _currency),
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.textPrimary,
-                        ),
-                      ),
-                      _buildExcludedNote(l10n),
                     ],
                   ),
                 ),
@@ -553,12 +518,8 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
               await _periodDataFuture(periodIndex);
             },
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
               children: [
-                _buildBalanceRow(l10n.openingBalanceLabel, data.opening),
-                const SizedBox(height: 4),
-                _buildBalanceRow(l10n.closingBalanceLabel, data.closing),
-                const SizedBox(height: 20),
                 _buildNetIncomeCard(l10n, data, periodIndex),
                 const SizedBox(height: 16),
                 _buildGroupReportCard(l10n, data, periodIndex),
@@ -590,7 +551,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
         if (count == 0) return const SizedBox.shrink();
 
         return Padding(
-          padding: const EdgeInsets.only(top: 4),
+          padding: const EdgeInsets.only(top: 8),
           child: Text(
             l10n.reportExcludedNote(count),
             style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
@@ -802,11 +763,6 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
     int periodIndex,
   ) {
     final totals = data.totals;
-    final maxAmount = totals.income > totals.expense
-        ? totals.income
-        : totals.expense;
-    final incomeRatio = maxAmount <= 0 ? 0.0 : totals.income / maxAmount;
-    final expenseRatio = maxAmount <= 0 ? 0.0 : totals.expense / maxAmount;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -843,47 +799,37 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
             AppMoneyFormat.signed(Money.fromStorage(totals.net), _currency,
                 positive: totals.net >= 0),
             style: TextStyle(
-              fontSize: 20,
+              fontSize: 26,
               fontWeight: FontWeight.bold,
               color: totals.net >= 0
                   ? AppTheme.successColor
                   : AppTheme.errorColor,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
+          // Hai dòng này cũng là chú thích màu cho biểu đồ bên dưới.
+          _buildSideRow(
+            l10n.incomeShortLabel,
+            data.totals.income,
+            AppTheme.successColor,
+            () => _openBreakdown(isIncomeSide: true, periodIndex: periodIndex),
+          ),
+          _buildSideRow(
+            l10n.expenseShortLabel,
+            data.totals.expense,
+            AppTheme.errorColor,
+            () => _openBreakdown(isIncomeSide: false, periodIndex: periodIndex),
+          ),
           if (data.trend.isNotEmpty) ...[
+            const SizedBox(height: 16),
             IncomeExpenseBarChart(periods: data.trend),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _buildLegend(l10n.incomeShortLabel, AppTheme.successColor),
-                const SizedBox(width: 16),
-                _buildLegend(l10n.expenseShortLabel, AppTheme.errorColor),
-              ],
-            ),
-          ] else ...[
-            _buildAmountBar(
-              AppMoneyFormat.currency(
-                Money.fromStorage(totals.income),
-                _currency,
-              ),
-              l10n.incomeShortLabel,
-              incomeRatio,
-              AppTheme.successColor,
-            ),
-            const SizedBox(height: 12),
-            _buildAmountBar(
-              AppMoneyFormat.currency(
-                Money.fromStorage(totals.expense),
-                _currency,
-              ),
-              l10n.expenseShortLabel,
-              expenseRatio,
-              AppTheme.errorColor,
-            ),
           ],
           ?_buildAverage(l10n, data),
+          const Divider(height: 24),
+          _buildBalanceRow(l10n.openingBalanceLabel, data.opening),
+          const SizedBox(height: 6),
+          _buildBalanceRow(l10n.closingBalanceLabel, data.closing),
+          _buildExcludedNote(l10n),
         ],
       ),
     );
@@ -979,79 +925,31 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
     );
   }
 
-  Widget _buildLegend(String label, Color color) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Container(
-        width: 8,
-        height: 8,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(2),
-        ),
-      ),
-      const SizedBox(width: 6),
-      Text(
-        label,
-        style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-      ),
-    ],
-  );
-
-  Widget _buildAmountBar(
-    String amount,
-    String label,
-    double ratio,
-    Color color,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        MoneyText(
-          amount,
-          style: TextStyle(
-            color: color,
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
+  Widget _buildSideRow(String label, int amount, Color color, VoidCallback onTap) => InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: MoneyRow(
+                  label: label,
+                  amount: AppMoneyFormat.currency(Money.fromStorage(amount), _currency),
+                  color: color,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(Icons.chevron_right, color: AppTheme.textSecondary, size: 18),
+            ],
           ),
         ),
-        const SizedBox(height: 6),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            return Stack(
-              children: [
-                Container(
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                ),
-                Container(
-                  height: 28,
-                  width: constraints.maxWidth * ratio.clamp(0.08, 1.0),
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  alignment: AlignmentDirectional.centerStart,
-                  padding: const EdgeInsetsDirectional.only(start: 10),
-                  child: Text(
-                    label,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ],
-    );
-  }
+      );
 
   Widget _buildGroupReportCard(
     AppLocalizations l10n,
@@ -1073,20 +971,6 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
             ),
           ),
           const SizedBox(height: 12),
-          _buildGroupSummaryBox(
-            l10n.incomeShortLabel,
-            Money.fromStorage(data.totals.income),
-            AppTheme.successColor,
-            () => _openBreakdown(isIncomeSide: true, periodIndex: periodIndex),
-          ),
-          const SizedBox(height: 8),
-          _buildGroupSummaryBox(
-            l10n.expenseShortLabel,
-            Money.fromStorage(data.totals.expense),
-            AppTheme.errorColor,
-            () => _openBreakdown(isIncomeSide: false, periodIndex: periodIndex),
-          ),
-          const SizedBox(height: 20),
           if (data.incomeBreakdown.isEmpty && data.expenseBreakdown.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1103,14 +987,12 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
                 ? _buildBreakdown(
                     l10n.expenseShortLabel,
                     data.expenseBreakdown,
-                    _expenseColors,
                     periodIndex,
                     isIncomeSide: false,
                   )
                 : _buildBreakdown(
                     l10n.incomeShortLabel,
                     data.incomeBreakdown,
-                    _incomeColors,
                     periodIndex,
                     isIncomeSide: true,
                   ),
@@ -1144,66 +1026,10 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
     );
   }
 
-  Widget _buildGroupSummaryBox(
-    String label,
-    double amount,
-    Color color,
-    VoidCallback onTap,
-  ) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppTheme.backgroundColor,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: MoneyRow(
-                label: label,
-                amount: AppMoneyFormat.currency(amount, _currency),
-                color: color,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Icon(
-              Icons.chevron_right,
-              color: AppTheme.textSecondary,
-              size: 18,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // Bảng màu cố định cho các lát bánh — không lấy màu danh mục vì hai danh mục khác
-  // nhóm (thu/chi) có thể trùng màu, và bảng này cần các màu phân biệt rõ trên một
-  // vòng tròn nhỏ hơn là đúng màu thương hiệu của danh mục.
-  static const _incomeColors = [
-    Color(0xFF2563EB),
-    Color(0xFF22C55E),
-    Color(0xFFF59E0B),
-    Color(0xFF06B6D4),
-    Color(0xFF8B5CF6),
-    Color(0xFF94A3B8),
-  ];
-  static const _expenseColors = [
-    Color(0xFFEF4444),
-    Color(0xFFF97316),
-    Color(0xFFF59E0B),
-    Color(0xFF22C55E),
-    Color(0xFF2563EB),
-    Color(0xFF94A3B8),
-  ];
-
   /// Vòng tròn cơ cấu, tổng ở giữa, và từng danh mục kèm thanh tỉ trọng bên dưới.
   Widget _buildBreakdown(
     String title,
     List<CategoryAmount> breakdown,
-    List<Color> palette,
     int periodIndex, {
     required bool isIncomeSide,
   }) {
@@ -1215,12 +1041,15 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
         .fold<int>(0, (sum, item) => sum + item.amount);
     double percentOf(int amount) => total <= 0 ? 0 : amount / total * 100;
 
+    final top = breakdown.take(5).toList();
+    final colors = donutColors([for (final item in top) _categoriesById[item.categoryId]?.icon]);
+
     final slices = [
-      for (final (index, item) in breakdown.take(5).indexed)
+      for (final (index, item) in top.indexed)
         (
           category: _categoriesById[item.categoryId],
           amount: item.amount,
-          color: palette[index % palette.length],
+          color: colors[index],
         ),
       if (rest > 0)
         (category: null, amount: rest, color: const Color(0xFF94A3B8)),
@@ -1238,15 +1067,15 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
             alignment: Alignment.center,
             children: [
               DonutChart(
-                size: 140,
-                strokeWidth: 22,
+                size: 168,
+                strokeWidth: 26,
                 segments: [
                   for (final s in slices)
                     DonutSegment(percent: percentOf(s.amount), color: s.color),
                 ],
               ),
               SizedBox(
-                width: 84,
+                width: 100,
                 child: Column(
                   children: [
                     Text(
@@ -1302,7 +1131,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
         padding: const EdgeInsets.only(bottom: 12),
         child: Row(
           children: [
-            CategoryIconTile(category?.icon, color: color, size: 40),
+            CategoryIconTile(category?.icon),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

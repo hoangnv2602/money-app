@@ -38,20 +38,15 @@ class BudgetProgressRow extends StatelessWidget {
       BudgetPace.fast => AppTheme.warningColor,
       BudgetPace.onTrack => AppTheme.successColor,
     };
-    final tileColor = isOver ? AppTheme.errorColor : color;
     final small = TextStyle(fontSize: 11, color: AppTheme.textSecondary);
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: [
-          isOver || icon == null
-              ? LeadingIconChip(
-                  icon: isOver ? Icons.warning_amber_rounded : Icons.pie_chart,
-                  color: tileColor,
-                  isRound: true,
-                )
-              : CategoryIconTile(icon, color: tileColor),
+          icon == null
+              ? LeadingIconChip(icon: Icons.pie_chart, color: color, isRound: true)
+              : CategoryIconTile(icon),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -140,22 +135,23 @@ class BudgetBar extends StatelessWidget {
   final double progress;
   final Color color;
   final double? marker;
+  final double height;
 
-  const BudgetBar({super.key, required this.progress, required this.color, this.marker});
+  const BudgetBar({super.key, required this.progress, required this.color, this.marker, this.height = 8});
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 14,
+      height: height + 6,
       child: LayoutBuilder(
         builder: (context, constraints) => Stack(
           alignment: AlignmentDirectional.centerStart,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(height / 2),
               child: LinearProgressIndicator(
                 value: progress.clamp(0.0, 1.0),
-                minHeight: 8,
+                minHeight: height,
                 backgroundColor: AppTheme.borderColor,
                 valueColor: AlwaysStoppedAnimation(color),
               ),

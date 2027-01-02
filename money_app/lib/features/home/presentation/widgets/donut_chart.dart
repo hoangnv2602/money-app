@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/category_icons.dart';
 
 /// Một lát trong biểu đồ tròn: tỉ lệ phần trăm (0-100) và màu để vẽ.
 class DonutSegment {
@@ -9,6 +10,36 @@ class DonutSegment {
   final Color color;
 
   const DonutSegment({required this.percent, required this.color});
+}
+
+const _spareColors = [
+  Color(0xFF4C7DF0),
+  Color(0xFF3DBE8B),
+  Color(0xFFFFBE45),
+  Color(0xFFF26D6D),
+  Color(0xFF9A7AF2),
+  Color(0xFF1EA7C9),
+  Color(0xFFF283B6),
+  Color(0xFF8CC152),
+];
+
+/// Màu từng lát: theo màu của icon để nhìn lát là biết danh mục. Hai icon cùng màu thì lát sau
+/// lấy màu khác, không thì hai lát cạnh nhau dính thành một.
+List<Color> donutColors(List<String?> icons) {
+  final used = <Color>{};
+  return [
+    for (final (index, icon) in icons.indexed)
+      () {
+        final own = parseCategoryColor(categoryIconColor(icon));
+        final color = used.contains(own)
+            ? _spareColors.firstWhere((c) => !used.contains(c),
+                orElse: () => _spareColors[index % _spareColors.length])
+            : own;
+        used.add(color);
+        // Màu xanh đậm gần như chìm vào thẻ ở giao diện tối.
+        return color.computeLuminance() < 0.12 ? AppTheme.onSurface(color) : color;
+      }(),
+  ];
 }
 
 /// Biểu đồ tròn rỗng giữa (donut), dùng cho phần "Báo cáo theo nhóm".

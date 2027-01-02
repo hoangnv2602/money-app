@@ -858,16 +858,6 @@ class _GroupReportPageState extends State<GroupReportPage>
     );
   }
 
-  static const _palette = [
-    Color(0xFF2563EB),
-    Color(0xFF22C55E),
-    Color(0xFFF59E0B),
-    Color(0xFFEF4444),
-    Color(0xFF8B5CF6),
-    Color(0xFF06B6D4),
-    Color(0xFF94A3B8),
-  ];
-
   Widget _buildChildrenSection(
     AppLocalizations l10n,
     _GroupPeriodData data,
@@ -892,10 +882,12 @@ class _GroupReportPageState extends State<GroupReportPage>
     final segments = <DonutSegment>[];
     final legend = <Widget>[];
 
+    final colors = donutColors([for (final c in data.childBreakdown) c.category.icon]);
+
     for (var i = 0; i < data.childBreakdown.length; i++) {
       final item = data.childBreakdown[i];
       final percent = total <= 0 ? 0.0 : item.amount / total * 100;
-      final color = _palette[i % _palette.length];
+      final color = colors[i];
       segments.add(DonutSegment(percent: percent, color: color));
       legend.add(
         Column(

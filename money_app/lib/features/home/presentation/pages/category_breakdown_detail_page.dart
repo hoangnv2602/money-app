@@ -9,7 +9,6 @@ import '../../../../core/finance/finance_service.dart';
 import '../../../../core/settings/week_start_cubit.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
-import '../../../../core/utils/category_icons.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../category/domain/entities/category.dart';
@@ -682,11 +681,11 @@ class _CategoryBreakdownDetailPageState
     final segments = <DonutSegment>[];
     final legend = <Widget>[];
 
-    for (final item in data.items) {
+    final colors = donutColors([for (final item in data.items) item.category?.icon]);
+
+    for (final (index, item) in data.items.indexed) {
       final percent = total <= 0 ? 0.0 : item.amount / total * 100;
-      final color = item.category != null
-          ? parseCategoryColor(item.category!.color)
-          : AppTheme.textSecondary;
+      final color = colors[index];
       segments.add(DonutSegment(percent: percent, color: color));
       legend.add(
         Column(
@@ -741,9 +740,6 @@ class _CategoryBreakdownDetailPageState
   ) {
     final category = item.category;
     final percent = total <= 0 ? 0.0 : item.amount / total;
-    final color = category != null
-        ? parseCategoryColor(category.color)
-        : AppTheme.textSecondary;
 
     return GestureDetector(
       onTap: category == null
@@ -755,7 +751,7 @@ class _CategoryBreakdownDetailPageState
         decoration: AppTheme.cardDecoration,
         child: Row(
           children: [
-            CategoryIconTile(category?.icon, color: color, size: 36),
+            CategoryIconTile(category?.icon, size: 36),
             const SizedBox(width: 12),
             Expanded(
               child: Text(

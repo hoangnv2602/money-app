@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -358,122 +357,70 @@ class _BudgetListPageState extends State<BudgetListPage> {
             );
     }
 
+    // Nhiều ngân sách cộng lại vẫn chung một kỳ, nên vạch hôm nay lấy từ cái nào cũng đúng.
+    final elapsed =
+        budgets.first.coversDate(now) ? BudgetOverview.elapsedShare(budgets.first, now) : null;
+    final barColor = isOver
+        ? AppTheme.errorColor
+        : elapsed != null && progress > elapsed
+            ? AppTheme.warningColor
+            : AppTheme.successColor;
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(
+            isOver ? l10n.overLimit : l10n.remaining,
+            style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+          ),
+          const SizedBox(height: 2),
+          MoneyText(
+            AppMoneyFormat.currency(remaining.abs(), currency),
+            style: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
+              color: isOver ? AppTheme.errorColor : AppTheme.textPrimary,
+            ),
+          ),
+          if (hint != null) ...[
+            const SizedBox(height: 2),
+            Text(hint, style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
+          ],
+          const SizedBox(height: 12),
           Row(
             children: [
-              SizedBox(
-                width: 100,
-                height: 100,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    CustomPaint(
-                      size: const Size(100, 100),
-                      painter: CircularProgressPainter(
-                        progress: progress,
-                        progressColor: isOver ? AppTheme.errorColor : AppTheme.primaryColor,
-                        backgroundColor: AppTheme.borderColor,
-                        strokeWidth: 8,
-                      ),
-                    ),
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          progressPercentText(progress * 100),
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.textPrimary,
-                          ),
-                        ),
-                        Text(
-                          l10n.spentLabel,
-                          style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 20),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      type == BudgetPeriodType.month
-                          ? l10n.monthlyLimitTitle
-                          : l10n.periodLimitTitle(_periodName(l10n, type).toLowerCase()),
-                      style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-                    ),
-                    const SizedBox(height: 2),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        AppMoneyFormat.currency(total, currency),
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.textPrimary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    MoneyRow(
-                      label: l10n.spentLabel,
-                      amount: AppMoneyFormat.decimal(spent),
-                      color: AppTheme.errorColor,
-                      labelSize: 12,
-                      amountSize: 14,
-                    ),
-                    const SizedBox(height: 4),
-                    MoneyRow(
-                      label: isOver ? l10n.overLimit : l10n.remaining,
-                      amount: AppMoneyFormat.decimal(remaining.abs()),
-                      color: isOver ? AppTheme.errorColor : AppTheme.successColor,
-                      labelSize: 12,
-                      amountSize: 14,
-                    ),
-                  ],
+                child: BudgetBar(progress: progress, color: barColor, marker: elapsed, height: 12),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                progressPercentText(progress * 100),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textPrimary,
                 ),
               ),
             ],
           ),
-          if (hint != null) ...[
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.calendar_today_outlined,
-                      color: AppTheme.primaryColor, size: 16),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      hint,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.primaryColor,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          const SizedBox(height: 12),
+          MoneyRow(
+            label: l10n.spentLabel,
+            amount: AppMoneyFormat.currency(spent, currency),
+            color: AppTheme.textPrimary,
+          ),
+          const SizedBox(height: 6),
+          MoneyRow(
+            label: type == BudgetPeriodType.month
+                ? l10n.monthlyLimitTitle
+                : l10n.periodLimitTitle(_periodName(l10n, type).toLowerCase()),
+            amount: AppMoneyFormat.currency(total, currency),
+            color: AppTheme.textPrimary,
+          ),
         ],
       ),
     );
@@ -482,7 +429,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
   Widget _buildGroupCard(String title, List<Budget> budgets) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
       decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -495,8 +442,11 @@ class _BudgetListPageState extends State<BudgetListPage> {
               color: AppTheme.textPrimary,
             ),
           ),
-          const SizedBox(height: 12),
-          for (final budget in budgets) _buildBudgetRow(budget),
+          const SizedBox(height: 2),
+          for (final (index, budget) in budgets.indexed) ...[
+            if (index > 0) Divider(height: 1, indent: 52, color: AppTheme.subtleColor),
+            _buildBudgetRow(budget),
+          ],
         ],
       ),
     );
@@ -539,55 +489,5 @@ class _BudgetListPageState extends State<BudgetListPage> {
     );
 
     if (confirmed == true) await _budgetCubit.deleteBudget(budget.id);
-  }
-}
-
-class CircularProgressPainter extends CustomPainter {
-  final double progress;
-  final Color progressColor;
-  final Color backgroundColor;
-  final double strokeWidth;
-
-  CircularProgressPainter({
-    required this.progress,
-    required this.progressColor,
-    required this.backgroundColor,
-    this.strokeWidth = 8,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = (size.width - strokeWidth) / 2;
-
-    final backgroundPaint = Paint()
-      ..color = backgroundColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawCircle(center, radius, backgroundPaint);
-
-    final progressPaint = Paint()
-      ..color = progressColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round;
-
-    const startAngle = -math.pi / 2;
-    final sweepAngle = 2 * math.pi * progress.clamp(0.0, 1.0);
-
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      startAngle,
-      sweepAngle,
-      false,
-      progressPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CircularProgressPainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.progressColor != progressColor;
   }
 }

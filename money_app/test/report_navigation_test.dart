@@ -238,8 +238,7 @@ void main() {
   testWidgets('số dư bỏ ví không tính vào tổng, và có ghi chú', (tester) async {
     await open(tester, const ReportPage());
 
-    // Số dư trên cùng và số dư cuối kỳ.
-    expect(find.text('800.000 đ'), findsNWidgets(2));
+    expect(find.text('800.000 đ'), findsOneWidget);
     expect(find.textContaining('không gồm 1 ví'), findsOneWidget);
     await close(tester);
   });
@@ -253,7 +252,7 @@ void main() {
     await settle(tester);
 
     expect(find.text('-300.000 đ'), findsOneWidget);
-    expect(find.text('700.000 đ'), findsNWidgets(2));
+    expect(find.text('700.000 đ'), findsOneWidget);
     await close(tester);
   });
 

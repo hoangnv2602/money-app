@@ -427,6 +427,9 @@ Thêm plugin có bản web mà lúc chạy báo `MissingPluginException` thì xo
 Ba màn dùng chung `TransactionDayCard`. Số dư cuối ngày (`FinanceService.balanceHistory`) phải khớp `periodBalance`, và ẩn đi khi
 đang lọc: danh sách lúc đó không còn giải thích được con số.
 
+Trong sổ, khối tổng nằm trong trang của từng kỳ và cuộn theo danh sách; số dư và thanh kỳ vẽ đè bên trên (`_buildFloatingHeader`), số dư trôi
+theo tay cuộn còn thanh kỳ dừng ở mép trên.
+
 ## Trợ lý AI và quét hoá đơn
 
 Mọi chỗ gửi dữ liệu cho AI phải qua `ensureAiAccess(context)`: nó kiểm gói và hỏi đồng ý trước khi gửi. Lối vào ẩn theo

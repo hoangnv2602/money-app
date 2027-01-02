@@ -627,10 +627,9 @@ void main() {
     expect(find.text('Tiền ra'), findsOneWidget);
   });
 
-  /// Khối tổng nằm ở phần đầu cố định, không cuộn theo danh sách — đây là con số người
-  /// dùng mở màn hình lên để xem.
-  testWidgets('khối tổng chỉ hiện một lần, không lặp ở từng trang kỳ', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(420, 900));
+  /// Phần tổng từng đứng yên, chiếm nửa màn hình nên đọc sổ chỉ thấy vài dòng.
+  testWidgets('cuộn sổ thì số dư và khối tổng trôi theo, thanh kỳ ở lại', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 340));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(MaterialApp(
@@ -641,7 +640,31 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Tiền vào'), findsOneWidget);
+    double topOf(String text) => tester.getTopLeft(find.text(text)).dy;
+    final balance = topOf('Số dư');
+    final period = topOf('Tháng này');
+    final income = topOf('Tiền vào');
+    expect(balance, lessThan(period));
+    expect(period, lessThan(income));
+
+    // Đặt tay lên chính số dư mà kéo: cả hai cùng trôi đúng một quãng như nhau.
+    await tester.dragFrom(Offset(200, balance + 5), const Offset(0, -50));
+    await tester.pumpAndSettle();
+    final moved = income - topOf('Tiền vào');
+    expect(moved, greaterThan(20));
+    expect(balance - topOf('Số dư'), moreOrLessEquals(moved, epsilon: 0.5));
+
+    await tester.dragFrom(const Offset(200, 300), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    final pinned = topOf('Tháng này');
+    expect(pinned, greaterThan(balance - 20));
+    expect(pinned, lessThan(period));
+
+    // Sang kỳ khác thì trang mới bắt đầu từ đầu, số dư hiện lại đúng chỗ cũ.
+    await tester.tap(find.byTooltip('Kỳ trước'));
+    await tester.pumpAndSettle();
+    expect(topOf('Số dư'), moreOrLessEquals(balance, epsilon: 0.5));
+    expect(topOf('Tiền vào'), moreOrLessEquals(income, epsilon: 0.5));
   });
 }
 

@@ -1,9 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/widgets/measure_height.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/picker_pill.dart';
 import '../../../../core/widgets/sheet_header.dart';
@@ -164,7 +165,13 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// thì nó bị gắn vào nhiều danh sách và đọc `position` sẽ ném lỗi.
   final Map<int, ScrollController> _scrollControllers = {};
 
-  final _headerCollapsed = ValueNotifier(false);
+  /// Số dư và thanh kỳ vẽ đè lên trên các trang; mỗi trang chừa sẵn chỗ trống đúng bằng vậy.
+  /// Chiều cao ban đầu chỉ là ước lượng, đo thật ngay sau khung hình đầu.
+  double _balanceHeight = 60;
+  double _periodBarHeight = 56;
+
+  /// Phần đè đã trôi lên bao nhiêu theo tay cuộn.
+  final _headerShift = ValueNotifier<double>(0);
 
   /// Mỗi kỳ là một tab; vuốt ngang để chuyển kỳ, chạm nhãn cũng được.
   /// Danh sách tab cuộn ngang nên không bị giới hạn ba mục như trước.
@@ -275,7 +282,7 @@ class _TransactionListPageState extends State<TransactionListPage>
     _balanceChanges?.cancel();
     _disposeTabController(_periodTabController);
     _searchController.dispose();
-    _headerCollapsed.dispose();
+    _headerShift.dispose();
     for (final controller in _scrollControllers.values) {
       controller.dispose();
     }
@@ -290,6 +297,7 @@ class _TransactionListPageState extends State<TransactionListPage>
   void _onTabAnimation() {
     final value = _periodTabController.animation?.value;
     if (value == null) return;
+    _updateHeaderShift();
 
     final target = _periodOf(value.round());
     if (target != _periodIndex) _selectPeriod(target);
@@ -339,11 +347,11 @@ class _TransactionListPageState extends State<TransactionListPage>
 
   /// Gần chạm đáy thì tải thêm; cubit tự bỏ qua nếu đã hết dữ liệu hoặc đang tải.
   void _onScroll(int period, ScrollController controller) {
+    _updateHeaderShift();
+
     // Chỉ trang đang xem mới được tải thêm: cubit chỉ giữ số trang của kỳ hiện tại,
     // trang kề mà cũng gọi thì nối dữ liệu vào nhầm kỳ.
     if (period != _periodIndex || !controller.hasClients) return;
-
-    _updateHeader(controller.position);
 
     if (controller.position.pixels >= controller.position.maxScrollExtent - 300) {
       _transactionCubit.loadMore();
@@ -401,7 +409,6 @@ class _TransactionListPageState extends State<TransactionListPage>
 
   void _selectPeriod(int index) {
     setState(() => _periodIndex = index.clamp(0, _periodCount - 1));
-    _headerCollapsed.value = false;
     _loadTransactions();
   }
 
@@ -422,6 +429,7 @@ class _TransactionListPageState extends State<TransactionListPage>
     // xử lý khoảng tuỳ chọn: chế độ đó chỉ có đúng một kỳ (chỉ số 0).
     _periodIndex = _periodMode == PeriodMode.custom ? 0 : _kCurrent;
     _rebuildTabs(_periodCount);
+    _scrollToTop();
 
     _loadBalances();
     _loadTransactions(refreshWallets: true);
@@ -470,29 +478,32 @@ class _TransactionListPageState extends State<TransactionListPage>
                     : (_searching ? _buildSearchBar(l10n) : _buildHeaderBar(l10n)),
               ),
 
-              _collapsible(_buildBalanceSection(l10n)),
-              _buildPeriodBar(),
-              _collapsible(_buildSummary(l10n)),
-              if (_typeFilter != TransactionTypeFilter.all)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                  child: ActiveFilterTag(
-                    label: _typeFilterLabel(l10n, _typeFilter),
-                    clearTooltip: l10n.clearFilter,
-                    onClear: () => _setTypeFilter(TransactionTypeFilter.all),
-                  ),
-                ),
-
-              // Mỗi trang vẽ đúng kỳ của mình: trang đang xem đọc state của cubit, hai
-              // trang kề đọc thẳng cache — nhờ vậy giữa cú vuốt đã thấy số liệu thật.
-              // PageView chỉ dựng trang đang xem và hai trang kề, không phải cả 38.
               Expanded(
-                child: TabBarView(
-                  controller: _periodTabController,
-                  children: [
-                    for (var tab = 0; tab < _periodCount; tab++)
-                      _buildTabContent(l10n, _periodOf(tab)),
-                  ],
+                child: ClipRect(
+                  child: Stack(
+                    children: [
+                      // Mỗi trang vẽ đúng kỳ của mình: trang đang xem đọc state của cubit, hai
+                      // trang kề đọc thẳng cache — nhờ vậy giữa cú vuốt đã thấy số liệu thật.
+                      // PageView chỉ dựng trang đang xem và hai trang kề, không phải cả 38.
+                      Positioned.fill(
+                        // Danh sách ngắn lại (lọc, xoá) thì vị trí cuộn đổi mà controller không báo.
+                        child: NotificationListener<ScrollMetricsNotification>(
+                          onNotification: (_) {
+                            _updateHeaderShift();
+                            return false;
+                          },
+                          child: TabBarView(
+                            controller: _periodTabController,
+                            children: [
+                              for (var tab = 0; tab < _periodCount; tab++)
+                                _buildTabContent(l10n, _periodOf(tab)),
+                            ],
+                          ),
+                        ),
+                      ),
+                      _buildFloatingHeader(l10n),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -515,26 +526,61 @@ class _TransactionListPageState extends State<TransactionListPage>
     return l10n.selectedWalletFallback;
   }
 
-  /// Cuộn xuống đọc sổ thì thu lại, nhường nửa màn hình cho danh sách.
-  Widget _collapsible(Widget child) => ValueListenableBuilder(
-        valueListenable: _headerCollapsed,
-        child: child,
-        builder: (_, collapsed, child) => AnimatedSize(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-          alignment: Alignment.topCenter,
-          child: collapsed ? const SizedBox(width: double.infinity) : child,
+  /// Số dư trôi đi theo danh sách, thanh kỳ dừng lại ở mép trên để lúc nào cũng đổi kỳ được.
+  ///
+  /// Nằm ngoài các trang vì khi vuốt ngang sang kỳ khác chúng phải đứng yên.
+  Widget _buildFloatingHeader(AppLocalizations l10n) => ValueListenableBuilder(
+        valueListenable: _headerShift,
+        builder: (_, shift, child) =>
+            Positioned(top: -shift, left: 0, right: 0, child: child!),
+        child: Column(
+          children: [
+            // Để tay đặt lên số dư vẫn kéo được danh sách nằm bên dưới. Nền cũng phải nằm trong
+            // này, không thì chính nó chặn tay.
+            IgnorePointer(
+              child: MeasureHeight(
+                onChanged: (height) => _onHeaderMeasured(balance: height),
+                child: ColoredBox(
+                  color: AppTheme.backgroundColor,
+                  child: _buildBalanceSection(l10n),
+                ),
+              ),
+            ),
+            MeasureHeight(
+              onChanged: (height) => _onHeaderMeasured(periodBar: height),
+              child: ColoredBox(color: AppTheme.backgroundColor, child: _buildPeriodBar()),
+            ),
+          ],
         ),
       );
 
-  void _updateHeader(ScrollPosition position) {
-    // Sổ ngắn mà thu lại thì hết chỗ cuộn, phần đầu sẽ bật ra thụt vào liên tục.
-    if (position.pixels <= 8 || position.maxScrollExtent < 600) {
-      _headerCollapsed.value = false;
-    } else if (position.userScrollDirection == ScrollDirection.reverse && position.pixels > 60) {
-      _headerCollapsed.value = true;
-    } else if (position.userScrollDirection == ScrollDirection.forward) {
-      _headerCollapsed.value = false;
+  void _onHeaderMeasured({double? balance, double? periodBar}) {
+    if (!mounted) return;
+    setState(() {
+      _balanceHeight = balance ?? _balanceHeight;
+      _periodBarHeight = periodBar ?? _periodBarHeight;
+    });
+    _updateHeaderShift();
+  }
+
+  /// Giữa cú vuốt thì pha giữa hai trang: trang cũ đang cuộn dở còn trang mới nằm ở đầu, nhảy
+  /// thẳng một phát là phần trên giật.
+  void _updateHeaderShift() {
+    final page = _periodTabController.animation?.value ?? _periodTabController.index.toDouble();
+    final from = _headerShiftOf(_periodOf(page.floor()));
+    final to = _headerShiftOf(_periodOf(page.ceil()));
+    _headerShift.value = from + (to - from) * (page - page.floor());
+  }
+
+  double _headerShiftOf(int period) {
+    final position = _scrollControllers[period]?.positions.lastOrNull;
+    if (position == null || !position.hasPixels) return 0;
+    return math.min(position.pixels, _balanceHeight);
+  }
+
+  void _scrollToTop() {
+    for (final controller in _scrollControllers.values) {
+      if (controller.hasClients) controller.jumpTo(0);
     }
   }
 
@@ -719,9 +765,7 @@ class _TransactionListPageState extends State<TransactionListPage>
                   _autoLoadedAt = null;
                 });
                 // Hai cách xếp khác hẳn nhau, giữ chỗ cuộn cũ là rơi vào giữa danh sách lạ.
-                for (final controller in _scrollControllers.values) {
-                  if (controller.hasClients) controller.jumpTo(0);
-                }
+                _scrollToTop();
               },
             ),
         ],
@@ -1057,39 +1101,32 @@ class _TransactionListPageState extends State<TransactionListPage>
   Widget _buildCircleButton(IconData icon, VoidCallback onTap, {String? tooltip}) =>
       CircleIconButton(icon: icon, tooltip: tooltip, onPressed: onTap);
 
-  /// Tổng thu/chi của kỳ đang xem, nằm ngay dưới thanh kỳ.
-  ///
-  /// Không nằm trong danh sách cuộn: kéo ngược lên một chút là hiện lại, không phải cuộn về
-  /// tận đầu sổ mới thấy con số này. Xem [_collapsible].
-  Widget _buildSummary(AppLocalizations l10n) {
+  /// Tổng thu/chi của một kỳ, nằm đầu trang của kỳ đó và cuộn đi cùng danh sách.
+  Widget _buildSummary(AppLocalizations l10n, TransactionState state) {
     return BlocBuilder<OverviewDisplayModeCubit, OverviewDisplayMode>(
       bloc: sl<OverviewDisplayModeCubit>(),
       builder: (context, mode) {
-        return BlocBuilder<TransactionCubit, TransactionState>(
-          builder: (context, state) {
-            final loaded = state is TransactionLoaded ? state : null;
+        final loaded = state is TransactionLoaded ? state : null;
 
-            // Đang lọc thì tổng của cả kỳ không còn mô tả đúng danh sách bên dưới nữa.
-            // Để nguyên hai con số cũ cạnh một danh sách đã bị cắt bớt là nói dối; thay
-            // bằng số kết quả, thứ duy nhất đúng lúc này.
-            if (_keyword.trim().isNotEmpty) {
-              final matched = _filter(loaded?.transactions ?? const []).length;
-              return _buildFilterBanner(l10n, matched);
-            }
+        // Đang lọc thì tổng của cả kỳ không còn mô tả đúng danh sách bên dưới nữa.
+        // Để nguyên hai con số cũ cạnh một danh sách đã bị cắt bớt là nói dối; thay
+        // bằng số kết quả, thứ duy nhất đúng lúc này.
+        if (_keyword.trim().isNotEmpty) {
+          final matched = _filter(loaded?.transactions ?? const []).length;
+          return _buildFilterBanner(l10n, matched);
+        }
 
-            // Đơn vị lấy theo loại tiền của phạm vi đang xem, không gắn cứng "đ": ví
-            // USD từng hiện "-65 đ" cho 65 đô.
-            final unit = loaded?.currency ?? FinanceService.defaultCurrency;
+        // Đơn vị lấy theo loại tiền của phạm vi đang xem, không gắn cứng "đ": ví
+        // USD từng hiện "-65 đ" cho 65 đô.
+        final unit = loaded?.currency ?? FinanceService.defaultCurrency;
 
-            return AppCard(
-              width: double.infinity,
-              margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-              padding: const EdgeInsets.all(14),
-              child: mode == OverviewDisplayMode.balance
-                  ? _buildBalanceSummary(l10n, loaded, unit)
-                  : _buildMoneyInOutSummary(l10n, loaded, unit),
-            );
-          },
+        return AppCard(
+          width: double.infinity,
+          margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+          padding: const EdgeInsets.all(14),
+          child: mode == OverviewDisplayMode.balance
+              ? _buildBalanceSummary(l10n, loaded, unit)
+              : _buildMoneyInOutSummary(l10n, loaded, unit),
         );
       },
     );
@@ -1508,10 +1545,26 @@ class _TransactionListPageState extends State<TransactionListPage>
         // dữ liệu nạp trước vừa về.
         valueListenable: _transactionCubit.cacheRevision,
         builder: (context, _, _) {
-          return _buildPeriodBody(
-            l10n,
-            period,
-            period == _periodIndex ? state : _cachedStateOf(period),
+          final shown = period == _periodIndex ? state : _cachedStateOf(period);
+
+          return CustomScrollView(
+            controller: _scrollControllerFor(period),
+            slivers: [
+              SliverToBoxAdapter(child: SizedBox(height: _balanceHeight + _periodBarHeight)),
+              SliverToBoxAdapter(child: _buildSummary(l10n, shown)),
+              if (_typeFilter != TransactionTypeFilter.all)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: ActiveFilterTag(
+                      label: _typeFilterLabel(l10n, _typeFilter),
+                      clearTooltip: l10n.clearFilter,
+                      onClear: () => _setTypeFilter(TransactionTypeFilter.all),
+                    ),
+                  ),
+                ),
+              _buildPeriodBody(l10n, period, shown),
+            ],
           );
         },
       ),
@@ -1530,20 +1583,21 @@ class _TransactionListPageState extends State<TransactionListPage>
         TransactionLoading();
   }
 
+  /// Phần dưới khối tổng, là một sliver.
   Widget _buildPeriodBody(
     AppLocalizations l10n,
     int period,
     TransactionState state,
   ) {
     if (state is TransactionLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return _fill(const Center(child: CircularProgressIndicator()));
     }
 
     if (state is TransactionError) {
-      return LoadError(
+      return _fill(LoadError(
         title: l10n.couldNotLoadTransactions,
         onRetry: () => _loadTransactions(refreshWallets: true, forceRefresh: true),
-      );
+      ));
     }
 
     if (state is TransactionLoaded) {
@@ -1551,39 +1605,34 @@ class _TransactionListPageState extends State<TransactionListPage>
       _loadRestForFilter(period, state);
 
       if (visible.isEmpty && state.isLoadingMore) {
-        return const Center(child: CircularProgressIndicator());
+        return _fill(const Center(child: CircularProgressIndicator()));
       }
 
       if (visible.isEmpty) {
-        return EmptyState(
+        return _fill(EmptyState(
           icon: AppIcon.bill,
           message: _keyword.trim().isNotEmpty
               ? l10n.noTransactionsMatchingKeyword(_keyword)
               : _typeFilter != TransactionTypeFilter.all
                   ? l10n.noTransactionsOfType
                   : l10n.noTransactionsInPeriod(_labelOf(period)),
-        );
+        ));
       }
 
-      return Column(
-        children: [
-          // Transaction list
-          Expanded(
-            child: _buildTransactionList(period, state, visible),
-          ),
-        ],
-      );
+      return _buildTransactionList(period, state, visible);
     }
 
-    return const SizedBox.shrink();
+    return const SliverToBoxAdapter();
   }
+
+  Widget _fill(Widget child) => SliverFillRemaining(hasScrollBody: false, child: child);
 
   Widget _buildTransactionList(
     int period,
     TransactionLoaded data,
     List<Transaction> transactions,
   ) {
-    if (_byCategory) return _buildCategoryList(period, data, transactions);
+    if (_byCategory) return _buildCategoryList(data, transactions);
 
     // Kỳ đã qua: mới nhất lên đầu, vì thứ vừa xảy ra là thứ người dùng quan tâm.
     // Kỳ tương lai thì ngược lại: khoản sắp phải trả trước, khoản còn xa xuống dưới.
@@ -1600,9 +1649,9 @@ class _TransactionListPageState extends State<TransactionListPage>
       }
     }
 
-    return ListView.builder(
-      controller: _scrollControllerFor(period),
+    return SliverPadding(
       padding: const EdgeInsets.all(16),
+      sliver: SliverList.builder(
       // Thêm một ô cuối để hiện vòng quay khi đang tải trang tiếp theo.
       itemCount: days.length + 1,
       itemBuilder: (context, index) {
@@ -1619,11 +1668,11 @@ class _TransactionListPageState extends State<TransactionListPage>
           onTap: (tx) => _selecting ? _toggleSelected(tx) : _openDetail(tx),
         );
       },
+      ),
     );
   }
 
   Widget _buildCategoryList(
-    int period,
     TransactionLoaded data,
     List<Transaction> transactions,
   ) {
@@ -1633,9 +1682,9 @@ class _TransactionListPageState extends State<TransactionListPage>
       primaryCurrency: data.currency,
     );
 
-    return ListView.builder(
-      controller: _scrollControllerFor(period),
+    return SliverPadding(
       padding: const EdgeInsets.all(16),
+      sliver: SliverList.builder(
       itemCount: groups.length + 1,
       itemBuilder: (context, index) => index == groups.length
           ? _buildListFooter(data)
@@ -1645,6 +1694,7 @@ class _TransactionListPageState extends State<TransactionListPage>
               leadingOf: _selecting ? _buildCheckbox : null,
               onTap: (tx) => _selecting ? _toggleSelected(tx) : _openDetail(tx),
             ),
+      ),
     );
   }
 

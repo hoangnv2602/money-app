@@ -1807,6 +1807,7 @@
     "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Google Play ürün kimliği yalnızca İngilizce küçük harf, rakam, alt çizgi ve nokta içerebilir ve en fazla 40 karakter olabilir.",
     "This Google Play product ID is already used by {0}.": "Bu Google Play ürün kimliği zaten şu planda kullanılıyor: {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Bu plan Google Play üzerinden satın alındı. Google Play'den iptal edin.",
-    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Google Play ile doğrulama yapılamadı. Ödeme yaptıysanız bağlantı geri geldiğinde planınız açılacak."
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Google Play ile doğrulama yapılamadı. Ödeme yaptıysanız bağlantı geri geldiğinde planınız açılacak.",
+    "People who share a wallet also see the events set to that wallet.": "Bir cüzdanı paylaşan kişiler, o cüzdana bağlı etkinlikleri de görür."
   }
 }

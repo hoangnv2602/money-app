@@ -2011,6 +2011,10 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Persoanele care folosesc același portofel văd și evenimentele asociate acelui portofel.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Proprietar: $name';
   }

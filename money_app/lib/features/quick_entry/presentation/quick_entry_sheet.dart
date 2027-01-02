@@ -9,6 +9,7 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/exchange_rate/exchange_rate_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../debt/presentation/widgets/same_person_hint.dart';
+import '../../event/domain/entities/event.dart';
 import '../../event/presentation/cubit/travel_mode_cubit.dart';
 import '../../../core/utils/app_date_format.dart';
 import '../../../core/utils/app_log.dart';
@@ -74,6 +75,9 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
   List<Transaction> _history = const [];
   List<Wallet> _wallets = const [];
 
+  /// Sự kiện đang bật chế độ du lịch.
+  Event? _trip;
+
   List<String> _people = const [];
 
   /// Tên trong câu → tên đã có trong sổ nợ mà người dùng chọn dùng thay.
@@ -106,11 +110,15 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
     try {
       final wallets = await sl<WalletRepository>().getWallets();
       final categories = await sl<CategoryRepository>().getCategories();
+      final trip = await sl<TravelModeCubit>().activeEvent();
       if (!mounted) return;
       setState(() {
-        // Ví người khác chia sẻ dùng bộ danh mục của chủ ví, ghi ở form đầy đủ.
-        _wallets = wallets.where((w) => !w.isShared && w.isActive).toList();
-        _categories = categories.mine.toList();
+        _trip = trip;
+        // Ví người khác chia sẻ ghi ở form đầy đủ, trừ ví của chuyến đi đang bật.
+        _wallets = wallets
+            .where((w) => w.isShared ? w.canWrite && w.id == trip?.walletId : w.isActive)
+            .toList();
+        _categories = categories;
       });
       _ensureRate();
     } catch (e) {
@@ -143,8 +151,10 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
         .toList()
       ..sort((a, b) => b.name.length.compareTo(a.name.length));
     final chosen = _pickedWallet ?? mentioned.firstOrNull;
-    final current =
-        chosen ?? _wallets.where((w) => w.isDefault).firstOrNull ?? _wallets.firstOrNull;
+    final current = chosen ??
+        _wallets.where((w) => w.id == _trip?.walletId).firstOrNull ??
+        _wallets.where((w) => w.isDefault).firstOrNull ??
+        _wallets.firstOrNull;
 
     final entry = QuickEntryParser.parse(
       _controller.text,
@@ -203,7 +213,14 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
     _ensureRate();
   }
 
-  List<Category> get _usableCategories => _categories.usableIn(_wallet);
+  /// Mỗi ví theo bộ danh mục của chủ nó.
+  List<Category> get _usableCategories {
+    final wallet = _wallet;
+    final owned = wallet != null && wallet.isShared
+        ? _categories.ofWalletOwner(wallet.customerId)
+        : _categories.mine;
+    return owned.usableIn(wallet);
+  }
 
   Category? _categoryOf(QuickEntry entry) =>
       _usableCategories.where((c) => c.id == _pickedCategory?.id).firstOrNull ??
@@ -221,6 +238,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
           categories: _usableCategories,
           selected: current,
           initialTab: switch (current?.type) { 1 => 1, 3 || 6 => 2, _ => 0 },
+          allowCreate: !(_wallet?.isShared ?? false),
         ),
       ),
     );
@@ -252,7 +270,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
       _error = null;
     });
     try {
-      final event = await sl<TravelModeCubit>().activeEvent();
+      final trip = await sl<TravelModeCubit>().activeEvent();
       await sl<TransactionRepository>().createTransaction(CreateTransactionRequest(
         walletId: wallet.id,
         categoryId: category.id,
@@ -262,7 +280,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
         transactionDate: entry.date,
         note: entry.note.isEmpty ? null : entry.note,
         counterparty: _personOf(entry, category),
-        eventId: event != null && event.accepts(wallet.id) ? event.id : null,
+        eventId: trip != null && trip.accepts(wallet) ? trip.id : null,
       ));
       AppLog.info('Đã lưu giao dịch');
       if (mounted) Navigator.pop(context, const QuickEntrySaved());

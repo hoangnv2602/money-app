@@ -129,7 +129,8 @@ export function ShareDialog({ wallet, onClose }: { wallet: { id: string; name: s
           </QueryView>
         </div>
         <p className="text-xs text-muted">
-          {t("Người được mời phải bấm Đồng ý mới thấy ví. Họ xem được toàn bộ giao dịch và tên các danh mục bạn tự tạo. Chỉ bạn mới sửa, xoá ví và mời thêm người.", "The person you invite must accept before they see the wallet. They can see all its transactions and the names of categories you created. Only you can edit or delete the wallet and invite others.")}
+          {t("Người được mời phải bấm Đồng ý mới thấy ví. Họ xem được toàn bộ giao dịch và tên các danh mục bạn tự tạo. Chỉ bạn mới sửa, xoá ví và mời thêm người.", "The person you invite must accept before they see the wallet. They can see all its transactions and the names of categories you created. Only you can edit or delete the wallet and invite others.")}{" "}
+          {t("Ai dùng chung ví cũng thấy các sự kiện gắn với ví đó.", "People who share a wallet also see the events set to that wallet.")}
         </p>
       </div>
     </Dialog>

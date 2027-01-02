@@ -7,7 +7,7 @@ import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { ReceiptReader, type Receipt } from "@/modules/assistant"
 import { useCategoryOptions, type Category } from "@/modules/categories"
-import { isFinished, useEvents, useTravelEvent } from "@/modules/events"
+import { acceptsWallet, isFinished, useEvents, useTravelEvent } from "@/modules/events"
 import { canWrite, isShared, type Wallet } from "@/modules/wallets"
 import { AmountField } from "@/shared/components/AmountField"
 import { FormLayout, Toggle } from "@/shared/components/FormDialog"
@@ -70,16 +70,17 @@ export function TransactionFormBody({
 }) {
   // Ví đang ẩn vẫn phải có mặt khi sửa giao dịch của chính nó, không thì ô chọn ví ra trống.
   const usable = wallets.filter((w) => canWrite(w) && (w.isActive || w.id === existing?.walletId))
+  const travel = useTravelEvent()
   const initialWallet =
-    usable.find((w) => w.id === (existing?.walletId ?? draft?.walletId)) ?? usable.find((w) => w.isDefault) ?? usable[0]
+    // Chế độ du lịch có ví riêng thì vào luôn ví đó: để ở ví mặc định thì khoản này lặng lẽ đứng ngoài chuyến đi.
+    usable.find((w) => w.id === (existing?.walletId ?? draft?.walletId ?? travel?.walletId)) ?? usable.find((w) => w.isDefault) ?? usable[0]
 
   const save = useSaveTransaction()
   const [newId] = useState(() => crypto.randomUUID())
   const [photos, setPhotos] = useState<NewPhoto[]>([])
   const [openedAt] = useState(() => new Date(existing?.transactionDate ?? draft?.date ?? Date.now()))
 
-  const travel = useTravelEvent()
-  const travelId = !existing && travel && initialWallet && !isShared(initialWallet) && (!travel.walletId || travel.walletId === initialWallet.id) ? travel.id : ""
+  const travelId = !existing && travel && initialWallet && acceptsWallet(travel, initialWallet) ? travel.id : ""
 
   const convert = useConvert()
   const [converted, setConverted] = useState<{ original: string; amount: string; walletId: string } | null>(null)
@@ -106,13 +107,14 @@ export function TransactionFormBody({
 
   const { data: events } = useEvents()
   const eventsIn = (inWallet?: Wallet) =>
-    // Sự kiện là của chủ ví: ghi vào ví người khác chia sẻ thì server bỏ qua nó.
-    inWallet && !isShared(inWallet)
+    inWallet
       ? (events ?? []).filter(
-          (event) => event.id === (existing?.eventId ?? draft?.eventId) || (!isFinished(event) && (!event.walletId || event.walletId === inWallet.id)),
+          (event) => event.id === (existing?.eventId ?? draft?.eventId) || (!isFinished(event) && acceptsWallet(event, inWallet)),
         )
       : []
   const eventOptions = eventsIn(wallet)
+  // Sự kiện riêng của chủ ví: mình không thấy nên ô Sự kiện trống, lưu lại đừng làm mất.
+  const hiddenEvent = !!existing?.eventId && !events?.some((event) => event.id === existing.eventId)
 
   const fits = (category: Category, inTab: Tab, inWallet?: Wallet) =>
     // Ví của ai thì dùng danh mục riêng của người đó: chủ ví không có danh mục riêng của mình.
@@ -231,7 +233,7 @@ export function TransactionFormBody({
           counterparty: form.tab === "debt" ? form.counterparty.trim() : "",
           dueDate: form.tab === "debt" && form.dueDate ? `${form.dueDate}T00:00:00Z` : existing && NO_DATE,
           excludeFromReport: form.excludeFromReport,
-          eventId: form.eventId === (existing?.eventId ?? "") ? undefined : form.eventId || NO_ID,
+          eventId: form.eventId === (existing?.eventId ?? "") || (hiddenEvent && !form.eventId) ? undefined : form.eventId || NO_ID,
           billId: draft?.billId,
           billDueDate: draft?.billDueDate,
         },

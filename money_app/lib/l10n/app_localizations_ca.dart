@@ -2009,6 +2009,10 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Les persones que comparteixen una cartera també veuen els esdeveniments vinculats a aquella cartera.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Propietat de $name';
   }

@@ -1807,6 +1807,7 @@
     "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Un ID de produs Google Play poate conține doar litere mici fără diacritice, cifre, liniuțe de subliniere și puncte, maximum 40 de caractere.",
     "This Google Play product ID is already used by {0}.": "Acest ID de produs Google Play este deja folosit de {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Acest plan a fost cumpărat prin Google Play. Anulează-l în Google Play.",
-    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Verificarea la Google Play nu a reușit. Dacă ai plătit deja, planul se va activa când revine conexiunea."
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Verificarea la Google Play nu a reușit. Dacă ai plătit deja, planul se va activa când revine conexiunea.",
+    "People who share a wallet also see the events set to that wallet.": "Persoanele care folosesc același portofel văd și evenimentele asociate acelui portofel."
   }
 }

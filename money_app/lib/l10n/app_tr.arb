@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "{email} adresine gönderilen davet artık geçerli olmayacak.",
   "invitedBy": "Davet eden: {name} ({email})",
   "invitationCount": "{count} beklemede",
+  "walletEventsShared": "Bir cüzdanı paylaşan kişiler, o cüzdana bağlı etkinlikleri de görür.",
   "walletOfOwner": "Sahibi: {name}",
   "recordedBy": "ekleyen: {name}",
   "recordedByMe": "Siz eklediniz",

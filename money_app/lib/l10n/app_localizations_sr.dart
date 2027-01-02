@@ -2011,6 +2011,10 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Особе које деле новчаник виде и догађаје везане за тај новчаник.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Власник: $name';
   }

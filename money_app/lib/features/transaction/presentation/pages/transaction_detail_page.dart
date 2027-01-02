@@ -8,6 +8,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_money_format.dart';
+import '../../../event/domain/entities/event.dart';
 import '../../../event/domain/repositories/event_repository.dart';
 import '../../domain/entities/transaction.dart';
 import '../../../wallet/domain/repositories/wallet_repository.dart';
@@ -84,9 +85,15 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
     final id = _transaction.eventId;
     if (id == null) return;
 
-    final events = await sl<EventRepository>().getLocalEvents();
-    final name = events.where((e) => e.id == id).firstOrNull?.name;
-    if (mounted) setState(() => _eventName = name);
+    final repository = sl<EventRepository>();
+    String? nameIn(List<Event> events) => events.where((e) => e.id == id).firstOrNull?.name;
+    try {
+      // Chủ ví dùng chung vừa tạo sự kiện thì máy này chưa có nó.
+      final name = nameIn(await repository.getLocalEvents()) ?? nameIn(await repository.getEvents());
+      if (mounted) setState(() => _eventName = name);
+    } catch (e) {
+      AppLog.info('Không đọc được tên sự kiện: $e');
+    }
   }
 
   @override

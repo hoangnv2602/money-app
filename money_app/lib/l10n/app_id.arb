@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "Undangan yang dikirim ke {email} tidak akan berlaku lagi.",
   "invitedBy": "Diundang oleh {name} ({email})",
   "invitationCount": "{count} tertunda",
+  "walletEventsShared": "Orang yang berbagi dompet juga melihat acara yang terkait dengan dompet itu.",
   "walletOfOwner": "Milik {name}",
   "recordedBy": "oleh {name}",
   "recordedByMe": "Ditambahkan oleh Anda",

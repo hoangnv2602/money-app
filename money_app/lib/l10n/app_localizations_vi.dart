@@ -1916,6 +1916,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Ai dùng chung ví cũng thấy các sự kiện gắn với ví đó.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Của $name';
   }

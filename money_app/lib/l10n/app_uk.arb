@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "Запрошення, надіслане на {email}, перестане діяти.",
   "invitedBy": "Запрошує {name} ({email})",
   "invitationCount": "Очікують: {count}",
+  "walletEventsShared": "Ті, хто користується спільним гаманцем, бачать і події, прив’язані до цього гаманця.",
   "walletOfOwner": "Власник: {name}",
   "recordedBy": "автор: {name}",
   "recordedByMe": "Додали ви",

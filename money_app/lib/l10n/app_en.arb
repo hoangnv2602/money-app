@@ -623,6 +623,7 @@
   "@invitedBy": {"placeholders": {"name": {"type": "String"}, "email": {"type": "String"}}},
   "invitationCount": "{count} pending",
   "@invitationCount": {"placeholders": {"count": {"type": "int"}}},
+  "walletEventsShared": "People who share a wallet also see the events set to that wallet.",
   "walletOfOwner": "Owned by {name}",
   "@walletOfOwner": {"placeholders": {"name": {"type": "String"}}},
   "recordedBy": "by {name}",

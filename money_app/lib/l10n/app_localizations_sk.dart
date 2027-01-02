@@ -2026,6 +2026,10 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Ľudia, ktorí zdieľajú peňaženku, vidia aj udalosti k nej priradené.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Vlastník: $name';
   }

@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "La invitación enviada a {email} dejará de funcionar.",
   "invitedBy": "Invitación de {name} ({email})",
   "invitationCount": "Pendientes: {count}",
+  "walletEventsShared": "Quienes comparten una billetera también ven los eventos asignados a ella.",
   "walletOfOwner": "De {name}",
   "recordedBy": "por {name}",
   "recordedByMe": "Agregado por ti",

@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "La invitació enviada a {email} deixarà de funcionar.",
   "invitedBy": "Invitació de {name} ({email})",
   "invitationCount": "Pendents: {count}",
+  "walletEventsShared": "Les persones que comparteixen una cartera també veuen els esdeveniments vinculats a aquella cartera.",
   "walletOfOwner": "Propietat de {name}",
   "recordedBy": "per {name}",
   "recordedByMe": "Afegida per tu",

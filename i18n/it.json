@@ -1807,6 +1807,7 @@
     "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Un ID prodotto di Google Play può contenere solo lettere minuscole non accentate, numeri, trattini bassi e punti, fino a 40 caratteri.",
     "This Google Play product ID is already used by {0}.": "Questo ID prodotto di Google Play è già usato da {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Questo piano è stato acquistato tramite Google Play. Annullalo su Google Play.",
-    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Impossibile verificare con Google Play. Se hai già pagato, il piano si attiverà quando tornerà la connessione."
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Impossibile verificare con Google Play. Se hai già pagato, il piano si attiverà quando tornerà la connessione.",
+    "People who share a wallet also see the events set to that wallet.": "Chi condivide un portafoglio vede anche gli eventi associati a quel portafoglio."
   }
 }

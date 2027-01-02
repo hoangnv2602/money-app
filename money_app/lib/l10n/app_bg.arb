@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "Поканата, изпратена до {email}, вече няма да важи.",
   "invitedBy": "Покана от {name} ({email})",
   "invitationCount": "Чакащи: {count}",
+  "walletEventsShared": "Хората, с които споделяте портфейл, виждат и събитията, свързани с него.",
   "walletOfOwner": "Собственик: {name}",
   "recordedBy": "от {name}",
   "recordedByMe": "Добавено от вас",

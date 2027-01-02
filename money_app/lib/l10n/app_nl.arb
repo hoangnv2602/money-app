@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "De uitnodiging aan {email} werkt dan niet meer.",
   "invitedBy": "Uitgenodigd door {name} ({email})",
   "invitationCount": "{count} in afwachting",
+  "walletEventsShared": "Mensen die een portemonnee delen, zien ook de gebeurtenissen die bij die portemonnee horen.",
   "walletOfOwner": "Van {name}",
   "recordedBy": "door {name}",
   "recordedByMe": "Door jou toegevoegd",

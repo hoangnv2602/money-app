@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "Pozvánka odeslaná na {email} přestane platit.",
   "invitedBy": "Zve vás {name} ({email})",
   "invitationCount": "Čeká: {count}",
+  "walletEventsShared": "Lidé, kteří sdílejí peněženku, vidí i události k ní přiřazené.",
   "walletOfOwner": "Vlastník: {name}",
   "recordedBy": "přidáno uživatelem {name}",
   "recordedByMe": "Přidali jste vy",

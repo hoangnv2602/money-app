@@ -166,7 +166,7 @@ class _EventListPageState extends State<EventListPage> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    eventDates(l10n, event),
+                    [eventDates(l10n, event), ?eventOwner(l10n, event)].join(' • '),
                     style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                   ),
                   const SizedBox(height: 10),

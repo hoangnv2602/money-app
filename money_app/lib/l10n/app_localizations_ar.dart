@@ -2038,6 +2038,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'من يشاركونك محفظة يرون أيضًا المناسبات المرتبطة بها.';
+
+  @override
   String walletOfOwner(String name) {
     return 'ملك $name';
   }

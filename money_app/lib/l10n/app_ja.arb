@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "{email}に送った招待は使えなくなります。",
   "invitedBy": "{name}（{email}）からの招待",
   "invitationCount": "保留中：{count}件",
+  "walletEventsShared": "ウォレットを共有している人には、そのウォレットに設定したイベントも表示されます。",
   "walletOfOwner": "オーナー：{name}",
   "recordedBy": "記録者：{name}",
   "recordedByMe": "追加者：あなた",

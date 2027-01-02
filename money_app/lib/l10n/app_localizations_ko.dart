@@ -1949,6 +1949,9 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared => '지갑을 함께 쓰는 사람은 그 지갑에 지정된 이벤트도 볼 수 있습니다.';
+
+  @override
   String walletOfOwner(String name) {
     return '소유자: $name';
   }

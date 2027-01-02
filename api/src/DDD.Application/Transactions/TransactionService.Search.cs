@@ -84,7 +84,8 @@ public partial class TransactionService
 
     private async Task<TransactionSearchFilter> BuildFilterAsync(SearchTransactionsRequest request)
     {
-        var customerId = await ResolveScopeAsync(request.WalletId);
+        var walletId = request.WalletId ?? await GetSharedEventWalletAsync(request.EventId);
+        var customerId = await ResolveScopeAsync(walletId);
 
         if (request.Keyword?.Trim().Length > MaxKeywordLength)
             throw new ArgumentException(Lang.Pick(
@@ -101,7 +102,7 @@ public partial class TransactionService
 
         return new TransactionSearchFilter(customerId)
         {
-            WalletId = request.WalletId,
+            WalletId = walletId,
             EventId = request.EventId,
             CategoryId = request.CategoryId,
             Types = ParseSearchType(request.Type),
@@ -111,6 +112,13 @@ public partial class TransactionService
             EndDate = request.EndDate,
             Keyword = request.Keyword
         };
+    }
+
+    /// <summary>Sự kiện của người khác thì chỉ xem được trong ví họ chia sẻ; null = sự kiện của mình.</summary>
+    private async Task<Guid?> GetSharedEventWalletAsync(Guid? eventId)
+    {
+        if (eventId is not { } id || await _eventRepository.GetByIdAsync(id) is not { } found) return null;
+        return found.CustomerId == _guard.ViewerId ? null : found.WalletId;
     }
 
     private static TransactionType[]? ParseSearchType(string? type) => type switch

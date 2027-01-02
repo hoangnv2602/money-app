@@ -1990,6 +1990,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Bir cüzdanı paylaşan kişiler, o cüzdana bağlı etkinlikleri de görür.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Sahibi: $name';
   }

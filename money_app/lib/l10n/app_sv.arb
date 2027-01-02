@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "Inbjudan till {email} slutar gälla.",
   "invitedBy": "Inbjuden av {name} ({email})",
   "invitationCount": "{count} väntar",
+  "walletEventsShared": "De som delar en plånbok ser även händelserna som är kopplade till den plånboken.",
   "walletOfOwner": "Ägs av {name}",
   "recordedBy": "av {name}",
   "recordedByMe": "Tillagd av dig",

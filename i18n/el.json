@@ -1807,6 +1807,7 @@
     "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Το αναγνωριστικό προϊόντος του Google Play μπορεί να έχει μόνο πεζά λατινικά γράμματα, αριθμούς, κάτω παύλες και τελείες, έως 40 χαρακτήρες.",
     "This Google Play product ID is already used by {0}.": "Αυτό το αναγνωριστικό προϊόντος του Google Play χρησιμοποιείται ήδη από: {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Αυτό το πρόγραμμα αγοράστηκε μέσω του Google Play. Ακύρωσέ το στο Google Play.",
-    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Ο έλεγχος στο Google Play απέτυχε. Αν έχεις ήδη πληρώσει, το πρόγραμμα θα ενεργοποιηθεί όταν αποκατασταθεί η σύνδεση."
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Ο έλεγχος στο Google Play απέτυχε. Αν έχεις ήδη πληρώσει, το πρόγραμμα θα ενεργοποιηθεί όταν αποκατασταθεί η σύνδεση.",
+    "People who share a wallet also see the events set to that wallet.": "Όσοι μοιράζονται ένα πορτοφόλι βλέπουν και τις εκδηλώσεις που έχουν οριστεί για αυτό."
   }
 }

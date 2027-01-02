@@ -1990,6 +1990,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Orang yang berbagi dompet juga melihat acara yang terkait dengan dompet itu.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Milik $name';
   }

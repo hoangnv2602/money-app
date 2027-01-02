@@ -587,17 +587,21 @@ public partial class TransactionService : ITransactionService
     }
 
     /// <summary>
-    /// Sự kiện đã xoá ở máy khác, hoặc không phải của chủ ví, thì bỏ qua chứ không báo lỗi —
-    /// cùng lý do với <see cref="ApplyDebtInfo"/>.
+    /// Sự kiện đã xoá ở máy khác, hoặc không dùng được với ví này, thì bỏ qua chứ không báo lỗi —
+    /// cùng lý do với <see cref="ApplyDebtInfo"/>. Người được chia sẻ ví chỉ gắn được sự kiện của đúng ví đó:
+    /// sự kiện khác của chủ ví thì họ không nhìn thấy.
     /// </summary>
     private async Task ApplyEventAsync(Transaction transaction, Guid? eventId)
     {
-        if (eventId is not { } id) return;
+        // App gửi lại nguyên bản ghi khi sửa; người dùng chung ví không được làm mất sự kiện riêng của chủ ví.
+        if (eventId is not { } id || id == transaction.EventId) return;
 
         var found = id == Guid.Empty ? null : await _eventRepository.GetByIdAsync(id);
         var wallet = found is null ? null : await _walletRepository.GetByIdAsync(transaction.WalletId);
 
-        transaction.EventId = found != null && found.CustomerId == wallet?.CustomerId ? id : null;
+        var usable = found != null && wallet != null && found.CustomerId == wallet.CustomerId
+            && (_guard.Owns(wallet) || found.WalletId == wallet.Id);
+        transaction.EventId = usable ? id : null;
     }
 
     private static void EnsureAmountPositive(decimal amount)

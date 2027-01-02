@@ -1998,6 +1998,10 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Хората, с които споделяте портфейл, виждат и събитията, свързани с него.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Собственик: $name';
   }

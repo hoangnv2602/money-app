@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "الدعوة المرسلة إلى {email} لن تعمل بعد الآن.",
   "invitedBy": "دعوة من {name} ({email})",
   "invitationCount": "قيد الانتظار: {count}",
+  "walletEventsShared": "من يشاركونك محفظة يرون أيضًا المناسبات المرتبطة بها.",
   "walletOfOwner": "ملك {name}",
   "recordedBy": "بواسطة {name}",
   "recordedByMe": "أضفتها أنت",

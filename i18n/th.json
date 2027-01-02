@@ -1807,6 +1807,7 @@
     "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "รหัสสินค้าของ Google Play ใช้ได้เฉพาะตัวพิมพ์เล็กภาษาอังกฤษ ตัวเลข ขีดล่าง และจุด ไม่เกิน 40 ตัวอักษร",
     "This Google Play product ID is already used by {0}.": "รหัสสินค้าของ Google Play นี้ถูกใช้โดย {0} แล้ว",
     "This plan was bought through Google Play. Cancel it in Google Play.": "แพ็กเกจนี้ซื้อผ่าน Google Play โปรดยกเลิกใน Google Play",
-    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "ตรวจสอบกับ Google Play ไม่สำเร็จ หากคุณชำระเงินแล้ว แพ็กเกจจะเปิดใช้งานเมื่อการเชื่อมต่อกลับมา"
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "ตรวจสอบกับ Google Play ไม่สำเร็จ หากคุณชำระเงินแล้ว แพ็กเกจจะเปิดใช้งานเมื่อการเชื่อมต่อกลับมา",
+    "People who share a wallet also see the events set to that wallet.": "คนที่ใช้กระเป๋าร่วมกันจะเห็นกิจกรรมที่ผูกกับกระเป๋านั้นด้วย"
   }
 }

@@ -14,6 +14,7 @@ Future<Event?> showEventPicker(
   BuildContext context, {
   required List<Event> events,
   Event? selected,
+  bool allowCreate = true,
 }) async {
   final l10n = AppLocalizations.of(context)!;
 
@@ -49,13 +50,13 @@ Future<Event?> showEventPicker(
                     ListTile(
                       leading: const AppIconTile(AppIcon.event, size: 36),
                       title: Text(event.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      subtitle: Text(eventDates(l10n, event)),
+                      subtitle: Text([eventDates(l10n, event), ?eventOwner(l10n, event)].join(' • ')),
                       trailing: event.id == selected?.id
                           ? Icon(Icons.check, color: AppTheme.primaryColor)
                           : null,
                       onTap: () => Navigator.pop(ctx, (event,)),
                     ),
-                  ListTile(
+                  if (allowCreate) ListTile(
                     leading: Icon(Icons.add_circle_outline, color: AppTheme.primaryColor),
                     title: Text(l10n.eventAdd, style: TextStyle(color: AppTheme.primaryColor)),
                     onTap: () => Navigator.pop(ctx, (null,)),

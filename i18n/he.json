@@ -1807,6 +1807,7 @@
     "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "מזהה מוצר ב-Google Play יכול לכלול רק אותיות קטנות באנגלית, ספרות, קווים תחתונים ונקודות, עד 40 תווים.",
     "This Google Play product ID is already used by {0}.": "מזהה המוצר הזה ב-Google Play כבר בשימוש של {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "התוכנית הזו נרכשה דרך Google Play. יש לבטל אותה ב-Google Play.",
-    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "הבדיקה מול Google Play נכשלה. אם כבר שילמת, התוכנית תיפתח כשהחיבור יחזור."
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "הבדיקה מול Google Play נכשלה. אם כבר שילמת, התוכנית תיפתח כשהחיבור יחזור.",
+    "People who share a wallet also see the events set to that wallet.": "מי שמשתפים ארנק רואים גם את האירועים שמשויכים אליו."
   }
 }

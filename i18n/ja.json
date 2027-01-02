@@ -1807,6 +1807,7 @@
     "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Google PlayのアイテムIDに使えるのは、半角の小文字、数字、アンダースコア、ピリオドのみで、40文字までです。",
     "This Google Play product ID is already used by {0}.": "このGoogle PlayのアイテムIDは、すでに{0}で使われています。",
     "This plan was bought through Google Play. Cancel it in Google Play.": "このプランはGoogle Playで購入されています。Google Playで解約してください。",
-    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Google Playに確認できませんでした。お支払い済みの場合は、接続が回復するとプランが有効になります。"
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Google Playに確認できませんでした。お支払い済みの場合は、接続が回復するとプランが有効になります。",
+    "People who share a wallet also see the events set to that wallet.": "ウォレットを共有している人には、そのウォレットに設定したイベントも表示されます。"
   }
 }

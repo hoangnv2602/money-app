@@ -2001,6 +2001,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Akik közösen használnak egy tárcát, az ahhoz rendelt eseményeket is látják.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Tulajdonos: $name';
   }

@@ -85,7 +85,7 @@ class _WalletShareContent extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            l10n.shareWalletExplanation,
+            '${l10n.shareWalletExplanation}\n${l10n.walletEventsShared}',
             style: TextStyle(fontSize: 13, height: 1.4, color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 16),

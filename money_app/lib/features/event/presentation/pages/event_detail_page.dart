@@ -17,6 +17,9 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../transaction/domain/entities/transaction.dart';
 import '../../../transaction/domain/repositories/transaction_repository.dart';
 import '../../../transaction/presentation/pages/transaction_detail_page.dart';
+import '../../../transaction/presentation/widgets/transaction_day_card.dart';
+import '../../../wallet/domain/entities/wallet.dart';
+import '../../../wallet/domain/repositories/wallet_repository.dart';
 import '../../domain/entities/event.dart';
 import '../../domain/repositories/event_repository.dart';
 import '../cubit/event_cubit.dart';
@@ -46,6 +49,9 @@ class _EventDetailPageState extends State<EventDetailPage> {
   late Event _event = widget.event;
   List<Transaction>? _transactions;
   Map<String, String> _currencies = const {};
+
+  /// Ví của sự kiện; null khi sự kiện tính cho mọi ví.
+  Wallet? _wallet;
   EventTotals _totals = const {};
   String? _error;
 
@@ -64,13 +70,23 @@ class _EventDetailPageState extends State<EventDetailPage> {
 
   Future<void> _load() async {
     try {
-      final currencies = await _finance.ownWalletCurrencies();
-      final all = await sl<TransactionRepository>().getTransactions();
-      final totals = await _finance.eventTotals([_event.id]);
+      final wallet = _event.walletId == null
+          ? null
+          : (await sl<WalletRepository>().getWallets())
+              .where((w) => w.id == _event.walletId)
+              .firstOrNull;
+      final currencies = _event.isShared
+          ? {if (wallet != null) wallet.id: wallet.currency}
+          : await _finance.ownWalletCurrencies();
+      // Xem gộp thì không có khoản của ví người khác chia sẻ.
+      final all = await sl<TransactionRepository>()
+          .getTransactions(walletId: _event.isShared ? _event.walletId : null);
+      final totals = await EventCubit.totalsOf(_finance, [_event]);
       if (!mounted) return;
 
       setState(() {
         _error = null;
+        _wallet = wallet;
         _currencies = currencies;
         _totals = totals[_event.id] ?? const {};
         _transactions = all
@@ -131,7 +147,7 @@ class _EventDetailPageState extends State<EventDetailPage> {
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
         title: Text(_event.name),
-        actions: [
+        actions: _event.isShared ? null : [
           IconButton(
             icon: Icon(Icons.edit_outlined, color: AppTheme.textSecondary),
             tooltip: l10n.eventEdit,
@@ -153,7 +169,11 @@ class _EventDetailPageState extends State<EventDetailPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  eventDates(l10n, _event),
+                  [
+                    eventDates(l10n, _event),
+                    ?eventOwner(l10n, _event),
+                    ?_wallet?.name,
+                  ].join(' • '),
                   style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
                 ),
                 const SizedBox(height: 8),
@@ -162,7 +182,7 @@ class _EventDetailPageState extends State<EventDetailPage> {
             ),
           ),
           const SizedBox(height: 16),
-          if (!_event.isFinished(DateTime.now())) ...[
+          if (!_event.isFinished(DateTime.now()) && (_wallet?.canWrite ?? !_event.isShared)) ...[
             _buildTravelMode(l10n),
             const SizedBox(height: 16),
           ],
@@ -253,6 +273,7 @@ class _EventDetailPageState extends State<EventDetailPage> {
                         AppDateFormat.date(transaction.transactionDate),
                         if (transaction.transactionDate.isAfter(DateTime.now()))
                           l10n.debtNotCountedYet,
+                        ?recorderLabel(l10n, transaction),
                         ?transaction.subtitle,
                       ].join(' • '),
                       maxLines: 2,

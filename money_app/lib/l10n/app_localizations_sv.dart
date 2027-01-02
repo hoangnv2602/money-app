@@ -1997,6 +1997,10 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'De som delar en plånbok ser även händelserna som är kopplade till den plånboken.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Ägs av $name';
   }

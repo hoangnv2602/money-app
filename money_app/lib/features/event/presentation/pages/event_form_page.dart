@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/form_card.dart';
@@ -114,6 +115,14 @@ class _EventFormPageState extends State<EventFormPage> {
             onTap: _wallets.isEmpty ? null : _pickWallet,
             onClear: _walletId == null ? null : () => setState(() => _walletId = null),
           ),
+          if (_walletId != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(68, 0, 16, 12),
+              child: Text(
+                l10n.walletEventsShared,
+                style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+              ),
+            ),
         ]),
       ],
     );

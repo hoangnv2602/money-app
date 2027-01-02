@@ -2021,6 +2021,10 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Lidé, kteří sdílejí peněženku, vidí i události k ní přiřazené.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Vlastník: $name';
   }

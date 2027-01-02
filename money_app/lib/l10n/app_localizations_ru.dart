@@ -2020,6 +2020,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Те, кто пользуется общим кошельком, видят и события, привязанные к этому кошельку.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Владелец: $name';
   }

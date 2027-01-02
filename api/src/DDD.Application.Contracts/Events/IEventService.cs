@@ -2,7 +2,7 @@ namespace DDD.Events;
 
 public interface IEventService
 {
-    /// <summary>Sự kiện của người đang đăng nhập, bắt đầu gần nhất trước.</summary>
+    /// <summary>Sự kiện của mình và của các ví người khác chia sẻ cho mình, bắt đầu gần nhất trước.</summary>
     Task<List<EventDto>> GetMineAsync();
 
     /// <summary>Đã thu, đã chi của từng sự kiện, tách theo loại tiền.</summary>

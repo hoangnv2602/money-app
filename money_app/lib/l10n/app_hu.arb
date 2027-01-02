@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "A(z) {email} címre küldött meghívás többé nem lesz érvényes.",
   "invitedBy": "Meghívó: {name} ({email})",
   "invitationCount": "{count} függőben",
+  "walletEventsShared": "Akik közösen használnak egy tárcát, az ahhoz rendelt eseményeket is látják.",
   "walletOfOwner": "Tulajdonos: {name}",
   "recordedBy": "rögzítette: {name}",
   "recordedByMe": "Te adtad hozzá",

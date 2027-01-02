@@ -111,10 +111,10 @@ public class TransactionServiceTests
         await _transactions.Received(1).AddAsync(Arg.Is<Transaction>(t => t.WalletId == walletId));
     }
 
-    private Guid ArrangeEvent(Guid ownerId)
+    private Guid ArrangeEvent(Guid ownerId, Guid? walletId = null)
     {
         var id = Guid.NewGuid();
-        _events.GetByIdAsync(id).Returns(new Event { Id = id, CustomerId = ownerId, Name = "Đà Nẵng" });
+        _events.GetByIdAsync(id).Returns(new Event { Id = id, CustomerId = ownerId, WalletId = walletId, Name = "Đà Nẵng" });
         return id;
     }
 
@@ -184,6 +184,19 @@ public class TransactionServiceTests
 
         await _transactions.Received(2).AddAsync(Arg.Any<Transaction>());
         Assert.Null(foreign.LastRunDate);
+    }
+
+    /// <summary>Người được chia sẻ ví chỉ gắn được sự kiện của đúng ví đó, không phải sự kiện riêng của chủ ví.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Ghi_vào_ví_dùng_chung_thì_chỉ_giữ_sự_kiện_của_ví_đó(bool ofThisWallet)
+    {
+        var walletId = ArrangeSharedWallet(WalletSharePermission.Write);
+        var request = NewExpense(walletId, ArrangeCategory(TransactionType.Expense));
+        request.EventId = ArrangeEvent(OtherCustomerId, ofThisWallet ? walletId : null);
+
+        Assert.Equal(ofThisWallet ? request.EventId : null, (await CreateService().CreateAsync(request)).EventId);
     }
 
     [Fact]

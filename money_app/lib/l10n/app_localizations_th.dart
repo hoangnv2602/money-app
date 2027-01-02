@@ -1970,6 +1970,10 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'คนที่ใช้กระเป๋าร่วมกันจะเห็นกิจกรรมที่ผูกกับกระเป๋านั้นด้วย';
+
+  @override
   String walletOfOwner(String name) {
     return 'เจ้าของ: $name';
   }

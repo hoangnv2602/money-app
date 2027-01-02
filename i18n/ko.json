@@ -1807,6 +1807,7 @@
     "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Google Play 제품 ID에는 영문 소문자, 숫자, 밑줄, 마침표만 사용할 수 있으며 최대 40자입니다.",
     "This Google Play product ID is already used by {0}.": "이 Google Play 제품 ID는 이미 {0}에서 사용 중입니다.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "이 요금제는 Google Play에서 구매되었습니다. Google Play에서 취소하세요.",
-    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Google Play에서 확인하지 못했습니다. 이미 결제했다면 연결이 복구될 때 요금제가 활성화됩니다."
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Google Play에서 확인하지 못했습니다. 이미 결제했다면 연결이 복구될 때 요금제가 활성화됩니다.",
+    "People who share a wallet also see the events set to that wallet.": "지갑을 함께 쓰는 사람은 그 지갑에 지정된 이벤트도 볼 수 있습니다."
   }
 }

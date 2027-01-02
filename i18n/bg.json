@@ -1807,6 +1807,7 @@
     "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Идентификаторът на продукт в Google Play може да съдържа само малки латински букви, цифри, долни черти и точки, до 40 знака.",
     "This Google Play product ID is already used by {0}.": "Този идентификатор на продукт в Google Play вече се използва от {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Този план е купен чрез Google Play. Откажете го в Google Play.",
-    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Неуспешна проверка в Google Play. Ако вече сте платили, планът ще се активира, когато връзката се възстанови."
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Неуспешна проверка в Google Play. Ако вече сте платили, планът ще се активира, когато връзката се възстанови.",
+    "People who share a wallet also see the events set to that wallet.": "Хората, с които споделяте портфейл, виждат и събитията, свързани с него."
   }
 }

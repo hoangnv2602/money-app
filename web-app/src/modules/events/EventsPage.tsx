@@ -10,7 +10,7 @@ import { Card, Empty, QueryView, Section } from "@/shared/components/states"
 import { t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { EventDialog } from "./EventDialog"
-import { eventDates, isFinished, useEvents, useEventTotals, type Event } from "./events.api"
+import { eventDates, eventOwner, isFinished, useEvents, useEventTotals, type Event } from "./events.api"
 import { useTravelEvent } from "./travelMode"
 
 /** Tổng của một sự kiện. Tổng chưa về hoặc hỏng thì không được nói là chưa có giao dịch. */
@@ -37,7 +37,7 @@ const EventCard = ({ event, travelling }: { event: Event; travelling: boolean })
         <AppIcon name="event" />
         <span className="min-w-0">
           <span className="block truncate font-medium">{event.name}</span>
-          <span className="block text-xs text-muted">{eventDates(event)}</span>
+          <span className="block text-xs text-muted">{[eventDates(event), eventOwner(event)].filter(Boolean).join(" • ")}</span>
           {travelling && <span className="block text-xs font-medium text-primary">{t("Chế độ du lịch đang bật", "Travel mode is on")}</span>}
         </span>
       </span>

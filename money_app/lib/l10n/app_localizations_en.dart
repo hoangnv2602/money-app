@@ -1989,6 +1989,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'People who share a wallet also see the events set to that wallet.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Owned by $name';
   }

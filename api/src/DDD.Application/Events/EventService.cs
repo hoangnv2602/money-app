@@ -20,8 +20,24 @@ public class EventService : IEventService
         _guard = guard;
     }
 
-    public async Task<List<EventDto>> GetMineAsync() =>
-        (await _events.GetByCustomerIdAsync(_guard.RequireCustomerId())).Select(Map).ToList();
+    public async Task<List<EventDto>> GetMineAsync()
+    {
+        var customerId = _guard.RequireCustomerId();
+        var mine = (await _events.GetByCustomerIdAsync(customerId)).Select(Map);
+
+        return mine.Concat(await GetSharedAsync(customerId))
+            .OrderByDescending(e => e.StartDate)
+            .ThenByDescending(e => e.CreatedAt)
+            .ToList();
+    }
+
+    private async Task<IEnumerable<EventDto>> GetSharedAsync(Guid customerId) =>
+        (await _events.GetSharedWithAsync(customerId)).Select(e =>
+        {
+            var dto = Map(e);
+            dto.OwnerName = e.Customer?.FullName ?? string.Empty;
+            return dto;
+        });
 
     public async Task<List<EventTotalsDto>> GetTotalsAsync()
     {
@@ -42,6 +58,10 @@ public class EventService : IEventService
     {
         var entity = await _events.GetByIdAsync(id);
         if (entity == null) return null;
+
+        if (_guard.ViewerId is { } viewerId && viewerId != entity.CustomerId
+            && (await GetSharedAsync(viewerId)).FirstOrDefault(e => e.Id == id) is { } shared)
+            return shared;
 
         _guard.EnsureCustomer(entity.CustomerId);
         return Map(entity);

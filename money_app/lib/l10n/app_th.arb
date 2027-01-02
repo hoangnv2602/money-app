@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "คำเชิญที่ส่งถึง {email} จะใช้ไม่ได้อีก",
   "invitedBy": "เชิญโดย {name} ({email})",
   "invitationCount": "รออยู่ {count} รายการ",
+  "walletEventsShared": "คนที่ใช้กระเป๋าร่วมกันจะเห็นกิจกรรมที่ผูกกับกระเป๋านั้นด้วย",
   "walletOfOwner": "เจ้าของ: {name}",
   "recordedBy": "โดย {name}",
   "recordedByMe": "เพิ่มโดยคุณ",

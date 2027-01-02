@@ -8,4 +8,7 @@ public class EventDto
     public DateTime? EndDate { get; set; }
     public Guid? WalletId { get; set; }
     public DateTime CreatedAt { get; set; }
+
+    /// <summary>Tên chủ sự kiện khi đây là sự kiện của ví người khác chia sẻ; null = của mình, sửa xoá được.</summary>
+    public string? OwnerName { get; set; }
 }

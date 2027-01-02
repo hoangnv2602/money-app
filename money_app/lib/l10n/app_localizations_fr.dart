@@ -2011,6 +2011,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Les personnes qui partagent un portefeuille voient aussi les événements qui lui sont associés.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Appartient à $name';
   }

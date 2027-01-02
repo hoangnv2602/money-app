@@ -2011,6 +2011,10 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Όσοι μοιράζονται ένα πορτοφόλι βλέπουν και τις εκδηλώσεις που έχουν οριστεί για αυτό.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Κάτοχος: $name';
   }

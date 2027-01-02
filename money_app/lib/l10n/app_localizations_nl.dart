@@ -2005,6 +2005,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Mensen die een portemonnee delen, zien ook de gebeurtenissen die bij die portemonnee horen.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Van $name';
   }

@@ -1807,6 +1807,7 @@
     "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "يجب أن يتكون معرّف المنتج في Google Play من أحرف إنجليزية صغيرة وأرقام وشرطات سفلية ونقاط فقط، وبحد أقصى 40 حرفًا.",
     "This Google Play product ID is already used by {0}.": "معرّف المنتج هذا في Google Play مستخدم بالفعل في {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "تم شراء هذه الباقة عبر Google Play. ألغِها من Google Play.",
-    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "تعذّر التحقق لدى Google Play. إذا كنت قد دفعت، فستُفتح باقتك عند عودة الاتصال."
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "تعذّر التحقق لدى Google Play. إذا كنت قد دفعت، فستُفتح باقتك عند عودة الاتصال.",
+    "People who share a wallet also see the events set to that wallet.": "من يشاركونك محفظة يرون أيضًا المناسبات المرتبطة بها."
   }
 }

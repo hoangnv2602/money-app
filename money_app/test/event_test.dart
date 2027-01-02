@@ -24,6 +24,7 @@ import 'package:money_app/features/transaction/data/repositories/transaction_rep
 import 'package:money_app/features/transaction/domain/entities/transaction.dart';
 import 'package:money_app/features/transaction/domain/requests/create_transaction_request.dart';
 import 'package:money_app/features/transaction/domain/services/category_suggester.dart';
+import 'package:money_app/features/wallet/domain/entities/wallet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Server implements SyncApi, EventRemoteDataSource {
@@ -225,6 +226,44 @@ void main() {
       FinanceCalculator.eventTotals(rows: rows, eventId: 'e', now: now)['VND']!.expense,
       1300,
     );
+  });
+
+  test('sự kiện của ví người khác chia sẻ chỉ tính khoản trong đúng ví đó', () {
+    TxnRow row(String walletId, int amount, {bool isShared = false}) => TxnRow(
+          walletId: walletId,
+          categoryId: 'c',
+          amount: amount,
+          type: TxnType.expense,
+          date: DateTime(2026, 12, 5),
+          currency: 'VND',
+          eventId: 'e',
+          isShared: isShared,
+        );
+    final rows = [row('mine', 1), row('ours', 20, isShared: true), row('other', 300, isShared: true)];
+    int? spent(String? shared) => FinanceCalculator.eventTotals(
+          rows: rows,
+          eventId: 'e',
+          sharedWalletId: shared,
+          now: DateTime(2026, 12, 31),
+        )['VND']?.expense;
+
+    expect(spent('ours'), 20);
+    expect(spent(null), 1);
+  });
+
+  test('sự kiện dùng được với ví nào', () {
+    Wallet wallet(String id, {int? permission}) =>
+        Wallet(id: id, customerId: 'c', name: id, balance: 0, sharePermission: permission);
+    final day = DateTime(2026, 12, 5);
+    final everywhere = Event(id: 'a', name: 'a', startDate: day);
+    final trip = Event.fromJson(
+        Event(id: 'b', name: 'b', startDate: day, walletId: 'ours', ownerName: 'An').toJson());
+
+    expect(trip.isShared, isTrue);
+    expect(trip.accepts(wallet('ours', permission: 2)), isTrue);
+    expect(trip.accepts(wallet('mine')), isFalse);
+    expect(everywhere.accepts(wallet('mine')), isTrue);
+    expect(everywhere.accepts(wallet('ours', permission: 2)), isFalse);
   });
 
   test('gợi ý danh mục khi cùng số tiền lặp lại từ ba lần trong đúng ví đó', () {

@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "{email}에 보낸 초대는 더 이상 사용할 수 없습니다.",
   "invitedBy": "{name}({email})님이 초대함",
   "invitationCount": "{count}개 대기 중",
+  "walletEventsShared": "지갑을 함께 쓰는 사람은 그 지갑에 지정된 이벤트도 볼 수 있습니다.",
   "walletOfOwner": "소유자: {name}",
   "recordedBy": "작성자: {name}",
   "recordedByMe": "내가 추가함",

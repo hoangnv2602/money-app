@@ -3493,6 +3493,12 @@ abstract class AppLocalizations {
   /// **'{count} lời mời'**
   String invitationCount(int count);
 
+  /// No description provided for @walletEventsShared.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ai dùng chung ví cũng thấy các sự kiện gắn với ví đó.'**
+  String get walletEventsShared;
+
   /// No description provided for @walletOfOwner.
   ///
   /// In vi, this message translates to:

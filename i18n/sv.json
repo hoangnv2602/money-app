@@ -1807,6 +1807,7 @@
     "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Ett produkt-id i Google Play får bara innehålla små bokstäver a–z, siffror, understreck och punkter, högst 40 tecken.",
     "This Google Play product ID is already used by {0}.": "Det här produkt-id:t i Google Play används redan av {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Abonnemanget köptes via Google Play. Säg upp det i Google Play.",
-    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Det gick inte att kontrollera med Google Play. Om du redan har betalat aktiveras ditt abonnemang när anslutningen är tillbaka."
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Det gick inte att kontrollera med Google Play. Om du redan har betalat aktiveras ditt abonnemang när anslutningen är tillbaka.",
+    "People who share a wallet also see the events set to that wallet.": "De som delar en plånbok ser även händelserna som är kopplade till den plånboken."
   }
 }

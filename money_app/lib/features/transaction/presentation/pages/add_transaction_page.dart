@@ -118,6 +118,9 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   Event? _event;
   bool _eventTouched = false;
 
+  /// Người dùng tự chọn ví; chế độ du lịch không đổi ví nữa.
+  bool _walletTouched = false;
+
   /// Ảnh đang có trên form. [id] null = vừa chọn, chưa lưu.
   List<({String? id, Future<Uint8List> bytes})> _photos = const [];
   final List<String> _removedPhotoIds = [];
@@ -290,20 +293,49 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         _event = sourceId == null ? active : events.where((e) => e.id == sourceId).firstOrNull;
         if (_event != null) _showDetails = true;
       });
+      _selectTravelWallet();
     } catch (e) {
       // Không gắn được sự kiện thì vẫn phải ghi được giao dịch.
       AppLog.error('Không đọc được sự kiện', e);
     }
   }
 
-  /// Sự kiện dùng được với ví đang chọn. Ví người khác chia sẻ thì không: sự kiện là của mình,
-  /// chủ ví không nhìn thấy nó.
+  /// Ghi mới lúc đang bật chế độ du lịch thì vào luôn ví của chuyến đi: để ở ví mặc định thì khoản đó lặng lẽ
+  /// đứng ngoài chuyến đi.
+  void _selectTravelWallet() {
+    final walletId = _event?.walletId;
+    if (walletId == null || _source != null || _walletTouched || _selectedWallet?.id == walletId) return;
+
+    final wallet =
+        _walletOptions(_walletCubit.state).where((w) => w.id == walletId).firstOrNull;
+    if (wallet != null) _selectWallet(wallet);
+  }
+
+  /// Sự kiện của ví dùng chung do chủ ví tạo ở máy khác, bản lưu trong máy có thể chưa có.
+  Future<void> _refreshEvents() async {
+    try {
+      final events = await sl<EventRepository>().getEvents();
+      if (mounted) setState(() => _events = events);
+    } catch (e) {
+      AppLog.info('Chưa tải lại được sự kiện: $e');
+    }
+  }
+
+  List<Event> get _eventOptions {
+    final now = DateTime.now();
+    final wallet = _selectedWallet;
+    return _events
+        .where((e) =>
+            (wallet == null || e.accepts(wallet)) &&
+            (!e.isFinished(now) || !e.isFinished(_selectedDate)))
+        .toList();
+  }
+
+  /// Sự kiện dùng được với ví đang chọn.
   Event? get _usableEvent {
     final wallet = _selectedWallet;
     final event = _event;
-    return event != null && wallet != null && !wallet.isShared && event.accepts(wallet.id)
-        ? event
-        : null;
+    return event != null && wallet != null && event.accepts(wallet) ? event : null;
   }
 
   /// Null = giữ nguyên trên server. Máy chưa tải được sự kiện cũ thì không được coi là đã bỏ.
@@ -313,15 +345,12 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   }
 
   Future<void> _pickEvent() async {
-    final now = DateTime.now();
-    final wallet = _selectedWallet;
     final picked = await showEventPicker(
       context,
-      events: _events
-          .where((e) => (wallet == null || e.accepts(wallet.id)) &&
-              (!e.isFinished(now) || !e.isFinished(_selectedDate)))
-          .toList(),
+      events: _eventOptions,
       selected: _event,
+      // Sự kiện mới tạo là của mình, không dùng được trong ví người khác.
+      allowCreate: !(_selectedWallet?.isShared ?? false),
     );
     if (picked == null || !mounted) return;
 
@@ -391,10 +420,13 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     return owned.usableIn(wallet, keep: _initialCategoryId);
   }
 
-  void _selectWallet(Wallet wallet) => setState(() {
-    _selectedWallet = wallet;
-    _dropUnusableCategory();
-  });
+  void _selectWallet(Wallet wallet) {
+    setState(() {
+      _selectedWallet = wallet;
+      _dropUnusableCategory();
+    });
+    if (wallet.isShared) _refreshEvents();
+  }
 
   void _dropUnusableCategory() {
     final category = _selectedCategory;
@@ -578,6 +610,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted && _selectedWallet == null) {
               _selectWallet(preferred);
+              _selectTravelWallet();
             }
           });
         }
@@ -820,7 +853,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           ],
         ),
       ),
-      if (!(_selectedWallet?.isShared ?? false)) ...[
+      if (!(_selectedWallet?.isShared ?? false) || event != null || _eventOptions.isNotEmpty) ...[
         const FormDivider(),
         FormFieldRow(
           icon: AppIcon.event,
@@ -922,6 +955,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     );
 
     if (picked == null) return;
+    _walletTouched = true;
     _selectWallet(picked);
   }
 

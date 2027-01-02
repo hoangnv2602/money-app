@@ -1,5 +1,6 @@
 using DDD.Abstractions;
 using DDD.Common;
+using DDD.Customers;
 using DDD.Events;
 using DDD.Exceptions;
 using DDD.Transactions;
@@ -85,6 +86,24 @@ public class EventServiceTests
         await Assert.ThrowsAsync<ForbiddenAccessException>(() => service.UpdateAsync(id, new UpdateEventRequest()));
         await Assert.ThrowsAsync<ForbiddenAccessException>(() => service.DeleteAsync(id));
         await _events.DidNotReceive().DeleteAsync(Arg.Any<Guid>());
+    }
+
+    [Fact]
+    public async Task Sự_kiện_của_ví_được_chia_sẻ_thì_xem_được_nhưng_không_sửa_xoá_được()
+    {
+        var mine = new Event { CustomerId = CustomerId, Name = "Của mình", StartDate = Start.AddDays(1) };
+        var trip = Arrange(Guid.NewGuid());
+        trip.WalletId = Guid.NewGuid();
+        trip.Customer = new Customer { FullName = "An" };
+        _events.GetByCustomerIdAsync(CustomerId).Returns([mine]);
+        _events.GetSharedWithAsync(CustomerId).Returns([trip]);
+        var service = CreateService();
+
+        Assert.Equal([("Của mình", null), ("Đà Nẵng", "An")],
+            (await service.GetMineAsync()).Select(e => (e.Name, e.OwnerName)));
+        Assert.Equal("An", (await service.GetByIdAsync(trip.Id))!.OwnerName);
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() => service.UpdateAsync(trip.Id, new UpdateEventRequest()));
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() => service.DeleteAsync(trip.Id));
     }
 
     [Fact]

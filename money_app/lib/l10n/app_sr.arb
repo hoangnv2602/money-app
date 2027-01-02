@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "Позивница послата на {email} више неће важити.",
   "invitedBy": "Позива вас {name} ({email})",
   "invitationCount": "На чекању: {count}",
+  "walletEventsShared": "Особе које деле новчаник виде и догађаје везане за тај новчаник.",
   "walletOfOwner": "Власник: {name}",
   "recordedBy": "додао/ла {name}",
   "recordedByMe": "Ви сте додали",

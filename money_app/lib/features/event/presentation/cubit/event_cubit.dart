@@ -35,7 +35,16 @@ class EventCubit extends SafeCubit<EventState> {
   }
 
   Future<void> _emitLoaded(List<Event> events) async =>
-      emit(EventLoaded(events, await _finance.eventTotals(events.map((e) => e.id))));
+      emit(EventLoaded(events, await totalsOf(_finance, events)));
+
+  static Future<Map<String, EventTotals>> totalsOf(FinanceService finance, List<Event> events) =>
+      finance.eventTotals(
+        events.map((e) => e.id),
+        sharedWallets: {
+          for (final event in events)
+            if (event.isShared) event.id: ?event.walletId,
+        },
+      );
 
   @override
   Future<void> close() async {

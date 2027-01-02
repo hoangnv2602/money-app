@@ -1807,6 +1807,7 @@
     "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Google Play 商品 ID 只能使用小写英文字母、数字、下划线和句点，最多 40 个字符。",
     "This Google Play product ID is already used by {0}.": "{0} 已在使用此 Google Play 商品 ID。",
     "This plan was bought through Google Play. Cancel it in Google Play.": "此套餐是通过 Google Play 购买的。请在 Google Play 中取消。",
-    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "无法向 Google Play 核实。如果您已付款，连接恢复后套餐就会开通。"
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "无法向 Google Play 核实。如果您已付款，连接恢复后套餐就会开通。",
+    "People who share a wallet also see the events set to that wallet.": "共用钱包的人也能看到与该钱包关联的活动。"
   }
 }

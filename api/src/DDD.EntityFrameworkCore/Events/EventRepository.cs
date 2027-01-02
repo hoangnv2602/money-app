@@ -22,13 +22,24 @@ public class EventRepository : IEventRepository
             .ThenByDescending(e => e.CreatedAt)
             .ToListAsync();
 
+    public async Task<IReadOnlyList<Event>> GetSharedWithAsync(Guid customerId) =>
+        await _context.Events
+            .Include(e => e.Customer)
+            .Where(e => e.CustomerId != customerId
+                && _context.WalletShares.Any(s =>
+                    s.WalletId == e.WalletId && s.CustomerId == customerId && s.AcceptedAt != null))
+            .ToListAsync();
+
     public async Task<IReadOnlyList<EventFlowRow>> GetFlowsAsync(Guid customerId)
     {
         var now = DateTime.UtcNow;
 
         return await _context.Transactions
             .Where(t => t.EventId != null
-                && t.Wallet!.CustomerId == customerId
+                && (t.Wallet!.CustomerId == customerId
+                    || (t.WalletId == t.Event!.WalletId
+                        && _context.WalletShares.Any(s =>
+                            s.WalletId == t.WalletId && s.CustomerId == customerId && s.AcceptedAt != null)))
                 && t.TransactionDate <= now
                 && (t.TransactionType == TransactionType.Income
                     || t.TransactionType == TransactionType.Debt

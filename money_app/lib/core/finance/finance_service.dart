@@ -285,15 +285,22 @@ class FinanceService {
   Future<List<DebtBalance>> debts() async =>
       FinanceCalculator.debts(rows: await _local.getRows(), now: _clock());
 
-  /// Đã thu/đã chi của từng sự kiện — xem [FinanceCalculator.eventTotals].
+  /// Đã thu/đã chi của từng sự kiện — xem [FinanceCalculator.eventTotals]. [sharedWallets]: id sự kiện của người
+  /// khác → ví được chia sẻ.
   Future<Map<String, Map<String, ({double income, double expense})>>> eventTotals(
-    Iterable<String> eventIds,
-  ) async {
+    Iterable<String> eventIds, {
+    Map<String, String> sharedWallets = const {},
+  }) async {
     final rows = await _local.getRows();
 
     return {
       for (final id in eventIds)
-        id: FinanceCalculator.eventTotals(rows: rows, eventId: id, now: _clock()).map(
+        id: FinanceCalculator.eventTotals(
+          rows: rows,
+          eventId: id,
+          sharedWalletId: sharedWallets[id],
+          now: _clock(),
+        ).map(
           (currency, t) => MapEntry(currency, (
             income: Money.fromStorage(t.income),
             expense: Money.fromStorage(t.expense),

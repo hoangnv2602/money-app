@@ -1807,6 +1807,7 @@
     "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "A Google Play-termékazonosító csak ékezet nélküli kisbetűt, számot, aláhúzást és pontot tartalmazhat, legfeljebb 40 karaktert.",
     "This Google Play product ID is already used by {0}.": "Ezt a Google Play-termékazonosítót már használja: {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Ezt a csomagot a Google Playen keresztül vásárolták. A Google Playen mondd le.",
-    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "A Google Play ellenőrzése nem sikerült. Ha már fizettél, a csomagod aktiválódik, amint helyreáll a kapcsolat."
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "A Google Play ellenőrzése nem sikerült. Ha már fizettél, a csomagod aktiválódik, amint helyreáll a kapcsolat.",
+    "People who share a wallet also see the events set to that wallet.": "Akik közösen használnak egy tárcát, az ahhoz rendelt eseményeket is látják."
   }
 }

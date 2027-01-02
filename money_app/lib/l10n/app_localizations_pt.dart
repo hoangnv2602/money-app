@@ -1998,6 +1998,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Quem compartilha uma carteira também vê os eventos vinculados a ela.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Carteira de $name';
   }

@@ -378,15 +378,19 @@ class FinanceCalculator {
   ///
   /// Khoản [TxnRow.excludeFromReport] vẫn tính: người dùng mở sự kiện để biết chuyến đi tốn
   /// bao nhiêu, kể cả phần họ không muốn thấy trong báo cáo tháng.
+  ///
+  /// [sharedWalletId] là ví của sự kiện do người khác chia sẻ: chỉ tính khoản trong ví đó.
   static Map<String, ({int income, int expense})> eventTotals({
     required Iterable<TxnRow> rows,
     required String eventId,
+    String? sharedWalletId,
     required DateTime now,
   }) {
     final result = <String, ({int income, int expense})>{};
 
     for (final row in rows) {
-      if (row.isDeleted || row.isShared || row.eventId != eventId) continue;
+      if (row.isDeleted || row.eventId != eventId) continue;
+      if (sharedWalletId == null ? row.isShared : row.walletId != sharedWalletId) continue;
       if (!TxnType.isRealCashFlow(row.type) || row.date.isAfter(now)) continue;
 
       final isIncome = TxnType.balanceSign(row.type) > 0;

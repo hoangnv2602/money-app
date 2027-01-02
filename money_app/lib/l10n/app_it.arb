@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "L'invito inviato a {email} non funzionerà più.",
   "invitedBy": "Invito da {name} ({email})",
   "invitationCount": "{count} in attesa",
+  "walletEventsShared": "Chi condivide un portafoglio vede anche gli eventi associati a quel portafoglio.",
   "walletOfOwner": "Di proprietà di {name}",
   "recordedBy": "di {name}",
   "recordedByMe": "Aggiunta da te",

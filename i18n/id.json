@@ -1807,6 +1807,7 @@
     "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "ID produk Google Play hanya boleh berisi huruf kecil, angka, garis bawah, dan titik, maksimal 40 karakter.",
     "This Google Play product ID is already used by {0}.": "ID produk Google Play ini sudah digunakan oleh {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Paket ini dibeli melalui Google Play. Batalkan di Google Play.",
-    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Pemeriksaan ke Google Play gagal. Jika Anda sudah membayar, paket akan aktif saat koneksi pulih."
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Pemeriksaan ke Google Play gagal. Jika Anda sudah membayar, paket akan aktif saat koneksi pulih.",
+    "People who share a wallet also see the events set to that wallet.": "Orang yang berbagi dompet juga melihat acara yang terkait dengan dompet itu."
   }
 }

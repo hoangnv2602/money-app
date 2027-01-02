@@ -1995,6 +1995,10 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'מי שמשתפים ארנק רואים גם את האירועים שמשויכים אליו.';
+
+  @override
   String walletOfOwner(String name) {
     return 'בבעלות $name';
   }

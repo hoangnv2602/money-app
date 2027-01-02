@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "ההזמנה שנשלחה אל {email} לא תפעל יותר.",
   "invitedBy": "הזמנה מאת {name} ({email})",
   "invitationCount": "ממתינות: {count}",
+  "walletEventsShared": "מי שמשתפים ארנק רואים גם את האירועים שמשויכים אליו.",
   "walletOfOwner": "בבעלות {name}",
   "recordedBy": "מאת {name}",
   "recordedByMe": "נוסף על ידך",

@@ -1929,6 +1929,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared => '共用钱包的人也能看到与该钱包关联的活动。';
+
+  @override
   String walletOfOwner(String name) {
     return '所有者：$name';
   }
@@ -5496,6 +5499,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String invitationCount(int count) {
     return '$count 個待處理';
   }
+
+  @override
+  String get walletEventsShared => '共用錢包的人也會看到與該錢包關聯的活動。';
 
   @override
   String walletOfOwner(String name) {

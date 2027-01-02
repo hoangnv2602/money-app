@@ -2009,6 +2009,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Wer eine Wallet mitnutzt, sieht auch die Events, die dieser Wallet zugeordnet sind.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Gehört $name';
   }

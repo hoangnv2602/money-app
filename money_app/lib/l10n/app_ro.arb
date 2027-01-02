@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "Invitația trimisă la {email} nu va mai funcționa.",
   "invitedBy": "Invitație de la {name} ({email})",
   "invitationCount": "În așteptare: {count}",
+  "walletEventsShared": "Persoanele care folosesc același portofel văd și evenimentele asociate acelui portofel.",
   "walletOfOwner": "Proprietar: {name}",
   "recordedBy": "de {name}",
   "recordedByMe": "Adăugat de tine",

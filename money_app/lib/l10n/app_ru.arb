@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "Приглашение, отправленное на {email}, перестанет действовать.",
   "invitedBy": "Приглашает {name} ({email})",
   "invitationCount": "Ожидают: {count}",
+  "walletEventsShared": "Те, кто пользуется общим кошельком, видят и события, привязанные к этому кошельку.",
   "walletOfOwner": "Владелец: {name}",
   "recordedBy": "автор: {name}",
   "recordedByMe": "Добавили вы",

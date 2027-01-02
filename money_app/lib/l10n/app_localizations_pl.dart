@@ -2022,6 +2022,10 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Osoby współdzielące portfel widzą też wydarzenia przypisane do tego portfela.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Właściciel: $name';
   }

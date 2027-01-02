@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "Η πρόσκληση που στάλθηκε στο {email} δεν θα ισχύει πια.",
   "invitedBy": "Πρόσκληση από {name} ({email})",
   "invitationCount": "{count} σε εκκρεμότητα",
+  "walletEventsShared": "Όσοι μοιράζονται ένα πορτοφόλι βλέπουν και τις εκδηλώσεις που έχουν οριστεί για αυτό.",
   "walletOfOwner": "Κάτοχος: {name}",
   "recordedBy": "από {name}",
   "recordedByMe": "Προστέθηκε από εσένα",

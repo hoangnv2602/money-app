@@ -1807,6 +1807,7 @@
     "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "ID produktu v Google Play může obsahovat jen malá písmena bez diakritiky, číslice, podtržítka a tečky, nejvýše 40 znaků.",
     "This Google Play product ID is already used by {0}.": "Toto ID produktu v Google Play už používá {0}.",
     "This plan was bought through Google Play. Cancel it in Google Play.": "Tento tarif byl zakoupen přes Google Play. Zrušte ho v Google Play.",
-    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Ověření v Google Play se nezdařilo. Pokud jste už zaplatili, tarif se aktivuje po obnovení spojení."
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Ověření v Google Play se nezdařilo. Pokud jste už zaplatili, tarif se aktivuje po obnovení spojení.",
+    "People who share a wallet also see the events set to that wallet.": "Lidé, kteří sdílejí peněženku, vidí i události k ní přiřazené."
   }
 }

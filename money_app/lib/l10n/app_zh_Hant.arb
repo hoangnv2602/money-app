@@ -556,6 +556,7 @@
   "cancelInvitationMessage": "寄給 {email} 的邀請將會失效。",
   "invitedBy": "由 {name}（{email}）邀請",
   "invitationCount": "{count} 個待處理",
+  "walletEventsShared": "共用錢包的人也會看到與該錢包關聯的活動。",
   "walletOfOwner": "擁有者：{name}",
   "recordedBy": "由 {name}",
   "recordedByMe": "由您新增",

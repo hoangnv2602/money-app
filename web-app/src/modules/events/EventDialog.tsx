@@ -115,6 +115,7 @@ export function EventDialog({ existing, onClose, onDeleted }: { existing?: Event
             )}
           </Field>
         )}
+        <p className="text-xs text-muted">{t("Ai dùng chung ví cũng thấy các sự kiện gắn với ví đó.", "People who share a wallet also see the events set to that wallet.")}</p>
       </FormLayout>
     </FormDialog>
   )

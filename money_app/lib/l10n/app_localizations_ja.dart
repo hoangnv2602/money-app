@@ -1949,6 +1949,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared => 'ウォレットを共有している人には、そのウォレットに設定したイベントも表示されます。';
+
+  @override
   String walletOfOwner(String name) {
     return 'オーナー：$name';
   }

@@ -826,6 +826,7 @@
   "@invitedBy": {"placeholders": {"name": {"type": "String"}, "email": {"type": "String"}}},
   "invitationCount": "{count} lời mời",
   "@invitationCount": {"placeholders": {"count": {"type": "int"}}},
+  "walletEventsShared": "Ai dùng chung ví cũng thấy các sự kiện gắn với ví đó.",
   "walletOfOwner": "Của {name}",
   "@walletOfOwner": {"placeholders": {"name": {"type": "String"}}},
   "recordedBy": "{name} ghi",

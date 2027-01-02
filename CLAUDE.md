@@ -131,8 +131,12 @@ báo cáo. Danh mục tắt ở một ví (`HiddenCategoryIds`) chỉ ẩn khi g
 ## Sự kiện
 
 `Event` chỉ có tên, ngày và ví; không lưu tổng, vì một chuyến đi có thể tiêu nhiều loại tiền nên tổng luôn tách theo
-loại tiền. Xoá sự kiện thì giao dịch vẫn còn, chỉ gỡ `EventId`. Sự kiện là của chủ ví: ghi vào ví người khác chia sẻ
-thì server lặng lẽ bỏ `EventId`, không báo lỗi, để lượt đồng bộ không bị kẹt.
+loại tiền. Xoá sự kiện thì giao dịch vẫn còn, chỉ gỡ `EventId`.
+
+Sự kiện gắn với một ví thì mọi người dùng chung ví đó đều thấy, ghi khoản vào được và bật được chế độ du lịch; chỉ chủ ví sửa, xoá.
+Sự kiện cho mọi ví (`WalletId` null) thì chỉ mình chủ thấy. `OwnerName` có giá trị là sự kiện của người khác, và tổng của nó chỉ tính
+khoản nằm trong đúng ví được chia sẻ. Gắn sự kiện không dùng được với ví thì server lặng lẽ bỏ `EventId`, không báo lỗi, để lượt
+đồng bộ không bị kẹt.
 
 ## Bán gói
 

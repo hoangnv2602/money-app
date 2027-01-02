@@ -68,15 +68,19 @@ class _Finance extends Fake implements FinanceService {
 }
 
 class _Travel extends Fake implements TravelModeCubit {
+  final Event? trip;
+
+  _Travel(this.trip);
+
   @override
-  Future<Event?> activeEvent() async => null;
+  Future<Event?> activeEvent() async => trip;
 }
 
 void main() {
   late _Transactions transactions;
   late _Rates rates;
 
-  Future<void> open(WidgetTester tester, List<Wallet> wallets) async {
+  Future<void> open(WidgetTester tester, List<Wallet> wallets, {Event? trip}) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     await initializeDateFormatting('vi');
@@ -88,7 +92,7 @@ void main() {
       ..registerSingleton<CategoryRepository>(_Categories())
       ..registerSingleton<TransactionRepository>(transactions)
       ..registerSingleton<ExchangeRateService>(rates)
-      ..registerSingleton<TravelModeCubit>(_Travel())
+      ..registerSingleton<TravelModeCubit>(_Travel(trip))
       ..registerSingleton<FinanceService>(_Finance())
       ..registerSingleton(DateFormatCubit(prefs))
       ..registerSingleton(MoneyFormatCubit(prefs));
@@ -126,6 +130,22 @@ void main() {
     expect(rates.asked, isEmpty);
     expect(transactions.created.single.walletId, 'EUR');
     expect(transactions.created.single.amount, 40);
+  });
+
+  testWidgets('đang đi chuyến của ví dùng chung thì ghi vào ví đó và vào chuyến đi', (tester) async {
+    const shared = Wallet(
+        id: 'chung', customerId: 'an', name: 'Ví chung', balance: 0, currency: 'VND', sharePermission: 2);
+    final trip = Event(
+        id: 'trip', name: 'Đà Lạt', startDate: DateTime(2026, 12, 1), walletId: 'chung', ownerName: 'An');
+
+    await open(tester, [wallet('VND', isDefault: true), shared], trip: trip);
+    await tester.enterText(find.byType(TextField), 'ăn uống 40k');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+
+    final created = transactions.created.single;
+    expect((created.walletId, created.eventId), ('chung', 'trip'));
   });
 
   testWidgets('không có ví euro thì chờ tỉ giá rồi mới lưu được', (tester) async {

@@ -26,7 +26,7 @@ public class Event
     /// <summary>Ngày cuối (bao gồm); null = chưa biết khi nào xong.</summary>
     public DateTime? EndDate { get; set; }
 
-    /// <summary>Chỉ gom giao dịch của ví này; null = mọi ví của mình.</summary>
+    /// <summary>Chỉ gom giao dịch của ví này, và ai dùng chung ví cũng thấy sự kiện; null = mọi ví của mình, chỉ mình thấy.</summary>
     public Guid? WalletId { get; set; }
     public Wallet? Wallet { get; set; }
 

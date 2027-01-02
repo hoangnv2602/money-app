@@ -19,6 +19,7 @@ public class TransactionSearchTests
 
     private readonly ITransactionRepository _transactions = Substitute.For<ITransactionRepository>();
     private readonly IWalletRepository _wallets = Substitute.For<IWalletRepository>();
+    private readonly IEventRepository _events = Substitute.For<IEventRepository>();
     private readonly IWalletShareRepository _shares = Substitute.For<IWalletShareRepository>();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
 
@@ -31,7 +32,7 @@ public class TransactionSearchTests
 
     private TransactionService CreateService() => new(
         _transactions, _wallets, Substitute.For<ICategoryRepository>(), _shares,
-        Substitute.For<ICustomerRepository>(), Substitute.For<IEventRepository>(),
+        Substitute.For<ICustomerRepository>(), _events,
         Substitute.For<IRecurringRuleRepository>(), new WalletActivityQueue(),
         new ResourceGuard(_currentUser, _wallets, _shares));
 
@@ -53,6 +54,24 @@ public class TransactionSearchTests
         Assert.True(totals.HasUncounted);
         Assert.Equal([("VND", 500m, 130m), ("USD", 0m, 40m)],
             totals.Totals.Select(t => (t.Currency, t.Income, t.Expense)));
+    }
+
+    /// <summary>Chủ ví có thể có khoản cùng sự kiện ở ví khác; người được chia sẻ chỉ thấy khoản trong ví đó.</summary>
+    [Fact]
+    public async Task Sự_kiện_của_người_khác_chỉ_tìm_trong_ví_được_chia_sẻ()
+    {
+        var (owner, walletId, eventId) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        _wallets.GetByIdAsync(walletId).Returns(new Wallet { Id = walletId, CustomerId = owner });
+        _events.GetByIdAsync(eventId).Returns(new Event { Id = eventId, CustomerId = owner, WalletId = walletId });
+        _transactions.GetSearchTotalsAsync(Arg.Any<TransactionSearchFilter>()).Returns([]);
+        var request = new SearchTransactionsRequest { EventId = eventId };
+
+        await Assert.ThrowsAsync<ForbiddenAccessException>(() => CreateService().GetSearchTotalsAsync(request));
+
+        _shares.GetPermissionAsync(walletId, CustomerId).Returns(WalletSharePermission.View);
+        await CreateService().GetSearchTotalsAsync(request);
+        await _transactions.Received(1).GetSearchTotalsAsync(Arg.Is<TransactionSearchFilter>(f =>
+            f.CustomerId == owner && f.WalletId == walletId && f.EventId == eventId));
     }
 
     [Fact]

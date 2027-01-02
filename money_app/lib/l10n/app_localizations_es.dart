@@ -2007,6 +2007,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Quienes comparten una billetera también ven los eventos asignados a ella.';
+
+  @override
   String walletOfOwner(String name) {
     return 'De $name';
   }

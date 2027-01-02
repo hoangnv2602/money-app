@@ -2018,6 +2018,10 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get walletEventsShared =>
+      'Ті, хто користується спільним гаманцем, бачать і події, прив’язані до цього гаманця.';
+
+  @override
   String walletOfOwner(String name) {
     return 'Власник: $name';
   }

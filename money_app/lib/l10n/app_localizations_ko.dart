@@ -1991,12 +1991,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recordedByMe => '내가 추가함';
 
   @override
-  String get recordedByMeLong => '내가 추가함';
-
-  @override
-  String recordedByLong(String name) {
-    return '추가한 사람: $name';
-  }
+  String get recorder => '추가한 사람';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

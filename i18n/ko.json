@@ -539,7 +539,7 @@
     "Owned by {0}": "소유자: {0}",
     "by {0}": "작성자: {0}",
     "Added by you": "내가 추가함",
-    "Added by {0}": "추가한 사람: {0}",
+    "Added by": "추가한 사람",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "{0} 지갑을 더 이상 볼 수 없습니다. 내가 추가한 거래는 {1}님의 지갑에 남습니다.",
     "Verify email": "이메일 인증",
     "Not verified": "인증 안 됨",

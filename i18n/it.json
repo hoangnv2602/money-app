@@ -539,7 +539,7 @@
     "Owned by {0}": "Di proprietà di {0}",
     "by {0}": "di {0}",
     "Added by you": "Aggiunta da te",
-    "Added by {0}": "Aggiunta da {0}",
+    "Added by": "Aggiunta da",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "Non vedrai più {0}. Le transazioni che hai aggiunto restano nel portafoglio di {1}.",
     "Verify email": "Verifica email",
     "Not verified": "Non verificata",

@@ -132,7 +132,7 @@ class TransactionCategoryCard extends StatelessWidget {
     return _Card(
       header: Row(
         children: [
-          _TypeIcon(first),
+          TransactionIcon(first),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -242,10 +242,11 @@ class _NetText extends StatelessWidget {
       );
 }
 
-class _TypeIcon extends StatelessWidget {
+class TransactionIcon extends StatelessWidget {
   final Transaction transaction;
+  final double size;
 
-  const _TypeIcon(this.transaction);
+  const TransactionIcon(this.transaction, {super.key, this.size = 40});
 
   static Color _colorOf(Transaction tx) {
     if (tx.categoryColor case final hex?) return parseCategoryColor(hex);
@@ -267,9 +268,10 @@ class _TypeIcon extends StatelessWidget {
         ? LeadingIconChip(
             icon: transaction.isTransfer ? Icons.swap_horiz : Icons.tune,
             color: color,
+            size: size,
             isRound: true,
           )
-        : CategoryIconTile(transaction.categoryIcon, color: color);
+        : CategoryIconTile(transaction.categoryIcon, color: color, size: size);
   }
 }
 
@@ -307,7 +309,7 @@ class TransactionRow extends StatelessWidget {
         child: Row(
           children: [
             if (leading case final leading?) ...[leading, const SizedBox(width: 10)],
-            if (showIcon) ...[_TypeIcon(tx), const SizedBox(width: 12)],
+            if (showIcon) ...[TransactionIcon(tx), const SizedBox(width: 12)],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

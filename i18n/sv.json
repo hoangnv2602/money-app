@@ -539,7 +539,7 @@
     "Owned by {0}": "Ägs av {0}",
     "by {0}": "av {0}",
     "Added by you": "Tillagd av dig",
-    "Added by {0}": "Tillagd av {0}",
+    "Added by": "Tillagd av",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "Du ser inte längre {0}. Transaktioner du lagt till finns kvar i plånboken som ägs av {1}.",
     "Verify email": "Verifiera e-post",
     "Not verified": "Inte verifierad",

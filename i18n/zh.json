@@ -539,7 +539,7 @@
     "Owned by {0}": "所有者：{0}",
     "by {0}": "由 {0}",
     "Added by you": "由您添加",
-    "Added by {0}": "由 {0} 添加",
+    "Added by": "添加人",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "您将无法再看到“{0}”。您添加的交易会保留在 {1} 的钱包中。",
     "Verify email": "验证邮箱",
     "Not verified": "未验证",

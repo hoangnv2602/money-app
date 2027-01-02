@@ -3571,17 +3571,11 @@ abstract class AppLocalizations {
   /// **'Bạn ghi'**
   String get recordedByMe;
 
-  /// No description provided for @recordedByMeLong.
+  /// No description provided for @recorder.
   ///
   /// In vi, this message translates to:
-  /// **'Người ghi: Bạn'**
-  String get recordedByMeLong;
-
-  /// No description provided for @recordedByLong.
-  ///
-  /// In vi, this message translates to:
-  /// **'Người ghi: {name}'**
-  String recordedByLong(String name);
+  /// **'Người ghi'**
+  String get recorder;
 
   /// No description provided for @leaveWalletMessage.
   ///

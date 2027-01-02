@@ -2033,12 +2033,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get recordedByMe => 'Siz eklediniz';
 
   @override
-  String get recordedByMeLong => 'Siz eklediniz';
-
-  @override
-  String recordedByLong(String name) {
-    return 'Ekleyen: $name';
-  }
+  String get recorder => 'Ekleyen';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

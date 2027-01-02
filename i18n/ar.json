@@ -539,7 +539,7 @@
     "Owned by {0}": "ملك {0}",
     "by {0}": "بواسطة {0}",
     "Added by you": "أضفتها أنت",
-    "Added by {0}": "أُضيفت بواسطة {0}",
+    "Added by": "أُضيفت بواسطة",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "لن تظهر لك {0} بعد الآن. المعاملات التي أضفتها تبقى في محفظة {1}.",
     "Verify email": "تأكيد البريد الإلكتروني",
     "Not verified": "غير مؤكَّد",

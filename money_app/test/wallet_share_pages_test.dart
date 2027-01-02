@@ -472,7 +472,8 @@ void main() {
         ),
       );
 
-      expect(find.text('Người ghi: Lan'), findsOneWidget);
+      expect(find.text('Người ghi'), findsOneWidget);
+      expect(find.text('Lan'), findsOneWidget);
       expect(find.text('Sửa'), findsNothing);
       expect(find.byIcon(Icons.delete_outline), findsNothing);
     });

@@ -539,7 +539,7 @@
     "Owned by {0}": "オーナー：{0}",
     "by {0}": "記録者：{0}",
     "Added by you": "追加者：あなた",
-    "Added by {0}": "追加者：{0}",
+    "Added by": "追加者",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "「{0}」は表示されなくなります。あなたが追加した取引は{1}さんのウォレットに残ります。",
     "Verify email": "メールアドレスを確認",
     "Not verified": "未確認",

@@ -2055,12 +2055,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get recordedByMe => 'Adăugat de tine';
 
   @override
-  String get recordedByMeLong => 'Adăugat de tine';
-
-  @override
-  String recordedByLong(String name) {
-    return 'Adăugat de $name';
-  }
+  String get recorder => 'Adăugat de';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

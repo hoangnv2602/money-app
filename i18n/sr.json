@@ -539,7 +539,7 @@
     "Owned by {0}": "Власник: {0}",
     "by {0}": "додао/ла {0}",
     "Added by you": "Ви сте додали",
-    "Added by {0}": "Додао/ла {0}",
+    "Added by": "Додао/ла",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "Више нећете видети {0}. Трансакције које сте додали остају у новчанику чији је власник {1}.",
     "Verify email": "Потврди имејл",
     "Not verified": "Није потврђено",

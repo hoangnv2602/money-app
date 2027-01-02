@@ -539,7 +539,7 @@
     "Owned by {0}": "Van {0}",
     "by {0}": "door {0}",
     "Added by you": "Door jou toegevoegd",
-    "Added by {0}": "Toegevoegd door {0}",
+    "Added by": "Toegevoegd door",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "Je ziet {0} dan niet meer. Transacties die je hebt toegevoegd, blijven in de portemonnee van {1}.",
     "Verify email": "E-mail verifiëren",
     "Not verified": "Niet geverifieerd",

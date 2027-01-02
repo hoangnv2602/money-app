@@ -2069,12 +2069,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get recordedByMe => 'Pridali ste vy';
 
   @override
-  String get recordedByMeLong => 'Pridali ste vy';
-
-  @override
-  String recordedByLong(String name) {
-    return 'Pridané používateľom $name';
-  }
+  String get recorder => 'Pridal(a)';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

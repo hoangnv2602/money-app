@@ -539,7 +539,7 @@
     "Owned by {0}": "Propietat de {0}",
     "by {0}": "per {0}",
     "Added by you": "Afegida per tu",
-    "Added by {0}": "Afegida per {0}",
+    "Added by": "Afegida per",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "Ja no veuràs {0}. Les transaccions que has afegit es queden a la cartera de {1}.",
     "Verify email": "Verifica el correu",
     "Not verified": "No verificat",

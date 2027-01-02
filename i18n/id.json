@@ -539,7 +539,7 @@
     "Owned by {0}": "Milik {0}",
     "by {0}": "oleh {0}",
     "Added by you": "Ditambahkan oleh Anda",
-    "Added by {0}": "Ditambahkan oleh {0}",
+    "Added by": "Ditambahkan oleh",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "Anda tidak akan melihat {0} lagi. Transaksi yang Anda tambahkan tetap ada di dompet {1}.",
     "Verify email": "Verifikasi email",
     "Not verified": "Belum diverifikasi",

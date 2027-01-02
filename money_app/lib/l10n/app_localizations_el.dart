@@ -2055,12 +2055,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get recordedByMe => 'Προστέθηκε από εσένα';
 
   @override
-  String get recordedByMeLong => 'Προστέθηκε από εσένα';
-
-  @override
-  String recordedByLong(String name) {
-    return 'Προστέθηκε από $name';
-  }
+  String get recorder => 'Προστέθηκε από';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

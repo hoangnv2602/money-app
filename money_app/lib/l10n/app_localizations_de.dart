@@ -2052,12 +2052,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get recordedByMe => 'Von dir hinzugefügt';
 
   @override
-  String get recordedByMeLong => 'Von dir hinzugefügt';
-
-  @override
-  String recordedByLong(String name) {
-    return 'Hinzugefügt von $name';
-  }
+  String get recorder => 'Hinzugefügt von';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

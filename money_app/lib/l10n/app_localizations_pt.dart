@@ -2043,12 +2043,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recordedByMe => 'Adicionada por você';
 
   @override
-  String get recordedByMeLong => 'Adicionada por você';
-
-  @override
-  String recordedByLong(String name) {
-    return 'Adicionada por $name';
-  }
+  String get recorder => 'Adicionada por';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

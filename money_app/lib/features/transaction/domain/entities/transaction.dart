@@ -291,22 +291,28 @@ class Transaction extends Equatable {
   /// nhận về thì từ đâu. Có tiền tố "Đến"/"Từ" vì ở chế độ xem gộp mọi ví, dòng nhỏ còn
   /// kèm cả tên ví của chính giao dịch — hai tên ví cạnh nhau mà không nói rõ cái nào
   /// là cái nào thì đọc không ra.
+  /// Điều người dùng tự ghi; null khi nó chỉ lặp lại [title].
+  String? get noteText {
+    final own = note?.trim() ?? '';
+    final text = own.isNotEmpty || isTransfer ? own : description.trim();
+    return text.isEmpty || (!isTransfer && text == title) ? null : text;
+  }
+
   String? get subtitle {
     if (isTransfer) {
       final counter = counterWalletName?.trim();
       final parts = [
         if (counter != null && counter.isNotEmpty)
           type == TransactionType.transferOut ? appText.transferTo(counter) : appText.transferFrom(counter),
-        if (note?.trim().isNotEmpty ?? false) note!.trim(),
+        ?noteText,
       ];
 
       return parts.isEmpty ? null : parts.join(' • ');
     }
 
-    final text = (note?.trim().isNotEmpty ?? false) ? note!.trim() : description.trim();
     final parts = [
       if (type.isDebt) ?counterparty,
-      if (text.isNotEmpty && text != title) text,
+      ?noteText,
     ];
 
     return parts.isEmpty ? null : parts.join(' • ');

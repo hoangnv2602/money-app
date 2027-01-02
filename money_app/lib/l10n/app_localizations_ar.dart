@@ -2081,12 +2081,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recordedByMe => 'أضفتها أنت';
 
   @override
-  String get recordedByMeLong => 'أضفتها أنت';
-
-  @override
-  String recordedByLong(String name) {
-    return 'أُضيفت بواسطة $name';
-  }
+  String get recorder => 'أُضيفت بواسطة';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

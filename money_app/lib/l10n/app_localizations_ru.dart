@@ -2063,12 +2063,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recordedByMe => 'Добавили вы';
 
   @override
-  String get recordedByMeLong => 'Добавили вы';
-
-  @override
-  String recordedByLong(String name) {
-    return 'Кто добавил: $name';
-  }
+  String get recorder => 'Кто добавил';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

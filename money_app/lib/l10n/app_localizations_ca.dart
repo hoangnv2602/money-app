@@ -2052,12 +2052,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get recordedByMe => 'Afegida per tu';
 
   @override
-  String get recordedByMeLong => 'Afegida per tu';
-
-  @override
-  String recordedByLong(String name) {
-    return 'Afegida per $name';
-  }
+  String get recorder => 'Afegida per';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

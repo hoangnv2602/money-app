@@ -2013,12 +2013,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get recordedByMe => 'เพิ่มโดยคุณ';
 
   @override
-  String get recordedByMeLong => 'เพิ่มโดยคุณ';
-
-  @override
-  String recordedByLong(String name) {
-    return 'เพิ่มโดย $name';
-  }
+  String get recorder => 'เพิ่มโดย';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

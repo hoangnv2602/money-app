@@ -2032,12 +2032,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordedByMe => 'Added by you';
 
   @override
-  String get recordedByMeLong => 'Added by you';
-
-  @override
-  String recordedByLong(String name) {
-    return 'Added by $name';
-  }
+  String get recorder => 'Added by';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

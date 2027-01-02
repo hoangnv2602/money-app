@@ -1972,12 +1972,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recordedByMe => '由您添加';
 
   @override
-  String get recordedByMeLong => '由您添加';
-
-  @override
-  String recordedByLong(String name) {
-    return '由 $name 添加';
-  }
+  String get recorder => '添加人';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {
@@ -5508,12 +5503,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get recordedByMe => '由您新增';
 
   @override
-  String get recordedByMeLong => '由您新增';
-
-  @override
-  String recordedByLong(String name) {
-    return '由 $name 新增';
-  }
+  String get recorder => '新增者';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

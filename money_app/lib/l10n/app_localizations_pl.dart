@@ -2065,12 +2065,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get recordedByMe => 'Dodane przez Ciebie';
 
   @override
-  String get recordedByMeLong => 'Dodane przez Ciebie';
-
-  @override
-  String recordedByLong(String name) {
-    return 'Dodane przez: $name';
-  }
+  String get recorder => 'Dodane przez';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

@@ -2050,12 +2050,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recordedByMe => 'Agregado por ti';
 
   @override
-  String get recordedByMeLong => 'Agregado por ti';
-
-  @override
-  String recordedByLong(String name) {
-    return 'Agregado por $name';
-  }
+  String get recorder => 'Agregado por';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

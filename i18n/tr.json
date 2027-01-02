@@ -539,7 +539,7 @@
     "Owned by {0}": "Sahibi: {0}",
     "by {0}": "ekleyen: {0}",
     "Added by you": "Siz eklediniz",
-    "Added by {0}": "Ekleyen: {0}",
+    "Added by": "Ekleyen",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "{0} cüzdanını artık görmeyeceksiniz. Eklediğiniz işlemler cüzdanda kalır (sahibi: {1}).",
     "Verify email": "E-postayı doğrula",
     "Not verified": "Doğrulanmadı",

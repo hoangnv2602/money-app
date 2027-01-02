@@ -2048,12 +2048,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get recordedByMe => 'Door jou toegevoegd';
 
   @override
-  String get recordedByMeLong => 'Door jou toegevoegd';
-
-  @override
-  String recordedByLong(String name) {
-    return 'Toegevoegd door $name';
-  }
+  String get recorder => 'Toegevoegd door';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

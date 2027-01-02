@@ -15,9 +15,11 @@ import '../../domain/repositories/transaction_photo_repository.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../widgets/duplicate_sheet.dart';
 import '../widgets/photo_widgets.dart';
+import '../widgets/transaction_day_card.dart';
 import 'add_transaction_page.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/money_text.dart';
 
 /// Chi tiết một giao dịch: xem, sửa, sao chép, xoá.
@@ -116,9 +118,18 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
         padding: const EdgeInsets.all(16),
         children: [
           _buildSummaryCard(),
+          const SizedBox(height: 12),
+          _buildInfoCard(l10n),
+          for (final note in [
+            if (_transaction.excludeFromReport) l10n.excludeFromReport,
+            if (!_transaction.canEdit) l10n.readOnlyTransactionNote,
+          ]) ...[
+            const SizedBox(height: 12),
+            FormNote(text: note),
+          ],
           // Chuyển tiền trong ví người khác: không sao chép được, cũng không xoá được.
           if (_transaction.canEdit || !_transaction.isTransfer) ...[
-            const SizedBox(height: 24),
+            const SizedBox(height: 12),
             _buildActions(l10n),
           ],
         ],
@@ -137,43 +148,27 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
         DateFormat('EEEE, d MMMM y', Localizations.localeOf(context).languageCode);
 
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: AppTheme.cardDecoration,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  _transaction.isTransfer ? Icons.swap_horiz : Icons.receipt_long,
-                  color: AppTheme.primaryColor,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  _transaction.title,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-              ),
-            ],
+          TransactionIcon(_transaction, size: 56),
+          const SizedBox(height: 10),
+          Text(
+            _transaction.title,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              color: AppTheme.textPrimary,
+            ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 4),
           MoneyText(
             amount,
             style: TextStyle(
-              fontSize: 34,
+              fontSize: 28,
               fontWeight: FontWeight.bold,
               // Chuyển tiền và điều chỉnh số dư để màu trung tính: không phải khoản thu hay chi.
               color: _transaction.isTransfer || _transaction.isAdjustment
@@ -181,79 +176,50 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
                   : (isOutgoing ? AppTheme.errorColor : AppTheme.successColor),
             ),
           ),
-          const SizedBox(height: 16),
-          const Divider(height: 1),
-          const SizedBox(height: 16),
-          _buildInfoRow(
-            Icons.calendar_today_outlined,
+          const SizedBox(height: 4),
+          Text(
             dateFormat.format(_transaction.transactionDate),
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
           ),
-          if (_transaction.walletName != null) ...[
-            const SizedBox(height: 12),
-            _buildInfoRow(
-              Icons.account_balance_wallet_outlined,
-              _transaction.walletName!,
-            ),
-          ],
-          if (_transaction.subtitle != null) ...[
-            const SizedBox(height: 12),
-            _buildInfoRow(Icons.notes, _transaction.subtitle!),
-          ],
-          if (_transaction.dueDate case final due?) ...[
-            const SizedBox(height: 12),
-            _buildInfoRow(
-              Icons.event_outlined,
-              AppLocalizations.of(context)!.debtDueOn(AppDateFormat.date(due)),
-            ),
-          ],
-          if (_eventName case final name?) ...[
-            const SizedBox(height: 12),
-            _buildInfoRow(Icons.luggage_outlined, name),
-          ],
-          if (_photos.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            PhotoStrip(photos: _photos),
-            const SizedBox(height: 4),
-          ],
-          if (_transaction.excludeFromReport) ...[
-            const SizedBox(height: 12),
-            _buildInfoRow(
-              Icons.visibility_off_outlined,
-              AppLocalizations.of(context)!.excludeFromReport,
-            ),
-          ],
-          const SizedBox(height: 12),
-          _buildInfoRow(
-            Icons.person_outline,
-            switch (_transaction.createdByName) {
-              final name? => AppLocalizations.of(context)!.recordedByLong(name),
-              null => AppLocalizations.of(context)!.recordedByMeLong,
-            },
-          ),
-          if (!_transaction.canEdit) ...[
-            const SizedBox(height: 12),
-            _buildInfoRow(
-              Icons.lock_outline,
-              AppLocalizations.of(context)!.readOnlyTransactionNote,
-            ),
-          ],
         ],
       ),
     );
   }
 
-  Widget _buildInfoRow(IconData icon, String text) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildInfoCard(AppLocalizations l10n) {
+    final tx = _transaction;
+    final isOut = tx.type == TransactionType.transferOut;
+    const wallet = Icons.account_balance_wallet_outlined;
+
+    final rows = [
+      for (final (icon, label, value) in [
+        if (tx.isTransfer) ...[
+          (wallet, l10n.fromWallet, isOut ? tx.walletName : tx.counterWalletName),
+          (wallet, l10n.toWallet, isOut ? tx.counterWalletName : tx.walletName),
+        ] else
+          (wallet, l10n.walletLabel, tx.walletName),
+        if (tx.type.isDebt) (Icons.handshake_outlined, l10n.debtPerson, tx.counterparty),
+        if (tx.dueDate case final due?)
+          (Icons.event_outlined, l10n.debtDueDate, AppDateFormat.date(due)),
+        (Icons.edit_note_outlined, l10n.note, tx.noteText),
+        (Icons.luggage_outlined, l10n.events, _eventName),
+        (Icons.person_outline, l10n.recorder, tx.createdByName ?? l10n.byMemberMe),
+      ])
+        if (value?.trim() case final value? when value.isNotEmpty)
+          FormFieldRow(icon: icon, label: label, value: value, maxLines: null),
+    ];
+
+    return FormCard(
       children: [
-        Icon(icon, size: 20, color: AppTheme.textSecondary),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            text,
-            style: TextStyle(fontSize: 15, color: AppTheme.textPrimary),
-          ),
-        ),
+        for (final (index, row) in rows.indexed) ...[
+          if (index > 0) const FormDivider(),
+          row,
+        ],
+        if (_photos.isNotEmpty) ...[
+          const FormDivider(),
+          Padding(padding: const EdgeInsets.all(16), child: PhotoStrip(photos: _photos)),
+        ],
       ],
     );
   }

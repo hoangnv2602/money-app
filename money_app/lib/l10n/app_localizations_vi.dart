@@ -1959,12 +1959,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get recordedByMe => 'Bạn ghi';
 
   @override
-  String get recordedByMeLong => 'Người ghi: Bạn';
-
-  @override
-  String recordedByLong(String name) {
-    return 'Người ghi: $name';
-  }
+  String get recorder => 'Người ghi';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

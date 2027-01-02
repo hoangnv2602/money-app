@@ -2044,12 +2044,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get recordedByMe => 'Te adtad hozzá';
 
   @override
-  String get recordedByMeLong => 'Te adtad hozzá';
-
-  @override
-  String recordedByLong(String name) {
-    return 'Hozzáadta: $name';
-  }
+  String get recorder => 'Hozzáadta';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

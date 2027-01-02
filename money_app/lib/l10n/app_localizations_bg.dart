@@ -2041,12 +2041,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get recordedByMe => 'Добавено от вас';
 
   @override
-  String get recordedByMeLong => 'Добавено от вас';
-
-  @override
-  String recordedByLong(String name) {
-    return 'Добавено от $name';
-  }
+  String get recorder => 'Добавено от';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

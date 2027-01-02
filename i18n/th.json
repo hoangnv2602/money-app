@@ -539,7 +539,7 @@
     "Owned by {0}": "เจ้าของ: {0}",
     "by {0}": "โดย {0}",
     "Added by you": "เพิ่มโดยคุณ",
-    "Added by {0}": "เพิ่มโดย {0}",
+    "Added by": "เพิ่มโดย",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "คุณจะไม่เห็น {0} อีก รายการที่คุณเพิ่มไว้จะยังอยู่ในกระเป๋าของ {1}",
     "Verify email": "ยืนยันอีเมล",
     "Not verified": "ยังไม่ยืนยัน",

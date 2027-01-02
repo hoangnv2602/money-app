@@ -94,6 +94,9 @@ class FormFieldRow extends StatelessWidget {
 
   /// Chưa chọn gì: [value] là lời nhắc nên hiện màu nhạt.
   final bool isEmpty;
+
+  /// Null = hiện trọn, dùng khi chỉ xem.
+  final int? maxLines;
   final VoidCallback? onTap;
 
   /// Có thì hiện nút xoá giá trị, trừ khi [isEmpty].
@@ -111,6 +114,7 @@ class FormFieldRow extends StatelessWidget {
     required this.value,
     this.valueColor,
     this.isEmpty = false,
+    this.maxLines = 1,
     this.onTap,
     this.onClear,
     this.trailing,
@@ -135,8 +139,8 @@ class FormFieldRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: maxLines,
+                    overflow: maxLines == null ? null : TextOverflow.ellipsis,
                     style: _valueStyle.copyWith(
                       color: valueColor ?? (isEmpty ? AppTheme.textSecondary : null),
                       fontWeight: isEmpty ? FontWeight.normal : null,

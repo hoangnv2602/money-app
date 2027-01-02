@@ -1991,12 +1991,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recordedByMe => '追加者：あなた';
 
   @override
-  String get recordedByMeLong => '追加者：あなた';
-
-  @override
-  String recordedByLong(String name) {
-    return '追加者：$name';
-  }
+  String get recorder => '追加者';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

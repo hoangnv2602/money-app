@@ -539,7 +539,7 @@
     "Owned by {0}": "Vlastník: {0}",
     "by {0}": "přidáno uživatelem {0}",
     "Added by you": "Přidali jste vy",
-    "Added by {0}": "Přidáno uživatelem {0}",
+    "Added by": "Přidal(a)",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "Peněženku {0} už neuvidíte. Vámi přidané transakce zůstanou v peněžence uživatele {1}.",
     "Verify email": "Ověřit e-mail",
     "Not verified": "Neověřeno",

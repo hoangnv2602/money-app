@@ -2033,12 +2033,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get recordedByMe => 'Ditambahkan oleh Anda';
 
   @override
-  String get recordedByMeLong => 'Ditambahkan oleh Anda';
-
-  @override
-  String recordedByLong(String name) {
-    return 'Ditambahkan oleh $name';
-  }
+  String get recorder => 'Ditambahkan oleh';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

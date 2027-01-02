@@ -2040,12 +2040,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get recordedByMe => 'Tillagd av dig';
 
   @override
-  String get recordedByMeLong => 'Tillagd av dig';
-
-  @override
-  String recordedByLong(String name) {
-    return 'Tillagd av $name';
-  }
+  String get recorder => 'Tillagd av';
 
   @override
   String leaveWalletMessage(String wallet, String owner) {

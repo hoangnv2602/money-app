@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -102,6 +104,17 @@ class _FakeWalletRepository implements WalletRepository {
       throw UnimplementedError();
   @override
   Future<void> deleteWallet(String id) => throw UnimplementedError();
+}
+
+/// Ví thứ hai chỉ hiện ra sau lượt đồng bộ kế tiếp.
+class _GrowingWalletRepository extends _FakeWalletRepository {
+  bool synced = false;
+
+  @override
+  Future<List<Wallet>> getWallets({String? customerId, bool forceRefresh = false}) async => [
+        ...await super.getWallets(),
+        if (synced) const Wallet(id: 'w2', customerId: 'c1', name: 'Ví về sau', balance: 5),
+      ];
 }
 
 void main() {
@@ -385,12 +398,12 @@ void main() {
 
   /// Ví nhớ từ lần trước có thể đã bị xoá, hoặc thuộc tài khoản khác vừa đăng nhập.
   /// Không đối chiếu thì màn hình lọc theo một ví không tồn tại và rỗng mãi mãi.
-  testWidgets('ví đã nhớ mà không còn thì quay về tất cả ví', (tester) async {
+  testWidgets('ví đã nhớ chưa có trong máy thì tạm hiện tất cả ví, có rồi thì quay lại', (tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await sl.reset();
-    SharedPreferences.setMockInitialValues({'last_selected_wallet_id': 'vi-da-xoa'});
+    SharedPreferences.setMockInitialValues({'last_selected_wallet_id': 'w2'});
     sl.registerSingletonAsync<SharedPreferences>(SharedPreferences.getInstance);
     await sl.isReady<SharedPreferences>();
     sl.registerLazySingleton<LastWalletStore>(
@@ -404,7 +417,12 @@ void main() {
     sl.registerFactory<TransactionCubit>(
       () => TransactionCubit(_FakeTransactionRepository()),
     );
-    sl.registerFactory<WalletCubit>(() => WalletCubit(_FakeWalletRepository()));
+    final repository = _GrowingWalletRepository();
+    final changes = StreamController<void>.broadcast();
+    addTearDown(changes.close);
+    sl.registerFactory<WalletCubit>(
+      () => WalletCubit(repository, localChanges: changes.stream),
+    );
     sl.registerSingleton<WeekStartCubit>(WeekStartCubit(sl<SharedPreferences>()));
     sl.registerSingleton<OverviewDisplayModeCubit>(OverviewDisplayModeCubit(sl<SharedPreferences>()));
     sl.registerSingleton<MoneyFormatCubit>(MoneyFormatCubit(sl<SharedPreferences>()));
@@ -419,7 +437,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Tất cả ví'), findsOneWidget);
-    expect(sl<LastWalletStore>().read(), isNull, reason: 'xoá luôn lựa chọn hỏng');
+    expect(sl<LastWalletStore>().read(), 'w2', reason: 'app không tự quên ví người dùng chọn');
+
+    repository.synced = true;
+    changes.add(null);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tất cả ví'), findsNothing);
+    expect(find.text('Ví về sau'), findsWidgets);
   });
 
   /// Số tab tháng cắt theo giao dịch cũ nhất. Dựng sẵn ba năm rồi để người dùng vuốt

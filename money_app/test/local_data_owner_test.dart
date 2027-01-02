@@ -39,6 +39,35 @@ void main() {
     expect(lastWallet.read(), isNull);
   });
 
+  test('đăng nhập tài khoản khác rồi quay lại thì vẫn thấy ví mình đã chọn', () async {
+    await owner.claim('a');
+    await lastWallet.write('w-1');
+    await owner.claim('b');
+    await lastWallet.write('w-2');
+
+    await owner.claim('a');
+    expect(lastWallet.read(), 'w-1');
+    await owner.claim('b');
+    expect(lastWallet.read(), 'w-2');
+  });
+
+  test('ví bản cũ đã nhớ vẫn còn sau khi nâng cấp, và chọn Tất cả ví thì bỏ hẳn', () async {
+    await prefs.setString('last_selected_wallet_id', 'w-1');
+    await owner.adopt('a');
+    expect(lastWallet.read(), 'w-1');
+
+    await lastWallet.write(null);
+    expect(lastWallet.read(), isNull);
+  });
+
+  test('xoá tài khoản thì quên luôn ví đã chọn', () async {
+    await owner.claim('a');
+    await lastWallet.write('w-1');
+    await owner.wipe();
+    await owner.claim('a');
+    expect(lastWallet.read(), isNull);
+  });
+
   test('đúng người đó đăng nhập lại thì giữ nguyên, kể cả thứ chưa gửi lên', () async {
     await owner.claim('a');
     await addWallet();

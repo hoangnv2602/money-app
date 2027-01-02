@@ -148,8 +148,11 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// null = đang xem gộp mọi ví.
   ///
   /// Khởi tạo từ ví xem gần nhất; ví đó có thể đã bị xoá nên còn phải đối chiếu với
-  /// danh sách ví thật (xem [_dropSelectionIfWalletGone]).
+  /// danh sách ví thật (xem [_matchSelectionToWallets]).
   String? _selectedWalletId;
+
+  /// Ví người dùng đã chọn nhưng chưa thấy trong danh sách.
+  String? _missingWalletId;
 
   final _lastWallet = sl<LastWalletStore>();
 
@@ -402,7 +405,15 @@ class _TransactionListPageState extends State<TransactionListPage>
     _loadTransactions();
   }
 
+  /// Người dùng tự chọn ví. Chỉ đường này mới được đổi ví đã nhớ.
   void _selectWallet(String? walletId) {
+    _missingWalletId = null;
+    // Sổ mở từ thông báo chỉ để xem một ví, đổi ví ở đó không đụng tới sổ chính.
+    if (widget.initialWalletId == null) _lastWallet.write(walletId);
+    _showWallet(walletId);
+  }
+
+  void _showWallet(String? walletId) {
     _selectedWalletId = walletId;
 
     // Về kỳ đang diễn ra: đứng ở "3 tháng trước" của ví cũ rồi đổi sang ví khác mà giữ
@@ -412,7 +423,6 @@ class _TransactionListPageState extends State<TransactionListPage>
     _periodIndex = _periodMode == PeriodMode.custom ? 0 : _kCurrent;
     _rebuildTabs(_periodCount);
 
-    _lastWallet.write(walletId);
     _loadBalances();
     _loadTransactions(refreshWallets: true);
   }
@@ -421,12 +431,20 @@ class _TransactionListPageState extends State<TransactionListPage>
   ///
   /// Không đối chiếu thì màn hình lọc theo một ví không tồn tại và hiện danh sách rỗng
   /// mãi mãi, mà người dùng không hiểu vì sao.
-  void _dropSelectionIfWalletGone(List<Wallet> wallets) {
-    if (_selectedWalletId == null || wallets.isEmpty) return;
-    if (wallets.any((w) => w.id == _selectedWalletId)) return;
+  ///
+  /// Chỉ tạm hiện mọi ví chứ không quên ví đã chọn: danh sách có thể mới tải về một phần, ví hiện
+  /// ra thì quay lại đúng ví đó.
+  void _matchSelectionToWallets(List<Wallet> wallets) {
+    if (wallets.isEmpty) return;
+    final wanted = _selectedWalletId ?? _missingWalletId;
+    final found = wallets.any((w) => w.id == wanted);
+    if (wanted == null || found == (_selectedWalletId != null)) return;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _selectWallet(null);
+      // Giữa lúc chờ người dùng có thể đã tự chọn ví khác.
+      if (!mounted || wanted != (_selectedWalletId ?? _missingWalletId)) return;
+      _missingWalletId = found ? null : wanted;
+      _showWallet(found ? wanted : null);
     });
   }
 
@@ -1383,7 +1401,7 @@ class _TransactionListPageState extends State<TransactionListPage>
         // Gồm cả ví đã lưu trữ: danh sách bên dưới và số dư cuối kỳ cũng gồm chúng.
         final wallets = state is WalletLoaded ? state.ownWallets : <Wallet>[];
         final everyWallet = state is WalletLoaded ? state.allWallets : <Wallet>[];
-        _dropSelectionIfWalletGone(everyWallet);
+        _matchSelectionToWallets(everyWallet);
 
         final selected = _selectedWalletId == null
             ? null

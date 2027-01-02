@@ -22,7 +22,8 @@ class LocalDataOwner {
   /// Gọi khi vừa đăng nhập: dữ liệu không chắc là của [customerId] thì xoá trước đã.
   Future<void> claim(String customerId) async {
     if (_prefs.getString(StorageKeys.localDataOwner) == customerId) return;
-    await wipe();
+    await _lastWallet.release();
+    await _clear();
     await _prefs.setString(StorageKeys.localDataOwner, customerId);
   }
 
@@ -37,12 +38,16 @@ class LocalDataOwner {
   /// Xoá mọi thứ thuộc về tài khoản: dữ liệu, hàng đợi gửi lên và mốc đồng bộ.
   /// Cài đặt hiển thị (ngôn ngữ, giao diện...) là của máy nên giữ lại.
   Future<void> wipe() async {
+    await _lastWallet.write(null);
+    await _clear();
+  }
+
+  Future<void> _clear() async {
     await _database.transaction(() async {
       for (final table in _database.allTables) {
         await _database.delete(table).go();
       }
     });
-    await _lastWallet.write(null);
     await _prefs.remove(StorageKeys.localDataOwner);
     await onWiped?.call();
   }

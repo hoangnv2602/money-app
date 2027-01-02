@@ -315,122 +315,134 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
       // Bàn phím hệ thống đẩy bảng lên, không thì nó che mất nút Lưu.
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SheetHeader(l10n.quickEntry, padding: EdgeInsets.zero),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _controller,
-                autofocus: true,
-                maxLength: 200,
-                textInputAction: TextInputAction.done,
-                onChanged: (_) {
-                  setState(() {});
-                  _ensureRate();
-                },
-                onSubmitted: (_) => _save(),
-                decoration: InputDecoration(
-                  hintText: l10n.quickEntryHint,
-                  counterText: '',
-                  prefixIcon: const Icon(Icons.bolt_outlined),
-                ),
-              ),
-              const SizedBox(height: 12),
-              if (!hasText)
-                Text(
-                  l10n.quickEntryExamples,
-                  style: TextStyle(fontSize: 13, height: 1.5, color: AppTheme.textSecondary),
-                )
-              else ...[
-                Center(
-                  child: entry.amount > 0
-                      ? MoneyText(
-                          amount == null
-                              ? AppMoneyFormat.currency(entry.amount, from ?? '')
-                              : AppMoneyFormat.currency(amount, wallet?.currency ?? ''),
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.textPrimary,
-                          ),
-                        )
-                      : Text(
-                          l10n.quickEntryNoAmount,
-                          style: TextStyle(color: AppTheme.textSecondary),
-                        ),
-                ),
-                if (from != null && entry.amount > 0) ...[
-                  const SizedBox(height: 4),
-                  if (amount != null)
-                    Text(
-                      l10n.convertedFromNote(AppMoneyFormat.currency(entry.amount, from)),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-                    )
-                  else if (rateError != null) ...[
-                    Text(
-                      rateError,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: AppTheme.errorColor),
-                    ),
-                    Center(child: TextButton(onPressed: _retryRate, child: Text(l10n.retry))),
-                  ] else
-                    const Center(
-                      child: SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+        // Nút nằm ngoài phần cuộn: máy thấp mà bàn phím cao thì nút Lưu vẫn hiện trọn.
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SheetHeader(l10n.quickEntry, padding: EdgeInsets.zero),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: _controller,
+                      autofocus: true,
+                      maxLength: 200,
+                      textInputAction: TextInputAction.done,
+                      onChanged: (_) {
+                        setState(() {});
+                        _ensureRate();
+                      },
+                      onSubmitted: (_) => _save(),
+                      decoration: InputDecoration(
+                        hintText: l10n.quickEntryHint,
+                        counterText: '',
+                        prefixIcon: const Icon(Icons.bolt_outlined),
                       ),
                     ),
-                ],
-                const SizedBox(height: 12),
-                FormCard(children: [
-                  FormFieldRow(
-                    icon: AppIcon.category,
-                    label: l10n.category,
-                    value: category?.label ?? l10n.chooseCategory,
-                    valueColor: category == null ? AppTheme.errorColor : null,
-                    onTap: () => _pickCategory(category),
-                  ),
-                  if (_personOf(entry, category) case final person?) ...[
-                    const FormDivider(indent: 68),
-                    FormFieldRow(
-                      icon: AppIcon.person,
-                      label: l10n.debtPerson,
-                      value: person,
-                    ),
-                    SamePersonHint(
-                      person: person,
-                      names: _people,
-                      onPick: (name) => setState(() => _samePerson[entry.person!] = name),
-                    ),
+                    const SizedBox(height: 12),
+                    if (!hasText)
+                      Text(
+                        l10n.quickEntryExamples,
+                        style: TextStyle(fontSize: 13, height: 1.5, color: AppTheme.textSecondary),
+                      )
+                    else ...[
+                      Center(
+                        child: entry.amount > 0
+                            ? MoneyText(
+                                amount == null
+                                    ? AppMoneyFormat.currency(entry.amount, from ?? '')
+                                    : AppMoneyFormat.currency(amount, wallet?.currency ?? ''),
+                                style: TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.textPrimary,
+                                ),
+                              )
+                            : Text(
+                                l10n.quickEntryNoAmount,
+                                style: TextStyle(color: AppTheme.textSecondary),
+                              ),
+                      ),
+                      if (from != null && entry.amount > 0) ...[
+                        const SizedBox(height: 4),
+                        if (amount != null)
+                          Text(
+                            l10n.convertedFromNote(AppMoneyFormat.currency(entry.amount, from)),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                          )
+                        else if (rateError != null) ...[
+                          Text(
+                            rateError,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 13, color: AppTheme.errorColor),
+                          ),
+                          Center(child: TextButton(onPressed: _retryRate, child: Text(l10n.retry))),
+                        ] else
+                          const Center(
+                            child: SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                      ],
+                      const SizedBox(height: 12),
+                      FormCard(children: [
+                        FormFieldRow(
+                          icon: AppIcon.category,
+                          label: l10n.category,
+                          value: category?.label ?? l10n.chooseCategory,
+                          valueColor: category == null ? AppTheme.errorColor : null,
+                          onTap: () => _pickCategory(category),
+                        ),
+                        if (_personOf(entry, category) case final person?) ...[
+                          const FormDivider(indent: 68),
+                          FormFieldRow(
+                            icon: AppIcon.person,
+                            label: l10n.debtPerson,
+                            value: person,
+                          ),
+                          SamePersonHint(
+                            person: person,
+                            names: _people,
+                            onPick: (name) => setState(() => _samePerson[entry.person!] = name),
+                          ),
+                        ],
+                        const FormDivider(indent: 68),
+                        FormFieldRow(
+                          icon: AppIcon.wallet,
+                          label: l10n.account,
+                          value: wallet?.name ?? l10n.chooseAccount,
+                          onTap: () => _pickWallet(wallet),
+                        ),
+                        const FormDivider(indent: 68),
+                        FormFieldRow(
+                          icon: AppIcon.calendar,
+                          label: l10n.quickEntryDate,
+                          value: AppDateFormat.weekdayDate(
+                              entry.date, Localizations.localeOf(context).languageCode),
+                        ),
+                      ]),
+                    ],
                   ],
-                  const FormDivider(indent: 68),
-                  FormFieldRow(
-                    icon: AppIcon.wallet,
-                    label: l10n.account,
-                    value: wallet?.name ?? l10n.chooseAccount,
-                    onTap: () => _pickWallet(wallet),
-                  ),
-                  const FormDivider(indent: 68),
-                  FormFieldRow(
-                    icon: AppIcon.calendar,
-                    label: l10n.quickEntryDate,
-                    value: AppDateFormat.weekdayDate(
-                        entry.date, Localizations.localeOf(context).languageCode),
-                  ),
-                ]),
-              ],
-              if (_error case final error?) ...[
-                const SizedBox(height: 12),
-                Text(error, style: TextStyle(color: AppTheme.errorColor)),
-              ],
-              const SizedBox(height: 16),
-              Row(
+                ),
+              ),
+            ),
+            if (_error case final error?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: Text(error, style: TextStyle(color: AppTheme.errorColor)),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: Row(
                 children: [
                   Expanded(
                     child: OutlinedButton(
@@ -447,8 +459,8 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

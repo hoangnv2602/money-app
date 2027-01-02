@@ -106,6 +106,16 @@ void main() {
   bool canSave(WidgetTester tester) =>
       tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed != null;
 
+  testWidgets('bàn phím chiếm gần hết màn hình thì nút Lưu vẫn hiện trọn', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 380));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await open(tester, [wallet('VND', isDefault: true)]);
+    await tester.enterText(find.byType(TextField), 'cà phê 35k');
+    await tester.pumpAndSettle();
+    expect(tester.getBottomLeft(find.byType(ElevatedButton)).dy, lessThanOrEqualTo(380));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('có ví euro thì ghi vào ví euro, không hỏi tỉ giá', (tester) async {
     await open(tester, [wallet('VND', isDefault: true), wallet('EUR')]);
     await tester.enterText(find.byType(TextField), 'cà phê 40 €');

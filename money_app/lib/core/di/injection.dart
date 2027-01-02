@@ -95,6 +95,7 @@ import '../../features/wallet/presentation/cubit/wallet_cubit.dart';
 import '../database/app_database.dart';
 import '../plan/plan_limits.dart';
 import '../network/api_service.dart';
+import '../network/server_reachability.dart';
 import '../exchange_rate/exchange_rate_service.dart';
 import '../sync/dao/sync_dao.dart';
 import '../sync/services/connectivity_service.dart';
@@ -156,6 +157,7 @@ Future<void> initializeDependencies() async {
   );
 
   // ========== Dio ==========
+  sl.registerSingleton<ServerReachability>(ServerReachability(_serverAnswers));
   sl.registerSingleton<Dio>(_createDio());
 
   // ========== Core Services ==========
@@ -376,7 +378,7 @@ Future<void> initializeDependencies() async {
   );
 
   sl.registerLazySingleton<SubscriptionRepository>(
-    () => SubscriptionRepositoryImpl(sl<SubscriptionRemoteDataSource>()),
+    () => SubscriptionRepositoryImpl(sl<SubscriptionRemoteDataSource>(), sl<RecordCache>()),
   );
 
   sl.registerLazySingleton<RecurringTransactionRepository>(
@@ -463,6 +465,7 @@ Future<void> initializeDependencies() async {
         sl<TransactionLocalDataSource>(),
         sl<CategoryLocalDataSource>(),
       ),
+      sl<SyncDao>().hasSynced,
     ),
   );
 
@@ -531,11 +534,24 @@ Future<void> _forgetBankAndAi() async {
   sl<AssistantStatusCubit>().clear();
 }
 
+/// Trả lời gì cũng được, kể cả 404 hay 500: câu hỏi chỉ là có tới được server không.
+Future<bool> _serverAnswers() async {
+  final api = Uri.parse(sl<ApiService>().baseUrl);
+  final dio = Dio(BaseOptions(
+    connectTimeout: const Duration(seconds: 5),
+    receiveTimeout: const Duration(seconds: 5),
+    validateStatus: (_) => true,
+  ));
+  await dio.getUri<void>(api.replace(path: '/health'));
+  return true;
+}
+
 Dio _createDio() {
   final dio = Dio(
     BaseOptions(
-      connectTimeout: const Duration(seconds: 30),
-      receiveTimeout: const Duration(seconds: 30),
+      // Nối được thì nối trong một hai giây; chờ lâu hơn chỉ làm người dùng nhìn vòng quay.
+      connectTimeout: const Duration(seconds: 6),
+      receiveTimeout: const Duration(seconds: 20),
       sendTimeout: const Duration(seconds: 30),
       headers: {
         'Content-Type': 'application/json',
@@ -543,6 +559,8 @@ Dio _createDio() {
       },
     ),
   );
+
+  dio.interceptors.add(sl<ServerReachability>());
 
   // Add interceptors for auth, logging, etc.
   dio.interceptors.add(

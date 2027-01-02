@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:money_app/core/errors/app_exception.dart';
 import 'package:money_app/core/database/app_database.dart';
 import 'package:money_app/core/finance/finance_local_datasource.dart';
 import 'package:money_app/core/finance/finance_service.dart';
@@ -37,6 +38,7 @@ class _FakeServer implements SyncApi {
       throw UnimplementedError();
 
   bool online = false;
+  int attempts = 0;
 
   final List<String> received = [];
   final List<SyncChanges> queued = [];
@@ -54,7 +56,8 @@ class _FakeServer implements SyncApi {
 
   @override
   Future<void> push(String method, String path, Map<String, dynamic>? payload) async {
-    if (!online) throw Exception('Không có mạng');
+    attempts++;
+    if (!online) throw const AppException('Không có mạng', isOffline: true);
     received.add('$method $path');
   }
 }
@@ -178,6 +181,25 @@ void main() {
   test('tạo rồi xoá lúc offline thì gửi đúng hai thao tác, đúng thứ tự', () async {
     final created = await createOffline();
     await repository.deleteTransaction(created.id);
+
+    server.online = true;
+    await engine.pushPending();
+
+    expect(server.received, [
+      'POST /transactions',
+      'DELETE /transactions/${created.id}',
+    ]);
+  });
+
+  test('mất mạng lâu cũng không bỏ qua thao tác đầu hàng', () async {
+    final created = await createOffline();
+    await repository.deleteTransaction(created.id);
+
+    for (var i = 0; i < 8; i++) {
+      await engine.syncNow();
+    }
+    // Mỗi lượt chỉ thử đúng thao tác đầu: thử cả cái sau là nó có thể lên server trước.
+    expect(server.attempts, 8);
 
     server.online = true;
     await engine.pushPending();

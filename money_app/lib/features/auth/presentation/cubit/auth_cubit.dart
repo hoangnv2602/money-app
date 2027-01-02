@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import '../../../../core/cubit/safe_cubit.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -149,6 +151,12 @@ class AuthCubit extends SafeCubit<AuthState> {
     emit(AuthLoading());
     final isLoggedIn = await _repository.isLoggedIn();
     if (isLoggedIn) {
+      // Có hồ sơ trong máy thì vào app luôn, hỏi server sau: chờ server là đứng ở màn chào khi mất mạng.
+      if (await _repository.getCachedUser() case final cached?) {
+        emit(AuthAuthenticated(user: cached));
+        unawaited(refreshUser());
+        return;
+      }
       final user = await _repository.getCurrentUser();
       emit(AuthAuthenticated(user: user));
     } else {

@@ -24,6 +24,9 @@ abstract class AuthRepository {
   Future<bool> isLoggedIn();
   Future<User?> getCurrentUser();
 
+  /// Hồ sơ lưu trong máy từ lần tải gần nhất, không gọi mạng.
+  Future<User?> getCachedUser();
+
   /// Đổi mật khẩu. [logoutAllDevices] true thì server thu hồi mọi phiên (kể cả phiên
   /// hiện tại) nên phải đăng nhập lại khắp nơi; false thì giữ nguyên đăng nhập.
   Future<void> changePassword(

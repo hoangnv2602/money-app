@@ -47,6 +47,9 @@ class _FakeAuthRepository implements AuthRepository {
   Future<User?> getCurrentUser() async => const User(id: 'u', email: 'x', name: 'x');
 
   @override
+  Future<User?> getCachedUser() async => null;
+
+  @override
   Future<EmailVerification> sendEmailVerification() async {
     if (failure case final f?) throw f;
     sent++;

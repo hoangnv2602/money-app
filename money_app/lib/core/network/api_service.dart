@@ -7,15 +7,20 @@ import '../errors/app_exception.dart';
 /// API Service for making HTTP requests
 class ApiService {
   final Dio _dio;
+
+  /// Không gắn interceptor: đổi token mà đi qua [_dio] thì vòng lặp tự gọi lại chính nó.
+  final Dio _refreshDio;
   final FlutterSecureStorage _secureStorage;
 
   ApiService({
     required Dio dio,
+    Dio? refreshDio,
     FlutterSecureStorage? secureStorage,
     Future<String> Function()? deviceId,
     Future<String?> Function()? timeZone,
     String Function()? language,
   })  : _dio = dio,
+        _refreshDio = refreshDio ?? Dio(dio.options),
         _secureStorage = secureStorage ?? const FlutterSecureStorage() {
     _dio.interceptors.add(InterceptorsWrapper(
       // Server cần biết máy nào vừa ghi để chỉ báo cho các máy còn lại.
@@ -94,8 +99,15 @@ class ApiService {
       return;
     }
 
-    final newToken = await (_refreshInFlight ??= _refreshAccessToken());
-    _refreshInFlight = null;
+    final String? newToken;
+    try {
+      newToken = await (_refreshInFlight ??=
+          _refreshAccessToken().whenComplete(() => _refreshInFlight = null));
+    } on DioException catch (refreshError) {
+      // Rớt mạng đúng lúc đổi token: phiên vẫn còn tốt, xoá đi là đá người dùng ra màn đăng nhập.
+      handler.next(refreshError);
+      return;
+    }
 
     if (newToken == null) {
       // Refresh token cũng hỏng: xoá phiên để app đưa người dùng về đăng nhập.
@@ -115,14 +127,13 @@ class ApiService {
     }
   }
 
-  /// Đổi refresh token lấy cặp token mới. Trả null nếu không đổi được.
+  /// Đổi refresh token lấy cặp token mới. Null khi server từ chối; không hỏi được server thì ném lỗi.
   Future<String?> _refreshAccessToken() async {
     final refreshToken = await _secureStorage.read(key: StorageKeys.refreshToken);
     if (refreshToken == null || refreshToken.isEmpty) return null;
 
     try {
-      // Dio riêng, không interceptor: tránh vòng lặp refresh gọi lại chính nó.
-      final response = await Dio().post(
+      final response = await _refreshDio.post(
         '$baseUrl/auth/refresh',
         data: {'refreshToken': refreshToken},
         options: Options(headers: {'Content-Type': 'application/json'}),
@@ -146,8 +157,10 @@ class ApiService {
       }
 
       return newAccessToken;
-    } on DioException {
-      return null;
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      if (status != null && status >= 400 && status < 500 && status != 429) return null;
+      rethrow;
     }
   }
 

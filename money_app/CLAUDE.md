@@ -265,6 +265,11 @@ khiến không thể nghe `watchChanges` (đọc → làm mới → ghi → báo
 `TransactionCubit` và `WalletCubit` nghe `FinanceService.watchChanges()` để nạp lại sau
 mỗi lượt đồng bộ.
 
+Tổng quan, hồ sơ và gói đang dùng cũng có sẵn trong máy. Màn đầu tiên lúc mở app **không được chờ mạng**: hỏi server trước thì mất server là
+đứng hơn nửa phút. `ServerReachability` (gắn vào Dio) nhớ là đang mất server để các lần gọi sau báo hỏng ngay, và báo `onRestored` khi có lại.
+
+Không tới được server (`AppException.isOffline`) không phải là bị từ chối: không xoá phiên đăng nhập, không đếm vào số lần thử của hàng đợi.
+
 ## Ghi nhanh
 
 `features/quick_entry/` đọc câu "cà phê 35k hôm qua" ngay tại máy, không gọi mạng. Nó nhận ra danh mục
@@ -301,8 +306,8 @@ Phí chuyển tiền là một khoản chi riêng, ghi sau khi chuyển xong; s�
 ## Ngày bắt đầu tháng
 
 Người dùng chọn được ngày 1-28 ở Cài Đặt, lưu theo **máy**. Đừng tự viết `DateTime(năm, tháng)` để ra "tháng này": gọi
-`MonthStart.of(ngày)`, `TransactionPeriod` hoặc `BudgetPeriodCalculator`. Khác ngày 1 thì Tổng quan tính tại máy còn web truyền
-`monthStartDay` cho server. Ngân sách đã tạo giữ nguyên kỳ của nó. Bản web có cài đặt riêng, không theo máy này.
+`MonthStart.of(ngày)`, `TransactionPeriod` hoặc `BudgetPeriodCalculator`. Web truyền `monthStartDay`
+cho server. Ngân sách đã tạo giữ nguyên kỳ của nó. Bản web có cài đặt riêng, không theo máy này.
 
 ## Hoá đơn
 

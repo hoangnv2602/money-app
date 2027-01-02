@@ -1,3 +1,5 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/sync/record_cache.dart';
 import '../../domain/entities/subscription.dart';
 import '../../domain/entities/subscription_categories.dart';
 import '../../domain/entities/subscription_plan.dart';
@@ -8,7 +10,9 @@ import '../datasources/subscription_remote_datasource.dart';
 class SubscriptionRepositoryImpl implements SubscriptionRepository {
   final SubscriptionRemoteDataSource _remoteDataSource;
 
-  SubscriptionRepositoryImpl(this._remoteDataSource);
+  final RecordCache _cache;
+
+  SubscriptionRepositoryImpl(this._remoteDataSource, this._cache);
 
   @override
   Future<List<SubscriptionPlanOption>> getPlans({
@@ -21,10 +25,16 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
   Future<Subscription?> getSubscription({
     String category = SubscriptionCategories.app,
   }) async {
+    final cacheKey = 'subscription:$category';
     try {
-      return await _remoteDataSource.getSubscription(category: category);
+      final subscription = await _remoteDataSource.getSubscription(category: category);
+      await _cache.replaceAll(cacheKey, [?subscription?.toJson()]);
+      return subscription;
     } catch (e) {
-      return null;
+      if (!AppException.from(e).isOffline) return null;
+      // Mất mạng mà trả null thì người đang trả tiền thấy mình là "Miễn phí".
+      final saved = (await _cache.read(cacheKey)).map(Subscription.fromJson).firstOrNull;
+      return saved != null && saved.isActive ? saved : null;
     }
   }
 

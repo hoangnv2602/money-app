@@ -46,6 +46,18 @@ class Subscription extends Equatable {
     );
   }
 
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'subscriptionPlanId': planId,
+        'planName': planName,
+        'planCategory': planCategory,
+        'startDate': startDate.toIso8601String(),
+        'endDate': endDate.toIso8601String(),
+        'amount': amount,
+        'paymentMethod': paymentMethod,
+        'status': status,
+      };
+
   bool get isActive => status == 'Active' && endDate.isAfter(DateTime.now().toUtc());
 
   /// Có gói đang chạy nghĩa là đã trả tiền — app dùng cờ này để mở tính năng trả phí.

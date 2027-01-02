@@ -9,12 +9,17 @@ class HomeRepositoryImpl implements HomeRepository {
   final HomeRemoteDataSource _remoteDataSource;
   final HomeLocalDataSource _localDataSource;
 
-  HomeRepositoryImpl(this._remoteDataSource, this._localDataSource);
+  /// Máy đã tải đủ dữ liệu của tài khoản chưa.
+  final Future<bool> Function() _hasSynced;
+
+  HomeRepositoryImpl(this._remoteDataSource, this._localDataSource, this._hasSynced);
 
   @override
   Future<HomeOverview> getOverview({int? month, int? year}) async {
-    // Server chỉ biết tháng theo lịch, nên tháng bắt đầu từ ngày khác thì tính tại máy.
-    if (MonthStart.day != 1) {
+    // Tính tại máy như mọi màn khác: hỏi server trước thì lúc mất mạng phải chờ hết thời gian kết nối mới
+    // có số. Chưa tải đủ thì số tại máy còn thiếu. Server cũng chỉ biết tháng theo lịch, nên tháng bắt
+    // đầu từ ngày khác luôn tính tại máy.
+    if (MonthStart.day != 1 || await _hasSynced()) {
       final local = await _localDataSource.getOverview(month: month, year: year);
       if (local != null) return local;
     }

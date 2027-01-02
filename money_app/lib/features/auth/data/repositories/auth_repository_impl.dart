@@ -220,12 +220,18 @@ class AuthRepositoryImpl implements AuthRepository {
       return user;
     } catch (e) {
       if (!AppException.from(e).isOffline) return null;
-      return (await cache.read(_profileCache)).map(User.fromJson).firstOrNull;
+      return getCachedUser();
     }
   }
 
   @override
-  Future<User> updateProfile(UpdateCustomerRequest request) {
-    return remoteDataSource.updateProfile(request);
+  Future<User?> getCachedUser() async =>
+      (await cache.read(_profileCache)).map(User.fromJson).firstOrNull;
+
+  @override
+  Future<User> updateProfile(UpdateCustomerRequest request) async {
+    final user = await remoteDataSource.updateProfile(request);
+    await cache.replaceAll(_profileCache, [user.toJson()]);
+    return user;
   }
 }

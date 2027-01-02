@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/network/server_reachability.dart';
 import '../../../../core/widgets/sheet_header.dart';
 import '../../../../core/widgets/status_view.dart';
 import '../../../wallet_share/presentation/cubit/wallet_invitation_cubit.dart';
@@ -77,6 +78,7 @@ class _MainPageState extends State<MainPage> {
   final ValueNotifier<int> _searchTick = ValueNotifier<int>(0);
 
   StreamSubscription<bool>? _connectionSub;
+  StreamSubscription<void>? _serverSub;
   late final AppLifecycleListener _lifecycle;
   StreamSubscription<int>? _monthStartSub;
   Timer? _poll;
@@ -125,6 +127,8 @@ class _MainPageState extends State<MainPage> {
     ) {
       if (online) _syncInBackground();
     });
+    // Máy vẫn có Wi-Fi mà chỉ server mất thì dòng trên không báo gì.
+    _serverSub = sl<ServerReachability>().onRestored.listen((_) => _syncInBackground());
   }
 
   /// Đồng bộ một lượt khi vào app: đẩy những gì đã ghi lúc không có mạng, rồi kéo về
@@ -225,6 +229,7 @@ class _MainPageState extends State<MainPage> {
     _remoteChangeTick.removeListener(_onResume);
     _pendingRoute.removeListener(_openPendingRoute);
     _connectionSub?.cancel();
+    _serverSub?.cancel();
     _monthStartSub?.cancel();
     _homeCubit.close();
     _walletCubit.close();
@@ -552,7 +557,10 @@ class _MainPageState extends State<MainPage> {
     final l10n = AppLocalizations.of(context)!;
 
     return RefreshIndicator(
-      onRefresh: _reload,
+      onRefresh: () async {
+        await _syncInBackground();
+        await _reload();
+      },
       child: BlocBuilder<HomeCubit, HomeState>(
         builder: (context, state) {
           // Lỗi mạng/hết phiên: báo rõ và cho thử lại, thay vì hiện màn hình toàn số 0

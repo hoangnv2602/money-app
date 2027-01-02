@@ -196,6 +196,14 @@ class SyncEngine {
           continue;
         }
 
+        // Không tới được server thì chưa phải lỗi của thao tác này. Đếm vào số lần thử thì mất mạng lâu một
+        // chút là nó bị bỏ qua, và "sửa" lên server trước "tạo".
+        if (AppException.from(e).isOffline) {
+          await _syncDao.markAsFailed(item.id, e.toString());
+          interrupted = true;
+          break;
+        }
+
         await _syncDao.incrementRetryCount(item.id);
         await _syncDao.markAsFailed(item.id, e.toString());
 

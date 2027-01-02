@@ -23,6 +23,7 @@ class _Failing implements HomeRemoteDataSource {
 void main() {
   late AppDatabase db;
   final now = DateTime(2026, 8, 20, 12);
+  var synced = false;
 
   HomeRepositoryImpl repository([AppException? error]) => HomeRepositoryImpl(
         _Failing(error ?? const AppException('Mất mạng', isOffline: true)),
@@ -33,6 +34,7 @@ void main() {
           CategoryLocalDataSourceImpl(db),
           clock: () => now,
         ),
+        () async => synced,
       );
 
   Future<void> wallet(String id, String currency,
@@ -57,7 +59,10 @@ void main() {
             transactionDate: date,
           ));
 
-  setUp(() => db = AppDatabase.forTesting(NativeDatabase.memory()));
+  setUp(() {
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    synced = false;
+  });
   tearDown(() => db.close());
 
   test('mất mạng vẫn có tổng quan, không trộn loại tiền và không tính khoản tương lai', () async {
@@ -109,5 +114,17 @@ void main() {
     await wallet('vnd', 'VND');
     await expectLater(repository(const AppException('Hỏng', statusCode: 500)).getOverview(),
         throwsA(isA<AppException>()));
+  });
+
+  test('đã tải đủ dữ liệu thì tính tại máy, không hỏi server', () async {
+    synced = true;
+    await wallet('vnd', 'VND', isDefault: true);
+    await tx('vnd', 1, 1000, DateTime(2026, 8, 1));
+
+    // Server mà được hỏi thì lỗi 500 này sẽ nổi lên.
+    final result =
+        await repository(const AppException('Hỏng', statusCode: 500)).getOverview();
+
+    expect(result.totalIncome, 1000);
   });
 }

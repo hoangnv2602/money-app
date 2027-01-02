@@ -25,6 +25,8 @@ class CircleIconButton extends StatelessWidget {
         tooltip: tooltip,
         style: IconButton.styleFrom(
           backgroundColor: onDark ? Colors.white.withValues(alpha: 0.18) : AppTheme.cardColor,
+          // Vùng bấm mặc định rộng hơn hình tròn nên trong thẻ nút bị thụt vào so với mép phải.
+          tapTargetSize: onDark ? MaterialTapTargetSize.shrinkWrap : null,
         ),
         constraints: const BoxConstraints.tightFor(width: 40, height: 40),
         onPressed: onPressed,

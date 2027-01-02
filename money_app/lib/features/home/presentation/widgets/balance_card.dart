@@ -70,63 +70,25 @@ class _BalanceCardState extends State<BalanceCard> {
                     Row(
                       children: [
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          child: Row(
                             children: [
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      // Nói rõ vì sao con số này nhỏ hơn tổng ở màn sổ giao dịch.
-                                      excludedCount > 0
-                                          ? l10n.totalBalanceExcluding(excludedCount)
-                                          : l10n.totalBalance,
-                                      style: TextStyle(color: _heroSecondary, fontSize: 13),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  GestureDetector(
-                                    onTap: () => _showBalanceHelp(context),
-                                    child: Icon(
-                                      Icons.help_outline,
-                                      color: _heroSecondary,
-                                      size: 14,
-                                    ),
-                                  ),
-                                ],
+                              Flexible(
+                                child: Text(
+                                  // Nói rõ vì sao con số này nhỏ hơn tổng ở màn sổ giao dịch.
+                                  excludedCount > 0
+                                      ? l10n.totalBalanceExcluding(excludedCount)
+                                      : l10n.totalBalance,
+                                  style: TextStyle(color: _heroSecondary, fontSize: 13),
+                                ),
                               ),
-                              const SizedBox(height: 4),
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: MoneyText(
-                                      // Chưa có số thì không hiện "0 đ": trông như mất hết tiền.
-                                      overview == null
-                                          ? '…'
-                                          : _isBalanceVisible
-                                              ? AppMoneyFormat.currency(totalBalance, overview.currency)
-                                              : '●●●●●●●●',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 24,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                  GestureDetector(
-                                    onTap: () => setState(() => _isBalanceVisible = !_isBalanceVisible),
-                                    child: Padding(
-                                      padding: const EdgeInsetsDirectional.only(start: 8),
-                                      child: Icon(
-                                        _isBalanceVisible
-                                            ? Icons.visibility_off_outlined
-                                            : Icons.visibility_outlined,
-                                        color: _heroSecondary,
-                                        size: 22,
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                              const SizedBox(width: 4),
+                              GestureDetector(
+                                onTap: () => _showBalanceHelp(context),
+                                child: Icon(
+                                  Icons.help_outline,
+                                  color: _heroSecondary,
+                                  size: 14,
+                                ),
                               ),
                             ],
                           ),
@@ -138,12 +100,45 @@ class _BalanceCardState extends State<BalanceCard> {
                           tooltip: l10n.searchTransactionsTooltip,
                           onPressed: widget.onSearch,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 8),
                         CircleIconButton(
                           onDark: true,
                           icon: Icons.notifications_outlined,
                           tooltip: l10n.remindersTitle,
                           onPressed: widget.onReminders,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: MoneyText(
+                            // Chưa có số thì không hiện "0 đ": trông như mất hết tiền.
+                            overview == null
+                                ? '…'
+                                : _isBalanceVisible
+                                    ? AppMoneyFormat.currency(totalBalance, overview.currency)
+                                    : '●●●●●●●●',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () => setState(() => _isBalanceVisible = !_isBalanceVisible),
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.only(start: 8),
+                            child: Icon(
+                              _isBalanceVisible
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                              color: _heroSecondary,
+                              size: 22,
+                            ),
+                          ),
                         ),
                       ],
                     ),

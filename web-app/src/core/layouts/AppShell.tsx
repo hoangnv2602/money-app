@@ -1,6 +1,6 @@
 "use client"
 
-import { Bell, CalendarClock, ChartColumn, ChartPie, Crown, HandCoins, Landmark, LayoutDashboard, LogOut, Luggage, Menu, Moon, Plus, ReceiptText, Repeat, Settings, Sparkles, Sun, Tags, Target, WalletMinimal } from "lucide-react"
+import { LogOut, Menu, Moon, Plus, Sun } from "lucide-react"
 import { useTheme } from "next-themes"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
@@ -8,6 +8,7 @@ import { useEffect, type ReactNode } from "react"
 import { APP_NAME } from "@/configs/constants"
 import { useAssistantStatus } from "@/modules/assistant"
 import { useLogout } from "@/modules/auth"
+import { NavIcon, type NavIconName } from "@/modules/categories"
 import { PushListener } from "@/modules/notifications"
 import { TransactionDialogProvider, useTransactionDialog } from "@/modules/transactions"
 import { t } from "@/shared/lib/i18n"
@@ -16,27 +17,29 @@ import { Button } from "@/shared/ui/button"
 import { OptionMenu } from "@/shared/ui/menu"
 import { cn } from "@/shared/utils/cn"
 
-const NAV = [
-  { href: "/overview", label: t("Tổng quan", "Overview"), icon: LayoutDashboard },
-  { href: "/transactions", label: t("Sổ giao dịch", "Transactions"), icon: ReceiptText },
-  { href: "/budgets", label: t("Ngân sách", "Budget"), icon: ChartPie },
-  { href: "/wallets", label: t("Ví", "Wallets"), icon: WalletMinimal },
+type NavItem = { href: string; label: string; icon: NavIconName }
+
+const NAV: NavItem[] = [
+  { href: "/overview", label: t("Tổng quan", "Overview"), icon: "overview" },
+  { href: "/transactions", label: t("Sổ giao dịch", "Transactions"), icon: "transactions" },
+  { href: "/budgets", label: t("Ngân sách", "Budget"), icon: "budgets" },
+  { href: "/wallets", label: t("Ví", "Wallets"), icon: "wallets" },
 ]
 
 /** Thanh dưới của màn hẹp chỉ đủ chỗ cho bốn mục, nên các mục này nằm trong nút menu ở thanh trên. */
-const MORE = [
-  { href: "/reports", label: t("Báo cáo", "Reports"), icon: ChartColumn },
-  { href: "/assistant", label: t("Trợ lý AI", "AI assistant"), icon: Sparkles },
-  { href: "/bank", label: t("Từ ngân hàng", "From your bank"), icon: Landmark },
-  { href: "/bills", label: t("Hoá đơn", "Bills"), icon: CalendarClock },
-  { href: "/recurring", label: t("Định kỳ", "Recurring"), icon: Repeat },
-  { href: "/debts", label: t("Sổ nợ", "Debt book"), icon: HandCoins },
-  { href: "/goals", label: t("Mục tiêu", "Goals"), icon: Target },
-  { href: "/events", label: t("Sự kiện", "Events"), icon: Luggage },
-  { href: "/reminders", label: t("Nhắc nhở", "Reminders"), icon: Bell },
-  { href: "/categories", label: t("Danh mục", "Categories"), icon: Tags },
-  { href: "/premium", label: t("Gói Premium", "Premium plan"), icon: Crown },
-  { href: "/settings", label: t("Cài đặt", "Settings"), icon: Settings },
+const MORE: NavItem[] = [
+  { href: "/reports", label: t("Báo cáo", "Reports"), icon: "reports" },
+  { href: "/assistant", label: t("Trợ lý AI", "AI assistant"), icon: "assistant" },
+  { href: "/bank", label: t("Từ ngân hàng", "From your bank"), icon: "bank" },
+  { href: "/bills", label: t("Hoá đơn", "Bills"), icon: "bills" },
+  { href: "/recurring", label: t("Định kỳ", "Recurring"), icon: "recurring" },
+  { href: "/debts", label: t("Sổ nợ", "Debt book"), icon: "debts" },
+  { href: "/goals", label: t("Mục tiêu", "Goals"), icon: "goals" },
+  { href: "/events", label: t("Sự kiện", "Events"), icon: "events" },
+  { href: "/reminders", label: t("Nhắc nhở", "Reminders"), icon: "reminders" },
+  { href: "/categories", label: t("Danh mục", "Categories"), icon: "categories" },
+  { href: "/premium", label: t("Gói Premium", "Premium plan"), icon: "premium" },
+  { href: "/settings", label: t("Cài đặt", "Settings"), icon: "settings" },
 ]
 
 /** Máy chủ chưa bật AI thì không hiện lối vào trợ lý. */
@@ -78,7 +81,7 @@ function Sidebar() {
         <Plus /> {t("Thêm giao dịch", "Add transaction")}
       </Button>
       <nav aria-label={t("Menu chính", "Main menu")} className="-mx-1 flex flex-1 flex-col gap-1 overflow-y-auto px-1">
-        {[...NAV, ...more].map(({ href, label, icon: Icon }) => {
+        {[...NAV, ...more].map(({ href, label, icon }) => {
           const active = pathname.startsWith(href)
           return (
             <Link
@@ -90,7 +93,7 @@ function Sidebar() {
                 active ? "bg-primary/10 text-primary" : "text-muted hover:bg-subtle",
               )}
             >
-              <Icon className="size-5" /> {label}
+              <NavIcon name={icon} className="size-5.5" /> {label}
             </Link>
           )
         })}
@@ -113,14 +116,14 @@ function MobileBars() {
   const pathname = usePathname()
   const router = useRouter()
   const { openNew } = useTransactionDialog()
-  const item = ({ href, label, icon: Icon }: (typeof NAV)[number]) => (
+  const item = ({ href, label, icon }: NavItem) => (
     <Link
       key={href}
       href={href}
       aria-current={pathname.startsWith(href) ? "page" : undefined}
       className={cn("flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px]", pathname.startsWith(href) ? "font-bold text-primary" : "text-muted")}
     >
-      <Icon className="size-5" /> {label}
+      <NavIcon name={icon} className="size-6" /> {label}
     </Link>
   )
   return (
@@ -133,7 +136,7 @@ function MobileBars() {
           <OptionMenu
             label={t("Các mục khác", "More")}
             trigger={<Menu className="size-5" />}
-            options={more.map(({ href, label, icon: Icon }) => ({ label, icon: <Icon />, onSelect: () => router.push(href) }))}
+            options={more.map(({ href, label, icon }) => ({ label, icon: <NavIcon name={icon} className="size-5!" />, onSelect: () => router.push(href) }))}
           />
         </span>
       </header>

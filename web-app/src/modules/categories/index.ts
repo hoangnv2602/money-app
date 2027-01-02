@@ -1,4 +1,4 @@
-export { AppIcon, IconArt, type AppIconName } from "./AppIcon"
+export { AppIcon, IconArt, NavIcon, type AppIconName, type NavIconName } from "./AppIcon"
 export { CategoryIconPicker } from "./CategoryIconPicker"
 export { appIcons } from "./categoryIconSet"
 export { CategoryIcon } from "./CategoryIcon"

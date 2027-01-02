@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/widgets/category_glyph.dart';
 import '../../../../core/network/server_reachability.dart';
 import '../../../../core/widgets/sheet_header.dart';
 import '../../../../core/widgets/status_view.dart';
@@ -317,16 +318,14 @@ class _MainPageState extends State<MainPage> {
               Expanded(
                 child: _buildNavItem(
                   0,
-                  Icons.dashboard_outlined,
-                  Icons.dashboard,
+                  NavIcon.overview,
                   l10n.navOverview,
                 ),
               ),
               Expanded(
                 child: _buildNavItem(
                   1,
-                  Icons.receipt_long_outlined,
-                  Icons.receipt_long,
+                  NavIcon.transactions,
                   l10n.navTransactions,
                 ),
               ),
@@ -334,8 +333,7 @@ class _MainPageState extends State<MainPage> {
               Expanded(
                 child: _buildNavItem(
                   2,
-                  Icons.pie_chart_outline,
-                  Icons.pie_chart,
+                  NavIcon.budgets,
                   l10n.navBudget,
                 ),
               ),
@@ -344,8 +342,7 @@ class _MainPageState extends State<MainPage> {
                   bloc: sl<WalletInvitationCubit>(),
                   builder: (context, state) => _buildNavItem(
                     3,
-                    Icons.account_balance_wallet_outlined,
-                    Icons.account_balance_wallet,
+                    NavIcon.wallets,
                     l10n.account,
                     badge: state.count,
                   ),
@@ -360,8 +357,7 @@ class _MainPageState extends State<MainPage> {
 
   Widget _buildNavItem(
     int index,
-    IconData icon,
-    IconData activeIcon,
+    NavIcon icon,
     String label, {
     int badge = 0,
   }) {
@@ -377,10 +373,9 @@ class _MainPageState extends State<MainPage> {
             Badge.count(
               count: badge,
               isLabelVisible: badge > 0,
-              child: Icon(
-                isSelected ? activeIcon : icon,
+              child: NavGlyph(
+                icon,
                 color: isSelected ? AppTheme.primaryColor : AppTheme.textSecondary,
-                size: 22,
               ),
             ),
             const SizedBox(height: 2),

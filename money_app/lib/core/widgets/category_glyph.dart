@@ -44,6 +44,48 @@ List<(Path, Paint)> _layersOf(String? icon) {
   ];
 }
 
+/// Hình của menu chính, một màu như [Icon]: mục đang mở nổi lên nhờ màu chứ không nhờ đổi hình.
+class NavGlyph extends StatelessWidget {
+  final NavIcon icon;
+  final Color color;
+  final double size;
+
+  const NavGlyph(this.icon, {super.key, required this.color, this.size = 24});
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _NavPainter(icon, color));
+}
+
+final _navPaths = <NavIcon, List<Path>>{};
+
+class _NavPainter extends CustomPainter {
+  final NavIcon icon;
+  final Color color;
+
+  const _NavPainter(this.icon, this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24);
+    final paths = _navPaths[icon] ??= [for (final layer in icon.layers) _parse(layer.d)];
+    for (final (i, layer) in icon.layers.indexed) {
+      canvas.drawPath(
+        paths[i],
+        Paint()
+          ..color = layer.soft ? color.withValues(alpha: color.a * 0.38) : color
+          ..style = layer.width == 0 ? PaintingStyle.fill : PaintingStyle.stroke
+          ..strokeWidth = layer.width
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_NavPainter old) => old.icon != icon || old.color != color;
+}
+
 Path _parse(String data) {
   final proxy = _PathBuilder();
   writeSvgPathDataToPath(data, proxy);

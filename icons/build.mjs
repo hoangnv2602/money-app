@@ -3,6 +3,7 @@ import { writeFileSync } from "node:fs"
 import { art as appArt, names as appNames, walletIcons } from "./app-icons.mjs"
 import { aliases, colors, groups, hidden } from "./category-icons.mjs"
 import { rules } from "./icon-rules.mjs"
+import { navIcons } from "./nav-icons.mjs"
 
 const root = new URL("..", import.meta.url)
 const num = (value) => String(+value.toFixed(3))
@@ -36,6 +37,16 @@ export const icons = Object.fromEntries(
 
 for (const [icon] of rules) if (!icons[icon]) throw new Error(`Luật đoán dùng icon không có: ${icon}`)
 for (const art of [...Object.values(appNames), ...walletIcons]) if (!icons[art]) throw new Error(`Không có hình ${art}`)
+
+export const nav = Object.fromEntries(
+  Object.entries(navIcons).map(([name, layers]) => [
+    name,
+    layers.map((layer) => {
+      const [, solid, width, d] = layer.match(/^([01])(?:\/([\d.]+))? (.+)$/)
+      return { soft: solid === "0", width: width ? +width : 0, d: expand(d) }
+    }),
+  ]),
+)
 
 const note = "Sinh bởi `node icons/build.mjs` từ thư mục icons/, đừng sửa tay."
 // #RRGGBBAA của web thành 0xAARRGGBB của Flutter.
@@ -78,6 +89,14 @@ ${Object.entries(appNames).map(([name, art]) => `  ${name}('${art}')`).join(",\n
   final String art;
   const AppIcon(this.art);
 }
+
+/// Hình của menu chính, vẽ bằng \`NavGlyph\`. Một màu, lớp \`soft\` thì mờ.
+enum NavIcon {
+${Object.entries(nav).map(([name, layers]) => `  ${name}([\n${layers.map((l) => `    (soft: ${l.soft}, width: ${l.width}, d: '${l.d}'),`).join("\n")}\n  ])`).join(",\n")};
+
+  final List<({bool soft, double width, String d})> layers;
+  const NavIcon(this.layers);
+}
 `,
 )
 const webSet = `// ${note}
@@ -98,6 +117,9 @@ export const walletIcons = ${JSON.stringify(walletIcons)}
 
 /** Hình của các tính năng trong app, vẽ bằng \`AppIcon\`. */
 export const appIcons = ${JSON.stringify(appNames, null, 2)} as const
+
+/** Hình của menu chính, vẽ bằng \`NavIcon\`. Một màu, lớp \`soft\` thì mờ. */
+export const navIcons = ${JSON.stringify(nav, null, 2)}
 `
 for (const web of ["web-app", "web-admin-module"]) writeFileSync(new URL(`${web}/src/modules/categories/categoryIconSet.ts`, root), webSet)
 console.log(`${Object.keys(icons).length} icon, ${Object.values(names).flat().length} icon cho chọn`)

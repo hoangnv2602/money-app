@@ -41,6 +41,7 @@ class RegisterAgreement extends StatelessWidget {
           style: Theme.of(context).textTheme.bodySmall,
         ),
         Wrap(
+          spacing: 8,
           alignment: WrapAlignment.center,
           children: [
             TextButton(

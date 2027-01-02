@@ -324,6 +324,7 @@ class _StoreTerms extends StatelessWidget {
         if (hasLegalPages)
           Wrap(
             alignment: WrapAlignment.center,
+            spacing: 8,
             children: [
               TextButton(
                 onPressed: () => openLegal(context, LegalDocument.terms),

@@ -6,5 +6,8 @@ abstract class SubscriptionRepository {
   Future<List<SubscriptionPlanOption>> getPlans({String category = SubscriptionCategories.app});
 
   Future<Subscription?> getSubscription({String category = SubscriptionCategories.app});
+
+  /// Gói còn hạn lưu trong máy, không hỏi server.
+  Future<Subscription?> getSavedSubscription({String category = SubscriptionCategories.app});
   Future<void> cancelSubscription();
 }

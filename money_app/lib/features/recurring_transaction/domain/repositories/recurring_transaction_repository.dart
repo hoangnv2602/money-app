@@ -8,6 +8,9 @@ abstract class RecurringTransactionRepository {
   /// Bản trong máy, không gọi mạng.
   Future<List<RecurringTransaction>> getLocalRecurringTransactions();
 
+  /// Bản lưu trong máy để hiện ngay trong lúc hỏi server; null khi máy chưa từng tải.
+  Future<List<RecurringTransaction>?> getSavedRecurringTransactions();
+
   /// Hoá đơn đang dùng, gần hạn nhất đứng trước. Đọc trong máy.
   Stream<List<RecurringTransaction>> watchActiveBills();
 

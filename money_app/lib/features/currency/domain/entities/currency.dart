@@ -12,4 +12,6 @@ class Currency {
       symbol: json['symbol'] as String,
     );
   }
+
+  Map<String, dynamic> toJson() => {'id': code, 'code': code, 'name': name, 'symbol': symbol};
 }

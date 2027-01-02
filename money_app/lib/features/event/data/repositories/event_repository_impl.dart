@@ -31,16 +31,19 @@ class EventRepositoryImpl implements EventRepository {
       await _cache.replaceAll(_type, fetched.map((e) => e.toJson()));
     } on AppException catch (e) {
       if (!e.isOffline) rethrow;
-      if (!await _cache.hasSnapshot(_type) && (await _cache.read(_type)).isEmpty) rethrow;
+      if (await _cache.readKnown(_type) == null) rethrow;
     }
 
     return getLocalEvents();
   }
 
   @override
-  Future<List<Event>> getLocalEvents() async => [
-        for (final json in await _cache.read(_type)) Event.fromJson(json),
-      ]..sort((a, b) => b.startDate.compareTo(a.startDate));
+  Future<List<Event>> getLocalEvents() async => await getSavedEvents() ?? [];
+
+  @override
+  Future<List<Event>?> getSavedEvents() async =>
+      (await _cache.readKnown(_type))?.map(Event.fromJson).toList()
+        ?..sort((a, b) => b.startDate.compareTo(a.startDate));
 
   @override
   Future<Event> createEvent(CreateEventRequest request) async {

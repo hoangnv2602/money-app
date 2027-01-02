@@ -9,6 +9,9 @@ abstract class EventRepository {
   /// Chỉ đọc bản lưu trong máy, không chờ mạng.
   Future<List<Event>> getLocalEvents();
 
+  /// Bản lưu trong máy để hiện ngay trong lúc hỏi server; null khi máy chưa từng tải.
+  Future<List<Event>?> getSavedEvents();
+
   Future<Event> createEvent(CreateEventRequest request);
   Future<Event> updateEvent(String id, UpdateEventRequest request);
 

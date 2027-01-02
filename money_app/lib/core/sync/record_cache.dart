@@ -18,6 +18,12 @@ class RecordCache {
   /// Đã từng tải được danh sách này chưa. Phân biệt "không có gì" với "chưa biết".
   Future<bool> hasSnapshot(String type) async => await _syncDao.getSyncMetadata(type) != null;
 
+  /// Như [read], nhưng null khi máy chưa từng tải danh sách này.
+  Future<List<Map<String, dynamic>>?> readKnown(String type) async {
+    final records = await read(type);
+    return records.isNotEmpty || await hasSnapshot(type) ? records : null;
+  }
+
   Future<List<Map<String, dynamic>>> read(String type) async {
     final rows = await (_database.select(_table)
           ..where((t) => t.entityType.equals(type) & t.isDeleted.equals(false))

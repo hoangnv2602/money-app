@@ -210,6 +210,9 @@ class _Budgets implements BudgetRepository {
 
 class _Recurring implements RecurringTransactionRepository {
   @override
+  Future<List<RecurringTransaction>?> getSavedRecurringTransactions() async => null;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) {
     if (invocation.memberName == #getRecurringTransactions) {
       return Future.value([

@@ -21,6 +21,9 @@ class EventCubit extends SafeCubit<EventState> {
 
   Future<void> loadEvents() async {
     try {
+      if (state is! EventLoaded) {
+        if (await _repository.getSavedEvents() case final saved?) await _emitLoaded(saved);
+      }
       await _emitLoaded(await _repository.getEvents());
     } catch (e) {
       emit(EventError(AppException.from(e).message));

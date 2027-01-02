@@ -25,17 +25,25 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
   Future<Subscription?> getSubscription({
     String category = SubscriptionCategories.app,
   }) async {
-    final cacheKey = 'subscription:$category';
     try {
       final subscription = await _remoteDataSource.getSubscription(category: category);
-      await _cache.replaceAll(cacheKey, [?subscription?.toJson()]);
+      await _cache.replaceAll(_cacheKey(category), [?subscription?.toJson()]);
       return subscription;
     } catch (e) {
       if (!AppException.from(e).isOffline) return null;
       // Mất mạng mà trả null thì người đang trả tiền thấy mình là "Miễn phí".
-      final saved = (await _cache.read(cacheKey)).map(Subscription.fromJson).firstOrNull;
-      return saved != null && saved.isActive ? saved : null;
+      return getSavedSubscription(category: category);
     }
+  }
+
+  static String _cacheKey(String category) => 'subscription:$category';
+
+  @override
+  Future<Subscription?> getSavedSubscription({
+    String category = SubscriptionCategories.app,
+  }) async {
+    final saved = (await _cache.read(_cacheKey(category))).map(Subscription.fromJson).firstOrNull;
+    return saved != null && saved.isActive ? saved : null;
   }
 
   @override

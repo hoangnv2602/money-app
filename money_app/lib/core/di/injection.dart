@@ -240,7 +240,7 @@ Future<void> initializeDependencies() async {
     () => CurrencyRemoteDataSourceImpl(sl<ApiService>()),
   );
   sl.registerLazySingleton<CurrencyRepository>(
-    () => CurrencyRepositoryImpl(sl<CurrencyRemoteDataSource>()),
+    () => CurrencyRepositoryImpl(sl<CurrencyRemoteDataSource>(), sl<RecordCache>()),
   );
 
   // Subscription

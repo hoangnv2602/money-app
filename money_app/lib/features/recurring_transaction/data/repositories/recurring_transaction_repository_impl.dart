@@ -41,7 +41,7 @@ class RecurringTransactionRepositoryImpl implements RecurringTransactionReposito
       await _cache.replaceAll(_type, fetched.map((r) => r.toCacheJson()));
     } on AppException catch (e) {
       if (!e.isOffline) rethrow;
-      if (!await _cache.hasSnapshot(_type) && (await _cache.read(_type)).isEmpty) rethrow;
+      if (await _cache.readKnown(_type) == null) rethrow;
     }
 
     return getLocalRecurringTransactions();
@@ -49,8 +49,12 @@ class RecurringTransactionRepositoryImpl implements RecurringTransactionReposito
 
   @override
   Future<List<RecurringTransaction>> getLocalRecurringTransactions() async =>
-      (await _cache.read(_type)).map(RecurringTransaction.fromJson).toList()
-        ..sort((a, b) => a.nextOccurrence.compareTo(b.nextOccurrence));
+      await getSavedRecurringTransactions() ?? [];
+
+  @override
+  Future<List<RecurringTransaction>?> getSavedRecurringTransactions() async =>
+      (await _cache.readKnown(_type))?.map(RecurringTransaction.fromJson).toList()
+        ?..sort((a, b) => a.nextOccurrence.compareTo(b.nextOccurrence));
 
   @override
   Stream<List<RecurringTransaction>> watchActiveBills() => _cache.watch(_type).map((rows) => rows

@@ -14,8 +14,13 @@ class RecurringTransactionCubit extends SafeCubit<RecurringTransactionState> {
   RecurringTransactionCubit(this._repository) : super(RecurringTransactionInitial());
 
   Future<void> loadRecurringTransactions() async {
-    emit(RecurringTransactionLoading());
+    if (state is! RecurringTransactionLoaded) emit(RecurringTransactionLoading());
     try {
+      if (state is! RecurringTransactionLoaded) {
+        if (await _repository.getSavedRecurringTransactions() case final saved?) {
+          emit(RecurringTransactionLoaded(recurringTransactions: saved));
+        }
+      }
       final recurring = await _repository.getRecurringTransactions();
       emit(RecurringTransactionLoaded(recurringTransactions: recurring));
     } catch (e) {

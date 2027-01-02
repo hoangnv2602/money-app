@@ -251,8 +251,8 @@ Nút tải lại phải truyền `forceRefresh: true` xuống repository, không
 lại đúng dữ liệu vừa xem.
 
 Số dư ví, tổng thu/chi và số đã tiêu của ngân sách **tính tại máy** qua `FinanceService`,
-không hỏi API. Ví, giao dịch, ngân sách và danh mục đều đọc từ máy trước; nhắc nhở, định
-kỳ và gói đăng ký thì vẫn online-only.
+không hỏi API. Nhắc nhở, định kỳ, sự kiện, gói đăng ký, nhóm danh mục và loại tiền nằm ở `RecordCache`: hiện bản
+trong máy ngay (`getSaved...`, null là máy chưa từng tải), rồi mới hỏi server. Màn mới cũng làm vậy, đừng chờ server rồi mới hiện.
 
 **Không có entity Goal riêng.** Một ví tiết kiệm (`WalletType.savings`) đặt số tiền mục
 tiêu (`targetAmount`) CHÍNH LÀ một mục tiêu — lưu riêng thành bảng khác thì nó lệch với

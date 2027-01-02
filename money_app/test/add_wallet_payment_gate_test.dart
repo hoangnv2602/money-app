@@ -160,6 +160,10 @@ Subscription _activeSubscription() => Subscription(
     );
 
 class _FakeSubscriptionRepository implements SubscriptionRepository {
+  @override
+  Future<Subscription?> getSavedSubscription({String category = SubscriptionCategories.app}) async =>
+      null;
+
   final Map<String, Subscription?> _byCategory = {};
   bool fails = false;
 

@@ -12,6 +12,10 @@ import 'package:money_app/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeRepository implements SubscriptionRepository {
+  @override
+  Future<Subscription?> getSavedSubscription({String category = SubscriptionCategories.app}) async =>
+      null;
+
   Subscription? active;
 
   @override

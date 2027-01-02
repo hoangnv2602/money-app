@@ -74,14 +74,18 @@ class CategoryRepositoryImpl implements CategoryRepository {
 
   @override
   Future<List<CategoryGroup>> getCategoryGroups() async {
-    try {
-      final groups = await _remoteDataSource.getCategoryGroups();
-      await _cache.replaceAll(_groupCache, groups.map((g) => g.toJson()));
-      return groups;
-    } on AppException catch (e) {
-      if (!e.isOffline || !await _cache.hasSnapshot(_groupCache)) rethrow;
-      return (await _cache.read(_groupCache)).map(CategoryGroup.fromJson).toList();
-    }
+    final saved = await _cache.readKnown(_groupCache);
+    if (saved == null) return _downloadGroups();
+
+    // Nhóm do quản trị đặt, rất ít đổi: dùng bản trong máy, bản mới để dành cho lần sau.
+    unawaited(_downloadGroups().then<void>((_) {}, onError: (_) {}));
+    return saved.map(CategoryGroup.fromJson).toList();
+  }
+
+  Future<List<CategoryGroup>> _downloadGroups() async {
+    final groups = await _remoteDataSource.getCategoryGroups();
+    await _cache.replaceAll(_groupCache, groups.map((g) => g.toJson()));
+    return groups;
   }
 
   Future<Category?> _findLocal(String? id) async => id == null

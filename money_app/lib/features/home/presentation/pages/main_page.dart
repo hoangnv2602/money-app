@@ -17,6 +17,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../category/domain/repositories/category_repository.dart';
+import '../../../currency/domain/repositories/currency_repository.dart';
 import '../../../recurring_transaction/domain/repositories/recurring_transaction_repository.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../../transaction/domain/entities/transaction.dart';
@@ -180,10 +181,11 @@ class _MainPageState extends State<MainPage> {
       AppLog.info('Chưa tải được nhắc nhở để đặt lịch: $e');
     }
 
-    // Tải sẵn hai danh sách này: chưa từng mở màn đó lúc có mạng thì lúc mất mạng không
+    // Tải sẵn các danh sách này: chưa từng mở màn đó lúc có mạng thì lúc mất mạng không
     // có gì để hiện, và không tạo được danh mục vì không biết có những nhóm nào.
     try {
       await sl<CategoryRepository>().getCategoryGroups();
+      await sl<CurrencyRepository>().getCurrencies();
       await sl<RecurringTransactionRepository>().getRecurringTransactions();
       await sl<EventRepository>().getEvents();
     } catch (e) {

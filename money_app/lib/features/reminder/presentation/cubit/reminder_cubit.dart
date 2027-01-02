@@ -14,8 +14,11 @@ class ReminderCubit extends SafeCubit<ReminderState> {
   ReminderCubit(this._repository) : super(ReminderInitial());
 
   Future<void> loadReminders() async {
-    emit(ReminderLoading());
+    if (state is! ReminderLoaded) emit(ReminderLoading());
     try {
+      if (state is! ReminderLoaded) {
+        if (await _repository.getSavedReminders() case final saved?) emit(ReminderLoaded(saved));
+      }
       emit(ReminderLoaded(await _repository.getReminders()));
     } catch (e) {
       emit(ReminderError(AppException.from(e).message));

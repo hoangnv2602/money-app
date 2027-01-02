@@ -33,18 +33,22 @@ class ReminderRepositoryImpl implements ReminderRepository {
       await _cache.replaceAll(_type, fetched.map((r) => r.toJson()));
     } on AppException catch (e) {
       if (!e.isOffline) rethrow;
-      if (!await _cache.hasSnapshot(_type) && (await _cache.read(_type)).isEmpty) rethrow;
+      if (await _cache.readKnown(_type) == null) rethrow;
     }
 
-    final now = DateTime.now();
-    final reminders = [
-      for (final json in await _cache.read(_type)) Reminder.fromJson(json).asOf(now),
-    ]..sort((a, b) => a.remindAt.compareTo(b.remindAt));
+    final reminders = await getSavedReminders() ?? const <Reminder>[];
 
     // Mọi thao tác thêm/sửa/xoá đều đọc lại danh sách, nên đặt lịch ở đây là đủ. Không chờ:
     // lần đầu có hộp xin quyền, chờ thì danh sách không hiện cho tới khi người dùng trả lời.
     unawaited(_scheduler.sync(reminders));
     return reminders;
+  }
+
+  @override
+  Future<List<Reminder>?> getSavedReminders() async {
+    final now = DateTime.now();
+    return (await _cache.readKnown(_type))?.map((json) => Reminder.fromJson(json).asOf(now)).toList()
+      ?..sort((a, b) => a.remindAt.compareTo(b.remindAt));
   }
 
   @override

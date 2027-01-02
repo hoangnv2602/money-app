@@ -16,8 +16,14 @@ class SubscriptionCubit extends SafeCubit<SubscriptionState> {
 
   Future<void> loadSubscription({String category = SubscriptionCategories.app}) async {
     _category = category;
+    final isFirstLoad = state is! SubscriptionLoaded;
     emit(SubscriptionLoading());
     try {
+      if (isFirstLoad) {
+        // Chờ server thì huy hiệu ở Tài khoản hiện "Miễn phí" với người đang trả tiền.
+        final saved = await _repository.getSavedSubscription(category: category);
+        if (saved != null) emit(SubscriptionLoaded(saved));
+      }
       final subscription = await _repository.getSubscription(category: category);
 
       // Danh sách gói hỏng thì vẫn hiện được gói hiện tại, chỉ là không nâng cấp được.

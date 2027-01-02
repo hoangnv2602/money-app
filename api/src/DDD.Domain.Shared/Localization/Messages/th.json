@@ -282,6 +282,7 @@
     "Not found. It may have been deleted.": "ไม่พบ อาจถูกลบไปแล้ว",
     "This data has just changed. Please reload and try again.": "ข้อมูลนี้เพิ่งเปลี่ยนไป โปรดโหลดใหม่แล้วลองอีกครั้ง",
     "Couldn't complete the request. Please try again.": "ดำเนินการตามคำขอไม่สำเร็จ โปรดลองอีกครั้ง",
+    "You don’t have permission to do this.": "คุณไม่มีสิทธิ์ทำสิ่งนี้",
     "Related data no longer exists or has been deleted.": "ข้อมูลที่เกี่ยวข้องไม่มีอยู่แล้วหรือถูกลบไปแล้ว",
     "This value already exists.": "มีค่านี้อยู่แล้ว",
     "Couldn't save. Please try again.": "บันทึกไม่ได้ โปรดลองอีกครั้ง",

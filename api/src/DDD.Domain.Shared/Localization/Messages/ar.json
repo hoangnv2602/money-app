@@ -282,6 +282,7 @@
     "Not found. It may have been deleted.": "لم يُعثر على العنصر. ربما حُذف.",
     "This data has just changed. Please reload and try again.": "تغيرت هذه البيانات للتو. يُرجى إعادة التحميل والمحاولة مجددًا.",
     "Couldn't complete the request. Please try again.": "تعذر إكمال الطلب. يُرجى المحاولة مجددًا.",
+    "You don’t have permission to do this.": "ليس لديك إذن للقيام بذلك.",
     "Related data no longer exists or has been deleted.": "البيانات المرتبطة لم تعد موجودة أو حُذفت.",
     "This value already exists.": "هذه القيمة موجودة بالفعل.",
     "Couldn't save. Please try again.": "تعذر الحفظ. يُرجى المحاولة مجددًا.",

@@ -63,7 +63,7 @@ public class PermissionAuthorizationFilter : IAsyncAuthorizationFilter
         {
             throw new ForbiddenAccessException(Lang.Pick(
                 $"Bạn không có quyền làm việc này ({required.Permission}).",
-                $"You don't have permission to do this ({required.Permission})."));
+                "You don’t have permission to do this."));
         }
     }
 }

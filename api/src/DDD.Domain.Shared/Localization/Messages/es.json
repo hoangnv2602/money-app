@@ -282,6 +282,7 @@
     "Not found. It may have been deleted.": "No se encontró. Es posible que se haya eliminado.",
     "This data has just changed. Please reload and try again.": "Estos datos acaban de cambiar. Recarga e inténtalo de nuevo.",
     "Couldn't complete the request. Please try again.": "No se pudo completar la solicitud. Inténtalo de nuevo.",
+    "You don’t have permission to do this.": "No tienes permiso para hacer esto.",
     "Related data no longer exists or has been deleted.": "Los datos relacionados ya no existen o se eliminaron.",
     "This value already exists.": "Este valor ya existe.",
     "Couldn't save. Please try again.": "No se pudo guardar. Inténtalo de nuevo.",

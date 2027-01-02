@@ -282,6 +282,7 @@
     "Not found. It may have been deleted.": "Bulunamadı. Silinmiş olabilir.",
     "This data has just changed. Please reload and try again.": "Bu veriler az önce değişti. Lütfen yenileyip tekrar deneyin.",
     "Couldn't complete the request. Please try again.": "İstek tamamlanamadı. Lütfen tekrar deneyin.",
+    "You don’t have permission to do this.": "Bunu yapma yetkiniz yok.",
     "Related data no longer exists or has been deleted.": "İlgili veriler artık yok veya silinmiş.",
     "This value already exists.": "Bu değer zaten var.",
     "Couldn't save. Please try again.": "Kaydedilemedi. Lütfen tekrar deneyin.",

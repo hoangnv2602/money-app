@@ -282,6 +282,7 @@
     "Not found. It may have been deleted.": "見つかりません。削除された可能性があります。",
     "This data has just changed. Please reload and try again.": "このデータは変更されたばかりです。再読み込みして、もう一度お試しください。",
     "Couldn't complete the request. Please try again.": "リクエストを完了できませんでした。もう一度お試しください。",
+    "You don’t have permission to do this.": "この操作を行う権限がありません。",
     "Related data no longer exists or has been deleted.": "関連するデータが存在しないか、削除されています。",
     "This value already exists.": "この値はすでに存在します。",
     "Couldn't save. Please try again.": "保存できませんでした。もう一度お試しください。",

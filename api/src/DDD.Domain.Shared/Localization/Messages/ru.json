@@ -282,6 +282,7 @@
     "Not found. It may have been deleted.": "Не найдено. Возможно, уже удалено.",
     "This data has just changed. Please reload and try again.": "Эти данные только что изменились. Обновите страницу и попробуйте ещё раз.",
     "Couldn't complete the request. Please try again.": "Не удалось выполнить запрос. Попробуйте ещё раз.",
+    "You don’t have permission to do this.": "У вас нет прав на это действие.",
     "Related data no longer exists or has been deleted.": "Связанные данные больше не существуют или удалены.",
     "This value already exists.": "Такое значение уже есть.",
     "Couldn't save. Please try again.": "Не удалось сохранить. Попробуйте ещё раз.",

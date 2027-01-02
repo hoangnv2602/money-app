@@ -282,6 +282,7 @@
     "Not found. It may have been deleted.": "Nem található. Lehet, hogy törölték.",
     "This data has just changed. Please reload and try again.": "Ez az adat épp most megváltozott. Frissíts, és próbáld újra.",
     "Couldn't complete the request. Please try again.": "Nem sikerült teljesíteni a kérést. Próbáld újra.",
+    "You don’t have permission to do this.": "Ehhez nincs jogosultságod.",
     "Related data no longer exists or has been deleted.": "A kapcsolódó adat már nem létezik, vagy törölték.",
     "This value already exists.": "Ez az érték már létezik.",
     "Couldn't save. Please try again.": "Nem sikerült menteni. Próbáld újra.",

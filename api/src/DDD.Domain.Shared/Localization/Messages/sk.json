@@ -282,6 +282,7 @@
     "Not found. It may have been deleted.": "Nenašlo sa. Možno to bolo odstránené.",
     "This data has just changed. Please reload and try again.": "Tieto údaje sa práve zmenili. Obnovte ich a skúste to znova.",
     "Couldn't complete the request. Please try again.": "Požiadavku sa nepodarilo dokončiť. Skúste to znova.",
+    "You don’t have permission to do this.": "Na túto akciu nemáte oprávnenie.",
     "Related data no longer exists or has been deleted.": "Súvisiace údaje už neexistujú alebo boli odstránené.",
     "This value already exists.": "Táto hodnota už existuje.",
     "Couldn't save. Please try again.": "Uloženie zlyhalo. Skúste to znova.",

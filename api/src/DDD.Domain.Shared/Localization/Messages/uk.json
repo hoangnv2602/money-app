@@ -282,6 +282,7 @@
     "Not found. It may have been deleted.": "Не знайдено. Можливо, уже видалено.",
     "This data has just changed. Please reload and try again.": "Ці дані щойно змінилися. Оновіть сторінку та спробуйте ще раз.",
     "Couldn't complete the request. Please try again.": "Не вдалося виконати запит. Спробуйте ще раз.",
+    "You don’t have permission to do this.": "У вас немає прав на цю дію.",
     "Related data no longer exists or has been deleted.": "Пов’язані дані більше не існують або їх видалено.",
     "This value already exists.": "Таке значення вже є.",
     "Couldn't save. Please try again.": "Не вдалося зберегти. Спробуйте ще раз.",

@@ -282,6 +282,7 @@
     "Not found. It may have been deleted.": "Не е намерено. Може да е било изтрито.",
     "This data has just changed. Please reload and try again.": "Тези данни току-що се промениха. Презаредете и опитайте отново.",
     "Couldn't complete the request. Please try again.": "Заявката не можа да се изпълни. Опитайте отново.",
+    "You don’t have permission to do this.": "Нямате права за това действие.",
     "Related data no longer exists or has been deleted.": "Свързаните данни вече не съществуват или са изтрити.",
     "This value already exists.": "Тази стойност вече съществува.",
     "Couldn't save. Please try again.": "Запазването не успя. Опитайте отново.",

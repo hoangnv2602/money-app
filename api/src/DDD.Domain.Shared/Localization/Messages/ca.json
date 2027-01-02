@@ -282,6 +282,7 @@
     "Not found. It may have been deleted.": "No s'ha trobat. Potser s'ha suprimit.",
     "This data has just changed. Please reload and try again.": "Aquestes dades acaben de canviar. Torna a carregar i prova-ho de nou.",
     "Couldn't complete the request. Please try again.": "No s'ha pogut completar la sol·licitud. Torna-ho a provar.",
+    "You don’t have permission to do this.": "No tens permís per fer això.",
     "Related data no longer exists or has been deleted.": "Les dades relacionades ja no existeixen o s'han suprimit.",
     "This value already exists.": "Aquest valor ja existeix.",
     "Couldn't save. Please try again.": "No s'ha pogut desar. Torna-ho a provar.",

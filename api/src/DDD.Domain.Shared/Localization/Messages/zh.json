@@ -282,6 +282,7 @@
     "Not found. It may have been deleted.": "未找到，可能已被删除。",
     "This data has just changed. Please reload and try again.": "此数据刚刚发生变化。请重新加载后重试。",
     "Couldn't complete the request. Please try again.": "无法完成请求，请重试。",
+    "You don’t have permission to do this.": "您没有权限执行此操作。",
     "Related data no longer exists or has been deleted.": "相关数据已不存在或已被删除。",
     "This value already exists.": "此值已存在。",
     "Couldn't save. Please try again.": "无法保存，请重试。",

@@ -282,6 +282,7 @@
     "Not found. It may have been deleted.": "Hittades inte. Det kan ha tagits bort.",
     "This data has just changed. Please reload and try again.": "Uppgifterna har just ändrats. Ladda om och försök igen.",
     "Couldn't complete the request. Please try again.": "Det gick inte att slutföra begäran. Försök igen.",
+    "You don’t have permission to do this.": "Du har inte behörighet att göra detta.",
     "Related data no longer exists or has been deleted.": "Relaterade data finns inte längre eller har tagits bort.",
     "This value already exists.": "Värdet finns redan.",
     "Couldn't save. Please try again.": "Det gick inte att spara. Försök igen.",

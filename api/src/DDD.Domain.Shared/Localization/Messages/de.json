@@ -282,6 +282,7 @@
     "Not found. It may have been deleted.": "Nicht gefunden. Vielleicht wurde es gelöscht.",
     "This data has just changed. Please reload and try again.": "Diese Daten wurden gerade geändert. Bitte lade neu und versuche es erneut.",
     "Couldn't complete the request. Please try again.": "Die Anfrage konnte nicht ausgeführt werden. Bitte versuche es erneut.",
+    "You don’t have permission to do this.": "Du hast dafür keine Berechtigung.",
     "Related data no longer exists or has been deleted.": "Zugehörige Daten existieren nicht mehr oder wurden gelöscht.",
     "This value already exists.": "Dieser Wert existiert bereits.",
     "Couldn't save. Please try again.": "Speichern fehlgeschlagen. Bitte versuche es erneut.",

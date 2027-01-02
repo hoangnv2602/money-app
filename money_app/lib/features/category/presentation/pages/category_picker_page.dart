@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
+import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/option_menu.dart';
 import '../../../transaction/domain/repositories/transaction_repository.dart';
 import '../../domain/entities/category.dart';
@@ -258,45 +259,14 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
         ),
       );
 
-  Widget _buildTabs(AppLocalizations l10n) {
-    final tabLabels = [l10n.tabExpense, l10n.tabIncome, l10n.tabDebt];
-
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppTheme.subtleColor,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          for (var i = 0; i < tabLabels.length; i++)
-            Expanded(
-              child: GestureDetector(
-                onTap: () => setState(() => _tab = i),
-                behavior: HitTestBehavior.opaque,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                    color: _tab == i ? AppTheme.primaryColor : Colors.transparent,
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                  child: Text(
-                    tabLabels[i],
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: _tab == i ? FontWeight.w600 : FontWeight.normal,
-                      color: _tab == i ? Colors.white : AppTheme.textSecondary,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget _buildTabs(AppLocalizations l10n) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        child: FormSegments<int>(
+          options: [(0, l10n.tabExpense), (1, l10n.tabIncome), (2, l10n.tabDebt)],
+          selected: _tab,
+          onSelected: (tab) => setState(() => _tab = tab),
+        ),
+      );
 
   Widget _buildCreateButton(AppLocalizations l10n) {
     return Padding(

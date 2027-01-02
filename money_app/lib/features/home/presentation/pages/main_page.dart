@@ -77,6 +77,10 @@ class _MainPageState extends State<MainPage> {
   /// Mở ô tìm kiếm của sổ giao dịch từ nút kính lúp ở trang chủ.
   final ValueNotifier<int> _searchTick = ValueNotifier<int>(0);
 
+  /// Ba tab kia chờ Tổng quan có số rồi mới dựng: dựng cùng lúc thì chúng tranh phần tính toán của màn
+  /// người dùng đang nhìn.
+  bool _showsOtherTabs = false;
+
   StreamSubscription<bool>? _connectionSub;
   StreamSubscription<void>? _serverSub;
   late final AppLifecycleListener _lifecycle;
@@ -98,7 +102,10 @@ class _MainPageState extends State<MainPage> {
   @override
   void initState() {
     super.initState();
-    _homeCubit = sl<HomeCubit>()..load();
+    _homeCubit = sl<HomeCubit>();
+    _homeCubit.load().whenComplete(() {
+      if (mounted) setState(() => _showsOtherTabs = true);
+    });
     _walletCubit = sl<WalletCubit>()..loadWallets();
     _transactionCubit = sl<TransactionCubit>();
 
@@ -264,13 +271,15 @@ class _MainPageState extends State<MainPage> {
             index: _currentIndex,
             children: [
               _buildHomeTab(),
-              TransactionListPage(
-                cubit: _transactionCubit,
-                reloadSignal: _dataTick,
-                searchSignal: _searchTick,
-              ),
-              const BudgetListPage(),
-              const WalletListPage(),
+              if (_showsOtherTabs || _currentIndex != 0) ...[
+                TransactionListPage(
+                  cubit: _transactionCubit,
+                  reloadSignal: _dataTick,
+                  searchSignal: _searchTick,
+                ),
+                const BudgetListPage(),
+                const WalletListPage(),
+              ],
             ],
           ),
         ),

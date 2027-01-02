@@ -20,9 +20,6 @@ class _SplashPageState extends State<SplashPage> {
   }
 
   Future<void> _checkAuth() async {
-    await Future.delayed(const Duration(seconds: 1));
-    if (!mounted) return;
-
     final authCubit = sl<AuthCubit>();
     await authCubit.checkAuthStatus();
 

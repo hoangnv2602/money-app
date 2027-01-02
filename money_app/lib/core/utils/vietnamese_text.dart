@@ -74,6 +74,16 @@ class VietnameseText {
 
   static final _joinedScript = RegExp('[\u0e00-\u0e7f\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]');
 
+  static final _foldedPhrases = <String, String>{};
+
+  /// Một tên được so liền với hàng trăm từ khoá, nên nhớ kết quả của tên gần nhất.
+  static (String text, bool isPlain) _lastPlain = ('', true);
+
+  static bool _isPlain(String text) {
+    if (_lastPlain.$1 != text) _lastPlain = (text, fold(text) == text);
+    return _lastPlain.$2;
+  }
+
   /// Từ khoá kết thúc bằng `*` là gốc từ: "продукт*" khớp "продукты".
   static bool containsPhrase(String text, String phrase, {bool ignoreAccents = false}) {
     // Nhật, Trung, Hàn, Thái viết liền hoặc dính trợ từ, không có ranh giới từ.
@@ -81,11 +91,14 @@ class VietnameseText {
 
     final haystack = ignoreAccents ? fold(text) : text.toLowerCase();
     var needle = phrase.toLowerCase().trim();
-    if (fold(haystack) == haystack) needle = fold(needle);
+    if (_isPlain(haystack)) needle = _foldedPhrases[needle] ??= fold(needle);
     if (needle.isEmpty) return false;
 
     final isStem = ignoreAccents && needle.endsWith('*');
     if (isStem) needle = needle.substring(0, needle.length - 1);
+    // Dựng RegExp tốn hơn nhiều lần so với tìm chuỗi. Đoán icon cho một danh mục phải thử hàng trăm từ khoá,
+    // mà gần như từ nào cũng không có mặt.
+    if (!haystack.contains(needle)) return false;
     // Tiếng châu Âu thì nhận cả số nhiều: "2 cafés".
     return RegExp(
       '(?<![\\p{L}\\d])${ignoreAccents ? _prefixOf(needle) : ''}${RegExp.escape(needle)}'

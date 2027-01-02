@@ -90,8 +90,13 @@ class BudgetRepositoryImpl implements BudgetRepository {
 
   /// [all] là nơi tìm ngân sách anh em của ngân sách "còn lại"; bỏ trống khi [budgets] đã đủ.
   Future<List<Budget>> _withSpent(List<Budget> budgets, {List<Budget>? all}) async {
+    if (budgets.isEmpty) return budgets;
+
     final parents = await _financeService.categoryParents();
-    final spent = await _financeService.spentReader();
+    final spent = await _financeService.spentReader(
+      from: budgets.map((b) => b.startDate).reduce((a, b) => a.isBefore(b) ? a : b),
+      to: budgets.map((b) => b.endDate).reduce((a, b) => a.isAfter(b) ? a : b),
+    );
 
     return [
       for (final budget in budgets)

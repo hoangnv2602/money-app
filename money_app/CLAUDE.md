@@ -229,6 +229,9 @@ nhau cho cùng một tháng mà không ai biết bên nào sai.
 trên. Hai vế chuyển tiền thì vẫn nằm ngoài cả tiền vào lẫn tiền ra — chúng chỉ dời tiền
 giữa hai ví của cùng một người.
 
+Màn hiện lúc mở app **không được gọi `getRows`**: dựng cả sổ 8.500 giao dịch mất hơn một giây trên máy yếu. Hỏi theo kỳ thì dùng `getRowsIn`,
+hỏi số dư thì `getBalanceRows` (SQLite cộng sẵn), luật tính vẫn nằm ở `FinanceCalculator`.
+
 `FinanceLocalDataSource.getRows` giữ lại kết quả tới khi SQLite báo có thay đổi (`total_changes()`), nên cứ gọi cho từng con số.
 Đọc danh sách dài ra màn hình thì qua `mapInChunks`: dựng vài nghìn đối tượng một hơi là máy yếu đứng hình.
 

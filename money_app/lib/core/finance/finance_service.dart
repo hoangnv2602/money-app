@@ -52,7 +52,7 @@ class FinanceService {
 
   /// Số dư hiện tại của một ví, tính bằng đơn vị hiển thị.
   Future<double> walletBalance(String walletId) async {
-    final rows = await _local.getRows();
+    final rows = await _local.getBalanceRows(upTo: endOfToday);
     final initial = (await _local.getInitialBalances())[walletId] ?? 0;
 
     return Money.fromStorage(
@@ -68,7 +68,7 @@ class FinanceService {
   /// Số dư của mọi ví cùng lúc — rẻ hơn gọi [walletBalance] cho từng ví, vì chỉ đọc
   /// bảng giao dịch một lần.
   Future<Map<String, double>> allWalletBalances() async {
-    final rows = await _local.getRows();
+    final rows = await _local.getBalanceRows(upTo: endOfToday);
     final initials = await _local.getInitialBalances();
 
     return {
@@ -95,7 +95,7 @@ class FinanceService {
     DateTime? end,
     String? currency,
   }) async {
-    final rows = await _local.getRows();
+    final rows = await _local.getRowsIn(start: start, end: end);
 
     return FinanceCalculator.totals(
       rows: rows,
@@ -123,7 +123,6 @@ class FinanceService {
     DateTime? end,
     bool countedOnly = false,
   }) async {
-    final rows = await _local.getRows();
     final wallets =
         await (_database.select(_database.walletsTable)..where(
               (tbl) =>
@@ -148,24 +147,19 @@ class FinanceService {
     // tính giao dịch nào. Có start thì cắt ở một giây trước nó — Drift lưu DateTime độ
     // phân giải giây (xem transaction_period.dart), giống cách app tự tính ranh giới
     // giữa hai kỳ liền nhau ở đó.
-    final opening = start == null
-        ? initialSum
-        : initialSum +
-              FinanceCalculator.balanceUpTo(
-                rows: rows,
-                currency: currency,
-                walletIds: walletIds,
-                upTo: start.subtract(const Duration(seconds: 1)),
-              );
-
-    final closing =
+    Future<int> balanceAt(DateTime? upTo) async =>
         initialSum +
         FinanceCalculator.balanceUpTo(
-          rows: rows,
+          rows: await _local.getBalanceRows(upTo: upTo),
           currency: currency,
           walletIds: walletIds,
-          upTo: end,
+          upTo: upTo,
         );
+
+    final opening = start == null
+        ? initialSum
+        : await balanceAt(start.subtract(const Duration(seconds: 1)));
+    final closing = await balanceAt(end);
 
     return (Money.fromStorage(opening), Money.fromStorage(closing));
   }
@@ -181,7 +175,7 @@ class FinanceService {
     final ids = {for (final wallet in counted) wallet.walletId};
 
     final netByDay = <DateTime, int>{};
-    for (final row in await _local.getRows()) {
+    for (final row in await _local.getBalanceRows(byQuarterHour: true)) {
       if (row.isDeleted || !ids.contains(row.walletId)) continue;
       final date = row.date.toLocal();
       final day = DateTime(date.year, date.month, date.day);
@@ -253,8 +247,12 @@ class FinanceService {
 
   /// Hàm tính số đã tiêu của từng ngân sách, đọc bảng giao dịch đúng một lần cho cả danh sách:
   /// ngân sách tuần lặp lại để lại hàng trăm kỳ cũ.
-  Future<SpentReader> spentReader() async {
-    final rows = await _local.getRows();
+  ///
+  /// [from]/[to] phải bao trùm kỳ của mọi ngân sách sẽ hỏi.
+  Future<SpentReader> spentReader({required DateTime from, required DateTime to}) async {
+    // Kỳ ngân sách là ngày lịch, giao dịch là thời điểm: nới hai ngày cho mọi múi giờ.
+    const margin = Duration(days: 2);
+    final rows = await _local.getRowsIn(start: from.subtract(margin), end: to.add(margin));
     final parents = await _local.getCategoryParents();
     final now = _clock();
 

@@ -15,6 +15,7 @@ import '../cubit/wallet_share_cubit.dart';
 import 'wallet_share_form_page.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 /// Chủ ví xem ai đang dùng chung ví, mời thêm, đổi quyền hoặc gỡ người.
 class WalletSharePage extends StatelessWidget {
@@ -198,17 +199,8 @@ class _WalletShareContent extends StatelessWidget {
             ? l10n.removeMemberMessage(share.displayName)
             : l10n.cancelInvitationMessage(share.email)),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.close),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(
-              share.isAccepted ? l10n.removeMember : l10n.cancelInvitation,
-              style: TextStyle(color: AppTheme.errorColor),
-            ),
-          ),
+          SoftButton(l10n.close, onPressed: () => Navigator.pop(dialogContext, false)),
+          SoftButton(share.isAccepted ? l10n.removeMember : l10n.cancelInvitation, onPressed: () => Navigator.pop(dialogContext, true), tone: ButtonTone.danger),
         ],
       ),
     );

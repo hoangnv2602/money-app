@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/errors/app_exception.dart';
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/form_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../cubit/auth_cubit.dart';
 import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 /// Đổi mật khẩu của chính người đang đăng nhập — trước đây là một hộp thoại, nay tách
 /// thành trang riêng để có chỗ hiện lỗi rõ ràng và nút lưu cùng kiểu với các form khác
@@ -141,17 +141,8 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
         title: Text(l10n.logoutAllDevicesTitle),
         content: Text(l10n.logoutAllDevicesQuestion),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.keepAllDevicesLoggedIn),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              l10n.logoutAllDevicesConfirm,
-              style: TextStyle(color: AppTheme.errorColor),
-            ),
-          ),
+          SoftButton(l10n.keepAllDevicesLoggedIn, onPressed: () => Navigator.pop(ctx, false)),
+          SoftButton(l10n.logoutAllDevicesConfirm, onPressed: () => Navigator.pop(ctx, true), tone: ButtonTone.danger),
         ],
       ),
     );

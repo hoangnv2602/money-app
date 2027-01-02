@@ -18,6 +18,7 @@ import '../../domain/services/bank_inbox.dart';
 import '../cubit/bank_inbox_cubit.dart';
 import 'bank_link_page.dart';
 import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 /// Các khoản ngân hàng báo, chờ người dùng ghi vào sổ hoặc bỏ qua.
 class BankInboxPage extends StatefulWidget {
@@ -95,14 +96,8 @@ class _BankInboxPageState extends State<BankInboxPage> {
         title: Text(title),
         content: SingleChildScrollView(child: Text(body)),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(AppLocalizations.of(context)!.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(action),
-          ),
+          SoftButton(AppLocalizations.of(context)!.cancel, onPressed: () => Navigator.pop(dialogContext, false)),
+          SoftButton(action, onPressed: () => Navigator.pop(dialogContext, true), tone: ButtonTone.primary),
         ],
       ),
     );
@@ -246,9 +241,10 @@ class _BankItemCard extends StatelessWidget {
           ],
           OverflowBar(
             alignment: MainAxisAlignment.end,
+            spacing: 8,
             children: [
-              TextButton(onPressed: onSkip, child: Text(l10n.skip)),
-              TextButton(onPressed: onRecord, child: Text(l10n.bankRecord)),
+              SoftButton(l10n.skip, onPressed: onSkip),
+              SoftButton(l10n.bankRecord, onPressed: onRecord, tone: ButtonTone.primary),
             ],
           ),
         ],

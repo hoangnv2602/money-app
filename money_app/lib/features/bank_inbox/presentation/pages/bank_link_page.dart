@@ -16,6 +16,7 @@ import '../../domain/entities/bank_link.dart';
 import '../cubit/bank_link_cubit.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 /// Nối ví với tài khoản ngân hàng qua SePay. App không bao giờ hỏi mật khẩu ngân hàng.
 class BankLinkPage extends StatefulWidget {
@@ -83,14 +84,8 @@ class _BankLinkPageState extends State<BankLinkPage> {
         builder: (dialogContext) => AlertDialog(
           content: Text(message),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(AppLocalizations.of(dialogContext)!.cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(action, style: TextStyle(color: AppTheme.errorColor)),
-            ),
+            SoftButton(AppLocalizations.of(dialogContext)!.cancel, onPressed: () => Navigator.pop(dialogContext, false)),
+            SoftButton(action, onPressed: () => Navigator.pop(dialogContext, true), tone: ButtonTone.danger),
           ],
         ),
       ) ??

@@ -18,7 +18,7 @@ class PlanLimitBox extends StatelessWidget {
     return Container(
       width: double.infinity,
       margin: margin,
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 4),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 8),
       decoration: BoxDecoration(
         color: AppTheme.primaryColor.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
@@ -27,8 +27,12 @@ class PlanLimitBox extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(message, style: TextStyle(fontSize: 14, height: 1.4, color: AppTheme.textPrimary)),
+          const SizedBox(height: 4),
           TextButton(
-            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            style: TextButton.styleFrom(
+              backgroundColor: AppTheme.primaryColor,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => context.push(Routes.subscriptions),
             child: Text(AppLocalizations.of(context)!.viewPlans),
           ),

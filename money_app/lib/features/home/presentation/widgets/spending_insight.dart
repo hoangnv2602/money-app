@@ -9,6 +9,7 @@ import '../cubit/home_cubit.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'top_spending.dart';
 import '../../../../core/locale/system_names.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 /// Điểm nhấn chi tiêu trong tháng: danh mục tốn nhiều nhất, trung bình mỗi ngày và
 /// so sánh với tháng trước. Toàn bộ số liệu do API tính (`/transactions/overview`).
@@ -155,7 +156,6 @@ class SpendingInsight extends StatelessWidget {
           width: double.infinity,
           child: TextButton(
             onPressed: () => openHomeExpenseDetail(context),
-            style: TextButton.styleFrom(foregroundColor: AppTheme.primaryColor),
             child: Text(l10n.viewDetails),
           ),
         ),
@@ -244,10 +244,7 @@ class SpendingInsight extends StatelessWidget {
         title: Text(l10n.spendingInsight),
         content: Text(l10n.spendingInsightHelpText),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.close),
-          ),
+          SoftButton(l10n.close, onPressed: () => Navigator.pop(context)),
         ],
       ),
     );

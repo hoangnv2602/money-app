@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/soft_button.dart';
 import '../../../../core/widgets/category_share_row.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/finance/finance_service.dart';
@@ -36,41 +37,37 @@ class TopSpending extends StatelessWidget {
         // Đầu tháng chưa chi gì thì bỏ cả khối, một ô trống chỉ đẩy phần có ích xuống dưới.
         if (items.isEmpty) return const SizedBox.shrink();
 
-        return Padding(padding: const EdgeInsets.only(bottom: 24), child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  l10n.topSpending,
-                  style: TextStyle(
-                    color: AppTheme.textPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () => openHomeExpenseDetail(context),
-                  child: Text(
-                    l10n.viewDetails,
-                    style: TextStyle(
-                      color: AppTheme.primaryColor,
-                      fontSize: 13,
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.topSpending,
+                      style: TextStyle(
+                        color: AppTheme.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: AppTheme.cardDecoration,
-              child: _buildContent(context, l10n, state, items, currencyCode),
-            ),
-          ],
-        ));
+                  SectionLink(l10n.viewDetails, onPressed: () => openHomeExpenseDetail(context)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: AppTheme.cardDecoration,
+                child: _buildContent(context, l10n, state, items, currencyCode),
+              ),
+            ],
+          ),
+        );
       },
     );
   }
@@ -125,10 +122,7 @@ class TopSpending extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => GroupReportPage(
-          initialPeriodIndex: periodIndex,
-          initialCategory: category,
-        ),
+        builder: (_) => GroupReportPage(initialPeriodIndex: periodIndex, initialCategory: category),
       ),
     );
   }

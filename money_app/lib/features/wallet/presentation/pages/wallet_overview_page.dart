@@ -15,6 +15,7 @@ import 'wallet_detail_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 /// Màn hình đầy đủ "Ví Của Tôi", thay cho bottomsheet trước đây khi bấm "Xem tất cả"
 /// ở trang chủ. Dùng theme sáng mặc định của app — bản màu tối sẽ làm riêng khi app có
@@ -365,7 +366,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
         title: Text(l10n.grandTotal),
         content: Text(l10n.grandTotalHelpText),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.close)),
+          SoftButton(l10n.close, onPressed: () => Navigator.pop(ctx)),
         ],
       ),
     );
@@ -384,11 +385,8 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
         title: Text(l10n.deleteWalletTitle(wallet.name)),
         content: Text(l10n.deleteWalletMessage),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: TextStyle(color: AppTheme.errorColor)),
-          ),
+          SoftButton(l10n.cancel, onPressed: () => Navigator.pop(ctx, false)),
+          SoftButton(l10n.delete, onPressed: () => Navigator.pop(ctx, true), tone: ButtonTone.danger),
         ],
       ),
     );

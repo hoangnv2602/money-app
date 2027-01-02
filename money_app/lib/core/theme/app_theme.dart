@@ -40,6 +40,12 @@ class AppTheme {
   /// Nền ô nhập, dải chọn tab, vạch ngăn giữa các dòng.
   static Color get subtleColor => _pick(0xFFF1F5F9, 0xFF2B3950);
 
+  /// Nền dải tab và nút phụ: đậm hơn cả nền trang lẫn nền thẻ nên đặt ở đâu cũng thấy.
+  static Color get trackColor => _pick(0xFFE2E7F0, 0xFF334259);
+
+  /// Nền nút xoá. [errorColor] ở giao diện tối sáng quá, chữ trắng đặt lên không đọc được.
+  static const Color dangerButtonColor = Color(0xFFD64545);
+
   /// Viền thẻ và phần chưa chạy của thanh tiến độ.
   static Color get borderColor => _pick(0xFFE2E8F0, 0xFF3B4A61);
 
@@ -115,6 +121,8 @@ class AppTheme {
         // Mặc định của Material 3 là ám thêm màu lên thanh tiêu đề khi nội dung cuộn bên dưới.
         scrolledUnderElevation: 0,
         centerTitle: true,
+        // Nút có nền mà sát mép màn hình thì trông như bị cắt.
+        actionsPadding: const EdgeInsetsDirectional.only(end: 8),
         titleTextStyle: TextStyle(
           fontFamily: 'Roboto',
           fontSize: 16,
@@ -192,7 +200,7 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: primaryColor,
-          side: BorderSide(color: borderColor),
+          side: BorderSide(color: primaryColor.withValues(alpha: 0.5)),
           padding: buttonPadding,
           textStyle: buttonText,
           shape: buttonShape,
@@ -201,6 +209,10 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: primaryColor,
+          backgroundColor: primaryColor.withValues(alpha: isDark ? 0.18 : 0.1),
+          disabledBackgroundColor: textSecondary.withValues(alpha: 0.1),
+          disabledForegroundColor: textSecondary,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           textStyle: buttonText.copyWith(fontSize: 14),
           shape: buttonShape,
         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/category_glyph.dart';
 import '../../../../core/widgets/sheet_header.dart';
 import '../../../../features/transaction/presentation/widgets/period_bar.dart';
@@ -510,17 +511,7 @@ class _CategoryBreakdownDetailPageState
             : _buildCategorySection(l10n, data, periodIndex),
         const SizedBox(height: 20),
         Center(
-          child: GestureDetector(
-            onTap: () => _openTransactionList(data),
-            child: Text(
-              l10n.transactionListLink,
-              style: TextStyle(
-                color: AppTheme.primaryColor,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
+          child: TextButton(onPressed: () => _openTransactionList(data), child: Text(l10n.transactionListLink)),
         ),
       ],
     );
@@ -609,56 +600,11 @@ class _CategoryBreakdownDetailPageState
     );
   }
 
-  Widget _buildSegmentedControl(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppTheme.subtleColor,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: _buildSegment(
-              l10n.detailsTabLabel,
-              !_showTrend,
-              () => setState(() => _showTrend = false),
-            ),
-          ),
-          Expanded(
-            child: _buildSegment(
-              l10n.trendTabLabel,
-              _showTrend,
-              () => setState(() => _showTrend = true),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSegment(String label, bool selected, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? AppTheme.cardColor : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-            color: selected ? AppTheme.textPrimary : AppTheme.textSecondary,
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildSegmentedControl(AppLocalizations l10n) => FormSegments<bool>(
+        options: [(false, l10n.detailsTabLabel), (true, l10n.trendTabLabel)],
+        selected: _showTrend,
+        onSelected: (showTrend) => setState(() => _showTrend = showTrend),
+      );
 
   Widget _buildCategorySection(
     AppLocalizations l10n,

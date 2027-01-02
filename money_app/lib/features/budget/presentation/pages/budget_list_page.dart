@@ -27,6 +27,7 @@ import 'finished_budgets_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 class BudgetListPage extends StatefulWidget {
   const BudgetListPage({super.key});
@@ -480,11 +481,8 @@ class _BudgetListPageState extends State<BudgetListPage> {
         title: Text(l10n.deleteBudgetTitle),
         content: Text(l10n.deleteBudgetConfirmMessage(budgetLabel(l10n, budget, _categories))),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: TextStyle(color: AppTheme.errorColor)),
-          ),
+          SoftButton(l10n.cancel, onPressed: () => Navigator.pop(ctx, false)),
+          SoftButton(l10n.delete, onPressed: () => Navigator.pop(ctx, true), tone: ButtonTone.danger),
         ],
       ),
     );

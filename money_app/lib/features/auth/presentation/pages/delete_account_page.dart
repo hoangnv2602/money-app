@@ -12,6 +12,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../subscription/domain/repositories/subscription_repository.dart';
 import '../cubit/auth_cubit.dart';
 import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 /// Xoá vĩnh viễn tài khoản. Xong thì [AuthCubit] về trạng thái chưa đăng nhập và màn Tài
 /// khoản đưa app ra màn đăng nhập, trang này không tự đóng.
@@ -74,17 +75,8 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
             title: Text(l10n.deleteAccountConfirmTitle),
             content: Text(l10n.deleteAccountConfirmMessage),
             actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(l10n.cancel),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(
-                  l10n.deleteForever,
-                  style: TextStyle(color: AppTheme.errorColor),
-                ),
-              ),
+              SoftButton(l10n.cancel, onPressed: () => Navigator.pop(ctx, false)),
+              SoftButton(l10n.deleteForever, onPressed: () => Navigator.pop(ctx, true), tone: ButtonTone.danger),
             ],
           ),
         ) ??

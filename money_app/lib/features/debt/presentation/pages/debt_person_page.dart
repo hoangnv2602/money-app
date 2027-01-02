@@ -26,6 +26,7 @@ import '../../domain/rename_debt_person.dart';
 import '../widgets/debt_due_label.dart';
 import 'person_picker_page.dart';
 import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 /// Các khoản vay/nợ với một người. [name] null = những khoản chưa ghi tên.
 class DebtPersonPage extends StatefulWidget {
@@ -126,11 +127,8 @@ class _DebtPersonPageState extends State<DebtPersonPage> {
             ? l10n.debtRenameNote(name)
             : l10n.debtMergeNote(name, target)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(other == null ? l10n.save : l10n.mergeAction),
-          ),
+          SoftButton(l10n.cancel, onPressed: () => Navigator.pop(ctx, false)),
+          SoftButton(other == null ? l10n.save : l10n.mergeAction, onPressed: () => Navigator.pop(ctx, true), tone: ButtonTone.primary),
         ],
       ),
     );

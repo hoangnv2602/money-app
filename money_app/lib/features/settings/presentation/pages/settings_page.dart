@@ -22,6 +22,7 @@ import '../../../../core/errors/app_exception.dart';
 import 'money_display_style_page.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 /// Số mẫu chỉ dùng để hiện trước mặt người dùng cách mỗi kiểu định dạng trông ra sao
 /// trong bảng chọn — không liên quan tới dữ liệu thật.
@@ -177,14 +178,8 @@ class SettingsPage extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         content: Text(l10n.aiConsentRevoke),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.turnOff),
-          ),
+          SoftButton(l10n.cancel, onPressed: () => Navigator.pop(dialogContext, false)),
+          SoftButton(l10n.turnOff, onPressed: () => Navigator.pop(dialogContext, true), tone: ButtonTone.primary),
         ],
       ),
     );

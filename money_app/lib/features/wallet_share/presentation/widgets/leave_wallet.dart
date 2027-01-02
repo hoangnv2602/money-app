@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../../domain/repositories/wallet_share_repository.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 /// Hỏi rồi rời một ví người khác chia sẻ. Trả về true khi đã rời.
 ///
@@ -50,14 +51,8 @@ class _LeaveWalletDialogState extends State<_LeaveWalletDialog> {
         ],
       ),
       actions: [
-        TextButton(
-          onPressed: _working ? null : () => Navigator.pop(context, false),
-          child: Text(l10n.cancel),
-        ),
-        TextButton(
-          onPressed: _working ? null : _leave,
-          child: Text(l10n.leaveWallet, style: TextStyle(color: AppTheme.errorColor)),
-        ),
+        SoftButton(l10n.cancel, onPressed: _working ? null : () => Navigator.pop(context, false)),
+        SoftButton(l10n.leaveWallet, onPressed: _working ? null : _leave, tone: ButtonTone.danger),
       ],
     );
   }

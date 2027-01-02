@@ -35,6 +35,7 @@ import '../../../../core/widgets/money_text.dart';
 import '../../../../core/locale/app_text.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 /// Số liệu của một kỳ cụ thể — tách khỏi state chung của trang vì mỗi tab trong
 /// [TabBarView] tự tải và giữ đúng số liệu của kỳ đó. Vuốt sang tab kề thấy ngay số
@@ -719,10 +720,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
         title: Text(l10n.reportPageTitle),
         content: Text(l10n.reportHelpMessage),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(l10n.close),
-          ),
+          SoftButton(l10n.close, onPressed: () => Navigator.pop(dialogContext)),
         ],
       ),
     );
@@ -744,25 +742,15 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              Expanded(child: Text(
                 l10n.netIncomeLabel,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.textPrimary,
                 ),
-              ),
-              GestureDetector(
-                onTap: () => _openNetIncomeDetail(periodIndex),
-                child: Text(
-                  l10n.viewDetailsAction,
-                  style: TextStyle(
-                    color: AppTheme.primaryColor,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
+              )),
+              SectionLink(l10n.viewDetailsAction, onPressed: () => _openNetIncomeDetail(periodIndex)),
             ],
           ),
           const SizedBox(height: 4),

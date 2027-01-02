@@ -19,6 +19,7 @@ import '../cubit/recurring_transaction_cubit.dart';
 import 'recurring_transaction_form_page.dart';
 import '../../../../core/locale/system_names.dart';
 import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 /// Hoá đơn chờ trả. Khác giao dịch định kỳ ở chỗ không tự ghi vào sổ: tới hạn thì nhắc, bấm Trả
 /// mới thành khoản chi.
@@ -76,10 +77,7 @@ class _BillListPageState extends State<BillListPage> {
         builder: (ctx) => AlertDialog(
           content: Text(l10n.billActionFailed(AppException.from(e).message)),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(l10n.close),
-            ),
+            SoftButton(l10n.close, onPressed: () => Navigator.pop(ctx)),
           ],
         ),
       );
@@ -94,17 +92,8 @@ class _BillListPageState extends State<BillListPage> {
         title: Text(title),
         content: Text(message),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              action,
-              style: TextStyle(color: AppTheme.errorColor),
-            ),
-          ),
+          SoftButton(l10n.cancel, onPressed: () => Navigator.pop(ctx, false)),
+          SoftButton(action, onPressed: () => Navigator.pop(ctx, true), tone: ButtonTone.danger),
         ],
       ),
     );

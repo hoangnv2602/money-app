@@ -49,6 +49,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 class TransactionListPage extends StatefulWidget {
   const TransactionListPage({
@@ -935,14 +936,8 @@ class _TransactionListPageState extends State<TransactionListPage>
         title: Text(l10n.deleteSelectedConfirmTitle(count)),
         content: Text(l10n.deleteSelectedConfirmMessage),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.deleteSelectedAction, style: TextStyle(color: AppTheme.errorColor)),
-          ),
+          SoftButton(l10n.cancel, onPressed: () => Navigator.pop(dialogContext, false)),
+          SoftButton(l10n.deleteSelectedAction, onPressed: () => Navigator.pop(dialogContext, true), tone: ButtonTone.danger),
         ],
       ),
     );

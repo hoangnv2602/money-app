@@ -40,23 +40,19 @@ class FilterChipBar<T> extends StatelessWidget {
       button: true,
       selected: isSelected,
       child: Material(
-        color: isSelected ? AppTheme.primaryColor : AppTheme.cardColor,
-        shape: StadiumBorder(
-          side: BorderSide(
-            color: isSelected ? AppTheme.primaryColor : AppTheme.borderColor,
-          ),
-        ),
+        color: isSelected ? AppTheme.primaryColor : AppTheme.trackColor,
+        shape: const StadiumBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => onSelected(value),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: isSelected ? Colors.white : AppTheme.textSecondary,
+                color: isSelected ? Colors.white : AppTheme.textPrimary,
               ),
             ),
           ),

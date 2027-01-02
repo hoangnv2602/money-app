@@ -26,6 +26,7 @@ import '../widgets/event_totals_view.dart';
 import 'event_form_page.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 class EventDetailPage extends StatefulWidget {
   final Event event;
@@ -103,11 +104,8 @@ class _EventDetailPageState extends State<EventDetailPage> {
         title: Text(l10n.eventDeleteTitle),
         content: Text(l10n.eventDeleteMessage(_event.name)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: TextStyle(color: AppTheme.errorColor)),
-          ),
+          SoftButton(l10n.cancel, onPressed: () => Navigator.pop(ctx, false)),
+          SoftButton(l10n.delete, onPressed: () => Navigator.pop(ctx, true), tone: ButtonTone.danger),
         ],
       ),
     );

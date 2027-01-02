@@ -18,6 +18,7 @@ import '../cubit/category_cubit.dart';
 import 'category_form_page.dart';
 import 'category_picker_page.dart';
 import 'category_wallets_page.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 enum _CategoryAction { edit, wallets, merge, toggleActive, delete }
 
@@ -140,11 +141,8 @@ class _CategoryListPageState extends State<CategoryListPage> {
           l10n.mergeFinalNote(source.label),
         ].join('\n\n')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.mergeAction, style: TextStyle(color: AppTheme.errorColor)),
-          ),
+          SoftButton(l10n.cancel, onPressed: () => Navigator.pop(ctx, false)),
+          SoftButton(l10n.mergeAction, onPressed: () => Navigator.pop(ctx, true), tone: ButtonTone.danger),
         ],
       ),
     );
@@ -168,11 +166,8 @@ class _CategoryListPageState extends State<CategoryListPage> {
         title: Text(l10n.deleteCategoryTitle(category.label)),
         content: Text(l10n.deleteCategoryMessage),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: TextStyle(color: AppTheme.errorColor)),
-          ),
+          SoftButton(l10n.cancel, onPressed: () => Navigator.pop(ctx, false)),
+          SoftButton(l10n.delete, onPressed: () => Navigator.pop(ctx, true), tone: ButtonTone.danger),
         ],
       ),
     );
@@ -198,9 +193,9 @@ class _CategoryListPageState extends State<CategoryListPage> {
       builder: (ctx) => AlertDialog(
         content: Text(message),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.close)),
+          SoftButton(l10n.close, onPressed: () => Navigator.pop(ctx, false)),
           if (onHide != null)
-            TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.hideCategory)),
+            SoftButton(l10n.hideCategory, onPressed: () => Navigator.pop(ctx, true), tone: ButtonTone.primary),
         ],
       ),
     );

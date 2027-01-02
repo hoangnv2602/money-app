@@ -16,6 +16,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../pages/report_page.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 /// Biểu đồ so sánh nhanh, hai tab: tuần này với tuần trước, tháng này với tháng trước.
 ///
@@ -246,7 +247,6 @@ class _ComparisonCard extends StatelessWidget {
               ],
               selected: mode,
               onSelected: onModeChanged,
-              background: AppTheme.subtleColor,
             ),
             const SizedBox(height: 16),
             Row(
@@ -271,10 +271,7 @@ class _ComparisonCard extends StatelessWidget {
         title: Text(title),
         content: Text(l10n.insightHelpText),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.close),
-          ),
+          SoftButton(l10n.close, onPressed: () => Navigator.pop(context)),
         ],
       ),
     );

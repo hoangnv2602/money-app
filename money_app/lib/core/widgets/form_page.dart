@@ -6,6 +6,7 @@ import '../errors/app_exception.dart';
 import '../theme/app_theme.dart';
 import 'form_save_bar.dart';
 import 'plan_limit_box.dart';
+import 'soft_button.dart';
 
 /// Khung của mọi form tạo/sửa: "Huỷ" ở góc, tiêu đề ở giữa, các thẻ cách đều nhau, nút lưu ghim ở
 /// đáy và bàn phím số trồi lên bên dưới nút đó.
@@ -95,24 +96,31 @@ class FormAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) => AppBar(
-      automaticallyImplyLeading: false,
-      leadingWidth: 92,
-      leading: Align(
-        alignment: AlignmentDirectional.centerStart,
+    automaticallyImplyLeading: false,
+    leadingWidth: 100,
+    leading: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(start: 12),
         child: TextButton(
           // maybePop để form có PopScope kịp hỏi trước khi bỏ dữ liệu đang gõ.
           onPressed: () => Navigator.maybePop(context),
           style: TextButton.styleFrom(
-            foregroundColor: AppTheme.textSecondary,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            textStyle: const TextStyle(fontSize: 15),
+            foregroundColor: AppTheme.textPrimary,
+            backgroundColor: AppTheme.trackColor,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            minimumSize: const Size(56, 40),
           ),
-          child: FittedBox(fit: BoxFit.scaleDown, child: Text(AppLocalizations.of(context)!.cancel)),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(AppLocalizations.of(context)!.cancel),
+          ),
         ),
       ),
-      title: Text(title),
-      actions: [if (delete case final delete?) _DeleteButton(delete)],
-    );
+    ),
+    title: Text(title),
+    actions: [if (delete case final delete?) _DeleteButton(delete)],
+  );
 }
 
 /// Việc xoá bản ghi đang mở trong form.
@@ -154,10 +162,11 @@ class _DeleteButtonState extends State<_DeleteButton> {
         title: Text(widget.delete.title),
         content: Text(widget.delete.message),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          TextButton(
+          SoftButton(l10n.cancel, onPressed: () => Navigator.pop(ctx, false)),
+          SoftButton(
+            l10n.delete,
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: TextStyle(color: AppTheme.errorColor)),
+            tone: ButtonTone.danger,
           ),
         ],
       ),
@@ -177,8 +186,8 @@ class _DeleteButtonState extends State<_DeleteButton> {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        icon: Icon(Icons.delete_outline, color: AppTheme.errorColor),
-        tooltip: AppLocalizations.of(context)!.delete,
-        onPressed: _busy ? null : _onPressed,
-      );
+    icon: Icon(Icons.delete_outline, color: AppTheme.errorColor),
+    tooltip: AppLocalizations.of(context)!.delete,
+    onPressed: _busy ? null : _onPressed,
+  );
 }

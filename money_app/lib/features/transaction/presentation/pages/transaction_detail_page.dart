@@ -22,6 +22,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 /// Chi tiết một giao dịch: xem, sửa, sao chép, xoá.
 class TransactionDetailPage extends StatefulWidget {
@@ -104,14 +105,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
           if (!_transaction.isTransfer && _transaction.canEdit)
             TextButton(
               onPressed: _openEdit,
-              child: Text(
-                l10n.edit,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.primaryColor,
-                ),
-              ),
+              child: Text(l10n.edit),
             ),
         ],
       ),
@@ -349,14 +343,8 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
         title: Text(l10n.duplicateDone),
         content: Text(l10n.duplicateDoneOn(AppDateFormat.date(created.transactionDate))),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.close),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.viewAction),
-          ),
+          SoftButton(l10n.close, onPressed: () => Navigator.pop(dialogContext, false)),
+          SoftButton(l10n.viewAction, onPressed: () => Navigator.pop(dialogContext, true), tone: ButtonTone.primary),
         ],
       ),
     );
@@ -404,14 +392,8 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
               : l10n.deleteTransactionConfirmMessage(_transaction.title),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: TextStyle(color: AppTheme.errorColor)),
-          ),
+          SoftButton(l10n.cancel, onPressed: () => Navigator.pop(ctx, false)),
+          SoftButton(l10n.delete, onPressed: () => Navigator.pop(ctx, true), tone: ButtonTone.danger),
         ],
       ),
     );

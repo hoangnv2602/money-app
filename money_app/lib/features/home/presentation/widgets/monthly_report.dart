@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../cubit/home_cubit.dart';
@@ -22,9 +23,7 @@ class MonthlyReport extends StatelessWidget {
   void _openReport(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => ReportPage(initialPeriodIndex: homePeriodIndex(context)),
-      ),
+      MaterialPageRoute(builder: (_) => ReportPage(initialPeriodIndex: homePeriodIndex(context))),
     );
   }
 
@@ -42,8 +41,8 @@ class MonthlyReport extends StatelessWidget {
         String money(double value) => overview == null
             ? '…'
             : showAmounts
-                ? AppMoneyFormat.currency(value, currencyCode)
-                : '●●●●●●';
+            ? AppMoneyFormat.currency(value, currencyCode)
+            : '●●●●●●';
 
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -66,8 +65,27 @@ class MonthlyReport extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(l10n.viewReport, style: TextStyle(color: _secondary, fontSize: 13)),
-                  Icon(Icons.chevron_right, color: _secondary, size: 18),
+                  // Cả khối đều bấm được, viên này chỉ để người dùng biết điều đó.
+                  Container(
+                    padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 6, 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+                    ),
+                    child: Row(
+                      children: [
+                        Text(
+                          l10n.viewReport,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right, color: Colors.white, size: 18),
+                      ],
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -102,24 +120,20 @@ class MonthlyReport extends StatelessWidget {
   }
 
   Widget _row(IconData icon, String label, String amount) => Row(
-        children: [
-          Icon(icon, size: 16, color: _secondary),
-          const SizedBox(width: 6),
-          Text(label, style: TextStyle(color: _secondary, fontSize: 14)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: MoneyText(
-                amount,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
+    children: [
+      Icon(icon, size: 16, color: _secondary),
+      const SizedBox(width: 6),
+      Text(label, style: TextStyle(color: _secondary, fontSize: 14)),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: MoneyText(
+            amount,
+            style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
           ),
-        ],
-      );
+        ),
+      ),
+    ],
+  );
 }

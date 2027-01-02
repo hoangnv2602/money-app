@@ -113,6 +113,9 @@ và nhận 400 từ mọi endpoint.
 - Khối nào ở Tổng quan chưa có dữ liệu thì ẩn hẳn, đừng để ô trống. Nút cộng mở thẳng form ghi giao dịch, nhấn giữ mới ra menu.
 - Icon đứng đầu dòng (form, menu, bảng chọn, màn trống) là hình nhiều màu cùng bộ với danh mục: `AppIconTile(AppIcon.…)`, ví thì `WalletIconTile`. Form có chọn hình thì dùng `IconPickerButton`.
   Vẽ thêm ở `icons/app-icons.mjs`. `Icon(Icons.…)` nét đơn chỉ dành cho nút bấm, mũi tên và menu ba chấm. Thanh dưới dùng `NavGlyph` (`icons/nav-icons.mjs`).
+- Nút nào cũng phải có nền, đừng để chữ trơn: người dùng không biết là bấm được. `TextButton` đã có nền nhạt từ theme; nút trong hộp thoại dùng
+  `SoftButton` (Huỷ/Đóng để mặc định, việc chính `ButtonTone.primary`, xoá `ButtonTone.danger`), "Xem tất cả" cạnh tiêu đề khối dùng `SectionLink`. Chọn một trong
+  vài tab thì dùng `FormSegments`, hàng lọc dài dùng `FilterChipBar`, đừng tự vẽ tab.
 - Nút và đường dẫn chỉ dùng `primaryColor`. Xanh lá và đỏ chỉ dành cho tiền vào, tiền ra (đỏ thêm cho việc xoá); cột biểu đồ dùng `chartIncome`/`chartExpense` cho đỡ chói. Nhãn viết hoa chữ đầu câu, không viết hoa từng từ.
 - Font: Roboto đóng gói trong `assets/fonts/`, khai báo ở `pubspec.yaml`, bật ở `AppTheme.theme`.
   Không có bản SemiBold nên `FontWeight.w600` render ra Bold.

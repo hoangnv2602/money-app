@@ -52,6 +52,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 class WalletListPage extends StatelessWidget {
   const WalletListPage({super.key});
@@ -583,13 +584,7 @@ class _WalletListPageContent extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Text(
-                      l10n.viewAll,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AppTheme.primaryColor,
-                      ),
-                    ),
+                    SectionLink(l10n.viewAll, onPressed: () => _openGoals(context)),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -768,14 +763,8 @@ class _WalletListPageContent extends StatelessWidget {
         title: Text(l10n.logout),
         content: Text(l10n.logoutConfirmMessage),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.logout, style: TextStyle(color: AppTheme.errorColor)),
-          ),
+          SoftButton(l10n.cancel, onPressed: () => Navigator.pop(ctx, false)),
+          SoftButton(l10n.logout, onPressed: () => Navigator.pop(ctx, true), tone: ButtonTone.danger),
         ],
       ),
     );

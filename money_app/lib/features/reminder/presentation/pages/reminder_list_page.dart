@@ -12,6 +12,7 @@ import '../cubit/reminder_cubit.dart';
 import 'reminder_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 /// Danh sách nhắc nhở, chia hai nhóm: còn phải làm và đã xong.
 ///
@@ -246,11 +247,8 @@ class _ReminderListPageState extends State<ReminderListPage> {
         title: Text(l10n.deleteReminderTitle),
         content: Text(l10n.deleteReminderConfirmMessage(reminder.title)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: TextStyle(color: AppTheme.errorColor)),
-          ),
+          SoftButton(l10n.cancel, onPressed: () => Navigator.pop(ctx, false)),
+          SoftButton(l10n.delete, onPressed: () => Navigator.pop(ctx, true), tone: ButtonTone.danger),
         ],
       ),
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/widgets/soft_button.dart';
 import '../../../../core/widgets/category_glyph.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -33,28 +34,30 @@ class RecentTransactions extends StatelessWidget {
     // Giao dịch gần đây của MỌI ví, lấy chung từ HomeCubit — trước đây widget này
     // tự tạo TransactionCubit nên chỉ thấy giao dịch của một ví.
     return BlocBuilder<HomeCubit, HomeState>(
-        builder: (context, state) {
-          final transactions =
-              state is HomeLoaded ? state.overview.recentTransactions : <Transaction>[];
+      builder: (context, state) {
+        final transactions = state is HomeLoaded
+            ? state.overview.recentTransactions
+            : <Transaction>[];
 
-          // Bản ghi giao dịch không mang loại tiền, phải tra theo ví của nó.
-          final walletState = context.watch<WalletCubit>().state;
-          final currencies = {
-            if (walletState is WalletLoaded)
-              for (final w in walletState.ownWallets) w.id: w.currency,
-          };
-          String currencyOf(Transaction tx) =>
-              currencies[tx.walletId] ??
-              (state is HomeLoaded ? state.overview.currency : FinanceService.defaultCurrency);
+        // Bản ghi giao dịch không mang loại tiền, phải tra theo ví của nó.
+        final walletState = context.watch<WalletCubit>().state;
+        final currencies = {
+          if (walletState is WalletLoaded)
+            for (final w in walletState.ownWallets) w.id: w.currency,
+        };
+        String currencyOf(Transaction tx) =>
+            currencies[tx.walletId] ??
+            (state is HomeLoaded ? state.overview.currency : FinanceService.defaultCurrency);
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header with title and link
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header with title and link
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
                     l10n.recentTransactions,
                     style: TextStyle(
                       color: AppTheme.textPrimary,
@@ -62,53 +65,42 @@ class RecentTransactions extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  GestureDetector(
-                    onTap: onViewAll,
-                    child: Text(
-                      l10n.viewAll,
-                      style: TextStyle(
-                        color: AppTheme.primaryColor,
-                        fontSize: 13,
+                ),
+                SectionLink(l10n.viewAll, onPressed: onViewAll),
+              ],
+            ),
+            const SizedBox(height: 8),
+            // Block content
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              decoration: AppTheme.cardDecoration,
+              child: state is HomeLoading
+                  ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              // Block content
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                decoration: AppTheme.cardDecoration,
-                child: state is HomeLoading
-                    ? const Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(24),
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      )
-                    : transactions.isNotEmpty
-                        ? Column(
-                            children: [
-                              for (final (index, tx) in transactions.take(5).indexed) ...[
-                                if (index > 0)
-                                  Divider(height: 1, color: AppTheme.subtleColor),
-                                _buildTransactionItem(context, tx, dateFormat, currencyOf(tx)),
-                              ],
-                            ],
-                          )
-                        : _buildEmptyState(l10n),
-              ),
-            ],
-          );
-        },
+                    )
+                  : transactions.isNotEmpty
+                  ? Column(
+                      children: [
+                        for (final (index, tx) in transactions.take(5).indexed) ...[
+                          if (index > 0) Divider(height: 1, color: AppTheme.subtleColor),
+                          _buildTransactionItem(context, tx, dateFormat, currencyOf(tx)),
+                        ],
+                      ],
+                    )
+                  : _buildEmptyState(l10n),
+            ),
+          ],
+        );
+      },
     );
   }
 
-  Widget _buildEmptyState(AppLocalizations l10n) => EmptyState(
-        icon: AppIcon.bill,
-        message: l10n.noTransactionsYet,
-      );
+  Widget _buildEmptyState(AppLocalizations l10n) =>
+      EmptyState(icon: AppIcon.bill, message: l10n.noTransactionsYet);
 
   Widget _buildTransactionItem(
     BuildContext context,
@@ -116,7 +108,6 @@ class RecentTransactions extends StatelessWidget {
     DateFormat dateFormat,
     String currency,
   ) {
-
     // Icon và màu lấy từ danh mục do API trả về, không đoán theo id nữa.
     final color = parseCategoryColor(tx.categoryColor);
 
@@ -154,10 +145,7 @@ class RecentTransactions extends StatelessWidget {
                     ].join(' • '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: AppTheme.textSecondary,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
                   ),
                 ],
               ),
@@ -165,11 +153,7 @@ class RecentTransactions extends StatelessWidget {
             MoneyText(
               maxShare: 0.45,
               AppMoneyFormat.signed(tx.amount, currency, positive: !tx.type.isOutgoing),
-              style: TextStyle(
-                color: _amountColor(tx),
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(color: _amountColor(tx), fontSize: 14, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -193,5 +177,4 @@ class RecentTransactions extends StatelessWidget {
     if (tx.isTransfer || tx.isAdjustment) return AppTheme.textSecondary;
     return tx.type.isOutgoing ? AppTheme.textPrimary : AppTheme.successColor;
   }
-
 }

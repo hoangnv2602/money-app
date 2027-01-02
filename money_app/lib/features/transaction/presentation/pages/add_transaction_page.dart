@@ -49,6 +49,7 @@ import '../../domain/requests/update_transaction_request.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 class AddTransactionPage extends StatefulWidget {
   /// Giao dịch đang sửa. Null = tạo mới.
@@ -386,17 +387,8 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         ),
         content: Text(l10n.discardInputMessage),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.keepEditing),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              l10n.discard,
-              style: TextStyle(color: AppTheme.errorColor),
-            ),
-          ),
+          SoftButton(l10n.keepEditing, onPressed: () => Navigator.pop(ctx, false)),
+          SoftButton(l10n.discard, onPressed: () => Navigator.pop(ctx, true), tone: ButtonTone.danger),
         ],
       ),
     );

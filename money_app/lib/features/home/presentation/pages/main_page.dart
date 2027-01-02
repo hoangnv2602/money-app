@@ -134,9 +134,7 @@ class _MainPageState extends State<MainPage> {
 
     // Có mạng trở lại thì đẩy ngay những gì đã ghi lúc offline. Không có bước này thì
     // hàng đợi nằm im tới lần mở app sau, và người dùng tưởng đã lưu lên server rồi.
-    _connectionSub = sl<ConnectivityService>().connectionStream.listen((
-      online,
-    ) {
+    _connectionSub = sl<ConnectivityService>().connectionStream.listen((online) {
       if (online) _syncInBackground();
     });
     // Máy vẫn có Wi-Fi mà chỉ server mất thì dòng trên không báo gì.
@@ -317,37 +315,15 @@ class _MainPageState extends State<MainPage> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                child: _buildNavItem(
-                  0,
-                  NavIcon.overview,
-                  l10n.navOverview,
-                ),
-              ),
-              Expanded(
-                child: _buildNavItem(
-                  1,
-                  NavIcon.transactions,
-                  l10n.navTransactions,
-                ),
-              ),
+              Expanded(child: _buildNavItem(0, NavIcon.overview, l10n.navOverview)),
+              Expanded(child: _buildNavItem(1, NavIcon.transactions, l10n.navTransactions)),
               const SizedBox(width: 56),
-              Expanded(
-                child: _buildNavItem(
-                  2,
-                  NavIcon.budgets,
-                  l10n.navBudget,
-                ),
-              ),
+              Expanded(child: _buildNavItem(2, NavIcon.budgets, l10n.navBudget)),
               Expanded(
                 child: BlocBuilder<WalletInvitationCubit, WalletInvitationState>(
                   bloc: sl<WalletInvitationCubit>(),
-                  builder: (context, state) => _buildNavItem(
-                    3,
-                    NavIcon.wallets,
-                    l10n.account,
-                    badge: state.count,
-                  ),
+                  builder: (context, state) =>
+                      _buildNavItem(3, NavIcon.wallets, l10n.account, badge: state.count),
                 ),
               ),
             ],
@@ -357,12 +333,7 @@ class _MainPageState extends State<MainPage> {
     );
   }
 
-  Widget _buildNavItem(
-    int index,
-    NavIcon icon,
-    String label, {
-    int badge = 0,
-  }) {
+  Widget _buildNavItem(int index, NavIcon icon, String label, {int badge = 0}) {
     final isSelected = _currentIndex == index;
     return InkWell(
       onTap: () => setState(() => _currentIndex = index),
@@ -372,12 +343,19 @@ class _MainPageState extends State<MainPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Badge.count(
-              count: badge,
-              isLabelVisible: badge > 0,
-              child: NavGlyph(
-                icon,
-                color: isSelected ? AppTheme.primaryColor : AppTheme.textSecondary,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+              decoration: BoxDecoration(
+                color: isSelected ? AppTheme.primaryColor.withValues(alpha: 0.14) : null,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Badge.count(
+                count: badge,
+                isLabelVisible: badge > 0,
+                child: NavGlyph(
+                  icon,
+                  color: isSelected ? AppTheme.primaryColor : AppTheme.textSecondary,
+                ),
               ),
             ),
             const SizedBox(height: 2),
@@ -386,9 +364,9 @@ class _MainPageState extends State<MainPage> {
               child: Text(
                 label,
                 style: TextStyle(
-                  fontSize: 11,
-                  color: isSelected ? AppTheme.primaryColor : AppTheme.textSecondary,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                  fontSize: 12,
+                  color: isSelected ? AppTheme.primaryColor : AppTheme.textPrimary,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
             ),
@@ -472,11 +450,8 @@ class _MainPageState extends State<MainPage> {
           // Máy bay báo giao dịch mới đang tự vào một sự kiện.
           child: BlocBuilder<TravelModeCubit, String?>(
             bloc: sl<TravelModeCubit>(),
-            builder: (context, eventId) => Icon(
-              eventId == null ? Icons.add : Icons.flight,
-              color: Colors.white,
-              size: 24,
-            ),
+            builder: (context, eventId) =>
+                Icon(eventId == null ? Icons.add : Icons.flight, color: Colors.white, size: 24),
           ),
         ),
       ),
@@ -499,14 +474,10 @@ class _MainPageState extends State<MainPage> {
             Wrap(
               alignment: WrapAlignment.spaceEvenly,
               children: [
-                _buildAddOption(
-                  AppIcon.bill,
-                  l10n.navTransactionSingular,
-                  () {
-                    Navigator.pop(ctx);
-                    _openAddTransaction(context);
-                  },
-                ),
+                _buildAddOption(AppIcon.bill, l10n.navTransactionSingular, () {
+                  Navigator.pop(ctx);
+                  _openAddTransaction(context);
+                }),
                 _buildAddOption(AppIcon.transfer, l10n.transfer, () {
                   Navigator.pop(ctx);
                   _openTransfer();
@@ -515,9 +486,7 @@ class _MainPageState extends State<MainPage> {
                   Navigator.pop(ctx);
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => const RecurringTransactionListPage(),
-                    ),
+                    MaterialPageRoute(builder: (_) => const RecurringTransactionListPage()),
                   ).then((_) => _reload());
                 }),
                 BlocBuilder<AssistantStatusCubit, AssistantStatus>(
@@ -597,17 +566,15 @@ class _MainPageState extends State<MainPage> {
                 BlocBuilder<AssistantStatusCubit, AssistantStatus>(
                   bloc: sl<AssistantStatusCubit>(),
                   builder: (_, status) => QuickActions(
-                  onQuickEntry: _openQuickEntry,
-                  onGoals: () => _openPage(const SavingsGoalListPage()),
-                  onTransfer: _openTransfer,
-                  onRecurring: () => _openPage(const RecurringTransactionListPage()),
-                  onScan: status.isAvailable ? _scanReceipt : null,
-                ),
+                    onQuickEntry: _openQuickEntry,
+                    onGoals: () => _openPage(const SavingsGoalListPage()),
+                    onTransfer: _openTransfer,
+                    onRecurring: () => _openPage(const RecurringTransactionListPage()),
+                    onScan: status.isAvailable ? _scanReceipt : null,
+                  ),
                 ),
                 const SizedBox(height: 24),
-                RecentTransactions(
-                  onViewAll: () => setState(() => _currentIndex = 1),
-                ),
+                RecentTransactions(onViewAll: () => setState(() => _currentIndex = 1)),
                 const SizedBox(height: 24),
                 const TopSpending(),
                 const SpendingInsight(),

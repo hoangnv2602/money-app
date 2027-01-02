@@ -6,6 +6,7 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import 'cubit/assistant_status_cubit.dart';
+import '../../../core/widgets/soft_button.dart';
 
 /// Gọi trước mọi lần gửi dữ liệu cho AI. Chỉ trả về true khi gói cho phép **và** người dùng đã đồng ý.
 Future<bool> ensureAiAccess(BuildContext context) async {
@@ -32,14 +33,8 @@ Future<bool> askAiConsent(BuildContext context) async {
       title: Text(l10n.aiConsentTitle),
       content: SingleChildScrollView(child: Text(l10n.aiConsentBody)),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext, false),
-          child: Text(l10n.cancel),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext, true),
-          child: Text(l10n.agree),
-        ),
+        SoftButton(l10n.cancel, onPressed: () => Navigator.pop(dialogContext, false)),
+        SoftButton(l10n.agree, onPressed: () => Navigator.pop(dialogContext, true), tone: ButtonTone.primary),
       ],
     ),
   );
@@ -61,14 +56,8 @@ Future<void> showPremiumNeeded(BuildContext context, String message) async {
     builder: (dialogContext) => AlertDialog(
       content: Text(message),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext, false),
-          child: Text(l10n.close),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext, true),
-          child: Text(l10n.viewPlans),
-        ),
+        SoftButton(l10n.close, onPressed: () => Navigator.pop(dialogContext, false)),
+        SoftButton(l10n.viewPlans, onPressed: () => Navigator.pop(dialogContext, true), tone: ButtonTone.primary),
       ],
     ),
   );
@@ -80,10 +69,7 @@ Future<void> showMessage(BuildContext context, String message) => showDialog<voi
       builder: (dialogContext) => AlertDialog(
         content: Text(message, style: TextStyle(color: AppTheme.textPrimary)),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(AppLocalizations.of(dialogContext)!.close),
-          ),
+          SoftButton(AppLocalizations.of(dialogContext)!.close, onPressed: () => Navigator.pop(dialogContext)),
         ],
       ),
     );

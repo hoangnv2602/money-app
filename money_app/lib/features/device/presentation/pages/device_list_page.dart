@@ -11,6 +11,7 @@ import '../cubit/device_cubit.dart';
 import '../widgets/device_tile.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 /// Thiết bị đang đăng nhập vào tài khoản, và số thiết bị gói cho phép.
 class DeviceListPage extends StatelessWidget {
@@ -106,14 +107,8 @@ class _DeviceListContent extends StatelessWidget {
         title: Text(l10n.logoutDeviceTitle),
         content: Text(l10n.logoutDeviceConfirmMessage(device.displayName)),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.logout, style: TextStyle(color: AppTheme.errorColor)),
-          ),
+          SoftButton(l10n.cancel, onPressed: () => Navigator.of(dialogContext).pop(false)),
+          SoftButton(l10n.logout, onPressed: () => Navigator.of(dialogContext).pop(true), tone: ButtonTone.danger),
         ],
       ),
     );

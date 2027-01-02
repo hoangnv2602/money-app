@@ -36,56 +36,64 @@ class PeriodStepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget arrow(IconData icon, String tooltip, VoidCallback? onPressed) => IconButton(
-          tooltip: tooltip,
-          icon: Icon(icon),
-          color: AppTheme.textPrimary,
-          disabledColor: AppTheme.textSecondary.withValues(alpha: 0.3),
-          onPressed: onPressed,
-        );
+      tooltip: tooltip,
+      icon: Icon(icon),
+      color: AppTheme.textPrimary,
+      disabledColor: AppTheme.textSecondary.withValues(alpha: 0.3),
+      style: IconButton.styleFrom(
+        backgroundColor: AppTheme.trackColor,
+        disabledBackgroundColor: Colors.transparent,
+        minimumSize: const Size(40, 40),
+      ),
+      onPressed: onPressed,
+    );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       child: Row(
         children: [
           arrow(Icons.chevron_left, previousTooltip, onPrevious),
+          const SizedBox(width: 8),
           Expanded(
-            child: InkWell(
-              onTap: onTap,
+            child: Material(
+              color: onTap == null ? Colors.transparent : AppTheme.trackColor,
               borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            label,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.textPrimary,
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              label,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.textPrimary,
+                              ),
                             ),
                           ),
-                        ),
-                        if (onTap != null) ...[
-                          const SizedBox(width: 4),
-                          Icon(Icons.expand_more, size: 18, color: AppTheme.textSecondary),
+                          if (onTap != null) ...[
+                            const SizedBox(width: 4),
+                            Icon(Icons.expand_more, size: 18, color: AppTheme.textSecondary),
+                          ],
                         ],
-                      ],
-                    ),
-                    if (detail case final detail?)
-                      Text(
-                        detail,
-                        style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                       ),
-                  ],
+                      if (detail case final detail?)
+                        Text(detail, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
+          const SizedBox(width: 8),
           arrow(Icons.chevron_right, nextTooltip, onNext),
         ],
       ),
@@ -124,12 +132,12 @@ class PeriodBar extends StatelessWidget {
   });
 
   String _label(int index) => TransactionPeriod.label(
-        mode,
-        index,
-        now: DateTime.now(),
-        custom: custom,
-        firstWeekday: firstWeekday,
-      );
+    mode,
+    index,
+    now: DateTime.now(),
+    custom: custom,
+    firstWeekday: firstWeekday,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -164,38 +172,42 @@ class PeriodBar extends StatelessWidget {
   }
 
   Widget _buildSinglePeriod() => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-        child: Center(
-          child: InkWell(
-            onTap: onEditRange,
-            borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.date_range, size: 18, color: AppTheme.primaryColor),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      _label(0),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.textPrimary,
-                      ),
+    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+    child: Center(
+      child: Material(
+        color: AppTheme.trackColor,
+        borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onEditRange,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.date_range, size: 18, color: AppTheme.primaryColor),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    _label(0),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textPrimary,
                     ),
                   ),
-                  const SizedBox(width: 4),
-                  Icon(Icons.expand_more, size: 18, color: AppTheme.textSecondary),
-                ],
-              ),
+                ),
+                const SizedBox(width: 4),
+                Icon(Icons.expand_more, size: 18, color: AppTheme.textSecondary),
+              ],
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 
   Future<void> _choose(BuildContext context, AppLocalizations l10n) async {
     final picked = await showModalBottomSheet<int>(

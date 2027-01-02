@@ -7,6 +7,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/repositories/transaction_photo_repository.dart';
+import '../../../../core/widgets/soft_button.dart';
 
 /// Ảnh hoá đơn chỉ cần đọc được chữ; để nguyên cỡ máy chụp thì mỗi tấm nặng cả chục MB.
 const double _maxSide = 1600;
@@ -94,10 +95,7 @@ Future<void> _tell(BuildContext context, String message) => showDialog<void>(
       builder: (dialogContext) => AlertDialog(
         content: Text(message),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(AppLocalizations.of(dialogContext)!.close),
-          ),
+          SoftButton(AppLocalizations.of(dialogContext)!.close, onPressed: () => Navigator.pop(dialogContext)),
         ],
       ),
     );

@@ -501,20 +501,16 @@ class FormSegments<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onSelected;
 
-  /// Null = màu thẻ. Đặt khi nó nằm sẵn trong một thẻ.
-  final Color? background;
-
   const FormSegments({
     super.key,
     required this.options,
     required this.selected,
     required this.onSelected,
-    this.background,
   });
 
   @override
   Widget build(BuildContext context) => Material(
-        color: background ?? AppTheme.cardColor,
+        color: AppTheme.trackColor,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.all(4),
@@ -537,17 +533,17 @@ class FormSegments<T> extends StatelessWidget {
         child: InkWell(
           onTap: () => onSelected(value),
           child: Container(
-            height: 36,
+            height: 40,
             alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
                 label,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: isSelected ? Colors.white : AppTheme.textSecondary,
+                  color: isSelected ? Colors.white : AppTheme.textPrimary,
                 ),
               ),
             ),

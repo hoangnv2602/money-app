@@ -1,6 +1,7 @@
 // Đi một vòng app trên máy thật hay máy giả lập. Ghi một giao dịch thật nên chỉ trỏ vào máy chủ thử:
 // flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_tour_test.dart \
 //   -d <máy> --dart-define=API_BASE_URL=... --dart-define=TEST_EMAIL=... --dart-define=TEST_PASSWORD=...
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -29,11 +30,22 @@ void main() {
       }
     }
 
+    // Android chỉ chụp được sau khi đổi cách vẽ, và chỉ được đổi một lần.
+    var canShoot = defaultTargetPlatform != TargetPlatform.android;
+    Future<void> takeScreenshot(String name) async {
+      if (!canShoot) {
+        await binding.convertFlutterSurfaceToImage();
+        canShoot = true;
+      }
+      await tester.pump();
+      await binding.takeScreenshot(name);
+    }
+
     Future<void> until(Finder finder, String what, {int seconds = 25}) async {
       final end = DateTime.now().add(Duration(seconds: seconds));
       while (finder.evaluate().isEmpty) {
         if (DateTime.now().isAfter(end)) {
-          await binding.takeScreenshot('99-ket');
+          await takeScreenshot('99-ket');
           fail('Chờ mãi không thấy $what. Lỗi đã gặp: $problems');
         }
         await tester.pump(const Duration(milliseconds: 100));
@@ -53,7 +65,7 @@ void main() {
 
     var count = 0;
     Future<void> shot(String name) async {
-      await binding.takeScreenshot('${(count++).toString().padLeft(2, '0')}-$name');
+      await takeScreenshot('${(count++).toString().padLeft(2, '0')}-$name');
     }
 
     final times = <String, int>{};
@@ -115,7 +127,7 @@ void main() {
       await tester.ensureVisible(find.text(l10n.quickEntry).first);
       await tester.tap(find.text(l10n.quickEntry).first);
       await wait();
-      type(find.byType(TextField).last, 'cà phê 35k iphone');
+      type(find.byType(TextField).last, 'cà phê 35k maythu');
       await wait();
       await shot('ghi-nhanh');
       await tester.tap(find.widgetWithText(ElevatedButton, l10n.save).last);
@@ -123,7 +135,7 @@ void main() {
       await tester.tap(find.text(l10n.navTransactions).last);
       await wait(1500);
       await shot('so-sau-khi-ghi');
-      if (find.textContaining('iphone').evaluate().isEmpty) problems.add('khoản vừa ghi không hiện trong sổ');
+      if (find.textContaining('maythu').evaluate().isEmpty) problems.add('khoản vừa ghi không hiện trong sổ');
 
       await tester.tap(find.text(l10n.account).last);
       await wait(800);
@@ -162,7 +174,7 @@ void main() {
       }
     } catch (e) {
       problems.add('$screen: dừng giữa chừng, ${e.toString().split('\n').take(4).join(' ')}');
-      await binding.takeScreenshot('99-dung');
+      await takeScreenshot('99-dung');
     } finally {
       // Khung test báo thất bại qua đúng chỗ này: quên trả lại thì test hỏng vẫn báo đạt.
       FlutterError.onError = (details) {

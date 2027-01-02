@@ -25,6 +25,14 @@ class CategoryIconTile extends StatelessWidget {
       );
 }
 
+/// Khung cha (ListView, Column kéo giãn) có thể ép ô rộng hơn cỡ đã xin. Vẽ theo cạnh ngắn và đặt giữa, không thì hình phình
+/// ra đè lên chữ bên dưới.
+void _fit(Canvas canvas, Size size) {
+  final side = size.shortestSide;
+  canvas.translate((size.width - side) / 2, (size.height - side) / 2);
+  canvas.scale(side / 24);
+}
+
 /// Cuộn sổ vẽ cùng vài hình lặp lại hàng trăm lần, chỉ đọc chuỗi đường nét một lần.
 final _cache = <String, List<(Path, Paint)>>{};
 
@@ -67,7 +75,7 @@ class _NavPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 24);
+    _fit(canvas, size);
     final paths = _navPaths[icon] ??= [for (final layer in icon.layers) _parse(layer.d)];
     for (final (i, layer) in icon.layers.indexed) {
       canvas.drawPath(
@@ -117,7 +125,7 @@ class _IconPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 24);
+    _fit(canvas, size);
     canvas.drawCircle(const Offset(12, 12), 12, Paint()..color = color);
     for (final (path, paint) in layers) {
       canvas.drawPath(path, paint);

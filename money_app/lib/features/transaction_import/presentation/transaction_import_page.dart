@@ -11,8 +11,10 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_date_format.dart';
 import '../../../core/utils/app_log.dart';
 import '../../../core/utils/app_money_format.dart';
+import '../../../core/utils/category_icons.dart';
 import '../../../core/utils/category_look.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/widgets/category_glyph.dart';
 import '../../../core/widgets/form_card.dart';
 import '../../../core/widgets/form_save_bar.dart';
 import '../../../core/widgets/wallet_picker.dart';
@@ -524,7 +526,7 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
       FormCard(
         children: [
           for (final (index, field) in ImportField.values.indexed) ...[
-            if (index > 0) const FormDivider(),
+            if (index > 0) const FormDivider(indent: 16),
             FormFieldRow(
               label: _fieldLabel(l10n, field),
               value: switch (table.columns[field]) {
@@ -568,9 +570,9 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
           children: [
             for (final (index, MapEntry(key: name, value: wallet))
                 in plan.wallets.entries.indexed) ...[
-              if (index > 0) const FormDivider(indent: 68),
+              if (index > 0) const FormDivider(),
               FormFieldRow(
-                icon: AppIcon.wallet,
+                leading: WalletIconTile(wallet),
                 label: name.isEmpty ? l10n.importWalletUnnamed : name,
                 value: '${wallet.name} (${wallet.currency})',
                 onTap: _busy ? null : () => _pickWallet(name, wallet),
@@ -584,9 +586,9 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
         FormCard(
           children: [
             for (final (index, group) in groups.indexed) ...[
-              if (index > 0) const FormDivider(indent: 68),
+              if (index > 0) const FormDivider(),
               FormFieldRow(
-                icon: group.isOutgoing ? AppIcon.moneyOut : AppIcon.moneyIn,
+                leading: _iconOf(group.category, group.newName),
                 label: l10n.importCategoryDetail(
                   group.name.isEmpty ? l10n.importCategoryUnnamed : group.name,
                   group.count,
@@ -608,7 +610,7 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
         FormCard(
           children: [
             for (final (index, match) in _people.indexed) ...[
-              if (index > 0) const FormDivider(),
+              if (index > 0) const FormDivider(indent: 16),
               Material(
                 type: MaterialType.transparency,
                 child: SwitchListTile(
@@ -673,7 +675,7 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
           ),
         ),
         for (final wallet in _wallets.where((w) => changes.containsKey(w.id))) ...[
-          const FormDivider(),
+          const FormDivider(indent: 16),
           FormFieldRow(
             label: '${l10n.importBalanceAfter} · ${wallet.name}',
             value: AppMoneyFormat.currency(
@@ -691,13 +693,18 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
   Widget _buildSample(PlannedTransaction t) {
     final wallet = _wallets.firstWhere((w) => w.id == t.walletId);
     final group = _plan!.categoryGroups.where((g) => g.key == t.newCategoryKey).firstOrNull;
-    final title = t.category?.label ?? group?.newName ?? t.type.displayName;
+    final name = t.category?.label ?? group?.newName;
+    final title = name ?? t.type.displayName;
     final amount = AppMoneyFormat.currency(t.row.amount, wallet.currency);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
         children: [
+          name == null
+              ? AppIconTile(t.row.kind == ImportKind.transfer ? AppIcon.transfer : AppIcon.adjust)
+              : _iconOf(t.category, name),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -725,12 +732,18 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
             '${t.type.isOutgoing ? '-' : '+'}$amount',
             style: TextStyle(
               fontWeight: FontWeight.w600,
-              color: t.type.isOutgoing ? AppTheme.errorColor : AppTheme.successColor,
+              color: t.type.isOutgoing ? AppTheme.textPrimary : AppTheme.successColor,
             ),
           ),
         ],
       ),
     );
+  }
+
+  /// Danh mục sắp tạo thì hiện đúng hình nó sẽ có sau khi nhập.
+  Widget _iconOf(Category? category, String newName) {
+    final (icon, color) = CategoryLook.of(category?.name ?? newName, category?.icon, category?.color);
+    return CategoryIconTile(icon, color: parseCategoryColor(color));
   }
 
   Widget _buildTitle(String text) => Padding(

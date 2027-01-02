@@ -11,15 +11,8 @@ import { navItemsFor } from "@/core/navigation"
 import { authStore } from "@/modules/auth/store"
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/shared/ui/sidebar"
 import { APP_NAME } from "@/configs/constants"
-import { ChevronDown, LayoutDashboard, Users, Folder, Wallet, Shield, type LucideIcon } from "lucide-react"
-
-const ICON_MAP: Record<string, LucideIcon> = {
-  LayoutDashboard,
-  Users,
-  Folder,
-  Wallet,
-  Shield,
-}
+import { NavIcon } from "@/modules/categories/components/NavIcon"
+import { ChevronDown } from "lucide-react"
 
 /** Titles of the nav group that owns the current route, or [] when the route is top level. */
 function activeParentOf(pathname: string): string[] {
@@ -106,7 +99,6 @@ export function AppSidebar() {
                 const hasChildren = item.children && item.children.length > 0
                 const isExpanded = !isCollapsed && expandedItems.includes(item.title)
                 const parentActive = isParentActive(item)
-                const Icon = item.icon ? ICON_MAP[item.icon] : null
 
                 if (hasChildren) {
                   return (
@@ -130,7 +122,7 @@ export function AppSidebar() {
                         }}
                       >
                         <div className={cn("flex items-center gap-3 w-full", isCollapsed && "justify-center")}>
-                          {Icon && <Icon className="h-5 w-5 shrink-0" />}
+                          <NavIcon name={item.icon} />
                           {!isCollapsed && <span className="flex-1">{item.title}</span>}
                           {/* Nhóm đang gập thì con số bên trong bị khuất. */}
                           {!isExpanded && item.children!.some((child) => badges[child.href] > 0) && (
@@ -222,7 +214,7 @@ export function AppSidebar() {
                       )}
                     >
                       <Link href={item.href!} className={cn("flex items-center gap-3 w-full", isCollapsed && "justify-center")}>
-                        {Icon && <Icon className="h-5 w-5 shrink-0" />}
+                        <NavIcon name={item.icon} />
                         {!isCollapsed && <span>{item.title}</span>}
                       </Link>
                     </SidebarMenuButton>

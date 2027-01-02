@@ -1441,6 +1441,14 @@ enum NavIcon {
   settings([
     (soft: true, width: 2.3, d: 'M4 7h16M4 17h16'),
     (soft: false, width: 0, d: 'M6 7a3 3 0 1 1 6 0a3 3 0 1 1 -6 0ZM12 17a3 3 0 1 1 6 0a3 3 0 1 1 -6 0Z'),
+  ]),
+  customers([
+    (soft: true, width: 0, d: 'M13.5 8.5a3 3 0 1 1 6 0a3 3 0 1 1 -6 0ZM14.8 20h5a1.2 1.2 0 0 0 1.2-1.3c-.3-3.4-2-5.7-4.5-5.7-.9 0-1.7.3-2.4.8a9 9 0 0 1 .7 6.2Z'),
+    (soft: false, width: 0, d: 'M5 7.5a4 4 0 1 1 8 0a4 4 0 1 1 -8 0ZM4.3 20.5a1.3 1.3 0 0 1-1.3-1.4C3.3 15.5 5.7 13 9 13s5.7 2.5 6 6.1a1.3 1.3 0 0 1-1.3 1.4Z'),
+  ]),
+  admins([
+    (soft: true, width: 0, d: 'M11.2 3.2a2 2 0 0 1 1.6 0l5.5 2.3A2 2 0 0 1 19.5 7.3v4.2c0 4.5-3 7.9-6.8 9.3a2 2 0 0 1-1.4 0c-3.8-1.4-6.8-4.8-6.8-9.3V7.3a2 2 0 0 1 1.2-1.8Z'),
+    (soft: false, width: 2.2, d: 'M8.8 12l2.3 2.3 4.2-4.4'),
   ]);
 
   final List<({bool soft, double width, String d})> layers;

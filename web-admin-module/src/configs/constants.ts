@@ -1,9 +1,11 @@
+import type { NavIconName } from '@/modules/categories/components/NavIcon';
+
 export const APP_NAME = 'Chi Gọn Quản trị';
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5177';
 
 export interface NavItem {
   title: string;
-  icon: string;
+  icon: NavIconName;
   href?: string;
   /** Quyền cần có để vào trang, trùng tên trong `PermissionDefinitions` bên api/. */
   permission?: string;
@@ -15,17 +17,17 @@ export const NAV_ITEMS: NavItem[] = [
     title: 'Tổng quan',
     href: '/dashboard',
     permission: 'dashboard.view',
-    icon: 'LayoutDashboard',
+    icon: 'overview',
   },
   {
     title: 'Khách hàng',
     href: '/customers',
     permission: 'customers.view',
-    icon: 'Users',
+    icon: 'customers',
   },
   {
     title: 'Nội dung',
-    icon: 'Folder',
+    icon: 'categories',
     children: [
       { title: 'Danh mục', href: '/categories', permission: 'categories.view' },
       { title: 'Nhóm danh mục', href: '/category-groups', permission: 'categories.view' },
@@ -33,7 +35,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     title: 'Tài chính',
-    icon: 'Wallet',
+    icon: 'wallets',
     children: [
       { title: 'Gói đăng ký', href: '/subscription-plans', permission: 'subscription-plans.view' },
       { title: 'Đơn chuyển khoản', href: '/payments', permission: 'payments.view' },
@@ -42,7 +44,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     title: 'Quản trị viên',
-    icon: 'Shield',
+    icon: 'admins',
     children: [
       { title: 'Tài khoản quản trị', href: '/admin-users', permission: 'admin-users.view' },
       { title: 'Vai trò', href: '/roles', permission: 'roles.view' },

@@ -5,8 +5,8 @@ import '../../l10n/app_localizations.dart';
 
 /// Mở màn nhập ghi chú; trả về nội dung đã nhập.
 ///
-/// Không trả null: quay lại là lưu, đúng như thiết kế — màn này không có nút Lưu, và
-/// bắt người dùng bấm thêm một nút nữa chỉ để giữ vài chữ vừa gõ là thừa.
+/// Không trả null: dấu tích và nút quay lại đều lưu. Dấu tích để người dùng biết bấm vào đâu khi
+/// viết xong, còn quay lại vẫn lưu để không ai mất chữ vừa gõ.
 Future<String?> showNoteEditor(
   BuildContext context, {
   required String initialText,
@@ -79,6 +79,21 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
             onPressed: () => Navigator.pop(context, _controller.text),
           ),
           title: Text(widget.title ?? l10n.note),
+          actions: [
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: IconButton.filled(
+                icon: const Icon(Icons.check, size: 22),
+                tooltip: l10n.done,
+                style: IconButton.styleFrom(
+                  backgroundColor: AppTheme.primaryColor,
+                  foregroundColor: Colors.white,
+                  fixedSize: const Size.square(40),
+                ),
+                onPressed: () => Navigator.pop(context, _controller.text),
+              ),
+            ),
+          ],
         ),
         body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -98,7 +113,7 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,
-              contentPadding: EdgeInsets.zero,
+              contentPadding: const EdgeInsets.symmetric(vertical: 12),
             ),
           ),
         ),

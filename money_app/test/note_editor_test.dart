@@ -44,8 +44,8 @@ void main() {
     expect(find.text('Cà phê với khách'), findsOneWidget);
   });
 
-  /// Màn này không có nút Lưu — quay lại chính là lưu.
-  testWidgets('bấm mũi tên quay lại thì trả về nội dung vừa gõ', (tester) async {
+  for (final icon in [Icons.check, Icons.arrow_back]) {
+  testWidgets('bấm $icon thì trả về nội dung vừa gõ', (tester) async {
     String? saved;
 
     await tester.pumpWidget(MaterialApp(
@@ -70,11 +70,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'Đi chợ tuần này');
-    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.tap(find.byIcon(icon));
     await tester.pumpAndSettle();
 
     expect(saved, 'Đi chợ tuần này');
   });
+  }
 
   /// Vuốt cạnh màn hình để quay lại cũng phải lưu, không thì gõ xong vuốt về là mất
   /// trắng mà không có cảnh báo nào.

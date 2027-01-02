@@ -101,7 +101,8 @@ void main() {
     expect(alarms.pending.values, ['a']);
   });
 
-  test('push của server đang chạy thì máy không tự đặt', () async {
+  test('máy nhận được push thì không tự đặt, và bỏ lịch đã đặt trước đó', () async {
+    await scheduler.sync([reminder('a', const Duration(hours: 1))]);
     enabled = false;
     await scheduler.sync([reminder('a', const Duration(hours: 1))]);
     expect(alarms.pending, isEmpty);

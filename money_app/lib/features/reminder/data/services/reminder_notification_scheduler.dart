@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -32,7 +33,7 @@ class ReminderNotificationScheduler {
   static const int maxScheduled = 50;
 
   final ReminderAlarms _alarms;
-  final bool Function() _isEnabled;
+  final FutureOr<bool> Function() _isEnabled;
   final DateTime Function() _clock;
 
   /// Các lượt phải nối đuôi nhau: lượt sau huỷ lịch trong lúc lượt trước còn đang đặt thì
@@ -41,14 +42,16 @@ class ReminderNotificationScheduler {
 
   ReminderNotificationScheduler(
     this._alarms, {
-    required bool Function() isEnabled,
+    required FutureOr<bool> Function() isEnabled,
     DateTime Function()? clock,
   })  : _isEnabled = isEnabled,
         _clock = clock ?? DateTime.now;
 
   /// Đặt lại toàn bộ lịch theo danh sách mới nhất.
   Future<void> sync(List<Reminder> reminders) => _enqueue(() async {
+        // Huỷ cả khi không đặt nữa: máy vừa nhận được push mà còn lịch cũ thì báo hai lần.
         await _alarms.cancelPending();
+        if (!await _isEnabled()) return;
 
         final now = _clock();
         final upcoming = reminders
@@ -75,7 +78,6 @@ class ReminderNotificationScheduler {
 
   /// Lỗi đặt lịch không được làm hỏng việc tải hay lưu nhắc nhở.
   Future<void> _enqueue(Future<void> Function() job) => _queue = _queue.then((_) async {
-        if (!_isEnabled()) return;
         try {
           await job();
         } catch (e, stackTrace) {
@@ -149,5 +151,7 @@ class LocalReminderAlarms implements ReminderAlarms {
   }
 
   @override
-  Future<void> cancelPending() => _plugin.cancelAllPendingNotifications();
+  Future<void> cancelPending() async {
+    if (!kIsWeb) await _plugin.cancelAllPendingNotifications();
+  }
 }

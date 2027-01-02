@@ -36,10 +36,18 @@ class PushNotificationService {
 
   bool _initialized = false;
 
-  /// Push của Firebase đang chạy thật. Khi đó server lo việc báo nhắc nhở, máy không tự
-  /// đặt lịch nữa — không thì mỗi lời nhắc hiện hai lần.
-  bool get isActive => _active;
-  bool _active = false;
+  /// Máy này nhận được push thật. Khi đó server lo việc báo nhắc nhở, máy không tự đặt lịch
+  /// nữa — không thì mỗi lời nhắc hiện hai lần.
+  ///
+  /// Phải có mã nhận push, chứ không chỉ Firebase chạy được: bản iOS ký bằng tài khoản Apple
+  /// miễn phí, hay Android không có dịch vụ Google, chạy được Firebase mà không bao giờ nhận push.
+  Future<bool> get canReceive async {
+    await _tokenLoaded;
+    return _tokenLoaded != null && sl<DeviceIdentity>().fcmToken != null;
+  }
+
+  /// Lượt lấy mã lúc mở app; null khi bản này không có Firebase.
+  Future<void>? _tokenLoaded;
 
   /// Màn cần mở vì người dùng vừa bấm một thông báo; màn chính lấy ra mở.
   ///
@@ -91,7 +99,6 @@ class PushNotificationService {
 
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
-    _active = true;
     await _requestPermission();
 
     // Tự hiện thông báo bằng flutter_local_notifications thay vì để iOS tự hiện —
@@ -103,7 +110,7 @@ class PushNotificationService {
     );
 
     // Không chờ: `main` đợi hàm này rồi mới vẽ app, mà lấy token phải gọi mạng.
-    unawaited(_loadToken());
+    _tokenLoaded = _loadToken().timeout(const Duration(seconds: 15), onTimeout: () {});
 
     FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
       sl<DeviceIdentity>().fcmToken = newToken;

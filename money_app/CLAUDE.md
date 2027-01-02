@@ -368,6 +368,8 @@ trên Android hỏng.
   danh sách thì xoá khỏi máy.
 - Hiện nút sửa/xoá giao dịch theo `Transaction.canEdit`.
 - Push có `type` mới thì thêm màn cần mở vào `PushNotificationService.routeOf`, không thì bấm vào chỉ mở app.
+- Nhắc nhở do server gửi push, hoặc do máy tự đặt lịch khi máy không nhận được push. Hỏi `PushNotificationService.canReceive` (có mã nhận thật),
+  đừng suy ra từ việc Firebase khởi tạo được: iPhone ký bằng tài khoản miễn phí từng mất nhắc nhở ở cả hai đường vì vậy.
 
 ## Ghi khi không có mạng
 

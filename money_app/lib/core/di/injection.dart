@@ -522,7 +522,7 @@ Future<void> initializeDependencies() async {
   sl.registerLazySingleton<ReminderNotificationScheduler>(
     () => ReminderNotificationScheduler(
       LocalReminderAlarms(FlutterLocalNotificationsPlugin()),
-      isEnabled: () => !kIsWeb && !PushNotificationService.instance.isActive,
+      isEnabled: () async => !kIsWeb && !await PushNotificationService.instance.canReceive,
     ),
   );
   sl.registerFactory<ReminderCubit>(

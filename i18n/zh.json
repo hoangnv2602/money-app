@@ -1725,6 +1725,10 @@
     "Description": "说明",
     "Choose an icon": "选择图标",
     "Family": "家庭",
-    "Money": "金钱"
+    "Money": "金钱",
+    "Take photos of receipts to attach to transactions.": "拍摄收据照片并附加到交易。",
+    "Choose receipt photos to attach to transactions.": "选择收据照片并附加到交易。",
+    "Unlock the app with Face ID instead of your PIN.": "使用面容 ID 代替 PIN 码解锁应用。",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "失败次数过多。请等待 15 分钟后再试。"
   }
 }

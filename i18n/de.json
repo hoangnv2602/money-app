@@ -1725,6 +1725,10 @@
     "Description": "Beschreibung",
     "Choose an icon": "Symbol auswählen",
     "Family": "Familie",
-    "Money": "Geld"
+    "Money": "Geld",
+    "Take photos of receipts to attach to transactions.": "Fotografiere Belege, um sie an Buchungen anzuhängen.",
+    "Choose receipt photos to attach to transactions.": "Wähle Belegfotos aus, um sie an Buchungen anzuhängen.",
+    "Unlock the app with Face ID instead of your PIN.": "Entsperre die App mit Face ID statt mit deiner PIN.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Zu viele Fehlversuche. Bitte warte 15 Minuten und versuche es dann erneut."
   }
 }

@@ -40,6 +40,7 @@
     "This code has expired or was entered wrong too many times. Please request a new one.": "Tento kód vypršal alebo bol priveľakrát zadaný nesprávne. Požiadajte o nový.",
     "Incorrect code. Please check the latest email.": "Nesprávny kód. Pozrite si najnovší e-mail.",
     "Only customer accounts need to verify their email.": "E-mail musia overovať len zákaznícke účty.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Príliš veľa neúspešných pokusov. Počkajte 15 minút a skúste to znova.",
     "Only VND wallets can be linked to a bank.": "S bankou možno prepojiť len peňaženky vo VND.",
     "Bank linking needs a Premium plan.": "Prepojenie s bankou vyžaduje plán Premium.",
     "Bank transaction not found.": "Banková transakcia sa nenašla.",

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -24,8 +23,6 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
   final _passwordController = TextEditingController();
   bool _deleting = false;
   String? _error;
-
-  bool get _canUseGoogle => !kIsWeb || GoogleSignInWebClientId.isConfigured;
 
   @override
   void dispose() {
@@ -125,7 +122,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
             ],
           ),
           if (_error != null) FormErrorBox(_error!),
-          if (_canUseGoogle) ...[
+          if (canSignInWithGoogle) ...[
             const SizedBox(height: 16),
             Text(
               l10n.deleteAccountGoogleHint,

@@ -1725,6 +1725,10 @@
     "Description": "内容",
     "Choose an icon": "アイコンを選択",
     "Family": "家族",
-    "Money": "お金"
+    "Money": "お金",
+    "Take photos of receipts to attach to transactions.": "レシートを撮影して取引に添付します。",
+    "Choose receipt photos to attach to transactions.": "レシートの写真を選んで取引に添付します。",
+    "Unlock the app with Face ID instead of your PIN.": "PINの代わりにFace IDでアプリのロックを解除します。",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "失敗した回数が多すぎます。15分待ってからもう一度お試しください。"
   }
 }

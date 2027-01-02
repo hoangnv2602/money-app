@@ -1725,6 +1725,10 @@
     "Description": "الوصف",
     "Choose an icon": "اختر أيقونة",
     "Family": "العائلة",
-    "Money": "المال"
+    "Money": "المال",
+    "Take photos of receipts to attach to transactions.": "التقط صورًا للإيصالات لإرفاقها بالمعاملات.",
+    "Choose receipt photos to attach to transactions.": "اختر صور الإيصالات لإرفاقها بالمعاملات.",
+    "Unlock the app with Face ID instead of your PIN.": "افتح قفل التطبيق باستخدام Face ID بدلًا من رمز PIN.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "محاولات فاشلة كثيرة جدًا. يُرجى الانتظار 15 دقيقة ثم المحاولة مرة أخرى."
   }
 }

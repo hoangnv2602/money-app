@@ -1725,6 +1725,10 @@
     "Description": "Deskripsi",
     "Choose an icon": "Pilih ikon",
     "Family": "Keluarga",
-    "Money": "Uang"
+    "Money": "Uang",
+    "Take photos of receipts to attach to transactions.": "Ambil foto struk untuk dilampirkan ke transaksi.",
+    "Choose receipt photos to attach to transactions.": "Pilih foto struk untuk dilampirkan ke transaksi.",
+    "Unlock the app with Face ID instead of your PIN.": "Buka kunci aplikasi dengan Face ID sebagai pengganti PIN.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Terlalu banyak percobaan gagal. Tunggu 15 menit, lalu coba lagi."
   }
 }

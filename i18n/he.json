@@ -1725,6 +1725,10 @@
     "Description": "תיאור",
     "Choose an icon": "בחירת סמל",
     "Family": "משפחה",
-    "Money": "כסף"
+    "Money": "כסף",
+    "Take photos of receipts to attach to transactions.": "צילום קבלות כדי לצרף אותן לתנועות.",
+    "Choose receipt photos to attach to transactions.": "בחירת תמונות של קבלות כדי לצרף אותן לתנועות.",
+    "Unlock the app with Face ID instead of your PIN.": "פתיחת האפליקציה עם Face ID במקום קוד ה-PIN.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "יותר מדי ניסיונות כושלים. יש להמתין 15 דקות ולנסות שוב."
   }
 }

@@ -40,6 +40,7 @@
     "This code has expired or was entered wrong too many times. Please request a new one.": "انتهت صلاحية هذا الرمز أو أُدخل خطأً مرات كثيرة. يُرجى طلب رمز جديد.",
     "Incorrect code. Please check the latest email.": "الرمز غير صحيح. يُرجى مراجعة أحدث رسالة بريد.",
     "Only customer accounts need to verify their email.": "حسابات العملاء فقط تحتاج إلى تأكيد البريد الإلكتروني.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "محاولات فاشلة كثيرة جدًا. يُرجى الانتظار 15 دقيقة ثم المحاولة مرة أخرى.",
     "Only VND wallets can be linked to a bank.": "لا يمكن ربط البنك إلا بمحافظ VND.",
     "Bank linking needs a Premium plan.": "يتطلب ربط البنك باقة Premium.",
     "Bank transaction not found.": "لم يُعثر على المعاملة البنكية.",

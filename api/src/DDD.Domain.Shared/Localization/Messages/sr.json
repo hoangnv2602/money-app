@@ -40,6 +40,7 @@
     "This code has expired or was entered wrong too many times. Please request a new one.": "Код је истекао или је превише пута погрешно унет. Затражите нови.",
     "Incorrect code. Please check the latest email.": "Нетачан код. Проверите последњи имејл.",
     "Only customer accounts need to verify their email.": "Само кориснички налози треба да потврде имејл.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Превише неуспелих покушаја. Сачекајте 15 минута, па покушајте поново.",
     "Only VND wallets can be linked to a bank.": "Само новчаници у VND могу се повезати са банком.",
     "Bank linking needs a Premium plan.": "За повезивање са банком потребан је Premium пакет.",
     "Bank transaction not found.": "Банковна трансакција није пронађена.",

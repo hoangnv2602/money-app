@@ -40,6 +40,7 @@
     "This code has expired or was entered wrong too many times. Please request a new one.": "このコードは有効期限が切れたか、入力ミスが多すぎました。新しいコードをリクエストしてください。",
     "Incorrect code. Please check the latest email.": "コードが正しくありません。最新のメールをご確認ください。",
     "Only customer accounts need to verify their email.": "メールアドレスの確認が必要なのは一般ユーザーのアカウントだけです。",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "失敗した回数が多すぎます。15分待ってからもう一度お試しください。",
     "Only VND wallets can be linked to a bank.": "銀行と連携できるのはVNDのウォレットだけです。",
     "Bank linking needs a Premium plan.": "銀行連携にはPremiumプランが必要です。",
     "Bank transaction not found.": "銀行の取引が見つかりません。",

@@ -1,3 +1,4 @@
+using DDD.Auth;
 using DDD.HttpApi.Host.BackgroundJobs;
 using DDD.HttpApi.Host.Filters;
 using DDD.HttpApi.Host.Hubs;
@@ -17,6 +18,7 @@ public static class PresentationExtensions
         IHostEnvironment environment)
     {
         services.AddScoped<PermissionAuthorizationFilter>();
+        services.AddSingleton(new FailedLoginLimiter(TimeProvider.System));
 
         services.AddControllers(options =>
         {
@@ -26,6 +28,7 @@ public static class PresentationExtensions
             // Bảo vệ mọi endpoint có [RequirePermission]. Filter tự bỏ qua nếu
             // endpoint không gắn attribute nên không cần gắn riêng cho từng controller.
             options.Filters.AddService<PermissionAuthorizationFilter>();
+            options.Filters.Add<FailedLoginFilter>();
         });
 
         // CORS — origins come from configuration; credentials require an explicit origin list,

@@ -1725,6 +1725,10 @@
     "Description": "Descrizione",
     "Choose an icon": "Scegli un'icona",
     "Family": "Famiglia",
-    "Money": "Denaro"
+    "Money": "Denaro",
+    "Take photos of receipts to attach to transactions.": "Scatta foto degli scontrini da allegare alle transazioni.",
+    "Choose receipt photos to attach to transactions.": "Scegli foto di scontrini da allegare alle transazioni.",
+    "Unlock the app with Face ID instead of your PIN.": "Sblocca l'app con Face ID invece del PIN.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Troppi tentativi non riusciti. Attendi 15 minuti, poi riprova."
   }
 }

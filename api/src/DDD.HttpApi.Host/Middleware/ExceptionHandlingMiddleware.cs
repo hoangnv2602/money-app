@@ -294,6 +294,12 @@ public class ExceptionHandlingMiddleware
                 "INVALID_CREDENTIALS"
             ),
 
+            TooManyAttemptsException attemptsEx => (
+                HttpStatusCode.TooManyRequests,
+                attemptsEx.Message,
+                "TOO_MANY_ATTEMPTS"
+            ),
+
             UnauthorizedAccessException => (
                 HttpStatusCode.Unauthorized,
                 Lang.Pick("Bạn cần đăng nhập để làm việc này.", "Please log in to do this."),

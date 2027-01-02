@@ -40,6 +40,7 @@
     "This code has expired or was entered wrong too many times. Please request a new one.": "Deze code is verlopen of te vaak verkeerd ingevuld. Vraag een nieuwe aan.",
     "Incorrect code. Please check the latest email.": "Onjuiste code. Kijk in de nieuwste e-mail.",
     "Only customer accounts need to verify their email.": "Alleen klantaccounts hoeven hun e-mail te verifiëren.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Te veel mislukte pogingen. Wacht 15 minuten en probeer het dan opnieuw.",
     "Only VND wallets can be linked to a bank.": "Alleen VND-portemonnees kunnen aan een bank worden gekoppeld.",
     "Bank linking needs a Premium plan.": "Voor een bankkoppeling heb je een Premium-abonnement nodig.",
     "Bank transaction not found.": "Banktransactie niet gevonden.",

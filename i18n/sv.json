@@ -1725,6 +1725,10 @@
     "Description": "Beskrivning",
     "Choose an icon": "Välj en ikon",
     "Family": "Familj",
-    "Money": "Pengar"
+    "Money": "Pengar",
+    "Take photos of receipts to attach to transactions.": "Ta bilder på kvitton och bifoga dem till transaktioner.",
+    "Choose receipt photos to attach to transactions.": "Välj bilder på kvitton och bifoga dem till transaktioner.",
+    "Unlock the app with Face ID instead of your PIN.": "Lås upp appen med Face ID i stället för PIN-koden.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "För många misslyckade försök. Vänta 15 minuter och försök sedan igen."
   }
 }

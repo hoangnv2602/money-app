@@ -40,6 +40,7 @@
     "This code has expired or was entered wrong too many times. Please request a new one.": "Ο κωδικός έληξε ή πληκτρολογήθηκε λάθος πάρα πολλές φορές. Ζήτησε νέο.",
     "Incorrect code. Please check the latest email.": "Λάθος κωδικός. Έλεγξε το πιο πρόσφατο email.",
     "Only customer accounts need to verify their email.": "Μόνο οι λογαριασμοί πελατών χρειάζονται επαλήθευση email.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Πάρα πολλές αποτυχημένες προσπάθειες. Περιμένετε 15 λεπτά και δοκιμάστε ξανά.",
     "Only VND wallets can be linked to a bank.": "Μόνο πορτοφόλια σε VND μπορούν να συνδεθούν με τράπεζα.",
     "Bank linking needs a Premium plan.": "Η σύνδεση τράπεζας χρειάζεται πρόγραμμα Premium.",
     "Bank transaction not found.": "Η τραπεζική συναλλαγή δεν βρέθηκε.",

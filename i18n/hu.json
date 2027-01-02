@@ -1725,6 +1725,10 @@
     "Description": "Leírás",
     "Choose an icon": "Válassz ikont",
     "Family": "Család",
-    "Money": "Pénz"
+    "Money": "Pénz",
+    "Take photos of receipts to attach to transactions.": "Fotózd le a nyugtákat, hogy a tranzakciókhoz csatolhasd őket.",
+    "Choose receipt photos to attach to transactions.": "Válassz nyugtafotókat, hogy a tranzakciókhoz csatolhasd őket.",
+    "Unlock the app with Face ID instead of your PIN.": "Oldd fel az alkalmazást Face ID-val a PIN-kód helyett.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Túl sok sikertelen próbálkozás. Várj 15 percet, majd próbáld újra."
   }
 }

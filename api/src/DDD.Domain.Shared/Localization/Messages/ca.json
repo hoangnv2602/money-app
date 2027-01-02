@@ -40,6 +40,7 @@
     "This code has expired or was entered wrong too many times. Please request a new one.": "Aquest codi ha caducat o s'ha introduït malament massa vegades. Demana'n un de nou.",
     "Incorrect code. Please check the latest email.": "Codi incorrecte. Comprova l'últim correu.",
     "Only customer accounts need to verify their email.": "Només els comptes de client han de verificar el correu.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Massa intents fallits. Espera 15 minuts i torna-ho a provar.",
     "Only VND wallets can be linked to a bank.": "Només les carteres en VND es poden enllaçar amb un banc.",
     "Bank linking needs a Premium plan.": "L'enllaç bancari necessita un pla Premium.",
     "Bank transaction not found.": "No s'ha trobat la transacció bancària.",

@@ -40,6 +40,7 @@
     "This code has expired or was entered wrong too many times. Please request a new one.": "Ez a kód lejárt, vagy túl sokszor írták be hibásan. Kérj újat.",
     "Incorrect code. Please check the latest email.": "Hibás kód. Nézd meg a legutóbbi e-mailt.",
     "Only customer accounts need to verify their email.": "Csak ügyfélfiókoknak kell megerősíteniük az e-mail-címüket.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Túl sok sikertelen próbálkozás. Várj 15 percet, majd próbáld újra.",
     "Only VND wallets can be linked to a bank.": "Csak VND tárca kapcsolható össze bankkal.",
     "Bank linking needs a Premium plan.": "A bank összekapcsolásához Premium csomag kell.",
     "Bank transaction not found.": "A banki tranzakció nem található.",

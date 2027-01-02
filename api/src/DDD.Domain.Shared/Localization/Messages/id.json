@@ -40,6 +40,7 @@
     "This code has expired or was entered wrong too many times. Please request a new one.": "Kode ini sudah kedaluwarsa atau terlalu sering salah dimasukkan. Silakan minta yang baru.",
     "Incorrect code. Please check the latest email.": "Kode salah. Silakan periksa email terbaru.",
     "Only customer accounts need to verify their email.": "Hanya akun pelanggan yang perlu memverifikasi email.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Terlalu banyak percobaan gagal. Tunggu 15 menit, lalu coba lagi.",
     "Only VND wallets can be linked to a bank.": "Hanya dompet VND yang dapat dihubungkan ke bank.",
     "Bank linking needs a Premium plan.": "Menghubungkan bank memerlukan paket Premium.",
     "Bank transaction not found.": "Transaksi bank tidak ditemukan.",

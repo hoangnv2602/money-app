@@ -40,6 +40,7 @@
     "This code has expired or was entered wrong too many times. Please request a new one.": "此验证码已过期或输错次数过多，请重新获取。",
     "Incorrect code. Please check the latest email.": "验证码不正确，请查看最新的邮件。",
     "Only customer accounts need to verify their email.": "只有客户账号需要验证邮箱。",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "失败次数过多。请等待 15 分钟后再试。",
     "Only VND wallets can be linked to a bank.": "只有 VND 钱包可以关联银行。",
     "Bank linking needs a Premium plan.": "关联银行需要 Premium 套餐。",
     "Bank transaction not found.": "未找到银行交易。",

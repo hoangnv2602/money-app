@@ -40,6 +40,7 @@
     "This code has expired or was entered wrong too many times. Please request a new one.": "Код застарів або його забагато разів введено неправильно. Запросіть новий.",
     "Incorrect code. Please check the latest email.": "Неправильний код. Перевірте останній лист.",
     "Only customer accounts need to verify their email.": "Підтверджувати email потрібно лише акаунтам клієнтів.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Забагато невдалих спроб. Зачекайте 15 хвилин і спробуйте ще раз.",
     "Only VND wallets can be linked to a bank.": "До банку можна підключити лише гаманці у VND.",
     "Bank linking needs a Premium plan.": "Для підключення банку потрібен тариф Premium.",
     "Bank transaction not found.": "Банківську операцію не знайдено.",

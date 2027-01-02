@@ -1725,6 +1725,10 @@
     "Description": "Опис",
     "Choose an icon": "Изаберите иконицу",
     "Family": "Породица",
-    "Money": "Новац"
+    "Money": "Новац",
+    "Take photos of receipts to attach to transactions.": "Фотографишите рачуне да бисте их приложили трансакцијама.",
+    "Choose receipt photos to attach to transactions.": "Изаберите фотографије рачуна да бисте их приложили трансакцијама.",
+    "Unlock the app with Face ID instead of your PIN.": "Откључајте апликацију помоћу Face ID-ја уместо PIN-а.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Превише неуспелих покушаја. Сачекајте 15 минута, па покушајте поново."
   }
 }

@@ -1725,6 +1725,10 @@
     "Description": "Опис",
     "Choose an icon": "Виберіть значок",
     "Family": "Сім’я",
-    "Money": "Гроші"
+    "Money": "Гроші",
+    "Take photos of receipts to attach to transactions.": "Фотографуйте чеки, щоб додавати їх до операцій.",
+    "Choose receipt photos to attach to transactions.": "Вибирайте фото чеків, щоб додавати їх до операцій.",
+    "Unlock the app with Face ID instead of your PIN.": "Розблоковуйте застосунок за допомогою Face ID замість PIN-коду.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Забагато невдалих спроб. Зачекайте 15 хвилин і спробуйте ще раз."
   }
 }

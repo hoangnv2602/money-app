@@ -1725,6 +1725,10 @@
     "Description": "รายละเอียด",
     "Choose an icon": "เลือกไอคอน",
     "Family": "ครอบครัว",
-    "Money": "เงิน"
+    "Money": "เงิน",
+    "Take photos of receipts to attach to transactions.": "ถ่ายรูปใบเสร็จเพื่อแนบกับรายการ",
+    "Choose receipt photos to attach to transactions.": "เลือกรูปใบเสร็จเพื่อแนบกับรายการ",
+    "Unlock the app with Face ID instead of your PIN.": "ปลดล็อกแอปด้วย Face ID แทน PIN",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "พยายามไม่สำเร็จหลายครั้งเกินไป โปรดรอ 15 นาทีแล้วลองอีกครั้ง"
   }
 }

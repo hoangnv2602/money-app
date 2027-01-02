@@ -40,6 +40,7 @@
     "This code has expired or was entered wrong too many times. Please request a new one.": "Codul a expirat sau a fost introdus greșit de prea multe ori. Cere unul nou.",
     "Incorrect code. Please check the latest email.": "Cod incorect. Verifică cel mai recent e-mail.",
     "Only customer accounts need to verify their email.": "Doar conturile de client trebuie să-și verifice e-mailul.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Prea multe încercări nereușite. Așteaptă 15 minute, apoi încearcă din nou.",
     "Only VND wallets can be linked to a bank.": "Doar portofelele în VND pot fi asociate cu o bancă.",
     "Bank linking needs a Premium plan.": "Conectarea băncii necesită un plan Premium.",
     "Bank transaction not found.": "Tranzacția bancară nu a fost găsită.",

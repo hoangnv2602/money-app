@@ -1725,6 +1725,10 @@
     "Description": "Descripció",
     "Choose an icon": "Tria una icona",
     "Family": "Família",
-    "Money": "Diners"
+    "Money": "Diners",
+    "Take photos of receipts to attach to transactions.": "Fes fotos dels rebuts per adjuntar-les a les transaccions.",
+    "Choose receipt photos to attach to transactions.": "Tria fotos de rebuts per adjuntar-les a les transaccions.",
+    "Unlock the app with Face ID instead of your PIN.": "Desbloqueja l'aplicació amb Face ID en lloc del PIN.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Massa intents fallits. Espera 15 minuts i torna-ho a provar."
   }
 }

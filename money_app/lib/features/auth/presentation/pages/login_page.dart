@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/app_logo.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/auth/google_sign_in_config.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/form_card.dart';
@@ -31,8 +32,12 @@ class _LoginPageState extends State<LoginPage> {
   static const _demoPassword = 'Demo@12345';
 
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController(text: kDebugMode ? _demoEmail : '');
-  final _passwordController = TextEditingController(text: kDebugMode ? _demoPassword : '');
+  final _emailController = TextEditingController(
+    text: kDebugMode ? _demoEmail : '',
+  );
+  final _passwordController = TextEditingController(
+    text: kDebugMode ? _demoPassword : '',
+  );
   bool _isLogin = true;
   final _nameController = TextEditingController();
 
@@ -81,11 +86,12 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _openForgotPassword() => Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => ForgotPasswordPage(initialEmail: _emailController.text.trim()),
-        ),
-      );
+    context,
+    MaterialPageRoute(
+      builder: (_) =>
+          ForgotPasswordPage(initialEmail: _emailController.text.trim()),
+    ),
+  );
 
   Future<void> _submitGoogle() async {
     _lastAttemptWasGoogle = true;
@@ -150,8 +156,11 @@ class _LoginPageState extends State<LoginPage> {
                     const Center(child: AppLogo(size: 80)),
                     const SizedBox(height: 24),
                     Text(
-                      _isLogin ? l10n.loginWelcomeBack : l10n.loginCreateAccount,
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      _isLogin
+                          ? l10n.loginWelcomeBack
+                          : l10n.loginCreateAccount,
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: AppTheme.textPrimary,
                           ),
@@ -159,64 +168,70 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      _isLogin ? l10n.loginSubtitleLogin : l10n.loginSubtitleRegister,
+                      _isLogin
+                          ? l10n.loginSubtitleLogin
+                          : l10n.loginSubtitleRegister,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: AppTheme.textSecondary,
-                          ),
+                        color: AppTheme.textSecondary,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 48),
-                    FormCard(children: [if (!_isLogin) ...[
-                      FormTextField(
-                        controller: _nameController,
-                        icon: Icons.person_outline,
-                      label: l10n.fullName,
-                      hintText: l10n.pleaseEnterFullName,
-                        textInputAction: TextInputAction.next,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return l10n.pleaseEnterFullName;
-                          }
-                          return null;
-                        },
-                      ),
-                      const FormDivider(),
-                    ],
-                    FormTextField(
-                      controller: _emailController,
-                      icon: Icons.email_outlined,
-                      label: l10n.email,
-                      hintText: l10n.pleaseEnterEmail,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return l10n.pleaseEnterEmail;
-                        }
-                        if (!value.contains('@')) {
-                          return l10n.pleaseEnterValidEmail;
-                        }
-                        return null;
-                      },
+                    FormCard(
+                      children: [
+                        if (!_isLogin) ...[
+                          FormTextField(
+                            controller: _nameController,
+                            icon: Icons.person_outline,
+                            label: l10n.fullName,
+                            hintText: l10n.pleaseEnterFullName,
+                            textInputAction: TextInputAction.next,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return l10n.pleaseEnterFullName;
+                              }
+                              return null;
+                            },
+                          ),
+                          const FormDivider(),
+                        ],
+                        FormTextField(
+                          controller: _emailController,
+                          icon: Icons.email_outlined,
+                          label: l10n.email,
+                          hintText: l10n.pleaseEnterEmail,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return l10n.pleaseEnterEmail;
+                            }
+                            if (!value.contains('@')) {
+                              return l10n.pleaseEnterValidEmail;
+                            }
+                            return null;
+                          },
+                        ),
+                        const FormDivider(),
+                        FormTextField(
+                          controller: _passwordController,
+                          icon: Icons.lock_outline,
+                          label: l10n.password,
+                          isPassword: true,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => _submit(),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return l10n.pleaseEnterPassword;
+                            }
+                            if (value.length < 6) {
+                              return l10n.passwordTooShort;
+                            }
+                            return null;
+                          },
+                        ),
+                      ],
                     ),
-                    const FormDivider(),
-                    FormTextField(
-                      controller: _passwordController,
-                      icon: Icons.lock_outline,
-                      label: l10n.password,
-                      isPassword: true,
-                      textInputAction: TextInputAction.done,
-                      onSubmitted: (_) => _submit(),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return l10n.pleaseEnterPassword;
-                        }
-                        if (value.length < 6) {
-                          return l10n.passwordTooShort;
-                        }
-                        return null;
-                      },
-                    ),]),
                     if (_isLogin)
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
@@ -229,9 +244,9 @@ class _LoginPageState extends State<LoginPage> {
                     BlocBuilder<AuthCubit, AuthState>(
                       builder: (context, state) => switch (state) {
                         AuthError(:final message) => Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: FormErrorBox(message),
-                          ),
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: FormErrorBox(message),
+                        ),
                         _ => const SizedBox.shrink(),
                       },
                     ),
@@ -250,62 +265,69 @@ class _LoginPageState extends State<LoginPage> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : Text(_isLogin ? l10n.login : l10n.createAccount),
+                              : Text(
+                                  _isLogin ? l10n.login : l10n.createAccount,
+                                ),
                         );
                       },
                     ),
-                    const SizedBox(height: 24),
-                    Row(
-                      children: [
-                        const Expanded(child: Divider()),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text(
-                            l10n.or,
-                            style: TextStyle(color: AppTheme.textSecondary),
-                          ),
-                        ),
-                        const Expanded(child: Divider()),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    BlocBuilder<AuthCubit, AuthState>(
-                      builder: (context, state) {
-                        final isLoading = state is AuthLoading;
-
-                        return OutlinedButton(
-                          onPressed: isLoading ? null : _submitGoogle,
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: AppTheme.cardColor,
-                            foregroundColor: AppTheme.textPrimary,
-                            side: BorderSide(color: AppTheme.borderColor),
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                    if (canSignInWithGoogle) ...[
+                      const SizedBox(height: 24),
+                      Row(
+                        children: [
+                          const Expanded(child: Divider()),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              l10n.or,
+                              style: TextStyle(color: AppTheme.textSecondary),
                             ),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const GoogleLogo(size: 20),
-                              const SizedBox(width: 12),
-                              Text(
-                                l10n.continueWithGoogle,
-                                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                      color: AppTheme.textPrimary,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                          const Expanded(child: Divider()),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                      BlocBuilder<AuthCubit, AuthState>(
+                        builder: (context, state) {
+                          final isLoading = state is AuthLoading;
+
+                          return OutlinedButton(
+                            onPressed: isLoading ? null : _submitGoogle,
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: AppTheme.cardColor,
+                              foregroundColor: AppTheme.textPrimary,
+                              side: BorderSide(color: AppTheme.borderColor),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const GoogleLogo(size: 20),
+                                const SizedBox(width: 12),
+                                Text(
+                                  l10n.continueWithGoogle,
+                                  style: Theme.of(context).textTheme.labelLarge
+                                      ?.copyWith(
+                                        color: AppTheme.textPrimary,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                     const SizedBox(height: 16),
                     TextButton(
                       onPressed: () => setState(() => _isLogin = !_isLogin),
                       child: Text(
-                        _isLogin ? l10n.noAccountYetRegister : l10n.alreadyHaveAccountLogin,
+                        _isLogin
+                            ? l10n.noAccountYetRegister
+                            : l10n.alreadyHaveAccountLogin,
                       ),
                     ),
                   ],

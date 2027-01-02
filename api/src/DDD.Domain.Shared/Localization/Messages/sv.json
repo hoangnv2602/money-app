@@ -40,6 +40,7 @@
     "This code has expired or was entered wrong too many times. Please request a new one.": "Koden har gått ut eller angetts fel för många gånger. Begär en ny.",
     "Incorrect code. Please check the latest email.": "Fel kod. Titta i det senaste mejlet.",
     "Only customer accounts need to verify their email.": "Bara kundkonton behöver verifiera sin e-post.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "För många misslyckade försök. Vänta 15 minuter och försök sedan igen.",
     "Only VND wallets can be linked to a bank.": "Bara VND-plånböcker kan kopplas till en bank.",
     "Bank linking needs a Premium plan.": "Bankkoppling kräver Premium.",
     "Bank transaction not found.": "Banktransaktionen hittades inte.",

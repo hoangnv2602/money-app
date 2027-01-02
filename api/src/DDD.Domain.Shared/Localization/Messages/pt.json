@@ -40,6 +40,7 @@
     "This code has expired or was entered wrong too many times. Please request a new one.": "Este código expirou ou foi digitado errado muitas vezes. Peça um novo.",
     "Incorrect code. Please check the latest email.": "Código incorreto. Confira o e-mail mais recente.",
     "Only customer accounts need to verify their email.": "Apenas contas de clientes precisam verificar o e-mail.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Muitas tentativas sem sucesso. Aguarde 15 minutos e tente novamente.",
     "Only VND wallets can be linked to a bank.": "Apenas carteiras em VND podem ser vinculadas a um banco.",
     "Bank linking needs a Premium plan.": "O vínculo bancário exige um plano Premium.",
     "Bank transaction not found.": "Transação bancária não encontrada.",

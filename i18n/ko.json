@@ -1725,6 +1725,10 @@
     "Description": "내용",
     "Choose an icon": "아이콘 선택",
     "Family": "가족",
-    "Money": "돈"
+    "Money": "돈",
+    "Take photos of receipts to attach to transactions.": "영수증을 촬영해 거래에 첨부합니다.",
+    "Choose receipt photos to attach to transactions.": "영수증 사진을 선택해 거래에 첨부합니다.",
+    "Unlock the app with Face ID instead of your PIN.": "PIN 대신 Face ID로 앱 잠금을 해제합니다.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "실패한 시도가 너무 많습니다. 15분 후에 다시 시도해 주세요."
   }
 }

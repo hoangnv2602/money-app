@@ -1725,6 +1725,10 @@
     "Description": "Popis",
     "Choose an icon": "Vyberte ikonu",
     "Family": "Rodina",
-    "Money": "Peniaze"
+    "Money": "Peniaze",
+    "Take photos of receipts to attach to transactions.": "Foťte bločky a prikladajte ich k transakciám.",
+    "Choose receipt photos to attach to transactions.": "Vyberte fotky bločkov a priložte ich k transakciám.",
+    "Unlock the app with Face ID instead of your PIN.": "Odomykajte aplikáciu pomocou Face ID namiesto kódu PIN.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Príliš veľa neúspešných pokusov. Počkajte 15 minút a skúste to znova."
   }
 }

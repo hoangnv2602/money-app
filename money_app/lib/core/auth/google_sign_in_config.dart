@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// OAuth Client ID (loại "Web application") lấy từ Google Cloud Console — chỉ nền tảng
 /// web cần khai ở đây; Android/iOS tự đọc client id tương ứng từ
 /// `google-services.json`/`GoogleService-Info.plist`.
@@ -13,3 +15,9 @@ class GoogleSignInWebClientId {
 
   static bool get isConfigured => value.isNotEmpty;
 }
+
+/// Có cho đăng nhập bằng Google hay không. iPhone chưa có: App Store đòi app có nút Google phải kèm một cách đăng
+/// nhập giấu được email (Sign in with Apple), và thiếu client id trong Info.plist thì bấm vào là app tắt ngang.
+bool get canSignInWithGoogle => kIsWeb
+    ? GoogleSignInWebClientId.isConfigured
+    : defaultTargetPlatform == TargetPlatform.android;

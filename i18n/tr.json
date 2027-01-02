@@ -1725,6 +1725,10 @@
     "Description": "Açıklama",
     "Choose an icon": "Bir simge seçin",
     "Family": "Aile",
-    "Money": "Para"
+    "Money": "Para",
+    "Take photos of receipts to attach to transactions.": "İşlemlere eklemek için fişlerin fotoğrafını çekin.",
+    "Choose receipt photos to attach to transactions.": "İşlemlere eklemek için fiş fotoğrafları seçin.",
+    "Unlock the app with Face ID instead of your PIN.": "Uygulamanın kilidini PIN yerine Face ID ile açın.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Çok fazla başarısız deneme yapıldı. 15 dakika bekleyip tekrar deneyin."
   }
 }

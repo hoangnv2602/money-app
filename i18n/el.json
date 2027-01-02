@@ -1725,6 +1725,10 @@
     "Description": "Περιγραφή",
     "Choose an icon": "Επιλέξτε εικονίδιο",
     "Family": "Οικογένεια",
-    "Money": "Χρήματα"
+    "Money": "Χρήματα",
+    "Take photos of receipts to attach to transactions.": "Φωτογραφίστε αποδείξεις για να τις επισυνάψετε σε συναλλαγές.",
+    "Choose receipt photos to attach to transactions.": "Επιλέξτε φωτογραφίες αποδείξεων για να τις επισυνάψετε σε συναλλαγές.",
+    "Unlock the app with Face ID instead of your PIN.": "Ξεκλειδώστε την εφαρμογή με το Face ID αντί για το PIN.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Πάρα πολλές αποτυχημένες προσπάθειες. Περιμένετε 15 λεπτά και δοκιμάστε ξανά."
   }
 }

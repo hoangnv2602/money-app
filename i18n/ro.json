@@ -1725,6 +1725,10 @@
     "Description": "Descriere",
     "Choose an icon": "Alege o pictogramă",
     "Family": "Familie",
-    "Money": "Bani"
+    "Money": "Bani",
+    "Take photos of receipts to attach to transactions.": "Fotografiază bonuri pentru a le atașa la tranzacții.",
+    "Choose receipt photos to attach to transactions.": "Alege fotografii cu bonuri pentru a le atașa la tranzacții.",
+    "Unlock the app with Face ID instead of your PIN.": "Deblochează aplicația cu Face ID în locul codului PIN.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Prea multe încercări nereușite. Așteaptă 15 minute, apoi încearcă din nou."
   }
 }

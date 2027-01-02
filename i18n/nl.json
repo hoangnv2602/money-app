@@ -1725,6 +1725,10 @@
     "Description": "Omschrijving",
     "Choose an icon": "Kies een pictogram",
     "Family": "Gezin",
-    "Money": "Geld"
+    "Money": "Geld",
+    "Take photos of receipts to attach to transactions.": "Maak foto's van bonnetjes om ze bij transacties te voegen.",
+    "Choose receipt photos to attach to transactions.": "Kies foto's van bonnetjes om ze bij transacties te voegen.",
+    "Unlock the app with Face ID instead of your PIN.": "Ontgrendel de app met Face ID in plaats van je pincode.",
+    "Too many failed attempts. Please wait 15 minutes, then try again.": "Te veel mislukte pogingen. Wacht 15 minuten en probeer het dan opnieuw."
   }
 }

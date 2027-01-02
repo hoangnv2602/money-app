@@ -1738,21 +1738,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noParentCategory => 'Yok';
 
   @override
-  String get missingAmount => 'Tutar girin';
-
-  @override
-  String get missingPositiveAmount => 'Tutar 0’dan büyük olmalı';
-
-  @override
-  String get missingCategory => 'Bir kategori seçin';
-
-  @override
-  String get missingWallet => 'Bir hesap seçin';
-
-  @override
-  String get missingDebtPerson => 'Borç alanın/verenin adını girin';
-
-  @override
   String get futureTransactionHint =>
       'İleri tarihli: bakiye ancak bu tarihte değişir.';
 

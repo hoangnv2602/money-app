@@ -1788,21 +1788,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noParentCategory => 'بلا';
 
   @override
-  String get missingAmount => 'إدخال مبلغ';
-
-  @override
-  String get missingPositiveAmount => 'يجب أن يكون المبلغ أكبر من 0';
-
-  @override
-  String get missingCategory => 'يُرجى اختيار فئة';
-
-  @override
-  String get missingWallet => 'يُرجى اختيار حساب';
-
-  @override
-  String get missingDebtPerson => 'يُرجى إدخال اسم المقترض/المقرض';
-
-  @override
   String get futureTransactionHint =>
       'مجدولة: لا يتغير الرصيد إلا في هذا التاريخ.';
 

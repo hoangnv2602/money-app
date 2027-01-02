@@ -1746,21 +1746,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get noParentCategory => 'Nincs';
 
   @override
-  String get missingAmount => 'Adj meg egy összeget';
-
-  @override
-  String get missingPositiveAmount => 'Az összeg legyen nagyobb 0-nál';
-
-  @override
-  String get missingCategory => 'Válassz egy kategóriát';
-
-  @override
-  String get missingWallet => 'Válassz egy számlát';
-
-  @override
-  String get missingDebtPerson => 'Add meg az adós/hitelező nevét';
-
-  @override
   String get futureTransactionHint =>
       'Ütemezett: az egyenleg csak ezen a napon változik.';
 

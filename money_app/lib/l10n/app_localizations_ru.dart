@@ -1767,21 +1767,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noParentCategory => 'Нет';
 
   @override
-  String get missingAmount => 'Введите сумму';
-
-  @override
-  String get missingPositiveAmount => 'Сумма должна быть больше 0';
-
-  @override
-  String get missingCategory => 'Выберите категорию';
-
-  @override
-  String get missingWallet => 'Выберите кошелёк';
-
-  @override
-  String get missingDebtPerson => 'Введите имя должника или кредитора';
-
-  @override
   String get futureTransactionHint =>
       'Запланировано: баланс изменится только в этот день.';
 

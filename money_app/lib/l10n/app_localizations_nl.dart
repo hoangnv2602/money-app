@@ -1751,21 +1751,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get noParentCategory => 'Geen';
 
   @override
-  String get missingAmount => 'Vul een bedrag in';
-
-  @override
-  String get missingPositiveAmount => 'Bedrag moet groter zijn dan 0';
-
-  @override
-  String get missingCategory => 'Kies een categorie';
-
-  @override
-  String get missingWallet => 'Kies een rekening';
-
-  @override
-  String get missingDebtPerson => 'Vul de naam van de lener/uitlener in';
-
-  @override
   String get futureTransactionHint =>
       'Gepland: het saldo verandert pas op deze datum.';
 

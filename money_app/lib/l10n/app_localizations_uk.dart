@@ -1766,21 +1766,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get noParentCategory => 'Немає';
 
   @override
-  String get missingAmount => 'Введіть суму';
-
-  @override
-  String get missingPositiveAmount => 'Сума має бути більшою за 0';
-
-  @override
-  String get missingCategory => 'Виберіть категорію';
-
-  @override
-  String get missingWallet => 'Виберіть гаманець';
-
-  @override
-  String get missingDebtPerson => 'Введіть ім’я боржника або кредитора';
-
-  @override
   String get futureTransactionHint =>
       'Заплановано: баланс зміниться лише цього дня.';
 

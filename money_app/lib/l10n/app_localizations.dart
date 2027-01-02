@@ -3055,36 +3055,6 @@ abstract class AppLocalizations {
   /// **'Không có'**
   String get noParentCategory;
 
-  /// No description provided for @missingAmount.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa nhập số tiền'**
-  String get missingAmount;
-
-  /// No description provided for @missingPositiveAmount.
-  ///
-  /// In vi, this message translates to:
-  /// **'Số tiền phải lớn hơn 0'**
-  String get missingPositiveAmount;
-
-  /// No description provided for @missingCategory.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa chọn danh mục'**
-  String get missingCategory;
-
-  /// No description provided for @missingWallet.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa chọn tài khoản'**
-  String get missingWallet;
-
-  /// No description provided for @missingDebtPerson.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa nhập tên người vay/cho vay'**
-  String get missingDebtPerson;
-
   /// No description provided for @futureTransactionHint.
   ///
   /// In vi, this message translates to:

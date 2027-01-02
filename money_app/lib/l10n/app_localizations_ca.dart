@@ -1755,21 +1755,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get noParentCategory => 'Cap';
 
   @override
-  String get missingAmount => 'Introdueix un import';
-
-  @override
-  String get missingPositiveAmount => 'L\'import ha de ser superior a 0';
-
-  @override
-  String get missingCategory => 'Tria una categoria';
-
-  @override
-  String get missingWallet => 'Tria un compte';
-
-  @override
-  String get missingDebtPerson => 'Introdueix el nom del deutor o creditor';
-
-  @override
   String get futureTransactionHint =>
       'Programada: el saldo no canvia fins a aquesta data.';
 

@@ -1745,21 +1745,6 @@ class AppLocalizationsBg extends AppLocalizations {
   String get noParentCategory => 'Няма';
 
   @override
-  String get missingAmount => 'Въведете сума';
-
-  @override
-  String get missingPositiveAmount => 'Сумата трябва да е по-голяма от 0';
-
-  @override
-  String get missingCategory => 'Изберете категория';
-
-  @override
-  String get missingWallet => 'Изберете портфейл';
-
-  @override
-  String get missingDebtPerson => 'Въведете името на длъжника или кредитора';
-
-  @override
   String get futureTransactionHint =>
       'Планирано: балансът се променя едва на тази дата.';
 

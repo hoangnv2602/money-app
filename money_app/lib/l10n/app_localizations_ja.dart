@@ -1707,21 +1707,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noParentCategory => 'なし';
 
   @override
-  String get missingAmount => '金額を入力';
-
-  @override
-  String get missingPositiveAmount => '金額は0より大きくしてください';
-
-  @override
-  String get missingCategory => 'カテゴリを選択してください';
-
-  @override
-  String get missingWallet => '口座を選択してください';
-
-  @override
-  String get missingDebtPerson => '借り手/貸し手の名前を入力してください';
-
-  @override
   String get futureTransactionHint => '予定：残高はこの日付になってから変わります。';
 
   @override

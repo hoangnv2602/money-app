@@ -1754,22 +1754,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noParentCategory => 'Aucune';
 
   @override
-  String get missingAmount => 'Saisissez un montant';
-
-  @override
-  String get missingPositiveAmount => 'Le montant doit être supérieur à 0';
-
-  @override
-  String get missingCategory => 'Choisissez une catégorie';
-
-  @override
-  String get missingWallet => 'Choisissez un compte';
-
-  @override
-  String get missingDebtPerson =>
-      'Saisissez le nom de l’emprunteur ou du prêteur';
-
-  @override
   String get futureTransactionHint =>
       'Programmé : le solde ne change qu’à cette date.';
 

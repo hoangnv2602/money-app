@@ -1759,22 +1759,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get noParentCategory => 'Niciuna';
 
   @override
-  String get missingAmount => 'Introdu o sumă';
-
-  @override
-  String get missingPositiveAmount => 'Suma trebuie să fie mai mare decât 0';
-
-  @override
-  String get missingCategory => 'Alege o categorie';
-
-  @override
-  String get missingWallet => 'Alege un cont';
-
-  @override
-  String get missingDebtPerson =>
-      'Introdu numele celui care dă sau ia împrumutul';
-
-  @override
   String get futureTransactionHint =>
       'Programată: soldul se schimbă abia la această dată.';
 

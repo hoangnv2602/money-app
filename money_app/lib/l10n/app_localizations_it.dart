@@ -1750,21 +1750,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get noParentCategory => 'Nessuna';
 
   @override
-  String get missingAmount => 'Inserisci un importo';
-
-  @override
-  String get missingPositiveAmount => 'L\'importo deve essere maggiore di 0';
-
-  @override
-  String get missingCategory => 'Scegli una categoria';
-
-  @override
-  String get missingWallet => 'Scegli un conto';
-
-  @override
-  String get missingDebtPerson => 'Inserisci il nome del debitore/creditore';
-
-  @override
   String get futureTransactionHint =>
       'Programmata: il saldo cambia solo in questa data.';
 

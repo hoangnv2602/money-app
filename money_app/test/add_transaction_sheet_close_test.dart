@@ -464,17 +464,17 @@ void main() {
     bool canSave(WidgetTester tester) =>
         tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed != null;
 
-    testWidgets('nút Lưu nói còn thiếu gì, khoản nợ phải có tên người', (tester) async {
+    testWidgets('nút Lưu chỉ sáng khi đủ thông tin, khoản nợ phải có tên người', (tester) async {
       await open(tester);
-      expect(find.text('Chưa nhập số tiền'), findsOneWidget);
+      expect(canSave(tester), isFalse);
+      expect(find.text('Chưa nhập số tiền'), findsNothing);
 
       await tap(tester, '5');
-      expect(find.text('Chưa chọn danh mục'), findsOneWidget);
+      expect(canSave(tester), isFalse);
 
       await tap(tester, 'Chọn danh mục');
       await tap(tester, 'Vay/Nợ');
       await tap(tester, 'Cho vay');
-      expect(find.text('Chưa nhập tên người vay/cho vay'), findsOneWidget);
       expect(canSave(tester), isFalse);
 
       await tap(tester, 'Cho vay');
@@ -483,14 +483,14 @@ void main() {
       expect(canSave(tester), isTrue, reason: 'khoản chi không cần tên người');
     });
 
-    testWidgets('số tiền âm thì nói rõ phải lớn hơn 0', (tester) async {
+    testWidgets('số tiền âm thì chưa lưu được', (tester) async {
       await open(tester);
       for (final key in ['5', '-', '8']) {
         // Số vừa gõ cũng hiện ở ô tiền phía trên; phím nằm sau nó.
         await tester.tap(find.text(key).last);
         await tester.pump();
       }
-      expect(find.text('Số tiền phải lớn hơn 0'), findsOneWidget);
+      expect(canSave(tester), isFalse);
     });
 
     testWidgets('ngày mai thì báo số dư chưa đổi, hôm nay thì không', (tester) async {

@@ -1773,21 +1773,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get noParentCategory => 'Žiadna';
 
   @override
-  String get missingAmount => 'Zadajte sumu';
-
-  @override
-  String get missingPositiveAmount => 'Suma musí byť väčšia ako 0';
-
-  @override
-  String get missingCategory => 'Vyberte kategóriu';
-
-  @override
-  String get missingWallet => 'Vyberte peňaženku';
-
-  @override
-  String get missingDebtPerson => 'Zadajte meno dlžníka/veriteľa';
-
-  @override
   String get futureTransactionHint =>
       'Naplánované: zostatok sa zmení až v tento deň.';
 

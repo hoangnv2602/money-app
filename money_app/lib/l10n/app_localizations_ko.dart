@@ -1705,21 +1705,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get noParentCategory => '없음';
 
   @override
-  String get missingAmount => '금액 입력';
-
-  @override
-  String get missingPositiveAmount => '금액은 0보다 커야 합니다';
-
-  @override
-  String get missingCategory => '카테고리를 선택하세요';
-
-  @override
-  String get missingWallet => '계좌를 선택하세요';
-
-  @override
-  String get missingDebtPerson => '빌린/빌려준 사람의 이름을 입력하세요';
-
-  @override
   String get futureTransactionHint => '예정됨: 잔액은 이 날짜가 되어야 바뀝니다.';
 
   @override

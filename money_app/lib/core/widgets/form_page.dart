@@ -20,8 +20,6 @@ class FormPage extends StatelessWidget {
   /// Null = chưa bấm được.
   final VoidCallback? onSave;
 
-  /// Dòng nhỏ dưới nhãn nút, nói còn thiếu gì.
-  final String? saveNote;
   final bool saving;
 
   /// Lỗi của lần lưu vừa rồi. Ghim ngay trên nút lưu để form dài cũng không bị khuất.
@@ -42,7 +40,6 @@ class FormPage extends StatelessWidget {
     required this.children,
     required this.onSave,
     this.saveLabel,
-    this.saveNote,
     this.saving = false,
     this.error,
     this.planLimit,
@@ -73,7 +70,6 @@ class FormPage extends StatelessWidget {
           if (keypad == null || !AmountKeypad.coversSaveBar(context))
             FormSaveBar(
               label: saveLabel ?? AppLocalizations.of(context)!.save,
-              note: saveNote,
               saving: saving,
               onPressed: onSave,
             ),

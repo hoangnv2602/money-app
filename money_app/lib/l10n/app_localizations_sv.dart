@@ -1744,21 +1744,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get noParentCategory => 'Ingen';
 
   @override
-  String get missingAmount => 'Ange ett belopp';
-
-  @override
-  String get missingPositiveAmount => 'Beloppet måste vara större än 0';
-
-  @override
-  String get missingCategory => 'Välj en kategori';
-
-  @override
-  String get missingWallet => 'Välj ett konto';
-
-  @override
-  String get missingDebtPerson => 'Ange låntagarens/långivarens namn';
-
-  @override
   String get futureTransactionHint =>
       'Schemalagd: saldot ändras först det här datumet.';
 

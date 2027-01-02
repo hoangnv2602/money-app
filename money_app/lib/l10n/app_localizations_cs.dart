@@ -1769,21 +1769,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get noParentCategory => 'Žádná';
 
   @override
-  String get missingAmount => 'Zadejte částku';
-
-  @override
-  String get missingPositiveAmount => 'Částka musí být větší než 0';
-
-  @override
-  String get missingCategory => 'Vyberte kategorii';
-
-  @override
-  String get missingWallet => 'Vyberte peněženku';
-
-  @override
-  String get missingDebtPerson => 'Zadejte jméno dlužníka/věřitele';
-
-  @override
   String get futureTransactionHint =>
       'Naplánováno: zůstatek se změní až v tento den.';
 

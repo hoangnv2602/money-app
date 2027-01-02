@@ -1721,21 +1721,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get noParentCategory => 'ไม่มี';
 
   @override
-  String get missingAmount => 'กรอกจำนวนเงิน';
-
-  @override
-  String get missingPositiveAmount => 'จำนวนเงินต้องมากกว่า 0';
-
-  @override
-  String get missingCategory => 'เลือกหมวดหมู่';
-
-  @override
-  String get missingWallet => 'เลือกบัญชี';
-
-  @override
-  String get missingDebtPerson => 'กรอกชื่อผู้ยืม/ผู้ให้ยืม';
-
-  @override
   String get futureTransactionHint =>
       'ตั้งเวลาไว้: ยอดเงินจะเปลี่ยนเมื่อถึงวันที่นี้เท่านั้น';
 

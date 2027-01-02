@@ -1736,21 +1736,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get noParentCategory => 'Tidak ada';
 
   @override
-  String get missingAmount => 'Masukkan jumlah';
-
-  @override
-  String get missingPositiveAmount => 'Jumlah harus lebih dari 0';
-
-  @override
-  String get missingCategory => 'Pilih kategori';
-
-  @override
-  String get missingWallet => 'Pilih rekening';
-
-  @override
-  String get missingDebtPerson => 'Masukkan nama peminjam/pemberi pinjaman';
-
-  @override
   String get futureTransactionHint =>
       'Terjadwal: saldo baru berubah pada tanggal ini.';
 

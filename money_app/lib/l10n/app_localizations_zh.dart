@@ -1694,21 +1694,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noParentCategory => '无';
 
   @override
-  String get missingAmount => '输入金额';
-
-  @override
-  String get missingPositiveAmount => '金额必须大于 0';
-
-  @override
-  String get missingCategory => '请选择分类';
-
-  @override
-  String get missingWallet => '请选择账户';
-
-  @override
-  String get missingDebtPerson => '请输入借款人/出借人姓名';
-
-  @override
   String get futureTransactionHint => '已预定：余额到该日期才会变化。';
 
   @override
@@ -5276,21 +5261,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get noParentCategory => '無';
-
-  @override
-  String get missingAmount => '輸入金額';
-
-  @override
-  String get missingPositiveAmount => '金額必須大於 0';
-
-  @override
-  String get missingCategory => '請選擇類別';
-
-  @override
-  String get missingWallet => '請選擇帳戶';
-
-  @override
-  String get missingDebtPerson => '請輸入借款人/出借人姓名';
 
   @override
   String get futureTransactionHint => '已預定：到了這個日期餘額才會變動。';

@@ -1759,21 +1759,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get noParentCategory => 'Нема';
 
   @override
-  String get missingAmount => 'Унесите износ';
-
-  @override
-  String get missingPositiveAmount => 'Износ мора бити већи од 0';
-
-  @override
-  String get missingCategory => 'Изаберите категорију';
-
-  @override
-  String get missingWallet => 'Изаберите рачун';
-
-  @override
-  String get missingDebtPerson => 'Унесите име дужника/зајмодавца';
-
-  @override
   String get futureTransactionHint =>
       'Заказано: стање се мења тек на овај датум.';
 

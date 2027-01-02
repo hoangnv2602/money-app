@@ -1746,21 +1746,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get noParentCategory => 'ללא';
 
   @override
-  String get missingAmount => 'יש להזין סכום';
-
-  @override
-  String get missingPositiveAmount => 'הסכום חייב להיות גדול מ-0';
-
-  @override
-  String get missingCategory => 'יש לבחור קטגוריה';
-
-  @override
-  String get missingWallet => 'יש לבחור חשבון';
-
-  @override
-  String get missingDebtPerson => 'יש להזין את שם הלווה/המלווה';
-
-  @override
   String get futureTransactionHint => 'מתוזמנת: היתרה תשתנה רק בתאריך הזה.';
 
   @override

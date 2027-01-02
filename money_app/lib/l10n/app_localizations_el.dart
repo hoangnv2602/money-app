@@ -1757,22 +1757,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get noParentCategory => 'Καμία';
 
   @override
-  String get missingAmount => 'Συμπλήρωσε ένα ποσό';
-
-  @override
-  String get missingPositiveAmount =>
-      'Το ποσό πρέπει να είναι μεγαλύτερο από 0';
-
-  @override
-  String get missingCategory => 'Επίλεξε κατηγορία';
-
-  @override
-  String get missingWallet => 'Επίλεξε λογαριασμό';
-
-  @override
-  String get missingDebtPerson => 'Συμπλήρωσε το όνομα του οφειλέτη/δανειστή';
-
-  @override
   String get futureTransactionHint =>
       'Προγραμματισμένη: το υπόλοιπο αλλάζει μόνο αυτή την ημερομηνία.';
 

@@ -476,18 +476,12 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     super.dispose();
   }
 
-  /// Việc đầu tiên còn thiếu để lưu được; null là đã đủ.
-  String? _missing(AppLocalizations l10n) {
-    final amount = double.tryParse(_amountController.text) ?? 0;
-
-    if (amount < 0) return l10n.missingPositiveAmount;
-    if (amount == 0) return l10n.missingAmount;
-    if (_selectedCategory == null) return l10n.missingCategory;
-    if (_selectedWallet == null) return l10n.missingWallet;
-    // Sổ nợ gom theo tên người: không có tên thì khoản này không hiện ở đó.
-    if (_isDebt && _person.trim().isEmpty) return l10n.missingDebtPerson;
-    return null;
-  }
+  bool get _canSave =>
+      (double.tryParse(_amountController.text) ?? 0) > 0 &&
+      _selectedCategory != null &&
+      _selectedWallet != null &&
+      // Sổ nợ gom theo tên người: không có tên thì khoản này không hiện ở đó.
+      (!_isDebt || _person.trim().isNotEmpty);
 
   @override
   Widget build(BuildContext context) {
@@ -516,8 +510,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
               title: _isEditing ? l10n.editTransaction : l10n.addTransaction,
               saving: _saving,
               error: _error,
-              saveNote: _missing(l10n),
-              onSave: _missing(l10n) == null ? _onSave : null,
+              onSave: _canSave ? _onSave : null,
               keypad: !_keypadOpen
                   ? null
                   : AmountKeypad(
@@ -653,7 +646,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   void _onAmountChanged(String expression) {
     setState(() {
       _amountExpression = expression;
-      // Giữ controller đồng bộ để phần lưu và _missing không phải biết gì về bàn phím.
+      // Giữ controller đồng bộ để phần lưu và _canSave không phải biết gì về bàn phím.
       _amountController.text = AmountKeypad.plain(
         AmountKeypad.evaluate(expression),
         currency: _currency,
@@ -1013,7 +1006,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     // Lấy thẳng từ danh mục đã chọn, không suy từ chỉ số tab: tab "Vay/Nợ" giờ gộp cả
     // hai chiều (đi vay/thu nợ = 3, trả nợ/cho vay = 6), suy từ tab sẽ không phân biệt
     // được chiều nào — sai dấu cộng/trừ số dư ví. `_selectedCategory` chắc chắn khác
-    // null ở đây vì [_missing] đã kiểm.
+    // null ở đây vì [_canSave] đã kiểm.
     final transactionType = _selectedCategory!.type;
 
     // Tên giao dịch là tên danh mục, KHÔNG phải ghi chú. Trước đây nhét ghi chú vào

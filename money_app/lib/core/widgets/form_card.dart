@@ -513,16 +513,20 @@ class FormSegments<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onSelected;
 
+  /// Null = màu thẻ. Đặt khi nó nằm sẵn trong một thẻ.
+  final Color? background;
+
   const FormSegments({
     super.key,
     required this.options,
     required this.selected,
     required this.onSelected,
+    this.background,
   });
 
   @override
   Widget build(BuildContext context) => Material(
-        color: AppTheme.cardColor,
+        color: background ?? AppTheme.cardColor,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.all(4),

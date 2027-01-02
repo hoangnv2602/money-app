@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -10,11 +11,13 @@ import '../../../../core/utils/app_money_format.dart';
 import '../../../transaction/domain/entities/transaction_period.dart';
 import '../../../transaction/domain/entities/transaction_totals.dart';
 import '../../../transaction/domain/repositories/transaction_repository.dart';
+import '../../../transaction/presentation/pages/transaction_calendar_page.dart' show compactAmount;
 import '../../../../l10n/app_localizations.dart';
 import '../pages/report_page.dart';
+import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/money_text.dart';
 
-/// Hai biểu đồ so sánh nhanh: tuần này với tuần trước, tháng này với tháng trước.
+/// Biểu đồ so sánh nhanh, hai tab: tuần này với tuần trước, tháng này với tháng trước.
 ///
 /// Tính hẳn tại máy qua [TransactionRepository.getTotals] (đọc SQLite, giống sổ giao
 /// dịch) thay vì hỏi API — màn tổng quan vốn gọi mạng, nhưng widget này tách riêng để
@@ -32,6 +35,7 @@ class InsightComparison extends StatefulWidget {
 
 class _InsightComparisonState extends State<InsightComparison> {
   late Future<_InsightData> _future;
+  PeriodMode _mode = PeriodMode.week;
   StreamSubscription<void>? _changesSub;
   StreamSubscription<WeekStartDay>? _weekStartSub;
 
@@ -126,27 +130,16 @@ class _InsightComparisonState extends State<InsightComparison> {
           );
         }
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _ComparisonCard(
-              mode: PeriodMode.week,
-              title: l10n.insightWeekTitle,
-              currentLabel: l10n.thisWeekLabel,
-              previousLabel: l10n.lastWeekLabel,
-              current: data.thisWeek,
-              previous: data.lastWeek,
-            ),
-            const SizedBox(height: 16),
-            _ComparisonCard(
-              mode: PeriodMode.month,
-              title: l10n.insightMonthTitle,
-              currentLabel: l10n.thisMonthLabel,
-              previousLabel: l10n.previousMonth,
-              current: data.thisMonth,
-              previous: data.lastMonth,
-            ),
-          ],
+        final isWeek = _mode == PeriodMode.week;
+
+        return _ComparisonCard(
+          mode: _mode,
+          title: isWeek ? l10n.insightWeekTitle : l10n.insightMonthTitle,
+          currentLabel: isWeek ? l10n.thisWeekLabel : l10n.thisMonthLabel,
+          previousLabel: isWeek ? l10n.lastWeekLabel : l10n.previousMonth,
+          current: isWeek ? data.thisWeek : data.thisMonth,
+          previous: isWeek ? data.lastWeek : data.lastMonth,
+          onModeChanged: (mode) => setState(() => _mode = mode),
         );
       },
     );
@@ -174,6 +167,7 @@ class _ComparisonCard extends StatelessWidget {
   final String previousLabel;
   final TransactionTotals current;
   final TransactionTotals previous;
+  final ValueChanged<PeriodMode> onModeChanged;
 
   const _ComparisonCard({
     required this.mode,
@@ -182,11 +176,31 @@ class _ComparisonCard extends StatelessWidget {
     required this.previousLabel,
     required this.current,
     required this.previous,
+    required this.onModeChanged,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
+    // Chung một thang cho cả bốn cột, để tiền vào và tiền ra cũng so được với nhau.
+    final maxValue = [current.income, previous.income, current.expense, previous.expense]
+        .reduce(math.max);
+
+    Widget metric(String label, Color color, double now, double before, bool increaseIsGood) =>
+        Expanded(
+          child: _MetricComparison(
+            label: label,
+            color: color,
+            currentLabel: currentLabel,
+            previousLabel: previousLabel,
+            currentValue: now,
+            previousValue: before,
+            maxValue: maxValue,
+            currencyCode: current.currency,
+            increaseIsGood: increaseIsGood,
+          ),
+        );
 
     return GestureDetector(
       onTap: () => Navigator.push(
@@ -225,28 +239,24 @@ class _ComparisonCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            _MetricComparison(
-              label: l10n.moneyIn,
-              color: AppTheme.successColor,
-              currentLabel: currentLabel,
-              previousLabel: previousLabel,
-              currentValue: current.income,
-              previousValue: previous.income,
-              currencyCode: current.currency,
-              // Thu nhiều hơn kỳ trước là tin tốt, tô xanh.
-              increaseIsGood: true,
+            FormSegments<PeriodMode>(
+              options: [
+                (PeriodMode.week, l10n.periodTypeWeek),
+                (PeriodMode.month, l10n.periodTypeMonth),
+              ],
+              selected: mode,
+              onSelected: onModeChanged,
+              background: AppTheme.subtleColor,
             ),
             const SizedBox(height: 16),
-            _MetricComparison(
-              label: l10n.moneyOut,
-              color: AppTheme.errorColor,
-              currentLabel: currentLabel,
-              previousLabel: previousLabel,
-              currentValue: current.expense,
-              previousValue: previous.expense,
-              currencyCode: current.currency,
-              // Chi nhiều hơn kỳ trước là tin xấu, tô đỏ.
-              increaseIsGood: false,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Thu nhiều hơn kỳ trước là tin tốt, chi nhiều hơn là tin xấu.
+                metric(l10n.moneyIn, AppTheme.successColor, current.income, previous.income, true),
+                const SizedBox(width: 16),
+                metric(l10n.moneyOut, AppTheme.errorColor, current.expense, previous.expense, false),
+              ],
             ),
           ],
         ),
@@ -271,15 +281,17 @@ class _ComparisonCard extends StatelessWidget {
   }
 }
 
-/// Một cặp thanh ngang (kỳ này/kỳ trước) cho một chỉ số (tiền vào hoặc tiền ra), kèm
-/// nhãn phần trăm thay đổi.
+/// Hai cột (kỳ trước, kỳ này) cho một chỉ số (tiền vào hoặc tiền ra), kèm phần trăm thay đổi.
 class _MetricComparison extends StatelessWidget {
+  static const _plotHeight = 110.0;
+
   final String label;
   final Color color;
   final String currentLabel;
   final String previousLabel;
   final double currentValue;
   final double previousValue;
+  final double maxValue;
   final String currencyCode;
   final bool increaseIsGood;
 
@@ -290,6 +302,7 @@ class _MetricComparison extends StatelessWidget {
     required this.previousLabel,
     required this.currentValue,
     required this.previousValue,
+    required this.maxValue,
     required this.currencyCode,
     required this.increaseIsGood,
   });
@@ -297,140 +310,120 @@ class _MetricComparison extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final maxValue = [
-      currentValue,
-      previousValue,
-      1.0,
-    ].reduce((a, b) => a > b ? a : b);
+    final textScaler = MediaQuery.textScalerOf(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
-              ),
-            ),
-            _buildChangeBadge(l10n),
-          ],
-        ),
-        const SizedBox(height: 8),
-        _bar(currentLabel, currentValue, maxValue, color, currencyCode),
-        const SizedBox(height: 6),
-        _bar(
-          previousLabel,
-          previousValue,
-          maxValue,
-          color.withValues(alpha: 0.35),
-          currencyCode,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildChangeBadge(AppLocalizations l10n) {
-    if (previousValue <= 0) {
-      return Text(
-        l10n.noPreviousPeriodToCompare,
-        style: TextStyle(color: AppTheme.textSecondary, fontSize: 10),
-      );
-    }
-
-    // Kỳ này chưa có gì: "giảm 100%" ngay mùng 1 không nói lên điều gì.
-    if (currentValue <= 0) return const SizedBox.shrink();
-
-    final change = (currentValue - previousValue) / previousValue * 100;
-    final increased = change > 0;
-    final isGood = increased == increaseIsGood;
-    final badgeColor = change == 0
-        ? AppTheme.textSecondary
-        : (isGood ? AppTheme.successColor : AppTheme.errorColor);
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (change != 0)
-          Icon(
-            increased ? Icons.arrow_upward : Icons.arrow_downward,
-            color: badgeColor,
-            size: 12,
-          ),
-        const SizedBox(width: 2),
         Text(
-          '${change.abs().toStringAsFixed(0)}%',
+          label,
           style: TextStyle(
-            color: badgeColor,
-            fontSize: 12,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
+            color: AppTheme.textPrimary,
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _bar(
-    String periodLabel,
-    double value,
-    double maxValue,
-    Color barColor,
-    String currencyCode,
-  ) {
-    final fraction = maxValue <= 0 ? 0.0 : (value / maxValue).clamp(0.0, 1.0);
-
-    return Row(
-      children: [
+        const SizedBox(height: 2),
+        _buildChange(l10n),
+        const SizedBox(height: 12),
+        // Hai biểu đồ cạnh nhau phải cao bằng nhau, không thì vạch đáy lệch theo cột cao nhất của mỗi bên.
         SizedBox(
-          width: 64,
-          child: Text(
-            periodLabel,
-            style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
-          ),
-        ),
-        Expanded(
-          child: Stack(
+          height: _plotHeight + 4 + textScaler.scale(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Container(
-                height: 18,
-                decoration: BoxDecoration(
-                  color: AppTheme.subtleColor,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              FractionallySizedBox(
-                widthFactor: fraction,
-                child: Container(
-                  height: 18,
-                  decoration: BoxDecoration(
-                    color: barColor,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
+              _column(previousValue, color.withValues(alpha: 0.35), textScaler, l10n.localeName),
+              const SizedBox(width: 8),
+              _column(currentValue, color, textScaler, l10n.localeName),
             ],
           ),
         ),
-        const SizedBox(width: 8),
-        SizedBox(
-          width: 84,
-          child: Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: MoneyText(
-              AppMoneyFormat.currency(value, currencyCode),
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
-              ),
-            ),
-          ),
+        Container(height: 1, color: AppTheme.borderColor),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            _periodLabel(previousLabel),
+            const SizedBox(width: 8),
+            _periodLabel(currentLabel),
+          ],
         ),
       ],
     );
   }
+
+  Widget _buildChange(AppLocalizations l10n) {
+    Widget line(String text, Color color) => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            text,
+            maxLines: 1,
+            style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+        );
+
+    if (previousValue <= 0) return line('—', AppTheme.textSecondary);
+
+    // Kỳ này chưa có gì: "giảm 100%" ngay mùng 1 không nói lên điều gì. Vẫn giữ chỗ cho dòng này,
+    // không thì hai biểu đồ lệch nhau.
+    if (currentValue <= 0) return line(' ', AppTheme.textSecondary);
+
+    final change = (currentValue - previousValue) / previousValue * 100;
+    final increased = change > 0;
+    final color = change == 0
+        ? AppTheme.textSecondary
+        : (increased == increaseIsGood ? AppTheme.successColor : AppTheme.errorColor);
+    final arrow = change == 0 ? '' : (increased ? '↑ ' : '↓ ');
+
+    return line('$arrow${change.abs().toStringAsFixed(0)}%', color);
+  }
+
+  /// Cột hẹp: số từ hàng tỷ trở lên viết đủ thì phải thu nhỏ tới mức không đọc được.
+  String _amount(double value, String language) {
+    final full = AppMoneyFormat.currency(value, currencyCode);
+    return full.length <= 14 ? full : compactAmount(value, language).replaceFirst('+', '');
+  }
+
+  Widget _column(double value, Color barColor, TextScaler textScaler, String language) {
+    final height = maxValue <= 0 ? 0.0 : value / maxValue * _plotHeight;
+
+    return Expanded(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: textScaler.scale(16),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: MoneyText(
+                _amount(value, language),
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.textPrimary,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Container(
+            width: 36,
+            // Khoản nhỏ cạnh khoản lớn vẫn phải thấy là có.
+            height: value > 0 ? math.max(height, 3) : 0,
+            decoration: BoxDecoration(
+              color: barColor,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _periodLabel(String text) => Expanded(
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+        ),
+      );
 }

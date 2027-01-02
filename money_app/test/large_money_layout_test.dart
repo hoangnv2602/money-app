@@ -297,7 +297,7 @@ void main() {
   });
 
   /// Số tiền đứng riêng, không nằm giữa một câu — câu dài thì xuống dòng là bình thường.
-  final money = RegExp(r'^[+\-]?\d{1,3}(\.\d{3}){2,}( (đ|USD))?( / \d{1,3}(\.\d{3}){2,}( đ)?)?$');
+  final money = RegExp(r'^[+\-]?\d{1,3}(\.\d{3}){2,}( (đ|USD))?( / \d{1,3}(\.\d{3}){2,}( đ)?)?$|^\d+(,\d)?(tỷ|tr)$');
 
   Future<void> check(WidgetTester tester, Widget page) async {
     tester.view

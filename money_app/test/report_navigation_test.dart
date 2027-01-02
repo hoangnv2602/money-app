@@ -298,15 +298,27 @@ void main() {
   });
 
   testWidgets('tổng quan: thẻ so sánh mở báo cáo đúng tuần, tháng', (tester) async {
-    for (final (title, mode) in [
-      ('Tuần này so với tuần trước', PeriodMode.week),
-      ('Tháng này so với tháng trước', PeriodMode.month),
+    for (final (tab, title, mode) in [
+      ('Tuần', 'Tuần này so với tuần trước', PeriodMode.week),
+      ('Tháng', 'Tháng này so với tháng trước', PeriodMode.month),
     ]) {
       await open(tester, home(const InsightComparison()));
+      await tester.tap(find.text(tab));
+      await tester.pump();
       await tester.tap(find.text(title));
       await settle(tester);
       expect(tester.widget<ReportPage>(find.byType(ReportPage)).initialMode, mode);
       await close(tester);
     }
+  });
+
+  testWidgets('tổng quan: vạch đáy của hai biểu đồ so sánh thẳng hàng', (tester) async {
+    await open(tester, home(const InsightComparison()));
+    await tester.tap(find.text('Tháng'));
+    await tester.pump();
+    final labels = find.text('Tháng này');
+    expect(labels, findsNWidgets(2));
+    expect(tester.getTopLeft(labels.first).dy, tester.getTopLeft(labels.last).dy);
+    await close(tester);
   });
 }

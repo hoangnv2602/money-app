@@ -161,7 +161,8 @@ class PushNotificationService {
   }
 
   Future<void> _showLocalNotification(RemoteMessage message) async {
-    if (const {'shared_wallet', 'wallet_invitation', 'own_activity'}.contains(message.data['type'])) {
+    if (const {'shared_wallet', 'wallet_invitation', 'own_activity', 'bank_transaction'}
+        .contains(message.data['type'])) {
       remoteChangeTick.value++;
     }
 

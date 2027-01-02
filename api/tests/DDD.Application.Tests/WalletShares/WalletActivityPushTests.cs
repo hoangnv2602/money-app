@@ -241,6 +241,8 @@ public class WalletActivityPushTests
 
     private sealed class RecordingPush : IPushNotificationService
     {
+        public Task SendSignalAsync(IReadOnlyCollection<string> deviceTokens, string type) => Task.CompletedTask;
+
         public List<Sent> Sent { get; } = [];
 
         public Task SendToDeviceTokensAsync(

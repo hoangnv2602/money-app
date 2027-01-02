@@ -14,4 +14,9 @@ public interface IPushNotificationService
         string body,
         IDictionary<string, string>? data = null,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Báo cho app đang mở biết có dữ liệu mới để tự nạp lại; máy không hiện gì. Cũng không throw.
+    /// </summary>
+    Task SendSignalAsync(IReadOnlyCollection<string> deviceTokens, string type);
 }

@@ -27,6 +27,10 @@ class BankInboxCubit extends SafeCubit<BankInboxState> {
   /// Nhiều thông báo tới sát nhau thì nhiều lượt đọc chạy chồng; chỉ lượt cuối được hiện.
   int _turn = 0;
 
+  /// Câu trả lời cũ về trễ thì bỏ, không thì khoản vừa xử lý hiện lại, hay người vừa đăng nhập
+  /// thấy khoản của người trước.
+  int _fetch = 0;
+
   BankInboxCubit(this._repository, this._transactions)
       : super(BankInboxState(canRead: _repository.canReadNotifications)) {
     _changes = _repository.notificationChanges.listen((_) => _show());
@@ -39,10 +43,14 @@ class BankInboxCubit extends SafeCubit<BankInboxState> {
   }
 
   Future<void> load() async {
+    final fetch = ++_fetch;
     try {
-      _linked = await _repository.getLinkedItems();
+      final linked = await _repository.getLinkedItems();
+      if (fetch != _fetch) return;
+      _linked = linked;
       _linkedError = null;
     } catch (e) {
+      if (fetch != _fetch) return;
       _linkedError = AppException.from(e).message;
     }
     await _show();
@@ -112,6 +120,7 @@ class BankInboxCubit extends SafeCubit<BankInboxState> {
 
   void clear() {
     _turn++;
+    _fetch++;
     _linked = const [];
     _linkedError = null;
     emit(BankInboxState(canRead: _repository.canReadNotifications));

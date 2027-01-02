@@ -220,7 +220,10 @@ class _MainPageState extends State<MainPage> {
   /// Máy khác vừa ghi thì push báo ngay, nhưng web không có push và người dùng có thể đã tắt
   /// thông báo. Chỉ hỏi khi app đang hiện để khỏi tốn pin.
   void _startPolling() {
-    _poll ??= Timer.periodic(const Duration(minutes: 1), (_) => _syncInBackground());
+    _poll ??= Timer.periodic(const Duration(minutes: 1), (_) {
+      _syncInBackground();
+      sl<BankInboxCubit>().load();
+    });
   }
 
   /// Rời app là lúc màn hình chính hiện ra, và mọi thứ vừa ghi hay vừa đổi trong Cài Đặt đều đã xong.

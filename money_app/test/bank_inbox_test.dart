@@ -71,6 +71,7 @@ class _Repository implements BankInboxRepository {
   List<BankItem> notified = [];
   bool online = true;
   int serverCalls = 0;
+  Completer<void>? slow;
   final changes = StreamController<void>.broadcast();
 
   @override
@@ -82,7 +83,9 @@ class _Repository implements BankInboxRepository {
   @override
   Future<List<BankItem>> getLinkedItems() async {
     serverCalls++;
-    return online ? [...linked] : throw const AppException('Mất mạng', isOffline: true);
+    final answer = [...linked];
+    await slow?.future;
+    return online ? answer : throw const AppException('Mất mạng', isOffline: true);
   }
 
   @override
@@ -218,6 +221,21 @@ void main() {
     expect(cubit.state.items.map((i) => i.id), unorderedEquals(['server', 'm1', 'm2']));
     expect(repository.serverCalls, 1);
     await cubit.close();
+  });
+
+  test('câu trả lời cũ về trễ không làm khoản vừa xử lý hiện lại', () async {
+    final repository = _Repository()..linked = [_item('server')];
+    final cubit = BankInboxCubit(repository, _Ledger());
+    await cubit.load();
+
+    final slow = repository.slow = Completer<void>();
+    final late = cubit.load();
+    repository.slow = null;
+    await cubit.markHandled(cubit.state.items.single);
+    slow.complete();
+    await late;
+
+    expect(cubit.state.items, isEmpty);
   });
 
   test('hai khoản giống nhau thật thì không gộp mất một', () {

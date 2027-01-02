@@ -2,7 +2,9 @@ using DDD.Localization;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using DDD.Abstractions.Infrastructure;
 using DDD.Common;
+using DDD.Devices;
 using DDD.Exceptions;
 using DDD.Subscriptions;
 using DDD.Wallets;
@@ -19,14 +21,19 @@ public class BankLinkService : IBankLinkService
     private readonly IWalletRepository _wallets;
     private readonly IPlanLimitService _plan;
     private readonly ResourceGuard _guard;
+    private readonly ICustomerDeviceRepository _devices;
+    private readonly IPushNotificationService _push;
 
     public BankLinkService(
-        IBankLinkRepository links, IWalletRepository wallets, IPlanLimitService plan, ResourceGuard guard)
+        IBankLinkRepository links, IWalletRepository wallets, IPlanLimitService plan, ResourceGuard guard,
+        ICustomerDeviceRepository devices, IPushNotificationService push)
     {
         _links = links;
         _wallets = wallets;
         _plan = plan;
         _guard = guard;
+        _devices = devices;
+        _push = push;
     }
 
     public async Task<List<BankLinkDto>> GetMineAsync() =>
@@ -119,7 +126,7 @@ public class BankLinkService : IBankLinkService
             ? DayZone.Vietnam.ToUtc(local)
             : DateTime.UtcNow;
 
-        await _links.AddTransactionAsync(link, new BankTransaction
+        var isNew = await _links.AddTransactionAsync(link, new BankTransaction
         {
             BankLinkId = link.Id,
             ExternalId = request.Id.ToString(CultureInfo.InvariantCulture),
@@ -129,6 +136,20 @@ public class BankLinkService : IBankLinkService
             OccurredAt = occurredAt,
             Content = Cut(request.Content, MaxContent)
         });
+        if (isNew) await SignalOwnerAsync(link.WalletId);
+    }
+
+    private async Task SignalOwnerAsync(Guid walletId)
+    {
+        if (await _wallets.GetByIdAsync(walletId) is not { } wallet) return;
+
+        var tokens = (await _devices.GetActiveByCustomerIdAsync(wallet.CustomerId))
+            .Where(d => !string.IsNullOrWhiteSpace(d.FcmToken))
+            .Select(d => d.FcmToken!)
+            .ToList();
+
+        // Không chờ: Google chậm thì SePay hết giờ đợi rồi gửi lại khoản này.
+        if (tokens.Count > 0) _ = _push.SendSignalAsync(tokens, "bank_transaction");
     }
 
     private static BankLinkDto ToDto(BankLink link, string walletName) =>

@@ -65,6 +65,28 @@ public class FirebasePushNotificationService : IPushNotificationService
         }
     }
 
+    public async Task SendSignalAsync(IReadOnlyCollection<string> deviceTokens, string type)
+    {
+        if (deviceTokens.Count == 0) return;
+
+        try
+        {
+            if (_app.Value is not { } app) return;
+
+            // Mức ưu tiên thường: Google hạ hạng app hay gửi tin khẩn mà không hiện gì, làm nhắc nhở thật tới muộn.
+            await FirebaseMessaging.GetMessaging(app).SendEachForMulticastAsync(new MulticastMessage
+            {
+                Tokens = deviceTokens.ToList(),
+                Data = new Dictionary<string, string> { ["type"] = type },
+                Apns = new ApnsConfig { Aps = new Aps { ContentAvailable = true } }
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Không gửi được tín hiệu {Type}.", type);
+        }
+    }
+
     private static FirebaseApp? CreateApp(FirebaseOptions options)
     {
         if (string.IsNullOrWhiteSpace(options.ServiceAccountJson))

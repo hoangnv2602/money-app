@@ -1,6 +1,8 @@
 using DDD.Abstractions;
+using DDD.Abstractions.Infrastructure;
 using DDD.BankLinks;
 using DDD.Common;
+using DDD.Devices;
 using DDD.Exceptions;
 using DDD.Subscriptions;
 using DDD.Wallets;
@@ -17,6 +19,8 @@ public class BankLinkServiceTests
     private readonly IWalletRepository _wallets = Substitute.For<IWalletRepository>();
     private readonly IPlanLimitService _plan = Substitute.For<IPlanLimitService>();
     private readonly ICurrentUser _user = Substitute.For<ICurrentUser>();
+    private readonly ICustomerDeviceRepository _devices = Substitute.For<ICustomerDeviceRepository>();
+    private readonly IPushNotificationService _push = Substitute.For<IPushNotificationService>();
     private readonly Wallet _wallet = new() { Id = Guid.NewGuid(), CustomerId = Me, Name = "Vietcombank", Currency = "VND" };
     private readonly List<BankTransaction> _received = [];
 
@@ -26,6 +30,7 @@ public class BankLinkServiceTests
         _user.CustomerId.Returns(Me);
         _wallets.GetByIdAsync(_wallet.Id).Returns(_wallet);
         _plan.GetAsync(Me).Returns(new PlanLimitsDto { IsPremium = true });
+        _devices.GetActiveByCustomerIdAsync(Me).Returns([]);
         _links.When(l => l.AddAsync(Arg.Any<BankLink>())).Do(call =>
         {
             var link = call.Arg<BankLink>();
@@ -36,7 +41,7 @@ public class BankLinkServiceTests
     }
 
     private BankLinkService Service() =>
-        new(_links, _wallets, _plan, new ResourceGuard(_user, _wallets, Substitute.For<IWalletShareRepository>()));
+        new(_links, _wallets, _plan, new ResourceGuard(_user, _wallets, Substitute.For<IWalletShareRepository>()), _devices, _push);
 
     private static SepayWebhookRequest Hook(string type = "out", decimal amount = 85000) => new()
     {
@@ -55,6 +60,24 @@ public class BankLinkServiceTests
         Assert.Equal(85000, transaction.Amount);
         Assert.Equal("92704", transaction.ExternalId);
         Assert.Equal(new DateTime(2026, 12, 30, 17, 30, 0, DateTimeKind.Utc), transaction.OccurredAt);
+    }
+
+    [Fact]
+    public async Task Signals_the_owners_devices_once_per_new_transaction()
+    {
+        _devices.GetActiveByCustomerIdAsync(Me).Returns([
+            new CustomerDevice { CustomerId = Me, DeviceId = "a", FcmToken = "token-a" },
+            new CustomerDevice { CustomerId = Me, DeviceId = "web" }
+        ]);
+        var key = (await Service().ConnectAsync(_wallet.Id)).Key;
+
+        await Service().ReceiveInternalAsync($"Apikey {key}", Hook());
+        // SePay gửi lại đúng khoản đó.
+        _links.AddTransactionAsync(Arg.Any<BankLink>(), Arg.Any<BankTransaction>()).Returns(false);
+        await Service().ReceiveInternalAsync($"Apikey {key}", Hook());
+
+        await _push.Received(1).SendSignalAsync(
+            Arg.Is<IReadOnlyCollection<string>>(t => t.SequenceEqual(new[] { "token-a" })), "bank_transaction");
     }
 
     [Fact]

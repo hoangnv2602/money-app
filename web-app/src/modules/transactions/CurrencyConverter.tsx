@@ -23,7 +23,7 @@ export function CurrencyConverter({ currency, onConverted }: { currency: string;
 
   if (!open) {
     return (
-      <button type="button" className="-mt-2 self-start text-sm font-medium text-primary hover:underline" onClick={() => setOpen(true)}>
+      <button type="button" className="self-start rounded-lg bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary/20" onClick={() => setOpen(true)}>
         {t("Quy đổi từ loại tiền khác", "Convert from another currency")}
       </button>
     )

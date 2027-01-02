@@ -11,7 +11,7 @@ export function PersonHint({ person, onPick }: { person: string; onPick: (name: 
 
   return (
     name && (
-      <button type="button" className="mt-1.5 text-start text-sm font-medium text-primary hover:underline" onClick={() => onPick(name)}>
+      <button type="button" className="mt-1.5 text-start rounded-lg bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary/20" onClick={() => onPick(name)}>
         {t(`Dùng tên đã có trong sổ nợ: ${name}`, en`Use the name already in your debt book: ${name}`)}
       </button>
     )

@@ -8,6 +8,7 @@
   --background: #f8fafc;
   --card: #ffffff;
   --subtle: #f1f5f9;
+  --track: #e2e7f0;
   --border: #e2e8f0;
   --foreground: #1e293b;
   --muted: #64748b;
@@ -25,6 +26,7 @@
   --background: #0f172a;
   --card: #1e293b;
   --subtle: #2b3950;
+  --track: #334259;
   --border: #3b4a61;
   --foreground: #f1f5f9;
   --muted: #9fb0c7;
@@ -41,6 +43,7 @@
   --color-background: var(--background);
   --color-card: var(--card);
   --color-subtle: var(--subtle);
+  --color-track: var(--track);
   --color-border: var(--border);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);

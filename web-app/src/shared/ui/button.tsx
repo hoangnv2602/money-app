@@ -3,9 +3,9 @@ import { cn } from "@/shared/utils/cn"
 
 const variants = {
   primary: "bg-primary text-white hover:brightness-110",
-  outline: "border bg-card hover:bg-subtle",
-  ghost: "hover:bg-subtle",
-  danger: "border border-expense/40 text-expense hover:bg-expense/10",
+  outline: "bg-track hover:brightness-95",
+  ghost: "bg-track hover:brightness-95",
+  danger: "bg-expense/10 text-expense hover:bg-expense/20",
 }
 
 export function Button({

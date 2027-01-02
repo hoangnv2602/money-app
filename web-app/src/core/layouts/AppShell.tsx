@@ -98,7 +98,7 @@ function Sidebar() {
           )
         })}
       </nav>
-      <div className="flex items-center border-t pt-4">
+      <div className="flex items-center gap-2 border-t pt-4">
         <div className="min-w-0 flex-1 px-1">
           <p className="truncate text-sm font-medium">{user?.fullName}</p>
           <p className="truncate text-xs text-muted">{user?.email}</p>
@@ -130,7 +130,7 @@ function MobileBars() {
     <>
       <header className="flex items-center justify-between border-b bg-card px-4 py-2 lg:hidden">
         <span className="font-bold text-primary">{APP_NAME}</span>
-        <span className="flex items-center">
+        <span className="flex items-center gap-2">
           <ThemeButton />
           <LogoutButton />
           <OptionMenu

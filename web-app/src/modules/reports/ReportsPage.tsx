@@ -225,7 +225,7 @@ function CategorySummary({ report, only, period, scope }: { report: Report; only
     <Card>
       <CardTitle
         action={
-          <Link href={`/transactions/search?${list}`} className="text-sm font-medium text-primary hover:underline">
+          <Link href={`/transactions/search?${list}`} className="rounded-lg bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary/20">
             {t("Xem giao dịch", "See transactions")}
           </Link>
         }

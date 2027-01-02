@@ -17,13 +17,13 @@ export function Segmented({
   onSelect?: (value: string) => void
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1 rounded-xl bg-subtle p-1">
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1 rounded-xl bg-track p-1">
       {options.map((option) => (
         <label
           key={option.value}
           className={cn(
             "flex-1 cursor-pointer rounded-lg px-2 py-2 text-center text-sm font-medium whitespace-nowrap has-focus-visible:outline-2 has-focus-visible:outline-primary",
-            value === option.value ? "bg-primary text-white" : "text-muted",
+            value === option.value ? "bg-primary text-white" : "text-foreground hover:bg-card/60",
           )}
         >
           <input

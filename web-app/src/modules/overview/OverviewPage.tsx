@@ -47,7 +47,7 @@ const useOverview = ({ year, month, startDay }: Month) =>
   })
 
 const More = ({ href, children }: { href: string; children: string }) => (
-  <Link href={href} className="text-sm font-medium text-primary hover:underline">
+  <Link href={href} className="rounded-lg bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary/20">
     {children}
   </Link>
 )

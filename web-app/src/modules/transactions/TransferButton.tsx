@@ -200,7 +200,7 @@ function TransferForm({ wallets, fromWalletId, onDone }: { wallets: Wallet[]; fr
           </p>
         </div>
       ) : (
-        <button type="button" className="self-start text-sm font-medium text-primary hover:underline" onClick={addFee}>
+        <button type="button" className="self-start rounded-lg bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary/20" onClick={addFee}>
           {t("Thêm phí chuyển tiền", "Add a transfer fee")}
         </button>
       )}

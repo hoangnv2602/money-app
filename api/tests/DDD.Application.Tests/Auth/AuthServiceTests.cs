@@ -290,46 +290,6 @@ public class AuthServiceTests
         _jwtService.Received(1).GenerateToken(saved!.Id, "new@test.local", "Customer", saved.Id);
     }
 
-    [Fact]
-    public async Task AdminRegister_is_open_while_no_admin_exists()
-    {
-        _admins.GetAllAsync(1, 1).Returns(new PaginatedResult<Admin> { Total = 0 });
-        _admins.GetByEmailAsync("first@test.local").Returns((Admin?)null);
-        _customers.GetByEmailAsync("first@test.local").Returns((Customer?)null);
-        _currentUser.IsAdmin.Returns(false);
-
-        var response = await CreateService()
-            .AdminRegisterAsync("first@test.local", "pw", "First Admin", null, null);
-
-        Assert.NotNull(response.Admin);
-        await _admins.Received(1).AddAsync(Arg.Any<Admin>());
-    }
-
-    [Fact]
-    public async Task AdminRegister_is_closed_to_anonymous_once_an_admin_exists()
-    {
-        _admins.GetAllAsync(1, 1).Returns(new PaginatedResult<Admin> { Total = 1 });
-        _currentUser.IsAdmin.Returns(false);
-
-        await Assert.ThrowsAsync<ForbiddenAccessException>(
-            () => CreateService().AdminRegisterAsync("second@test.local", "pw", "Second Admin", null, null));
-
-        await _admins.DidNotReceive().AddAsync(Arg.Any<Admin>());
-    }
-
-    [Fact]
-    public async Task AdminRegister_still_works_for_a_signed_in_admin()
-    {
-        _admins.GetAllAsync(1, 1).Returns(new PaginatedResult<Admin> { Total = 3 });
-        _admins.GetByEmailAsync("third@test.local").Returns((Admin?)null);
-        _customers.GetByEmailAsync("third@test.local").Returns((Customer?)null);
-        _currentUser.IsAdmin.Returns(true);
-
-        await CreateService().AdminRegisterAsync("third@test.local", "pw", "Third Admin", null, null);
-
-        await _admins.Received(1).AddAsync(Arg.Any<Admin>());
-    }
-
     private static GoogleLoginRequest GoogleLoginOf(string idToken = "id-token") => new()
     {
         IdToken = idToken,

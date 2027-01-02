@@ -7,7 +7,6 @@ export default function proxy(request: NextRequest) {
   // Auth pages that should redirect to dashboard if already logged in
   const isAuthPage =
     pathname === "/login" ||
-    pathname === "/register" ||
     pathname === "/forgot-password";
 
   const isRoot = pathname === "/";
@@ -19,10 +18,12 @@ export default function proxy(request: NextRequest) {
     pathname.startsWith("/category-groups") ||
     pathname.startsWith("/currencies") ||
     pathname.startsWith("/customers") ||
+    pathname.startsWith("/payments") ||
     pathname.startsWith("/permissions") ||
     pathname.startsWith("/profile") ||
     pathname.startsWith("/roles") ||
-    pathname.startsWith("/settings");
+    pathname.startsWith("/settings") ||
+    pathname.startsWith("/subscription-plans");
 
   // Check for auth token in cookies (set by login)
   const token = request.cookies.get("auth_token")?.value;

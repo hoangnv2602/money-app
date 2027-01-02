@@ -10,4 +10,5 @@ public interface IRoleRepository
     Task<Role> AddAsync(Role role);
     Task UpdateAsync(Role role);
     Task DeleteAsync(Guid id);
+    Task<bool> IsInUseAsync(Guid id);
 }

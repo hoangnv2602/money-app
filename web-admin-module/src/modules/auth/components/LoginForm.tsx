@@ -115,14 +115,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         {isSubmitting && <Loader2 className="size-4 animate-spin" />}
         {isSubmitting ? "Đang đăng nhập…" : "Đăng nhập"}
       </Button>
-
-      {/* Register Link */}
-      <p className="text-center text-sm text-muted-foreground">
-        Chưa có tài khoản?{" "}
-        <Link href="/register" className="text-primary hover:underline">
-          Tạo tài khoản
-        </Link>
-      </p>
     </form>
   );
 }

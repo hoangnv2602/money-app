@@ -93,15 +93,7 @@ public class AuthService : IAuthService
                 AccessToken = token,
                 RefreshToken = "",
                 ExpiresAt = DateTime.UtcNow.AddMinutes(_authOptions.AccessTokenLifetimeMinutes),
-                Admin = new DDD.Auth.AdminDto
-                {
-                    Id = admin.Id,
-                    Email = admin.Email,
-                    FullName = admin.FullName,
-                    PhoneNumber = admin.PhoneNumber,
-                    AvatarUrl = admin.AvatarUrl,
-                    RoleId = admin.RoleId
-                }
+                Admin = await MapAdminAsync(admin)
             };
         }
 
@@ -385,70 +377,21 @@ public class AuthService : IAuthService
             ? throw new ArgumentException(Lang.Pick("Thiếu thông tin thiết bị.", "Device information is missing."))
             : device;
 
-    /// <summary>
-    /// Register a new admin account (for webadmin).
-    /// If no roleId is provided, admin will be created without a role (can be assigned later)
-    /// </summary>
-    public async Task<LoginResponse> AdminRegisterAsync(string email, string password, string fullName, string? phoneNumber, Guid? roleId)
+    private async Task<AdminDto> MapAdminAsync(Admin admin)
     {
-        // Open only for the very first admin; after that it takes an admin to create an admin.
-        var existingAdmins = await _adminRepository.GetAllAsync(page: 1, pageSize: 1);
-        if (existingAdmins.Total > 0 && !_currentUser.IsAdmin)
-            throw new ForbiddenAccessException(Lang.Pick(
-                "Chỉ quản trị viên mới tạo được tài khoản quản trị.",
-                "Only administrators can create admin accounts."));
-
-        // Check if email already exists in admins
-        var existingAdmin = await _adminRepository.GetByEmailAsync(email);
-        if (existingAdmin != null)
-            throw new InvalidOperationException(Lang.Pick(
-                "Email này đã là tài khoản quản trị.",
-                "This email already belongs to an admin account."));
-
-        // Also check if email exists in customers (optional - you may want to prevent same email across tables)
-        var existingCustomer = await _customerRepository.GetByEmailAsync(email);
-        if (existingCustomer != null)
-            throw new InvalidOperationException(Lang.Pick(
-                "Email này đã là tài khoản khách hàng.",
-                "This email already belongs to a customer account."));
-
-        // Validate role exists if provided
-        Guid? validatedRoleId = null;
-        if (roleId.HasValue && roleId.Value != Guid.Empty)
+        // `admin.Role` không kèm danh sách quyền.
+        var role = admin.RoleId is { } roleId ? await _roleRepository.GetByIdAsync(roleId) : null;
+        return new AdminDto
         {
-            var role = await _roleRepository.GetByIdAsync(roleId.Value);
-            if (role != null)
-            {
-                validatedRoleId = roleId;
-            }
-        }
-
-        var admin = new Admin
-        {
-            Email = email,
-            PasswordHash = _passwordHasher.Hash(password),
-            FullName = fullName,
-            PhoneNumber = phoneNumber,
-            RoleId = validatedRoleId,
-            IsActive = true,
-            CreatedAt = DateTime.UtcNow
-        };
-
-        await _adminRepository.AddAsync(admin);
-
-        return new LoginResponse
-        {
-            AccessToken = "",
-            RefreshToken = "",
-            ExpiresAt = DateTime.UtcNow.AddHours(1),
-            Admin = new DDD.Auth.AdminDto
-            {
-                Id = admin.Id,
-                Email = admin.Email,
-                FullName = admin.FullName,
-                PhoneNumber = admin.PhoneNumber,
-                RoleId = admin.RoleId
-            }
+            Id = admin.Id,
+            Email = admin.Email,
+            FullName = admin.FullName,
+            PhoneNumber = admin.PhoneNumber,
+            AvatarUrl = admin.AvatarUrl,
+            RoleId = admin.RoleId,
+            RoleName = role?.Name ?? string.Empty,
+            IsAllAccess = role is { IsActive: true, IsAllAccess: true },
+            Permissions = role is { IsActive: true } ? role.Permissions.Select(p => p.Name).ToList() : []
         };
     }
 
@@ -525,16 +468,7 @@ public class AuthService : IAuthService
 
             return new CurrentUserDto
             {
-                Admin = new AdminDto
-                {
-                    Id = admin.Id,
-                    Email = admin.Email,
-                    FullName = admin.FullName,
-                    PhoneNumber = admin.PhoneNumber,
-                    AvatarUrl = admin.AvatarUrl,
-                    RoleId = admin.RoleId,
-                    RoleName = admin.Role?.Name ?? string.Empty
-                }
+                Admin = await MapAdminAsync(admin)
             };
         }
 
@@ -563,11 +497,27 @@ public class AuthService : IAuthService
     }
 
     /// <summary>
-    /// Sửa hồ sơ của chính người đang đăng nhập. Chỉ áp dụng cho khách hàng — token
-    /// admin không có id khách hàng nên bị từ chối ngay, không lẫn với hồ sơ admin.
+    /// Sửa hồ sơ của chính người đang đăng nhập, khách hàng hoặc quản trị viên. Quản trị viên đi đường này chứ không qua
+    /// trang tài khoản quản trị, vì vai trò hạn chế không có quyền <c>admin-users.update</c>.
     /// </summary>
     public async Task<CurrentUserDto> UpdateProfileAsync(UpdateCustomerRequest request)
     {
+        if (_currentUser.IsAdmin && _currentUser.UserId is { } adminId)
+        {
+            var admin = await _adminRepository.GetByIdAsync(adminId)
+                ?? throw new InvalidCredentialsException(Lang.Pick(
+                    "Phiên đăng nhập không hợp lệ.",
+                    "Invalid session. Please log in again."));
+            if (string.IsNullOrWhiteSpace(request.FullName))
+                throw new ArgumentException(Lang.Pick("Chưa nhập họ tên.", "Please enter your full name"));
+
+            admin.FullName = request.FullName.Trim();
+            if (request.PhoneNumber != null) admin.PhoneNumber = request.PhoneNumber;
+            admin.UpdatedAt = DateTime.UtcNow;
+            await _adminRepository.UpdateAsync(admin);
+            return await GetCurrentUserAsync();
+        }
+
         var customerId = _currentUser.CustomerId
             ?? throw new ForbiddenAccessException(Lang.Pick(
                 "Chỉ tài khoản khách hàng mới sửa được hồ sơ này.",

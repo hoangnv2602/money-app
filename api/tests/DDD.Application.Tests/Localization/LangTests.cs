@@ -132,7 +132,7 @@ public partial class LangTests
 
     /// <summary>Câu cho quản trị, cho AI đọc, hoặc lỗi lập trình.</summary>
     private static readonly string[] NotForCustomers =
-        ["AdminUserService.cs", "RoleService.cs", "AssistantTools.cs", "SyncService.cs"];
+        ["AdminUserService.cs", "RoleService.cs", "PermissionChecker.cs", "AssistantTools.cs", "SyncService.cs"];
 
     private static string ThisFile([CallerFilePath] string path = "") => path;
 

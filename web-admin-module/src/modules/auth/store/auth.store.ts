@@ -83,6 +83,13 @@ class AuthStore {
     this.notify();
   }
 
+  updateUser(changes: Partial<User>) {
+    if (!this.user) return;
+    this.user = { ...this.user, ...changes };
+    localStorage.setItem(USER_KEY, JSON.stringify(this.user));
+    this.notify();
+  }
+
   logout() {
     this.user = null;
     this.isAuthenticated = false;

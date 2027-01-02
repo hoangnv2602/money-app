@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { authApi } from "@/modules/auth/api";
 import { authStore } from "@/modules/auth/store";
 import { userFromLoginResponse } from "@/modules/auth/utils";
+import { homeOf } from "@/core/navigation";
 import type { LoginPayload, LoginResponse } from "@/modules/auth/types";
 
 interface UseLoginOptions {
@@ -28,7 +29,7 @@ export function useLogin(options?: UseLoginOptions) {
       if (user && token) {
         authStore.login(user, token, data.expiresAt);
         toast.success("Đăng nhập thành công");
-        router.push("/dashboard");
+        router.push(homeOf(user));
       } else {
         toast.error("Máy chủ trả về dữ liệu không hợp lệ");
       }

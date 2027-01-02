@@ -6,7 +6,9 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/shared/utils"
 import { usePendingTransfers } from "@/modules/payments/hooks"
-import { NAV_ITEMS } from "@/configs/constants"
+import { NAV_ITEMS, type NavItem } from "@/configs/constants"
+import { navItemsFor } from "@/core/navigation"
+import { authStore } from "@/modules/auth/store"
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/shared/ui/sidebar"
 import { APP_NAME } from "@/configs/constants"
 import { ChevronDown, LayoutDashboard, Users, Folder, Wallet, Shield, type LucideIcon } from "lucide-react"
@@ -83,7 +85,7 @@ export function AppSidebar() {
   }
 
   const isActive = (href: string) => pathname === href
-  const isParentActive = (item: (typeof NAV_ITEMS)[0]) => {
+  const isParentActive = (item: NavItem) => {
     if (!item.children) return false
     return item.children.some((child) => pathname === child.href)
   }
@@ -100,7 +102,7 @@ export function AppSidebar() {
           <SidebarGroupLabel className={cn(isCollapsed && "hidden")}>Điều hướng</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {NAV_ITEMS.map((item) => {
+              {navItemsFor(authStore.user).map((item) => {
                 const hasChildren = item.children && item.children.length > 0
                 const isExpanded = !isCollapsed && expandedItems.includes(item.title)
                 const parentActive = isParentActive(item)

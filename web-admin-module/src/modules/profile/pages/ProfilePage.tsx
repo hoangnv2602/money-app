@@ -11,7 +11,8 @@ import { Input } from "@/shared/ui/input"
 import { Label } from "@/shared/ui/label"
 import { authStore } from "@/modules/auth/store"
 import { getUserInitials } from "@/modules/auth/utils"
-import { adminUsersApi } from "@/modules/admin-users";
+import { authApi } from "@/modules/auth/api"
+import { ChangePasswordCard } from "../components/ChangePasswordCard"
 
 export function ProfilePage() {
   // Đọc thẳng từ auth store thay vì hardcode
@@ -26,8 +27,11 @@ export function ProfilePage() {
   const [phoneNumber, setPhoneNumber] = useState(user?.phoneNumber ?? "")
 
   const updateProfile = useMutation({
-    mutationFn: () => adminUsersApi.update(user!.id, { fullName, phoneNumber }),
-    onSuccess: () => toast.success("Đã lưu thông tin cá nhân"),
+    mutationFn: () => authApi.updateProfile({ fullName, phoneNumber }),
+    onSuccess: ({ admin }) => {
+      authStore.updateUser({ fullName: admin.fullName, phoneNumber: admin.phoneNumber })
+      toast.success("Đã lưu thông tin cá nhân")
+    },
     onError: (error: Error) => toast.error(error.message),
   })
 
@@ -106,6 +110,8 @@ export function ProfilePage() {
           </Button>
         </CardContent>
       </Card>
+
+      <ChangePasswordCard />
     </div>
   )
 }

@@ -12,11 +12,10 @@ export function getUserInitials(name: string): string {
     .slice(0, 2);
 }
 
-/**
- * Check if user has a specific role
- */
-export function hasRole(user: User | null, roleName: string): boolean {
-  return user?.roleName === roleName;
+/** Chỉ để ẩn mục không dùng được; server mới là nơi chặn. */
+export function hasPermission(user: User | null, permission: string): boolean {
+  // Phiên đăng nhập từ bản cũ chưa lưu danh sách quyền thì cứ hiện.
+  return !user?.permissions || !!user.isAllAccess || user.permissions.includes(permission);
 }
 
 /**
@@ -35,6 +34,8 @@ export function userFromLoginResponse(response: LoginResponse): User | null {
       phoneNumber: admin.phoneNumber,
       roleId: admin.roleId,
       roleName: admin.roleName,
+      isAllAccess: admin.isAllAccess,
+      permissions: admin.permissions,
       isActive: true,
       createdAt: new Date().toISOString(),
     };

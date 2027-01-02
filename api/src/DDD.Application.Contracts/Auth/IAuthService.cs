@@ -26,7 +26,6 @@ public interface IAuthService
     /// <summary>Bước hai: đúng mã thì mới tạo tài khoản, và email coi như đã xác minh.</summary>
     /// <exception cref="ArgumentException">Mã sai hoặc hết hạn.</exception>
     Task<LoginResponse> RegisterAsync(RegisterRequest request);
-    Task<LoginResponse> AdminRegisterAsync(string email, string password, string fullName, string? phoneNumber, Guid? roleId);
     Task<LoginResponse> RefreshTokenAsync(string refreshToken);
 
     /// <summary>Hồ sơ của chính người đang gọi, suy từ token chứ không nhận id từ client.</summary>

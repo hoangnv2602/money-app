@@ -20,6 +20,8 @@ export interface AdminDto {
   avatarUrl?: string;
   roleName: string;
   roleId?: string;
+  isAllAccess: boolean;
+  permissions: string[];
 }
 
 export interface CustomerDto {
@@ -39,6 +41,8 @@ export interface User {
   phoneNumber?: string;
   roleId?: string;
   roleName?: string;
+  isAllAccess?: boolean;
+  permissions?: string[];
   isActive: boolean;
   lastLoginAt?: string;
   createdAt: string;

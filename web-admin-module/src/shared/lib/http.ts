@@ -1,5 +1,5 @@
 import { API_BASE_URL } from "@/configs/constants"
-import { getAuthToken } from "@/modules/auth/store"
+import { authStore, getAuthToken } from "@/modules/auth/store"
 
 export interface ApiEnvelope<T = unknown> {
   success: boolean
@@ -47,27 +47,29 @@ class ApiClient {
   }
 
   private async handleResponse<T>(response: Response): Promise<T> {
+    return ((await this.openEnvelope(response))?.data ?? {}) as T
+  }
+
+  private async openEnvelope(response: Response): Promise<ApiEnvelope | null> {
     const envelope = await this.readEnvelope(response)
 
     if (!response.ok) {
-      if (response.status === 401) {
-        localStorage.removeItem("auth_token")
-        localStorage.removeItem("auth_user")
-        if (typeof window !== "undefined") {
-          // Deliberate full reload rather than router.push: it drops the React Query
-          // cache and every in-memory store that belonged to the expired session.
-          // This runs outside React, so no router is available here anyway.
-          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-          window.location.href = "/login"
-        }
-      }
       const endpoint = response.url.replace(API_BASE_URL, "") || "unknown"
+      // Ở /auth, 401 là nhập sai mật khẩu chứ không phải hết phiên: tải lại trang là mất luôn câu báo lỗi.
+      if (response.status === 401 && !endpoint.startsWith("/api/auth/")) {
+        authStore.logout()
+        // Deliberate full reload rather than router.push: it drops the React Query
+        // cache and every in-memory store that belonged to the expired session.
+        // This runs outside React, so no router is available here anyway.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.href = "/login"
+      }
       const message =
         envelope?.error?.message ?? `Máy chủ báo lỗi (HTTP ${response.status})`
       throw new ApiError(message, response.status, endpoint)
     }
 
-    return (envelope?.data ?? {}) as T
+    return envelope
   }
 
   /**
@@ -98,12 +100,7 @@ class ApiClient {
       method: "GET",
       headers: this.getHeaders(),
     })
-    const envelope = await this.readEnvelope(response)
-
-    if (!response.ok) {
-      const message = envelope?.error?.message ?? `Máy chủ báo lỗi (HTTP ${response.status})`
-      throw new ApiError(message, response.status, endpoint)
-    }
+    const envelope = await this.openEnvelope(response)
 
     return {
       items: (envelope?.data ?? []) as T[],

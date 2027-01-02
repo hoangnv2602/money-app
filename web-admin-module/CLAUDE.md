@@ -88,6 +88,8 @@ Nhãn trạng thái là chữ màu trên nền cùng màu 10%. Trang chưa đăn
 
 ## Cần biết
 
+**Trang mới thì khai `permission` trong `NAV_ITEMS`** và thêm vào `src/proxy.ts`. Ẩn menu chỉ cho gọn, việc chặn nằm ở server.
+
 **API trả cho quản trị cả danh mục riêng của từng khách hàng**, nên trang danh mục phải lọc `isSystem`. Hình danh mục vẽ bằng `CategoryIcon`.
 
 **Khoá khách hàng gọi `PUT /customers/{id}/status`**, không đi chung với sửa hồ sơ. Máy đang đăng nhập bị đẩy ra khi phiên hết hạn (tối đa 60 phút).

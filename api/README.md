@@ -122,7 +122,9 @@ mời / xem / nhận lời mời trả 403 `EMAIL_NOT_VERIFIED`, và app cho xá
 - Quyền sở hữu dữ liệu được kiểm tra ở tầng Application qua `ResourceGuard`, không phải ở controller,
   nên mọi đường gọi tới service đều được bảo vệ. Vi phạm trả về HTTP 403.
 - Token của customer mang claim `CustomerId`; token admin thì không. `ICurrentUser.IsAdmin` dựa vào đó.
-- `POST api/auth/admin/register` chỉ mở khi hệ thống chưa có admin nào; sau đó phải là admin mới tạo được admin.
+- Quản trị viên đầu tiên tạo bằng `dotnet run --project src/DDD.DbMigrator -- admin <email>`; sau đó thêm ở trang quản trị.
+- Token quản trị gọi endpoint không khai `[RequirePermission]` hay `[AllowAnyAdmin]` thì phải có vai trò toàn quyền.
+- Quản trị viên không gán hay sửa được vai trò có quyền mà mình không có (`IPermissionChecker.EnsureCanManageAsync`).
 
 ## Luồng quên mật khẩu
 

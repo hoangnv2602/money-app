@@ -24,6 +24,7 @@ public class CurrencyController : ControllerBase
     }
 
     [HttpGet]
+    [AllowAnyAdmin]
     public async Task<ActionResult<List<CurrencyDto>>> GetAll()
     {
         return Ok(await _currencyService.GetActiveAsync());

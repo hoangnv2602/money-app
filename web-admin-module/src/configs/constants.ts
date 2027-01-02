@@ -1,41 +1,52 @@
 export const APP_NAME = 'Chi Gọn Quản trị';
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5177';
 
-export const NAV_ITEMS = [
+export interface NavItem {
+  title: string;
+  icon: string;
+  href?: string;
+  /** Quyền cần có để vào trang, trùng tên trong `PermissionDefinitions` bên api/. */
+  permission?: string;
+  children?: { title: string; href: string; permission: string }[];
+}
+
+export const NAV_ITEMS: NavItem[] = [
   {
     title: 'Tổng quan',
     href: '/dashboard',
+    permission: 'dashboard.view',
     icon: 'LayoutDashboard',
   },
   {
     title: 'Khách hàng',
     href: '/customers',
+    permission: 'customers.view',
     icon: 'Users',
   },
   {
     title: 'Nội dung',
     icon: 'Folder',
     children: [
-      { title: 'Danh mục', href: '/categories' },
-      { title: 'Nhóm danh mục', href: '/category-groups' },
+      { title: 'Danh mục', href: '/categories', permission: 'categories.view' },
+      { title: 'Nhóm danh mục', href: '/category-groups', permission: 'categories.view' },
     ],
   },
   {
     title: 'Tài chính',
     icon: 'Wallet',
     children: [
-      { title: 'Gói đăng ký', href: '/subscription-plans' },
-      { title: 'Đơn chuyển khoản', href: '/payments' },
-      { title: 'Đơn vị tiền tệ', href: '/currencies' },
+      { title: 'Gói đăng ký', href: '/subscription-plans', permission: 'subscription-plans.view' },
+      { title: 'Đơn chuyển khoản', href: '/payments', permission: 'payments.view' },
+      { title: 'Đơn vị tiền tệ', href: '/currencies', permission: 'currencies.view' },
     ],
   },
   {
     title: 'Quản trị viên',
     icon: 'Shield',
     children: [
-      { title: 'Tài khoản quản trị', href: '/admin-users' },
-      { title: 'Vai trò', href: '/roles' },
-      { title: 'Quyền', href: '/permissions' },
+      { title: 'Tài khoản quản trị', href: '/admin-users', permission: 'admin-users.view' },
+      { title: 'Vai trò', href: '/roles', permission: 'roles.view' },
+      { title: 'Quyền', href: '/permissions', permission: 'permissions.view' },
     ],
   },
 ];

@@ -16,6 +16,11 @@
 Địa chỉ khai với cửa hàng: `<WEB_URL>/privacy` và `<WEB_URL>/terms`. Nội dung nằm ở `web-app/src/modules/legal/`, cần người rành
 luật xem lại trước khi đăng.
 
+## Quản trị viên đầu tiên
+
+Chạy trên máy chủ, mật khẩu nhập từ bàn phím: `dotnet run --project src/DDD.DbMigrator -- admin <email>`. Không có đường tạo
+quản trị viên qua mạng; người tiếp theo thêm ở trang "Tài khoản quản trị".
+
 ## Firebase
 
 Repo công khai nên khoá Firebase không nằm trong code. App đọc từ `money_app/firebase.json` (git bỏ qua), truyền bằng

@@ -1,4 +1,7 @@
+using DDD.Abstractions;
+using DDD.AdminUsers;
 using DDD.Common;
+using DDD.Exceptions;
 using DDD.Permissions;
 
 namespace DDD.Roles;
@@ -8,15 +11,24 @@ public class RoleService : IRoleService
     private readonly IRoleRepository _roleRepository;
     private readonly IPermissionRepository _permissionRepository;
     private readonly ResourceGuard _guard;
+    private readonly IPermissionChecker _permissions;
+    private readonly IAdminRepository _adminRepository;
+    private readonly ICurrentUser _currentUser;
 
     public RoleService(
         IRoleRepository roleRepository,
         IPermissionRepository permissionRepository,
-        ResourceGuard guard)
+        ResourceGuard guard,
+        IPermissionChecker permissions,
+        IAdminRepository adminRepository,
+        ICurrentUser currentUser)
     {
         _roleRepository = roleRepository;
         _permissionRepository = permissionRepository;
         _guard = guard;
+        _permissions = permissions;
+        _adminRepository = adminRepository;
+        _currentUser = currentUser;
     }
 
     public async Task<PagedResult<RoleDto>> GetAllAsync(
@@ -59,6 +71,7 @@ public class RoleService : IRoleService
             ? []
             : await LoadPermissionsAsync(request.PermissionIds);
 
+        await _permissions.EnsureCanManageAsync(role);
         await _roleRepository.AddAsync(role);
         return MapToDto(role);
     }
@@ -69,6 +82,9 @@ public class RoleService : IRoleService
 
         var role = await _roleRepository.GetByIdAsync(id)
             ?? throw new KeyNotFoundException("Không tìm thấy vai trò.");
+
+        await _permissions.EnsureCanManageAsync(role);
+        await EnsureNotOwnRoleAsync(id);
 
         if (request.Name != null)
             role.Name = request.Name;
@@ -86,6 +102,8 @@ public class RoleService : IRoleService
             role.Permissions = await LoadPermissionsAsync(request.PermissionIds);
         }
 
+        await _permissions.EnsureCanManageAsync(role);
+
         role.UpdatedAt = DateTime.UtcNow;
         await _roleRepository.UpdateAsync(role);
         return MapToDto(role);
@@ -94,7 +112,20 @@ public class RoleService : IRoleService
     public async Task DeleteAsync(Guid id)
     {
         _guard.EnsureAdmin();
+
+        if (await _roleRepository.GetByIdAsync(id) is not { } role) return;
+
+        await _permissions.EnsureCanManageAsync(role);
+        if (await _roleRepository.IsInUseAsync(id))
+            throw new InvalidOperationException("Vai trò này đang có người dùng. Hãy chuyển họ sang vai trò khác trước khi xoá.");
         await _roleRepository.DeleteAsync(id);
+    }
+
+    /// <summary>Bỏ nhầm quyền của chính mình thì không còn ai mở lại được.</summary>
+    private async Task EnsureNotOwnRoleAsync(Guid roleId)
+    {
+        if (_currentUser.UserId is { } adminId && (await _adminRepository.GetByIdAsync(adminId))?.RoleId == roleId)
+            throw new ForbiddenAccessException("Không tự sửa vai trò của chính mình được, hãy nhờ quản trị viên khác.");
     }
 
     private async Task<List<Permission>> LoadPermissionsAsync(IEnumerable<Guid> permissionIds)

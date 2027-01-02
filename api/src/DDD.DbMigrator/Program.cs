@@ -1,3 +1,4 @@
+using DDD.AdminUsers;
 using DDD.EntityFrameworkCore.Seeders;
 using DDD.EntityFrameworkCore;
 using DDD.Infrastructure.Auth;
@@ -13,6 +14,7 @@ using Microsoft.Extensions.Configuration;
 ///   dotnet run --project src/DDD.DbMigrator -- migrate # chỉ chạy migration
 ///   dotnet run --project src/DDD.DbMigrator -- seed    # chỉ seed permission/role
 ///   dotnet run --project src/DDD.DbMigrator -- demo    # dựng dữ liệu mẫu cho 1 khách hàng
+///   dotnet run --project src/DDD.DbMigrator -- admin <email> # tạo quản trị viên toàn quyền, mật khẩu nhập từ bàn phím
 ///
 /// Connection string lấy theo thứ tự: tham số --connection, biến môi trường
 /// ConnectionStrings__DefaultConnection, rồi appsettings của DDD.HttpApi.Host.
@@ -53,13 +55,17 @@ public class Program
                     await new CurrencySeeder(context).SeedAsync();
                     break;
 
+                case "admin":
+                    await CreateAdminAsync(context, args);
+                    break;
+
                 case "all":
                     await MigrateAsync(context);
                     await SeedAsync(context);
                     break;
 
                 default:
-                    Console.WriteLine($"Lệnh không hợp lệ: {command}. Dùng: migrate | seed | demo | all");
+                    Console.WriteLine($"Lệnh không hợp lệ: {command}. Dùng: migrate | seed | demo | admin | all");
                     return 1;
             }
         }
@@ -107,6 +113,52 @@ public class Program
         Console.WriteLine($"  Ví        : {result.Wallets}");
         Console.WriteLine($"  Giao dịch : {result.Transactions}");
         Console.WriteLine($"  Ngân sách : {result.Budgets}");
+    }
+
+    /// <summary>
+    /// Quản trị viên đầu tiên chỉ tạo được từ máy chủ. Trước đây có một endpoint công khai cho việc này, tức là ai tới
+    /// trước sau khi triển khai thì người đó làm chủ.
+    /// </summary>
+    private static async Task CreateAdminAsync(AppDbContext context, string[] args)
+    {
+        var email = args.SkipWhile(a => a != "admin").Skip(1).FirstOrDefault(a => !a.StartsWith("--"))?.Trim();
+        if (string.IsNullOrEmpty(email) || !email.Contains('@'))
+            throw new ArgumentException("Thiếu email. Ví dụ: -- admin ten@congty.com");
+        if (await context.Admins.AnyAsync(a => a.Email == email))
+            throw new InvalidOperationException("Email này đã là tài khoản quản trị.");
+
+        // Đọc từ bàn phím chứ không nhận qua tham số: tham số nằm lại trong lịch sử lệnh.
+        Console.Write("Mật khẩu (ít nhất 6 ký tự): ");
+        var password = ReadPassword();
+        if (password.Length < 6) throw new ArgumentException("Mật khẩu phải có ít nhất 6 ký tự.");
+
+        await SeedAsync(context);
+        var role = await new RoleSeeder(context).SeedSuperAdminAsync();
+        context.Admins.Add(new Admin
+        {
+            Email = email,
+            FullName = email.Split('@')[0],
+            PasswordHash = new PasswordHasher().Hash(password),
+            RoleId = role.Id,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        });
+        await context.SaveChangesAsync();
+        Console.WriteLine($"Đã tạo quản trị viên toàn quyền {email}.");
+    }
+
+    private static string ReadPassword()
+    {
+        if (Console.IsInputRedirected) return Console.ReadLine() ?? "";
+
+        var typed = new System.Text.StringBuilder();
+        while (Console.ReadKey(intercept: true) is { Key: not ConsoleKey.Enter } key)
+        {
+            if (key.Key == ConsoleKey.Backspace) typed.Length = Math.Max(0, typed.Length - 1);
+            else if (!char.IsControl(key.KeyChar)) typed.Append(key.KeyChar);
+        }
+        Console.WriteLine();
+        return typed.ToString();
     }
 
     private static async Task SeedAsync(AppDbContext context)

@@ -104,6 +104,8 @@ báo lỗi. Bỏ dấu thì dùng `VietnameseText.Fold`.
 - Xoá mềm: entity có `DeletedAt`, `AppDbContext` đặt global query filter. Muốn thấy bản ghi đã xoá thì
   `IgnoreQueryFilters()`.
 - Kiểm quyền sở hữu bằng `ResourceGuard` trong service, không làm ở controller.
+- `ResourceGuard` bỏ qua quản trị viên, nên route không khai `[RequirePermission]` chỉ cho vai trò toàn quyền (`PermissionAuthorizationFilter`).
+  Route mà quản trị viên nào cũng cần thì gắn `[AllowAnyAdmin]`. Gán hay sửa vai trò phải qua `EnsureCanManageAsync`, không thì tự nâng quyền được.
 - Enum lưu dạng `int`, **chỉ được thêm giá trị mới**, không đổi số cũ.
 - DTO trả sẵn số liệu đã tính (`progressPercent`, `daysUntil`...) để client không phải tự suy — nhiều
   client tự tính là bắt đầu lệch nhau.

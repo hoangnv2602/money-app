@@ -93,4 +93,6 @@ public class RoleRepository : IRoleRepository
             await _context.SaveChangesAsync();
         }
     }
+
+    public Task<bool> IsInUseAsync(Guid id) => _context.Admins.AnyAsync(a => a.RoleId == id);
 }

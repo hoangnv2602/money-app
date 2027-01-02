@@ -1,3 +1,4 @@
+using DDD.Authorization;
 using DDD.Customers;
 using DDD.Localization;
 using Microsoft.AspNetCore.Authorization;
@@ -58,24 +59,6 @@ public class AuthController : ControllerBase
     }
 
     /// <summary>
-    /// Register a new admin account (for webadmin).
-    /// Anonymous only while no admin exists yet (first-run bootstrap); afterwards an
-    /// authenticated admin must create further admin accounts.
-    /// </summary>
-    [HttpPost("admin/register")]
-    [AllowAnonymous]
-    public async Task<ActionResult<LoginResponse>> AdminRegister([FromBody] AdminRegisterRequest request)
-    {
-        var response = await _authService.AdminRegisterAsync(
-            request.Email,
-            request.Password,
-            request.FullName,
-            request.PhoneNumber,
-            request.RoleId);
-        return Ok(response);
-    }
-
-    /// <summary>
     /// Gửi email kèm link đặt lại mật khẩu. Luôn trả 200 kể cả khi email không tồn tại,
     /// để không lộ danh sách tài khoản đã đăng ký.
     /// </summary>
@@ -84,6 +67,7 @@ public class AuthController : ControllerBase
     /// đang gọi — client phải đăng nhập lại.
     /// </summary>
     [HttpPost("change-password")]
+    [AllowAnyAdmin]
     [Authorize]
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request)
     {
@@ -143,6 +127,7 @@ public class AuthController : ControllerBase
     /// hay không và lấy tên/ảnh đại diện.
     /// </summary>
     [HttpGet("me")]
+    [AllowAnyAdmin]
     [Authorize]
     public async Task<ActionResult<CurrentUserDto>> Me()
     {
@@ -151,9 +136,10 @@ public class AuthController : ControllerBase
 
     /// <summary>
     /// Sửa hồ sơ của chính người đang đăng nhập (họ tên, số điện thoại, ngày sinh, địa
-    /// chỉ, ảnh đại diện). Chỉ dành cho tài khoản khách hàng.
+    /// chỉ, ảnh đại diện). Quản trị viên chỉ sửa được họ tên và số điện thoại.
     /// </summary>
     [HttpPut("profile")]
+    [AllowAnyAdmin]
     [Authorize]
     public async Task<ActionResult<CurrentUserDto>> UpdateProfile([FromBody] UpdateCustomerRequest request)
     {
@@ -165,6 +151,7 @@ public class AuthController : ControllerBase
     /// thoát mọi thiết bị.
     /// </summary>
     [HttpPost("logout")]
+    [AllowAnyAdmin]
     [Authorize]
     public async Task<IActionResult> Logout([FromBody] LogoutRequest? request)
     {

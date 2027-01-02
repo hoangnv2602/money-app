@@ -1,11 +1,14 @@
 import { http } from "@/shared/lib";
-import type { LoginPayload, LoginResponse } from "../types/auth.types";
+import type { AdminDto, LoginPayload, LoginResponse } from "../types/auth.types";
 
-export interface RegisterPayload {
-  email: string;
-  password: string;
+export interface ProfilePayload {
   fullName: string;
-  phoneNumber?: string;
+  phoneNumber: string;
+}
+
+export interface ChangePasswordPayload {
+  currentPassword: string;
+  newPassword: string;
 }
 
 export interface ForgotPasswordPayload {
@@ -20,8 +23,8 @@ export interface ResetPasswordPayload {
 export const authApi = {
   login: (data: LoginPayload) =>
     http.post<LoginResponse>("/api/auth/login", data),
-  register: (data: RegisterPayload) =>
-    http.post<LoginResponse>("/api/auth/register", data),
+  updateProfile: (data: ProfilePayload) => http.put<{ admin: AdminDto }>("/api/auth/profile", data),
+  changePassword: (data: ChangePasswordPayload) => http.post("/api/auth/change-password", data),
   forgotPassword: (data: ForgotPasswordPayload) =>
     http.post("/api/auth/forgot-password", data),
   resetPassword: (data: ResetPasswordPayload) =>

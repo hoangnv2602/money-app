@@ -7,4 +7,13 @@ namespace DDD.Abstractions;
 public interface IPermissionChecker
 {
     Task<bool> HasPermissionAsync(string permission, CancellationToken cancellationToken = default);
+
+    /// <summary>Người gọi là quản trị viên đang hoạt động và có vai trò toàn quyền.</summary>
+    Task<bool> HasFullAccessAsync();
+
+    /// <summary>
+    /// Chặn việc tự nâng quyền: chỉ được tạo, sửa, xoá hay gán vai trò không vượt quá quyền của chính mình.
+    /// </summary>
+    /// <exception cref="DDD.Exceptions.ForbiddenAccessException">Vai trò có quyền mà người gọi không có.</exception>
+    Task EnsureCanManageAsync(bool isAllAccess, IEnumerable<string> permissions);
 }

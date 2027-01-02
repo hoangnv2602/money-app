@@ -6,6 +6,7 @@ using DDD.Customers;
 using DDD.Exceptions;
 using DDD.Permissions;
 using DDD.Roles;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace DDD.HttpApi.Host.Filters;
@@ -40,7 +41,18 @@ public class PermissionAuthorizationFilter : IAsyncAuthorizationFilter
         var required = endpoint.Metadata
             .GetMetadata<RequirePermissionAttribute>();
         if (required == null)
+        {
+            // Các route của khách hàng (ví, giao dịch...) mở với mọi token quản trị vì ResourceGuard bỏ qua kiểm tra sở hữu
+            // cho quản trị viên. Không khai quyền thì coi như cần toàn quyền, để route viết sau không vô tình hở.
+            if (_currentUser.IsAdmin
+                && endpoint.Metadata.GetMetadata<IAllowAnonymous>() == null
+                && endpoint.Metadata.GetMetadata<AllowAnyAdminAttribute>() == null
+                && !await _permissionChecker.HasFullAccessAsync())
+                throw new ForbiddenAccessException(Lang.Pick(
+                    "Chỉ quản trị viên toàn quyền mới làm được việc này.",
+                    "You don’t have permission to do this."));
             return;
+        }
 
         // Filter này chỉ dành cho admin. Customer token không có CustomerId claim
         // nên IsAdmin == false; ném Forbidden để middleware ánh xạ sang 403.
@@ -54,8 +66,9 @@ public class PermissionAuthorizationFilter : IAsyncAuthorizationFilter
                 return;
             }
 
-            throw new ForbiddenAccessException(
-                "This endpoint requires an admin account.");
+            throw new ForbiddenAccessException(Lang.Pick(
+                "Chỉ tài khoản quản trị mới dùng được chức năng này.",
+                "You don’t have permission to do this."));
         }
 
         var allowed = await _permissionChecker.HasPermissionAsync(required.Permission);

@@ -303,7 +303,6 @@
   "periodTypeAll": "Alla",
   "periodTypeCustom": "Anpassad",
   "timeRangeSheetTitle": "Tidsintervall",
-  "periodAppliedLabel": "Gäller perioden",
   "customStartDateLabel": "Från",
   "customEndDateLabel": "Till",
   "repeatBudgetLabel": "Upprepa",

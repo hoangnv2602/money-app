@@ -1057,9 +1057,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get timeRangeSheetTitle => 'ช่วงเวลา';
 
   @override
-  String get periodAppliedLabel => 'ช่วงเวลาที่ใช้';
-
-  @override
   String get customStartDateLabel => 'ตั้งแต่';
 
   @override

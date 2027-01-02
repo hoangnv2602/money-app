@@ -21,9 +21,13 @@ class AmountKeypad extends StatelessWidget {
   /// Bấm XONG: đóng bàn phím, số cuối cùng đã được chốt.
   final VoidCallback onDone;
 
+  /// Thấp vừa đủ để bấm không trượt, phần còn lại nhường cho các ô của form.
+  static const double _keyHeight = 44;
+  static const double _keyRadius = 14;
+
   /// Màn hình thấp thì nút Lưu nhường chỗ khi bàn phím mở, nếu không ô số tiền không còn
   /// chỗ để hiện. Bấm XONG là nút Lưu trở lại.
-  static bool coversSaveBar(BuildContext context) => MediaQuery.sizeOf(context).height < 700;
+  static bool coversSaveBar(BuildContext context) => MediaQuery.sizeOf(context).height < 640;
 
   const AmountKeypad({
     super.key,
@@ -178,7 +182,7 @@ class AmountKeypad extends StatelessWidget {
       textDirection: TextDirection.ltr,
       child: Container(
         color: AppTheme.subtleColor,
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+        padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
         child: SafeArea(
           top: false,
           child: Column(
@@ -214,10 +218,10 @@ class AmountKeypad extends StatelessWidget {
 
   Widget _buildSuggestions(List<double> suggestions) {
     return SizedBox(
-      height: 44,
+      height: 38,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.fromLTRB(3, 2, 3, 4),
         itemCount: suggestions.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
@@ -256,15 +260,15 @@ class AmountKeypad extends StatelessWidget {
     final isOperator = '+-×÷C⌫'.contains(key) && key.length == 1;
 
     return Padding(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(3),
       child: Material(
         color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(_keyRadius),
         child: InkWell(
           onTap: () => _press(key),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(_keyRadius),
           child: Container(
-            height: 52,
+            height: _keyHeight,
             alignment: Alignment.center,
             child: key == '⌫'
                 ? Icon(Icons.backspace_outlined,
@@ -291,13 +295,13 @@ class AmountKeypad extends StatelessWidget {
     final hasOperator = _hasOperator(expression);
 
     return Padding(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(3),
       child: Material(
         color: AppTheme.primaryColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(_keyRadius),
         child: InkWell(
           onTap: hasOperator ? _evaluateInPlace : onDone,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(_keyRadius),
           child: Container(
             alignment: Alignment.center,
             child: Text(

@@ -1076,9 +1076,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get timeRangeSheetTitle => 'Intervalo de tiempo';
 
   @override
-  String get periodAppliedLabel => 'Período aplicado';
-
-  @override
   String get customStartDateLabel => 'Desde';
 
   @override

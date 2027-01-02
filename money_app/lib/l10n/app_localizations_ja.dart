@@ -1050,9 +1050,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get timeRangeSheetTitle => '期間';
 
   @override
-  String get periodAppliedLabel => '対象期間';
-
-  @override
   String get customStartDateLabel => '開始';
 
   @override

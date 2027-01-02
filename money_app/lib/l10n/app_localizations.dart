@@ -1969,12 +1969,6 @@ abstract class AppLocalizations {
   /// **'Khoảng thời gian'**
   String get timeRangeSheetTitle;
 
-  /// No description provided for @periodAppliedLabel.
-  ///
-  /// In vi, this message translates to:
-  /// **'Kỳ áp dụng'**
-  String get periodAppliedLabel;
-
   /// No description provided for @customStartDateLabel.
   ///
   /// In vi, this message translates to:

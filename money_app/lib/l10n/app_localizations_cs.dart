@@ -1081,9 +1081,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeRangeSheetTitle => 'Časové rozmezí';
 
   @override
-  String get periodAppliedLabel => 'Platné období';
-
-  @override
   String get customStartDateLabel => 'Od';
 
   @override

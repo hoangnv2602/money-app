@@ -303,7 +303,6 @@
   "periodTypeAll": "Tout",
   "periodTypeCustom": "Personnalisé",
   "timeRangeSheetTitle": "Intervalle",
-  "periodAppliedLabel": "Période appliquée",
   "customStartDateLabel": "Du",
   "customEndDateLabel": "Au",
   "repeatBudgetLabel": "Répéter",

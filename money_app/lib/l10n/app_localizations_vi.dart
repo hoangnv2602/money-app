@@ -1035,9 +1035,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get timeRangeSheetTitle => 'Khoảng thời gian';
 
   @override
-  String get periodAppliedLabel => 'Kỳ áp dụng';
-
-  @override
   String get customStartDateLabel => 'Từ ngày';
 
   @override

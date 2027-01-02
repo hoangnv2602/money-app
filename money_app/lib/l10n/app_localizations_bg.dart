@@ -1070,9 +1070,6 @@ class AppLocalizationsBg extends AppLocalizations {
   String get timeRangeSheetTitle => 'Диапазон';
 
   @override
-  String get periodAppliedLabel => 'Период на действие';
-
-  @override
   String get customStartDateLabel => 'От';
 
   @override

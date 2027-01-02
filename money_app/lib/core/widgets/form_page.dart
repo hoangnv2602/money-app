@@ -55,7 +55,7 @@ class FormPage extends StatelessWidget {
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 12,
@@ -72,6 +72,7 @@ class FormPage extends StatelessWidget {
               label: saveLabel ?? AppLocalizations.of(context)!.save,
               saving: saving,
               onPressed: onSave,
+              compact: keypad != null,
             ),
           ?keypad,
         ],

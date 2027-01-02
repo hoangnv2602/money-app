@@ -1079,9 +1079,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get timeRangeSheetTitle => 'Диапазон дат';
 
   @override
-  String get periodAppliedLabel => 'Период действия';
-
-  @override
   String get customStartDateLabel => 'От';
 
   @override

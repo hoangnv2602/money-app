@@ -1076,9 +1076,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timeRangeSheetTitle => 'Zeitspanne';
 
   @override
-  String get periodAppliedLabel => 'Geltender Zeitraum';
-
-  @override
   String get customStartDateLabel => 'Von';
 
   @override

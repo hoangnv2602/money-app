@@ -303,7 +303,6 @@
   "periodTypeAll": "すべて",
   "periodTypeCustom": "カスタム",
   "timeRangeSheetTitle": "期間",
-  "periodAppliedLabel": "対象期間",
   "customStartDateLabel": "開始",
   "customEndDateLabel": "終了",
   "repeatBudgetLabel": "繰り返し",

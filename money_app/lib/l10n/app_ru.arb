@@ -303,7 +303,6 @@
   "periodTypeAll": "Все",
   "periodTypeCustom": "Другой",
   "timeRangeSheetTitle": "Диапазон дат",
-  "periodAppliedLabel": "Период действия",
   "customStartDateLabel": "От",
   "customEndDateLabel": "До",
   "repeatBudgetLabel": "Повторять",

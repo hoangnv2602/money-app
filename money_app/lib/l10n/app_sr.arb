@@ -303,7 +303,6 @@
   "periodTypeAll": "Све",
   "periodTypeCustom": "Прилагођено",
   "timeRangeSheetTitle": "Временски распон",
-  "periodAppliedLabel": "Период важења",
   "customStartDateLabel": "Од",
   "customEndDateLabel": "До",
   "repeatBudgetLabel": "Понављај",

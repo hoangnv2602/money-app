@@ -1050,9 +1050,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get timeRangeSheetTitle => '기간';
 
   @override
-  String get periodAppliedLabel => '적용 기간';
-
-  @override
   String get customStartDateLabel => '시작';
 
   @override

@@ -303,7 +303,6 @@
   "periodTypeAll": "Alle",
   "periodTypeCustom": "Benutzerdefiniert",
   "timeRangeSheetTitle": "Zeitspanne",
-  "periodAppliedLabel": "Geltender Zeitraum",
   "customStartDateLabel": "Von",
   "customEndDateLabel": "Bis",
   "repeatBudgetLabel": "Wiederholen",

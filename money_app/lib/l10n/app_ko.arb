@@ -303,7 +303,6 @@
   "periodTypeAll": "전체",
   "periodTypeCustom": "직접 설정",
   "timeRangeSheetTitle": "기간",
-  "periodAppliedLabel": "적용 기간",
   "customStartDateLabel": "시작",
   "customEndDateLabel": "종료",
   "repeatBudgetLabel": "반복",

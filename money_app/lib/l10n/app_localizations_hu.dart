@@ -1070,9 +1070,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get timeRangeSheetTitle => 'Időtartam';
 
   @override
-  String get periodAppliedLabel => 'Érvényes időszak';
-
-  @override
   String get customStartDateLabel => 'Ettől';
 
   @override

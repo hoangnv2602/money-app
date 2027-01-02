@@ -1067,9 +1067,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get timeRangeSheetTitle => 'Zaman aralığı';
 
   @override
-  String get periodAppliedLabel => 'Geçerli dönem';
-
-  @override
   String get customStartDateLabel => 'Başlangıç';
 
   @override

@@ -105,7 +105,7 @@ và nhận 400 từ mọi endpoint.
   dùng `AppCard` (không viền, không bóng; chạm cả thẻ thì truyền `onTap`, dòng trong thẻ dùng `InkWell`, đừng dùng `GestureDetector` hay `Container` có nền vì không hiện màu lúc chạm), thẻ tổng số dư `AppTheme.heroDecoration`, tiêu đề bảng trượt `SheetHeader`, danh sách
   trống `EmptyState`, lỗi tải `LoadError`, ô chọn ví ở đầu màn `PickerPill`, thanh kỳ `PeriodBar`/`PeriodStepper`, nút tròn `CircleIconButton`.
 - Mọi form tạo/sửa dựng bằng `FormPage` (`core/widgets/form_page.dart`): "Huỷ" ở góc, nút "Lưu" ở đáy, lỗi lưu hiện ngay trên nút (`error`), bàn phím số (`keypad`).
-  Bên trong là các `FormCard`, mỗi dòng dùng `FormFieldRow`, `FormTextField`, `FormDateRow`, `FormNoteRow`, `FormSwitchRow`, `CategoryFormRow`; chọn loại ở đầu form dùng
+  Bên trong là các `FormCard`, mỗi dòng dùng `FormFieldRow`, `FormTextField`, `FormDateRow`, `FormStepper` (giá trị giữa hai nút lùi/tiến), `FormNoteRow`, `FormSwitchRow`, `CategoryFormRow`; chọn loại ở đầu form dùng
   `FormSegments`, câu giải thích dùng `FormHelpText` (trong thẻ) hoặc `FormNote` (ngoài thẻ). Số tiền chính của form để `AmountField(prominent: true)` ở dòng đầu. Dòng mở sang màn khác dùng `FormLinkRow`. Đừng vẽ dòng riêng.
 - Trong danh sách giao dịch chỉ tiền vào có màu xanh, tiền ra để màu chữ thường: gần như dòng nào cũng là chi, tô đỏ hết thì không còn gì nổi bật.
 - Icon và màu danh mục lấy qua `CategoryLook.of` ở chỗ đọc dữ liệu: danh mục nhập từ app khác chưa có hình thì đoán theo tên.

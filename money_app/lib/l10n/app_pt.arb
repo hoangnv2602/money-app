@@ -303,7 +303,6 @@
   "periodTypeAll": "Tudo",
   "periodTypeCustom": "Personalizado",
   "timeRangeSheetTitle": "Intervalo de tempo",
-  "periodAppliedLabel": "Período aplicado",
   "customStartDateLabel": "De",
   "customEndDateLabel": "Até",
   "repeatBudgetLabel": "Repetir",

@@ -1044,9 +1044,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get timeRangeSheetTitle => '时间范围';
 
   @override
-  String get periodAppliedLabel => '适用周期';
-
-  @override
   String get customStartDateLabel => '从';
 
   @override
@@ -4629,9 +4626,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get timeRangeSheetTitle => '時間範圍';
-
-  @override
-  String get periodAppliedLabel => '適用期間';
 
   @override
   String get customStartDateLabel => '從';

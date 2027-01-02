@@ -1071,9 +1071,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timeRangeSheetTitle => 'Tidsintervall';
 
   @override
-  String get periodAppliedLabel => 'Gäller perioden';
-
-  @override
   String get customStartDateLabel => 'Från';
 
   @override

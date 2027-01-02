@@ -1084,9 +1084,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get timeRangeSheetTitle => 'Časové rozpätie';
 
   @override
-  String get periodAppliedLabel => 'Platné obdobie';
-
-  @override
   String get customStartDateLabel => 'Od';
 
   @override

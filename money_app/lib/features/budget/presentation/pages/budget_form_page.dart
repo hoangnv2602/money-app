@@ -230,10 +230,10 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
           ]),
           FormCard(children: [
             _buildPeriodTypeField(l10n),
-            const FormDivider(),
-            if (_periodType == BudgetPeriodType.custom)
-              _buildCustomRangeFields(l10n)
-            else
+            if (_periodType == BudgetPeriodType.custom) ...[
+              const FormDivider(),
+              _buildCustomRangeFields(l10n),
+            ] else
               _buildPeriodNavigator(l10n),
             if (isEditing) FormHelpText(l10n.lockedFieldsNote),
             const FormDivider(),
@@ -301,7 +301,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     return Opacity(
       opacity: isEditing ? 0.6 : 1,
       child: FormFieldRow(
-        icon: AppIcon.recurring,
+        icon: AppIcon.calendar,
         label: l10n.periodTypeLabel,
         value: _periodTypeLabel(l10n, _periodType),
         onTap: isEditing ? null : () => _pickPeriodType(l10n),
@@ -349,38 +349,18 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
 
     return Opacity(
       opacity: isEditing ? 0.6 : 1,
-      child: Row(
-        children: [
-          const SizedBox(width: 4),
-          IconButton(
-            icon: Icon(Icons.chevron_left, color: AppTheme.textSecondary),
-            tooltip: l10n.previousMonth,
-            onPressed: isEditing ? null : () => _shiftPeriod(-1),
-          ),
-          Expanded(
-            child: Column(
-              children: [
-                Text(l10n.periodAppliedLabel,
-                    style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                const SizedBox(height: 2),
-                Text(
-                  '${AppDateFormat.date(start)} - ${AppDateFormat.date(end)}',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            icon: Icon(Icons.chevron_right, color: AppTheme.textSecondary),
-            tooltip: l10n.nextMonth,
-            onPressed: isEditing ? null : () => _shiftPeriod(1),
-          ),
-          const SizedBox(width: 4),
-        ],
+      // Thụt vào cho thẳng hàng với chữ của dòng loại kỳ ngay trên.
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(68, 0, 16, 12),
+        child: FormStepper(
+          // Cùng năm thì chỉ ghi năm một lần cho vừa một dòng.
+          text: '${start.year == end.year ? AppDateFormat.dayMonth(start) : AppDateFormat.date(start)}'
+              ' - ${AppDateFormat.date(end)}',
+          previousTooltip: l10n.previousMonth,
+          nextTooltip: l10n.nextMonth,
+          onPrevious: isEditing ? null : () => _shiftPeriod(-1),
+          onNext: isEditing ? null : () => _shiftPeriod(1),
+        ),
       ),
     );
   }

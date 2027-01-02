@@ -1073,9 +1073,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timeRangeSheetTitle => 'Tijdsbestek';
 
   @override
-  String get periodAppliedLabel => 'Geldende periode';
-
-  @override
   String get customStartDateLabel => 'Van';
 
   @override

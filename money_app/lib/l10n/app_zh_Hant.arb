@@ -303,7 +303,6 @@
   "periodTypeAll": "全部",
   "periodTypeCustom": "自訂",
   "timeRangeSheetTitle": "時間範圍",
-  "periodAppliedLabel": "適用期間",
   "customStartDateLabel": "從",
   "customEndDateLabel": "到",
   "repeatBudgetLabel": "重複",

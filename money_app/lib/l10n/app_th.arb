@@ -303,7 +303,6 @@
   "periodTypeAll": "ทั้งหมด",
   "periodTypeCustom": "กำหนดเอง",
   "timeRangeSheetTitle": "ช่วงเวลา",
-  "periodAppliedLabel": "ช่วงเวลาที่ใช้",
   "customStartDateLabel": "ตั้งแต่",
   "customEndDateLabel": "ถึง",
   "repeatBudgetLabel": "ทำซ้ำ",

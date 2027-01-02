@@ -1083,9 +1083,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get timeRangeSheetTitle => 'Zakres czasu';
 
   @override
-  String get periodAppliedLabel => 'Okres obowiązywania';
-
-  @override
   String get customStartDateLabel => 'Od';
 
   @override

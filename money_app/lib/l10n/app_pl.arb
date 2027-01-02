@@ -303,7 +303,6 @@
   "periodTypeAll": "Wszystko",
   "periodTypeCustom": "Własny",
   "timeRangeSheetTitle": "Zakres czasu",
-  "periodAppliedLabel": "Okres obowiązywania",
   "customStartDateLabel": "Od",
   "customEndDateLabel": "Do",
   "repeatBudgetLabel": "Powtarzaj",

@@ -303,7 +303,6 @@
   "periodTypeAll": "Tot",
   "periodTypeCustom": "Personalitzat",
   "timeRangeSheetTitle": "Interval de temps",
-  "periodAppliedLabel": "Període aplicat",
   "customStartDateLabel": "Des de",
   "customEndDateLabel": "Fins a",
   "repeatBudgetLabel": "Repeteix",

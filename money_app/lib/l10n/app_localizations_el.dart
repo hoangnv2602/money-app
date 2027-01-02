@@ -1078,9 +1078,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get timeRangeSheetTitle => 'Χρονικό διάστημα';
 
   @override
-  String get periodAppliedLabel => 'Περίοδος ισχύος';
-
-  @override
   String get customStartDateLabel => 'Από';
 
   @override

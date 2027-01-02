@@ -13,24 +13,30 @@ class FormSaveBar extends StatelessWidget {
   /// Null = màu chủ đạo; thao tác không lấy lại được thì dùng màu cảnh báo.
   final Color? color;
 
+  /// Thấp lại khi bàn phím số đang mở.
+  final bool compact;
+
   const FormSaveBar({
     super.key,
     required this.label,
     required this.onPressed,
     this.saving = false,
     this.color,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: compact ? 8 : 16),
       decoration: AppTheme.bottomBarDecoration,
       child: SafeArea(
         top: false,
+        // Bàn phím số nằm dưới đã tự chừa mép máy.
+        bottom: !compact,
         child: SizedBox(
           width: double.infinity,
-          height: 50,
+          height: compact ? 44 : 50,
           child: ElevatedButton(
             onPressed: saving ? null : onPressed,
             style: ElevatedButton.styleFrom(

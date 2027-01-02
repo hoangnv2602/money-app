@@ -1079,9 +1079,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeRangeSheetTitle => 'Interval de timp';
 
   @override
-  String get periodAppliedLabel => 'Perioada aplicată';
-
-  @override
   String get customStartDateLabel => 'De la';
 
   @override

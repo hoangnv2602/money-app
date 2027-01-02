@@ -198,7 +198,7 @@ void main() {
     await pumpForm(tester, const BudgetFormArgs(month: 9, year: 2027));
 
     expect(find.text('Thêm ngân sách'), findsOneWidget);
-    expect(find.text('01/09/2027 - 30/09/2027'), findsOneWidget);
+    expect(find.text('01/09 - 30/09/2027'), findsOneWidget);
   });
 
   testWidgets('chưa nhập số tiền thì không lưu được', (tester) async {
@@ -245,7 +245,7 @@ void main() {
     await tester.tap(find.byTooltip('Tháng sau'));
     await tester.pump();
 
-    expect(find.text('01/01/2027 - 31/01/2027'), findsOneWidget);
+    expect(find.text('01/01 - 31/01/2027'), findsOneWidget);
   });
 
   testWidgets('sửa: điền sẵn số tiền và tên nhóm của ngân sách', (tester) async {
@@ -254,7 +254,7 @@ void main() {
     expect(find.text('Sửa ngân sách'), findsOneWidget);
     expect(find.text('750.000'), findsOneWidget);
     expect(find.text('Ăn uống'), findsOneWidget);
-    expect(find.text('01/07/2026 - 31/07/2026'), findsOneWidget);
+    expect(find.text('01/07 - 31/07/2026'), findsOneWidget);
   });
 
   testWidgets('chọn danh mục cha thì nói rõ có tính cả danh mục con', (tester) async {
@@ -270,10 +270,10 @@ void main() {
   testWidgets('sửa: khoá nhóm và kỳ áp dụng, nói rõ lý do', (tester) async {
     await pumpForm(tester, BudgetFormArgs(budget: _existingBudget()));
 
-    final nextMonth = tester.widget<IconButton>(
-      find.ancestor(of: find.byTooltip('Tháng sau'), matching: find.byType(IconButton)),
+    final nextMonth = tester.widget<InkWell>(
+      find.descendant(of: find.byTooltip('Tháng sau'), matching: find.byType(InkWell)),
     );
-    expect(nextMonth.onPressed, isNull);
+    expect(nextMonth.onTap, isNull);
     expect(find.textContaining('Không đổi được danh mục và kỳ áp dụng'), findsOneWidget);
   });
 

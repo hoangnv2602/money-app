@@ -1068,9 +1068,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get timeRangeSheetTitle => 'Rentang waktu';
 
   @override
-  String get periodAppliedLabel => 'Periode berlaku';
-
-  @override
   String get customStartDateLabel => 'Dari';
 
   @override

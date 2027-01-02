@@ -1080,9 +1080,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get timeRangeSheetTitle => 'Діапазон дат';
 
   @override
-  String get periodAppliedLabel => 'Період дії';
-
-  @override
   String get customStartDateLabel => 'Від';
 
   @override

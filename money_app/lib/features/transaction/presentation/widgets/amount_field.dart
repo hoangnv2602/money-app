@@ -53,7 +53,7 @@ class AmountField extends StatelessWidget {
     required this.onTap,
     this.onClear,
     this.onConvertTap,
-    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
     this.prominent = false,
   });
 
@@ -175,7 +175,6 @@ class AmountField extends StatelessWidget {
         child: Column(
           children: [
             Text(label, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-            const SizedBox(height: 2),
             Row(
               children: [
                 const SizedBox(width: sideWidth),
@@ -189,12 +188,13 @@ class AmountField extends StatelessWidget {
                           AmountKeypad.format(expression),
                           maxLines: 1,
                           style: TextStyle(
-                            fontSize: 34,
+                            fontSize: 32,
+                            height: 1.15,
                             fontWeight: FontWeight.bold,
                             color: hasAmount ? AppTheme.textPrimary : AppTheme.textSecondary,
                           ),
                         ),
-                        if (isOpen) const _BlinkingCursor(height: 34),
+                        if (isOpen) const _BlinkingCursor(height: 30),
                         const SizedBox(width: 6),
                         Text(
                           currency == 'VND' ? 'đ' : currency,

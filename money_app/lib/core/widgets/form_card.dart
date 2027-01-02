@@ -37,7 +37,7 @@ class FormDivider extends StatelessWidget {
   const FormDivider({super.key, this.indent = 68});
 
   @override
-  Widget build(BuildContext context) => Divider(height: 1, indent: indent, color: AppTheme.subtleColor);
+  Widget build(BuildContext context) => Divider(height: 1, indent: indent, color: AppTheme.borderColor);
 }
 
 TextStyle get _labelStyle => TextStyle(fontSize: 12, color: AppTheme.textSecondary);
@@ -90,7 +90,7 @@ class FormFieldRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Row(
           children: [
             if (leading != null) ...[leading, const SizedBox(width: 12)],
@@ -258,35 +258,12 @@ class FormDateRow extends StatelessWidget {
                   Text(label!, style: _labelStyle),
                   const SizedBox(height: 4),
                 ],
-                Row(
-                  children: [
-                    _buildStep(Icons.chevron_left, -1),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Material(
-                        color: AppTheme.primaryColor.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(10),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: onTap,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-                            child: Text(
-                              text,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.primaryColor,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    _buildStep(Icons.chevron_right, 1),
-                  ],
+                // Cộng vào ngày chứ không cộng 24 giờ: nước có đổi giờ thì hai cách ra hai ngày khác nhau.
+                FormStepper(
+                  text: text,
+                  onTap: onTap,
+                  onPrevious: () => onChanged(_shifted(-1)),
+                  onNext: () => onChanged(_shifted(1)),
                 ),
               ],
             ),
@@ -296,22 +273,83 @@ class FormDateRow extends StatelessWidget {
     );
   }
 
-  Widget _buildStep(IconData icon, int days) => Material(
-        color: AppTheme.primaryColor.withValues(alpha: 0.08),
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          // Cộng vào ngày chứ không cộng 24 giờ: nước có đổi giờ thì hai cách ra hai ngày khác nhau.
-          onTap: () => onChanged(
-            DateTime(date.year, date.month, date.day + days, date.hour, date.minute, date.second),
+  DateTime _shifted(int days) =>
+      DateTime(date.year, date.month, date.day + days, date.hour, date.minute, date.second);
+}
+
+/// Giá trị nằm giữa hai nút lùi/tiến: ngày, kỳ ngân sách.
+class FormStepper extends StatelessWidget {
+  final String text;
+
+  /// Null = chỉ đổi được bằng hai nút.
+  final VoidCallback? onTap;
+
+  /// Null = không đổi được, nút mờ đi.
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+  final String? previousTooltip;
+  final String? nextTooltip;
+
+  const FormStepper({
+    super.key,
+    required this.text,
+    this.onTap,
+    required this.onPrevious,
+    required this.onNext,
+    this.previousTooltip,
+    this.nextTooltip,
+  });
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          _buildStep(Icons.chevron_left, previousTooltip, onPrevious),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Material(
+              color: AppTheme.primaryColor.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(10),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      text,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.primaryColor,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
-          child: SizedBox(
-            width: 34,
-            height: 34,
-            child: Icon(icon, size: 20, color: AppTheme.primaryColor),
-          ),
-        ),
+          const SizedBox(width: 8),
+          _buildStep(Icons.chevron_right, nextTooltip, onNext),
+        ],
       );
+
+  Widget _buildStep(IconData icon, String? tooltip, VoidCallback? onPressed) {
+    final button = Material(
+      color: AppTheme.primaryColor.withValues(alpha: 0.08),
+      shape: const CircleBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onPressed,
+        child: SizedBox(
+          width: 34,
+          height: 34,
+          child: Icon(icon, size: 20, color: AppTheme.primaryColor),
+        ),
+      ),
+    );
+    return tooltip == null ? button : Tooltip(message: tooltip, child: button);
+  }
 }
 
 /// Một dòng gõ chữ trong [FormCard], nhãn nhỏ phía trên như [FormFieldRow].
@@ -377,7 +415,7 @@ class _FormTextFieldState extends State<FormTextField> {
       behavior: HitTestBehavior.opaque,
       onTap: _focus.requestFocus,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Row(
           children: [
             if (leading != null) ...[leading, const SizedBox(width: 12)],
@@ -534,7 +572,7 @@ class FormSegments<T> extends StatelessWidget {
         child: InkWell(
           onTap: () => onSelected(value),
           child: Container(
-            height: 40,
+            height: 36,
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: FittedBox(

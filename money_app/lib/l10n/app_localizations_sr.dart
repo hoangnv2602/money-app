@@ -1078,9 +1078,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get timeRangeSheetTitle => 'Временски распон';
 
   @override
-  String get periodAppliedLabel => 'Период важења';
-
-  @override
   String get customStartDateLabel => 'Од';
 
   @override

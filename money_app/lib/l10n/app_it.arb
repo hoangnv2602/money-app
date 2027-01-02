@@ -303,7 +303,6 @@
   "periodTypeAll": "Tutto",
   "periodTypeCustom": "Personalizzato",
   "timeRangeSheetTitle": "Intervallo di tempo",
-  "periodAppliedLabel": "Periodo di validità",
   "customStartDateLabel": "Dal",
   "customEndDateLabel": "Al",
   "repeatBudgetLabel": "Ripeti",

@@ -303,7 +303,6 @@
   "periodTypeAll": "Tümü",
   "periodTypeCustom": "Özel",
   "timeRangeSheetTitle": "Zaman aralığı",
-  "periodAppliedLabel": "Geçerli dönem",
   "customStartDateLabel": "Başlangıç",
   "customEndDateLabel": "Bitiş",
   "repeatBudgetLabel": "Yinele",

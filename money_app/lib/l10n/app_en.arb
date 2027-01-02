@@ -335,7 +335,6 @@
   "periodTypeAll": "All",
   "periodTypeCustom": "Custom",
   "timeRangeSheetTitle": "Time range",
-  "periodAppliedLabel": "Period applied",
   "customStartDateLabel": "From",
   "customEndDateLabel": "To",
   "repeatBudgetLabel": "Repeat",

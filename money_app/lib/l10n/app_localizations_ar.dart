@@ -1089,9 +1089,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get timeRangeSheetTitle => 'النطاق الزمني';
 
   @override
-  String get periodAppliedLabel => 'الفترة المطبقة';
-
-  @override
   String get customStartDateLabel => 'من';
 
   @override

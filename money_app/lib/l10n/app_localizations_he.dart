@@ -1069,9 +1069,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get timeRangeSheetTitle => 'טווח זמן';
 
   @override
-  String get periodAppliedLabel => 'תקופת התקציב';
-
-  @override
   String get customStartDateLabel => 'מ-';
 
   @override

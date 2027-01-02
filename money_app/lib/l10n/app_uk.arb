@@ -303,7 +303,6 @@
   "periodTypeAll": "Усі",
   "periodTypeCustom": "Інший",
   "timeRangeSheetTitle": "Діапазон дат",
-  "periodAppliedLabel": "Період дії",
   "customStartDateLabel": "Від",
   "customEndDateLabel": "До",
   "repeatBudgetLabel": "Повторювати",

@@ -2052,6 +2052,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Ajoutée par vous';
+
+  @override
+  String get recordedByMeLong => 'Ajoutée par vous';
+
+  @override
   String recordedByLong(String name) {
     return 'Ajoutée par $name';
   }

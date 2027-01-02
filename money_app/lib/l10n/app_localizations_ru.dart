@@ -2060,6 +2060,12 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Добавили вы';
+
+  @override
+  String get recordedByMeLong => 'Добавили вы';
+
+  @override
   String recordedByLong(String name) {
     return 'Кто добавил: $name';
   }

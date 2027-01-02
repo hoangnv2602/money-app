@@ -2045,6 +2045,12 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Door jou toegevoegd';
+
+  @override
+  String get recordedByMeLong => 'Door jou toegevoegd';
+
+  @override
   String recordedByLong(String name) {
     return 'Toegevoegd door $name';
   }

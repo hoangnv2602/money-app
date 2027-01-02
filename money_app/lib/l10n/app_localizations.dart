@@ -3565,6 +3565,18 @@ abstract class AppLocalizations {
   /// **'{name} ghi'**
   String recordedBy(String name);
 
+  /// No description provided for @recordedByMe.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn ghi'**
+  String get recordedByMe;
+
+  /// No description provided for @recordedByMeLong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người ghi: Bạn'**
+  String get recordedByMeLong;
+
   /// No description provided for @recordedByLong.
   ///
   /// In vi, this message translates to:

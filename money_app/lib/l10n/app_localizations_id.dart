@@ -2030,6 +2030,12 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Ditambahkan oleh Anda';
+
+  @override
+  String get recordedByMeLong => 'Ditambahkan oleh Anda';
+
+  @override
   String recordedByLong(String name) {
     return 'Ditambahkan oleh $name';
   }

@@ -538,6 +538,7 @@
     "{0} pending": "În așteptare: {0}",
     "Owned by {0}": "Proprietar: {0}",
     "by {0}": "de {0}",
+    "Added by you": "Adăugat de tine",
     "Added by {0}": "Adăugat de {0}",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "Nu vei mai vedea {0}. Tranzacțiile adăugate de tine rămân în portofelul lui {1}.",
     "Verify email": "Verifică adresa de e-mail",

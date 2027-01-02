@@ -568,6 +568,8 @@
   "invitationCount": "{count} in afwachting",
   "walletOfOwner": "Van {name}",
   "recordedBy": "door {name}",
+  "recordedByMe": "Door jou toegevoegd",
+  "recordedByMeLong": "Door jou toegevoegd",
   "recordedByLong": "Toegevoegd door {name}",
   "leaveWalletMessage": "Je ziet {wallet} dan niet meer. Transacties die je hebt toegevoegd, blijven in de portemonnee van {owner}.",
   "verifyEmail": "E-mail verifiëren",

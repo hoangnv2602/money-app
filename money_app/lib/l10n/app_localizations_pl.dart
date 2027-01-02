@@ -2062,6 +2062,12 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Dodane przez Ciebie';
+
+  @override
+  String get recordedByMeLong => 'Dodane przez Ciebie';
+
+  @override
   String recordedByLong(String name) {
     return 'Dodane przez: $name';
   }

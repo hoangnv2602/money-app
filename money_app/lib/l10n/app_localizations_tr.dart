@@ -2030,6 +2030,12 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Siz eklediniz';
+
+  @override
+  String get recordedByMeLong => 'Siz eklediniz';
+
+  @override
   String recordedByLong(String name) {
     return 'Ekleyen: $name';
   }

@@ -538,6 +538,7 @@
     "{0} pending": "Ожидают: {0}",
     "Owned by {0}": "Владелец: {0}",
     "by {0}": "автор: {0}",
+    "Added by you": "Добавили вы",
     "Added by {0}": "Кто добавил: {0}",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "Вы больше не увидите {0}. Добавленные вами операции останутся в кошельке, владелец: {1}.",
     "Verify email": "Подтвердить email",

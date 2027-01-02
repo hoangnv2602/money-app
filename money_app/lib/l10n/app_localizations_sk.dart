@@ -2066,6 +2066,12 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Pridali ste vy';
+
+  @override
+  String get recordedByMeLong => 'Pridali ste vy';
+
+  @override
   String recordedByLong(String name) {
     return 'Pridané používateľom $name';
   }

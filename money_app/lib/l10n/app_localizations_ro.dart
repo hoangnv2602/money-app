@@ -2052,6 +2052,12 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Adăugat de tine';
+
+  @override
+  String get recordedByMeLong => 'Adăugat de tine';
+
+  @override
   String recordedByLong(String name) {
     return 'Adăugat de $name';
   }

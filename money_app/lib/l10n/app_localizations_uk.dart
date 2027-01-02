@@ -2058,6 +2058,12 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Додали ви';
+
+  @override
+  String get recordedByMeLong => 'Додали ви';
+
+  @override
   String recordedByLong(String name) {
     return 'Хто додав: $name';
   }

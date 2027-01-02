@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "Saisissez le nom de l’emprunteur ou du prêteur.",
   "Transaction": "Transaction",
   "To {0}": "Vers {0}",
+  "by {0}": "par {0}",
   "Owed": "Débiteur",
   "In credit": "Créditeur",
   "Adjust {0} balance": "Ajuster le solde de {0}",

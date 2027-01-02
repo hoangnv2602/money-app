@@ -568,6 +568,8 @@
   "invitationCount": "Pendentes: {count}",
   "walletOfOwner": "Carteira de {name}",
   "recordedBy": "por {name}",
+  "recordedByMe": "Adicionada por você",
+  "recordedByMeLong": "Adicionada por você",
   "recordedByLong": "Adicionada por {name}",
   "leaveWalletMessage": "Você não verá mais {wallet}. As transações que você adicionou ficam na carteira de {owner}.",
   "verifyEmail": "Verificar e-mail",

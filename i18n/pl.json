@@ -538,6 +538,7 @@
     "{0} pending": "Oczekujące: {0}",
     "Owned by {0}": "Właściciel: {0}",
     "by {0}": "dodane przez: {0}",
+    "Added by you": "Dodane przez Ciebie",
     "Added by {0}": "Dodane przez: {0}",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "Nie będziesz już widzieć portfela {0}. Dodane przez Ciebie transakcje zostaną w portfelu użytkownika {1}.",
     "Verify email": "Zweryfikuj e-mail",

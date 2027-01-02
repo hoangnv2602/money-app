@@ -538,6 +538,7 @@
     "{0} pending": "{0} ausstehend",
     "Owned by {0}": "Gehört {0}",
     "by {0}": "von {0}",
+    "Added by you": "Von dir hinzugefügt",
     "Added by {0}": "Hinzugefügt von {0}",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "Du siehst {0} dann nicht mehr. Deine hinzugefügten Buchungen bleiben in der Wallet von {1}.",
     "Verify email": "E-Mail bestätigen",

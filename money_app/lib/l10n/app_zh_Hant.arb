@@ -568,6 +568,8 @@
   "invitationCount": "{count} 個待處理",
   "walletOfOwner": "擁有者：{name}",
   "recordedBy": "由 {name}",
+  "recordedByMe": "由您新增",
+  "recordedByMeLong": "由您新增",
   "recordedByLong": "由 {name} 新增",
   "leaveWalletMessage": "您將無法再看到「{wallet}」。您新增的交易會留在 {owner} 的錢包裡。",
   "verifyEmail": "驗證電子郵件",

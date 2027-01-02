@@ -1720,11 +1720,11 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// Dòng nhỏ dưới tên: ghi chú, kèm tên ví khi đang xem gộp nhiều ví.
   String? _subtitleOf(Transaction tx) {
     final parts = [
+      ?recorderLabel(AppLocalizations.of(context)!, tx),
       ?_transferCounterparty(tx),
       ?tx.subtitle,
       // Xem gộp thì phải biết giao dịch thuộc ví nào.
       if (_selectedWalletId == null && tx.walletName != null) tx.walletName!,
-      if (tx.createdByName case final name?) AppLocalizations.of(context)!.recordedBy(name),
     ];
 
     return parts.isEmpty ? null : parts.join(' • ');

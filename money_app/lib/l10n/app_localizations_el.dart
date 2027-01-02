@@ -2052,6 +2052,12 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Προστέθηκε από εσένα';
+
+  @override
+  String get recordedByMeLong => 'Προστέθηκε από εσένα';
+
+  @override
   String recordedByLong(String name) {
     return 'Προστέθηκε από $name';
   }

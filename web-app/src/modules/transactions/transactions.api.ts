@@ -97,11 +97,11 @@ export function subtitleOf(tx: Transaction): string {
   const counter = tx.counterWalletName?.trim()
   const text = tx.note?.trim() || (tx.isTransfer ? "" : tx.description.trim())
   return [
+    tx.createdByName && t(`${tx.createdByName} ghi`, en`by ${tx.createdByName}`),
     tx.isTransfer && counter && (tx.transactionType === TransactionType.TransferOut ? t(`Đến ${counter}`, en`To ${counter}`) : t(`Từ ${counter}`, en`From ${counter}`)),
     isDebt(tx.transactionType) && tx.counterparty,
     text !== titleOf(tx) && text,
     tx.walletName,
-    tx.createdByName && `${tx.createdByName} ghi`,
   ].filter(Boolean).join(" • ")
 }
 

@@ -538,6 +538,7 @@
     "{0} pending": "{0} 個待處理",
     "Owned by {0}": "擁有者：{0}",
     "by {0}": "由 {0}",
+    "Added by you": "由您新增",
     "Added by {0}": "由 {0} 新增",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "您將無法再看到「{0}」。您新增的交易會留在 {1} 的錢包裡。",
     "Verify email": "驗證電子郵件",

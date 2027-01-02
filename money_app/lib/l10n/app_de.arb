@@ -568,6 +568,8 @@
   "invitationCount": "{count} ausstehend",
   "walletOfOwner": "Gehört {name}",
   "recordedBy": "von {name}",
+  "recordedByMe": "Von dir hinzugefügt",
+  "recordedByMeLong": "Von dir hinzugefügt",
   "recordedByLong": "Hinzugefügt von {name}",
   "leaveWalletMessage": "Du siehst {wallet} dann nicht mehr. Deine hinzugefügten Buchungen bleiben in der Wallet von {owner}.",
   "verifyEmail": "E-Mail bestätigen",

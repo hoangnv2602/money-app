@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "Borç alanın veya verenin adını girin.",
   "Transaction": "İşlem",
   "To {0}": "Alıcı: {0}",
+  "by {0}": "ekleyen: {0}",
   "Owed": "Borçlu",
   "In credit": "Alacaklı",
   "Adjust {0} balance": "{0} bakiyesini düzelt",

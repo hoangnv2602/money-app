@@ -568,6 +568,8 @@
   "invitationCount": "Čeká: {count}",
   "walletOfOwner": "Vlastník: {name}",
   "recordedBy": "přidáno uživatelem {name}",
+  "recordedByMe": "Přidali jste vy",
+  "recordedByMeLong": "Přidali jste vy",
   "recordedByLong": "Přidáno uživatelem {name}",
   "leaveWalletMessage": "Peněženku {wallet} už neuvidíte. Vámi přidané transakce zůstanou v peněžence uživatele {owner}.",
   "verifyEmail": "Ověřit e-mail",

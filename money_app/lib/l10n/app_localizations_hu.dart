@@ -2041,6 +2041,12 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Te adtad hozzá';
+
+  @override
+  String get recordedByMeLong => 'Te adtad hozzá';
+
+  @override
   String recordedByLong(String name) {
     return 'Hozzáadta: $name';
   }

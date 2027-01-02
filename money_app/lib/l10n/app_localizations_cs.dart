@@ -2061,6 +2061,12 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Přidali jste vy';
+
+  @override
+  String get recordedByMeLong => 'Přidali jste vy';
+
+  @override
   String recordedByLong(String name) {
     return 'Přidáno uživatelem $name';
   }

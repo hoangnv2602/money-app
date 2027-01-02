@@ -2038,6 +2038,12 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Добавено от вас';
+
+  @override
+  String get recordedByMeLong => 'Добавено от вас';
+
+  @override
   String recordedByLong(String name) {
     return 'Добавено от $name';
   }

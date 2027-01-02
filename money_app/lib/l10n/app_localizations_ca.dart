@@ -2049,6 +2049,12 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Afegida per tu';
+
+  @override
+  String get recordedByMeLong => 'Afegida per tu';
+
+  @override
   String recordedByLong(String name) {
     return 'Afegida per $name';
   }

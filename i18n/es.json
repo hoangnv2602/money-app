@@ -538,6 +538,7 @@
     "{0} pending": "Pendientes: {0}",
     "Owned by {0}": "De {0}",
     "by {0}": "por {0}",
+    "Added by you": "Agregado por ti",
     "Added by {0}": "Agregado por {0}",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "Dejarás de ver {0}. Las transacciones que agregaste se quedan en la billetera de {1}.",
     "Verify email": "Verificar correo",

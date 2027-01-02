@@ -568,6 +568,8 @@
   "invitationCount": "{count} väntar",
   "walletOfOwner": "Ägs av {name}",
   "recordedBy": "av {name}",
+  "recordedByMe": "Tillagd av dig",
+  "recordedByMeLong": "Tillagd av dig",
   "recordedByLong": "Tillagd av {name}",
   "leaveWalletMessage": "Du ser inte längre {wallet}. Transaktioner du lagt till finns kvar i plånboken som ägs av {owner}.",
   "verifyEmail": "Verifiera e-post",

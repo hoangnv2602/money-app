@@ -568,6 +568,8 @@
   "invitationCount": "În așteptare: {count}",
   "walletOfOwner": "Proprietar: {name}",
   "recordedBy": "de {name}",
+  "recordedByMe": "Adăugat de tine",
+  "recordedByMeLong": "Adăugat de tine",
   "recordedByLong": "Adăugat de {name}",
   "leaveWalletMessage": "Nu vei mai vedea {wallet}. Tranzacțiile adăugate de tine rămân în portofelul lui {owner}.",
   "verifyEmail": "Verifică adresa de e-mail",

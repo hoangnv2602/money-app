@@ -568,6 +568,8 @@
   "invitationCount": "قيد الانتظار: {count}",
   "walletOfOwner": "ملك {name}",
   "recordedBy": "بواسطة {name}",
+  "recordedByMe": "أضفتها أنت",
+  "recordedByMeLong": "أضفتها أنت",
   "recordedByLong": "أُضيفت بواسطة {name}",
   "leaveWalletMessage": "لن تظهر لك {wallet} بعد الآن. المعاملات التي أضفتها تبقى في محفظة {owner}.",
   "verifyEmail": "تأكيد البريد الإلكتروني",

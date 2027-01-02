@@ -568,6 +568,8 @@
   "invitationCount": "ממתינות: {count}",
   "walletOfOwner": "בבעלות {name}",
   "recordedBy": "מאת {name}",
+  "recordedByMe": "נוסף על ידך",
+  "recordedByMeLong": "נוסף על ידך",
   "recordedByLong": "נוסף על ידי {name}",
   "leaveWalletMessage": "{wallet} לא יוצג לך יותר. התנועות שהוספת יישארו בארנק של {owner}.",
   "verifyEmail": "אימות דוא״ל",

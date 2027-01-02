@@ -568,6 +568,8 @@
   "invitationCount": "รออยู่ {count} รายการ",
   "walletOfOwner": "เจ้าของ: {name}",
   "recordedBy": "โดย {name}",
+  "recordedByMe": "เพิ่มโดยคุณ",
+  "recordedByMeLong": "เพิ่มโดยคุณ",
   "recordedByLong": "เพิ่มโดย {name}",
   "leaveWalletMessage": "คุณจะไม่เห็น {wallet} อีก รายการที่คุณเพิ่มไว้จะยังอยู่ในกระเป๋าของ {owner}",
   "verifyEmail": "ยืนยันอีเมล",

@@ -351,12 +351,19 @@ class TransactionRow extends StatelessWidget {
   }
 }
 
-/// Dòng nhỏ dưới tên: ghi chú, tên ví khi đang xem gộp, người ghi trong ví dùng chung.
+/// Ai ghi khoản này. Null ở ví chỉ có mình ghi: dòng nào cũng "Bạn ghi" thì không nói thêm gì.
+String? recorderLabel(AppLocalizations l10n, Transaction tx) => switch (tx.createdByName) {
+      final name? => l10n.recordedBy(name),
+      null => tx.hasOtherRecorders ? l10n.recordedByMe : null,
+    };
+
+/// Dòng nhỏ dưới tên: người ghi trong ví dùng chung (đứng đầu để ghi chú dài không cắt mất), ghi chú,
+/// tên ví khi đang xem gộp.
 String? transactionSubtitle(AppLocalizations l10n, Transaction tx, {required bool showWallet}) {
   final parts = [
+    ?recorderLabel(l10n, tx),
     ?tx.subtitle,
     if (showWallet) ?tx.walletName,
-    if (tx.createdByName case final name?) l10n.recordedBy(name),
   ];
   return parts.isEmpty ? null : parts.join(' • ');
 }

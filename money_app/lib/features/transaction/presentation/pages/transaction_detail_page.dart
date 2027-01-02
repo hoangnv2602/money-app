@@ -222,13 +222,14 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
               AppLocalizations.of(context)!.excludeFromReport,
             ),
           ],
-          if (_transaction.createdByName case final name?) ...[
-            const SizedBox(height: 12),
-            _buildInfoRow(
-              Icons.person_outline,
-              AppLocalizations.of(context)!.recordedByLong(name),
-            ),
-          ],
+          const SizedBox(height: 12),
+          _buildInfoRow(
+            Icons.person_outline,
+            switch (_transaction.createdByName) {
+              final name? => AppLocalizations.of(context)!.recordedByLong(name),
+              null => AppLocalizations.of(context)!.recordedByMeLong,
+            },
+          ),
           if (!_transaction.canEdit) ...[
             const SizedBox(height: 12),
             _buildInfoRow(

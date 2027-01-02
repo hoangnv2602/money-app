@@ -148,6 +148,9 @@ class Transaction extends Equatable {
   /// Tên người ghi trong ví dùng chung; null = chính mình ghi.
   final String? createdByName;
 
+  /// Ví này có khoản do người khác ghi, nên khoản của mình cũng phải nói rõ là của mình.
+  final bool hasOtherRecorders;
+
   /// Không tính vào báo cáo, ngân sách và tổng thu/chi; số dư ví vẫn tính.
   final bool excludeFromReport;
 
@@ -179,6 +182,7 @@ class Transaction extends Equatable {
     this.counterWalletId,
     this.counterWalletName,
     this.createdByName,
+    this.hasOtherRecorders = false,
     this.excludeFromReport = false,
     this.eventId,
     this.canEdit = true,
@@ -329,6 +333,7 @@ class Transaction extends Equatable {
         counterWalletId,
         counterWalletName,
         createdByName,
+        hasOtherRecorders,
         excludeFromReport,
         eventId,
         canEdit,

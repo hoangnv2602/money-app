@@ -568,6 +568,8 @@
   "invitationCount": "Чакащи: {count}",
   "walletOfOwner": "Собственик: {name}",
   "recordedBy": "от {name}",
+  "recordedByMe": "Добавено от вас",
+  "recordedByMeLong": "Добавено от вас",
   "recordedByLong": "Добавено от {name}",
   "leaveWalletMessage": "Вече няма да виждате {wallet}. Добавените от вас транзакции остават в портфейла на {owner}.",
   "verifyEmail": "Потвърждаване на имейла",

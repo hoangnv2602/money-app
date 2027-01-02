@@ -2044,6 +2044,12 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Aggiunta da te';
+
+  @override
+  String get recordedByMeLong => 'Aggiunta da te';
+
+  @override
   String recordedByLong(String name) {
     return 'Aggiunta da $name';
   }

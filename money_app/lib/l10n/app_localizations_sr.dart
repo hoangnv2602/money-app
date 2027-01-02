@@ -2051,6 +2051,12 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Ви сте додали';
+
+  @override
+  String get recordedByMeLong => 'Ви сте додали';
+
+  @override
   String recordedByLong(String name) {
     return 'Додао/ла $name';
   }

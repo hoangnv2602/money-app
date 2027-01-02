@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "Digite o nome do devedor ou credor.",
   "Transaction": "Transação",
   "To {0}": "Para {0}",
+  "by {0}": "por {0}",
   "Owed": "Devendo",
   "In credit": "Com crédito",
   "Adjust {0} balance": "Ajustar saldo de {0}",

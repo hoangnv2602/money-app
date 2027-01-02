@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "Masukkan nama peminjam atau pemberi pinjaman.",
   "Transaction": "Transaksi",
   "To {0}": "Ke {0}",
+  "by {0}": "oleh {0}",
   "Owed": "Terutang",
   "In credit": "Ada kelebihan saldo",
   "Adjust {0} balance": "Sesuaikan saldo {0}",

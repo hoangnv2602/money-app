@@ -2040,6 +2040,12 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Adicionada por você';
+
+  @override
+  String get recordedByMeLong => 'Adicionada por você';
+
+  @override
   String recordedByLong(String name) {
     return 'Adicionada por $name';
   }

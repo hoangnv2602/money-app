@@ -2037,6 +2037,12 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Tillagd av dig';
+
+  @override
+  String get recordedByMeLong => 'Tillagd av dig';
+
+  @override
   String recordedByLong(String name) {
     return 'Tillagd av $name';
   }

@@ -568,6 +568,8 @@
   "invitationCount": "Очікують: {count}",
   "walletOfOwner": "Власник: {name}",
   "recordedBy": "автор: {name}",
+  "recordedByMe": "Додали ви",
+  "recordedByMeLong": "Додали ви",
   "recordedByLong": "Хто додав: {name}",
   "leaveWalletMessage": "Ви більше не побачите {wallet}. Додані вами операції залишаться в гаманці, власник: {owner}.",
   "verifyEmail": "Підтвердити email",

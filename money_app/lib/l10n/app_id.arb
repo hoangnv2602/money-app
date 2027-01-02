@@ -568,6 +568,8 @@
   "invitationCount": "{count} tertunda",
   "walletOfOwner": "Milik {name}",
   "recordedBy": "oleh {name}",
+  "recordedByMe": "Ditambahkan oleh Anda",
+  "recordedByMeLong": "Ditambahkan oleh Anda",
   "recordedByLong": "Ditambahkan oleh {name}",
   "leaveWalletMessage": "Anda tidak akan melihat {wallet} lagi. Transaksi yang Anda tambahkan tetap ada di dompet {owner}.",
   "verifyEmail": "Verifikasi email",

@@ -1969,6 +1969,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => '由您添加';
+
+  @override
+  String get recordedByMeLong => '由您添加';
+
+  @override
   String recordedByLong(String name) {
     return '由 $name 添加';
   }
@@ -5497,6 +5503,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String recordedBy(String name) {
     return '由 $name';
   }
+
+  @override
+  String get recordedByMe => '由您新增';
+
+  @override
+  String get recordedByMeLong => '由您新增';
 
   @override
   String recordedByLong(String name) {

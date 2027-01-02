@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "กรอกชื่อผู้ยืมหรือผู้ให้ยืม",
   "Transaction": "รายการ",
   "To {0}": "ไปยัง {0}",
+  "by {0}": "โดย {0}",
   "Owed": "ค้างชำระ",
   "In credit": "ชำระเกิน",
   "Adjust {0} balance": "ปรับยอดเงิน {0}",

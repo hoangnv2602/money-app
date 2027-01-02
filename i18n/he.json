@@ -538,6 +538,7 @@
     "{0} pending": "ממתינות: {0}",
     "Owned by {0}": "בבעלות {0}",
     "by {0}": "מאת {0}",
+    "Added by you": "נוסף על ידך",
     "Added by {0}": "נוסף על ידי {0}",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "{0} לא יוצג לך יותר. התנועות שהוספת יישארו בארנק של {1}.",
     "Verify email": "אימות דוא״ל",

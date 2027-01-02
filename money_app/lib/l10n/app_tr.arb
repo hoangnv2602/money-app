@@ -568,6 +568,8 @@
   "invitationCount": "{count} beklemede",
   "walletOfOwner": "Sahibi: {name}",
   "recordedBy": "ekleyen: {name}",
+  "recordedByMe": "Siz eklediniz",
+  "recordedByMeLong": "Siz eklediniz",
   "recordedByLong": "Ekleyen: {name}",
   "leaveWalletMessage": "{wallet} cüzdanını artık görmeyeceksiniz. Eklediğiniz işlemler cüzdanda kalır (sahibi: {owner}).",
   "verifyEmail": "E-postayı doğrula",

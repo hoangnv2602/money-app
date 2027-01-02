@@ -2010,6 +2010,12 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'เพิ่มโดยคุณ';
+
+  @override
+  String get recordedByMeLong => 'เพิ่มโดยคุณ';
+
+  @override
   String recordedByLong(String name) {
     return 'เพิ่มโดย $name';
   }

@@ -2035,6 +2035,12 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'נוסף על ידך';
+
+  @override
+  String get recordedByMeLong => 'נוסף על ידך';
+
+  @override
   String recordedByLong(String name) {
     return 'נוסף על ידי $name';
   }

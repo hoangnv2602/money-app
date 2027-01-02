@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "Vul de naam van de lener of uitlener in.",
   "Transaction": "Transactie",
   "To {0}": "Naar {0}",
+  "by {0}": "door {0}",
   "Owed": "Schuld",
   "In credit": "Tegoed",
   "Adjust {0} balance": "Saldo van {0} aanpassen",

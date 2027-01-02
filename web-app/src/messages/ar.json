@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "يُرجى إدخال اسم المقترض أو المقرض.",
   "Transaction": "معاملة",
   "To {0}": "إلى {0}",
+  "by {0}": "بواسطة {0}",
   "Owed": "مستحق",
   "In credit": "رصيد دائن",
   "Adjust {0} balance": "ضبط رصيد {0}",

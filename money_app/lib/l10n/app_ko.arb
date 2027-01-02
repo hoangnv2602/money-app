@@ -568,6 +568,8 @@
   "invitationCount": "{count}개 대기 중",
   "walletOfOwner": "소유자: {name}",
   "recordedBy": "작성자: {name}",
+  "recordedByMe": "내가 추가함",
+  "recordedByMeLong": "내가 추가함",
   "recordedByLong": "추가한 사람: {name}",
   "leaveWalletMessage": "{wallet} 지갑을 더 이상 볼 수 없습니다. 내가 추가한 거래는 {owner}님의 지갑에 남습니다.",
   "verifyEmail": "이메일 인증",

@@ -840,6 +840,8 @@
   "@walletOfOwner": {"placeholders": {"name": {"type": "String"}}},
   "recordedBy": "{name} ghi",
   "@recordedBy": {"placeholders": {"name": {"type": "String"}}},
+  "recordedByMe": "Bạn ghi",
+  "recordedByMeLong": "Người ghi: Bạn",
   "recordedByLong": "Người ghi: {name}",
   "@recordedByLong": {"placeholders": {"name": {"type": "String"}}},
   "leaveWalletMessage": "Bạn sẽ không còn thấy ví {wallet}. Giao dịch bạn đã ghi vẫn ở lại ví của {owner}.",

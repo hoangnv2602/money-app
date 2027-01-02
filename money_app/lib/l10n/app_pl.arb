@@ -568,6 +568,8 @@
   "invitationCount": "Oczekujące: {count}",
   "walletOfOwner": "Właściciel: {name}",
   "recordedBy": "dodane przez: {name}",
+  "recordedByMe": "Dodane przez Ciebie",
+  "recordedByMeLong": "Dodane przez Ciebie",
   "recordedByLong": "Dodane przez: {name}",
   "leaveWalletMessage": "Nie będziesz już widzieć portfela {wallet}. Dodane przez Ciebie transakcje zostaną w portfelu użytkownika {owner}.",
   "verifyEmail": "Zweryfikuj e-mail",

@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "Введіть ім’я боржника або кредитора.",
   "Transaction": "Операція",
   "To {0}": "Кому: {0}",
+  "by {0}": "автор: {0}",
   "Owed": "Борг",
   "In credit": "Переплата",
   "Adjust {0} balance": "Скоригувати баланс: {0}",

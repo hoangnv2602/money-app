@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "Podaj nazwę dłużnika lub wierzyciela.",
   "Transaction": "Transakcja",
   "To {0}": "Do: {0}",
+  "by {0}": "dodane przez: {0}",
   "Owed": "Zadłużenie",
   "In credit": "Nadpłata",
   "Adjust {0} balance": "Skoryguj saldo {0}",

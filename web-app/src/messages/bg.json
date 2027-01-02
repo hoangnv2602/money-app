@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "Въведете името на длъжника или кредитора.",
   "Transaction": "Транзакция",
   "To {0}": "До {0}",
+  "by {0}": "от {0}",
   "Owed": "Дължимо",
   "In credit": "Надплатено",
   "Adjust {0} balance": "Корекция на баланса: {0}",

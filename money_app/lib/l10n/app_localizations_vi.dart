@@ -1956,6 +1956,12 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Bạn ghi';
+
+  @override
+  String get recordedByMeLong => 'Người ghi: Bạn';
+
+  @override
   String recordedByLong(String name) {
     return 'Người ghi: $name';
   }

@@ -1988,6 +1988,12 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => '내가 추가함';
+
+  @override
+  String get recordedByMeLong => '내가 추가함';
+
+  @override
   String recordedByLong(String name) {
     return '추가한 사람: $name';
   }

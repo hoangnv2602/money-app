@@ -568,6 +568,8 @@
   "invitationCount": "En attente : {count}",
   "walletOfOwner": "Appartient à {name}",
   "recordedBy": "par {name}",
+  "recordedByMe": "Ajoutée par vous",
+  "recordedByMeLong": "Ajoutée par vous",
   "recordedByLong": "Ajoutée par {name}",
   "leaveWalletMessage": "Vous ne verrez plus {wallet}. Les transactions que vous avez ajoutées restent dans le portefeuille de {owner}.",
   "verifyEmail": "Vérifier l’e-mail",

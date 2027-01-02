@@ -9,6 +9,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../../core/widgets/status_view.dart';
+import '../../../transaction/presentation/widgets/transaction_day_card.dart';
 import '../../../transaction/domain/entities/transaction.dart';
 import '../../../transaction/presentation/pages/transaction_detail_page.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
@@ -145,6 +146,7 @@ class RecentTransactions extends StatelessWidget {
                   Text(
                     // Ngày của giao dịch, không phải ngày bản ghi được tạo.
                     [
+                      ?recorderLabel(AppLocalizations.of(context)!, tx),
                       if (tx.subtitle != null) tx.subtitle!,
                       dateFormat.format(tx.transactionDate),
                       if (tx.walletName != null) tx.walletName!,

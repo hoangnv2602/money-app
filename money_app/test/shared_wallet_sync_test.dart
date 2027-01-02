@@ -1,5 +1,8 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
+import 'package:flutter/widgets.dart' show Locale;
+import 'package:money_app/features/transaction/presentation/widgets/transaction_day_card.dart';
+import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money_app/core/database/app_database.dart';
 import 'package:money_app/core/errors/app_exception.dart';
@@ -171,6 +174,14 @@ void main() {
     final lan = (await transactions().getTransactions(walletId: 'cua-lan'))
         .firstWhere((t) => t.id == 'lan-tieu');
     expect(lan.createdByName, 'Lan');
+
+    final l10n = lookupAppLocalizations(const Locale('vi'));
+    final mine = (await transactions().getTransactions(walletId: 'cua-lan'))
+        .firstWhere((t) => t.id == 'minh-ghi-ho');
+    expect(recorderLabel(l10n, lan), 'Lan ghi');
+    expect(recorderLabel(l10n, mine), 'Bạn ghi');
+    final alone = (await transactions().getTransactions()).first;
+    expect(recorderLabel(l10n, alone), isNull, reason: 'ví chỉ mình ghi thì không lặp ở từng dòng');
 
     // Lan hạ quyền xuống chỉ xem: ví không "thay đổi" nhưng quyền phải đổi theo.
     server.shared = [_lan(permission: 1)];

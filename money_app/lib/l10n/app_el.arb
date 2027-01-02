@@ -568,6 +568,8 @@
   "invitationCount": "{count} σε εκκρεμότητα",
   "walletOfOwner": "Κάτοχος: {name}",
   "recordedBy": "από {name}",
+  "recordedByMe": "Προστέθηκε από εσένα",
+  "recordedByMeLong": "Προστέθηκε από εσένα",
   "recordedByLong": "Προστέθηκε από {name}",
   "leaveWalletMessage": "Δεν θα βλέπεις πια το πορτοφόλι {wallet}. Οι συναλλαγές που πρόσθεσες μένουν στο πορτοφόλι (κάτοχος: {owner}).",
   "verifyEmail": "Επαλήθευση email",

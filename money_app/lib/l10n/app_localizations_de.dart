@@ -2049,6 +2049,12 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'Von dir hinzugefügt';
+
+  @override
+  String get recordedByMeLong => 'Von dir hinzugefügt';
+
+  @override
   String recordedByLong(String name) {
     return 'Hinzugefügt von $name';
   }

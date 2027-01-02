@@ -26,6 +26,7 @@ abstract class TransactionLocalDataSource {
 typedef _Names = ({
   Map<String, WalletsTableData> wallets,
   Map<String, CategoriesTableData> categories,
+  Set<String> groupWallets,
 });
 
 class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
@@ -134,7 +135,19 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
     final wallets = await _database.select(_database.walletsTable).get();
     final categories = await _database.select(_database.categoriesTable).get();
 
+    // Chủ ví không có cờ nào báo ví đã chia sẻ cho ai, nên nhìn vào khoản người khác đã ghi.
+    final tx = _database.transactionsTable;
+    final recorded = await (_database.selectOnly(tx, distinct: true)
+          ..addColumns([tx.walletId])
+          ..where(tx.createdByName.isNotNull()))
+        .get();
+
     return (
+      groupWallets: {
+        for (final row in recorded) row.read(tx.walletId)!,
+        for (final w in wallets)
+          if (w.sharePermission != null) w.walletId,
+      },
       wallets: {for (final w in wallets) w.walletId: w},
       categories: {for (final c in categories) c.categoryId: c},
     );
@@ -166,6 +179,7 @@ class TransactionLocalDataSourceImpl implements TransactionLocalDataSource {
       counterWalletId: row.counterWalletId,
       counterWalletName: names.wallets[row.counterWalletId]?.name,
       createdByName: row.createdByName,
+      hasOtherRecorders: names.groupWallets.contains(row.walletId),
       excludeFromReport: row.excludeFromReport,
       eventId: row.eventId,
       canEdit: permission == null || (permission == 2 && row.createdByName == null),

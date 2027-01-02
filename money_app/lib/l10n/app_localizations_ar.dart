@@ -2078,6 +2078,12 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get recordedByMe => 'أضفتها أنت';
+
+  @override
+  String get recordedByMeLong => 'أضفتها أنت';
+
+  @override
   String recordedByLong(String name) {
     return 'أُضيفت بواسطة $name';
   }

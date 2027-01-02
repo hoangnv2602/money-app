@@ -538,6 +538,7 @@
     "{0} pending": "{0} függőben",
     "Owned by {0}": "Tulajdonos: {0}",
     "by {0}": "rögzítette: {0}",
+    "Added by you": "Te adtad hozzá",
     "Added by {0}": "Hozzáadta: {0}",
     "You will no longer see {0}. Transactions you added stay in {1}'s wallet.": "Többé nem látod ezt a tárcát: {0}. Az általad hozzáadott tranzakciók a tárcában maradnak (tulajdonos: {1}).",
     "Verify email": "E-mail-cím megerősítése",

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../transaction/presentation/widgets/transaction_actions.dart';
 import '../../../../core/widgets/soft_button.dart';
 import '../../../../core/widgets/category_glyph.dart';
 import '../../../../core/finance/finance_service.dart';
@@ -112,6 +113,12 @@ class RecentTransactions extends StatelessWidget {
 
     return InkWell(
       onTap: () => _openDetail(context, tx),
+      onLongPress: () => showTransactionMenu(
+        context,
+        tx,
+        currency: currency,
+        onChanged: context.read<HomeCubit>().refresh,
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(

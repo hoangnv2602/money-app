@@ -76,6 +76,7 @@ class _FakeTransactionRepository implements TransactionRepository {
   ///
   /// Phải giữ cả danh sách chứ không chỉ lần gọi cuối: sau khi nạp kỳ đang xem, màn
   /// hình nạp trước hai kỳ kề, nên lần gọi cuối cùng là của kỳ bên cạnh.
+  static final deleted = <String>[];
   static final queried = <({DateTime? start, DateTime? end})>[];
 
   static const defaultTotals =
@@ -114,7 +115,7 @@ class _FakeTransactionRepository implements TransactionRepository {
   Future<Transaction> updateTransaction(String id, UpdateTransactionRequest request) =>
       throw UnimplementedError();
   @override
-  Future<void> deleteTransaction(String id) => throw UnimplementedError();
+  Future<void> deleteTransaction(String id) async => deleted.add(id);
 }
 
 class _FakeWalletRepository implements WalletRepository {
@@ -472,6 +473,54 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Đã chọn 1'), findsOneWidget);
+    });
+  });
+
+  group('nhấn giữ một giao dịch', () {
+    Future<void> hold(WidgetTester tester) async {
+      await open(tester);
+      await tester.longPress(find.textContaining('Bún bò'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('hiện thẻ xem nhanh và bốn việc làm được', (tester) async {
+      await hold(tester);
+      for (final label in ['Sửa', 'Sao chép', 'Chọn nhiều', 'Xoá']) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      expect(find.textContaining('Bún bò'), findsNWidgets(2));
+    });
+
+    testWidgets('"Chọn nhiều" thì chọn sẵn luôn dòng vừa giữ', (tester) async {
+      await hold(tester);
+      await tester.tap(find.text('Chọn nhiều'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đã chọn 1'), findsOneWidget);
+
+      // Đang chọn nhiều thì nhấn giữ không mở menu chen vào.
+      await tester.longPress(find.textContaining('Bún bò'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sao chép'), findsNothing);
+    });
+
+    testWidgets('xoá thì hỏi lại trước, huỷ là không mất gì', (tester) async {
+      _FakeTransactionRepository.deleted.clear();
+      sl.registerSingleton<TransactionRepository>(_FakeTransactionRepository());
+
+      await hold(tester);
+      await tester.tap(find.text('Xoá'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Huỷ'));
+      await tester.pumpAndSettle();
+      expect(_FakeTransactionRepository.deleted, isEmpty);
+
+      await tester.longPress(find.textContaining('Bún bò'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Xoá'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Xoá'));
+      await tester.pumpAndSettle();
+      expect(_FakeTransactionRepository.deleted, hasLength(1));
     });
   });
 

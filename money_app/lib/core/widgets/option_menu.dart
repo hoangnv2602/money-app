@@ -22,14 +22,22 @@ class MenuOption {
   final VoidCallback? onTap;
   final List<MenuChoice> choices;
 
-  const MenuOption({required this.icon, required this.label, required this.onTap})
-      : choices = const [];
+  /// Việc xoá: dòng hiện màu đỏ.
+  final bool danger;
+
+  const MenuOption({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.danger = false,
+  }) : choices = const [];
 
   const MenuOption.choices({
     required this.icon,
     required this.label,
     required this.choices,
-  }) : onTap = null;
+  })  : onTap = null,
+        danger = false;
 
   String? get _current => choices.where((c) => c.selected).firstOrNull?.label;
 }
@@ -77,6 +85,49 @@ class OptionMenuButton extends StatelessWidget {
     );
   }
 }
+
+/// Menu của một dòng trong danh sách, mở khi nhấn giữ: [preview] cho biết đang đụng vào dòng nào,
+/// các việc làm được nằm ngay bên dưới.
+Future<void> showPreviewMenu(
+  BuildContext context, {
+  required Widget preview,
+  required List<MenuOption> options,
+}) =>
+    showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      transitionDuration: const Duration(milliseconds: 180),
+      transitionBuilder: (_, animation, _, child) => FadeTransition(
+        opacity: animation,
+        child: ScaleTransition(
+          scale: Tween(begin: 0.92, end: 1.0).animate(
+            CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+          ),
+          child: child,
+        ),
+      ),
+      pageBuilder: (_, _, _) => SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 10,
+                children: [
+                  preview,
+                  if (options.isNotEmpty) Flexible(child: _MenuPanel(options: options)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
 
 class _MenuOverlay extends StatelessWidget {
   final Rect anchor;
@@ -199,8 +250,13 @@ class _MenuPanelState extends State<_MenuPanel> {
     final current = option._current;
 
     return _buildRow(
-      leading: Icon(option.icon, size: 22, color: AppTheme.textPrimary),
+      leading: Icon(
+        option.icon,
+        size: 22,
+        color: option.danger ? AppTheme.errorColor : AppTheme.textPrimary,
+      ),
       label: option.label,
+      color: option.danger ? AppTheme.errorColor : null,
       note: current,
       trailing: option.choices.isEmpty
           ? null

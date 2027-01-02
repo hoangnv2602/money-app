@@ -21,6 +21,7 @@ import '../../domain/entities/transaction_period.dart';
 import '../../domain/entities/transaction_group.dart';
 import '../../domain/entities/transaction_search_filter.dart';
 import '../../domain/entities/transaction_type_filter.dart';
+import '../widgets/transaction_actions.dart';
 import '../widgets/transaction_day_card.dart';
 import 'transaction_calendar_page.dart';
 import 'transaction_search_page.dart';
@@ -1666,6 +1667,7 @@ class _TransactionListPageState extends State<TransactionListPage>
           leadingOf: _selecting ? _buildCheckbox : null,
           endBalance: _endBalanceOf(date),
           onTap: (tx) => _selecting ? _toggleSelected(tx) : _openDetail(tx),
+          onLongPress: _selecting ? null : (tx) => _openMenu(tx, _currencyOf(tx, data.currency)),
         );
       },
       ),
@@ -1693,6 +1695,7 @@ class _TransactionListPageState extends State<TransactionListPage>
               subtitleOf: _subtitleOf,
               leadingOf: _selecting ? _buildCheckbox : null,
               onTap: (tx) => _selecting ? _toggleSelected(tx) : _openDetail(tx),
+              onLongPress: _selecting ? null : (tx) => _openMenu(tx, _currencyOf(tx, data.currency)),
             ),
       ),
     );
@@ -1757,6 +1760,17 @@ class _TransactionListPageState extends State<TransactionListPage>
     // Dời sang một tháng cũ hơn mọi thứ đang có thì cần thêm tab để tới được chỗ đó.
     await _syncPeriodCount();
   }
+
+  Future<void> _openMenu(Transaction transaction, String currency) => showTransactionMenu(
+        context,
+        transaction,
+        currency: currency,
+        onChanged: _reloadAfterChange,
+        onSelect: () {
+          _enterSelectionMode();
+          _toggleSelected(transaction);
+        },
+      );
 
   /// Mở chi tiết một giao dịch.
   Future<void> _openDetail(Transaction transaction) async {

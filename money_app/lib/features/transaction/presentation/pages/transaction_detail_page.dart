@@ -11,19 +11,16 @@ import '../../../../core/utils/app_money_format.dart';
 import '../../../event/domain/entities/event.dart';
 import '../../../event/domain/repositories/event_repository.dart';
 import '../../domain/entities/transaction.dart';
-import '../../../wallet/domain/repositories/wallet_repository.dart';
 import '../../domain/repositories/transaction_photo_repository.dart';
 import '../../domain/repositories/transaction_repository.dart';
-import '../widgets/duplicate_sheet.dart';
+import '../widgets/transaction_actions.dart';
 import '../widgets/photo_widgets.dart';
 import '../widgets/transaction_day_card.dart';
-import 'add_transaction_page.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/utils/category_icon_set.dart';
-import '../../../../core/widgets/soft_button.dart';
 import '../../../../core/widgets/app_card.dart';
 
 /// Chi tiết một giao dịch: xem, sửa, sao chép, xoá.
@@ -108,9 +105,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
-          // Chuyển tiền sửa không được: nó là hai bản ghi đối ứng, sửa một vế là hai
-          // ví lệch nhau. Muốn đổi thì xoá rồi chuyển lại.
-          if (!_transaction.isTransfer && _transaction.canEdit)
+          if (_transaction.canOpenEdit)
             TextButton(
               onPressed: _openEdit,
               child: Text(l10n.edit),
@@ -230,7 +225,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
     return AppCard(
       child: Column(
         children: [
-          if (!_transaction.isTransfer) ...[
+          if (_transaction.canDuplicate) ...[
             _buildAction(
               Icons.copy_all_outlined,
               l10n.duplicate,
@@ -293,71 +288,31 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
   }
 
   Future<void> _openEdit() async {
-    final saved = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      isDismissible: false,
-      enableDrag: false,
-      backgroundColor: Colors.transparent,
-      showDragHandle: false,
-      builder: (_) => AddTransactionSheet(existing: _transaction),
-    );
+    if (!await editTransaction(context, _transaction) || !mounted) return;
+    await _closeAfterChange();
+  }
 
-    // Sửa xong thì đóng luôn màn chi tiết: nội dung ở đây đã cũ, và sổ giao dịch phía
-    // sau mới là nơi thấy được kết quả.
-    if (saved != true || !mounted) return;
-
+  /// Sửa xong thì đóng luôn màn chi tiết: nội dung ở đây đã cũ, và sổ giao dịch phía
+  /// sau mới là nơi thấy được kết quả.
+  Future<void> _closeAfterChange() async {
     await widget.onChanged?.call();
     if (mounted) Navigator.pop(context, true);
   }
 
   Future<void> _openDuplicate() async {
-    final wallets = await sl<WalletRepository>().getWallets();
+    final (:saved, :created) = await duplicateTransaction(context, _transaction);
+    if (!saved || !mounted) return;
+    if (created == null) return _closeAfterChange();
+
+    await widget.onChanged?.call();
     if (!mounted) return;
 
-    // Ví đã lưu trữ hoặc chỉ được xem thì không ghi thêm vào đó được: mở form để chọn ví khác.
-    final wallet = wallets.where((w) => w.id == _transaction.walletId).firstOrNull;
-    if (wallet == null || !wallet.isActive || !wallet.canWrite || _transaction.isAdjustment) {
-      return _duplicateInForm();
-    }
+    final view = await askToViewDuplicate(context, created);
+    if (!mounted) return;
+    if (!view) return Navigator.pop(context, true);
 
-    final result = await showDuplicateSheet(
+    await Navigator.pushReplacement(
       context,
-      source: _transaction,
-      currency: wallet.currency,
-    );
-    if (!mounted) return;
-
-    switch (result) {
-      case null:
-        return;
-      case DuplicateEdit():
-        return _duplicateInForm();
-      case DuplicateSaved(:final transaction):
-        await widget.onChanged?.call();
-        if (mounted) await _offerToView(transaction);
-    }
-  }
-
-  Future<void> _offerToView(Transaction created) async {
-    final l10n = AppLocalizations.of(context)!;
-    final navigator = Navigator.of(context);
-
-    final view = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.duplicateDone),
-        content: Text(l10n.duplicateDoneOn(AppDateFormat.date(created.transactionDate))),
-        actions: [
-          SoftButton(l10n.close, onPressed: () => Navigator.pop(dialogContext, false)),
-          SoftButton(l10n.viewAction, onPressed: () => Navigator.pop(dialogContext, true), tone: ButtonTone.primary),
-        ],
-      ),
-    );
-    if (!mounted) return;
-    if (view != true) return navigator.pop(true);
-
-    await navigator.pushReplacement(
       MaterialPageRoute<bool>(
         builder: (_) => TransactionDetailPage(
           transaction: _transaction.copiedAs(created),
@@ -367,44 +322,8 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
     );
   }
 
-  Future<void> _duplicateInForm() async {
-    final saved = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      isDismissible: false,
-      enableDrag: false,
-      backgroundColor: Colors.transparent,
-      showDragHandle: false,
-      builder: (_) => AddTransactionSheet(template: _transaction),
-    );
-
-    if (saved != true || !mounted) return;
-
-    await widget.onChanged?.call();
-    if (mounted) Navigator.pop(context, true);
-  }
-
   Future<void> _confirmDelete() async {
-    final l10n = AppLocalizations.of(context)!;
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.deleteTransactionAction),
-        content: Text(
-          _transaction.isTransfer
-              // Xoá một vế mà giữ vế kia thì hai ví lệch nhau vĩnh viễn.
-              ? l10n.deleteTransferConfirmMessage
-              : l10n.deleteTransactionConfirmMessage(_transaction.title),
-        ),
-        actions: [
-          SoftButton(l10n.cancel, onPressed: () => Navigator.pop(ctx, false)),
-          SoftButton(l10n.delete, onPressed: () => Navigator.pop(ctx, true), tone: ButtonTone.danger),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) return;
+    if (!await confirmDeleteTransaction(context, _transaction) || !mounted) return;
 
     final navigator = Navigator.of(context);
 

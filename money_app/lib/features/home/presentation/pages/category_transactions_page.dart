@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../transaction/presentation/widgets/transaction_actions.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -134,6 +135,12 @@ class _CategoryTransactionsPageState extends State<CategoryTransactionsPage> {
         transactions: days[index].$2,
         currencyOf: (_) => _currency,
         subtitleOf: (tx) => transactionSubtitle(l10n, tx, showWallet: widget.walletId == null),
+        onLongPress: (tx) => showTransactionMenu(
+          context,
+          tx,
+          currency: _currency,
+          onChanged: _reload,
+        ),
         onTap: (tx) => Navigator.push(
           context,
           MaterialPageRoute<void>(

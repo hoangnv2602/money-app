@@ -430,6 +430,8 @@ Ba màn dùng chung `TransactionDayCard`. Số dư cuối ngày (`FinanceService
 Trong sổ, khối tổng nằm trong trang của từng kỳ và cuộn theo danh sách; số dư và thanh kỳ vẽ đè bên trên (`_buildFloatingHeader`), số dư trôi
 theo tay cuộn còn thanh kỳ dừng ở mép trên.
 
+Nhấn giữ một giao dịch ở danh sách nào cũng mở `showTransactionMenu`. Việc sửa, sao chép, xoá nằm ở `transaction_actions.dart`, màn chi tiết dùng chung.
+
 ## Trợ lý AI và quét hoá đơn
 
 Mọi chỗ gửi dữ liệu cho AI phải qua `ensureAiAccess(context)`: nó kiểm gói và hỏi đồng ý trước khi gửi. Lối vào ẩn theo

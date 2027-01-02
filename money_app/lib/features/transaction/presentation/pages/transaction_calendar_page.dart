@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../widgets/transaction_actions.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/finance/balance_history.dart';
@@ -156,6 +157,12 @@ class _TransactionCalendarPageState extends State<TransactionCalendarPage> {
                 ? null
                 : AppMoneyFormat.currency(
                     Money.fromStorage(balances.endOf(_selected)), _currency),
+            onLongPress: (tx) => showTransactionMenu(
+              context,
+              tx,
+              currency: _currencyOf(tx),
+              onChanged: _load,
+            ),
             onTap: (tx) => Navigator.push(
               context,
               MaterialPageRoute<void>(

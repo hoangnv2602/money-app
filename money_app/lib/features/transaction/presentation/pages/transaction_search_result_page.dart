@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../widgets/transaction_actions.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/finance/finance_service.dart';
@@ -109,6 +110,12 @@ class _TransactionSearchResultPageState extends State<TransactionSearchResultPag
           currencyOf: _currencyOf,
           subtitleOf: (tx) =>
               transactionSubtitle(l10n, tx, showWallet: widget.filter.wallet == null),
+          onLongPress: (tx) => showTransactionMenu(
+            context,
+            tx,
+            currency: _currencyOf(tx),
+            onChanged: _load,
+          ),
           onTap: (tx) => Navigator.push(
             context,
             MaterialPageRoute<void>(

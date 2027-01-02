@@ -22,6 +22,7 @@ class TransactionDayCard extends StatelessWidget {
   final String Function(Transaction) currencyOf;
   final String? Function(Transaction) subtitleOf;
   final ValueChanged<Transaction> onTap;
+  final ValueChanged<Transaction>? onLongPress;
 
   /// Ô chọn đứng trước mỗi dòng, chỉ có khi đang chọn nhiều.
   final Widget Function(Transaction)? leadingOf;
@@ -36,6 +37,7 @@ class TransactionDayCard extends StatelessWidget {
     required this.currencyOf,
     required this.subtitleOf,
     required this.onTap,
+    this.onLongPress,
     this.leadingOf,
     this.endBalance,
   });
@@ -93,6 +95,7 @@ class TransactionDayCard extends StatelessWidget {
             subtitle: subtitleOf(tx),
             leading: leadingOf?.call(tx),
             onTap: () => onTap(tx),
+            onLongPress: onLongPress == null ? null : () => onLongPress!(tx),
           ),
       ],
     );
@@ -117,6 +120,7 @@ class TransactionCategoryCard extends StatelessWidget {
   final TransactionGroup group;
   final String? Function(Transaction) subtitleOf;
   final ValueChanged<Transaction> onTap;
+  final ValueChanged<Transaction>? onLongPress;
   final Widget Function(Transaction)? leadingOf;
 
   const TransactionCategoryCard({
@@ -124,6 +128,7 @@ class TransactionCategoryCard extends StatelessWidget {
     required this.group,
     required this.subtitleOf,
     required this.onTap,
+    this.onLongPress,
     this.leadingOf,
   });
 
@@ -172,6 +177,7 @@ class TransactionCategoryCard extends StatelessWidget {
             subtitle: subtitleOf(tx),
             leading: leadingOf?.call(tx),
             onTap: () => onTap(tx),
+            onLongPress: onLongPress == null ? null : () => onLongPress!(tx),
           ),
       ],
     );
@@ -281,6 +287,7 @@ class TransactionRow extends StatelessWidget {
   final bool showIcon;
   final Widget? leading;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   const TransactionRow({
     super.key,
@@ -291,6 +298,7 @@ class TransactionRow extends StatelessWidget {
     this.showIcon = true,
     this.leading,
     required this.onTap,
+    this.onLongPress,
   });
 
   @override
@@ -300,6 +308,7 @@ class TransactionRow extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(

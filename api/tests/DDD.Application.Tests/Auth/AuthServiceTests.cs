@@ -74,6 +74,31 @@ public class AuthServiceTests
     }
 
     [Fact]
+    public async Task Login_rejects_a_locked_customer_only_after_the_password_is_right()
+    {
+        var customer = ArrangeCustomer();
+        customer.IsActive = false;
+        _passwordHasher.Verify("right", customer.PasswordHash).Returns(true);
+
+        await Assert.ThrowsAsync<ForbiddenAccessException>(
+            () => CreateService().LoginAsync(LoginOf(customer.Email, "right")));
+        await Assert.ThrowsAsync<InvalidCredentialsException>(
+            () => CreateService().LoginAsync(LoginOf(customer.Email, "wrong")));
+        await _refreshTokens.DidNotReceive().AddAsync(Arg.Any<RefreshToken>());
+    }
+
+    [Fact]
+    public async Task Login_rejects_a_locked_admin()
+    {
+        var admin = new Admin { Id = Guid.NewGuid(), Email = "admin@test.local", PasswordHash = "hash", IsActive = false };
+        _admins.GetByEmailAsync(admin.Email).Returns(admin);
+        _passwordHasher.Verify("right", admin.PasswordHash).Returns(true);
+
+        await Assert.ThrowsAsync<ForbiddenAccessException>(
+            () => CreateService().LoginAsync(LoginOf(admin.Email, "right")));
+    }
+
+    [Fact]
     public async Task Login_signs_the_token_with_the_customer_guid_not_a_hash_code()
     {
         var customer = ArrangeCustomer();

@@ -1,4 +1,5 @@
 using DDD.Abstractions.Infrastructure;
+using DDD.Auth;
 using DDD.Localization;
 using DDD.Wallets;
 
@@ -9,15 +10,18 @@ public class CustomerService : ICustomerService
     private readonly ICustomerRepository _customerRepository;
     private readonly IWalletRepository _walletRepository;
     private readonly IPasswordHasher _passwordHasher;
+    private readonly IRefreshTokenRepository _refreshTokens;
 
     public CustomerService(
         ICustomerRepository customerRepository,
         IWalletRepository walletRepository,
-        IPasswordHasher passwordHasher)
+        IPasswordHasher passwordHasher,
+        IRefreshTokenRepository refreshTokens)
     {
         _customerRepository = customerRepository;
         _walletRepository = walletRepository;
         _passwordHasher = passwordHasher;
+        _refreshTokens = refreshTokens;
     }
 
     public async Task<CustomerDto?> GetByIdAsync(Guid id)
@@ -39,6 +43,11 @@ public class CustomerService : ICustomerService
 
     public async Task<CustomerDto> CreateAsync(CreateCustomerRequest request)
     {
+        if (string.IsNullOrWhiteSpace(request.Password) || request.Password.Length < 6)
+            throw new ArgumentException(Lang.Pick(
+                "Mật khẩu phải có ít nhất 6 ký tự.",
+                "Password must be at least 6 characters."));
+
         // Check if email already exists
         var existing = await _customerRepository.GetByEmailAsync(request.Email);
         if (existing != null)
@@ -94,6 +103,21 @@ public class CustomerService : ICustomerService
 
         customer.UpdatedAt = DateTime.UtcNow;
         await _customerRepository.UpdateAsync(customer);
+        return MapToDto(customer);
+    }
+
+    public async Task<CustomerDto> SetActiveAsync(Guid id, bool isActive)
+    {
+        var customer = await _customerRepository.GetByIdAsync(id)
+            ?? throw new KeyNotFoundException(Lang.Pick("Không tìm thấy khách hàng.", "Customer not found."));
+
+        customer.IsActive = isActive;
+        customer.UpdatedAt = DateTime.UtcNow;
+        await _customerRepository.UpdateAsync(customer);
+
+        // Máy đang đăng nhập sẽ bị đẩy ra ở lần làm mới phiên kế tiếp.
+        if (!isActive) await _refreshTokens.DeleteByCustomerIdAsync(id);
+
         return MapToDto(customer);
     }
 

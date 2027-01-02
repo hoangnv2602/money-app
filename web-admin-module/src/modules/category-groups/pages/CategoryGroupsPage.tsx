@@ -93,7 +93,7 @@ export function CategoryGroupsPage() {
       header: "Danh mục",
       sortable: true,
       render: (group: CategoryGroup) => (
-        <Badge variant="secondary">{group.categories?.length || 0}</Badge>
+        <Badge variant="secondary">{group.categories?.filter((category) => category.isSystem).length ?? 0}</Badge>
       ),
     },
     {

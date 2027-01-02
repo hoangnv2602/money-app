@@ -1,3 +1,4 @@
+using DDD.Localization;
 using DDD.Abstractions;
 using DDD.Authorization;
 using DDD.Common;
@@ -60,8 +61,9 @@ public class PermissionAuthorizationFilter : IAsyncAuthorizationFilter
         var allowed = await _permissionChecker.HasPermissionAsync(required.Permission);
         if (!allowed)
         {
-            throw new ForbiddenAccessException(
-                $"You do not have permission to perform this action: {required.Permission}.");
+            throw new ForbiddenAccessException(Lang.Pick(
+                $"Bạn không có quyền làm việc này ({required.Permission}).",
+                $"You don't have permission to do this ({required.Permission})."));
         }
     }
 }

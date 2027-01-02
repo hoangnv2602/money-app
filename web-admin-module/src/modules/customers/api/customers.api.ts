@@ -14,5 +14,6 @@ export const customersApi = {
   getById: (id: string) => http.get<Customer>(`/api/customers/${id}`),
   create: (data: unknown) => http.post<Customer>("/api/customers", data),
   update: (id: string, data: unknown) => http.put<Customer>(`/api/customers/${id}`, data),
+  setStatus: (id: string, isActive: boolean) => http.put<Customer>(`/api/customers/${id}/status`, { isActive }),
   delete: (id: string) => http.delete(`/api/customers/${id}`),
 };

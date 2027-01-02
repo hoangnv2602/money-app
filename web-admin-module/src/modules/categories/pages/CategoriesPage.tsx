@@ -1,9 +1,9 @@
 "use client"
 
 import { useState, useCallback } from "react"
-import { Pencil, Trash2, Tag, Check, X } from "lucide-react"
+import { Pencil, Trash2, Check, X } from "lucide-react"
 import { useCategories, useCreateCategory, useDeleteCategory, useUpdateCategory } from "@/modules/categories/hooks"
-import { CategoryDialog } from "@/modules/categories/components/CategoryDialog"
+import { CategoryDialog, CategoryIcon } from "@/modules/categories/components"
 import { DataTable, Column } from "@/shared/components/DataTable"
 import { Button } from "@/shared/ui/button"
 import { Badge } from "@/shared/ui/badge"
@@ -11,7 +11,7 @@ import { DeleteDialog } from "@/shared/components"
 import { Plus } from "lucide-react"
 import { CATEGORY_TYPES } from "@/modules/categories/constants"
 import type { Category } from "@/modules/categories/types"
-import type { CreateCategoryFormData, UpdateCategoryFormData } from "@/modules/categories/schemas"
+import type { CategoryFormData } from "@/modules/categories/schemas"
 import { applyLocalTable } from "@/shared/utils"
 import type { SortDirection } from "@/shared/components/DataTable"
 
@@ -31,7 +31,9 @@ export function CategoriesPage() {
   const [deletingCategory, setDeletingCategory] = useState<Category | null>(null)
 
   const { data, isLoading } = useCategories()
-  const { rows, total } = applyLocalTable(data?.items ?? [], {
+  // API trả cho quản trị cả danh mục riêng của từng khách hàng.
+  const systemCategories = data?.items.filter((category) => category.isSystem) ?? []
+  const { rows, total } = applyLocalTable(systemCategories, {
     search,
     searchText: (category) => category.name,
     isActive: filterValues.isActive,
@@ -85,14 +87,14 @@ export function CategoriesPage() {
     }
   }
 
-  const handleSubmit = (data: CreateCategoryFormData | UpdateCategoryFormData) => {
+  const handleSubmit = (data: CategoryFormData) => {
     if (editingCategory) {
       updateCategory.mutate(
-        { id: editingCategory.id, data: data as UpdateCategoryFormData },
+        { id: editingCategory.id, data },
         { onSuccess: () => setIsDialogOpen(false) }
       )
     } else {
-      createCategory.mutate(data as CreateCategoryFormData, {
+      createCategory.mutate(data, {
         onSuccess: () => setIsDialogOpen(false),
       })
     }
@@ -105,16 +107,22 @@ export function CategoriesPage() {
       sortable: true,
       render: (cat: Category) => (
         <div className="flex items-center gap-2">
-          <Tag className="size-4 text-muted-foreground" />
+          <CategoryIcon icon={cat.icon} name={cat.name} color={cat.color} className="size-9" />
           <span className="font-medium">{cat.name}</span>
         </div>
       ),
     },
     {
-      key: "description",
-      header: "Mô tả",
+      key: "parentCategoryName",
+      header: "Danh mục cha",
       sortable: true,
-      render: (cat: Category) => cat.description || "-",
+      render: (cat: Category) => cat.parentCategoryName || "-",
+    },
+    {
+      key: "categoryGroupName",
+      header: "Nhóm",
+      sortable: true,
+      render: (cat: Category) => cat.categoryGroupName || "-",
     },
     {
       key: "transactionType",
@@ -122,7 +130,7 @@ export function CategoriesPage() {
       sortable: true,
       render: (cat: Category) => (
         <Badge variant="outline">
-          {CATEGORY_TYPES[cat.transactionType ?? 0] ?? "-"}
+          {CATEGORY_TYPES[cat.transactionType] ?? "-"}
         </Badge>
       ),
     },
@@ -213,6 +221,7 @@ export function CategoriesPage() {
         isOpen={isDialogOpen}
         onClose={handleCloseDialog}
         editingCategory={editingCategory}
+        categories={systemCategories}
         onSubmit={handleSubmit}
         isPending={createCategory.isPending || updateCategory.isPending}
       />

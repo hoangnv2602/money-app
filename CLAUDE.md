@@ -183,8 +183,8 @@ Tên biến, tên class, tên endpoint viết tiếng Anh. Comment viết tiến
 
 ## Icon danh mục
 
-Bộ icon tự vẽ nằm ở `icons/category-icons.mjs`, app và web dùng chung. Sửa hay thêm icon thì chạy `node icons/build.mjs` để sinh lại
-`category_icon_set.dart` và `categoryIconSet.ts`, đừng sửa tay hai file đó. Luật đoán icon theo tên danh mục nằm ở `icons/icon-rules.mjs` cạnh đó. Tên icon được lưu trong dữ liệu nên đừng đổi hay xoá tên cũ.
+Bộ icon tự vẽ nằm ở `icons/category-icons.mjs`, app, web và trang quản trị dùng chung. Sửa hay thêm icon thì chạy `node icons/build.mjs` để sinh lại
+`category_icon_set.dart` và hai file `categoryIconSet.ts`, đừng sửa tay các file đó. Luật đoán icon theo tên danh mục nằm ở `icons/icon-rules.mjs` cạnh đó. Tên icon được lưu trong dữ liệu nên đừng đổi hay xoá tên cũ.
 
 ## Cảnh báo về `docs/`
 

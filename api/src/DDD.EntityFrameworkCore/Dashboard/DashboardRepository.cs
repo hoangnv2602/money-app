@@ -50,6 +50,6 @@ public class DashboardRepository : IDashboardRepository
             .Join(_context.Categories,
                 x => x.CategoryId,
                 c => c.Id,
-                (x, c) => new TopCategoryRow(c.Id, c.Name, x.Count))
+                (x, c) => new TopCategoryRow(c.Id, c.Name, c.Icon, x.Count))
             .ToListAsync();
 }

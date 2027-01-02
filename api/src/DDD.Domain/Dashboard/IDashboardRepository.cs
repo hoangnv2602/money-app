@@ -16,4 +16,4 @@ public interface IDashboardRepository
 
 public record RecentSubscriptionRow(Guid Id, string CustomerName, string PlanName, string Status, DateTime StartDate, DateTime EndDate);
 
-public record TopCategoryRow(Guid Id, string Name, int TransactionCount);
+public record TopCategoryRow(Guid Id, string Name, string Icon, int TransactionCount);

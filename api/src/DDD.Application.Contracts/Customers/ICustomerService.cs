@@ -8,5 +8,10 @@ public interface ICustomerService
     Task<int> GetTotalCountAsync(string? search = null, string? status = null);
     Task<CustomerDto> CreateAsync(CreateCustomerRequest request);
     Task<CustomerDto> UpdateAsync(Guid id, UpdateCustomerRequest request);
+
+    /// <summary>
+    /// Khoá hoặc mở khoá tài khoản. Tách khỏi <see cref="UpdateAsync"/> vì khách hàng tự sửa hồ sơ cũng đi qua hàm đó.
+    /// </summary>
+    Task<CustomerDto> SetActiveAsync(Guid id, bool isActive);
     Task DeleteAsync(Guid id);
 }

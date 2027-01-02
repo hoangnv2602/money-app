@@ -1,21 +1,14 @@
 import { z } from "zod";
 import { CATEGORY_TYPES } from "../constants";
 
-export const createCategorySchema = z.object({
+/** Một schema cho cả tạo và sửa. Loại và nhóm không đổi được sau khi tạo, API cũng không nhận. */
+export const categorySchema = z.object({
   name: z.string().min(1, "Chưa nhập tên"),
-  description: z.string().optional(),
-  transactionType: z.number().refine((type) => type in CATEGORY_TYPES, "Loại không hợp lệ").optional(),
-  parentId: z.string().optional(),
-  isActive: z.boolean().default(true),
+  icon: z.string(),
+  transactionType: z.number().refine((type) => type in CATEGORY_TYPES, "Chưa chọn loại"),
+  categoryGroupId: z.string().min(1, "Chưa chọn nhóm"),
+  parentCategoryId: z.string(),
+  isActive: z.boolean(),
 });
 
-export const updateCategorySchema = z.object({
-  name: z.string().min(1, "Chưa nhập tên").optional(),
-  description: z.string().optional(),
-  transactionType: z.number().refine((type) => type in CATEGORY_TYPES, "Loại không hợp lệ").optional(),
-  parentId: z.string().optional(),
-  isActive: z.boolean().optional(),
-});
-
-export type CreateCategoryFormData = z.infer<typeof createCategorySchema>;
-export type UpdateCategoryFormData = z.infer<typeof updateCategorySchema>;
+export type CategoryFormData = z.infer<typeof categorySchema>;

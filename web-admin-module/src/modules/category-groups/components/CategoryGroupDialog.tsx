@@ -17,7 +17,18 @@ interface CategoryGroupDialogProps {
   isPending: boolean;
 }
 
-export function CategoryGroupDialog({ isOpen, onClose, editingGroup, onSubmit, isPending }: CategoryGroupDialogProps) {
+export function CategoryGroupDialog({ isOpen, ...form }: CategoryGroupDialogProps) {
+  return (
+    <Dialog open={isOpen} onOpenChange={(open) => !open && form.onClose()}>
+      <DialogContent className="sm:max-w-lg">
+        {/* Form nằm trong DialogContent để mỗi lần mở là dựng lại: defaultValues chỉ được đọc lần đầu. */}
+        <CategoryGroupForm {...form} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function CategoryGroupForm({ onClose, editingGroup, onSubmit, isPending }: Omit<CategoryGroupDialogProps, "isOpen">) {
   const isEdit = !!editingGroup;
 
   const form = useForm<CreateCategoryGroupFormData | UpdateCategoryGroupFormData>({
@@ -32,38 +43,36 @@ export function CategoryGroupDialog({ isOpen, onClose, editingGroup, onSubmit, i
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{isEdit ? "Sửa nhóm danh mục" : "Thêm nhóm danh mục"}</DialogTitle>
-          <DialogDescription>
-            {isEdit ? "Sửa thông tin nhóm danh mục." : "Tạo nhóm danh mục mới."}
-          </DialogDescription>
-        </DialogHeader>
+    <>
+      <DialogHeader>
+        <DialogTitle>{isEdit ? "Sửa nhóm danh mục" : "Thêm nhóm danh mục"}</DialogTitle>
+        <DialogDescription>
+          {isEdit ? "Sửa thông tin nhóm danh mục." : "Tạo nhóm danh mục mới."}
+        </DialogDescription>
+      </DialogHeader>
 
-        <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="name">Tên</Label>
-            <Input
-              id="name"
-              placeholder="Tên nhóm danh mục"
-              disabled={isPending}
-              aria-invalid={!!form.formState.errors.name}
-              {...form.register("name")}
-            />
-            {form.formState.errors.name && (
-              <p className="text-sm text-destructive">{form.formState.errors.name.message as string}</p>
-            )}
-          </div>
+      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="name">Tên</Label>
+          <Input
+            id="name"
+            placeholder="Tên nhóm danh mục"
+            disabled={isPending}
+            aria-invalid={!!form.formState.errors.name}
+            {...form.register("name")}
+          />
+          {form.formState.errors.name && (
+            <p className="text-sm text-destructive">{form.formState.errors.name.message as string}</p>
+          )}
+        </div>
 
-          <DialogFooter>
-            <Button variant="outline" onClick={onClose} disabled={isPending}>Huỷ</Button>
-            <Button type="submit" disabled={isPending}>
-              {isPending ? "Đang lưu…" : isEdit ? "Lưu" : "Thêm"}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={isPending}>Huỷ</Button>
+          <Button type="submit" disabled={isPending}>
+            {isPending ? "Đang lưu…" : isEdit ? "Lưu" : "Thêm"}
+          </Button>
+        </DialogFooter>
+      </form>
+    </>
   );
 }

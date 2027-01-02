@@ -52,6 +52,7 @@ public class DashboardService : IDashboardService
                 {
                     Id = c.Id,
                     Name = c.Name,
+                    Icon = c.Icon,
                     TransactionCount = c.TransactionCount
                 })
                 .ToList()

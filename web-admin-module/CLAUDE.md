@@ -71,6 +71,11 @@ Hai schema với hai hình dạng khác nhau buộc component nhận union của
 union thì `errors.<field>` của field chỉ có ở một nhánh sẽ không tồn tại — đó là lỗi type
 đã xảy ra ở cả `RoleForm` và `AdminUserDialog`.
 
+**Form trong hộp thoại phải nằm bên trong `DialogContent`, ở một component riêng** (xem `CategoryDialog`). Gọi `useForm` ngay ở
+component chứa `<Dialog>` thì `defaultValues` chỉ được đọc lúc mở trang: bấm Sửa ra form trống. Bốn form từng hỏng kiểu đó.
+
+**Ô số không bắt buộc đừng dùng `valueAsNumber`**: để trống thành `NaN`, Zod chặn mà không hiện lỗi. Dùng `setValueAs`.
+
 `ForgotPasswordForm`, `ResetPasswordForm` và `ProfilePage` vẫn dùng `useState` với một
 biến `error` chung, chưa chuyển sang react-hook-form.
 
@@ -82,6 +87,10 @@ Màu, font Roboto và kiểu thẻ (bo 16px, bóng nhẹ, không viền) lấy t
 Nhãn trạng thái là chữ màu trên nền cùng màu 10%. Trang chưa đăng nhập dùng chung `AuthShell`.
 
 ## Cần biết
+
+**API trả cho quản trị cả danh mục riêng của từng khách hàng**, nên trang danh mục phải lọc `isSystem`. Hình danh mục vẽ bằng `CategoryIcon`.
+
+**Khoá khách hàng gọi `PUT /customers/{id}/status`**, không đi chung với sửa hồ sơ. Máy đang đăng nhập bị đẩy ra khi phiên hết hạn (tối đa 60 phút).
 
 **Response của API bọc trong `{ success, data, error, meta }`** — xem `CLAUDE.md` ở thư mục gốc.
 

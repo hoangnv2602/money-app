@@ -3,11 +3,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { customersApi } from "@/modules/customers/api";
+import type { UpdateCustomerFormData } from "@/modules/customers/schemas";
+import type { Customer } from "@/modules/customers/types";
 
 export function useCreateCustomer() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: { fullName: string; email: string; phoneNumber?: string; isActive?: boolean }) =>
+    mutationFn: (data: { fullName: string; email: string; phoneNumber?: string; password: string }) =>
       customersApi.create(data),
     onSuccess: () => {
       toast.success("Đã tạo khách hàng");
@@ -22,8 +24,12 @@ export function useCreateCustomer() {
 export function useUpdateCustomer() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: { fullName?: string; email?: string; phoneNumber?: string; isActive?: boolean } }) =>
-      customersApi.update(id, data),
+    // Khoá tài khoản đi đường riêng vì API không nhận trạng thái trong phần sửa hồ sơ.
+    mutationFn: async ({ customer, data }: { customer: Customer; data: UpdateCustomerFormData }) => {
+      const { isActive, fullName, phoneNumber } = data;
+      const saved = await customersApi.update(customer.id, { fullName, phoneNumber });
+      return isActive === undefined || isActive === customer.isActive ? saved : customersApi.setStatus(customer.id, isActive);
+    },
     onSuccess: () => {
       toast.success("Đã lưu khách hàng");
       queryClient.invalidateQueries({ queryKey: ["customers"] });

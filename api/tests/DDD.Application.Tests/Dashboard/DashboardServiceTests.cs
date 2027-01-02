@@ -67,7 +67,7 @@ public class DashboardServiceTests
         });
         _dashboard.GetTopCategoriesAsync(Arg.Any<int>()).Returns(new[]
         {
-            new TopCategoryRow(categoryId, "Ăn uống", 12)
+            new TopCategoryRow(categoryId, "Ăn uống", "restaurant", 12)
         });
 
         var stats = await CreateService().GetStatsAsync();
@@ -82,6 +82,7 @@ public class DashboardServiceTests
         var category = Assert.Single(stats.TopCategories);
         Assert.Equal(categoryId, category.Id);
         Assert.Equal("Ăn uống", category.Name);
+        Assert.Equal("restaurant", category.Icon);
         Assert.Equal(12, category.TransactionCount);
     }
 

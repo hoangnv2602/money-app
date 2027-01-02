@@ -69,7 +69,7 @@ export function CustomersPage() {
   const handleSubmit = (data: CreateCustomerFormData | UpdateCustomerFormData) => {
     if (editingCustomer) {
       updateCustomer.mutate(
-        { id: editingCustomer.id, data: data as UpdateCustomerFormData },
+        { customer: editingCustomer, data: data as UpdateCustomerFormData },
         { onSuccess: () => setIsDialogOpen(false) }
       )
     } else {

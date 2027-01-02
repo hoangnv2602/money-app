@@ -1,4 +1,4 @@
-// Sinh hình icon danh mục cho app và web từ category-icons.mjs: node icons/build.mjs
+// Sinh hình icon danh mục cho app, web và trang quản trị từ category-icons.mjs: node icons/build.mjs
 import { writeFileSync } from "node:fs"
 import { aliases, colors, groups, hidden } from "./category-icons.mjs"
 import { rules } from "./icon-rules.mjs"
@@ -67,9 +67,7 @@ ${rules.map(([icon, phrases]) => `  ('${icon}', [${phrases.map((p) => `'${p}'`).
 ];
 `,
 )
-writeFileSync(
-  new URL("web-app/src/modules/categories/categoryIconSet.ts", root),
-  `// ${note}
+const webSet = `// ${note}
 
 /** \`width\` bằng 0 là tô đặc, còn lại là độ dày nét. */
 export type CategoryIconArt = { color: string; layers: { color: string; width: number; d: string }[] }
@@ -81,6 +79,6 @@ export const categoryIconArt: Record<string, CategoryIconArt> = ${JSON.stringify
 export const categoryIconGroups = ${JSON.stringify(names, null, 2)}
 
 export const categoryIconRules: [icon: string, phrases: string[]][] = ${JSON.stringify(rules, null, 2)}
-`,
-)
+`
+for (const web of ["web-app", "web-admin-module"]) writeFileSync(new URL(`${web}/src/modules/categories/categoryIconSet.ts`, root), webSet)
 console.log(`${Object.keys(icons).length} icon, ${Object.values(names).flat().length} icon cho chọn`)

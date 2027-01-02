@@ -9,6 +9,7 @@ export interface RecentSubscription {
 export interface TopCategory {
   id: string;
   name: string;
+  icon: string;
   /** Số giao dịch thuộc danh mục — category gắn với giao dịch, không gắn với sổ. */
   transactionCount: number;
 }

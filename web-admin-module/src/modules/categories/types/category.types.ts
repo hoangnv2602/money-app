@@ -1,10 +1,14 @@
+/** Khớp `CategoryDto` bên api/. */
 export interface Category {
   id: string;
+  isSystem: boolean;
   name: string;
-  description?: string;
-  icon?: string;
-  transactionType?: number;
-  parentId?: string;
-  isActive?: boolean;
-  createdAt: string;
+  icon: string;
+  color: string;
+  categoryGroupId: string;
+  categoryGroupName?: string;
+  parentCategoryId?: string;
+  parentCategoryName?: string;
+  transactionType: number;
+  isActive: boolean;
 }

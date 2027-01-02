@@ -3,8 +3,8 @@ import { z } from "zod";
 export const createCustomerSchema = z.object({
   fullName: z.string().min(1, "Chưa nhập họ tên"),
   email: z.string().email("Email không hợp lệ"),
+  password: z.string().min(6, "Mật khẩu phải có ít nhất 6 ký tự"),
   phoneNumber: z.string().optional(),
-  isActive: z.boolean().default(true),
 });
 
 export const updateCustomerSchema = z.object({

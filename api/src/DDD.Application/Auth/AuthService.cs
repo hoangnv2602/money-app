@@ -76,6 +76,7 @@ public class AuthService : IAuthService
             var isValid = _passwordHasher.Verify(password, admin.PasswordHash);
             if (!isValid)
                 throw new InvalidCredentialsException();
+            EnsureNotLocked(admin.IsActive);
 
             admin.LastLoginAt = DateTime.UtcNow;
             await _adminRepository.UpdateAsync(admin);
@@ -112,6 +113,7 @@ public class AuthService : IAuthService
         var customerValid = _passwordHasher.Verify(password, customer.PasswordHash);
         if (!customerValid)
             throw new InvalidCredentialsException();
+        EnsureNotLocked(customer.IsActive);
 
         // Ghi nhận thiết bị trước khi cấp token: hết hạn mức thì phải là đăng nhập thất
         // bại, không phải cấp token rồi mới báo lỗi.
@@ -450,6 +452,13 @@ public class AuthService : IAuthService
         };
     }
 
+    /// <summary>Gọi sau khi mật khẩu đã đúng, không thì ai cũng dò được tài khoản nào đang bị khoá.</summary>
+    private static void EnsureNotLocked(bool isActive)
+    {
+        if (!isActive)
+            throw new ForbiddenAccessException(Lang.Pick("Tài khoản đã bị khoá.", "This account has been locked."));
+    }
+
     public async Task<LoginResponse> RefreshTokenAsync(string refreshToken)
     {
         var token = await _refreshTokenRepository.GetByTokenHashAsync(HashToken(refreshToken));
@@ -462,6 +471,10 @@ public class AuthService : IAuthService
             ?? throw new InvalidCredentialsException(Lang.Pick(
                 "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.",
                 "Your session has expired. Please log in again."));
+
+        // 401 chứ không phải 403: client coi 401 lúc làm mới phiên là phải đăng nhập lại.
+        if (!customer.IsActive)
+            throw new InvalidCredentialsException(Lang.Pick("Tài khoản đã bị khoá.", "This account has been locked."));
 
         // Rotate: the presented token is burned and replaced.
         token.RevokedAt = DateTime.UtcNow;

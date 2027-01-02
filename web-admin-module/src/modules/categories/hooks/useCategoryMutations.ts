@@ -3,12 +3,16 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { categoriesApi } from "@/modules/categories/api";
+import { iconColor } from "@/modules/categories/categoryLook";
+import type { CategoryFormData } from "@/modules/categories/schemas";
+
+const NO_PARENT = "00000000-0000-0000-0000-000000000000";
 
 export function useCreateCategory() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: { name: string; description?: string; transactionType?: number; parentId?: string }) =>
-      categoriesApi.create(data),
+    mutationFn: ({ name, icon, transactionType, categoryGroupId, parentCategoryId }: CategoryFormData) =>
+      categoriesApi.create({ name, icon, transactionType, categoryGroupId, color: iconColor(icon), parentCategoryId: parentCategoryId || null }),
     onSuccess: () => {
       toast.success("Đã tạo danh mục");
       queryClient.invalidateQueries({ queryKey: ["categories"] });
@@ -22,8 +26,9 @@ export function useCreateCategory() {
 export function useUpdateCategory() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: { name?: string; description?: string; isActive?: boolean } }) =>
-      categoriesApi.update(id, data),
+    mutationFn: ({ id, data: { name, icon, isActive, parentCategoryId } }: { id: string; data: CategoryFormData }) =>
+      // API hiểu null là giữ nguyên, nên bỏ cha phải gửi id toàn số 0.
+      categoriesApi.update(id, { name, icon, isActive, color: iconColor(icon), parentCategoryId: parentCategoryId || NO_PARENT }),
     onSuccess: () => {
       toast.success("Đã lưu danh mục");
       queryClient.invalidateQueries({ queryKey: ["categories"] });

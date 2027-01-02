@@ -63,6 +63,11 @@ public class CustomerController : ControllerBase
         }
     }
 
+    [HttpPut("{id:guid}/status")]
+    [RequirePermission(PermissionDefinitions.Customers.Update)]
+    public async Task<ActionResult<CustomerDto>> SetStatus(Guid id, [FromBody] SetCustomerStatusRequest request) =>
+        Ok(await _customerService.SetActiveAsync(id, request.IsActive));
+
     [HttpDelete("{id:guid}")]
     [RequirePermission(PermissionDefinitions.Customers.Delete)]
     public async Task<IActionResult> Delete(Guid id)

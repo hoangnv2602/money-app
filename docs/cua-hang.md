@@ -1,0 +1,100 @@
+# Nộp lên App Store và Google Play
+
+Quy định tra ngày 02/01/2027, xem lại ngay trước khi nộp.
+
+## Mở tài khoản
+
+Nên mở cả hai dưới tên **công ty**. Apple muốn app quản lý tiền và dịch vụ tài chính do pháp nhân nộp, nộp bằng tên cá nhân dễ bị từ chối.
+Google bắt tài khoản cá nhân mới phải có 12 người thử liên tục 14 ngày trước khi phát hành; trang đó chỉ nói về tài khoản cá nhân.
+
+| | Apple Developer | Google Play Console |
+|---|---|---|
+| Cần | Mã D-U-N-S, website và email theo tên miền công ty, người có quyền ký thay công ty | Giấy tờ công ty, Google hỏi trong lúc đăng ký |
+| Phí | 99 USD mỗi năm | Xem ở trang đăng ký |
+| Đăng ký | <https://developer.apple.com/programs/enroll/> | <https://play.google.com/console/signup> |
+
+## Có tài khoản Apple rồi thì làm
+
+1. Đổi Team trong Xcode sang đội mới ở cả `Runner` và `MonthWidgetExtension`, giữ nguyên App Group `group.com.supperapp.moneyApp`.
+2. Bật Push Notifications cho `Runner`, tạo khoá APNs và đưa lên Firebase.
+3. Build bằng lệnh ở `docs/phat-hanh.md` với `flutter build ipa`, rồi tải lên.
+
+Nút đăng nhập Google đang ẩn trên iPhone: muốn bật thì phải thêm Sign in with Apple (quy định 4.8).
+
+## Nội dung trang app
+
+**Tên:** Chi Gọn
+
+**Câu phụ (tối đa 30 ký tự):** Ghi chép thu chi mỗi ngày / Simple expense tracker
+
+**Mô tả ngắn cho Google (tối đa 80 ký tự):** Ghi thu chi trong vài giây, biết tiền đi đâu, kể cả khi mất mạng. /
+Log spending in seconds and see where your money goes, even offline.
+
+**Mô tả, tiếng Việt:**
+
+> Gõ "cà phê 35k hôm qua" là xong một khoản chi. Chi Gọn tự nhận ra số tiền, ngày và danh mục.
+>
+> • Nhiều ví, nhiều loại tiền: tiền mặt, ngân hàng, thẻ tín dụng, tiết kiệm
+> • Ngân sách theo danh mục, báo khi sắp vượt
+> • Báo cáo theo tuần, tháng, năm
+> • Hoá đơn, khoản định kỳ và nhắc nhở
+> • Sổ nợ: ai nợ ai, còn bao nhiêu
+> • Dùng chung ví với gia đình, mỗi khoản đều ghi rõ ai ghi
+> • Ghi được khi mất mạng, có mạng lại thì tự đồng bộ
+> • Nhập từ Excel, CSV và file xuất của app khác; xuất ra bất cứ lúc nào
+> • Khoá app bằng mã PIN, vân tay hoặc khuôn mặt
+>
+> Không quảng cáo, không bán dữ liệu. Bạn xoá tài khoản và toàn bộ dữ liệu ngay trong app.
+
+**Mô tả, tiếng Anh:**
+
+> Type "coffee $4.50 yesterday" and you're done. Chi Gọn picks out the amount, date and category for you.
+>
+> • Multiple wallets and currencies: cash, bank, credit cards, savings
+> • Budgets by category, with a warning before you go over
+> • Weekly, monthly and yearly reports
+> • Bills, recurring transactions and reminders
+> • Debt book: who owes whom, and how much is left
+> • Share a wallet with family and see who added each entry
+> • Works offline and syncs when you're back online
+> • Import from Excel, CSV or another app's export, and export any time
+> • Lock the app with a PIN, fingerprint or face
+>
+> No ads, and we don't sell your data. Delete your account and all its data right in the app.
+
+**Từ khoá cho Apple (tối đa 100 ký tự):** `expense,budget,money,spending,tracker,bills,debt,wallet,savings,finance,thu chi,chi tiêu`
+
+**Nhóm:** Tài chính / Finance
+
+## Ảnh chụp
+
+- iPhone: bắt buộc 1179×2556 hoặc 1206×2622. Thêm cỡ 6,9 inch, hoặc 1284×2778 nếu không có. JPEG hay PNG không có nền trong suốt, tối đa 10 ảnh mỗi cỡ.
+- iPad: không cần, bản đầu chỉ cho iPhone.
+- Chụp bằng tài khoản demo, đừng dùng dữ liệu thật.
+
+## Khai báo dữ liệu
+
+Phải khớp `web-app/src/modules/legal/privacy.ts` và `money_app/ios/Runner/PrivacyInfo.xcprivacy`. Tất cả đều gắn với danh tính người dùng, dùng cho
+chức năng của app, không dùng để theo dõi, không bán.
+
+| Dữ liệu | Apple | Google |
+|---|---|---|
+| Email, tên, số điện thoại | Contact Info | Personal info |
+| Ví, giao dịch, sổ nợ | Other Financial Info | Other financial info |
+| Gói đã mua | Purchase History | Purchase history |
+| Ảnh hoá đơn | Photos or Videos | Photos |
+| Ghi chú | Other User Content | Other user-generated content |
+| Mã tài khoản, mã thiết bị | User ID, Device ID | User IDs, Device or other IDs |
+
+Khi bật trợ lý AI, ảnh hoá đơn và số liệu được gửi cho Anthropic sau khi người dùng đồng ý trong app; phải nói rõ ở cả hai cửa hàng.
+
+Google còn bắt mọi app khai Financial features. App chỉ ghi chép, không cho vay, không giữ hay chuyển tiền. Tới phần quyền đọc thông báo thì giải thích:
+người dùng tự bật, app chỉ đọc tin của ngân hàng ngay trên máy, bỏ qua tin có mã OTP và không gửi lên server. Yêu cầu riêng của Google cho quyền này **chưa tra được**.
+
+## Ghi chú cho người duyệt
+
+> Personal expense tracker. The app only keeps records: it doesn't hold, move or lend money, and it isn't connected to any payment.
+> Sign in with the demo account provided; it already has sample data. New accounts need a 6-digit code sent by email.
+> Account deletion: Account tab > Manage account > Delete account.
+
+Phải tạo một tài khoản demo riêng trên server thật, mật khẩu không trùng tài khoản demo ở máy vì mật khẩu đó đang công khai trong repo.

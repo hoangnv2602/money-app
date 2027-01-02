@@ -1,0 +1,102 @@
+# Hướng dẫn: docs/trien-khai.md
+name: chigon
+
+x-api: &api
+  image: chigon-api
+  environment: &api-env
+    ConnectionStrings__DefaultConnection: Host=db;Database=supperapp;Username=supperapp;Password=${DB_PASSWORD:?}
+    JWT__Secret: ${JWT_SECRET:?}
+    JWT__ResetPasswordUrl: ${ADMIN_URL:?}/reset-password
+    JWT__CustomerResetPasswordUrl: ${WEB_URL:?}/reset-password
+    Cors__AllowedOrigins__0: ${ADMIN_URL:?}
+    Cors__AllowedOrigins__1: ${WEB_URL:?}
+    Email__SmtpHost: ${SMTP_HOST:?}
+    Email__SmtpPort: ${SMTP_PORT:-587}
+    Email__Username: ${SMTP_USERNAME:-}
+    Email__Password: ${SMTP_PASSWORD:-}
+    Email__UseSsl: ${SMTP_USE_SSL:-true}
+    Email__FromAddress: ${SMTP_FROM:?}
+    Firebase__ServiceAccountJson: ${FIREBASE_SERVICE_ACCOUNT_JSON:-}
+    Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+    Ai__ApiKey: ${AI_API_KEY:-}
+    # Lấy địa chỉ thật của khách từ Caddy; thiếu dòng này thì phần chặn dò mật khẩu coi mọi người là một máy.
+    ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+  logging: &logging
+    driver: json-file
+    options: { max-size: 20m, max-file: "5" }
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: supperapp
+      POSTGRES_USER: supperapp
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: pg_isready -U supperapp -d supperapp
+      interval: 5s
+      retries: 20
+    logging: *logging
+
+  # Chạy xong thì thoát. API chỉ lên khi cập nhật database thành công.
+  migrate:
+    <<: *api
+    build: ../api
+    entrypoint: [dotnet, /migrator/DDD.DbMigrator.dll]
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *api
+    build: ../api
+    restart: unless-stopped
+    volumes: [photos:/photos]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build:
+      context: ../web-app
+      dockerfile: ../deploy/web.Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${API_URL:?}
+        NEXT_PUBLIC_COMPANY_NAME: ${COMPANY_NAME:-}
+        NEXT_PUBLIC_COMPANY_ADDRESS: ${COMPANY_ADDRESS:-}
+        NEXT_PUBLIC_CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+        NEXT_PUBLIC_FIREBASE_API_KEY: ${FIREBASE_WEB_API_KEY:-}
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
+        NEXT_PUBLIC_FIREBASE_SENDER_ID: ${FIREBASE_SENDER_ID:-}
+        NEXT_PUBLIC_FIREBASE_APP_ID: ${FIREBASE_WEB_APP_ID:-}
+        NEXT_PUBLIC_FIREBASE_VAPID_KEY: ${FIREBASE_VAPID_KEY:-}
+    restart: unless-stopped
+    logging: *logging
+
+  admin:
+    build:
+      context: ../web-admin-module
+      dockerfile: ../deploy/web.Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${API_URL:?}
+    restart: unless-stopped
+    logging: *logging
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["${HTTP_PORT:-80}:80", "${HTTPS_PORT:-443}:443"]
+    environment:
+      API_HOST: ${API_URL:?}
+      WEB_HOST: ${WEB_URL:?}
+      ADMIN_HOST: ${ADMIN_URL:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on: [api, web, admin]
+    logging: *logging
+
+volumes:
+  db:
+  photos:
+  caddy:

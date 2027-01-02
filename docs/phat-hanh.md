@@ -1,5 +1,7 @@
 # Phát hành
 
+Đưa server lên mạng: `docs/trien-khai.md`. Nội dung và khai báo để nộp cửa hàng: `docs/cua-hang.md`.
+
 ## Biến phải đặt lúc build
 
 | Dự án | Biến | Thiếu thì sao |

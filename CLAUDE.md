@@ -146,7 +146,7 @@ trang `/payments`; không chọn ngân hàng trong danh sách thì khách chỉ 
 
 `web-app/src/modules/legal/` là lời hứa với người dùng: thêm loại dữ liệu thu thập, nơi nhận dữ liệu hay đổi cách xoá thì sửa ở đó cùng
 lúc. Chỉ có tiếng Việt và tiếng Anh, không đi qua `i18n/`. App mở trang này nên trong đó cũng không được nhắc mua trên web. Biến lúc build và
-khoá ký Android: `docs/phat-hanh.md`.
+khoá ký Android: `docs/phat-hanh.md`. Đưa server lên mạng (`deploy/`): `docs/trien-khai.md`. Nộp cửa hàng: `docs/cua-hang.md`.
 
 ## Trợ lý AI và giao dịch từ ngân hàng
 

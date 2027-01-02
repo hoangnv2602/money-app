@@ -13,8 +13,8 @@ export function NotificationBell() {
     <Link href="/notifications" aria-label={label} className="relative inline-flex h-10 items-center rounded-xl bg-track px-3 transition hover:brightness-95">
       <Bell className="size-4" />
       {unread > 0 && (
-        <span aria-hidden className="absolute -end-1 -top-1 min-w-4 rounded-full bg-expense px-1 text-center text-[10px] leading-4 font-bold text-white">
-          {unread > 99 ? "99+" : unread}
+        <span aria-hidden className="absolute -end-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-expense px-1 text-[11px] leading-none font-bold text-white ring-2 ring-card">
+          {unread > 9 ? "9+" : unread}
         </span>
       )}
     </Link>

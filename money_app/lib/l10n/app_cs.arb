@@ -998,5 +998,7 @@
   "perkWallets": "Peněženky",
   "perkDevices": "Zařízení",
   "perkCategories": "Vlastní kategorie výdajů",
-  "perkAi": "Skenování účtenek a asistent AI"
+  "perkAi": "Skenování účtenek a asistent AI",
+  "upgradeToPremium": "Přejít na Premium",
+  "premiumPlan": "Tarif Premium"
 }

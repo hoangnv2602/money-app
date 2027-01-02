@@ -3581,4 +3581,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get perkAi => '영수증 스캔과 AI 도우미';
+
+  @override
+  String get upgradeToPremium => 'Premium으로 업그레이드';
+
+  @override
+  String get premiumPlan => 'Premium 요금제';
 }

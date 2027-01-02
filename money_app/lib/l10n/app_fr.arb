@@ -998,5 +998,7 @@
   "perkWallets": "Portefeuilles",
   "perkDevices": "Appareils",
   "perkCategories": "Créez vos propres catégories de dépenses",
-  "perkAi": "Numérisation de reçus et assistant IA"
+  "perkAi": "Numérisation de reçus et assistant IA",
+  "upgradeToPremium": "Passer à Premium",
+  "premiumPlan": "Offre Premium"
 }

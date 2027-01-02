@@ -3772,4 +3772,10 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get perkAi => 'Skenovanie bločkov a asistent AI';
+
+  @override
+  String get upgradeToPremium => 'Prejsť na Premium';
+
+  @override
+  String get premiumPlan => 'Plán Premium';
 }

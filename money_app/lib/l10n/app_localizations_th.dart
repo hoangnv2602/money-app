@@ -3632,4 +3632,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get perkAi => 'สแกนใบเสร็จและผู้ช่วย AI';
+
+  @override
+  String get upgradeToPremium => 'อัปเกรดเป็น Premium';
+
+  @override
+  String get premiumPlan => 'แพ็กเกจ Premium';
 }

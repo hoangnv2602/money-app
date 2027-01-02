@@ -998,5 +998,7 @@
   "perkWallets": "Πορτοφόλια",
   "perkDevices": "Συσκευές",
   "perkCategories": "Δημιούργησε δικές σου κατηγορίες εξόδων",
-  "perkAi": "Σάρωση αποδείξεων και βοηθός AI"
+  "perkAi": "Σάρωση αποδείξεων και βοηθός AI",
+  "upgradeToPremium": "Αναβάθμιση σε Premium",
+  "premiumPlan": "Πρόγραμμα Premium"
 }

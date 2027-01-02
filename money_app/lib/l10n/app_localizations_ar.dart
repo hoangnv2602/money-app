@@ -3821,4 +3821,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get perkAi => 'مسح الإيصالات والمساعد الذكي';
+
+  @override
+  String get upgradeToPremium => 'الترقية إلى Premium';
+
+  @override
+  String get premiumPlan => 'باقة Premium';
 }

@@ -3703,4 +3703,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get perkAi => 'Kvittoskanning och AI-assistent';
+
+  @override
+  String get upgradeToPremium => 'Uppgradera till Premium';
+
+  @override
+  String get premiumPlan => 'Premium-abonnemang';
 }

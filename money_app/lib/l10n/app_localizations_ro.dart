@@ -3743,4 +3743,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get perkAi => 'Scanarea bonurilor și asistent AI';
+
+  @override
+  String get upgradeToPremium => 'Treci la Premium';
+
+  @override
+  String get premiumPlan => 'Plan Premium';
 }

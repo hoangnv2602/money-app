@@ -998,5 +998,7 @@
   "perkWallets": "Portfele",
   "perkDevices": "Urządzenia",
   "perkCategories": "Własne kategorie wydatków",
-  "perkAi": "Skanowanie paragonów i asystent AI"
+  "perkAi": "Skanowanie paragonów i asystent AI",
+  "upgradeToPremium": "Przejdź na Premium",
+  "premiumPlan": "Plan Premium"
 }

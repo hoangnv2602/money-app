@@ -6156,6 +6156,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Quét hoá đơn và trợ lý AI'**
   String get perkAi;
+
+  /// No description provided for @upgradeToPremium.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nâng cấp Premium'**
+  String get upgradeToPremium;
+
+  /// No description provided for @premiumPlan.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gói Premium'**
+  String get premiumPlan;
 }
 
 class _AppLocalizationsDelegate

@@ -3766,4 +3766,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get perkAi => 'Сканування чеків і ШІ-помічник';
+
+  @override
+  String get upgradeToPremium => 'Перейти на Premium';
+
+  @override
+  String get premiumPlan => 'Тариф Premium';
 }

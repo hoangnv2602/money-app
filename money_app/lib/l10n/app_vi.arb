@@ -1340,5 +1340,7 @@
   "perkWallets": "Ví",
   "perkDevices": "Thiết bị",
   "perkCategories": "Tự tạo danh mục chi",
-  "perkAi": "Quét hoá đơn và trợ lý AI"
+  "perkAi": "Quét hoá đơn và trợ lý AI",
+  "upgradeToPremium": "Nâng cấp Premium",
+  "premiumPlan": "Gói Premium"
 }

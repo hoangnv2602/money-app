@@ -998,5 +998,7 @@
   "perkWallets": "Wallets",
   "perkDevices": "Geräte",
   "perkCategories": "Eigene Ausgabenkategorien erstellen",
-  "perkAi": "Belegscan und KI-Assistent"
+  "perkAi": "Belegscan und KI-Assistent",
+  "upgradeToPremium": "Auf Premium upgraden",
+  "premiumPlan": "Premium-Tarif"
 }

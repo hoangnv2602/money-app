@@ -3724,4 +3724,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get perkAi => 'Belegscan und KI-Assistent';
+
+  @override
+  String get upgradeToPremium => 'Auf Premium upgraden';
+
+  @override
+  String get premiumPlan => 'Premium-Tarif';
 }

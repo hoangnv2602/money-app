@@ -998,5 +998,7 @@
   "perkWallets": "Carteres",
   "perkDevices": "Dispositius",
   "perkCategories": "Crea les teves categories de despesa",
-  "perkAi": "Escaneig de tiquets i assistent d'IA"
+  "perkAi": "Escaneig de tiquets i assistent d'IA",
+  "upgradeToPremium": "Passa a Premium",
+  "premiumPlan": "Pla Premium"
 }

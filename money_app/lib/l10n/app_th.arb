@@ -998,5 +998,7 @@
   "perkWallets": "กระเป๋า",
   "perkDevices": "อุปกรณ์",
   "perkCategories": "สร้างหมวดหมู่รายจ่ายของคุณเอง",
-  "perkAi": "สแกนใบเสร็จและผู้ช่วย AI"
+  "perkAi": "สแกนใบเสร็จและผู้ช่วย AI",
+  "upgradeToPremium": "อัปเกรดเป็น Premium",
+  "premiumPlan": "แพ็กเกจ Premium"
 }

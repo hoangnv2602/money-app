@@ -998,5 +998,7 @@
   "perkWallets": "錢包",
   "perkDevices": "裝置",
   "perkCategories": "建立自己的支出類別",
-  "perkAi": "收據掃描和 AI 助理"
+  "perkAi": "收據掃描和 AI 助理",
+  "upgradeToPremium": "升級到 Premium",
+  "premiumPlan": "Premium 方案"
 }

@@ -998,5 +998,7 @@
   "perkWallets": "ארנקים",
   "perkDevices": "מכשירים",
   "perkCategories": "יצירת קטגוריות הוצאה משלך",
-  "perkAi": "סריקת קבלות ועוזר AI"
+  "perkAi": "סריקת קבלות ועוזר AI",
+  "upgradeToPremium": "שדרוג ל-Premium",
+  "premiumPlan": "תוכנית Premium"
 }

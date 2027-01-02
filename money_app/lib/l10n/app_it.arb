@@ -998,5 +998,7 @@
   "perkWallets": "Portafogli",
   "perkDevices": "Dispositivi",
   "perkCategories": "Crea le tue categorie di spesa",
-  "perkAi": "Scansione scontrini e assistente IA"
+  "perkAi": "Scansione scontrini e assistente IA",
+  "upgradeToPremium": "Passa a Premium",
+  "premiumPlan": "Piano Premium"
 }

@@ -998,5 +998,7 @@
   "perkWallets": "Кошельки",
   "perkDevices": "Устройства",
   "perkCategories": "Свои категории расходов",
-  "perkAi": "Сканирование чеков и ИИ-помощник"
+  "perkAi": "Сканирование чеков и ИИ-помощник",
+  "upgradeToPremium": "Перейти на Premium",
+  "premiumPlan": "Тариф Premium"
 }

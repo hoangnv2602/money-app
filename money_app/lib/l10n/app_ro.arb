@@ -998,5 +998,7 @@
   "perkWallets": "Portofele",
   "perkDevices": "Dispozitive",
   "perkCategories": "Creează-ți propriile categorii de cheltuieli",
-  "perkAi": "Scanarea bonurilor și asistent AI"
+  "perkAi": "Scanarea bonurilor și asistent AI",
+  "upgradeToPremium": "Treci la Premium",
+  "premiumPlan": "Plan Premium"
 }

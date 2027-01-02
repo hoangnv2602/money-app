@@ -3708,4 +3708,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get perkAi => 'Nyugtaszkennelés és AI-asszisztens';
+
+  @override
+  String get upgradeToPremium => 'Váltás Premiumra';
+
+  @override
+  String get premiumPlan => 'Premium csomag';
 }

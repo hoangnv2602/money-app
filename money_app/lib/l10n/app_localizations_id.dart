@@ -3675,4 +3675,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get perkAi => 'Pemindaian struk dan asisten AI';
+
+  @override
+  String get upgradeToPremium => 'Tingkatkan ke Premium';
+
+  @override
+  String get premiumPlan => 'Paket Premium';
 }

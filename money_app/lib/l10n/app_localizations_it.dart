@@ -3712,4 +3712,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get perkAi => 'Scansione scontrini e assistente IA';
+
+  @override
+  String get upgradeToPremium => 'Passa a Premium';
+
+  @override
+  String get premiumPlan => 'Piano Premium';
 }

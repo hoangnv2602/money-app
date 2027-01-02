@@ -998,5 +998,7 @@
   "perkWallets": "Plånböcker",
   "perkDevices": "Enheter",
   "perkCategories": "Skapa egna utgiftskategorier",
-  "perkAi": "Kvittoskanning och AI-assistent"
+  "perkAi": "Kvittoskanning och AI-assistent",
+  "upgradeToPremium": "Uppgradera till Premium",
+  "premiumPlan": "Premium-abonnemang"
 }

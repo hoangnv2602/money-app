@@ -3769,4 +3769,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get perkAi => 'Сканирование чеков и ИИ-помощник';
+
+  @override
+  String get upgradeToPremium => 'Перейти на Premium';
+
+  @override
+  String get premiumPlan => 'Тариф Premium';
 }

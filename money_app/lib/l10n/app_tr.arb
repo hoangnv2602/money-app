@@ -998,5 +998,7 @@
   "perkWallets": "Cüzdanlar",
   "perkDevices": "Cihazlar",
   "perkCategories": "Kendi gider kategorilerinizi oluşturun",
-  "perkAi": "Fiş tarama ve yapay zeka asistanı"
+  "perkAi": "Fiş tarama ve yapay zeka asistanı",
+  "upgradeToPremium": "Premium'a geç",
+  "premiumPlan": "Premium plan"
 }

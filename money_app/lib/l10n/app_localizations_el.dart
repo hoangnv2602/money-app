@@ -3724,4 +3724,10 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get perkAi => 'Σάρωση αποδείξεων και βοηθός AI';
+
+  @override
+  String get upgradeToPremium => 'Αναβάθμιση σε Premium';
+
+  @override
+  String get premiumPlan => 'Πρόγραμμα Premium';
 }

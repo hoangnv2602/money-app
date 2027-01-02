@@ -3716,4 +3716,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get perkAi => 'Bonnen scannen en AI-assistent';
+
+  @override
+  String get upgradeToPremium => 'Upgraden naar Premium';
+
+  @override
+  String get premiumPlan => 'Premium-abonnement';
 }

@@ -998,5 +998,7 @@
   "perkWallets": "Dompet",
   "perkDevices": "Perangkat",
   "perkCategories": "Buat kategori pengeluaran sendiri",
-  "perkAi": "Pemindaian struk dan asisten AI"
+  "perkAi": "Pemindaian struk dan asisten AI",
+  "upgradeToPremium": "Tingkatkan ke Premium",
+  "premiumPlan": "Paket Premium"
 }

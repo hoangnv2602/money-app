@@ -998,5 +998,7 @@
   "perkWallets": "Billeteras",
   "perkDevices": "Dispositivos",
   "perkCategories": "Crea tus propias categorías de gastos",
-  "perkAi": "Escaneo de recibos y asistente de IA"
+  "perkAi": "Escaneo de recibos y asistente de IA",
+  "upgradeToPremium": "Mejorar a Premium",
+  "premiumPlan": "Plan Premium"
 }

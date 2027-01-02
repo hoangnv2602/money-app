@@ -3702,4 +3702,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get perkAi => 'סריקת קבלות ועוזר AI';
+
+  @override
+  String get upgradeToPremium => 'שדרוג ל-Premium';
+
+  @override
+  String get premiumPlan => 'תוכנית Premium';
 }

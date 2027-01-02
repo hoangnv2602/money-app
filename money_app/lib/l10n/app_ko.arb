@@ -998,5 +998,7 @@
   "perkWallets": "지갑",
   "perkDevices": "기기",
   "perkCategories": "나만의 지출 카테고리 만들기",
-  "perkAi": "영수증 스캔과 AI 도우미"
+  "perkAi": "영수증 스캔과 AI 도우미",
+  "upgradeToPremium": "Premium으로 업그레이드",
+  "premiumPlan": "Premium 요금제"
 }

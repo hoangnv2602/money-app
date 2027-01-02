@@ -3482,4 +3482,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get perkAi => 'Quét hoá đơn và trợ lý AI';
+
+  @override
+  String get upgradeToPremium => 'Nâng cấp Premium';
+
+  @override
+  String get premiumPlan => 'Gói Premium';
 }

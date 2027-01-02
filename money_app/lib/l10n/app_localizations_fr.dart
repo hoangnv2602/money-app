@@ -3728,4 +3728,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get perkAi => 'Numérisation de reçus et assistant IA';
+
+  @override
+  String get upgradeToPremium => 'Passer à Premium';
+
+  @override
+  String get premiumPlan => 'Offre Premium';
 }

@@ -998,5 +998,7 @@
   "perkWallets": "Портфейли",
   "perkDevices": "Устройства",
   "perkCategories": "Собствени категории за разходи",
-  "perkAi": "Сканиране на касови бележки и AI асистент"
+  "perkAi": "Сканиране на касови бележки и AI асистент",
+  "upgradeToPremium": "Надграждане до Premium",
+  "premiumPlan": "План Premium"
 }

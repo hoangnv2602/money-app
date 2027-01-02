@@ -1131,5 +1131,7 @@
   "perkWallets": "Wallets",
   "perkDevices": "Devices",
   "perkCategories": "Create your own expense categories",
-  "perkAi": "Receipt scanning and AI assistant"
+  "perkAi": "Receipt scanning and AI assistant",
+  "upgradeToPremium": "Upgrade to Premium",
+  "premiumPlan": "Premium plan"
 }

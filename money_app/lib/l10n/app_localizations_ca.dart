@@ -3718,4 +3718,10 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get perkAi => 'Escaneig de tiquets i assistent d\'IA';
+
+  @override
+  String get upgradeToPremium => 'Passa a Premium';
+
+  @override
+  String get premiumPlan => 'Pla Premium';
 }

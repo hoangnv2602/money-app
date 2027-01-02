@@ -998,5 +998,7 @@
   "perkWallets": "Portemonnees",
   "perkDevices": "Apparaten",
   "perkCategories": "Je eigen uitgavencategorieën maken",
-  "perkAi": "Bonnen scannen en AI-assistent"
+  "perkAi": "Bonnen scannen en AI-assistent",
+  "upgradeToPremium": "Upgraden naar Premium",
+  "premiumPlan": "Premium-abonnement"
 }

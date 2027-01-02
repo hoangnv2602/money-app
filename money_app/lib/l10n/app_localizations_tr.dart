@@ -3692,4 +3692,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get perkAi => 'Fiş tarama ve yapay zeka asistanı';
+
+  @override
+  String get upgradeToPremium => 'Premium\'a geç';
+
+  @override
+  String get premiumPlan => 'Premium plan';
 }

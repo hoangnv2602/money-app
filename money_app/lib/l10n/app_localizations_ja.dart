@@ -3577,4 +3577,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get perkAi => 'レシートの読み取りとAIアシスタント';
+
+  @override
+  String get upgradeToPremium => 'Premiumにアップグレード';
+
+  @override
+  String get premiumPlan => 'Premiumプラン';
 }

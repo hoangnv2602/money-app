@@ -3769,4 +3769,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get perkAi => 'Skenování účtenek a asistent AI';
+
+  @override
+  String get upgradeToPremium => 'Přejít na Premium';
+
+  @override
+  String get premiumPlan => 'Tarif Premium';
 }

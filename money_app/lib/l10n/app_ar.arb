@@ -998,5 +998,7 @@
   "perkWallets": "المحافظ",
   "perkDevices": "الأجهزة",
   "perkCategories": "إنشاء فئات المصروفات الخاصة بك",
-  "perkAi": "مسح الإيصالات والمساعد الذكي"
+  "perkAi": "مسح الإيصالات والمساعد الذكي",
+  "upgradeToPremium": "الترقية إلى Premium",
+  "premiumPlan": "باقة Premium"
 }

@@ -3717,4 +3717,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get perkAi => 'Escaneo de recibos y asistente de IA';
+
+  @override
+  String get upgradeToPremium => 'Mejorar a Premium';
+
+  @override
+  String get premiumPlan => 'Plan Premium';
 }

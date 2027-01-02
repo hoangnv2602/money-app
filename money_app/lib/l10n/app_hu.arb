@@ -998,5 +998,7 @@
   "perkWallets": "Tárcák",
   "perkDevices": "Eszközök",
   "perkCategories": "Saját kiadási kategóriák létrehozása",
-  "perkAi": "Nyugtaszkennelés és AI-asszisztens"
+  "perkAi": "Nyugtaszkennelés és AI-asszisztens",
+  "upgradeToPremium": "Váltás Premiumra",
+  "premiumPlan": "Premium csomag"
 }

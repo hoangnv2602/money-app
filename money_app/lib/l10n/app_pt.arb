@@ -998,5 +998,7 @@
   "perkWallets": "Carteiras",
   "perkDevices": "Dispositivos",
   "perkCategories": "Crie suas próprias categorias de despesa",
-  "perkAi": "Leitura de recibos e assistente de IA"
+  "perkAi": "Leitura de recibos e assistente de IA",
+  "upgradeToPremium": "Mudar para o Premium",
+  "premiumPlan": "Plano Premium"
 }

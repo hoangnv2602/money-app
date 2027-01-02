@@ -3700,4 +3700,10 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get perkAi => 'Сканиране на касови бележки и AI асистент';
+
+  @override
+  String get upgradeToPremium => 'Надграждане до Premium';
+
+  @override
+  String get premiumPlan => 'План Premium';
 }

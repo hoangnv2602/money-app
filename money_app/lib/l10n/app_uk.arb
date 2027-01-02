@@ -998,5 +998,7 @@
   "perkWallets": "Гаманці",
   "perkDevices": "Пристрої",
   "perkCategories": "Власні категорії витрат",
-  "perkAi": "Сканування чеків і ШІ-помічник"
+  "perkAi": "Сканування чеків і ШІ-помічник",
+  "upgradeToPremium": "Перейти на Premium",
+  "premiumPlan": "Тариф Premium"
 }

@@ -998,5 +998,7 @@
   "perkWallets": "钱包",
   "perkDevices": "设备",
   "perkCategories": "创建自己的支出分类",
-  "perkAi": "收据扫描和 AI 助手"
+  "perkAi": "收据扫描和 AI 助手",
+  "upgradeToPremium": "升级到 Premium",
+  "premiumPlan": "Premium 套餐"
 }

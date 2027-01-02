@@ -3774,4 +3774,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get perkAi => 'Skanowanie paragonów i asystent AI';
+
+  @override
+  String get upgradeToPremium => 'Przejdź na Premium';
+
+  @override
+  String get premiumPlan => 'Plan Premium';
 }

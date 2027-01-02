@@ -3544,6 +3544,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get perkAi => '收据扫描和 AI 助手';
+
+  @override
+  String get upgradeToPremium => '升级到 Premium';
+
+  @override
+  String get premiumPlan => 'Premium 套餐';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -7087,4 +7093,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get perkAi => '收據掃描和 AI 助理';
+
+  @override
+  String get upgradeToPremium => '升級到 Premium';
+
+  @override
+  String get premiumPlan => 'Premium 方案';
 }

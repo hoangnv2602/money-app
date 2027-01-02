@@ -3691,4 +3691,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get perkAi => 'Receipt scanning and AI assistant';
+
+  @override
+  String get upgradeToPremium => 'Upgrade to Premium';
+
+  @override
+  String get premiumPlan => 'Premium plan';
 }

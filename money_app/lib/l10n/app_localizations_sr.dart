@@ -3737,4 +3737,10 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get perkAi => 'Скенирање рачуна и AI асистент';
+
+  @override
+  String get upgradeToPremium => 'Пређи на Premium';
+
+  @override
+  String get premiumPlan => 'Premium пакет';
 }

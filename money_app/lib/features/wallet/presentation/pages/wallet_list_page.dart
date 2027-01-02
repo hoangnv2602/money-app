@@ -8,6 +8,7 @@ import '../../../app_lock/presentation/cubit/app_lock_cubit.dart';
 import '../../../app_lock/presentation/pages/app_lock_page.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
+import '../../../../core/routes/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
@@ -128,6 +129,7 @@ class _WalletListPageContent extends StatelessWidget {
               children: [
                 _buildProfileCard(context),
                 const SizedBox(height: 16),
+                _buildPlanRow(l10n),
                 ?_buildGoalCard(context, state),
                 BlocBuilder<AssistantStatusCubit, AssistantStatus>(
                   bloc: sl<AssistantStatusCubit>(),
@@ -393,6 +395,40 @@ class _WalletListPageContent extends StatelessWidget {
     );
   }
 
+  /// Lối vào màn gói. Nhãn dưới email cũng mở được nhưng trông không giống nút bấm.
+  Widget _buildPlanRow(AppLocalizations l10n) {
+    return BlocBuilder<SubscriptionCubit, SubscriptionState>(
+      builder: (context, state) {
+        final subscription = state is SubscriptionLoaded ? state.subscription : null;
+        final isPro = subscription?.isActive ?? false;
+        // Chưa biết gói thì đừng mời nâng cấp: người đang trả tiền sẽ thấy câu đó nháy lên.
+        final isFree = state is SubscriptionLoaded && !isPro;
+
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Material(
+            color: AppTheme.cardColor,
+            borderRadius: BorderRadius.circular(16),
+            clipBehavior: Clip.antiAlias,
+            child: _buildMenuItem(
+              icon: AppIcon.star,
+              label: isFree ? l10n.upgradeToPremium : l10n.premiumPlan,
+              detail: isPro
+                  ? l10n.expiresOn(AppDateFormat.date(subscription!.endDate.toLocal()))
+                  : null,
+              onTap: () => _openPlans(context),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _openPlans(BuildContext context) async {
+    await context.push(Routes.subscriptions);
+    if (context.mounted) await context.read<SubscriptionCubit>().loadSubscription();
+  }
+
   /// Huy hiệu hạng tài khoản. Trước đây luôn hiện "TÀI KHOẢN PREMIUM" bất kể thực tế.
   Widget _buildPlanBadge(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -412,7 +448,7 @@ class _WalletListPageContent extends StatelessWidget {
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: () => context.push('/subscriptions'),
+            onTap: () => _openPlans(context),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               child: Row(

@@ -998,5 +998,7 @@
   "perkWallets": "ウォレット",
   "perkDevices": "デバイス",
   "perkCategories": "自分の支出カテゴリを作成",
-  "perkAi": "レシートの読み取りとAIアシスタント"
+  "perkAi": "レシートの読み取りとAIアシスタント",
+  "upgradeToPremium": "Premiumにアップグレード",
+  "premiumPlan": "Premiumプラン"
 }

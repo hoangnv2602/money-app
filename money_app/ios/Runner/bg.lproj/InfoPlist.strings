@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "Снимайте касови бележки, за да ги прикачите към транзакциите.";
+"NSPhotoLibraryUsageDescription" = "Изберете снимки на касови бележки, за да ги прикачите към транзакциите.";
+"NSFaceIDUsageDescription" = "Отключвайте приложението с Face ID вместо с PIN кода.";

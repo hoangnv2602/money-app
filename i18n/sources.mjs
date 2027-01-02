@@ -117,10 +117,14 @@ export function arbText(translated, names) {
     .replace(/\{(\d+)(?=[},])/g, (_, index) => `{${names[index]}`)
 }
 
+/** iOS: câu xin quyền, hệ điều hành tự hiện nên không nằm trong file .arb. */
+export const readIosPermissions = () => Object.entries(JSON.parse(readFileSync(join(ROOT, "i18n/ios/permissions.json"), "utf8")))
+
 /** Mọi câu tiếng Anh cần dịch, của cả ba dự án. */
 export const allKeys = () =>
   new Set([
     ...Object.entries(readArb()).filter(([name]) => !name.startsWith("@")).map(([, text]) => arbKey(text).key),
     ...webKeys(),
     ...apiKeys(),
+    ...readIosPermissions().map(([, { en }]) => en),
   ])

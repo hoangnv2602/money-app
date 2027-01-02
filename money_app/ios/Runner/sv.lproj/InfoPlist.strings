@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "Ta bilder på kvitton och bifoga dem till transaktioner.";
+"NSPhotoLibraryUsageDescription" = "Välj bilder på kvitton och bifoga dem till transaktioner.";
+"NSFaceIDUsageDescription" = "Lås upp appen med Face ID i stället för PIN-koden.";

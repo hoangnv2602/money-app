@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "Fotózd le a nyugtákat, hogy a tranzakciókhoz csatolhasd őket.";
+"NSPhotoLibraryUsageDescription" = "Válassz nyugtafotókat, hogy a tranzakciókhoz csatolhasd őket.";
+"NSFaceIDUsageDescription" = "Oldd fel az alkalmazást Face ID-val a PIN-kód helyett.";

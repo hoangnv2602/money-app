@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "Prenez des photos de reçus pour les joindre aux transactions.";
+"NSPhotoLibraryUsageDescription" = "Choisissez des photos de reçus pour les joindre aux transactions.";
+"NSFaceIDUsageDescription" = "Déverrouillez l’application avec Face ID au lieu du code PIN.";

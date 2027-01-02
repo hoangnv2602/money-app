@@ -2,7 +2,7 @@
 // node i18n/build.mjs missing es  in các câu tiếng Tây Ban Nha chưa dịch
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { ROOT, allKeys, apiKeys, arbKey, arbText, readArb, webKeys } from "./sources.mjs"
+import { ROOT, allKeys, apiKeys, arbKey, arbText, readArb, readIosPermissions, webKeys } from "./sources.mjs"
 
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`
 const arb = Object.entries(readArb()).filter(([name]) => !name.startsWith("@"))
@@ -69,6 +69,15 @@ for (const { code, name, date, shortDate, decimal, group, messages } of language
   dart.push(`  '${code}': {\n${entries.map(([key, text]) => `    ${dartText(key)}: ${dartText(text)},`).join("\n")}\n  },`)
   console.log(`${code}: còn ${[...all].filter((key) => !(key in messages)).length}/${all.size} câu chưa dịch`)
 }
+
+// iOS: mỗi thứ tiếng một InfoPlist.strings, tên thư mục trùng CFBundleLocalizations trong Info.plist.
+const iosFolders = { pt: "pt-BR", zh: "zh-Hans" }
+for (const [code, textOf] of [["vi", ({ vi }) => vi], ["en", ({ en }) => en], ...languages.map(({ code, messages }) => [code, ({ en }) => messages[en] ?? en])]) {
+  const folder = join(ROOT, `money_app/ios/Runner/${iosFolders[code] ?? code}.lproj`)
+  mkdirSync(folder, { recursive: true })
+  writeFileSync(join(folder, "InfoPlist.strings"), `/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */\n${readIosPermissions().map(([key, text]) => `"${key}" = ${JSON.stringify(textOf(text))};\n`).join("")}`)
+}
+
 // Ghi nhanh: từ vựng của từng thứ tiếng, app và web dùng chung.
 const quickEntry = JSON.parse(readFileSync(join(ROOT, "i18n/quick-entry/languages.json"), "utf8"))
 writeFileSync(join(ROOT, "web-app/src/modules/transactions/quickEntryLanguages.json"), json(quickEntry))

@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "ถ่ายรูปใบเสร็จเพื่อแนบกับรายการ";
+"NSPhotoLibraryUsageDescription" = "เลือกรูปใบเสร็จเพื่อแนบกับรายการ";
+"NSFaceIDUsageDescription" = "ปลดล็อกแอปด้วย Face ID แทน PIN";

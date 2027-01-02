@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "Scatta foto degli scontrini da allegare alle transazioni.";
+"NSPhotoLibraryUsageDescription" = "Scegli foto di scontrini da allegare alle transazioni.";
+"NSFaceIDUsageDescription" = "Sblocca l'app con Face ID invece del PIN.";

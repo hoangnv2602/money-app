@@ -169,6 +169,8 @@ Ghi nhanh hiểu đủ 29 thứ tiếng và ký hiệu tiền của mọi loại
 Từ khoá kết thúc bằng `*` là gốc từ, dùng cho tiếng có biến đuôi; đừng để gốc quá ngắn ("gr*" trúng cả "gruszki"). Sửa từ vựng thì thêm câu thử,
 chạy `node i18n/build.mjs`, và đổi câu ví dụ trong `i18n/<mã>.json` sang thứ tiếng đó.
 
+Câu xin quyền của iPhone (camera, ảnh, Face ID) nằm ở `i18n/ios/permissions.json`, cũng sinh bằng `node i18n/build.mjs`.
+
 Mỗi câu phải viết trọn, đừng ghép từ mảnh đã dịch ("hạn " + "sau 2 ngày"): tiếng khác đảo trật tự và chia từ khác. Câu có số đếm thì
 dùng dạng số nhiều. Ả Rập và Do Thái viết từ phải sang trái: canh lề dùng `start`/`end`, không dùng trái/phải.
 Client gửi `Accept-Language` theo ngôn ngữ đang chọn. Bên API viết

@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "拍摄收据照片并附加到交易。";
+"NSPhotoLibraryUsageDescription" = "选择收据照片并附加到交易。";
+"NSFaceIDUsageDescription" = "使用面容 ID 代替 PIN 码解锁应用。";

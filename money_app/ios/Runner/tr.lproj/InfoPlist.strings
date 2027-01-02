@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "İşlemlere eklemek için fişlerin fotoğrafını çekin.";
+"NSPhotoLibraryUsageDescription" = "İşlemlere eklemek için fiş fotoğrafları seçin.";
+"NSFaceIDUsageDescription" = "Uygulamanın kilidini PIN yerine Face ID ile açın.";

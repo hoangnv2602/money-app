@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "Take photos of receipts to attach to transactions.";
+"NSPhotoLibraryUsageDescription" = "Choose receipt photos to attach to transactions.";
+"NSFaceIDUsageDescription" = "Unlock the app with Face ID instead of your PIN.";

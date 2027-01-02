@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "Chụp hoá đơn để đính kèm vào giao dịch.";
+"NSPhotoLibraryUsageDescription" = "Chọn ảnh hoá đơn để đính kèm vào giao dịch.";
+"NSFaceIDUsageDescription" = "Mở khoá app bằng Face ID thay cho mã PIN.";

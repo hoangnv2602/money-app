@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "צילום קבלות כדי לצרף אותן לתנועות.";
+"NSPhotoLibraryUsageDescription" = "בחירת תמונות של קבלות כדי לצרף אותן לתנועות.";
+"NSFaceIDUsageDescription" = "פתיחת האפליקציה עם Face ID במקום קוד ה-PIN.";

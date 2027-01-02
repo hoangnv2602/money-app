@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "Fotografiază bonuri pentru a le atașa la tranzacții.";
+"NSPhotoLibraryUsageDescription" = "Alege fotografii cu bonuri pentru a le atașa la tranzacții.";
+"NSFaceIDUsageDescription" = "Deblochează aplicația cu Face ID în locul codului PIN.";

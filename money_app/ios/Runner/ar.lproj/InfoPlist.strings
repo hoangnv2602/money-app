@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "التقط صورًا للإيصالات لإرفاقها بالمعاملات.";
+"NSPhotoLibraryUsageDescription" = "اختر صور الإيصالات لإرفاقها بالمعاملات.";
+"NSFaceIDUsageDescription" = "افتح قفل التطبيق باستخدام Face ID بدلًا من رمز PIN.";

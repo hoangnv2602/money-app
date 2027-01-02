@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "Maak foto's van bonnetjes om ze bij transacties te voegen.";
+"NSPhotoLibraryUsageDescription" = "Kies foto's van bonnetjes om ze bij transacties te voegen.";
+"NSFaceIDUsageDescription" = "Ontgrendel de app met Face ID in plaats van je pincode.";

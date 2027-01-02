@@ -1,0 +1,14 @@
+{
+  "NSCameraUsageDescription": {
+    "vi": "Chụp hoá đơn để đính kèm vào giao dịch.",
+    "en": "Take photos of receipts to attach to transactions."
+  },
+  "NSPhotoLibraryUsageDescription": {
+    "vi": "Chọn ảnh hoá đơn để đính kèm vào giao dịch.",
+    "en": "Choose receipt photos to attach to transactions."
+  },
+  "NSFaceIDUsageDescription": {
+    "vi": "Mở khoá app bằng Face ID thay cho mã PIN.",
+    "en": "Unlock the app with Face ID instead of your PIN."
+  }
+}

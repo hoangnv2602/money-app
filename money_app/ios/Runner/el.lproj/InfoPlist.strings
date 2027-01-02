@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "Φωτογραφίστε αποδείξεις για να τις επισυνάψετε σε συναλλαγές.";
+"NSPhotoLibraryUsageDescription" = "Επιλέξτε φωτογραφίες αποδείξεων για να τις επισυνάψετε σε συναλλαγές.";
+"NSFaceIDUsageDescription" = "Ξεκλειδώστε την εφαρμογή με το Face ID αντί για το PIN.";

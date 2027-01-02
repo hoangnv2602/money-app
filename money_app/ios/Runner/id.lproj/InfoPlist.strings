@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "Ambil foto struk untuk dilampirkan ke transaksi.";
+"NSPhotoLibraryUsageDescription" = "Pilih foto struk untuk dilampirkan ke transaksi.";
+"NSFaceIDUsageDescription" = "Buka kunci aplikasi dengan Face ID sebagai pengganti PIN.";

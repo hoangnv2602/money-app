@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "Rób zdjęcia paragonów, aby dołączać je do transakcji.";
+"NSPhotoLibraryUsageDescription" = "Wybieraj zdjęcia paragonów, aby dołączać je do transakcji.";
+"NSFaceIDUsageDescription" = "Odblokowuj aplikację za pomocą Face ID zamiast kodu PIN.";

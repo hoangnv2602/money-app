@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "Fotografiere Belege, um sie an Buchungen anzuhängen.";
+"NSPhotoLibraryUsageDescription" = "Wähle Belegfotos aus, um sie an Buchungen anzuhängen.";
+"NSFaceIDUsageDescription" = "Entsperre die App mit Face ID statt mit deiner PIN.";

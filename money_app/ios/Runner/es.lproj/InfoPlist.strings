@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "Toma fotos de recibos para adjuntarlas a las transacciones.";
+"NSPhotoLibraryUsageDescription" = "Elige fotos de recibos para adjuntarlas a las transacciones.";
+"NSFaceIDUsageDescription" = "Desbloquea la app con Face ID en lugar del PIN.";

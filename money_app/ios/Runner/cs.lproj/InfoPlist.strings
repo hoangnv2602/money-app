@@ -1,0 +1,4 @@
+/* Sinh bởi i18n/build.mjs từ i18n/ios/permissions.json, đừng sửa tay. */
+"NSCameraUsageDescription" = "Foťte účtenky a přikládejte je k transakcím.";
+"NSPhotoLibraryUsageDescription" = "Vyberte fotky účtenek a přiložte je k transakcím.";
+"NSFaceIDUsageDescription" = "Odemykejte aplikaci pomocí Face ID místo kódu PIN.";

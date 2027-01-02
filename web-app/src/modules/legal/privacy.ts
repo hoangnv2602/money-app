@@ -1,7 +1,8 @@
 import { APP_NAME } from "@/configs/constants"
 import type { LegalText } from "./document"
 
-/** Mỗi câu phải đúng với code: đổi dữ liệu thu thập, nơi gửi hay cách xoá thì sửa ở đây và cập nhật `UPDATED_AT`. */
+/** Mỗi câu phải đúng với code: đổi dữ liệu thu thập, nơi gửi hay cách xoá thì sửa ở đây và cập nhật `UPDATED_AT`.
+ * Khai báo với Apple ở `money_app/ios/Runner/PrivacyInfo.xcprivacy` phải khớp trang này. */
 export const PRIVACY: LegalText = {
   vi: {
     title: "Chính sách bảo mật",

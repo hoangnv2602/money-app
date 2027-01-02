@@ -7,6 +7,8 @@ import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/form_save_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Xin email đặt lại mật khẩu. Mật khẩu mới được đặt ở trang web mà email dẫn tới.
 class ForgotPasswordPage extends StatefulWidget {
@@ -82,7 +84,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         FormCard(
           children: [
             FormTextField(
-              icon: Icons.email_outlined,
+              icon: AppIcon.mail,
               label: l10n.email,
               hintText: l10n.pleaseEnterEmail,
               controller: _emailController,
@@ -102,7 +104,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         padding: const EdgeInsets.all(32),
         child: Column(
           children: [
-            Icon(Icons.mark_email_read_outlined, size: 64, color: AppTheme.primaryColor),
+            const AppIconTile(AppIcon.mail, size: 72),
             const SizedBox(height: 16),
             Text(
               l10n.resetLinkSentTitle,

@@ -87,10 +87,10 @@ class AmountField extends StatelessWidget {
               width: 40,
               height: 40,
               alignment: Alignment.center,
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
                 color: AppTheme.primaryColor.withValues(alpha: isOpen ? 0.2 : 0.1),
-                borderRadius: BorderRadius.circular(10),
+                shape: BoxShape.circle,
               ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,

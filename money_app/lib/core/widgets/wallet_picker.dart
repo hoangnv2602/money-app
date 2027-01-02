@@ -4,19 +4,8 @@ import '../../features/wallet/domain/entities/wallet.dart';
 import '../theme/app_theme.dart';
 import 'sheet_header.dart';
 import '../utils/app_money_format.dart';
-import '../utils/category_icons.dart';
 import '../../l10n/app_localizations.dart';
-
-/// Icon đại diện cho từng loại ví. Dùng chung cho mọi nơi liệt kê ví trong một bảng
-/// chọn — trước đây `add_transaction_page`, `transfer_page` và
-/// `recurring_transaction_form_page` mỗi nơi tự chép lại đúng bốn dòng switch này.
-IconData walletTypeIcon(int walletType) => switch (walletType) {
-  2 => Icons.account_balance,
-  3 => Icons.account_balance_wallet,
-  4 => Icons.savings_outlined,
-  5 => Icons.credit_card,
-  _ => Icons.payments_outlined,
-};
+import '../../core/widgets/app_icon_tile.dart';
 
 /// Số dư, kèm tên chủ khi là ví người khác chia sẻ — hai người rất dễ cùng có ví "Tiền mặt".
 String walletSubtitle(AppLocalizations l10n, Wallet wallet) => [
@@ -107,20 +96,11 @@ class _WalletPickerSheet extends StatelessWidget {
   }
 
   Widget _buildTile(BuildContext context, Wallet wallet) {
-    final color = parseCategoryColor(wallet.color);
     final isSelected = wallet.id == selected?.id;
 
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(walletTypeIcon(wallet.walletType), color: color, size: 22),
-      ),
+      leading: WalletIconTile(wallet, size: 44),
       title: Text(
         wallet.name,
         style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),

@@ -1,7 +1,8 @@
 "use client"
 
-import { ChevronRight, Plus, UserX } from "lucide-react"
+import { ChevronRight, Plus } from "lucide-react"
 import Link from "next/link"
+import { AppIcon } from "@/modules/categories"
 import { useTransactionDialog } from "@/modules/transactions"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView, Section } from "@/shared/components/states"
@@ -74,7 +75,7 @@ export function DebtsPage() {
                 ))}
               {unnamedCount > 0 && (
                 <Link href="/debts/person" className="flex items-center gap-3 rounded-2xl bg-warning/10 p-4 hover:bg-warning/15">
-                  <UserX aria-hidden className="size-5 shrink-0 text-warning" />
+                  <AppIcon name="person" className="size-9" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-bold">{t(`${unnamedCount} khoản chưa ghi tên người`, en`${plural(unnamedCount, "item")} without a name`)}</span>
                     <span className="block text-xs text-muted">{t("Thêm tên để khoản này được tính vào sổ nợ", "Add a name so it counts in the debt book")}</span>

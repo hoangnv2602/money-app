@@ -15,9 +15,11 @@ export const colors = {
   K: "#00000024", H: "#FFFFFF73",
 }
 
-const coral = "#F26D6D", orange = "#F5935A", amber = "#FFBE45", lime = "#8CC152", green = "#3DBE8B", teal = "#2FB5B5", cyan = "#1EA7C9",
-  sky = "#4BAFF0", blue = "#4C7DF0", indigo = "#6366F1", violet = "#9A7AF2", pink = "#F283B6", brown = "#B07B5B", slate = "#6B7A94",
-  navy = "#3F4D70"
+export const bg = {
+  coral: "#F26D6D", orange: "#F5935A", amber: "#FFBE45", lime: "#8CC152", green: "#3DBE8B", teal: "#2FB5B5", cyan: "#1EA7C9", sky: "#4BAFF0",
+  blue: "#4C7DF0", indigo: "#6366F1", violet: "#9A7AF2", pink: "#F283B6", brown: "#B07B5B", slate: "#6B7A94", navy: "#3F4D70",
+}
+const { coral, orange, amber, lime, green, teal, cyan, sky, blue, indigo, violet, pink, brown, slate, navy } = bg
 
 const car = (paint) => [
   "N r(6.3,15,2.4,3.3,.7)r(15.3,15,2.4,3.3,.7)",

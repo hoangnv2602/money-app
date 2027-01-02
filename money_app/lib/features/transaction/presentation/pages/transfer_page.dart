@@ -25,6 +25,7 @@ import '../../domain/requests/create_transaction_request.dart';
 import '../../domain/requests/create_transfer_request.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Chuyển tiền giữa hai ví của chính người dùng.
 ///
@@ -413,7 +414,7 @@ class _TransferPageState extends State<TransferPage> {
     required VoidCallback onTap,
   }) {
     return FormFieldRow(
-      icon: isFrom ? Icons.arrow_upward : Icons.arrow_downward,
+      icon: isFrom ? AppIcon.moneyOut : AppIcon.moneyIn,
       label: label,
       value: wallet?.name ?? chooseWalletLabel,
       isEmpty: wallet == null,

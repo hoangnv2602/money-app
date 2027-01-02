@@ -1,5 +1,6 @@
-// Sinh hình icon danh mục cho app, web và trang quản trị từ category-icons.mjs: node icons/build.mjs
+// Sinh hình icon cho app, web và trang quản trị từ category-icons.mjs và app-icons.mjs: node icons/build.mjs
 import { writeFileSync } from "node:fs"
+import { art as appArt, names as appNames } from "./app-icons.mjs"
 import { aliases, colors, groups, hidden } from "./category-icons.mjs"
 import { rules } from "./icon-rules.mjs"
 
@@ -30,12 +31,13 @@ const parse = (layer) => {
 
 const names = Object.fromEntries(Object.entries(groups).map(([group, set]) => [group, Object.keys(set)]))
 export const icons = Object.fromEntries(
-  Object.entries({ ...Object.assign({}, ...Object.values(groups)), ...hidden }).map(([name, [color, ...layers]]) => [name, { color, layers: layers.map(parse) }]),
+  Object.entries({ ...Object.assign({}, ...Object.values(groups)), ...hidden, ...appArt }).map(([name, [color, ...layers]]) => [name, { color, layers: layers.map(parse) }]),
 )
 
 for (const [icon] of rules) if (!icons[icon]) throw new Error(`Luật đoán dùng icon không có: ${icon}`)
+for (const art of Object.values(appNames)) if (!icons[art]) throw new Error(`Không có hình ${art}`)
 
-const note = "Sinh bởi `node icons/build.mjs` từ icons/category-icons.mjs, đừng sửa tay."
+const note = "Sinh bởi `node icons/build.mjs` từ thư mục icons/, đừng sửa tay."
 // #RRGGBBAA của web thành 0xAARRGGBB của Flutter.
 const argb = (hex) => `0x${(hex.slice(7) || "FF") + hex.slice(1, 7)}`
 
@@ -65,6 +67,14 @@ ${Object.entries(names).map(([group, list]) => `  '${group}': [${list.map((n) =>
 const categoryIconRules = <(String, List<String>)>[
 ${rules.map(([icon, phrases]) => `  ('${icon}', [${phrases.map((p) => `'${p}'`).join(", ")}]),`).join("\n")}
 ];
+
+/// Hình của các tính năng trong app, vẽ bằng \`AppIconTile\`.
+enum AppIcon {
+${Object.entries(appNames).map(([name, art]) => `  ${name}('${art}')`).join(",\n")};
+
+  final String art;
+  const AppIcon(this.art);
+}
 `,
 )
 const webSet = `// ${note}
@@ -79,6 +89,9 @@ export const categoryIconArt: Record<string, CategoryIconArt> = ${JSON.stringify
 export const categoryIconGroups = ${JSON.stringify(names, null, 2)}
 
 export const categoryIconRules: [icon: string, phrases: string[]][] = ${JSON.stringify(rules, null, 2)}
+
+/** Hình của các tính năng trong app, vẽ bằng \`AppIcon\`. */
+export const appIcons = ${JSON.stringify(appNames, null, 2)} as const
 `
 for (const web of ["web-app", "web-admin-module"]) writeFileSync(new URL(`${web}/src/modules/categories/categoryIconSet.ts`, root), webSet)
 console.log(`${Object.keys(icons).length} icon, ${Object.values(names).flat().length} icon cho chọn`)

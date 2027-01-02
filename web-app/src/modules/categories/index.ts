@@ -1,3 +1,4 @@
+export { AppIcon, type AppIconName } from "./AppIcon"
 export { CategoryIcon } from "./CategoryIcon"
 export { categoryLook } from "./categoryLook"
 export { useCategories, useCategoryGroups, type Category, type CategoryGroup } from "./categories.api"

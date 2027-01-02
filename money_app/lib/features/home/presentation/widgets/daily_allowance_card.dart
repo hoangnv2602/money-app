@@ -9,6 +9,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../budget/domain/entities/budget_overview.dart';
 import '../../../budget/presentation/cubit/budget_cubit.dart';
 import '../cubit/home_cubit.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// "Hôm nay còn được chi" — hạn mức còn lại của các ngân sách tháng chia đều cho những
 /// ngày còn lại. Chưa đặt ngân sách tháng nào thì không hiện gì.
@@ -102,15 +104,7 @@ class _DailyAllowanceCardState extends State<DailyAllowanceCard> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Icon(Icons.today_outlined, color: color, size: 20),
-                    ),
+                    const AppIconTile(AppIcon.calendar, size: 44),
                   ],
                 ),
               ),

@@ -10,6 +10,7 @@ import '../../domain/entities/customer_device.dart';
 import '../cubit/device_cubit.dart';
 import '../widgets/device_tile.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Thiết bị đang đăng nhập vào tài khoản, và số thiết bị gói cho phép.
 class DeviceListPage extends StatelessWidget {
@@ -60,7 +61,7 @@ class _DeviceListContent extends StatelessWidget {
                 const SizedBox(height: 12),
                 if (loaded.devices.devices.isEmpty)
                   EmptyState(
-                    icon: Icons.devices_other,
+                    icon: AppIcon.computer,
                     title: l10n.noDevicesRecordedYet,
                     message: l10n.pullToReloadHint,
                   )

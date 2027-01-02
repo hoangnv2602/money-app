@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/widgets/category_glyph.dart';
-import '../../../../core/widgets/form_card.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_money_format.dart';
@@ -11,6 +10,8 @@ import '../../../../core/widgets/money_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/entities/transaction_group.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Một ngày trong danh sách giao dịch. Dùng chung cho sổ giao dịch, kết quả tìm kiếm, lịch và
 /// danh sách mở từ báo cáo: cùng một loại dữ liệu thì chỉ có một cách đọc.
@@ -265,12 +266,7 @@ class TransactionIcon extends StatelessWidget {
     final color = _colorOf(transaction);
 
     return transaction.isTransfer || transaction.isAdjustment
-        ? LeadingIconChip(
-            icon: transaction.isTransfer ? Icons.swap_horiz : Icons.tune,
-            color: color,
-            size: size,
-            isRound: true,
-          )
+        ? AppIconTile(transaction.isTransfer ? AppIcon.transfer : AppIcon.adjust, size: size)
         : CategoryIconTile(transaction.categoryIcon, color: color, size: size);
   }
 }

@@ -21,6 +21,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../currency/domain/entities/currency.dart';
 import '../../../currency/domain/repositories/currency_repository.dart';
 import '../../../../core/locale/system_names.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 class WalletFormPage extends StatelessWidget {
   final WalletType walletType;
@@ -176,8 +178,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
       children: [
         FormCard(children: [
           FormTextField(
-            icon: _typeIcon(_type),
-            iconColor: _typeColor(_type),
+            icon: walletTypeIcon(_type.apiValue),
             label: l10n.walletName,
             controller: _nameController,
             hintText: l10n.walletNameHint,
@@ -186,7 +187,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
           if (_hasCurrency) ...[
             const FormDivider(),
             FormFieldRow(
-              icon: Icons.currency_exchange,
+              icon: AppIcon.currency,
               label: l10n.currencyLabel,
               value: _selectedCurrency,
               // Đổi loại tiền khi ví đã có giao dịch là số dư sai, nên sửa ví thì chỉ hiện để biết.
@@ -196,7 +197,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
           if (_type == WalletType.bank) ...[
             const FormDivider(),
             FormFieldRow(
-              icon: Icons.account_balance_outlined,
+              icon: AppIcon.bank,
               label: l10n.linkService,
               value: _bankController.text.isEmpty ? l10n.chooseBank : _bankController.text,
               isEmpty: _bankController.text.isEmpty,
@@ -222,7 +223,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
             const FormDivider(),
             _buildDayRow(
               l10n,
-              icon: Icons.receipt_long_outlined,
+              icon: AppIcon.bill,
               label: l10n.statementDay,
               day: _statementDay,
               onPicked: (day) => _statementDay = day,
@@ -230,7 +231,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
             const FormDivider(),
             _buildDayRow(
               l10n,
-              icon: Icons.event_outlined,
+              icon: AppIcon.calendar,
               label: l10n.paymentDueDay,
               day: _paymentDueDay,
               onPicked: (day) => _paymentDueDay = day,
@@ -241,7 +242,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
             _buildAmountBox(label: l10n.goalTarget, field: 'goal'),
             const FormDivider(),
             FormFieldRow(
-              icon: Icons.event_outlined,
+              icon: AppIcon.calendar,
               label: l10n.endDate,
               value: _endDate == null ? l10n.noDeadlineSet : AppDateFormat.date(_endDate!),
               isEmpty: _endDate == null,
@@ -254,7 +255,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
           FormNoteRow(controller: _noteController, onChanged: () => setState(() {})),
           const FormDivider(),
           FormSwitchRow(
-            icon: Icons.visibility_off_outlined,
+            icon: AppIcon.hide,
             title: l10n.excludeFromTotal,
             help: l10n.excludeFromTotalHelpTextShort,
             value: _excludeFromTotal,
@@ -268,28 +269,6 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   /// Ví tiết kiệm cũng cần đơn vị tiền tệ và số dư ban đầu — chỉ khác ở chỗ có thêm
   /// mục tiêu và ngày kết thúc, nên gộp chung điều kiện với tiền mặt/ngân hàng.
   bool get _hasCurrency => _type != WalletType.eWallet;
-
-  IconData _typeIcon(WalletType type) {
-    return switch (type) {
-      WalletType.cash => Icons.payments_outlined,
-      WalletType.bank => Icons.account_balance_outlined,
-      WalletType.eWallet => Icons.smartphone_outlined,
-      WalletType.savings => Icons.savings_outlined,
-      WalletType.credit => Icons.credit_card,
-    };
-  }
-
-  /// Cùng bảng màu với [_getWalletColor] (mã hex gửi lên server), chỉ khác kiểu dữ
-  /// liệu — [Color] để vẽ, chuỗi hex để lưu.
-  Color _typeColor(WalletType type) {
-    return switch (type) {
-      WalletType.cash => const Color(0xFF22C55E),
-      WalletType.bank => const Color(0xFF14B8A6),
-      WalletType.eWallet => const Color(0xFFEC4899),
-      WalletType.savings => const Color(0xFFEF4444),
-      WalletType.credit => const Color(0xFF6366F1),
-    };
-  }
 
   Widget _buildAmountBox({required String label, required String field}) {
     return AmountField(
@@ -324,7 +303,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
 
   Widget _buildDayRow(
     AppLocalizations l10n, {
-    required IconData icon,
+    required AppIcon icon,
     required String label,
     required int? day,
     required ValueChanged<int?> onPicked,
@@ -376,7 +355,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
             SheetHeader(AppLocalizations.of(ctx)!.linkService),
             for (final bank in _banks)
               ListTile(
-                leading: const LeadingIconChip(icon: Icons.account_balance_outlined),
+                leading: const AppIconTile(AppIcon.bank),
                 title: Text(bank),
                 trailing: bank == _bankController.text
                     ? Icon(Icons.check, color: AppTheme.primaryColor)

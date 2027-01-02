@@ -20,6 +20,8 @@ import '../../domain/entities/transaction_type_filter.dart';
 import '../widgets/amount_field.dart';
 import '../widgets/amount_keypad.dart';
 import 'transaction_search_result_page.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Tìm trong toàn bộ lịch sử theo nhiều điều kiện. Ô tìm ở sổ giao dịch thì chỉ lọc kỳ đang xem.
 class TransactionSearchPage extends StatefulWidget {
@@ -200,7 +202,7 @@ class _TransactionSearchPageState extends State<TransactionSearchPage> {
                           decoration: InputDecoration(
                             hintText: l10n.searchByNameNoteCategoryHint,
                             hintStyle: TextStyle(fontSize: 15, color: AppTheme.textSecondary),
-                            icon: const LeadingIconChip(icon: Icons.search),
+                            icon: const AppIconTile(AppIcon.search),
                             border: InputBorder.none,
                             enabledBorder: InputBorder.none,
                             focusedBorder: InputBorder.none,
@@ -227,7 +229,7 @@ class _TransactionSearchPageState extends State<TransactionSearchPage> {
                   FormCard(
                     children: [
                       _buildChoice(
-                        icon: Icons.account_balance_wallet_outlined,
+                        icon: AppIcon.wallet,
                         label: l10n.walletLabel,
                         value: _wallet?.name,
                         empty: l10n.allWallets,
@@ -236,7 +238,7 @@ class _TransactionSearchPageState extends State<TransactionSearchPage> {
                       ),
                       const FormDivider(),
                       _buildChoice(
-                        icon: Icons.category_outlined,
+                        icon: AppIcon.category,
                         label: l10n.category,
                         value: _category?.label,
                         empty: l10n.allCategoriesOption,
@@ -245,7 +247,7 @@ class _TransactionSearchPageState extends State<TransactionSearchPage> {
                       ),
                       const FormDivider(),
                       _buildChoice(
-                        icon: Icons.calendar_today_outlined,
+                        icon: AppIcon.calendar,
                         label: l10n.fromDate,
                         value: _from == null ? null : AppDateFormat.date(_from!),
                         empty: l10n.anyDate,
@@ -254,7 +256,7 @@ class _TransactionSearchPageState extends State<TransactionSearchPage> {
                       ),
                       const FormDivider(),
                       _buildChoice(
-                        icon: Icons.event_outlined,
+                        icon: AppIcon.calendar,
                         label: l10n.toDate,
                         value: _to == null ? null : AppDateFormat.date(_to!),
                         empty: l10n.anyDate,
@@ -316,7 +318,7 @@ class _TransactionSearchPageState extends State<TransactionSearchPage> {
       );
 
   Widget _buildChoice({
-    required IconData icon,
+    required AppIcon icon,
     required String label,
     required String? value,
     required String empty,

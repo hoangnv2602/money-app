@@ -1,4 +1,4 @@
-import { CategoryIcon, type Category } from "@/modules/categories"
+import { AppIcon, CategoryIcon, type Category } from "@/modules/categories"
 import { ProgressBar } from "@/shared/components/states"
 import { en, t } from "@/shared/lib/i18n"
 import { formatMoney } from "@/shared/utils/money"
@@ -15,7 +15,7 @@ export function BudgetRow({ budget, category }: { budget: Budget; category?: Cat
 
   return (
     <div className="flex gap-3">
-      <CategoryIcon icon={category?.icon} name={category?.name} color={category?.color} />
+      {category ? <CategoryIcon icon={category.icon} name={category.name} color={category.color} /> : <AppIcon name="budget" />}
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <span className="font-medium">{name}</span>

@@ -3,9 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
-import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../core/utils/app_money_format.dart';
-import '../../../../core/utils/category_icons.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../../wallet/presentation/pages/wallet_overview_page.dart';
 import '../../../wallet/domain/entities/wallet.dart';
@@ -13,6 +11,7 @@ import '../cubit/home_cubit.dart';
 import 'monthly_report.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 class BalanceCard extends StatefulWidget {
   /// Chèn giữa phần tổng số dư và danh sách ví.
@@ -235,8 +234,6 @@ class _BalanceCardState extends State<BalanceCard> {
   static BoxDecoration get _cardDecoration => AppTheme.cardDecoration;
 
   Widget _buildWalletCard(Wallet wallet, VoidCallback onTap) {
-    final color = parseCategoryColor(wallet.color);
-
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -246,15 +243,7 @@ class _BalanceCardState extends State<BalanceCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(walletTypeIcon(wallet.walletType), color: color, size: 18),
-            ),
+            WalletIconTile(wallet, size: 36),
             const SizedBox(height: 10),
             Text(
               wallet.name,

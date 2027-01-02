@@ -17,6 +17,7 @@ import '../../domain/entities/bank_item.dart';
 import '../../domain/services/bank_inbox.dart';
 import '../cubit/bank_inbox_cubit.dart';
 import 'bank_link_page.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Các khoản ngân hàng báo, chờ người dùng ghi vào sổ hoặc bỏ qua.
 class BankInboxPage extends StatefulWidget {
@@ -137,7 +138,7 @@ class _BankInboxPageState extends State<BankInboxPage> {
                   child: Center(child: CircularProgressIndicator()),
                 )
               else if (state.items.isEmpty)
-                EmptyState(icon: Icons.inbox_outlined, message: l10n.bankInboxEmpty)
+                EmptyState(icon: AppIcon.bank, message: l10n.bankInboxEmpty)
               else
                 for (final item in state.items)
                   _BankItemCard(
@@ -158,14 +159,14 @@ class _BankInboxPageState extends State<BankInboxPage> {
         children: [
           if (state.canRead)
             FormSwitchRow(
-              icon: Icons.notifications_active_outlined,
+              icon: AppIcon.bell,
               title: l10n.bankReadTitle,
               help: l10n.bankReadSubtitle,
               value: state.isReading,
               onChanged: _toggleReading,
             ),
           FormLinkRow(
-            icon: Icons.link,
+            icon: AppIcon.link,
             title: l10n.bankLinks,
             help: l10n.bankLinksSubtitle,
             onTap: () async {

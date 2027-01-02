@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/legal_links.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
@@ -47,18 +48,18 @@ class AboutPage extends StatelessWidget {
             children: [
               if (hasLegalPages) ...[
                 FormLinkRow(
-                  icon: Icons.description_outlined,
+                  icon: AppIcon.document,
                   title: l10n.termsOfUse,
                   onTap: () => openLegal(context, LegalDocument.terms),
                 ),
                 FormLinkRow(
-                  icon: Icons.privacy_tip_outlined,
+                  icon: AppIcon.privacy,
                   title: l10n.privacyPolicy,
                   onTap: () => openLegal(context, LegalDocument.privacy),
                 ),
               ],
               FormLinkRow(
-                icon: Icons.code,
+                icon: AppIcon.document,
                 title: l10n.openSourceLicenses,
                 onTap: () => showLicensePage(
                   context: context,

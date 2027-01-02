@@ -5,7 +5,6 @@ import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
-import '../../../../core/widgets/wallet_picker.dart';
 import '../../../home/presentation/cubit/home_cubit.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/requests/update_wallet_request.dart';
@@ -15,6 +14,7 @@ import 'add_wallet_page.dart';
 import 'wallet_detail_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Màn hình đầy đủ "Ví Của Tôi", thay cho bottomsheet trước đây khi bấm "Xem tất cả"
 /// ở trang chủ. Dùng theme sáng mặc định của app — bản màu tối sẽ làm riêng khi app có
@@ -266,15 +266,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
         child: Row(
           children: [
             ?handle,
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: _walletColor(wallet).withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: Icon(walletTypeIcon(wallet.walletType), color: _walletColor(wallet), size: 20),
-            ),
+            WalletIconTile(wallet, size: 40),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -350,13 +342,13 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
         child: Row(
           children: [
             Container(
-              width: 32,
-              height: 32,
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(
                 color: AppTheme.primaryColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(9),
+                shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppTheme.primaryColor, size: 18),
+              child: Icon(icon, color: AppTheme.primaryColor, size: 20),
             ),
             const SizedBox(width: 12),
             Text(label, style: TextStyle(color: AppTheme.primaryColor, fontSize: 16, fontWeight: FontWeight.w500)),
@@ -364,14 +356,6 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
         ),
       ),
     );
-  }
-
-  Color _walletColor(Wallet wallet) {
-    try {
-      return Color(int.parse(wallet.color.replaceFirst('#', '0xFF')));
-    } catch (_) {
-      return AppTheme.primaryColor;
-    }
   }
 
   void _showAboutTotal(AppLocalizations l10n) {

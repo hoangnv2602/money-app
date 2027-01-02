@@ -4,9 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/category_icons.dart';
 import '../../../../core/widgets/form_save_bar.dart';
-import '../../../../core/widgets/wallet_picker.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/domain/repositories/wallet_repository.dart';
@@ -15,6 +13,7 @@ import '../../../wallet/domain/services/wallet_categories.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../domain/entities/category.dart';
 import '../widgets/category_switch_card.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Danh mục này dùng ở những ví nào.
 class CategoryWalletsPage extends StatefulWidget {
@@ -89,10 +88,7 @@ class _CategoryWalletsPageState extends State<CategoryWalletsPage> {
                     rows: [
                       for (final wallet in wallets)
                         SwitchRow(
-                          leading: Icon(
-                            walletTypeIcon(wallet.walletType),
-                            color: parseCategoryColor(wallet.color),
-                          ),
+                          leading: WalletIconTile(wallet, size: 36),
                           title: wallet.name,
                           value: !wallet.hiddenCategoryIds.contains(widget.category.id),
                           onChanged: (isOn) => _toggle(wallet, isOn),

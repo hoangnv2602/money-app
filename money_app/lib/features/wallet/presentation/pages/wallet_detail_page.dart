@@ -8,7 +8,6 @@ import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../../core/widgets/note_editor_page.dart';
-import '../../../../core/widgets/wallet_picker.dart';
 import '../../../transaction/presentation/pages/transfer_page.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/requests/update_wallet_request.dart';
@@ -19,6 +18,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../wallet_share/domain/entities/wallet_share.dart';
 import '../../../wallet_share/presentation/pages/wallet_share_page.dart';
 import '../../../wallet_share/presentation/widgets/leave_wallet.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Chi tiết một ví, mở khi bấm vào ví trong danh sách. Đọc lại ví từ [WalletCubit]
 /// theo id thay vì giữ nguyên bản đã truyền vào — bản mới thêm sau khi sửa (đi qua
@@ -133,12 +134,7 @@ class _WalletDetailContent extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(color: _walletColor(wallet), shape: BoxShape.circle),
-              child: Icon(walletTypeIcon(wallet.walletType), color: Colors.white, size: 24),
-            ),
+            WalletIconTile(wallet, size: 48),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -155,20 +151,20 @@ class _WalletDetailContent extends StatelessWidget {
       ),
       const FormDivider(),
       FormFieldRow(
-        icon: Icons.attach_money,
+        icon: AppIcon.currency,
         label: l10n.currencyLabel,
         value: _currencyDisplayName(l10n, wallet.currency),
       ),
       if (wallet.isShared) ...[
         const FormDivider(),
         FormFieldRow(
-          icon: Icons.person_outline,
+          icon: AppIcon.person,
           label: l10n.walletOwnerLabel,
           value: wallet.ownerName ?? '',
         ),
         const FormDivider(),
         FormFieldRow(
-          icon: wallet.canWrite ? Icons.edit_outlined : Icons.visibility_outlined,
+          icon: wallet.canWrite ? AppIcon.note : AppIcon.view,
           label: l10n.yourPermissionLabel,
           value: sharePermissionLabel(
               l10n, WalletSharePermission.fromValue(wallet.sharePermission)),
@@ -177,7 +173,7 @@ class _WalletDetailContent extends StatelessWidget {
       if (wallet.walletType == WalletType.bank.apiValue) ...[
         const FormDivider(),
         FormFieldRow(
-          icon: Icons.account_balance_outlined,
+          icon: AppIcon.bank,
           label: l10n.linkedBank,
           value: (wallet.bankName?.isNotEmpty ?? false) ? wallet.bankName! : l10n.notLinked,
         ),
@@ -185,7 +181,7 @@ class _WalletDetailContent extends StatelessWidget {
       if (wallet.isCredit) ..._buildCreditRows(l10n, wallet),
       const FormDivider(),
       FormFieldRow(
-        icon: Icons.notes_outlined,
+        icon: AppIcon.note,
         label: l10n.note,
         value: hasNote ? wallet.note! : l10n.noNoteYet,
         valueColor: hasNote ? null : AppTheme.textSecondary,
@@ -213,22 +209,22 @@ class _WalletDetailContent extends StatelessWidget {
 
     return [
       for (final (icon, label, value, color) in [
-        (Icons.credit_score_outlined, l10n.creditLimit, money(wallet.creditLimit ?? 0), null),
+        (AppIcon.creditCard, l10n.creditLimit, money(wallet.creditLimit ?? 0), null),
         (
-          Icons.trending_down,
+          AppIcon.owed,
           l10n.creditOwed,
           money(wallet.owed),
           wallet.owed > 0 ? AppTheme.errorColor : null,
         ),
         (
-          Icons.account_balance_wallet_outlined,
+          AppIcon.wallet,
           l10n.creditAvailable,
           money(wallet.availableCredit ?? 0),
           null,
         ),
         if (wallet.statementDay case final day?)
-          (Icons.receipt_long_outlined, l10n.statementDay, l10n.dayOfEveryMonth(day), null),
-        if (due != null) (Icons.event_outlined, l10n.nextDueDate, AppDateFormat.date(due), null),
+          (AppIcon.bill, l10n.statementDay, l10n.dayOfEveryMonth(day), null),
+        if (due != null) (AppIcon.calendar, l10n.nextDueDate, AppDateFormat.date(due), null),
       ]) ...[
         const FormDivider(),
         FormFieldRow(icon: icon, label: label, value: value, valueColor: color),
@@ -288,7 +284,7 @@ class _WalletDetailContent extends StatelessWidget {
     return FormCard(children: [
       if (wallet.isActive) ...[
         FormFieldRow(
-          icon: Icons.swap_horiz,
+          icon: AppIcon.transfer,
           label: l10n.action,
           value: wallet.isCredit ? l10n.payCredit : l10n.transferToAnotherWallet,
           onTap: () => showFullScreenSheet(
@@ -300,7 +296,7 @@ class _WalletDetailContent extends StatelessWidget {
         ),
         const FormDivider(),
         FormFieldRow(
-          icon: Icons.category_outlined,
+          icon: AppIcon.category,
           label: l10n.walletCategories,
           value: off == 0 ? l10n.walletCategoriesAll : l10n.walletCategoriesOff(off),
           onTap: () => Navigator.push(
@@ -311,7 +307,7 @@ class _WalletDetailContent extends StatelessWidget {
         const FormDivider(),
       ],
       FormFieldRow(
-        icon: Icons.group_add_outlined,
+        icon: AppIcon.invite,
         label: l10n.action,
         value: l10n.shareWallet,
         onTap: () => Navigator.push(
@@ -327,7 +323,7 @@ class _WalletDetailContent extends StatelessWidget {
 
     return FormCard(children: [
       FormFieldRow(
-        icon: wallet.isActive ? Icons.archive_outlined : Icons.unarchive_outlined,
+        icon: wallet.isActive ? AppIcon.archive : AppIcon.archive,
         label: l10n.action,
         value: wallet.isActive ? l10n.archiveWallet : l10n.unarchiveWallet,
         onTap: () => _setActive(context, wallet, !wallet.isActive),
@@ -405,14 +401,6 @@ class _WalletDetailContent extends StatelessWidget {
     if (confirmed == true) {
       await cubit.deleteWallet(wallet.id);
       if (context.mounted) Navigator.pop(context);
-    }
-  }
-
-  Color _walletColor(Wallet wallet) {
-    try {
-      return Color(int.parse(wallet.color.replaceFirst('#', '0xFF')));
-    } catch (_) {
-      return AppTheme.primaryColor;
     }
   }
 

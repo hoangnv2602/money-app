@@ -14,6 +14,7 @@ import '../../../event/domain/repositories/event_repository.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../../domain/requests/create_transaction_request.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 sealed class DuplicateResult {}
 
@@ -138,7 +139,7 @@ class _DuplicateSheetState extends State<_DuplicateSheet> {
                 FormCard(
                   children: [
                     FormFieldRow(
-                      icon: Icons.receipt_long_outlined,
+                      icon: AppIcon.bill,
                       label: [source.title, ?source.walletName].join(' • '),
                       value: AppMoneyFormat.signed(
                         source.amount,

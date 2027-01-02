@@ -28,6 +28,7 @@ import '../../../../core/utils/app_log.dart';
 import '../../domain/requests/create_recurring_transaction_request.dart';
 import '../../domain/requests/update_recurring_transaction_request.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Tạo/sửa quy tắc sinh giao dịch định kỳ (tiền nhà, lương, phí thuê bao...).
 ///
@@ -205,7 +206,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
             _buildWalletTile(l10n),
             const FormDivider(),
             FormTextField(
-              icon: Icons.short_text,
+              icon: AppIcon.note,
               label: l10n.descriptionLabel,
               // Bỏ trống thì giao dịch mang tên danh mục, như khi ghi tay.
               hintText: _category?.label ?? l10n.categoryNameHint,
@@ -230,7 +231,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
               ),
               const FormDivider(),
               FormFieldRow(
-                icon: Icons.event_busy_outlined,
+                icon: AppIcon.calendar,
                 label: l10n.endLabel,
                 value: _endDate == null ? l10n.noLimit : AppDateFormat.date(_endDate!),
                 isEmpty: _endDate == null,
@@ -283,7 +284,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
         }
 
         return FormFieldRow(
-          icon: Icons.account_balance_wallet_outlined,
+          icon: AppIcon.wallet,
           label: l10n.account,
           value: _wallet?.name ?? l10n.chooseAccount,
           isEmpty: _wallet == null,
@@ -295,7 +296,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
 
   Widget _buildFrequencyTile(AppLocalizations l10n) {
     return FormFieldRow(
-      icon: Icons.repeat,
+      icon: AppIcon.recurring,
       label: l10n.repeatLabel,
       value: _frequency.label,
       onTap: _pickFrequency,
@@ -304,7 +305,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
 
   Widget _buildDayOfMonthTile(AppLocalizations l10n) {
     return FormFieldRow(
-      icon: Icons.event_repeat,
+      icon: AppIcon.recurring,
       label: l10n.dayOfMonthLabel,
       value: _dayOfMonth == null
           ? l10n.followStartDate(_startDate.day)

@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/widgets/category_glyph.dart';
-import '../../../../core/widgets/form_card.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
@@ -16,6 +15,8 @@ import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../cubit/home_cubit.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 class RecentTransactions extends StatelessWidget {
   final VoidCallback onViewAll;
@@ -105,7 +106,7 @@ class RecentTransactions extends StatelessWidget {
   }
 
   Widget _buildEmptyState(AppLocalizations l10n) => EmptyState(
-        icon: Icons.receipt_long_outlined,
+        icon: AppIcon.bill,
         message: l10n.noTransactionsYet,
       );
 
@@ -117,7 +118,7 @@ class RecentTransactions extends StatelessWidget {
   ) {
 
     // Icon và màu lấy từ danh mục do API trả về, không đoán theo id nữa.
-    final color = tx.isTransfer ? Colors.blueGrey : parseCategoryColor(tx.categoryColor);
+    final color = parseCategoryColor(tx.categoryColor);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -127,7 +128,7 @@ class RecentTransactions extends StatelessWidget {
         child: Row(
           children: [
             tx.isTransfer || tx.isAdjustment
-                ? LeadingIconChip(icon: tx.isTransfer ? Icons.swap_horiz : Icons.tune, color: color, isRound: true)
+                ? AppIconTile(tx.isTransfer ? AppIcon.transfer : AppIcon.adjust)
                 : CategoryIconTile(tx.categoryIcon, color: color),
             const SizedBox(width: 12),
             Expanded(

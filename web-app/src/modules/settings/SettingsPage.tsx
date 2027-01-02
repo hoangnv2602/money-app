@@ -1,9 +1,9 @@
 "use client"
 
-import { ChevronRight, Download, FileUp, UserRound } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import { useTheme } from "next-themes"
 import Link from "next/link"
-import type { ReactNode } from "react"
+import { AppIcon, type AppIconName } from "@/modules/categories"
 import { ConsentSetting } from "@/modules/assistant"
 import { PushSetting } from "@/modules/notifications"
 import { LegalLinks } from "@/shared/components/LegalLinks"
@@ -20,11 +20,9 @@ const THEMES = [
   { value: "dark", label: t("Tối", "Dark") },
 ]
 
-const LinkRow = ({ href, icon, label, hint }: { href: string; icon: ReactNode; label: string; hint: string }) => (
+const LinkRow = ({ href, icon, label, hint }: { href: string; icon: AppIconName; label: string; hint: string }) => (
   <Link href={href} className="flex items-center gap-3 rounded-xl p-3 hover:bg-subtle">
-    <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary [&_svg]:size-5">
-      {icon}
-    </span>
+    <AppIcon name={icon} />
     <span className="min-w-0 flex-1">
       <span className="block text-sm font-medium">{label}</span>
       <span className="block text-xs text-muted">{hint}</span>
@@ -43,7 +41,7 @@ export function SettingsPage() {
       <PageHeader title={t("Cài đặt", "Settings")} />
       <div className="flex max-w-2xl flex-col gap-6">
         <Card className="p-2">
-          <LinkRow href="/settings/account" icon={<UserRound />} label={t("Tài khoản", "Account")} hint={t("Hồ sơ, mật khẩu, thiết bị đang đăng nhập", "Profile, password, logged-in devices")} />
+          <LinkRow href="/settings/account" icon="person" label={t("Tài khoản", "Account")} hint={t("Hồ sơ, mật khẩu, thiết bị đang đăng nhập", "Profile, password, logged-in devices")} />
         </Card>
         <Section title={t("Hiển thị", "Display")}>
           <Card className="flex flex-col gap-5">
@@ -91,8 +89,8 @@ export function SettingsPage() {
         <ConsentSetting />
         <Section title={t("Dữ liệu", "Data")}>
           <Card className="p-2">
-            <LinkRow href="/settings/import" icon={<FileUp />} label={t("Nhập từ file", "Import from a file")} hint={t("Chuyển giao dịch từ app khác hoặc bảng tính vào đây", "Bring transactions in from another app or a spreadsheet")} />
-            <LinkRow href="/settings/export" icon={<Download />} label={t("Xuất ra file", "Export to a file")} hint={t("Tải giao dịch về dạng Excel hoặc CSV", "Download transactions as Excel or CSV")} />
+            <LinkRow href="/settings/import" icon="importFile" label={t("Nhập từ file", "Import from a file")} hint={t("Chuyển giao dịch từ app khác hoặc bảng tính vào đây", "Bring transactions in from another app or a spreadsheet")} />
+            <LinkRow href="/settings/export" icon="export" label={t("Xuất ra file", "Export to a file")} hint={t("Tải giao dịch về dạng Excel hoặc CSV", "Download transactions as Excel or CSV")} />
           </Card>
         </Section>
         <LegalLinks />

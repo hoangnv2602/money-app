@@ -26,6 +26,7 @@ import 'budget_form_page.dart';
 import 'finished_budgets_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 class BudgetListPage extends StatefulWidget {
   const BudgetListPage({super.key});
@@ -200,7 +201,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
   }
 
   Widget _buildEmptyState(AppLocalizations l10n) => EmptyState(
-        icon: Icons.pie_chart_outline,
+        icon: AppIcon.budget,
         title: l10n.noBudgetsYet,
         message: l10n.createBudgetToTrackSpending,
         action: ElevatedButton.icon(

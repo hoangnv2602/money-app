@@ -54,6 +54,8 @@ import '../../../reminder/domain/repositories/reminder_repository.dart';
 import '../../../reminder/presentation/pages/reminder_list_page.dart';
 import '../../../wallet/presentation/pages/savings_goal_list_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -501,18 +503,18 @@ class _MainPageState extends State<MainPage> {
               alignment: WrapAlignment.spaceEvenly,
               children: [
                 _buildAddOption(
-                  Icons.receipt_long,
+                  AppIcon.bill,
                   l10n.navTransactionSingular,
                   () {
                     Navigator.pop(ctx);
                     _openAddTransaction(context);
                   },
                 ),
-                _buildAddOption(Icons.swap_horiz, l10n.transfer, () {
+                _buildAddOption(AppIcon.transfer, l10n.transfer, () {
                   Navigator.pop(ctx);
                   _openTransfer();
                 }),
-                _buildAddOption(Icons.repeat, l10n.recurringShort, () {
+                _buildAddOption(AppIcon.recurring, l10n.recurringShort, () {
                   Navigator.pop(ctx);
                   Navigator.push(
                     context,
@@ -524,7 +526,7 @@ class _MainPageState extends State<MainPage> {
                 BlocBuilder<AssistantStatusCubit, AssistantStatus>(
                   bloc: sl<AssistantStatusCubit>(),
                   builder: (_, status) => status.isAvailable
-                      ? _buildAddOption(Icons.document_scanner_outlined, l10n.scanReceipt, () {
+                      ? _buildAddOption(AppIcon.scan, l10n.scanReceipt, () {
                           Navigator.pop(ctx);
                           _scanReceipt();
                         })
@@ -539,7 +541,7 @@ class _MainPageState extends State<MainPage> {
     );
   }
 
-  Widget _buildAddOption(IconData icon, String label, VoidCallback onTap) {
+  Widget _buildAddOption(AppIcon icon, String label, VoidCallback onTap) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -547,15 +549,7 @@ class _MainPageState extends State<MainPage> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
         child: Column(
           children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Icon(icon, color: AppTheme.primaryColor),
-            ),
+            AppIconTile(icon, size: 56),
             const SizedBox(height: 8),
             Text(label, style: const TextStyle(fontSize: 12)),
           ],

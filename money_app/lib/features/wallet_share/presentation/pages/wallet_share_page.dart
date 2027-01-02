@@ -13,6 +13,8 @@ import '../../domain/entities/wallet_share.dart';
 import '../../domain/repositories/wallet_share_repository.dart';
 import '../cubit/wallet_share_cubit.dart';
 import 'wallet_share_form_page.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Chủ ví xem ai đang dùng chung ví, mời thêm, đổi quyền hoặc gỡ người.
 class WalletSharePage extends StatelessWidget {
@@ -112,8 +114,7 @@ class _WalletShareContent extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 4, 12),
       child: Row(
         children: [
-          LeadingIconChip(
-            icon: share.isAccepted ? Icons.person_outline : Icons.schedule,
+          AppIconTile(share.isAccepted ? AppIcon.person : AppIcon.clock,
             color: share.isAccepted ? null : AppTheme.warningColor,
           ),
           const SizedBox(width: 12),
@@ -168,7 +169,7 @@ class _WalletShareContent extends StatelessWidget {
   }
 
   Widget _buildEmpty(AppLocalizations l10n) => EmptyState(
-        icon: Icons.group_add_outlined,
+        icon: AppIcon.invite,
         title: l10n.shareEmptyTitle,
         message: l10n.shareEmptyHint,
       );

@@ -1,9 +1,10 @@
 "use client"
 
-import { ArrowLeft, MonitorSmartphone } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 import { toast } from "sonner"
+import { AppIcon } from "@/modules/categories"
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog"
 import { Toggle } from "@/shared/components/FormDialog"
 import { PageHeader } from "@/shared/components/PageHeader"
@@ -258,7 +259,7 @@ export function AccountPage() {
                     <ul className="flex flex-col divide-y">
                       {data.devices.map((device) => (
                         <li key={device.id} className="flex items-center gap-3 py-2.5 text-sm">
-                          <MonitorSmartphone aria-hidden className="size-5 shrink-0 text-muted" />
+                          <AppIcon name="computer" className="size-9" />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate font-medium">{device.deviceName || t("Thiết bị không rõ tên", "Unnamed device")}</span>
                             <span className="block text-xs text-muted">{device.isCurrentDevice ? t("Trình duyệt này", "This browser") : lastSeen(device.daysSinceLastSeen)}</span>

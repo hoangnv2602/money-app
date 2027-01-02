@@ -11,6 +11,7 @@ import '../../domain/entities/wallet_share.dart';
 import '../../domain/requests/create_wallet_share_request.dart';
 import '../cubit/wallet_share_cubit.dart';
 import 'wallet_share_page.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Mời một người vào ví bằng email.
 class WalletShareFormPage extends StatefulWidget {
@@ -49,7 +50,7 @@ class _WalletShareFormPageState extends State<WalletShareFormPage> {
       children: [
         FormCard(children: [
           FormTextField(
-            icon: Icons.mail_outline,
+            icon: AppIcon.mail,
             label: l10n.email,
             controller: _emailController,
             hintText: l10n.inviteEmailHint,

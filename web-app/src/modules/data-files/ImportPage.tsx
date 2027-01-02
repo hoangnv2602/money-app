@@ -1,8 +1,8 @@
 "use client"
 
-import { CircleCheck, FileUp, Undo2 } from "lucide-react"
+import { CircleCheck, Undo2 } from "lucide-react"
 import { useMemo, useRef, useState, type ReactNode } from "react"
-import { useCategories, useCategoryGroups, type Category } from "@/modules/categories"
+import { AppIcon, useCategories, useCategoryGroups, type Category } from "@/modules/categories"
 import { isShared, useWallets, type Wallet } from "@/modules/wallets"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, LoadError, Skeleton } from "@/shared/components/states"
@@ -29,9 +29,7 @@ interface Loaded {
 
 const Message = ({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) => (
   <Card className="mx-auto flex max-w-xl flex-col items-center gap-4 py-10 text-center">
-    <span aria-hidden className="text-primary [&_svg]:size-12">
-      {icon}
-    </span>
+    {icon}
     <h2 className="text-lg font-bold">{title}</h2>
     {children}
   </Card>
@@ -145,7 +143,7 @@ export function ImportPage() {
       const undone = undoing.isSuccess
       return (
         <Message
-          icon={undone ? <Undo2 /> : <CircleCheck />}
+          icon={undone ? <Undo2 aria-hidden className="size-12 text-primary" /> : <CircleCheck aria-hidden className="size-12 text-primary" />}
           title={undone ? t("Đã hoàn tác. Danh mục mới tạo vẫn được giữ lại.", "Import undone. New categories were kept.") : t(`Đã nhập ${done.count.toLocaleString(LOCALE)} giao dịch`, en`Imported ${plural(done.count, "transaction")}`)}
         >
           {undoing.error && <Alert>{errorMessage(undoing.error)}</Alert>}
@@ -163,7 +161,7 @@ export function ImportPage() {
 
     if (!loaded) {
       return (
-        <Message icon={<FileUp />} title={t("Chuyển giao dịch từ app khác hoặc bảng tính vào đây", "Bring transactions in from another app or a spreadsheet")}>
+        <Message icon={<AppIcon name="importFile" className="size-18" />} title={t("Chuyển giao dịch từ app khác hoặc bảng tính vào đây", "Bring transactions in from another app or a spreadsheet")}>
           <p className="max-w-md text-sm text-muted">
             {t("File .xlsx hoặc .csv, cần có cột ngày và cột số tiền. Nếu có thêm cột danh mục, ví, ghi chú thì cũng nhận. Bạn xem trước toàn bộ rồi mới nhập, và có thể hoàn tác ngay sau đó.", "An .xlsx or .csv file with a date column and an amount column. Category, wallet and note columns are used too if present. You review everything before importing, and can undo right after.")}
           </p>

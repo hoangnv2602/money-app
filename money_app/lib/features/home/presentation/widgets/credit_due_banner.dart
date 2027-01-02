@@ -7,6 +7,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../../wallet/presentation/pages/wallet_detail_page.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Nhắc thẻ tín dụng còn nợ sắp tới hạn trả. Không có thẻ nào tới hạn thì không hiện gì.
 class CreditDueBanner extends StatelessWidget {
@@ -36,7 +38,7 @@ class CreditDueBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         clipBehavior: Clip.antiAlias,
         child: ListTile(
-          leading: Icon(Icons.credit_card, color: AppTheme.errorColor),
+          leading: const AppIconTile(AppIcon.creditCard, size: 36),
           title: Text(
             '${wallet.name}: ${l10n.creditDueIn(days)}',
             style: TextStyle(

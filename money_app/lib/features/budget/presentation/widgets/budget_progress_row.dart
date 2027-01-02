@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/category_glyph.dart';
-import '../../../../core/widgets/form_card.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
@@ -10,6 +9,8 @@ import '../../domain/entities/budget.dart';
 import '../../domain/entities/budget_overview.dart';
 import '../../domain/entities/budget_period_type.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Một dòng ngân sách: đã chi/hạn mức, thanh tiến độ có vạch hôm nay, khoảng ngày.
 class BudgetProgressRow extends StatelessWidget {
@@ -45,7 +46,7 @@ class BudgetProgressRow extends StatelessWidget {
       child: Row(
         children: [
           icon == null
-              ? LeadingIconChip(icon: Icons.pie_chart, color: color, isRound: true)
+              ? AppIconTile(AppIcon.budget, color: color)
               : CategoryIconTile(icon),
           const SizedBox(width: 12),
           Expanded(

@@ -39,7 +39,7 @@ function WalletCard({ wallet, onAction, before, after, onSwap }: { wallet: Walle
       className="flex h-full min-w-0 flex-col gap-3 rounded-2xl bg-card p-5 shadow-card transition hover:ring-2 hover:ring-primary/40"
     >
       <span className="flex items-center gap-3">
-        <WalletIcon wallet={wallet} solid />
+        <WalletIcon wallet={wallet} className="size-11" />
         <span className="min-w-0 flex-1 pe-8">
           <span className="block truncate font-bold">{wallet.name}</span>
           <span className="block wrap-anywhere">{formatMoney(wallet.balance, wallet.currency)}</span>

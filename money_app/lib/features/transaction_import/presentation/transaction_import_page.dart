@@ -39,6 +39,8 @@ import '../domain/planned_transaction.dart';
 import '../domain/table_reader.dart';
 import '../domain/transaction_import_repository.dart';
 import '../../../core/locale/app_text.dart';
+import '../../../core/utils/category_icon_set.dart';
+import '../../../core/widgets/app_icon_tile.dart';
 
 /// Tên và nội dung file người dùng đã chọn.
 typedef PickedFile = ({String name, Uint8List bytes});
@@ -450,7 +452,7 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
     padding: const EdgeInsets.all(24),
     children: [
       const SizedBox(height: 24),
-      Icon(Icons.upload_file_outlined, size: 64, color: AppTheme.primaryColor),
+      const AppIconTile(AppIcon.importFile, size: 72),
       const SizedBox(height: 16),
       Text(
         l10n.importIntro,
@@ -501,7 +503,7 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
       FormCard(
         children: [
           FormFieldRow(
-            icon: Icons.description_outlined,
+            icon: AppIcon.document,
             label: plan == null
                 ? l10n.importColumnsMissing
                 : plan.transactions.isEmpty
@@ -552,8 +554,7 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
         FormCard(
           children: [
             FormFieldRow(
-              icon: Icons.warning_amber_rounded,
-              iconColor: AppTheme.warningColor,
+              icon: AppIcon.warning,
               label: l10n.importIssueLine(plan.issues.first.line, plan.issues.first.reason),
               value: l10n.importIssues(plan.issues.length),
               onTap: () => _showIssues(plan.issues),
@@ -569,7 +570,7 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
                 in plan.wallets.entries.indexed) ...[
               if (index > 0) const FormDivider(indent: 68),
               FormFieldRow(
-                icon: Icons.account_balance_wallet_outlined,
+                icon: AppIcon.wallet,
                 label: name.isEmpty ? l10n.importWalletUnnamed : name,
                 value: '${wallet.name} (${wallet.currency})',
                 onTap: _busy ? null : () => _pickWallet(name, wallet),
@@ -585,8 +586,7 @@ class _TransactionImportPageState extends State<TransactionImportPage> {
             for (final (index, group) in groups.indexed) ...[
               if (index > 0) const FormDivider(indent: 68),
               FormFieldRow(
-                icon: group.isOutgoing ? Icons.arrow_upward : Icons.arrow_downward,
-                iconColor: group.isOutgoing ? AppTheme.errorColor : AppTheme.successColor,
+                icon: group.isOutgoing ? AppIcon.moneyOut : AppIcon.moneyIn,
                 label: l10n.importCategoryDetail(
                   group.name.isEmpty ? l10n.importCategoryUnnamed : group.name,
                   group.count,

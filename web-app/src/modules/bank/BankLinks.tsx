@@ -1,9 +1,10 @@
 "use client"
 
-import { Check, Copy, Landmark } from "lucide-react"
+import { Check, Copy } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 import { toast } from "sonner"
+import { AppIcon } from "@/modules/categories"
 import { API_BASE_URL } from "@/configs/constants"
 import { isShared, useWallets } from "@/modules/wallets"
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog"
@@ -96,7 +97,7 @@ export function BankLinks() {
               <ul className="flex flex-col gap-3">
                 {items.map((link) => (
                   <li key={link.walletId} className="flex flex-wrap items-center gap-3 border-t pt-3">
-                    <Landmark aria-hidden className="size-5 shrink-0 text-primary" />
+                    <AppIcon name="bank" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{link.walletName}</span>
                       <span className="block text-xs text-muted">

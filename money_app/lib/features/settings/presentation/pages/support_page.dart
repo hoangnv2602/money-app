@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Giải đáp những chỗ người dùng hay hiểu nhầm số liệu. Đọc được cả khi mất mạng.
 class SupportPage extends StatelessWidget {
@@ -67,7 +69,7 @@ class SupportPage extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               clipBehavior: Clip.antiAlias,
               child: ListTile(
-                leading: Icon(Icons.email_outlined, color: AppTheme.primaryColor),
+                leading: const AppIconTile(AppIcon.mail, size: 40),
                 title: Text(l10n.contactUs),
                 subtitle: const Text(AppConstants.supportEmail),
                 trailing: Icon(Icons.copy, size: 18, color: AppTheme.textSecondary),

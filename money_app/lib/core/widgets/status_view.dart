@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
+import '../utils/category_icon_set.dart';
+import 'app_icon_tile.dart';
 
 /// Màn trống: icon, tên trạng thái, một câu gợi ý nên làm gì.
 ///
 /// Màn có nút nổi "Thêm..." thì đừng truyền [action]: hai nút cùng việc trên một màn là thừa.
 class EmptyState extends StatelessWidget {
-  final IconData icon;
+  final AppIcon icon;
   /// Null khi chỉ có một câu giải thích, không có tên trạng thái riêng.
   final String? title;
   final String? message;
@@ -30,15 +32,7 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppTheme.primaryColor.withValues(alpha: 0.1),
-              ),
-              child: Icon(icon, size: 32, color: AppTheme.primaryColor),
-            ),
+            AppIconTile(icon, size: 72),
             const SizedBox(height: 16),
             if (title case final title?)
               Text(
@@ -97,7 +91,7 @@ class LoadError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => EmptyState(
-        icon: Icons.cloud_off,
+        icon: AppIcon.offline,
         title: title,
         message: message,
         action: OutlinedButton(

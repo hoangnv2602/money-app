@@ -8,6 +8,8 @@ import '../../domain/entities/assistant_message.dart';
 import '../../domain/repositories/assistant_repository.dart';
 import '../ai_access.dart';
 import '../cubit/assistant_cubit.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Hỏi đáp về sổ của chính mình. Cuộc trò chuyện chỉ nằm trên màn hình này, đóng là hết.
 class AssistantPage extends StatelessWidget {
@@ -90,7 +92,7 @@ class _AssistantViewState extends State<_AssistantView> {
         padding: const EdgeInsets.all(24),
         children: [
           const SizedBox(height: 24),
-          Icon(Icons.auto_awesome_outlined, size: 48, color: AppTheme.primaryColor),
+          const AppIconTile(AppIcon.assistant, size: 72),
           const SizedBox(height: 16),
           Text(
             l10n.assistantIntro,

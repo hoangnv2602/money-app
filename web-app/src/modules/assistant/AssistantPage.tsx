@@ -1,7 +1,8 @@
 "use client"
 
-import { SendHorizontal, Sparkles } from "lucide-react"
+import { SendHorizontal } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import { AppIcon } from "@/modules/categories"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
 import { errorMessage } from "@/shared/lib/http"
@@ -48,7 +49,7 @@ function Chat() {
     <Card className="flex max-w-3xl flex-col gap-4">
       {messages.length === 0 ? (
         <div className="flex flex-col items-center gap-4 py-6 text-center">
-          <Sparkles aria-hidden className="size-10 text-primary" />
+          <AppIcon name="assistant" className="size-16" />
           <p className="max-w-md text-sm text-muted">
             {t("Hỏi về thu chi của bạn bằng câu bình thường. Trợ lý chỉ xem sổ, không thêm hay sửa gì.", "Ask about your money in plain language. The assistant only reads your books and never adds or edits anything.")}
           </p>

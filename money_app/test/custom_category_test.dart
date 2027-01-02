@@ -169,7 +169,11 @@ void main() {
 
   testWidgets('gõ tên thì đoán icon, tự chọn rồi thì thôi đoán, màu theo icon', (tester) async {
     await pump(tester, const CategoryFormPage());
-    String? shown() => tester.widget<CategoryIconTile>(find.byType(CategoryIconTile)).icon;
+    String? shown() => tester
+        .widget<CategoryIconTile>(
+          find.descendant(of: find.byTooltip('Chọn biểu tượng'), matching: find.byType(CategoryIconTile)),
+        )
+        .icon;
 
     expect(shown(), 'star');
     await tester.enterText(find.byType(TextField), 'Trà sữa');

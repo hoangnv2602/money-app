@@ -14,6 +14,8 @@ import '../cubit/wallet_cubit.dart';
 import 'wallet_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Danh sách mục tiêu tiết kiệm.
 ///
@@ -103,7 +105,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
   }
 
   Widget _buildEmptyState(AppLocalizations l10n) => EmptyState(
-        icon: Icons.flag_outlined,
+        icon: AppIcon.goal,
         title: l10n.noGoalsYet,
         message: l10n.goalExplanation,
       );
@@ -140,15 +142,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
           children: [
             Row(
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(_statusIcon(status), color: color, size: 20),
-                ),
+                const AppIconTile(AppIcon.goal),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -239,12 +233,6 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
         2 => AppTheme.successColor,
         3 => AppTheme.errorColor,
         _ => AppTheme.primaryColor,
-      };
-
-  IconData _statusIcon(int status) => switch (status) {
-        2 => Icons.check_circle_outline,
-        3 => Icons.warning_amber_rounded,
-        _ => Icons.flag_outlined,
       };
 
   String _statusName(AppLocalizations l10n, int status) => switch (status) {

@@ -313,7 +313,7 @@ class _CategoryPickerPageState extends State<CategoryPickerPage> {
                 height: 40,
                 decoration: BoxDecoration(
                   color: AppTheme.primaryColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(11),
+                  shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.add, color: AppTheme.primaryColor, size: 20),
               ),

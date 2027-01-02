@@ -24,6 +24,7 @@ import '../../domain/entities/transaction.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../../domain/services/export_filter.dart';
 import '../../domain/services/transaction_csv_exporter.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 enum _Range { all, thisMonth, lastMonth, thisYear, custom }
 
@@ -238,7 +239,7 @@ class _ExportPageState extends State<ExportPage> {
       children: [
         FormCard(children: [
           FormFieldRow(
-            icon: Icons.account_balance_wallet_outlined,
+            icon: AppIcon.wallet,
             label: l10n.walletLabel,
             value: _wallet?.name ?? l10n.allWallets,
             onTap: () => _choose<Wallet?>(
@@ -250,7 +251,7 @@ class _ExportPageState extends State<ExportPage> {
           ),
           const FormDivider(),
           FormFieldRow(
-            icon: Icons.date_range_outlined,
+            icon: AppIcon.calendar,
             label: l10n.exportRange,
             value: labelOf(ranges, _range),
             onTap: () => _choose(l10n.exportRange, ranges, _range, (r) => _range = r),
@@ -258,14 +259,14 @@ class _ExportPageState extends State<ExportPage> {
           if (_range == _Range.custom) ...[
             const FormDivider(),
             FormFieldRow(
-              icon: Icons.first_page,
+              icon: AppIcon.calendar,
               label: l10n.fromDate,
               value: AppDateFormat.date(_from),
               onTap: () => _pickDate(isFrom: true),
             ),
             const FormDivider(),
             FormFieldRow(
-              icon: Icons.last_page,
+              icon: AppIcon.calendar,
               label: l10n.toDate,
               value: AppDateFormat.date(_to),
               onTap: () => _pickDate(isFrom: false),
@@ -273,14 +274,14 @@ class _ExportPageState extends State<ExportPage> {
           ],
           const FormDivider(),
           FormFieldRow(
-            icon: Icons.swap_vert,
+            icon: AppIcon.transfer,
             label: l10n.exportType,
             value: labelOf(types, _type),
             onTap: () => _choose(l10n.exportType, types, _type, (t) => _type = t),
           ),
           const FormDivider(),
           FormFieldRow(
-            icon: Icons.description_outlined,
+            icon: AppIcon.document,
             label: l10n.exportFormat,
             value: labelOf(formats, _format),
             onTap: () => _choose(l10n.exportFormat, formats, _format, (f) => _format = f),

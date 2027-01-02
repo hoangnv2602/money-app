@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/customer_device.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Dùng chung cho hộp thoại lúc đăng nhập và màn quản lý thiết bị, để hai chỗ không mô
 /// tả cùng một thiết bị theo hai cách khác nhau.
@@ -13,12 +15,10 @@ class DeviceTile extends StatelessWidget {
 
   const DeviceTile({super.key, required this.device, this.trailing, this.onTap});
 
-  static IconData iconFor(String? platform) => switch (platform) {
-        'android' => Icons.phone_android,
-        'ios' => Icons.phone_iphone,
-        'web' => Icons.language,
-        'macos' || 'windows' || 'linux' => Icons.laptop_mac,
-        _ => Icons.devices_other,
+  static AppIcon iconFor(String? platform) => switch (platform) {
+        'android' || 'ios' => AppIcon.phone,
+        'web' => AppIcon.globe,
+        _ => AppIcon.computer,
       };
 
   @override
@@ -28,15 +28,7 @@ class DeviceTile extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      leading: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: AppTheme.primaryColor.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(iconFor(device.platform), color: AppTheme.primaryColor),
-      ),
+      leading: AppIconTile(iconFor(device.platform), size: 44),
       title: Row(
         children: [
           Flexible(

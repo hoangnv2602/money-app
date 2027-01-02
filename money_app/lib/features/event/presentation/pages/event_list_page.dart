@@ -13,6 +13,8 @@ import '../widgets/event_labels.dart';
 import '../widgets/event_totals_view.dart';
 import 'event_detail_page.dart';
 import 'event_form_page.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 class EventListPage extends StatefulWidget {
   const EventListPage({super.key});
@@ -79,7 +81,7 @@ class _EventListPageState extends State<EventListPage> {
       );
 
   Widget _buildEmpty(AppLocalizations l10n) => EmptyState(
-        icon: Icons.luggage_outlined,
+        icon: AppIcon.event,
         title: l10n.eventEmpty,
         message: l10n.eventExplanation,
       );
@@ -156,7 +158,7 @@ class _EventListPageState extends State<EventListPage> {
                         builder: (context, active) => active == event.id
                             ? Tooltip(
                                 message: '${l10n.travelMode}: ${l10n.travelModeOn}',
-                                child: Icon(Icons.flight, size: 18, color: AppTheme.primaryColor),
+                                child: const AppIconTile(AppIcon.flight, size: 22),
                               )
                             : const SizedBox.shrink(),
                       ),

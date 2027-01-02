@@ -43,11 +43,12 @@ import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/app_money_format.dart';
-import '../../../../core/utils/category_icons.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../../../home/presentation/pages/group_report_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 class TransactionListPage extends StatefulWidget {
   const TransactionListPage({
@@ -1033,11 +1034,7 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// đã nhớ sẽ mắc kẹt ở "Ví đã chọn".
   Widget _buildWalletPill(AppLocalizations l10n) => BlocBuilder<WalletCubit, WalletState>(
         builder: (context, _) => PickerPill(
-          leading: Icon(
-            Icons.account_balance_wallet_outlined,
-            color: AppTheme.primaryColor,
-            size: 18,
-          ),
+          leading: const AppIconTile(AppIcon.wallet, size: 22),
           label: _selectedWalletName(l10n),
           onTap: () => _showWalletSelector(context),
         ),
@@ -1546,7 +1543,7 @@ class _TransactionListPageState extends State<TransactionListPage>
 
       if (visible.isEmpty) {
         return EmptyState(
-          icon: Icons.receipt_long_outlined,
+          icon: AppIcon.bill,
           message: _keyword.trim().isNotEmpty
               ? l10n.noTransactionsMatchingKeyword(_keyword)
               : _typeFilter != TransactionTypeFilter.all
@@ -1809,15 +1806,7 @@ class _TransactionListPageState extends State<TransactionListPage>
               SheetHeader(l10n.chooseWallet, padding: EdgeInsets.zero),
               const SizedBox(height: 8),
               ListTile(
-                leading: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                      color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(10)),
-                  child: Icon(Icons.all_inbox,
-                      color: AppTheme.primaryColor, size: 20),
-                ),
+                leading: const AppIconTile(AppIcon.wallet, size: 40),
                 title: Text(l10n.allWallets,
                     style: const TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: Text(l10n.allWalletsSubtitle),
@@ -1853,18 +1842,10 @@ class _TransactionListPageState extends State<TransactionListPage>
   }
 
   Widget _buildWalletItem(Wallet wallet, BuildContext sheetContext) {
-    final color = parseCategoryColor(wallet.color);
     final isSelected = wallet.id == _selectedWalletId;
 
     return ListTile(
-      leading: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(10)),
-        child: Icon(walletTypeIcon(wallet.walletType), color: color, size: 20),
-      ),
+      leading: WalletIconTile(wallet, size: 40),
       title: Text(wallet.name, style: const TextStyle(fontWeight: FontWeight.w500)),
       subtitle: Text(
         [

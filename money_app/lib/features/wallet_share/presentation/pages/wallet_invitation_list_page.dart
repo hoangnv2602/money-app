@@ -10,6 +10,8 @@ import '../../../auth/presentation/pages/verify_email_page.dart';
 import '../../domain/entities/wallet_invitation.dart';
 import '../cubit/wallet_invitation_cubit.dart';
 import 'wallet_share_page.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Lời mời dùng chung ví gửi tới mình. Chưa bấm Đồng ý thì không có gì xảy ra.
 class WalletInvitationListPage extends StatefulWidget {
@@ -42,13 +44,13 @@ class _WalletInvitationListPageState extends State<WalletInvitationListPage> {
         builder: (context, state) => switch (state) {
           WalletInvitationLoaded() => _buildLoaded(l10n, state),
           WalletInvitationError(needsEmailVerification: true) => EmptyState(
-              icon: Icons.mark_email_unread_outlined,
+              icon: AppIcon.mail,
               title: l10n.verifyEmailToSeeInvitations,
               message: l10n.verifyEmailReason,
               action: FilledButton(onPressed: _verifyEmail, child: Text(l10n.verifyEmail)),
             ),
           WalletInvitationError(:final message) => EmptyState(
-              icon: Icons.cloud_off,
+              icon: AppIcon.offline,
               title: message,
               action: OutlinedButton(onPressed: _cubit.load, child: Text(l10n.retry)),
             ),
@@ -71,7 +73,7 @@ class _WalletInvitationListPageState extends State<WalletInvitationListPage> {
               ? null
               : Text(state.actionError!, style: TextStyle(color: AppTheme.errorColor)),
           child: EmptyState(
-            icon: Icons.mark_email_read_outlined,
+            icon: AppIcon.mail,
             title: l10n.noInvitationsTitle,
             message: l10n.noInvitationsHint,
           ),
@@ -110,7 +112,7 @@ class _WalletInvitationListPageState extends State<WalletInvitationListPage> {
           children: [
             Row(
               children: [
-                const LeadingIconChip(icon: Icons.group_outlined),
+                const AppIconTile(AppIcon.people),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

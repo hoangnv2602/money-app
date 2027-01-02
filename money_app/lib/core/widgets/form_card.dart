@@ -4,6 +4,8 @@ import '../../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 import '../utils/app_date_format.dart';
 import 'note_editor_page.dart';
+import '../utils/category_icon_set.dart';
+import 'app_icon_tile.dart';
 
 /// Khung thẻ trắng bo góc dùng chung cho các form (ví, ngân sách, mục tiêu, định kỳ,
 /// chuyển tiền) — cùng kiểu với mọi thẻ khác trong app.
@@ -38,43 +40,6 @@ class FormDivider extends StatelessWidget {
   Widget build(BuildContext context) => Divider(height: 1, indent: indent, color: AppTheme.subtleColor);
 }
 
-/// Icon đặt trong khung vuông bo góc, nền là màu chính pha loãng — kiểu icon dùng cho
-/// mọi hàng chọn (ví, danh mục, ngày...) ở màn Thêm giao dịch. Icon trần không có khung
-/// trông phẳng và lạc lõng giữa các hàng có khung, nên mọi icon dẫn đầu một hàng chọn
-/// trong form đều nên bọc bằng widget này thay vì đặt [Icon] thẳng.
-class LeadingIconChip extends StatelessWidget {
-  final IconData icon;
-  /// Null = màu chủ đạo.
-  final Color? color;
-  final double size;
-
-  /// Nền tròn, khi đứng chung danh sách với hình danh mục.
-  final bool isRound;
-
-  const LeadingIconChip({
-    super.key,
-    required this.icon,
-    this.color,
-    this.size = 40,
-    this.isRound = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final color = this.color ?? AppTheme.primaryColor;
-
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(size * (isRound ? 0.5 : 0.25)),
-      ),
-      child: Icon(icon, color: color, size: size * 0.5),
-    );
-  }
-}
-
 TextStyle get _labelStyle => TextStyle(fontSize: 12, color: AppTheme.textSecondary);
 
 TextStyle get _valueStyle =>
@@ -83,8 +48,7 @@ TextStyle get _valueStyle =>
 /// Một hàng chọn giá trị trong [FormCard]: icon dẫn đầu, nhãn nhỏ phía trên giá trị,
 /// chạm để mở picker.
 class FormFieldRow extends StatelessWidget {
-  final IconData? icon;
-  final Color? iconColor;
+  final AppIcon? icon;
 
   /// Thay cho [icon], ví dụ hình của danh mục đang chọn.
   final Widget? leading;
@@ -108,7 +72,6 @@ class FormFieldRow extends StatelessWidget {
   const FormFieldRow({
     super.key,
     this.icon,
-    this.iconColor,
     this.leading,
     required this.label,
     required this.value,
@@ -122,7 +85,7 @@ class FormFieldRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final leading = this.leading ?? (icon == null ? null : LeadingIconChip(icon: icon!, color: iconColor));
+    final leading = this.leading ?? (icon == null ? null : AppIconTile(icon!));
 
     return InkWell(
       onTap: onTap,
@@ -184,7 +147,7 @@ class FormNoteRow extends StatelessWidget {
     final note = controller.text.trim();
 
     return FormFieldRow(
-      icon: Icons.edit_note_outlined,
+      icon: AppIcon.note,
       label: l10n.note,
       value: note.isEmpty ? l10n.noNoteYet : note,
       isEmpty: note.isEmpty,
@@ -204,7 +167,7 @@ class FormNoteRow extends StatelessWidget {
 
 /// Dòng bật/tắt trong [FormCard].
 class FormSwitchRow extends StatelessWidget {
-  final IconData icon;
+  final AppIcon icon;
   final String title;
   final String? help;
   final bool value;
@@ -225,7 +188,7 @@ class FormSwitchRow extends StatelessWidget {
         onChanged: onChanged,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16),
         horizontalTitleGap: 12,
-        secondary: LeadingIconChip(icon: icon),
+        secondary: AppIconTile(icon),
         title: Text(title, style: _valueStyle),
         subtitle: help == null ? null : Text(help!, style: _labelStyle),
       );
@@ -233,7 +196,7 @@ class FormSwitchRow extends StatelessWidget {
 
 /// Dòng mở sang màn khác, cho thẻ không phải form nhưng đứng cạnh các dòng cùng kiểu.
 class FormLinkRow extends StatelessWidget {
-  final IconData icon;
+  final AppIcon icon;
   final String title;
   final String? help;
   final VoidCallback onTap;
@@ -251,7 +214,7 @@ class FormLinkRow extends StatelessWidget {
         onTap: onTap,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16),
         horizontalTitleGap: 12,
-        leading: LeadingIconChip(icon: icon),
+        leading: AppIconTile(icon),
         title: Text(title, style: _valueStyle),
         subtitle: help == null ? null : Text(help!, style: _labelStyle),
         trailing: Icon(Icons.chevron_right, color: AppTheme.textSecondary),
@@ -285,7 +248,7 @@ class FormDateRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
         children: [
-          const LeadingIconChip(icon: Icons.calendar_today_outlined),
+          const AppIconTile(AppIcon.calendar),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -353,8 +316,7 @@ class FormDateRow extends StatelessWidget {
 
 /// Một dòng gõ chữ trong [FormCard], nhãn nhỏ phía trên như [FormFieldRow].
 class FormTextField extends StatefulWidget {
-  final IconData? icon;
-  final Color? iconColor;
+  final AppIcon? icon;
 
   /// Thay cho [icon].
   final Widget? leading;
@@ -377,7 +339,6 @@ class FormTextField extends StatefulWidget {
   const FormTextField({
     super.key,
     this.icon,
-    this.iconColor,
     this.leading,
     this.label,
     required this.controller,
@@ -410,7 +371,7 @@ class _FormTextFieldState extends State<FormTextField> {
   @override
   Widget build(BuildContext context) {
     final leading = widget.leading ??
-        (widget.icon == null ? null : LeadingIconChip(icon: widget.icon!, color: widget.iconColor));
+        (widget.icon == null ? null : AppIconTile(widget.icon!));
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

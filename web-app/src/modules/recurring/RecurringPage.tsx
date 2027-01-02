@@ -1,7 +1,8 @@
 "use client"
 
-import { Plus, Repeat } from "lucide-react"
+import { Plus } from "lucide-react"
 import { useState } from "react"
+import { AppIcon } from "@/modules/categories"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView } from "@/shared/components/states"
 import { en, t } from "@/shared/lib/i18n"
@@ -23,9 +24,7 @@ function RuleCard({ rule, onEdit }: { rule: RecurringRule; onEdit: () => void })
         onClick={onEdit}
         className={cn("flex h-full w-full items-center gap-3 rounded-2xl bg-card p-4 text-start shadow-card transition hover:ring-2 hover:ring-primary/40", !rule.isActive && "opacity-60")}
       >
-        <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-xl", incoming ? "bg-income/10 text-income" : "bg-primary/10 text-primary")}>
-          <Repeat className="size-5" />
-        </span>
+        <AppIcon name="recurring" />
         <span className="min-w-0 flex-1">
           <span className="block font-medium wrap-anywhere">{rule.description}</span>
           <span className={cn("block font-bold", incoming ? "text-income" : "text-expense")}>

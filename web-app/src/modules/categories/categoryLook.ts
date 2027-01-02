@@ -4,7 +4,9 @@ import { categoryIconAliases, categoryIconArt, categoryIconRules } from "./categ
 const DEFAULT = "category"
 const known = new Map<string, string>()
 
-export const artOf = (icon: string) => categoryIconArt[categoryIconAliases[icon] ?? icon]
+export const artName = (icon: string) => categoryIconAliases[icon] ?? icon
+
+export const artOf = (icon: string) => categoryIconArt[artName(icon)]
 
 /** Màu đi theo icon, người dùng không chọn riêng. */
 export const iconColor = (icon: string) => (artOf(icon) ?? categoryIconArt[DEFAULT]).color

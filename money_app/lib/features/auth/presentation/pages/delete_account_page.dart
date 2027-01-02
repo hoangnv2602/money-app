@@ -9,6 +9,7 @@ import '../../../../core/widgets/form_save_bar.dart';
 import '../../../../core/widgets/google_logo.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../cubit/auth_cubit.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Xoá vĩnh viễn tài khoản. Xong thì [AuthCubit] về trạng thái chưa đăng nhập và màn Tài
 /// khoản đưa app ra màn đăng nhập, trang này không tự đóng.
@@ -112,7 +113,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
           FormCard(
             children: [
               FormTextField(
-                icon: Icons.lock_outline,
+                icon: AppIcon.lock,
                 label: l10n.password,
                 controller: _passwordController,
                 hintText: l10n.deleteAccountPasswordHint,

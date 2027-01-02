@@ -1,8 +1,9 @@
 "use client"
 
-import { Luggage, Plus } from "lucide-react"
+import { Plus } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
+import { AppIcon } from "@/modules/categories"
 import { CurrencyTotals } from "@/shared/components/CurrencyTotals"
 import { PageHeader } from "@/shared/components/PageHeader"
 import { Card, Empty, QueryView, Section } from "@/shared/components/states"
@@ -33,9 +34,7 @@ const EventCard = ({ event, travelling }: { event: Event; travelling: boolean })
   <li>
     <Link href={`/events/${event.id}`} className="flex h-full flex-col gap-3 rounded-2xl bg-card p-4 shadow-card transition hover:ring-2 hover:ring-primary/40">
       <span className="flex items-center gap-3">
-        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-          <Luggage className="size-5" />
-        </span>
+        <AppIcon name="event" />
         <span className="min-w-0">
           <span className="block truncate font-medium">{event.name}</span>
           <span className="block text-xs text-muted">{eventDates(event)}</span>

@@ -14,6 +14,8 @@ import '../../domain/wallet_quota.dart';
 import '../cubit/wallet_cubit.dart';
 import 'wallet_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 class AddWalletPage extends StatelessWidget {
   const AddWalletPage({super.key});
@@ -87,7 +89,7 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
               type: WalletType.cash,
               title: l10n.walletTypeCash,
               subtitle: l10n.walletTypeCashSubtitle,
-              icon: Icons.payments_outlined,
+              icon: AppIcon.cash,
             ),
             const FormDivider(),
             if (_bankAvailable) ...[
@@ -95,7 +97,7 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
                 type: WalletType.bank,
                 title: l10n.walletTypeBank,
                 subtitle: l10n.walletTypeBankSubtitle,
-                icon: Icons.account_balance_outlined,
+                icon: AppIcon.bank,
               ),
               const FormDivider(),
             ],
@@ -103,21 +105,21 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
               type: WalletType.eWallet,
               title: l10n.walletTypeEWallet,
               subtitle: l10n.walletTypeEWalletSubtitle,
-              icon: Icons.smartphone_outlined,
+              icon: AppIcon.eWallet,
             ),
             const FormDivider(),
             _buildType(
               type: WalletType.credit,
               title: l10n.walletTypeCredit,
               subtitle: l10n.walletTypeCreditSubtitle,
-              icon: Icons.credit_card,
+              icon: AppIcon.creditCard,
             ),
             const FormDivider(),
             _buildType(
               type: WalletType.savings,
               title: l10n.walletTypeSavings,
               subtitle: l10n.walletTypeSavingsSubtitle,
-              icon: Icons.savings_outlined,
+              icon: AppIcon.savings,
             ),
           ]),
         ],
@@ -140,14 +142,14 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
     required WalletType type,
     required String title,
     required String subtitle,
-    required IconData icon,
+    required AppIcon icon,
   }) =>
       ListTile(
         enabled: _reachedLimit == null,
         onTap: () => _openWalletForm(type),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         horizontalTitleGap: 12,
-        leading: LeadingIconChip(icon: icon),
+        leading: AppIconTile(icon),
         title: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
         subtitle: Text(subtitle, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
         trailing: Icon(Icons.chevron_right, color: AppTheme.textSecondary),

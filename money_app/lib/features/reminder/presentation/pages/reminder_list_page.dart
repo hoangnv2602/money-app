@@ -11,6 +11,7 @@ import '../../domain/entities/reminder.dart';
 import '../cubit/reminder_cubit.dart';
 import 'reminder_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Danh sách nhắc nhở, chia hai nhóm: còn phải làm và đã xong.
 ///
@@ -118,7 +119,7 @@ class _ReminderListPageState extends State<ReminderListPage> {
   }
 
   Widget _buildEmptyState(AppLocalizations l10n) => EmptyState(
-        icon: Icons.notifications_none,
+        icon: AppIcon.bell,
         title: l10n.noRemindersYet,
         message: l10n.reminderListExplanation,
       );

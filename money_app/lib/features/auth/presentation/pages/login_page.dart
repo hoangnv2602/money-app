@@ -16,6 +16,7 @@ import 'forgot_password_page.dart';
 import 'verify_email_page.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -182,7 +183,7 @@ class _LoginPageState extends State<LoginPage> {
                         if (!_isLogin) ...[
                           FormTextField(
                             controller: _nameController,
-                            icon: Icons.person_outline,
+                            icon: AppIcon.person,
                             label: l10n.fullName,
                             hintText: l10n.pleaseEnterFullName,
                             textInputAction: TextInputAction.next,
@@ -197,7 +198,7 @@ class _LoginPageState extends State<LoginPage> {
                         ],
                         FormTextField(
                           controller: _emailController,
-                          icon: Icons.email_outlined,
+                          icon: AppIcon.mail,
                           label: l10n.email,
                           hintText: l10n.pleaseEnterEmail,
                           keyboardType: TextInputType.emailAddress,
@@ -215,7 +216,7 @@ class _LoginPageState extends State<LoginPage> {
                         const FormDivider(),
                         FormTextField(
                           controller: _passwordController,
-                          icon: Icons.lock_outline,
+                          icon: AppIcon.lock,
                           label: l10n.password,
                           isPassword: true,
                           textInputAction: TextInputAction.done,

@@ -7,6 +7,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../recurring_transaction/domain/entities/recurring_transaction.dart';
 import '../../../recurring_transaction/domain/repositories/recurring_transaction_repository.dart';
 import '../../../recurring_transaction/presentation/bill_labels.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Nhắc hoá đơn quá hạn hoặc sắp tới hạn. Nhiều hoá đơn thì gộp một thẻ để không đẩy cả màn
 /// Tổng quan xuống dưới.
@@ -51,7 +53,7 @@ class _BillDueBannerState extends State<BillDueBanner> {
         borderRadius: BorderRadius.circular(12),
         clipBehavior: Clip.antiAlias,
         child: ListTile(
-          leading: Icon(Icons.receipt_long_outlined, color: AppTheme.errorColor),
+          leading: const AppIconTile(AppIcon.bill, size: 36),
           title: Text(
             due.length == 1 ? headline : l10n.billsToPay(due.length),
             style: TextStyle(

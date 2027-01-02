@@ -15,6 +15,7 @@ import '../../domain/entities/transaction_search_filter.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../widgets/transaction_day_card.dart';
 import 'transaction_detail_page.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 class TransactionSearchResultPage extends StatefulWidget {
   final TransactionSearchFilter filter;
@@ -91,7 +92,7 @@ class _TransactionSearchResultPageState extends State<TransactionSearchResultPag
     if (found == null) return const Center(child: CircularProgressIndicator());
 
     if (found.isEmpty) {
-      return EmptyState(icon: Icons.search_off, message: l10n.searchNothingFound);
+      return EmptyState(icon: AppIcon.search, message: l10n.searchNothingFound);
     }
 
     final days = groupByDay(found);

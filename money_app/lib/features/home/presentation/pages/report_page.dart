@@ -14,7 +14,6 @@ import '../../../../core/finance/finance_service.dart';
 import '../../../../core/settings/week_start_cubit.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
-import '../../../../core/utils/category_icons.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../category/domain/entities/category.dart';
@@ -34,6 +33,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/category_share_row.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/locale/app_text.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Số liệu của một kỳ cụ thể — tách khỏi state chung của trang vì mỗi tab trong
 /// [TabBarView] tự tải và giữ đúng số liệu của kỳ đó. Vuốt sang tab kề thấy ngay số
@@ -581,11 +582,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
             : wallets.where((w) => w.id == _selectedWalletId).firstOrNull;
 
         return PickerPill(
-          leading: Icon(
-            selected == null ? Icons.public : Icons.account_balance_wallet_outlined,
-            size: 18,
-            color: AppTheme.primaryColor,
-          ),
+          leading: selected == null ? const AppIconTile(AppIcon.globe, size: 22) : WalletIconTile(selected, size: 22),
           label: selected?.name ?? l10n.overallTotal,
           onTap: () => _showWalletScopePicker(l10n, wallets),
         );
@@ -606,19 +603,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
               SheetHeader(l10n.chooseWalletScopeTitle, padding: EdgeInsets.zero),
               const SizedBox(height: 8),
               ListTile(
-                leading: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    Icons.public,
-                    color: AppTheme.primaryColor,
-                    size: 20,
-                  ),
-                ),
+                leading: const AppIconTile(AppIcon.globe, size: 40),
                 title: Text(
                   l10n.overallTotal,
                   style: const TextStyle(fontWeight: FontWeight.w600),
@@ -639,21 +624,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
                   children: wallets.map((wallet) {
                     final isSelected = wallet.id == _selectedWalletId;
                     return ListTile(
-                      leading: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: parseCategoryColor(
-                            wallet.color,
-                          ).withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Icon(
-                          Icons.account_balance_wallet_outlined,
-                          color: parseCategoryColor(wallet.color),
-                          size: 20,
-                        ),
-                      ),
+                      leading: WalletIconTile(wallet),
                       title: Text(
                         wallet.name,
                         style: const TextStyle(fontWeight: FontWeight.w600),

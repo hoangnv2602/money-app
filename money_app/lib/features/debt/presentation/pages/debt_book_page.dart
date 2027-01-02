@@ -18,6 +18,7 @@ import '../../../transaction/presentation/pages/add_transaction_page.dart';
 import '../widgets/debt_due_label.dart';
 import '../widgets/person_avatar.dart';
 import 'debt_person_page.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Ai nợ mình, mình nợ ai, còn bao nhiêu. Tính từ các giao dịch Vay/Nợ có ghi tên người.
 class DebtBookPage extends StatefulWidget {
@@ -100,7 +101,7 @@ class _DebtBookPageState extends State<DebtBookPage> {
     if (debts.isEmpty) {
       return EmptyStateFill(
         header: _unnamed > 0 ? _buildUnnamed(l10n) : null,
-        child: EmptyState(icon: Icons.handshake_outlined, message: l10n.debtBookEmpty),
+        child: EmptyState(icon: AppIcon.debt, message: l10n.debtBookEmpty),
       );
     }
 
@@ -133,8 +134,7 @@ class _DebtBookPageState extends State<DebtBookPage> {
 
   Widget _buildUnnamed(AppLocalizations l10n) => FormCard(children: [
           FormFieldRow(
-            icon: Icons.person_off_outlined,
-            iconColor: AppTheme.warningColor,
+            icon: AppIcon.person,
             label: l10n.debtUnnamedHint,
             value: l10n.debtUnnamedCount(_unnamed),
             onTap: () => _open(const DebtPersonPage()),

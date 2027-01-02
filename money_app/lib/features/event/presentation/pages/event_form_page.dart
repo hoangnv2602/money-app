@@ -14,6 +14,7 @@ import '../../domain/entities/event.dart';
 import '../../domain/repositories/event_repository.dart';
 import '../../domain/requests/create_event_request.dart';
 import '../../domain/requests/update_event_request.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Tạo/sửa sự kiện. Đóng kèm sự kiện vừa lưu.
 class EventFormPage extends StatefulWidget {
@@ -82,7 +83,7 @@ class _EventFormPageState extends State<EventFormPage> {
       children: [
         FormCard(children: [
           FormTextField(
-            icon: Icons.luggage_outlined,
+            icon: AppIcon.event,
             label: l10n.eventName,
             controller: _name,
             hintText: l10n.eventNameHint,
@@ -98,7 +99,7 @@ class _EventFormPageState extends State<EventFormPage> {
           ),
           const FormDivider(),
           FormFieldRow(
-            icon: Icons.event_available_outlined,
+            icon: AppIcon.calendar,
             label: l10n.eventEnd,
             value: _end == null ? l10n.eventNoEnd : AppDateFormat.date(_end!),
             isEmpty: _end == null,
@@ -107,7 +108,7 @@ class _EventFormPageState extends State<EventFormPage> {
           ),
           const FormDivider(),
           FormFieldRow(
-            icon: Icons.account_balance_wallet_outlined,
+            icon: AppIcon.wallet,
             label: l10n.eventWallet,
             value: wallet?.name ?? l10n.eventAllWallets,
             onTap: _wallets.isEmpty ? null : _pickWallet,

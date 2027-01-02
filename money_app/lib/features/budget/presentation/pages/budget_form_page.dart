@@ -27,6 +27,7 @@ import '../../../../core/widgets/form_card.dart';
 import '../../../transaction/presentation/widgets/amount_field.dart';
 import '../../../transaction/presentation/widgets/amount_keypad.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Tham số của màn form.
 class BudgetFormArgs {
@@ -237,7 +238,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
             if (isEditing) FormHelpText(l10n.lockedFieldsNote),
             const FormDivider(),
             FormSwitchRow(
-              icon: Icons.repeat,
+              icon: AppIcon.recurring,
               title: l10n.repeatBudgetLabel,
               help: l10n.repeatBudgetHelpText,
               value: _isRecurring,
@@ -275,7 +276,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
       // name/amount/isActive/isRecurring.
       opacity: isEditing ? 0.6 : 1,
       child: FormFieldRow(
-        icon: Icons.category_outlined,
+        icon: AppIcon.category,
         leading: first == null ? null : CategoryAvatar(category: first),
         label: l10n.category,
         value: _scopeLabel(l10n),
@@ -300,7 +301,7 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
     return Opacity(
       opacity: isEditing ? 0.6 : 1,
       child: FormFieldRow(
-        icon: Icons.event_repeat_outlined,
+        icon: AppIcon.recurring,
         label: l10n.periodTypeLabel,
         value: _periodTypeLabel(l10n, _periodType),
         onTap: isEditing ? null : () => _pickPeriodType(l10n),
@@ -396,14 +397,14 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
       child: Column(
         children: [
           FormFieldRow(
-            icon: Icons.calendar_today_outlined,
+            icon: AppIcon.calendar,
             label: l10n.customStartDateLabel,
             value: _customStart == null ? '—' : AppDateFormat.date(_customStart!),
             onTap: isEditing ? null : () => _pickCustomDate(isStart: true),
           ),
           const FormDivider(),
           FormFieldRow(
-            icon: Icons.calendar_today_outlined,
+            icon: AppIcon.calendar,
             label: l10n.customEndDateLabel,
             value: _customEnd == null ? '—' : AppDateFormat.date(_customEnd!),
             onTap: isEditing ? null : () => _pickCustomDate(isStart: false),

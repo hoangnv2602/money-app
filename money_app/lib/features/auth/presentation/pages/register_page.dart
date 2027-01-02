@@ -10,6 +10,7 @@ import '../cubit/auth_cubit.dart';
 import 'verify_email_page.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -89,7 +90,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   const SizedBox(height: 24),
                   FormCard(children: [FormTextField(
                     controller: _nameController,
-                    icon: Icons.person_outline,
+                    icon: AppIcon.person,
                       label: l10n.fullName,
                       hintText: l10n.pleaseEnterFullName,
                     textInputAction: TextInputAction.next,
@@ -103,7 +104,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   const FormDivider(),
                   FormTextField(
                     controller: _emailController,
-                    icon: Icons.email_outlined,
+                    icon: AppIcon.mail,
                       label: l10n.email,
                       hintText: l10n.pleaseEnterEmail,
                     keyboardType: TextInputType.emailAddress,
@@ -121,7 +122,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   const FormDivider(),
                   FormTextField(
                     controller: _passwordController,
-                    icon: Icons.lock_outline,
+                    icon: AppIcon.lock,
                       label: l10n.password,
                     isPassword: true,
                     textInputAction: TextInputAction.next,
@@ -138,7 +139,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   const FormDivider(),
                   FormTextField(
                     controller: _confirmPasswordController,
-                    icon: Icons.lock_outline,
+                    icon: AppIcon.lock,
                       label: l10n.confirmPassword,
                     isPassword: true,
                     textInputAction: TextInputAction.done,

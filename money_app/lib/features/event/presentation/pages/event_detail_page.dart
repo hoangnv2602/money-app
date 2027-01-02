@@ -24,6 +24,8 @@ import '../cubit/travel_mode_cubit.dart';
 import '../widgets/event_labels.dart';
 import '../widgets/event_totals_view.dart';
 import 'event_form_page.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 class EventDetailPage extends StatefulWidget {
   final Event event;
@@ -183,7 +185,7 @@ class _EventDetailPageState extends State<EventDetailPage> {
           builder: (context, active) => SwitchListTile(
             value: active == _event.id,
             onChanged: (on) => on ? _travelMode.start(_event.id) : _travelMode.stop(),
-            secondary: const LeadingIconChip(icon: Icons.flight),
+            secondary: const AppIconTile(AppIcon.flight),
             title: Text(
               l10n.travelMode,
               style: TextStyle(

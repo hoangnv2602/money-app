@@ -18,6 +18,7 @@ import '../../domain/entities/transaction.dart' as domain;
 import '../../domain/requests/create_transaction_request.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Vá lại số dư một ví cho khớp thực tế (ví dụ người dùng quên ghi một khoản chi).
 ///
@@ -112,7 +113,7 @@ class _BalanceAdjustmentPageState extends State<BalanceAdjustmentPage> {
       children: [
         FormCard(children: [
           FormFieldRow(
-            icon: Icons.account_balance_wallet_outlined,
+            icon: AppIcon.wallet,
             label: l10n.account,
             value: wallet?.name ?? l10n.chooseWallet,
             isEmpty: wallet == null,

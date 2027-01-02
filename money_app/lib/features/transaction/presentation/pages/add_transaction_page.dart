@@ -47,6 +47,8 @@ import '../../../recurring_transaction/domain/entities/recurring_transaction.dar
 import '../../domain/requests/create_transaction_request.dart';
 import '../../domain/requests/update_transaction_request.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 class AddTransactionPage extends StatefulWidget {
   /// Giao dịch đang sửa. Null = tạo mới.
@@ -639,7 +641,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         }
 
         return FormFieldRow(
-          icon: Icons.account_balance_wallet_outlined,
+          icon: AppIcon.wallet,
           label: l10n.account,
           value: _selectedWallet?.name ?? l10n.chooseAccount,
           isEmpty: _selectedWallet == null,
@@ -844,7 +846,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const LeadingIconChip(icon: Icons.photo_outlined),
+            const AppIconTile(AppIcon.photo),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -879,7 +881,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       if (!(_selectedWallet?.isShared ?? false)) ...[
         const FormDivider(),
         FormFieldRow(
-          icon: Icons.luggage_outlined,
+          icon: AppIcon.event,
           label: l10n.events,
           value: event?.name ?? l10n.eventNone,
           isEmpty: event == null,
@@ -892,7 +894,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
       ],
       const FormDivider(),
       FormSwitchRow(
-        icon: Icons.visibility_off_outlined,
+        icon: AppIcon.hide,
         title: l10n.excludeFromReport,
         help: l10n.excludeFromReportHelp,
         value: _excludeFromReport,
@@ -911,7 +913,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
   List<Widget> _buildDebtFields(AppLocalizations l10n) => [
     FormFieldRow(
-      icon: Icons.person_outline,
+      icon: AppIcon.person,
       label: l10n.debtPerson,
       value: _person.isEmpty ? l10n.debtPersonHint : _person,
       isEmpty: _person.isEmpty,
@@ -924,7 +926,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     ),
     const FormDivider(),
     FormFieldRow(
-      icon: Icons.event_outlined,
+      icon: AppIcon.calendar,
       label: l10n.debtDueDate,
       value: _dueDate == null ? l10n.debtNoDueDate : AppDateFormat.date(_dueDate!),
       isEmpty: _dueDate == null,

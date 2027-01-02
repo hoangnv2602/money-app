@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Những việc ghi sổ ngoài khoản thu chi thường, thứ đã có nút cộng ở thanh dưới.
 ///
@@ -36,36 +38,32 @@ class QuickActions extends StatelessWidget {
             children: [
               Expanded(
                 child: _buildActionButton(
-                  icon: Icons.bolt_outlined,
+                  icon: AppIcon.quickEntry,
                   label: l10n.quickEntry,
-                  color: AppTheme.primaryColor,
                   onTap: onQuickEntry,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _buildActionButton(
-                  icon: Icons.flag_outlined,
+                  icon: AppIcon.goal,
                   label: l10n.goals,
-                  color: const Color(0xFF10B981),
                   onTap: onGoals,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _buildActionButton(
-                  icon: Icons.swap_horiz,
+                  icon: AppIcon.transfer,
                   label: l10n.transfer,
-                  color: AppTheme.warningColor,
                   onTap: onTransfer,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _buildActionButton(
-                  icon: Icons.repeat,
+                  icon: AppIcon.recurring,
                   label: l10n.recurringShort,
-                  color: const Color(0xFFEC4899),
                   onTap: onRecurring,
                 ),
               ),
@@ -73,9 +71,8 @@ class QuickActions extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _buildActionButton(
-                    icon: Icons.document_scanner_outlined,
+                    icon: AppIcon.scan,
                     label: l10n.scanReceipt,
-                    color: const Color(0xFF0EA5E9),
                     onTap: onScan,
                   ),
                 ),
@@ -88,9 +85,8 @@ class QuickActions extends StatelessWidget {
   }
 
   Widget _buildActionButton({
-    required IconData icon,
+    required AppIcon icon,
     required String label,
-    required Color color,
     required VoidCallback onTap,
   }) {
     return InkWell(
@@ -98,15 +94,7 @@ class QuickActions extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: Column(
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Icon(icon, color: color, size: 24),
-          ),
+          AppIconTile(icon, size: 52),
           const SizedBox(height: 8),
           // Tiếng Đức, tiếng Nga có từ dài hơn cả ô: xuống dòng ở dấu cách rồi thu nhỏ, chứ không bẻ đôi từ.
           FittedBox(

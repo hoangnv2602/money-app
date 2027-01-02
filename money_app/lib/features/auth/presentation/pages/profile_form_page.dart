@@ -13,6 +13,7 @@ import '../../domain/entities/user.dart';
 import '../../domain/requests/update_customer_request.dart';
 import '../cubit/auth_cubit.dart';
 import 'delete_account_page.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Sửa hồ sơ của chính người đang đăng nhập: họ tên, số điện thoại, ngày sinh, địa chỉ.
 ///
@@ -75,7 +76,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
         FormCard(
           children: [
             FormTextField(
-              icon: Icons.badge_outlined,
+              icon: AppIcon.person,
               label: l10n.fullName,
               hintText: l10n.pleaseEnterFullName,
               controller: _nameController,
@@ -83,8 +84,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
             ),
             const FormDivider(),
             FormFieldRow(
-              icon: Icons.email_outlined,
-              iconColor: AppTheme.textSecondary,
+              icon: AppIcon.mail,
               label: l10n.email,
               value: _email,
               valueColor: AppTheme.textSecondary,
@@ -94,7 +94,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
         FormCard(
           children: [
             FormTextField(
-              icon: Icons.phone_outlined,
+              icon: AppIcon.phone,
               label: l10n.phoneNumberLabel,
               controller: _phoneController,
               hintText: l10n.phoneNumberHint,
@@ -102,7 +102,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
             ),
             const FormDivider(),
             FormFieldRow(
-              icon: Icons.cake_outlined,
+              icon: AppIcon.birthday,
               label: l10n.dateOfBirthLabel,
               value: _dateOfBirth == null ? l10n.notSetYet : AppDateFormat.date(_dateOfBirth!),
               isEmpty: _dateOfBirth == null,
@@ -111,7 +111,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
             ),
             const FormDivider(),
             FormTextField(
-              icon: Icons.location_on_outlined,
+              icon: AppIcon.location,
               label: l10n.addressLabel,
               controller: _addressController,
               hintText: l10n.addressHint,

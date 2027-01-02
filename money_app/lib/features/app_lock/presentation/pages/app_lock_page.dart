@@ -8,6 +8,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../biometric_prompt.dart';
 import '../cubit/app_lock_cubit.dart';
 import 'pin_page.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Cài đặt khoá app: bật/tắt, vân tay hoặc khuôn mặt, đổi mã PIN.
 class AppLockPage extends StatefulWidget {
@@ -59,7 +60,7 @@ class _AppLockPageState extends State<AppLockPage> {
             FormCard(
               children: [
                 FormSwitchRow(
-                  icon: Icons.pin_outlined,
+                  icon: AppIcon.password,
                   title: l10n.appLockWithPin,
                   value: state.enabled,
                   onChanged: _toggle,
@@ -67,12 +68,12 @@ class _AppLockPageState extends State<AppLockPage> {
                 if (state.enabled) ...[
                   if (_hasBiometric)
                     FormSwitchRow(
-                      icon: Icons.fingerprint,
+                      icon: AppIcon.fingerprint,
                       title: l10n.unlockWithBiometrics,
                       value: state.biometric,
                       onChanged: (on) => _cubit.setBiometric(on, biometricPrompt(l10n)),
                     ),
-                  FormLinkRow(icon: Icons.password, title: l10n.changePin, onTap: _changePin),
+                  FormLinkRow(icon: AppIcon.password, title: l10n.changePin, onTap: _changePin),
                 ],
               ],
             ),

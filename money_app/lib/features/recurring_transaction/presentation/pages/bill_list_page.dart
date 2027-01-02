@@ -18,6 +18,7 @@ import '../bill_labels.dart';
 import '../cubit/recurring_transaction_cubit.dart';
 import 'recurring_transaction_form_page.dart';
 import '../../../../core/locale/system_names.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Hoá đơn chờ trả. Khác giao dịch định kỳ ở chỗ không tự ghi vào sổ: tới hạn thì nhắc, bấm Trả
 /// mới thành khoản chi.
@@ -200,7 +201,7 @@ class _BillListPageState extends State<BillListPage> {
   Widget _buildList(AppLocalizations l10n, List<RecurringTransaction> bills) {
     if (bills.isEmpty) {
       return EmptyState(
-        icon: Icons.receipt_long_outlined,
+        icon: AppIcon.bill,
         title: l10n.billEmpty,
         message: l10n.billExplanation,
       );

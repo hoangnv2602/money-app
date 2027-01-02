@@ -7,6 +7,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../biometric_prompt.dart';
 import '../cubit/app_lock_cubit.dart';
 import '../widgets/pin_entry.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Màn che app khi đang khoá.
 ///
@@ -87,7 +89,7 @@ class _LockScreenState extends State<LockScreen> {
       bloc: _cubit,
       builder: (context, state) => Column(
         children: [
-          Icon(Icons.lock_outline, size: 40, color: AppTheme.primaryColor),
+          const AppIconTile(AppIcon.lock, size: 64),
           const SizedBox(height: 16),
           PinEntry(
             title: l10n.enterPin,

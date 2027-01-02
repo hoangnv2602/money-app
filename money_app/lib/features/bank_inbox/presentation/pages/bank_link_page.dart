@@ -14,6 +14,8 @@ import '../../../assistant/presentation/ai_access.dart';
 import '../../../wallet/domain/repositories/wallet_repository.dart';
 import '../../domain/entities/bank_link.dart';
 import '../cubit/bank_link_cubit.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Nối ví với tài khoản ngân hàng qua SePay. App không bao giờ hỏi mật khẩu ngân hàng.
 class BankLinkPage extends StatefulWidget {
@@ -137,7 +139,7 @@ class _BankLinkPageState extends State<BankLinkPage> {
           child: Column(
             children: [
               ListTile(
-                leading: Icon(Icons.account_balance_outlined, color: AppTheme.primaryColor),
+                leading: const AppIconTile(AppIcon.bank, size: 40),
                 title: Text(link.walletName),
                 subtitle: Text(
                   link.lastReceivedAt == null

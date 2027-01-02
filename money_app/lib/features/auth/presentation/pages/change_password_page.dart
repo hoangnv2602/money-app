@@ -8,6 +8,7 @@ import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/form_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../cubit/auth_cubit.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Đổi mật khẩu của chính người đang đăng nhập — trước đây là một hộp thoại, nay tách
 /// thành trang riêng để có chỗ hiện lỗi rõ ràng và nút lưu cùng kiểu với các form khác
@@ -59,7 +60,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
         FormCard(
           children: [
             FormTextField(
-              icon: Icons.lock_outline,
+              icon: AppIcon.lock,
               label: l10n.currentPassword,
               controller: _currentController,
               isPassword: true,
@@ -67,7 +68,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
             ),
             const FormDivider(),
             FormTextField(
-              icon: Icons.lock_reset_outlined,
+              icon: AppIcon.password,
               label: l10n.newPasswordMinLength,
               controller: _newController,
               isPassword: true,
@@ -75,7 +76,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
             ),
             const FormDivider(),
             FormTextField(
-              icon: Icons.lock_outline,
+              icon: AppIcon.lock,
               label: l10n.confirmPassword,
               controller: _confirmController,
               isPassword: true,

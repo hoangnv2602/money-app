@@ -20,6 +20,8 @@ import '../../../assistant/presentation/ai_access.dart';
 import '../../../assistant/presentation/cubit/assistant_status_cubit.dart';
 import '../../../../core/errors/app_exception.dart';
 import 'money_display_style_page.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Số mẫu chỉ dùng để hiện trước mặt người dùng cách mỗi kiểu định dạng trông ra sao
 /// trong bảng chọn — không liên quan tới dữ liệu thật.
@@ -52,8 +54,7 @@ class SettingsPage extends StatelessWidget {
                   BlocBuilder<ThemeModeCubit, ThemeMode>(
                     bloc: sl<ThemeModeCubit>(),
                     builder: (context, mode) => _buildMenuItem(
-                      icon: Icons.dark_mode_outlined,
-                      iconColor: AppTheme.primaryColor,
+                      icon: AppIcon.theme,
                       label: l10n.theme,
                       trailing: _themeLabel(l10n, mode),
                       onTap: () => _pickTheme(context, mode),
@@ -66,8 +67,7 @@ class SettingsPage extends StatelessWidget {
                       final l10n = AppLocalizations.of(context)!;
 
                       return _buildMenuItem(
-                        icon: Icons.language,
-                        iconColor: AppTheme.primaryColor,
+                        icon: AppIcon.globe,
                         label: l10n.language,
                         trailing: languageNames[locale.toLanguageTag()]!,
                         onTap: () => _pickLanguage(context, locale),
@@ -79,8 +79,7 @@ class SettingsPage extends StatelessWidget {
                     bloc: sl<WeekStartCubit>(),
                     builder: (context, day) {
                       return _buildMenuItem(
-                        icon: Icons.calendar_view_week_outlined,
-                        iconColor: AppTheme.primaryColor,
+                        icon: AppIcon.calendar,
                         label: l10n.firstDayOfWeekLabel,
                         trailing: day == WeekStartDay.monday
                             ? l10n.weekdayMonday
@@ -94,8 +93,7 @@ class SettingsPage extends StatelessWidget {
                     bloc: sl<MonthStartCubit>(),
                     builder: (context, day) {
                       return _buildMenuItem(
-                        icon: Icons.event_outlined,
-                        iconColor: AppTheme.primaryColor,
+                        icon: AppIcon.recurring,
                         label: l10n.firstDayOfMonthLabel,
                         trailing: l10n.dayNumber(day),
                         onTap: () => _pickMonthStart(context, day),
@@ -107,8 +105,7 @@ class SettingsPage extends StatelessWidget {
                     bloc: sl<MoneyFormatCubit>(),
                     builder: (context, options) {
                       return _buildMenuItem(
-                        icon: Icons.payments_outlined,
-                        iconColor: AppTheme.primaryColor,
+                        icon: AppIcon.cash,
                         label: l10n.moneyDisplayStyleLabel,
                         trailing: AppMoneyFormat.decimal(_sampleAmount),
                         onTap: () => Navigator.push(
@@ -125,8 +122,7 @@ class SettingsPage extends StatelessWidget {
                     bloc: sl<DateFormatCubit>(),
                     builder: (context, pattern) {
                       return _buildMenuItem(
-                        icon: Icons.calendar_today_outlined,
-                        iconColor: AppTheme.primaryColor,
+                        icon: AppIcon.clock,
                         label: l10n.dateFormatLabel,
                         trailing: _dateSample(pattern),
                         onTap: () => _pickDateFormat(context, pattern),
@@ -138,8 +134,7 @@ class SettingsPage extends StatelessWidget {
                     bloc: sl<OverviewDisplayModeCubit>(),
                     builder: (context, mode) {
                       return _buildMenuItem(
-                        icon: Icons.dashboard_outlined,
-                        iconColor: AppTheme.primaryColor,
+                        icon: AppIcon.budget,
                         label: l10n.overviewDisplayModeLabel,
                         trailing: _overviewModeLabel(l10n, mode),
                         onTap: () => _pickOverviewDisplayMode(context, mode),
@@ -153,8 +148,7 @@ class SettingsPage extends StatelessWidget {
                             children: [
                               _buildDivider(),
                               _buildMenuItem(
-                                icon: Icons.auto_awesome_outlined,
-                                iconColor: AppTheme.primaryColor,
+                                icon: AppIcon.assistant,
                                 label: l10n.aiConsentSetting,
                                 trailing: status.hasConsented
                                     ? l10n.aiConsentOn
@@ -218,8 +212,7 @@ class SettingsPage extends StatelessWidget {
   }
 
   Widget _buildMenuItem({
-    required IconData icon,
-    required Color iconColor,
+    required AppIcon icon,
     required String label,
     String? trailing,
     required VoidCallback onTap,
@@ -230,15 +223,7 @@ class SettingsPage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(icon, color: AppTheme.onSurface(iconColor), size: 18),
-            ),
+            AppIconTile(icon, size: 36),
             const SizedBox(width: 12),
             Expanded(
               child: Text(

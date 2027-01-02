@@ -23,6 +23,7 @@ import '../widgets/simple_bar_chart.dart';
 import 'category_transactions_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 class _ChildAmount {
   final Category category;
@@ -629,7 +630,7 @@ class _GroupReportPageState extends State<GroupReportPage>
   }
 
   Widget _buildEmptyState(AppLocalizations l10n) => EmptyState(
-        icon: Icons.donut_small_outlined,
+        icon: AppIcon.budget,
         message: l10n.chooseGroupToViewReport,
       );
 

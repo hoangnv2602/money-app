@@ -18,6 +18,7 @@ import '../../../../core/utils/app_log.dart';
 import '../../domain/requests/create_reminder_request.dart';
 import '../../domain/requests/update_reminder_request.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Một lựa chọn trong danh sách bản ghi gắn kèm (ngân sách hoặc mục tiêu).
 class _RelatedOption {
@@ -136,7 +137,7 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
         ),
         FormCard(children: [
           FormTextField(
-            icon: Icons.notifications_outlined,
+            icon: AppIcon.bell,
             label: l10n.whatToRemind,
             controller: _titleController,
             hintText: l10n.whatToRemindHint,
@@ -145,7 +146,7 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
           if (_needsRelated) ...[
             const FormDivider(),
             FormFieldRow(
-              icon: Icons.link,
+              icon: AppIcon.link,
               label: _type == 1 ? l10n.relatedBudgetLabel : l10n.relatedGoalLabel,
               value: _relatedName ?? l10n.notAttached,
               isEmpty: _relatedId == null,
@@ -166,7 +167,7 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
           ),
           const FormDivider(),
           FormFieldRow(
-            icon: Icons.schedule,
+            icon: AppIcon.clock,
             label: l10n.reminderTimeLabel,
             value: DateFormat('HH:mm').format(_remindAt),
             onTap: _pickTime,

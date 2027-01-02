@@ -31,6 +31,7 @@ import '../domain/quick_entry.dart';
 import '../domain/quick_entry_parser.dart';
 import '../domain/quick_entry_wallet.dart';
 import '../../../core/utils/vietnamese_text.dart';
+import '../../../core/utils/category_icon_set.dart';
 
 /// Kết quả khi đóng bảng ghi nhanh.
 sealed class QuickEntryResult {
@@ -389,7 +390,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                 const SizedBox(height: 12),
                 FormCard(children: [
                   FormFieldRow(
-                    icon: Icons.category_outlined,
+                    icon: AppIcon.category,
                     label: l10n.category,
                     value: category?.label ?? l10n.chooseCategory,
                     valueColor: category == null ? AppTheme.errorColor : null,
@@ -398,7 +399,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                   if (_personOf(entry, category) case final person?) ...[
                     const FormDivider(indent: 68),
                     FormFieldRow(
-                      icon: Icons.person_outline,
+                      icon: AppIcon.person,
                       label: l10n.debtPerson,
                       value: person,
                     ),
@@ -410,14 +411,14 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                   ],
                   const FormDivider(indent: 68),
                   FormFieldRow(
-                    icon: Icons.account_balance_wallet,
+                    icon: AppIcon.wallet,
                     label: l10n.account,
                     value: wallet?.name ?? l10n.chooseAccount,
                     onTap: () => _pickWallet(wallet),
                   ),
                   const FormDivider(indent: 68),
                   FormFieldRow(
-                    icon: Icons.calendar_today_outlined,
+                    icon: AppIcon.calendar,
                     label: l10n.quickEntryDate,
                     value: AppDateFormat.weekdayDate(
                         entry.date, Localizations.localeOf(context).languageCode),

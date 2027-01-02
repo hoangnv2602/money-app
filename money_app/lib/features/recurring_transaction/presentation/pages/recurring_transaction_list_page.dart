@@ -13,6 +13,8 @@ import 'recurring_transaction_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/locale/system_names.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Danh sách quy tắc sinh giao dịch định kỳ của người dùng.
 ///
@@ -101,7 +103,7 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
   }
 
   Widget _buildEmptyState(AppLocalizations l10n) => EmptyState(
-        icon: Icons.repeat,
+        icon: AppIcon.recurring,
         title: l10n.noRecurringTransactionsYet,
         message: l10n.recurringTransactionExplanation,
       );
@@ -119,20 +121,7 @@ class _RecurringListPageState extends State<RecurringTransactionListPage> {
         opacity: item.isActive ? 1 : 0.55,
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          leading: Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: (isIncome ? AppTheme.successColor : AppTheme.primaryColor)
-                  .withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              Icons.repeat,
-              color: isIncome ? AppTheme.successColor : AppTheme.primaryColor,
-              size: 20,
-            ),
-          ),
+          leading: const AppIconTile(AppIcon.recurring, size: 42),
           title: NameAndMoney(
             name: Text(
               item.description,

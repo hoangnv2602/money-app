@@ -1,7 +1,7 @@
 "use client"
 
-import { ArrowLeftRight, Check, Scale } from "lucide-react"
-import { CategoryIcon } from "@/modules/categories"
+import { Check } from "lucide-react"
+import { AppIcon, CategoryIcon } from "@/modules/categories"
 import { LOCALE } from "@/shared/lib/i18n"
 import { isIncoming } from "@/shared/lib/transactionType"
 import { cn } from "@/shared/utils/cn"
@@ -29,7 +29,6 @@ export function TransactionRow({ tx, showDate = false, selection }: { tx: Transa
   const selected = selection?.ids.has(tx.id)
   const incoming = isIncoming(tx.transactionType)
   const neutral = tx.isTransfer || tx.isAdjustment
-  const Neutral = tx.isTransfer ? ArrowLeftRight : Scale
 
   return (
     <button
@@ -45,9 +44,7 @@ export function TransactionRow({ tx, showDate = false, selection }: { tx: Transa
         </span>
       )}
       {neutral ? (
-        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-subtle text-muted">
-          <Neutral className="size-5" />
-        </span>
+        <AppIcon name={tx.isTransfer ? "transfer" : "adjust"} />
       ) : (
         <CategoryIcon icon={tx.categoryIcon} name={tx.categoryName} color={tx.categoryColor} />
       )}

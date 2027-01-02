@@ -6,6 +6,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/event.dart';
 import '../pages/event_form_page.dart';
 import 'event_labels.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Chọn sự kiện cho một giao dịch, hoặc tạo mới ngay tại đây. Null = đóng mà không chọn.
 Future<Event?> showEventPicker(
@@ -45,7 +47,7 @@ Future<Event?> showEventPicker(
                 children: [
                   for (final event in events)
                     ListTile(
-                      leading: Icon(Icons.luggage_outlined, color: AppTheme.primaryColor),
+                      leading: const AppIconTile(AppIcon.event, size: 36),
                       title: Text(event.name, maxLines: 1, overflow: TextOverflow.ellipsis),
                       subtitle: Text(eventDates(l10n, event)),
                       trailing: event.id == selected?.id

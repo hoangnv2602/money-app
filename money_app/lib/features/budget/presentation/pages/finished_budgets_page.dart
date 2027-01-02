@@ -11,6 +11,7 @@ import '../../domain/entities/budget.dart';
 import '../../domain/repositories/budget_repository.dart';
 import '../budget_label.dart';
 import '../widgets/budget_progress_row.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Các ngân sách đã hết kỳ, gom theo tháng kết thúc.
 class FinishedBudgetsPage extends StatefulWidget {
@@ -55,7 +56,7 @@ class _FinishedBudgetsPageState extends State<FinishedBudgetsPage> {
           }
           final budgets = snapshot.data;
           if (budgets == null) return const Center(child: CircularProgressIndicator());
-          if (budgets.isEmpty) return EmptyState(icon: Icons.history, message: l10n.noFinishedBudgets);
+          if (budgets.isEmpty) return EmptyState(icon: AppIcon.clock, message: l10n.noFinishedBudgets);
 
           final months = <(int, int), List<Budget>>{};
           for (final b in budgets) {

@@ -5,6 +5,8 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../cubit/bank_inbox_cubit.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 
 /// Nhắc còn khoản ngân hàng báo mà chưa ghi vào sổ: chưa xác nhận thì số dư trong app chưa đổi.
 class BankInboxBanner extends StatelessWidget {
@@ -26,7 +28,7 @@ class BankInboxBanner extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               clipBehavior: Clip.antiAlias,
               child: ListTile(
-                leading: Icon(Icons.account_balance_outlined, color: AppTheme.primaryColor),
+                leading: const AppIconTile(AppIcon.bank, size: 36),
                 title: Text(
                   l10n.bankItemsWaiting(state.items.length),
                   style: TextStyle(

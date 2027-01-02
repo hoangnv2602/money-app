@@ -25,6 +25,7 @@ import '../../../transaction/presentation/pages/transaction_detail_page.dart';
 import '../../domain/rename_debt_person.dart';
 import '../widgets/debt_due_label.dart';
 import 'person_picker_page.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Các khoản vay/nợ với một người. [name] null = những khoản chưa ghi tên.
 class DebtPersonPage extends StatefulWidget {
@@ -227,7 +228,7 @@ class _DebtPersonPageState extends State<DebtPersonPage> {
     final transactions = _transactions;
     if (transactions == null || _renaming) return const Center(child: CircularProgressIndicator());
     if (transactions.isEmpty) {
-      return EmptyState(icon: Icons.handshake_outlined, message: l10n.debtPersonEmpty);
+      return EmptyState(icon: AppIcon.debt, message: l10n.debtPersonEmpty);
     }
 
     final similar = _name == null

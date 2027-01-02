@@ -1,7 +1,8 @@
 "use client"
 
-import { ChevronRight, Landmark } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import Link from "next/link"
+import { AppIcon } from "@/modules/categories"
 import { en, plural, t } from "@/shared/lib/i18n"
 import { useBankTransactions } from "./bank.api"
 
@@ -11,7 +12,7 @@ export function BankWaiting() {
   if (count === 0) return null
   return (
     <Link href="/bank" className="flex items-center gap-3 rounded-2xl bg-primary/10 p-4 hover:bg-primary/15">
-      <Landmark aria-hidden className="size-5 shrink-0 text-primary" />
+      <AppIcon name="bank" className="size-9" />
       <span className="min-w-0 flex-1 text-sm font-bold">{t(`${count} khoản ngân hàng báo chưa ghi vào sổ`, en`${plural(count, "bank transaction")} not recorded yet`)}</span>
       <ChevronRight aria-hidden className="size-4 text-muted" />
     </Link>

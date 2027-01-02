@@ -21,6 +21,7 @@ import '../../../../core/utils/app_log.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Chi tiết một giao dịch: xem, sửa, sao chép, xoá.
 class TransactionDetailPage extends StatefulWidget {
@@ -190,7 +191,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
   Widget _buildInfoCard(AppLocalizations l10n) {
     final tx = _transaction;
     final isOut = tx.type == TransactionType.transferOut;
-    const wallet = Icons.account_balance_wallet_outlined;
+    const wallet = AppIcon.wallet;
 
     final rows = [
       for (final (icon, label, value) in [
@@ -199,12 +200,12 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
           (wallet, l10n.toWallet, isOut ? tx.counterWalletName : tx.walletName),
         ] else
           (wallet, l10n.walletLabel, tx.walletName),
-        if (tx.type.isDebt) (Icons.handshake_outlined, l10n.debtPerson, tx.counterparty),
+        if (tx.type.isDebt) (AppIcon.debt, l10n.debtPerson, tx.counterparty),
         if (tx.dueDate case final due?)
-          (Icons.event_outlined, l10n.debtDueDate, AppDateFormat.date(due)),
-        (Icons.edit_note_outlined, l10n.note, tx.noteText),
-        (Icons.luggage_outlined, l10n.events, _eventName),
-        (Icons.person_outline, l10n.recorder, tx.createdByName ?? l10n.byMemberMe),
+          (AppIcon.calendar, l10n.debtDueDate, AppDateFormat.date(due)),
+        (AppIcon.note, l10n.note, tx.noteText),
+        (AppIcon.event, l10n.events, _eventName),
+        (AppIcon.person, l10n.recorder, tx.createdByName ?? l10n.byMemberMe),
       ])
         if (value?.trim() case final value? when value.isNotEmpty)
           FormFieldRow(icon: icon, label: label, value: value, maxLines: null),

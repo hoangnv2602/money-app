@@ -20,6 +20,7 @@ import '../../domain/requests/create_category_request.dart';
 import '../../domain/requests/update_category_request.dart';
 import '../widgets/category_avatar.dart';
 import '../widgets/category_icon_picker.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Tạo hoặc sửa một danh mục của riêng người dùng. Trả về [Category] vừa lưu.
 ///
@@ -324,7 +325,7 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
           if (_parentOptions.isNotEmpty) ...[
             const FormDivider(),
             FormFieldRow(
-              icon: Icons.account_tree_outlined,
+              icon: AppIcon.category,
               label: l10n.parentCategoryLabel,
               value: _parent?.label ?? l10n.noParentCategory,
               isEmpty: _parent == null,

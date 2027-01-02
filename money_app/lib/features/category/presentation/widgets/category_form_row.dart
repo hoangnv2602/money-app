@@ -4,6 +4,7 @@ import '../../../../core/widgets/form_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/category.dart';
 import 'category_avatar.dart';
+import '../../../../core/utils/category_icon_set.dart';
 
 /// Dòng chọn danh mục trong form.
 class CategoryFormRow extends StatelessWidget {
@@ -28,7 +29,7 @@ class CategoryFormRow extends StatelessWidget {
     final category = this.category;
 
     return FormFieldRow(
-      icon: Icons.category_outlined,
+      icon: AppIcon.category,
       leading: category == null ? null : CategoryAvatar(category: category),
       label: label ?? l10n.category,
       value: category?.label ?? (loading ? l10n.loadingEllipsis : l10n.chooseCategory),

@@ -160,9 +160,12 @@ class _BalanceAdjustmentPageState extends State<BalanceAdjustmentPage> {
   Widget _buildPreview(AppLocalizations l10n) {
     final unit = _wallet!.currency;
 
-    String message;
-    Color color;
-    if (_actualExpression.isEmpty || _diff == 0) {
+    // Chưa gõ số nào thì chưa có gì để so, đừng báo là đã khớp.
+    String? message;
+    Color? color;
+    if (_actualExpression.isEmpty) {
+      message = null;
+    } else if (_diff == 0) {
       message = l10n.balanceAlreadyMatchesMessage;
       color = AppTheme.textSecondary;
     } else if (_diff > 0) {
@@ -191,8 +194,11 @@ class _BalanceAdjustmentPageState extends State<BalanceAdjustmentPage> {
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(message, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color)),
+          if (message != null) ...[
+            const SizedBox(height: 8),
+            Text(message,
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color)),
+          ],
         ],
       ),
     );

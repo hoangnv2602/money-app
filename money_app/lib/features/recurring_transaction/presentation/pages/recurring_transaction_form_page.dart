@@ -196,7 +196,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
               icon: Icons.short_text,
               label: l10n.descriptionLabel,
               // Bỏ trống thì giao dịch mang tên danh mục, như khi ghi tay.
-              hintText: _category?.label ?? l10n.category,
+              hintText: _category?.label ?? l10n.categoryNameHint,
               controller: _descriptionController,
               onChanged: (_) => setState(() {}),
             ),

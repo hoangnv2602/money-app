@@ -393,6 +393,12 @@ void main() {
     testWidgets('số trăm tỷ trên màn hình 320: $name', (tester) => check(tester, build()));
   }
 
+  testWidgets('điều chỉnh số dư: chưa nhập thì không báo là đã khớp', (tester) async {
+    await check(tester, const BalanceAdjustmentPage(walletId: 'w1'));
+    expect(find.text('Số dư hiện tại'), findsOneWidget);
+    expect(find.textContaining('đã khớp'), findsNothing);
+  });
+
   testWidgets('số trăm tỷ trên màn hình 320: câu tổng kết chi tiêu', (tester) async {
     tester.view
       ..physicalSize = const Size(320, 900)

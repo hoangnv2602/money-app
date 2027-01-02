@@ -3576,8 +3576,5 @@ class AppLocalizationsJa extends AppLocalizations {
   String get perkCategories => '自分の支出カテゴリを作成';
 
   @override
-  String get perkBank => '銀行から取引を受け取る';
-
-  @override
   String get perkAi => 'レシートの読み取りとAIアシスタント';
 }

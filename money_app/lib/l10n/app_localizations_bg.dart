@@ -3699,8 +3699,5 @@ class AppLocalizationsBg extends AppLocalizations {
   String get perkCategories => 'Собствени категории за разходи';
 
   @override
-  String get perkBank => 'Транзакции директно от банката';
-
-  @override
   String get perkAi => 'Сканиране на касови бележки и AI асистент';
 }

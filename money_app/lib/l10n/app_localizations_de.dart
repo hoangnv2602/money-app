@@ -3723,8 +3723,5 @@ class AppLocalizationsDe extends AppLocalizations {
   String get perkCategories => 'Eigene Ausgabenkategorien erstellen';
 
   @override
-  String get perkBank => 'Buchungen von deiner Bank empfangen';
-
-  @override
   String get perkAi => 'Belegscan und KI-Assistent';
 }

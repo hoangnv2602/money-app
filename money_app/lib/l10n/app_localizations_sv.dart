@@ -3702,8 +3702,5 @@ class AppLocalizationsSv extends AppLocalizations {
   String get perkCategories => 'Skapa egna utgiftskategorier';
 
   @override
-  String get perkBank => 'Ta emot transaktioner från din bank';
-
-  @override
   String get perkAi => 'Kvittoskanning och AI-assistent';
 }

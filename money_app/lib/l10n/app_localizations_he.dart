@@ -3701,8 +3701,5 @@ class AppLocalizationsHe extends AppLocalizations {
   String get perkCategories => 'יצירת קטגוריות הוצאה משלך';
 
   @override
-  String get perkBank => 'קבלת תנועות מהבנק שלך';
-
-  @override
   String get perkAi => 'סריקת קבלות ועוזר AI';
 }

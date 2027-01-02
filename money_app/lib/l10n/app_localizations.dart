@@ -6151,12 +6151,6 @@ abstract class AppLocalizations {
   /// **'Tự tạo danh mục chi'**
   String get perkCategories;
 
-  /// No description provided for @perkBank.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tự nhận giao dịch từ ngân hàng'**
-  String get perkBank;
-
   /// No description provided for @perkAi.
   ///
   /// In vi, this message translates to:

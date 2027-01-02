@@ -3715,8 +3715,5 @@ class AppLocalizationsNl extends AppLocalizations {
   String get perkCategories => 'Je eigen uitgavencategorieën maken';
 
   @override
-  String get perkBank => 'Transacties van je bank ontvangen';
-
-  @override
   String get perkAi => 'Bonnen scannen en AI-assistent';
 }

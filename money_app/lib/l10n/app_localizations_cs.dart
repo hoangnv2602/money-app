@@ -3768,8 +3768,5 @@ class AppLocalizationsCs extends AppLocalizations {
   String get perkCategories => 'Vlastní kategorie výdajů';
 
   @override
-  String get perkBank => 'Příjem transakcí z vaší banky';
-
-  @override
   String get perkAi => 'Skenování účtenek a asistent AI';
 }

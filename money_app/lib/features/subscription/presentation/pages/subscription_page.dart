@@ -212,7 +212,8 @@ class _PlanComparison extends StatelessWidget {
           (l10n.perkWallets, '${PlanLimits.free.maxWallets}', '∞'),
           (l10n.perkDevices, '${PlanLimits.freeDevices}', '$maxDevices'),
           (l10n.perkCategories, null, null),
-          (l10n.perkBank, null, null),
+          // Đọc thông báo ngân hàng ngay trên máy thì gói miễn phí cũng có.
+          (l10n.bankLinks, null, null),
           if (assistant.isAvailable) (l10n.perkAi, null, null),
         ];
         return FormCard(

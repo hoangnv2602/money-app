@@ -3768,8 +3768,5 @@ class AppLocalizationsRu extends AppLocalizations {
   String get perkCategories => 'Свои категории расходов';
 
   @override
-  String get perkBank => 'Операции прямо из банка';
-
-  @override
   String get perkAi => 'Сканирование чеков и ИИ-помощник';
 }

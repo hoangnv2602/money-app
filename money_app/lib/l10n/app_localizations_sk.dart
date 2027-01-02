@@ -3771,8 +3771,5 @@ class AppLocalizationsSk extends AppLocalizations {
   String get perkCategories => 'Vlastné kategórie výdavkov';
 
   @override
-  String get perkBank => 'Príjem transakcií z vašej banky';
-
-  @override
   String get perkAi => 'Skenovanie bločkov a asistent AI';
 }

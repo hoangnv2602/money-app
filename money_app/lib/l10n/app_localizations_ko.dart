@@ -3580,8 +3580,5 @@ class AppLocalizationsKo extends AppLocalizations {
   String get perkCategories => '나만의 지출 카테고리 만들기';
 
   @override
-  String get perkBank => '은행에서 거래 받기';
-
-  @override
   String get perkAi => '영수증 스캔과 AI 도우미';
 }

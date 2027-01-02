@@ -3691,8 +3691,5 @@ class AppLocalizationsTr extends AppLocalizations {
   String get perkCategories => 'Kendi gider kategorilerinizi oluşturun';
 
   @override
-  String get perkBank => 'Bankanızdan işlem alın';
-
-  @override
   String get perkAi => 'Fiş tarama ve yapay zeka asistanı';
 }

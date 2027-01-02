@@ -3742,8 +3742,5 @@ class AppLocalizationsRo extends AppLocalizations {
   String get perkCategories => 'Creează-ți propriile categorii de cheltuieli';
 
   @override
-  String get perkBank => 'Primește tranzacții de la bancă';
-
-  @override
   String get perkAi => 'Scanarea bonurilor și asistent AI';
 }

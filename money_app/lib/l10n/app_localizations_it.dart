@@ -3711,8 +3711,5 @@ class AppLocalizationsIt extends AppLocalizations {
   String get perkCategories => 'Crea le tue categorie di spesa';
 
   @override
-  String get perkBank => 'Ricevi transazioni dalla tua banca';
-
-  @override
   String get perkAi => 'Scansione scontrini e assistente IA';
 }

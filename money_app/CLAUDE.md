@@ -184,7 +184,7 @@ form bắt được lỗi bình thường, chỉ mất mạng mới xếp hàng.
 
 `core/plan/plan_limits.dart` giữ bản lưu của `GET /subscriptions/limits`. Ví ghi vào SQLite trước rồi mới gửi lên, nên
 form phải tự chặn: để server từ chối sau thì ví nằm lại trong máy mãi. Màn mới nào tạo ví thì nghe `watchWalletLimit()`,
-tạo danh mục chi thì xem `canCreateExpenseCategory`. Đổi hạn mức ở `FreePlan` bên API thì đổi cả `PlanLimits.free`.
+tạo danh mục chi thì xem `canCreateExpenseCategory`. Câu báo hết hạn mức dùng `PlanLimitBox` (`FormPage.planLimit`), có sẵn nút sang màn gói, đừng hiện như lỗi. Đổi hạn mức ở `FreePlan` bên API thì đổi cả `PlanLimits.free`.
 
 ## Thiết bị đăng nhập
 

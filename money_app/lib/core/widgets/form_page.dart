@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../errors/app_exception.dart';
 import '../theme/app_theme.dart';
 import 'form_save_bar.dart';
+import 'plan_limit_box.dart';
 
 /// Khung của mọi form tạo/sửa: "Huỷ" ở góc, tiêu đề ở giữa, các thẻ cách đều nhau, nút lưu ghim ở
 /// đáy và bàn phím số trồi lên bên dưới nút đó.
@@ -25,6 +26,9 @@ class FormPage extends StatelessWidget {
   /// Lỗi của lần lưu vừa rồi. Ghim ngay trên nút lưu để form dài cũng không bị khuất.
   final String? error;
 
+  /// Câu nói gói đang dùng không cho tạo. Có thì hiện thay cho [error].
+  final String? planLimit;
+
   /// Bàn phím số của ô tiền đang mở.
   final Widget? keypad;
 
@@ -40,6 +44,7 @@ class FormPage extends StatelessWidget {
     this.saveNote,
     this.saving = false,
     this.error,
+    this.planLimit,
     this.keypad,
     this.delete,
   });
@@ -60,7 +65,9 @@ class FormPage extends StatelessWidget {
               ),
             ),
           ),
-          if (error case final error?)
+          if (planLimit case final message?)
+            PlanLimitBox(message, margin: const EdgeInsets.fromLTRB(16, 0, 16, 12))
+          else if (error case final error?)
             FormErrorBox(error, margin: const EdgeInsets.fromLTRB(16, 0, 16, 12)),
           if (keypad == null || !AmountKeypad.coversSaveBar(context))
             FormSaveBar(

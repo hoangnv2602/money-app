@@ -276,7 +276,8 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
     return FormPage(
       title: _isEditing ? l10n.editCategory : l10n.addCategory,
       saving: _saving,
-      error: _needsPremium ? l10n.freePlanCategoryLimit : _error,
+      planLimit: _needsPremium ? l10n.freePlanCategoryLimit : null,
+      error: _error,
       onSave: _canSave ? _save : null,
       children: [
         if (!_isEditing && !widget.lockType)

@@ -3707,8 +3707,5 @@ class AppLocalizationsHu extends AppLocalizations {
   String get perkCategories => 'Saját kiadási kategóriák létrehozása';
 
   @override
-  String get perkBank => 'Tranzakciók fogadása a bankodtól';
-
-  @override
   String get perkAi => 'Nyugtaszkennelés és AI-asszisztens';
 }

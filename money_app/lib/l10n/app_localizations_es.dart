@@ -3716,8 +3716,5 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perkCategories => 'Crea tus propias categorías de gastos';
 
   @override
-  String get perkBank => 'Recibe transacciones de tu banco';
-
-  @override
   String get perkAi => 'Escaneo de recibos y asistente de IA';
 }

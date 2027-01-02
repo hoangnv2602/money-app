@@ -3773,8 +3773,5 @@ class AppLocalizationsPl extends AppLocalizations {
   String get perkCategories => 'Własne kategorie wydatków';
 
   @override
-  String get perkBank => 'Odbieranie transakcji z banku';
-
-  @override
   String get perkAi => 'Skanowanie paragonów i asystent AI';
 }

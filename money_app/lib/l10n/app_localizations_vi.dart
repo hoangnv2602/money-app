@@ -3481,8 +3481,5 @@ class AppLocalizationsVi extends AppLocalizations {
   String get perkCategories => 'Tự tạo danh mục chi';
 
   @override
-  String get perkBank => 'Tự nhận giao dịch từ ngân hàng';
-
-  @override
   String get perkAi => 'Quét hoá đơn và trợ lý AI';
 }

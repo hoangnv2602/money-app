@@ -3674,8 +3674,5 @@ class AppLocalizationsId extends AppLocalizations {
   String get perkCategories => 'Buat kategori pengeluaran sendiri';
 
   @override
-  String get perkBank => 'Terima transaksi dari bank Anda';
-
-  @override
   String get perkAi => 'Pemindaian struk dan asisten AI';
 }

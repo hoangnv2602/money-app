@@ -3717,8 +3717,5 @@ class AppLocalizationsCa extends AppLocalizations {
   String get perkCategories => 'Crea les teves categories de despesa';
 
   @override
-  String get perkBank => 'Rep transaccions del teu banc';
-
-  @override
   String get perkAi => 'Escaneig de tiquets i assistent d\'IA';
 }

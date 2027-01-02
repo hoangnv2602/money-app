@@ -5,7 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_log.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/form_page.dart';
-import '../../../../core/widgets/form_save_bar.dart';
+import '../../../../core/widgets/plan_limit_box.dart';
 import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../subscription/domain/entities/subscription_categories.dart';
 import '../../../subscription/domain/repositories/subscription_repository.dart';
@@ -80,7 +80,7 @@ class _AddWalletPageContentState extends State<_AddWalletPageContent> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           if (_reachedLimit case final limit?)
-            FormErrorBox(
+            PlanLimitBox(
               l10n.freePlanWalletLimit(limit),
               margin: const EdgeInsets.only(bottom: 12),
             ),

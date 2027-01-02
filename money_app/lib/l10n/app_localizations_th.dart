@@ -3631,8 +3631,5 @@ class AppLocalizationsTh extends AppLocalizations {
   String get perkCategories => 'สร้างหมวดหมู่รายจ่ายของคุณเอง';
 
   @override
-  String get perkBank => 'รับรายการจากธนาคารของคุณ';
-
-  @override
   String get perkAi => 'สแกนใบเสร็จและผู้ช่วย AI';
 }

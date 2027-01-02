@@ -3820,8 +3820,5 @@ class AppLocalizationsAr extends AppLocalizations {
   String get perkCategories => 'إنشاء فئات المصروفات الخاصة بك';
 
   @override
-  String get perkBank => 'استلام المعاملات من بنكك';
-
-  @override
   String get perkAi => 'مسح الإيصالات والمساعد الذكي';
 }

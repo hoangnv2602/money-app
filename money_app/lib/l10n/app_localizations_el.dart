@@ -3723,8 +3723,5 @@ class AppLocalizationsEl extends AppLocalizations {
   String get perkCategories => 'Δημιούργησε δικές σου κατηγορίες εξόδων';
 
   @override
-  String get perkBank => 'Λήψη συναλλαγών από την τράπεζά σου';
-
-  @override
   String get perkAi => 'Σάρωση αποδείξεων και βοηθός AI';
 }

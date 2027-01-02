@@ -3765,8 +3765,5 @@ class AppLocalizationsUk extends AppLocalizations {
   String get perkCategories => 'Власні категорії витрат';
 
   @override
-  String get perkBank => 'Операції просто з банку';
-
-  @override
   String get perkAi => 'Сканування чеків і ШІ-помічник';
 }

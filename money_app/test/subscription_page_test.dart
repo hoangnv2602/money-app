@@ -87,7 +87,7 @@ void main() {
     expect(find.text('∞'), findsOneWidget);
     expect(find.text('5'), findsOneWidget);
     expect(find.text('2'), findsNWidgets(2));
-    expect(find.text('Tự nhận giao dịch từ ngân hàng'), findsOneWidget);
+    expect(find.text('Liên kết ngân hàng'), findsOneWidget);
     expect(find.text('Quét hoá đơn và trợ lý AI'), findsNothing);
   });
 

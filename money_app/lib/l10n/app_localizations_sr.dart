@@ -3736,8 +3736,5 @@ class AppLocalizationsSr extends AppLocalizations {
   String get perkCategories => 'Сопствене категорије расхода';
 
   @override
-  String get perkBank => 'Примање трансакција из банке';
-
-  @override
   String get perkAi => 'Скенирање рачуна и AI асистент';
 }

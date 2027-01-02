@@ -190,7 +190,8 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
     return FormPage(
       title: _isEditing ? l10n.editWallet : l10n.addWalletTypeTitle(_typeDisplayName(l10n, _type)),
       saving: _saving,
-      error: limit == null ? _error : l10n.freePlanWalletLimit(limit),
+      planLimit: limit == null ? null : l10n.freePlanWalletLimit(limit),
+      error: _error,
       onSave: _canSave ? _onSave : null,
       keypad: _openAmountField == null ? null : _buildAmountKeypad(),
       children: [

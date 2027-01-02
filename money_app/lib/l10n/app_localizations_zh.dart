@@ -3543,9 +3543,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get perkCategories => '创建自己的支出分类';
 
   @override
-  String get perkBank => '接收来自银行的交易';
-
-  @override
   String get perkAi => '收据扫描和 AI 助手';
 }
 
@@ -7087,9 +7084,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get perkCategories => '建立自己的支出類別';
-
-  @override
-  String get perkBank => '接收來自銀行的交易';
 
   @override
   String get perkAi => '收據掃描和 AI 助理';

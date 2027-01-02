@@ -99,7 +99,7 @@ public static class SystemNames
         ["Premium tháng"] = "Premium monthly",
         ["Premium năm"] = "Premium yearly",
         ["Liên kết ngân hàng"] = "Bank linking",
-        ["Không giới hạn ví và ngân sách"] = "Unlimited wallets and budgets",
+        ["Không giới hạn số ví"] = "Unlimited wallets",
         ["Tiết kiệm 2 tháng so với gói tháng"] = "Two months free compared with monthly",
         ["Mở khoá liên kết tài khoản ngân hàng vào ví"] = "Link bank accounts to your wallets",
     };

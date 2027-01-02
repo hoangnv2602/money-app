@@ -1336,5 +1336,10 @@
   "recurringNeedsWallet": "Hãy chọn ví cho giao dịch định kỳ.",
   "recurringNotFound": "Không tìm thấy giao dịch định kỳ.",
   "walletNotFound": "Không tìm thấy ví trên máy này.",
-  "budgetNotFound": "Không tìm thấy ngân sách trên máy này."
+  "budgetNotFound": "Không tìm thấy ngân sách trên máy này.",
+  "perkWallets": "Ví",
+  "perkDevices": "Thiết bị",
+  "perkCategories": "Tự tạo danh mục chi",
+  "perkBank": "Tự nhận giao dịch từ ngân hàng",
+  "perkAi": "Quét hoá đơn và trợ lý AI"
 }

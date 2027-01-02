@@ -994,5 +994,10 @@
   "recurringNeedsWallet": "Válassz tárcát az ismétlődő tranzakcióhoz.",
   "recurringNotFound": "Az ismétlődő tranzakció nem található.",
   "walletNotFound": "Ez a tárca nincs ezen az eszközön.",
-  "budgetNotFound": "Ez a költségkeret nincs ezen az eszközön."
+  "budgetNotFound": "Ez a költségkeret nincs ezen az eszközön.",
+  "perkWallets": "Tárcák",
+  "perkDevices": "Eszközök",
+  "perkCategories": "Saját kiadási kategóriák létrehozása",
+  "perkBank": "Tranzakciók fogadása a bankodtól",
+  "perkAi": "Nyugtaszkennelés és AI-asszisztens"
 }

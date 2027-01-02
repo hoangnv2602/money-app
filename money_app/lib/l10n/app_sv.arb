@@ -994,5 +994,10 @@
   "recurringNeedsWallet": "Välj en plånbok för den återkommande transaktionen.",
   "recurringNotFound": "Den återkommande transaktionen hittades inte.",
   "walletNotFound": "Plånboken finns inte på den här enheten.",
-  "budgetNotFound": "Budgeten finns inte på den här enheten."
+  "budgetNotFound": "Budgeten finns inte på den här enheten.",
+  "perkWallets": "Plånböcker",
+  "perkDevices": "Enheter",
+  "perkCategories": "Skapa egna utgiftskategorier",
+  "perkBank": "Ta emot transaktioner från din bank",
+  "perkAi": "Kvittoskanning och AI-assistent"
 }

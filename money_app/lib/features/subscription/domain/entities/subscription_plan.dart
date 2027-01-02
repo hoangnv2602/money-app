@@ -17,6 +17,7 @@ class SubscriptionPlanOption extends Equatable {
   final double price;
   final double? discountedPrice;
   final int durationDays;
+  final int maxDevices;
 
   const SubscriptionPlanOption({
     required this.id,
@@ -27,6 +28,7 @@ class SubscriptionPlanOption extends Equatable {
     required this.price,
     this.discountedPrice,
     required this.durationDays,
+    this.maxDevices = 5,
   });
 
   factory SubscriptionPlanOption.fromJson(Map<String, dynamic> json) {
@@ -39,6 +41,7 @@ class SubscriptionPlanOption extends Equatable {
       price: (json['price'] as num).toDouble(),
       discountedPrice: (json['discountedPrice'] as num?)?.toDouble(),
       durationDays: json['durationDays'] as int? ?? 30,
+      maxDevices: json['maxDevices'] as int? ?? 5,
     );
   }
 
@@ -47,5 +50,5 @@ class SubscriptionPlanOption extends Equatable {
 
   @override
   List<Object?> get props =>
-      [id, name, planType, category, price, discountedPrice, durationDays];
+      [id, name, planType, category, price, discountedPrice, durationDays, maxDevices];
 }

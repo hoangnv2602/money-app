@@ -3700,4 +3700,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'Questo budget non è su questo dispositivo.';
+
+  @override
+  String get perkWallets => 'Portafogli';
+
+  @override
+  String get perkDevices => 'Dispositivi';
+
+  @override
+  String get perkCategories => 'Crea le tue categorie di spesa';
+
+  @override
+  String get perkBank => 'Ricevi transazioni dalla tua banca';
+
+  @override
+  String get perkAi => 'Scansione scontrini e assistente IA';
 }

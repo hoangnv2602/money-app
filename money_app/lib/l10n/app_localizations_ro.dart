@@ -3731,4 +3731,19 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'Acest buget nu se află pe acest dispozitiv.';
+
+  @override
+  String get perkWallets => 'Portofele';
+
+  @override
+  String get perkDevices => 'Dispozitive';
+
+  @override
+  String get perkCategories => 'Creează-ți propriile categorii de cheltuieli';
+
+  @override
+  String get perkBank => 'Primește tranzacții de la bancă';
+
+  @override
+  String get perkAi => 'Scanarea bonurilor și asistent AI';
 }

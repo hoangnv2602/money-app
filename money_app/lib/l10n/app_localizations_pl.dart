@@ -3762,4 +3762,19 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'Tego budżetu nie ma na tym urządzeniu.';
+
+  @override
+  String get perkWallets => 'Portfele';
+
+  @override
+  String get perkDevices => 'Urządzenia';
+
+  @override
+  String get perkCategories => 'Własne kategorie wydatków';
+
+  @override
+  String get perkBank => 'Odbieranie transakcji z banku';
+
+  @override
+  String get perkAi => 'Skanowanie paragonów i asystent AI';
 }

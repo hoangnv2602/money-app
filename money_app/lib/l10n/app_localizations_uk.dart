@@ -3754,4 +3754,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'Цього бюджету немає на пристрої.';
+
+  @override
+  String get perkWallets => 'Гаманці';
+
+  @override
+  String get perkDevices => 'Пристрої';
+
+  @override
+  String get perkCategories => 'Власні категорії витрат';
+
+  @override
+  String get perkBank => 'Операції просто з банку';
+
+  @override
+  String get perkAi => 'Сканування чеків і ШІ-помічник';
 }

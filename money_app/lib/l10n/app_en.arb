@@ -1127,5 +1127,10 @@
   "recurringNeedsWallet": "Choose a wallet for the recurring transaction.",
   "recurringNotFound": "Recurring transaction not found.",
   "walletNotFound": "This wallet isn’t on this device.",
-  "budgetNotFound": "This budget isn’t on this device."
+  "budgetNotFound": "This budget isn’t on this device.",
+  "perkWallets": "Wallets",
+  "perkDevices": "Devices",
+  "perkCategories": "Create your own expense categories",
+  "perkBank": "Receive transactions from your bank",
+  "perkAi": "Receipt scanning and AI assistant"
 }

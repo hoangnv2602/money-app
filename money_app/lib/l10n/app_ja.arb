@@ -994,5 +994,10 @@
   "recurringNeedsWallet": "定期取引のウォレットを選択してください。",
   "recurringNotFound": "定期取引が見つかりません。",
   "walletNotFound": "このウォレットはこの端末にありません。",
-  "budgetNotFound": "この予算はこの端末にありません。"
+  "budgetNotFound": "この予算はこの端末にありません。",
+  "perkWallets": "ウォレット",
+  "perkDevices": "デバイス",
+  "perkCategories": "自分の支出カテゴリを作成",
+  "perkBank": "銀行から取引を受け取る",
+  "perkAi": "レシートの読み取りとAIアシスタント"
 }

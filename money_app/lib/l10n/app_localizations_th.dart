@@ -3620,4 +3620,19 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'งบประมาณนี้ไม่อยู่ในอุปกรณ์นี้';
+
+  @override
+  String get perkWallets => 'กระเป๋า';
+
+  @override
+  String get perkDevices => 'อุปกรณ์';
+
+  @override
+  String get perkCategories => 'สร้างหมวดหมู่รายจ่ายของคุณเอง';
+
+  @override
+  String get perkBank => 'รับรายการจากธนาคารของคุณ';
+
+  @override
+  String get perkAi => 'สแกนใบเสร็จและผู้ช่วย AI';
 }

@@ -3706,4 +3706,19 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'Aquest pressupost no és en aquest dispositiu.';
+
+  @override
+  String get perkWallets => 'Carteres';
+
+  @override
+  String get perkDevices => 'Dispositius';
+
+  @override
+  String get perkCategories => 'Crea les teves categories de despesa';
+
+  @override
+  String get perkBank => 'Rep transaccions del teu banc';
+
+  @override
+  String get perkAi => 'Escaneig de tiquets i assistent d\'IA';
 }

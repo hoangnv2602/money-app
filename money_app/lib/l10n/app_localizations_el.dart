@@ -3712,4 +3712,19 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get budgetNotFound =>
       'Αυτός ο προϋπολογισμός δεν υπάρχει σε αυτή τη συσκευή.';
+
+  @override
+  String get perkWallets => 'Πορτοφόλια';
+
+  @override
+  String get perkDevices => 'Συσκευές';
+
+  @override
+  String get perkCategories => 'Δημιούργησε δικές σου κατηγορίες εξόδων';
+
+  @override
+  String get perkBank => 'Λήψη συναλλαγών από την τράπεζά σου';
+
+  @override
+  String get perkAi => 'Σάρωση αποδείξεων και βοηθός AI';
 }

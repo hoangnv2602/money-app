@@ -3725,4 +3725,19 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'Овај буџет није на овом уређају.';
+
+  @override
+  String get perkWallets => 'Новчаници';
+
+  @override
+  String get perkDevices => 'Уређаји';
+
+  @override
+  String get perkCategories => 'Сопствене категорије расхода';
+
+  @override
+  String get perkBank => 'Примање трансакција из банке';
+
+  @override
+  String get perkAi => 'Скенирање рачуна и AI асистент';
 }

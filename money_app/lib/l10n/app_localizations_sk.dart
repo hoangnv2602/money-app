@@ -3760,4 +3760,19 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'Tento rozpočet nie je v tomto zariadení.';
+
+  @override
+  String get perkWallets => 'Peňaženky';
+
+  @override
+  String get perkDevices => 'Zariadenia';
+
+  @override
+  String get perkCategories => 'Vlastné kategórie výdavkov';
+
+  @override
+  String get perkBank => 'Príjem transakcií z vašej banky';
+
+  @override
+  String get perkAi => 'Skenovanie bločkov a asistent AI';
 }

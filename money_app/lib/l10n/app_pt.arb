@@ -994,5 +994,10 @@
   "recurringNeedsWallet": "Escolha uma carteira para a transação recorrente.",
   "recurringNotFound": "Transação recorrente não encontrada.",
   "walletNotFound": "Esta carteira não está neste dispositivo.",
-  "budgetNotFound": "Este orçamento não está neste dispositivo."
+  "budgetNotFound": "Este orçamento não está neste dispositivo.",
+  "perkWallets": "Carteiras",
+  "perkDevices": "Dispositivos",
+  "perkCategories": "Crie suas próprias categorias de despesa",
+  "perkBank": "Receba transações do seu banco",
+  "perkAi": "Leitura de recibos e assistente de IA"
 }

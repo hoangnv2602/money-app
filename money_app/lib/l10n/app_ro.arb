@@ -994,5 +994,10 @@
   "recurringNeedsWallet": "Alege un portofel pentru tranzacția recurentă.",
   "recurringNotFound": "Tranzacția recurentă nu a fost găsită.",
   "walletNotFound": "Acest portofel nu se află pe acest dispozitiv.",
-  "budgetNotFound": "Acest buget nu se află pe acest dispozitiv."
+  "budgetNotFound": "Acest buget nu se află pe acest dispozitiv.",
+  "perkWallets": "Portofele",
+  "perkDevices": "Dispozitive",
+  "perkCategories": "Creează-ți propriile categorii de cheltuieli",
+  "perkBank": "Primește tranzacții de la bancă",
+  "perkAi": "Scanarea bonurilor și asistent AI"
 }

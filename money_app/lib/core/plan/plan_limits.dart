@@ -17,6 +17,9 @@ class PlanLimits {
   /// Dùng khi máy chưa từng hỏi được server. Khớp `FreePlan` bên API.
   static const free = PlanLimits(maxWallets: 2, canCreateExpenseCategory: false);
 
+  /// Khớp `FreePlan.MaxDevices` bên API.
+  static const freeDevices = 2;
+
   factory PlanLimits.fromJson(Map<String, dynamic> json) => PlanLimits(
         maxWallets: json['maxWallets'] as int?,
         canCreateExpenseCategory: json['canCreateExpenseCategory'] as bool? ?? false,

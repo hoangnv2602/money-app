@@ -994,5 +994,10 @@
   "recurringNeedsWallet": "Yinelenen işlem için bir cüzdan seçin.",
   "recurringNotFound": "Yinelenen işlem bulunamadı.",
   "walletNotFound": "Bu cüzdan bu cihazda yok.",
-  "budgetNotFound": "Bu bütçe bu cihazda yok."
+  "budgetNotFound": "Bu bütçe bu cihazda yok.",
+  "perkWallets": "Cüzdanlar",
+  "perkDevices": "Cihazlar",
+  "perkCategories": "Kendi gider kategorilerinizi oluşturun",
+  "perkBank": "Bankanızdan işlem alın",
+  "perkAi": "Fiş tarama ve yapay zeka asistanı"
 }

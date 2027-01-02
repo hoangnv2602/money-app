@@ -3696,4 +3696,19 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'Ez a költségkeret nincs ezen az eszközön.';
+
+  @override
+  String get perkWallets => 'Tárcák';
+
+  @override
+  String get perkDevices => 'Eszközök';
+
+  @override
+  String get perkCategories => 'Saját kiadási kategóriák létrehozása';
+
+  @override
+  String get perkBank => 'Tranzakciók fogadása a bankodtól';
+
+  @override
+  String get perkAi => 'Nyugtaszkennelés és AI-asszisztens';
 }

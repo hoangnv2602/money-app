@@ -3716,4 +3716,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'Ce budget n’est pas sur cet appareil.';
+
+  @override
+  String get perkWallets => 'Portefeuilles';
+
+  @override
+  String get perkDevices => 'Appareils';
+
+  @override
+  String get perkCategories => 'Créez vos propres catégories de dépenses';
+
+  @override
+  String get perkBank => 'Recevez les transactions de votre banque';
+
+  @override
+  String get perkAi => 'Numérisation de reçus et assistant IA';
 }

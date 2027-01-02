@@ -994,5 +994,10 @@
   "recurringNeedsWallet": "Kies een portemonnee voor de terugkerende transactie.",
   "recurringNotFound": "Terugkerende transactie niet gevonden.",
   "walletNotFound": "Deze portemonnee staat niet op dit apparaat.",
-  "budgetNotFound": "Dit budget staat niet op dit apparaat."
+  "budgetNotFound": "Dit budget staat niet op dit apparaat.",
+  "perkWallets": "Portemonnees",
+  "perkDevices": "Apparaten",
+  "perkCategories": "Je eigen uitgavencategorieën maken",
+  "perkBank": "Transacties van je bank ontvangen",
+  "perkAi": "Bonnen scannen en AI-assistent"
 }

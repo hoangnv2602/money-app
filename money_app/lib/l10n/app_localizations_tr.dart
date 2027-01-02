@@ -3680,4 +3680,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'Bu bütçe bu cihazda yok.';
+
+  @override
+  String get perkWallets => 'Cüzdanlar';
+
+  @override
+  String get perkDevices => 'Cihazlar';
+
+  @override
+  String get perkCategories => 'Kendi gider kategorilerinizi oluşturun';
+
+  @override
+  String get perkBank => 'Bankanızdan işlem alın';
+
+  @override
+  String get perkAi => 'Fiş tarama ve yapay zeka asistanı';
 }

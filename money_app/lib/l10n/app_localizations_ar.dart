@@ -3809,4 +3809,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'هذه الميزانية غير موجودة على هذا الجهاز.';
+
+  @override
+  String get perkWallets => 'المحافظ';
+
+  @override
+  String get perkDevices => 'الأجهزة';
+
+  @override
+  String get perkCategories => 'إنشاء فئات المصروفات الخاصة بك';
+
+  @override
+  String get perkBank => 'استلام المعاملات من بنكك';
+
+  @override
+  String get perkAi => 'مسح الإيصالات والمساعد الذكي';
 }

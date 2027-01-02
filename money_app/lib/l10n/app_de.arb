@@ -994,5 +994,10 @@
   "recurringNeedsWallet": "Wähle eine Wallet für die wiederkehrende Buchung.",
   "recurringNotFound": "Wiederkehrende Buchung nicht gefunden.",
   "walletNotFound": "Diese Wallet ist nicht auf diesem Gerät.",
-  "budgetNotFound": "Dieses Budget ist nicht auf diesem Gerät."
+  "budgetNotFound": "Dieses Budget ist nicht auf diesem Gerät.",
+  "perkWallets": "Wallets",
+  "perkDevices": "Geräte",
+  "perkCategories": "Eigene Ausgabenkategorien erstellen",
+  "perkBank": "Buchungen von deiner Bank empfangen",
+  "perkAi": "Belegscan und KI-Assistent"
 }

@@ -3470,4 +3470,19 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'Không tìm thấy ngân sách trên máy này.';
+
+  @override
+  String get perkWallets => 'Ví';
+
+  @override
+  String get perkDevices => 'Thiết bị';
+
+  @override
+  String get perkCategories => 'Tự tạo danh mục chi';
+
+  @override
+  String get perkBank => 'Tự nhận giao dịch từ ngân hàng';
+
+  @override
+  String get perkAi => 'Quét hoá đơn và trợ lý AI';
 }

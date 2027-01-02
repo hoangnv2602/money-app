@@ -994,5 +994,10 @@
   "recurringNeedsWallet": "Pilih dompet untuk transaksi berulang.",
   "recurringNotFound": "Transaksi berulang tidak ditemukan.",
   "walletNotFound": "Dompet ini tidak ada di perangkat ini.",
-  "budgetNotFound": "Anggaran ini tidak ada di perangkat ini."
+  "budgetNotFound": "Anggaran ini tidak ada di perangkat ini.",
+  "perkWallets": "Dompet",
+  "perkDevices": "Perangkat",
+  "perkCategories": "Buat kategori pengeluaran sendiri",
+  "perkBank": "Terima transaksi dari bank Anda",
+  "perkAi": "Pemindaian struk dan asisten AI"
 }

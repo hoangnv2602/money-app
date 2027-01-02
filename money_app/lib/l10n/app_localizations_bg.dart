@@ -3688,4 +3688,19 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'Този бюджет го няма на устройството.';
+
+  @override
+  String get perkWallets => 'Портфейли';
+
+  @override
+  String get perkDevices => 'Устройства';
+
+  @override
+  String get perkCategories => 'Собствени категории за разходи';
+
+  @override
+  String get perkBank => 'Транзакции директно от банката';
+
+  @override
+  String get perkAi => 'Сканиране на касови бележки и AI асистент';
 }

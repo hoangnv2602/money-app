@@ -3663,4 +3663,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'Anggaran ini tidak ada di perangkat ini.';
+
+  @override
+  String get perkWallets => 'Dompet';
+
+  @override
+  String get perkDevices => 'Perangkat';
+
+  @override
+  String get perkCategories => 'Buat kategori pengeluaran sendiri';
+
+  @override
+  String get perkBank => 'Terima transaksi dari bank Anda';
+
+  @override
+  String get perkAi => 'Pemindaian struk dan asisten AI';
 }

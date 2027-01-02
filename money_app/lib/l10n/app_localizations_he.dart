@@ -3690,4 +3690,19 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'התקציב הזה לא נמצא במכשיר הזה.';
+
+  @override
+  String get perkWallets => 'ארנקים';
+
+  @override
+  String get perkDevices => 'מכשירים';
+
+  @override
+  String get perkCategories => 'יצירת קטגוריות הוצאה משלך';
+
+  @override
+  String get perkBank => 'קבלת תנועות מהבנק שלך';
+
+  @override
+  String get perkAi => 'סריקת קבלות ועוזר AI';
 }

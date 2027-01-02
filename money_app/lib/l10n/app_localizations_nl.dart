@@ -3704,4 +3704,19 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'Dit budget staat niet op dit apparaat.';
+
+  @override
+  String get perkWallets => 'Portemonnees';
+
+  @override
+  String get perkDevices => 'Apparaten';
+
+  @override
+  String get perkCategories => 'Je eigen uitgavencategorieën maken';
+
+  @override
+  String get perkBank => 'Transacties van je bank ontvangen';
+
+  @override
+  String get perkAi => 'Bonnen scannen en AI-assistent';
 }

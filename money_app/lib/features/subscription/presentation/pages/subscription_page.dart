@@ -5,8 +5,14 @@ import '../../../../core/locale/system_names.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_date_format.dart';
+import '../../../../core/plan/plan_limits.dart';
+import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_icon_tile.dart';
 import '../../../../core/widgets/coming_soon_badge.dart';
+import '../../../../core/widgets/form_card.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../assistant/domain/entities/assistant_status.dart';
+import '../../../assistant/presentation/cubit/assistant_status_cubit.dart';
 import '../../domain/entities/subscription.dart';
 import '../../domain/entities/subscription_plan.dart';
 import '../cubit/subscription_cubit.dart';
@@ -49,11 +55,7 @@ class SubscriptionPage extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               children: [
                 const SizedBox(height: 16),
-                const Icon(
-                  Icons.workspace_premium,
-                  size: 72,
-                  color: AppTheme.warningColor,
-                ),
+                const AppIconTile(AppIcon.star, size: 72),
                 const SizedBox(height: 16),
                 Text(
                   active == null ? l10n.upgradeAccountHeading : systemName(active.planName),
@@ -89,6 +91,13 @@ class SubscriptionPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
+                _PlanComparison(
+                  maxDevices: switch (state) {
+                    SubscriptionLoaded(:final plans) when plans.isNotEmpty => plans.first.maxDevices,
+                    _ => 5,
+                  },
+                ),
+                const SizedBox(height: 16),
                 ...cards,
               ],
             );
@@ -181,4 +190,77 @@ class SubscriptionPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Gói miễn phí dừng ở đâu, Premium thêm được gì. Chỉ kể thứ server thật sự chặn theo gói.
+class _PlanComparison extends StatelessWidget {
+  final int maxDevices;
+
+  const _PlanComparison({required this.maxDevices});
+
+  static const _columnWidth = 76.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return BlocBuilder<AssistantStatusCubit, AssistantStatus>(
+      bloc: sl<AssistantStatusCubit>(),
+      builder: (context, assistant) {
+        // (tên, số ở gói miễn phí, số ở Premium). Không có số: Premium mới có.
+        final perks = <(String, String?, String?)>[
+          (l10n.perkWallets, '${PlanLimits.free.maxWallets}', '∞'),
+          (l10n.perkDevices, '${PlanLimits.freeDevices}', '$maxDevices'),
+          (l10n.perkCategories, null, null),
+          (l10n.perkBank, null, null),
+          if (assistant.isAvailable) (l10n.perkAi, null, null),
+        ];
+        return FormCard(
+          children: [
+            _buildRow(
+              const SizedBox.shrink(),
+              _buildHeading(l10n.freePlanShort, AppTheme.textSecondary),
+              _buildHeading('Premium', AppTheme.primaryColor),
+            ),
+            for (final (perk, free, premium) in perks) ...[
+              const FormDivider(indent: 16),
+              _buildRow(
+                Text(perk, style: TextStyle(fontSize: 14, height: 1.3, color: AppTheme.textPrimary)),
+                free == null
+                    ? Icon(Icons.remove, size: 18, color: AppTheme.textSecondary)
+                    : Text(free, style: TextStyle(fontSize: 14, color: AppTheme.textSecondary)),
+                premium == null
+                    ? Icon(Icons.check_circle, size: 20, color: AppTheme.primaryColor)
+                    : Text(
+                        premium,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.primaryColor,
+                        ),
+                      ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildHeading(String text, Color color) => Text(
+        text,
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color),
+      );
+
+  Widget _buildRow(Widget perk, Widget free, Widget premium) => Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 4, 12),
+        child: Row(
+          children: [
+            Expanded(child: perk),
+            SizedBox(width: _columnWidth, child: Center(child: free)),
+            SizedBox(width: _columnWidth, child: Center(child: premium)),
+          ],
+        ),
+      );
 }

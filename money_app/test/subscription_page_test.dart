@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/core/settings/date_format_cubit.dart';
+import 'package:money_app/features/assistant/domain/repositories/assistant_repository.dart';
+import 'package:money_app/features/assistant/presentation/cubit/assistant_status_cubit.dart';
 import 'package:money_app/features/subscription/domain/entities/subscription.dart';
 import 'package:money_app/features/subscription/domain/entities/subscription_categories.dart';
 import 'package:money_app/features/subscription/domain/entities/subscription_plan.dart';
@@ -10,6 +12,11 @@ import 'package:money_app/features/subscription/presentation/cubit/subscription_
 import 'package:money_app/features/subscription/presentation/pages/subscription_page.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _Assistant implements AssistantRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 class _FakeRepository implements SubscriptionRepository {
   @override
@@ -49,6 +56,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     repository = _FakeRepository();
     sl.registerSingleton<DateFormatCubit>(DateFormatCubit(prefs));
+    sl.registerSingleton<AssistantStatusCubit>(AssistantStatusCubit(_Assistant()));
     sl.registerFactory<SubscriptionCubit>(() => SubscriptionCubit(repository));
   });
 
@@ -71,6 +79,16 @@ void main() {
     expect(find.text('Gói BankLinking'), findsNothing);
     expect(find.text('Sắp ra mắt'), findsOneWidget);
     expect(find.textContaining('49'), findsNothing);
+  });
+
+  testWidgets('so sánh gói miễn phí với Premium, chưa bật AI thì không kể tới AI', (tester) async {
+    await pump(tester);
+
+    expect(find.text('∞'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
+    expect(find.text('2'), findsNWidgets(2));
+    expect(find.text('Tự nhận giao dịch từ ngân hàng'), findsOneWidget);
+    expect(find.text('Quét hoá đơn và trợ lý AI'), findsNothing);
   });
 
   testWidgets('đang có gói thì vẫn thấy gói của mình', (tester) async {

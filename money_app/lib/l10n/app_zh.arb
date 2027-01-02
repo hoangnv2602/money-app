@@ -994,5 +994,10 @@
   "recurringNeedsWallet": "请为定期交易选择钱包。",
   "recurringNotFound": "未找到定期交易。",
   "walletNotFound": "此钱包不在此设备上。",
-  "budgetNotFound": "此预算不在此设备上。"
+  "budgetNotFound": "此预算不在此设备上。",
+  "perkWallets": "钱包",
+  "perkDevices": "设备",
+  "perkCategories": "创建自己的支出分类",
+  "perkBank": "接收来自银行的交易",
+  "perkAi": "收据扫描和 AI 助手"
 }

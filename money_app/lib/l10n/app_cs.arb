@@ -994,5 +994,10 @@
   "recurringNeedsWallet": "Vyberte peněženku pro opakovanou transakci.",
   "recurringNotFound": "Opakovaná transakce nenalezena.",
   "walletNotFound": "Tato peněženka není v tomto zařízení.",
-  "budgetNotFound": "Tento rozpočet není v tomto zařízení."
+  "budgetNotFound": "Tento rozpočet není v tomto zařízení.",
+  "perkWallets": "Peněženky",
+  "perkDevices": "Zařízení",
+  "perkCategories": "Vlastní kategorie výdajů",
+  "perkBank": "Příjem transakcí z vaší banky",
+  "perkAi": "Skenování účtenek a asistent AI"
 }

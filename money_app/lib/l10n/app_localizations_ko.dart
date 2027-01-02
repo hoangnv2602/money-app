@@ -3569,4 +3569,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get budgetNotFound => '이 예산은 이 기기에 없습니다.';
+
+  @override
+  String get perkWallets => '지갑';
+
+  @override
+  String get perkDevices => '기기';
+
+  @override
+  String get perkCategories => '나만의 지출 카테고리 만들기';
+
+  @override
+  String get perkBank => '은행에서 거래 받기';
+
+  @override
+  String get perkAi => '영수증 스캔과 AI 도우미';
 }

@@ -994,5 +994,10 @@
   "recurringNeedsWallet": "יש לבחור ארנק לתנועה החוזרת.",
   "recurringNotFound": "התנועה החוזרת לא נמצאה.",
   "walletNotFound": "הארנק הזה לא נמצא במכשיר הזה.",
-  "budgetNotFound": "התקציב הזה לא נמצא במכשיר הזה."
+  "budgetNotFound": "התקציב הזה לא נמצא במכשיר הזה.",
+  "perkWallets": "ארנקים",
+  "perkDevices": "מכשירים",
+  "perkCategories": "יצירת קטגוריות הוצאה משלך",
+  "perkBank": "קבלת תנועות מהבנק שלך",
+  "perkAi": "סריקת קבלות ועוזר AI"
 }

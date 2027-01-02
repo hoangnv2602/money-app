@@ -576,7 +576,7 @@ public class DemoDataSeeder
         {
             new SubscriptionPlan
             {
-                Id = MonthlyPlanId, Name = "Premium tháng", Description = "Không giới hạn ví và ngân sách",
+                Id = MonthlyPlanId, Name = "Premium tháng", Description = "Không giới hạn số ví",
                 PlanType = "Monthly", Price = 49_000m, DurationDays = 30, SortOrder = 1, IsActive = true,
                 MaxDevices = 5, CreatedAt = now
             },

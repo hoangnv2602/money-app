@@ -6132,6 +6132,36 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không tìm thấy ngân sách trên máy này.'**
   String get budgetNotFound;
+
+  /// No description provided for @perkWallets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví'**
+  String get perkWallets;
+
+  /// No description provided for @perkDevices.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiết bị'**
+  String get perkDevices;
+
+  /// No description provided for @perkCategories.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự tạo danh mục chi'**
+  String get perkCategories;
+
+  /// No description provided for @perkBank.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự nhận giao dịch từ ngân hàng'**
+  String get perkBank;
+
+  /// No description provided for @perkAi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét hoá đơn và trợ lý AI'**
+  String get perkAi;
 }
 
 class _AppLocalizationsDelegate

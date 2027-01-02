@@ -3691,4 +3691,19 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'Budgeten finns inte på den här enheten.';
+
+  @override
+  String get perkWallets => 'Plånböcker';
+
+  @override
+  String get perkDevices => 'Enheter';
+
+  @override
+  String get perkCategories => 'Skapa egna utgiftskategorier';
+
+  @override
+  String get perkBank => 'Ta emot transaktioner från din bank';
+
+  @override
+  String get perkAi => 'Kvittoskanning och AI-assistent';
 }

@@ -3757,4 +3757,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get budgetNotFound => 'Этого бюджета нет на устройстве.';
+
+  @override
+  String get perkWallets => 'Кошельки';
+
+  @override
+  String get perkDevices => 'Устройства';
+
+  @override
+  String get perkCategories => 'Свои категории расходов';
+
+  @override
+  String get perkBank => 'Операции прямо из банка';
+
+  @override
+  String get perkAi => 'Сканирование чеков и ИИ-помощник';
 }

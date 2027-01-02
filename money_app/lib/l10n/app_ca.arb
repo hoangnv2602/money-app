@@ -994,5 +994,10 @@
   "recurringNeedsWallet": "Tria una cartera per a la transacció recurrent.",
   "recurringNotFound": "No s'ha trobat la transacció recurrent.",
   "walletNotFound": "Aquesta cartera no és en aquest dispositiu.",
-  "budgetNotFound": "Aquest pressupost no és en aquest dispositiu."
+  "budgetNotFound": "Aquest pressupost no és en aquest dispositiu.",
+  "perkWallets": "Carteres",
+  "perkDevices": "Dispositius",
+  "perkCategories": "Crea les teves categories de despesa",
+  "perkBank": "Rep transaccions del teu banc",
+  "perkAi": "Escaneig de tiquets i assistent d'IA"
 }

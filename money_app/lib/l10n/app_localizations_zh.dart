@@ -3532,6 +3532,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get budgetNotFound => '此预算不在此设备上。';
+
+  @override
+  String get perkWallets => '钱包';
+
+  @override
+  String get perkDevices => '设备';
+
+  @override
+  String get perkCategories => '创建自己的支出分类';
+
+  @override
+  String get perkBank => '接收来自银行的交易';
+
+  @override
+  String get perkAi => '收据扫描和 AI 助手';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -7063,4 +7078,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get budgetNotFound => '這筆預算不在這台裝置上。';
+
+  @override
+  String get perkWallets => '錢包';
+
+  @override
+  String get perkDevices => '裝置';
+
+  @override
+  String get perkCategories => '建立自己的支出類別';
+
+  @override
+  String get perkBank => '接收來自銀行的交易';
+
+  @override
+  String get perkAi => '收據掃描和 AI 助理';
 }

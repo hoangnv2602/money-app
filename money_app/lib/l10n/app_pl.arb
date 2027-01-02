@@ -994,5 +994,10 @@
   "recurringNeedsWallet": "Wybierz portfel dla transakcji cyklicznej.",
   "recurringNotFound": "Nie znaleziono transakcji cyklicznej.",
   "walletNotFound": "Tego portfela nie ma na tym urządzeniu.",
-  "budgetNotFound": "Tego budżetu nie ma na tym urządzeniu."
+  "budgetNotFound": "Tego budżetu nie ma na tym urządzeniu.",
+  "perkWallets": "Portfele",
+  "perkDevices": "Urządzenia",
+  "perkCategories": "Własne kategorie wydatków",
+  "perkBank": "Odbieranie transakcji z banku",
+  "perkAi": "Skanowanie paragonów i asystent AI"
 }

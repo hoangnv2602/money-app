@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "Συμπλήρωσε το όνομα του οφειλέτη ή του δανειστή.",
   "Transaction": "Συναλλαγή",
   "by {0}": "από {0}",
+  "Added by you": "Προστέθηκε από εσένα",
   "To {0}": "Προς {0}",
   "Owed": "Οφειλή",
   "In credit": "Πιστωτικό",

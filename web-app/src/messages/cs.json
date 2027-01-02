@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "Zadejte jméno dlužníka nebo věřitele.",
   "Transaction": "Transakce",
   "by {0}": "přidáno uživatelem {0}",
+  "Added by you": "Přidali jste vy",
   "To {0}": "Do: {0}",
   "Owed": "Dluh",
   "In credit": "Přeplatek",

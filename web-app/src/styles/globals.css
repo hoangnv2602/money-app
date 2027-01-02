@@ -12,9 +12,12 @@
   --foreground: #1e293b;
   --muted: #64748b;
   --primary: #6366f1;
-  /* Chữ xanh/đỏ đậm hơn màu nền của app: #22c55e trên nền trắng chỉ đạt tương phản 2,3:1, đọc không nổi. */
-  --income: #16a34a;
-  --expense: #dc2626;
+  /* Cùng tông dịu với app, đậm hơn một chút vì web có chữ nhỏ: phải đạt tương phản 4,5:1 trên nền trang. */
+  --income: #1c7f6b;
+  --expense: #cc3f3f;
+  /* Mảng màu lớn (cột, thanh) thì dùng hai màu này, không dùng cho chữ. */
+  --chart-income: #2f9e88;
+  --chart-expense: #f29a94;
   --warning: #b45309;
 }
 
@@ -26,8 +29,8 @@
   --foreground: #f1f5f9;
   --muted: #9fb0c7;
   --primary: #7c82f6;
-  --income: #4ade80;
-  --expense: #f87171;
+  --income: #4dbba2;
+  --expense: #f08585;
   --warning: #fbbf24;
 }
 
@@ -44,6 +47,8 @@
   --color-primary: var(--primary);
   --color-income: var(--income);
   --color-expense: var(--expense);
+  --color-chart-income: var(--chart-income);
+  --color-chart-expense: var(--chart-expense);
   --color-warning: var(--warning);
 }
 

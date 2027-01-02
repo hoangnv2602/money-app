@@ -67,6 +67,20 @@ public class WalletServiceTests
         await Assert.ThrowsAsync<PlanLimitReachedException>(() => CreateService().CreateAsync(CustomerId, NewWallet()));
     }
 
+    [Fact]
+    public async Task Vi_co_nguoi_khac_ghi_thi_bao_de_hien_ten_nguoi_ghi()
+    {
+        var mine = new Wallet { Id = Guid.NewGuid(), CustomerId = CustomerId };
+        var together = new Wallet { Id = Guid.NewGuid(), CustomerId = CustomerId };
+        _wallets.GetByCustomerIdAsync(CustomerId).Returns([mine, together]);
+        _shares.GetAcceptedByCustomerAsync(CustomerId).Returns([]);
+        _transactions.GetWalletIdsWithOtherRecordersAsync(CustomerId).Returns(new HashSet<Guid> { together.Id });
+
+        var wallets = await CreateService().GetByCustomerIdAsync(CustomerId);
+
+        Assert.Equal([together.Id], wallets.Where(w => w.HasOtherRecorders).Select(w => w.Id));
+    }
+
     /// <summary>App gửi lại lệnh tạo ví thứ hai vì rớt mạng: ví đã có rồi, không được báo hết hạn mức.</summary>
     [Fact]
     public async Task Gui_lai_lenh_tao_vi_da_co_thi_khong_tinh_la_vuot_han_muc()

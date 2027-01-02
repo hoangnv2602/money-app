@@ -43,8 +43,15 @@ public class WalletService : IWalletService
         var netAmounts = await _transactionRepository.GetNetAmountByWalletIdsAsync(
             wallets.Select(w => w.Id).Concat(shares.Select(s => s.WalletId)), _guard.Zone);
 
+        var recordedByOthers = await _transactionRepository.GetWalletIdsWithOtherRecordersAsync(customerId);
+
         return wallets
-            .Select(w => MapWalletToDto(w, netAmounts.GetValueOrDefault(w.Id)))
+            .Select(w =>
+            {
+                var dto = MapWalletToDto(w, netAmounts.GetValueOrDefault(w.Id));
+                dto.HasOtherRecorders = recordedByOthers.Contains(w.Id);
+                return dto;
+            })
             .Concat(shares.Select(s =>
                 MapSharedWalletToDto(s, s.Wallet!, netAmounts.GetValueOrDefault(s.WalletId))))
             .ToList();
@@ -303,6 +310,7 @@ public class WalletService : IWalletService
         dto.ExcludeFromTotal = true;
         dto.SortOrder = null;
         dto.SharePermission = (int)share.Permission;
+        dto.HasOtherRecorders = true;
         dto.OwnerName = wallet.Customer?.FullName;
         return dto;
     }

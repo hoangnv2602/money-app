@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "借り手または貸し手の名前を入力してください。",
   "Transaction": "取引",
   "by {0}": "記録者：{0}",
+  "Added by you": "追加者：あなた",
   "To {0}": "{0}へ",
   "Owed": "未払い",
   "In credit": "過払い",

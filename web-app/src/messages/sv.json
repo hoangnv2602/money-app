@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "Ange namnet på låntagaren eller långivaren.",
   "Transaction": "Transaktion",
   "by {0}": "av {0}",
+  "Added by you": "Tillagd av dig",
   "To {0}": "Till {0}",
   "Owed": "Skuld",
   "In credit": "Tillgodo",

@@ -26,7 +26,7 @@ export function BudgetOverall({ budget, onEdit }: { budget: Budget; onEdit: () =
   const days = daysLeft(budget)
   const today = days === null ? null : elapsed(budget, days)
   const name = budgetName(budget)
-  const color = over ? "#ef4444" : today !== null && budget.usagePercent > today ? "#f59e0b" : "#22c55e"
+  const color = over ? "var(--expense)" : today !== null && budget.usagePercent > today ? "#f59e0b" : "var(--chart-income)"
 
   return (
     <Card>

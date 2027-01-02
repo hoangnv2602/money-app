@@ -114,6 +114,14 @@ public partial class TransactionRepository : ITransactionRepository
                     : t.Amount)) ?? 0m;
     }
 
+    public async Task<IReadOnlySet<Guid>> GetWalletIdsWithOtherRecordersAsync(Guid ownerId) =>
+        (await _context.Transactions
+            .Where(t => t.Wallet!.CustomerId == ownerId
+                && t.CreatedByCustomerId != null && t.CreatedByCustomerId != ownerId)
+            .Select(t => t.WalletId)
+            .Distinct()
+            .ToListAsync()).ToHashSet();
+
     public async Task<IReadOnlyDictionary<Guid, decimal>> GetNetAmountByWalletIdsAsync(IEnumerable<Guid> walletIds, DayZone zone)
     {
         var ids = walletIds.Distinct().ToList();

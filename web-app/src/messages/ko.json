@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "빌린 사람 또는 빌려준 사람의 이름을 입력하세요.",
   "Transaction": "거래",
   "by {0}": "작성자: {0}",
+  "Added by you": "내가 추가함",
   "To {0}": "받는 곳: {0}",
   "Owed": "결제할 금액 있음",
   "In credit": "초과 납부",

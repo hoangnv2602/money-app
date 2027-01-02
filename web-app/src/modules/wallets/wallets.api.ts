@@ -42,6 +42,8 @@ export interface Wallet {
   /** Có giá trị nghĩa là ví của người khác chia sẻ: 1 chỉ xem, 2 được ghi. */
   sharePermission?: number | null
   ownerName?: string | null
+  /** Ví có khoản do người khác ghi. */
+  hasOtherRecorders?: boolean
 }
 
 export interface WalletSummary {

@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "יש להזין את שם הלווה או המלווה.",
   "Transaction": "תנועה",
   "by {0}": "מאת {0}",
+  "Added by you": "נוסף על ידך",
   "To {0}": "אל {0}",
   "Owed": "חוב",
   "In credit": "יתרת זכות",

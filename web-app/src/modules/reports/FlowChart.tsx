@@ -9,7 +9,7 @@ import { niceMax } from "./reportPeriod"
 import type { CashFlow } from "./reports.api"
 
 type Side = "income" | "expense"
-const SIDES = { income: { label: t("Thu", "Income"), color: "bg-income" }, expense: { label: t("Chi", "Expense"), color: "bg-expense" } } as const
+const SIDES = { income: { label: t("Thu", "Income"), color: "bg-chart-income" }, expense: { label: t("Chi", "Expense"), color: "bg-chart-expense" } } as const
 
 const spanOf = ({ from, to }: { from: string; to: string }) => (from === to ? formatDay(from) : `${formatDay(from)} - ${formatDay(to)}`)
 

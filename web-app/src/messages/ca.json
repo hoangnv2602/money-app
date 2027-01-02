@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "Introdueix el nom del deutor o creditor.",
   "Transaction": "Transacció",
   "by {0}": "per {0}",
+  "Added by you": "Afegida per tu",
   "To {0}": "A {0}",
   "Owed": "Amb deute",
   "In credit": "Saldo a favor",

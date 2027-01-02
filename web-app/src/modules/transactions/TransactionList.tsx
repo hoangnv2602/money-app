@@ -54,10 +54,10 @@ export function TransactionRow({ tx, showDate = false, selection }: { tx: Transa
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{titleOf(tx)}</span>
         <span className="block truncate text-xs text-muted">
-          {[showDate && shortDay(dayKey(new Date(tx.transactionDate))), subtitleOf(tx)].filter(Boolean).join(" • ")}
+          {[showDate && shortDay(dayKey(new Date(tx.transactionDate))), subtitleOf(tx, wallet?.hasOtherRecorders)].filter(Boolean).join(" • ")}
         </span>
       </span>
-      <span className={cn("shrink-0 text-sm font-bold", neutral ? "text-muted" : incoming ? "text-income" : "text-expense")}>
+      <span className={cn("shrink-0 text-sm font-bold", neutral ? "text-muted" : incoming && "text-income")}>
         {currency ? formatSigned(tx.amount, currency, incoming) : "…"}
       </span>
     </button>

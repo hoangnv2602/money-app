@@ -57,6 +57,9 @@ public interface ITransactionRepository
     /// <summary>Như <see cref="GetNetAmountByWalletIdAsync"/> cho nhiều ví cùng lúc, tránh N+1.</summary>
     Task<IReadOnlyDictionary<Guid, decimal>> GetNetAmountByWalletIdsAsync(IEnumerable<Guid> walletIds, DayZone zone);
 
+    /// <summary>Những ví của khách này có khoản do người khác ghi.</summary>
+    Task<IReadOnlySet<Guid>> GetWalletIdsWithOtherRecordersAsync(Guid ownerId);
+
     /// <summary>
     /// Tổng đã chi trong kỳ của ngân sách. Bỏ qua hai vế chuyển tiền vì chúng không phải chi
     /// tiêu thật, và chỉ cộng giao dịch của ví cùng loại tiền — cộng 40 USD vào hạn mức VND

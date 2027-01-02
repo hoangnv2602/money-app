@@ -38,7 +38,7 @@ function Detail({ tx, wallet, onDone }: { tx: Transaction; wallet: Wallet; onDon
     <>
       <div className="flex flex-col gap-2 p-5 text-sm">
         <p className="text-2xl font-bold">{formatSigned(tx.amount, wallet.currency, isIncoming(tx.transactionType))}</p>
-        <p>{subtitleOf(tx)}</p>
+        <p>{subtitleOf(tx, wallet.hasOtherRecorders)}</p>
         <p className="text-muted">{dateFormat.format(new Date(tx.transactionDate))}</p>
         <TransactionPhotos tx={tx} />
         <p className="mt-2 text-xs text-muted">

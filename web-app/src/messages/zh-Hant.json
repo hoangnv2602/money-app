@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "請輸入借款人或出借人的姓名。",
   "Transaction": "交易",
   "by {0}": "由 {0}",
+  "Added by you": "由您新增",
   "To {0}": "轉至 {0}",
   "Owed": "欠款",
   "In credit": "有餘額",

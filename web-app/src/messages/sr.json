@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "Унесите име дужника или зајмодавца.",
   "Transaction": "Трансакција",
   "by {0}": "додао/ла {0}",
+  "Added by you": "Ви сте додали",
   "To {0}": "За: {0}",
   "Owed": "Дуговање",
   "In credit": "Претплата",

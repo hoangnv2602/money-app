@@ -10,7 +10,7 @@ const day = (text: string) => shortDay(text.slice(0, 10))
 export function BudgetRow({ budget, category }: { budget: Budget; category?: Category }) {
   const over = budget.remainingAmount < 0
   // Màu nền thanh, sáng hơn màu chữ cùng nghĩa: chữ cần tương phản, thanh thì không.
-  const color = over ? "#ef4444" : budget.usagePercent >= 75 ? "#f59e0b" : "#22c55e"
+  const color = over ? "var(--expense)" : budget.usagePercent >= 75 ? "#f59e0b" : "var(--chart-income)"
   const name = budgetName(budget)
 
   return (

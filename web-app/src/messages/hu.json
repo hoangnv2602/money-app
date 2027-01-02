@@ -701,6 +701,7 @@
   "Enter the name of the borrower or lender.": "Add meg az adós vagy a hitelező nevét.",
   "Transaction": "Tranzakció",
   "by {0}": "rögzítette: {0}",
+  "Added by you": "Te adtad hozzá",
   "To {0}": "Ide: {0}",
   "Owed": "Tartozás",
   "In credit": "Túlfizetés",

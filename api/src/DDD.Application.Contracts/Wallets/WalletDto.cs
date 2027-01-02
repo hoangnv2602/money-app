@@ -75,4 +75,9 @@ public class WalletDto
 
     /// <summary>Tên chủ ví; null khi là ví của chính mình.</summary>
     public string? OwnerName { get; set; }
+
+    /// <summary>
+    /// Ví có khoản do người khác ghi, nên dòng giao dịch phải nói rõ ai ghi. Chỉ có ở danh sách ví.
+    /// </summary>
+    public bool HasOtherRecorders { get; set; }
 }

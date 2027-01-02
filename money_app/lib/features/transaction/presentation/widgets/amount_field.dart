@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -126,7 +128,7 @@ class AmountField extends StatelessWidget {
                       // Ô chỉ hiện số, không có con trỏ thì nhìn không khác gì chữ
                       // tĩnh — thêm con trỏ nhấp nháy khi đang mở để rõ đây là ô đang
                       // nhận gõ, giống một TextField có focus.
-                      if (isOpen) const _BlinkingCursor(height: 20),
+                      if (isOpen) _BlinkingCursor(height: 20, expression: expression),
                     ],
                   ),
                 ],
@@ -194,7 +196,7 @@ class AmountField extends StatelessWidget {
                             color: hasAmount ? AppTheme.textPrimary : AppTheme.textSecondary,
                           ),
                         ),
-                        if (isOpen) const _BlinkingCursor(height: 30),
+                        if (isOpen) _BlinkingCursor(height: 30, expression: expression),
                         const SizedBox(width: 6),
                         Text(
                           currency == 'VND' ? 'đ' : currency,
@@ -223,28 +225,71 @@ class AmountField extends StatelessWidget {
   }
 }
 
-/// Vạch đứng cạnh số tiền khi [AmountField] đang mở — bàn phím tính tiền không có con
-/// trỏ thật của hệ điều hành như [TextField], nên tự vẽ một cái tương tự để người dùng
-/// biết ô nào đang nhận gõ.
+/// Vạch nhấp nháy cạnh số tiền khi [AmountField] đang mở: bàn phím tính tiền không có con trỏ
+/// thật của hệ điều hành như [TextField].
 ///
-/// Cố ý không cho nhấp nháy: một [AnimationController] lặp vô hạn liên tục xin vẽ khung
-/// hình mới, khiến `tester.pumpAndSettle()` không bao giờ coi là "đã ổn định" và làm
-/// hỏng hàng loạt test có mở ô nhập tiền — đã xảy ra thật khi thử thêm animation vào đây.
-class _BlinkingCursor extends StatelessWidget {
+/// Nhấp nháy bằng [Timer] chứ không bằng AnimationController lặp vô hạn: cái đó xin vẽ khung
+/// hình liên tục, vừa tốn pin vừa làm `tester.pumpAndSettle()` chờ mãi không xong.
+class _BlinkingCursor extends StatefulWidget {
   final double height;
 
-  const _BlinkingCursor({required this.height});
+  /// Số đang gõ. Vừa bấm phím thì con trỏ hiện rõ lại rồi mới nháy tiếp.
+  final String expression;
+
+  const _BlinkingCursor({required this.height, required this.expression});
+
+  @override
+  State<_BlinkingCursor> createState() => _BlinkingCursorState();
+}
+
+class _BlinkingCursorState extends State<_BlinkingCursor> {
+  Timer? _timer;
+  bool _visible = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _restart();
+  }
+
+  @override
+  void didUpdateWidget(_BlinkingCursor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.expression != widget.expression) _restart();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _restart() {
+    _timer?.cancel();
+    _visible = true;
+    // Người dùng tắt hiệu ứng chuyển động trong máy thì để con trỏ đứng yên.
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    _timer = Timer.periodic(
+      const Duration(milliseconds: 500),
+      (_) => setState(() => _visible = !_visible),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsetsDirectional.only(start: 3),
-      child: Container(
-        width: 2,
-        height: height,
-        decoration: BoxDecoration(
-          color: AppTheme.primaryColor,
-          borderRadius: BorderRadius.circular(1),
+      child: AnimatedOpacity(
+        opacity: _visible ? 1 : 0,
+        duration: const Duration(milliseconds: 120),
+        child: Container(
+          key: const ValueKey('amount-cursor'),
+          width: 2,
+          height: widget.height,
+          decoration: BoxDecoration(
+            color: AppTheme.primaryColor,
+            borderRadius: BorderRadius.circular(1),
+          ),
         ),
       ),
     );

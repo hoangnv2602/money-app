@@ -16,6 +16,7 @@ import '../widgets/net_income_bar_chart.dart';
 import 'category_transactions_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/widgets/app_card.dart';
 
 class _WeekBucket {
   final String label;
@@ -451,67 +452,64 @@ class _NetIncomeDetailPageState extends State<NetIncomeDetailPage>
   }
 
   Widget _buildBucketRow(_WeekBucket bucket) {
-    return GestureDetector(
+    return AppCard(
       onTap: () => _openTransactionList(bucket),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: AppTheme.cardDecoration,
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                bucket.label,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppTheme.textPrimary,
-                ),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              bucket.label,
+              style: TextStyle(
+                fontSize: 14,
+                color: AppTheme.textPrimary,
               ),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                MoneyText(
-                  maxShare: 0.5,
-                  AppMoneyFormat.currency(bucket.income, _currency),
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.successColor,
-                  ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              MoneyText(
+                maxShare: 0.5,
+                AppMoneyFormat.currency(bucket.income, _currency),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.successColor,
                 ),
-                const SizedBox(height: 2),
-                MoneyText(
-                  maxShare: 0.5,
-                  AppMoneyFormat.currency(bucket.expense, _currency),
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.errorColor,
-                  ),
+              ),
+              const SizedBox(height: 2),
+              MoneyText(
+                maxShare: 0.5,
+                AppMoneyFormat.currency(bucket.expense, _currency),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.errorColor,
                 ),
-                const SizedBox(height: 2),
-                MoneyText(
-                  maxShare: 0.5,
-                  AppMoneyFormat.signed(bucket.net, _currency, positive: bucket.net >= 0),
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: bucket.net >= 0
-                        ? AppTheme.successColor
-                        : AppTheme.errorColor,
-                  ),
+              ),
+              const SizedBox(height: 2),
+              MoneyText(
+                maxShare: 0.5,
+                AppMoneyFormat.signed(bucket.net, _currency, positive: bucket.net >= 0),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: bucket.net >= 0
+                      ? AppTheme.successColor
+                      : AppTheme.errorColor,
                 ),
-              ],
-            ),
-            const SizedBox(width: 8),
-            Icon(
-              Icons.chevron_right,
-              color: AppTheme.textSecondary,
-              size: 18,
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const SizedBox(width: 8),
+          Icon(
+            Icons.chevron_right,
+            color: AppTheme.textSecondary,
+            size: 18,
+          ),
+        ],
       ),
     );
   }

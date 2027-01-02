@@ -50,6 +50,7 @@ import '../../../../core/widgets/money_text.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
 import '../../../../core/widgets/soft_button.dart';
+import '../../../../core/widgets/app_card.dart';
 
 class TransactionListPage extends StatefulWidget {
   const TransactionListPage({
@@ -1062,11 +1063,10 @@ class _TransactionListPageState extends State<TransactionListPage>
             // USD từng hiện "-65 đ" cho 65 đô.
             final unit = loaded?.currency ?? FinanceService.defaultCurrency;
 
-            return Container(
+            return AppCard(
               width: double.infinity,
               margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
               padding: const EdgeInsets.all(14),
-              decoration: AppTheme.cardDecoration,
               child: mode == OverviewDisplayMode.balance
                   ? _buildBalanceSummary(l10n, loaded, unit)
                   : _buildMoneyInOutSummary(l10n, loaded, unit),

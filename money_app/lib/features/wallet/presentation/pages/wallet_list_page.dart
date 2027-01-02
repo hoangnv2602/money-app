@@ -53,6 +53,7 @@ import '../../../../core/widgets/money_text.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
 import '../../../../core/widgets/soft_button.dart';
+import '../../../../core/widgets/app_card.dart';
 
 class WalletListPage extends StatelessWidget {
   const WalletListPage({super.key});
@@ -342,10 +343,9 @@ class _WalletListPageContent extends StatelessWidget {
             : l10n.defaultUserName;
         final email = user?.email ?? '';
 
-        return Container(
+        return AppCard(
           width: double.infinity,
           padding: const EdgeInsets.all(16),
-          decoration: AppTheme.cardDecoration,
           child: Row(
             children: [
               Container(

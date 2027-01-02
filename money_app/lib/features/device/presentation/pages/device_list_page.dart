@@ -12,6 +12,7 @@ import '../widgets/device_tile.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/soft_button.dart';
+import '../../../../core/widgets/app_card.dart';
 
 /// Thiết bị đang đăng nhập vào tài khoản, và số thiết bị gói cho phép.
 class DeviceListPage extends StatelessWidget {
@@ -67,8 +68,7 @@ class _DeviceListContent extends StatelessWidget {
                     message: l10n.pullToReloadHint,
                   )
                 else
-                  Container(
-                    decoration: AppTheme.cardDecoration,
+                  AppCard(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     child: Column(
                       children: [
@@ -135,9 +135,8 @@ class _QuotaCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final isFull = max > 0 && used >= max;
 
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(16),
-      decoration: AppTheme.cardDecoration,
       child: Row(
         children: [
           Icon(

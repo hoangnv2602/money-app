@@ -27,6 +27,7 @@ class DeviceTile extends StatelessWidget {
 
     return ListTile(
       onTap: onTap,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.buttonRadius)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       leading: AppIconTile(iconFor(device.platform), size: 44),
       title: Row(

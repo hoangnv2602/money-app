@@ -17,6 +17,7 @@ import '../pages/report_page.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/soft_button.dart';
+import '../../../../core/widgets/app_card.dart';
 
 /// Biểu đồ so sánh nhanh, hai tab: tuần này với tuần trước, tháng này với tháng trước.
 ///
@@ -203,63 +204,60 @@ class _ComparisonCard extends StatelessWidget {
           ),
         );
 
-    return GestureDetector(
+    return AppCard(
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => ReportPage(initialMode: mode)),
       ),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: AppTheme.cardDecoration,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: TextStyle(
-                      color: AppTheme.textPrimary,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: AppTheme.textPrimary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                GestureDetector(
-                  onTap: () => _showHelp(context, l10n),
-                  child: Icon(
-                    Icons.help_outline,
-                    color: AppTheme.textSecondary,
-                    size: 14,
-                  ),
+              ),
+              GestureDetector(
+                onTap: () => _showHelp(context, l10n),
+                child: Icon(
+                  Icons.help_outline,
+                  color: AppTheme.textSecondary,
+                  size: 14,
                 ),
-                const SizedBox(width: 8),
-                Icon(Icons.chevron_right, color: AppTheme.textSecondary, size: 18),
-              ],
-            ),
-            const SizedBox(height: 16),
-            FormSegments<PeriodMode>(
-              options: [
-                (PeriodMode.week, l10n.periodTypeWeek),
-                (PeriodMode.month, l10n.periodTypeMonth),
-              ],
-              selected: mode,
-              onSelected: onModeChanged,
-            ),
-            const SizedBox(height: 16),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Thu nhiều hơn kỳ trước là tin tốt, chi nhiều hơn là tin xấu.
-                metric(l10n.moneyIn, AppTheme.chartIncome, current.income, previous.income, true),
-                const SizedBox(width: 16),
-                metric(l10n.moneyOut, AppTheme.chartExpense, current.expense, previous.expense, false),
-              ],
-            ),
-          ],
-        ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_right, color: AppTheme.textSecondary, size: 18),
+            ],
+          ),
+          const SizedBox(height: 16),
+          FormSegments<PeriodMode>(
+            options: [
+              (PeriodMode.week, l10n.periodTypeWeek),
+              (PeriodMode.month, l10n.periodTypeMonth),
+            ],
+            selected: mode,
+            onSelected: onModeChanged,
+          ),
+          const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Thu nhiều hơn kỳ trước là tin tốt, chi nhiều hơn là tin xấu.
+              metric(l10n.moneyIn, AppTheme.chartIncome, current.income, previous.income, true),
+              const SizedBox(width: 16),
+              metric(l10n.moneyOut, AppTheme.chartExpense, current.expense, previous.expense, false),
+            ],
+          ),
+        ],
       ),
     );
   }

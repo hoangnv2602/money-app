@@ -18,6 +18,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
+import '../../../../core/widgets/app_card.dart';
 
 class RecentTransactions extends StatelessWidget {
   final VoidCallback onViewAll;
@@ -71,10 +72,8 @@ class RecentTransactions extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             // Block content
-            Container(
+            AppCard(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              decoration: AppTheme.cardDecoration,
               child: state is HomeLoading
                   ? const Center(
                       child: Padding(
@@ -86,7 +85,7 @@ class RecentTransactions extends StatelessWidget {
                   ? Column(
                       children: [
                         for (final (index, tx) in transactions.take(5).indexed) ...[
-                          if (index > 0) Divider(height: 1, color: AppTheme.subtleColor),
+                          if (index > 0) Divider(height: 1, indent: 16, endIndent: 16, color: AppTheme.subtleColor),
                           _buildTransactionItem(context, tx, dateFormat, currencyOf(tx)),
                         ],
                       ],
@@ -111,11 +110,10 @@ class RecentTransactions extends StatelessWidget {
     // Icon và màu lấy từ danh mục do API trả về, không đoán theo id nữa.
     final color = parseCategoryColor(tx.categoryColor);
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return InkWell(
       onTap: () => _openDetail(context, tx),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
             tx.isTransfer || tx.isAdjustment

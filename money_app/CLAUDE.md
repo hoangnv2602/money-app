@@ -102,7 +102,7 @@ và nhận 400 từ mọi endpoint.
   `Colors.white` hay `Color(0xFF...)` cho nền và viền** — giao diện tối sẽ ra ô trắng. Các màu này là
   getter nên không đặt trong `const`, cũng đừng cất vào `static final`/field: đổi giao diện là kẹt màu cũ. `Colors.white` chỉ dùng cho chữ/icon nằm trên nền màu.
 - Kiểu dáng chung nằm trong `AppTheme`, màn hình **đừng khai lại**: thanh tiêu đề, nút, bảng trượt (có sẵn thanh kéo), hộp thoại. Thẻ
-  dùng `AppTheme.cardDecoration` (không viền, không bóng), thẻ tổng số dư `AppTheme.heroDecoration`, tiêu đề bảng trượt `SheetHeader`, danh sách
+  dùng `AppCard` (không viền, không bóng; chạm cả thẻ thì truyền `onTap`, dòng trong thẻ dùng `InkWell`, đừng dùng `GestureDetector` hay `Container` có nền vì không hiện màu lúc chạm), thẻ tổng số dư `AppTheme.heroDecoration`, tiêu đề bảng trượt `SheetHeader`, danh sách
   trống `EmptyState`, lỗi tải `LoadError`, ô chọn ví ở đầu màn `PickerPill`, thanh kỳ `PeriodBar`/`PeriodStepper`, nút tròn `CircleIconButton`.
 - Mọi form tạo/sửa dựng bằng `FormPage` (`core/widgets/form_page.dart`): "Huỷ" ở góc, nút "Lưu" ở đáy, lỗi lưu hiện ngay trên nút (`error`), bàn phím số (`keypad`).
   Bên trong là các `FormCard`, mỗi dòng dùng `FormFieldRow`, `FormTextField`, `FormDateRow`, `FormNoteRow`, `FormSwitchRow`, `CategoryFormRow`; chọn loại ở đầu form dùng

@@ -28,6 +28,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/soft_button.dart';
+import '../../../../core/widgets/app_card.dart';
 
 class BudgetListPage extends StatefulWidget {
   const BudgetListPage({super.key});
@@ -368,10 +369,9 @@ class _BudgetListPageState extends State<BudgetListPage> {
             ? AppTheme.warningColor
             : AppTheme.successColor;
 
-    return Container(
+    return AppCard(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -429,10 +429,9 @@ class _BudgetListPageState extends State<BudgetListPage> {
   }
 
   Widget _buildGroupCard(String title, List<Budget> budgets) {
-    return Container(
+    return AppCard(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-      decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -461,6 +460,7 @@ class _BudgetListPageState extends State<BudgetListPage> {
       // Kỳ dự kiến chưa tồn tại nên sửa là sửa kỳ gốc sinh ra nó.
       onTap: () => _openBudgetForm(budget: budget.projectedFrom ?? budget),
       onLongPress: budget.isProjected ? null : () => _confirmDelete(budget),
+      borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
       child: BudgetProgressRow(
         budget: budget,
         name: budgetLabel(AppLocalizations.of(context)!, budget, _categories),

@@ -75,8 +75,7 @@ class _WalletShareFormPageState extends State<WalletShareFormPage> {
     return Semantics(
       selected: selected,
       button: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: InkWell(
         onTap: () => setState(() => _permission = permission),
         child: Padding(
           padding: const EdgeInsets.all(16),

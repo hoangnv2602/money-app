@@ -66,7 +66,8 @@ class AppTheme {
         borderRadius: BorderRadius.circular(24),
       );
 
-  /// Khung thẻ duy nhất của app: không viền, không bóng. Đừng tự vẽ kiểu thẻ khác ở từng màn.
+  /// Khung thẻ duy nhất của app: không viền, không bóng. Thẻ trong app dùng `AppCard`, vì nền vẽ bằng Container
+  /// che mất màu lúc chạm.
   static BoxDecoration get cardDecoration =>
       BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(cardRadius));
 
@@ -112,6 +113,9 @@ class AppTheme {
         error: errorColor,
       ),
       scaffoldBackgroundColor: backgroundColor,
+      // Mặc định là xám đậm, chạm vào thẻ trắng trông như bị bẩn.
+      splashColor: primaryColor.withValues(alpha: isDark ? 0.18 : 0.1),
+      highlightColor: primaryColor.withValues(alpha: isDark ? 0.18 : 0.15),
       appBarTheme: AppBarTheme(
         // Liền với nền trang: Tổng quan và Sổ giao dịch không có thanh tiêu đề, để thanh trắng
         // là đổi tab thấy đầu màn hình nhấp nháy.

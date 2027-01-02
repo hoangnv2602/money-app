@@ -13,6 +13,7 @@ import 'reminder_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/soft_button.dart';
+import '../../../../core/widgets/app_card.dart';
 
 /// Danh sách nhắc nhở, chia hai nhóm: còn phải làm và đã xong.
 ///
@@ -129,9 +130,8 @@ class _ReminderListPageState extends State<ReminderListPage> {
     final color = _color(reminder);
     final done = !reminder.isPending;
 
-    return Container(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: 12),
-      decoration: AppTheme.cardDecoration,
       child: Opacity(
         opacity: done ? 0.6 : 1,
         child: ListTile(

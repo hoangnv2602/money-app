@@ -12,6 +12,7 @@ import '../../domain/repositories/budget_repository.dart';
 import '../budget_label.dart';
 import '../widgets/budget_progress_row.dart';
 import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_card.dart';
 
 /// Các ngân sách đã hết kỳ, gom theo tháng kết thúc.
 class FinishedBudgetsPage extends StatefulWidget {
@@ -81,10 +82,9 @@ class _FinishedBudgetsPageState extends State<FinishedBudgetsPage> {
     );
   }
 
-  Widget _monthCard(AppLocalizations l10n, String title, List<Budget> budgets) => Container(
+  Widget _monthCard(AppLocalizations l10n, String title, List<Budget> budgets) => AppCard(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-        decoration: AppTheme.cardDecoration,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -12,6 +12,7 @@ import '../../../transaction/domain/repositories/transaction_repository.dart';
 import '../../../transaction/presentation/pages/transaction_detail_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/widgets/app_card.dart';
 
 /// Danh sách giao dịch vay hoặc trả nợ/cho vay của một kỳ/ví — mở từ dòng "Nợ"/"Cho
 /// vay" ở [ReportPage].
@@ -128,7 +129,7 @@ class _DebtTransactionsPageState extends State<DebtTransactionsPage> {
   ) {
     final color = parseCategoryColor(tx.categoryColor);
 
-    return GestureDetector(
+    return AppCard(
       onTap: () async {
         await Navigator.push(
           context,
@@ -138,61 +139,58 @@ class _DebtTransactionsPageState extends State<DebtTransactionsPage> {
           ),
         );
       },
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: AppTheme.cardDecoration,
-        child: Row(
-          children: [
-            CategoryIconTile(tx.categoryIcon, color: color, size: 40),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    tx.title,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: AppTheme.textPrimary,
-                    ),
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          CategoryIconTile(tx.categoryIcon, color: color, size: 40),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tx.title,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppTheme.textPrimary,
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    [
-                      if (tx.subtitle != null) tx.subtitle!,
-                      dateFormat.format(tx.transactionDate),
-                      if (tx.walletName != null) tx.walletName!,
-                    ].join(' • '),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.textSecondary,
-                    ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  [
+                    if (tx.subtitle != null) tx.subtitle!,
+                    dateFormat.format(tx.transactionDate),
+                    if (tx.walletName != null) tx.walletName!,
+                  ].join(' • '),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppTheme.textSecondary,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            MoneyText(
-              // Vay làm số dư tăng, trả nợ/cho vay làm số dư giảm — cùng dấu với
-              // TxnType.balanceSign phía FinanceCalculator.
-              maxShare: 0.45,
-              AppMoneyFormat.signed(
-                tx.amount,
-                _currency,
-                positive: tx.type == TransactionType.debt,
-              ),
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: tx.type == TransactionType.debt
-                    ? AppTheme.successColor
-                    : AppTheme.errorColor,
-              ),
+          ),
+          MoneyText(
+            // Vay làm số dư tăng, trả nợ/cho vay làm số dư giảm — cùng dấu với
+            // TxnType.balanceSign phía FinanceCalculator.
+            maxShare: 0.45,
+            AppMoneyFormat.signed(
+              tx.amount,
+              _currency,
+              positive: tx.type == TransactionType.debt,
             ),
-          ],
-        ),
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: tx.type == TransactionType.debt
+                  ? AppTheme.successColor
+                  : AppTheme.errorColor,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -262,7 +262,7 @@ class AmountKeypad extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: () => _press(key),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           child: Container(
             height: 52,
             alignment: Alignment.center,

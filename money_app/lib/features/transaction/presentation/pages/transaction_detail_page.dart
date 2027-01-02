@@ -23,6 +23,7 @@ import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/soft_button.dart';
+import '../../../../core/widgets/app_card.dart';
 
 /// Chi tiết một giao dịch: xem, sửa, sao chép, xoá.
 class TransactionDetailPage extends StatefulWidget {
@@ -142,10 +143,9 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
     final dateFormat =
         DateFormat('EEEE, d MMMM y', Localizations.localeOf(context).languageCode);
 
-    return Container(
+    return AppCard(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
-      decoration: AppTheme.cardDecoration,
       child: Column(
         children: [
           TransactionIcon(_transaction, size: 56),
@@ -220,8 +220,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
   }
 
   Widget _buildActions(AppLocalizations l10n) {
-    return Container(
-      decoration: AppTheme.cardDecoration,
+    return AppCard(
       child: Column(
         children: [
           if (!_transaction.isTransfer) ...[

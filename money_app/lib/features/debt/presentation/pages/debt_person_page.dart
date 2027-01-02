@@ -27,6 +27,7 @@ import '../widgets/debt_due_label.dart';
 import 'person_picker_page.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/soft_button.dart';
+import '../../../../core/widgets/app_card.dart';
 
 /// Các khoản vay/nợ với một người. [name] null = những khoản chưa ghi tên.
 class DebtPersonPage extends StatefulWidget {
@@ -273,9 +274,8 @@ class _DebtPersonPageState extends State<DebtPersonPage> {
             ? AppTheme.successColor
             : AppTheme.errorColor;
 
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(20),
-      decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

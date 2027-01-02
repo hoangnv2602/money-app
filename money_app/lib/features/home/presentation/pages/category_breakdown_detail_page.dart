@@ -21,6 +21,7 @@ import 'category_transactions_page.dart';
 import 'group_report_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/widgets/app_card.dart';
 
 class _CategoryItem {
   final Category? category;
@@ -535,9 +536,8 @@ class _CategoryBreakdownDetailPageState
     AppLocalizations l10n,
     _CategoryBreakdownData data,
   ) {
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(16),
-      decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -687,58 +687,55 @@ class _CategoryBreakdownDetailPageState
     final category = item.category;
     final percent = total <= 0 ? 0.0 : item.amount / total;
 
-    return GestureDetector(
+    return AppCard(
       onTap: category == null
           ? null
           : () => _openCategory(category, periodIndex),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(12),
-        decoration: AppTheme.cardDecoration,
-        child: Row(
-          children: [
-            CategoryIconTile(category?.icon, size: 36),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                category?.label ?? l10n.otherShortLabel,
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          CategoryIconTile(category?.icon, size: 36),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              category?.label ?? l10n.otherShortLabel,
+              style: TextStyle(
+                fontSize: 14,
+                color: AppTheme.textPrimary,
+              ),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              MoneyText(
+                maxShare: 0.45,
+                AppMoneyFormat.currency(item.amount, _currency),
                 style: TextStyle(
                   fontSize: 14,
+                  fontWeight: FontWeight.w600,
                   color: AppTheme.textPrimary,
                 ),
               ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                MoneyText(
-                  maxShare: 0.45,
-                  AppMoneyFormat.currency(item.amount, _currency),
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
-                  ),
+              Text(
+                '${(percent * 100).toStringAsFixed(0)}%',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: AppTheme.textSecondary,
                 ),
-                Text(
-                  '${(percent * 100).toStringAsFixed(0)}%',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(width: 8),
-            Icon(
-              Icons.chevron_right,
-              color: category == null
-                  ? Colors.transparent
-                  : AppTheme.textSecondary,
-              size: 18,
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const SizedBox(width: 8),
+          Icon(
+            Icons.chevron_right,
+            color: category == null
+                ? Colors.transparent
+                : AppTheme.textSecondary,
+            size: 18,
+          ),
+        ],
       ),
     );
   }
@@ -758,10 +755,9 @@ class _CategoryBreakdownDetailPageState
   }
 
   Widget _buildBucketRow(_Bucket bucket) {
-    return Container(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: AppTheme.cardDecoration,
       child: Row(
         children: [
           Expanded(

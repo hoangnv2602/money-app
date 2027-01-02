@@ -13,6 +13,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
 import '../../../../core/widgets/soft_button.dart';
+import '../../../../core/widgets/app_card.dart';
 
 class BalanceCard extends StatefulWidget {
   /// Chèn giữa phần tổng số dư và danh sách ví.
@@ -180,10 +181,9 @@ class _BalanceCardState extends State<BalanceCard> {
                 ),
                 const SizedBox(height: 8),
                 if (wallets.isEmpty)
-                  Container(
+                  AppCard(
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
-                    decoration: _cardDecoration,
                     child: Center(
                       child: Text(
                         l10n.noWalletsYet,
@@ -214,42 +214,36 @@ class _BalanceCardState extends State<BalanceCard> {
     );
   }
 
-  // Getter chứ không phải `static final`: tính một lần là giữ mãi màu của giao diện cũ.
-  static BoxDecoration get _cardDecoration => AppTheme.cardDecoration;
-
   Widget _buildWalletCard(Wallet wallet, VoidCallback onTap) {
-    return GestureDetector(
+    return AppCard(
       onTap: onTap,
-      child: Container(
-        width: _walletCardWidth,
-        padding: const EdgeInsets.all(12),
-        decoration: _cardDecoration,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            WalletIconTile(wallet, size: 36),
-            const SizedBox(height: 10),
-            Text(
-              wallet.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
-            ),
-            const SizedBox(height: 2),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                // Ẩn tổng mà vẫn để số dư từng ví thì cộng lại là ra.
-                _isBalanceVisible ? _formatBalance(wallet) : '●●●●●●',
-                style: TextStyle(
-                  color: wallet.balance >= 0 ? AppTheme.textPrimary : AppTheme.errorColor,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
+      width: _walletCardWidth,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          WalletIconTile(wallet, size: 36),
+          const SizedBox(height: 10),
+          Text(
+            wallet.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+          ),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              // Ẩn tổng mà vẫn để số dư từng ví thì cộng lại là ra.
+              _isBalanceVisible ? _formatBalance(wallet) : '●●●●●●',
+              style: TextStyle(
+                color: wallet.balance >= 0 ? AppTheme.textPrimary : AppTheme.errorColor,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

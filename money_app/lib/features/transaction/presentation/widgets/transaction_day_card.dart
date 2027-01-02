@@ -12,6 +12,7 @@ import '../../domain/entities/transaction.dart';
 import '../../domain/entities/transaction_group.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
+import '../../../../core/widgets/app_card.dart';
 
 /// Một ngày trong danh sách giao dịch. Dùng chung cho sổ giao dịch, kết quả tìm kiếm, lịch và
 /// danh sách mở từ báo cáo: cùng một loại dữ liệu thì chỉ có một cách đọc.
@@ -188,8 +189,7 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final card = DecoratedBox(
-      decoration: AppTheme.cardDecoration,
+    final card = AppCard(
       child: Column(
         children: [
           if (!headerOutside) Padding(padding: const EdgeInsets.all(12), child: header),

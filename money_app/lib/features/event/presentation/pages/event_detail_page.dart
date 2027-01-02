@@ -27,6 +27,7 @@ import 'event_form_page.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
 import '../../../../core/widgets/soft_button.dart';
+import '../../../../core/widgets/app_card.dart';
 
 class EventDetailPage extends StatefulWidget {
   final Event event;
@@ -146,9 +147,8 @@ class _EventDetailPageState extends State<EventDetailPage> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Container(
+          AppCard(
             padding: const EdgeInsets.all(20),
-            decoration: AppTheme.cardDecoration,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

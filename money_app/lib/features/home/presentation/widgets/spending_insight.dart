@@ -10,6 +10,7 @@ import '../../../../l10n/app_localizations.dart';
 import 'top_spending.dart';
 import '../../../../core/locale/system_names.dart';
 import '../../../../core/widgets/soft_button.dart';
+import '../../../../core/widgets/app_card.dart';
 
 /// Điểm nhấn chi tiêu trong tháng: danh mục tốn nhiều nhất, trung bình mỗi ngày và
 /// so sánh với tháng trước. Toàn bộ số liệu do API tính (`/transactions/overview`).
@@ -53,10 +54,9 @@ class SpendingInsight extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Container(
+            AppCard(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
-              decoration: AppTheme.cardDecoration,
               child: _buildContent(context, l10n, state, overview, currencyCode),
             ),
           ],

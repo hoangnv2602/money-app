@@ -19,6 +19,7 @@ import '../cubit/bank_inbox_cubit.dart';
 import 'bank_link_page.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/soft_button.dart';
+import '../../../../core/widgets/app_card.dart';
 
 /// Các khoản ngân hàng báo, chờ người dùng ghi vào sổ hoặc bỏ qua.
 class BankInboxPage extends StatefulWidget {
@@ -195,10 +196,9 @@ class _BankItemCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final secondary = TextStyle(fontSize: 13, color: AppTheme.textSecondary);
 
-    return Container(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -23,6 +23,7 @@ import 'money_display_style_page.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
 import '../../../../core/widgets/soft_button.dart';
+import '../../../../core/widgets/app_card.dart';
 
 /// Số mẫu chỉ dùng để hiện trước mặt người dùng cách mỗi kiểu định dạng trông ra sao
 /// trong bảng chọn — không liên quan tới dữ liệu thật.
@@ -48,8 +49,7 @@ class SettingsPage extends StatelessWidget {
           children: [
             _buildSectionLabel(l10n.displaySection),
             const SizedBox(height: 8),
-            Container(
-              decoration: AppTheme.cardDecoration,
+            AppCard(
               child: Column(
                 children: [
                   BlocBuilder<ThemeModeCubit, ThemeMode>(

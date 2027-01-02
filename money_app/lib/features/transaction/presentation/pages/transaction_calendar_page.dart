@@ -17,6 +17,7 @@ import '../../domain/entities/transaction.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../widgets/transaction_day_card.dart';
 import 'transaction_detail_page.dart';
+import '../../../../core/widgets/app_card.dart';
 
 /// Lịch tháng: mỗi ô là tiền vào trừ tiền ra của ngày đó, bấm vào thì hiện các khoản của ngày.
 class TransactionCalendarPage extends StatefulWidget {
@@ -183,9 +184,8 @@ class _TransactionCalendarPageState extends State<TransactionCalendarPage> {
       cells.add(null);
     }
 
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-      decoration: AppTheme.cardDecoration,
       child: Column(
         children: [
           Row(

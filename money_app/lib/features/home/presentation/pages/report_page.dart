@@ -36,6 +36,7 @@ import '../../../../core/locale/app_text.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
 import '../../../../core/widgets/soft_button.dart';
+import '../../../../core/widgets/app_card.dart';
 
 /// Số liệu của một kỳ cụ thể — tách khỏi state chung của trang vì mỗi tab trong
 /// [TabBarView] tự tải và giữ đúng số liệu của kỳ đó. Vuốt sang tab kề thấy ngay số
@@ -733,9 +734,8 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
   ) {
     final totals = data.totals;
 
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(16),
-      decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -843,9 +843,8 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
     final members = data.members.entries.toList()
       ..sort((a, b) => b.value.expense.compareTo(a.value.expense));
 
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(16),
-      decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -923,9 +922,8 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
     _PeriodData data,
     int periodIndex,
   ) {
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(16),
-      decoration: AppTheme.cardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1091,11 +1089,11 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
     Color color,
     VoidCallback onTap,
   ) {
-    return GestureDetector(
+    return InkWell(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
+      borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.symmetric(vertical: 6),
         child: CategoryShareRow(
           icon: category?.icon,
           name: category?.label ?? AppLocalizations.of(context)!.otherCategory,
@@ -1112,9 +1110,8 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
     _PeriodData data,
     int periodIndex,
   ) {
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      decoration: AppTheme.cardDecoration,
       child: Column(
         children: [
           _buildDebtRow(
@@ -1183,9 +1180,8 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
   }
 
   Widget _buildDebtRow(String label, double amount, {required VoidCallback onTap}) {
-    return GestureDetector(
+    return InkWell(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(

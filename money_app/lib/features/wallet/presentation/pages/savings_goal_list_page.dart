@@ -17,6 +17,7 @@ import '../../../../core/widgets/money_text.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
 import '../../../../core/widgets/soft_button.dart';
+import '../../../../core/widgets/app_card.dart';
 
 /// Danh sách mục tiêu tiết kiệm.
 ///
@@ -131,77 +132,73 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
 
     final color = _statusColor(status);
 
-    return InkWell(
+    return AppCard(
       onTap: () => _openForm(wallet),
       onLongPress: () => _confirmDelete(wallet),
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: AppTheme.cardDecoration,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const AppIconTile(AppIcon.goal),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    wallet.name,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.textPrimary,
-                    ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const AppIconTile(AppIcon.goal),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  wallet.name,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textPrimary,
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    _statusName(l10n, status),
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: (percent / 100).clamp(0.0, 1.0),
-                minHeight: 8,
-                backgroundColor: AppTheme.borderColor,
-                valueColor: AlwaysStoppedAnimation(color),
               ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: MoneyText(
-                    '${AppMoneyFormat.decimal(wallet.balance)} / '
-                    '${AppMoneyFormat.currency(wallet.targetAmount!, wallet.currency)}',
-                    style: TextStyle(fontSize: 13, color: AppTheme.textPrimary),
-                  ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(20),
                 ),
-                const SizedBox(width: 12),
-                Text(
-                  progressPercentText(percent),
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color),
+                child: Text(
+                  _statusName(l10n, status),
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color),
                 ),
-              ],
-            ),
-            if (_buildHint(l10n, status, remaining, daysLeft, monthlyNeeded, wallet.currency) case final hint?) ...[
-              const SizedBox(height: 6),
-              Text(hint, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+              ),
             ],
+          ),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: (percent / 100).clamp(0.0, 1.0),
+              minHeight: 8,
+              backgroundColor: AppTheme.borderColor,
+              valueColor: AlwaysStoppedAnimation(color),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: MoneyText(
+                  '${AppMoneyFormat.decimal(wallet.balance)} / '
+                  '${AppMoneyFormat.currency(wallet.targetAmount!, wallet.currency)}',
+                  style: TextStyle(fontSize: 13, color: AppTheme.textPrimary),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                progressPercentText(percent),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color),
+              ),
+            ],
+          ),
+          if (_buildHint(l10n, status, remaining, daysLeft, monthlyNeeded, wallet.currency) case final hint?) ...[
+            const SizedBox(height: 6),
+            Text(hint, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
           ],
-        ),
+        ],
       ),
     );
   }

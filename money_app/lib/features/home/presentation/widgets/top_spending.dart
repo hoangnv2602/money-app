@@ -18,6 +18,7 @@ import '../pages/category_breakdown_detail_page.dart';
 import '../pages/group_report_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/locale/system_names.dart';
+import '../../../../core/widgets/app_card.dart';
 
 /// Danh mục chi nhiều nhất trong tháng. Server đã gom nhóm và sắp xếp sẵn
 /// (`/transactions/overview`), client chỉ hiển thị.
@@ -59,10 +60,9 @@ class TopSpending extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              Container(
+              AppCard(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
-                decoration: AppTheme.cardDecoration,
                 child: _buildContent(context, l10n, state, items, currencyCode),
               ),
             ],
@@ -92,8 +92,8 @@ class TopSpending extends StatelessWidget {
       children: [
         for (var i = 0; i < items.length; i++) ...[
           if (i > 0) const SizedBox(height: 12),
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
+          InkWell(
+            borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
             onTap: () => _openCategory(context, items[i].categoryId),
             child: _buildSpendingItem(items[i], currencyCode),
           ),

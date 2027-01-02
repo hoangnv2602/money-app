@@ -7,6 +7,7 @@ import '../../../../core/settings/money_format_cubit.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/app_card.dart';
 
 /// Số mẫu chỉ dùng để hiện trước mặt người dùng cách mỗi tuỳ chọn trông ra sao — không
 /// liên quan tới dữ liệu thật. Âm để bảng xem trước thấy luôn cả cách đánh dấu số âm.
@@ -38,8 +39,7 @@ class MoneyDisplayStylePage extends StatelessWidget {
               children: [
                 _buildPreview(),
                 const SizedBox(height: 20),
-                Container(
-                  decoration: AppTheme.cardDecoration,
+                AppCard(
                   child: Column(
                     children: [
                       _buildSwitchRow(
@@ -186,8 +186,7 @@ class MoneyDisplayStylePage extends StatelessWidget {
   }
 
   Widget _buildOptionCard(List<_OptionSpec> options) {
-    return Container(
-      decoration: AppTheme.cardDecoration,
+    return AppCard(
       child: Column(
         children: [
           for (var i = 0; i < options.length; i++) ...[

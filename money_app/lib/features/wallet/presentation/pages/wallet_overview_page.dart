@@ -16,6 +16,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
 import '../../../../core/widgets/soft_button.dart';
+import '../../../../core/widgets/app_card.dart';
 
 /// Màn hình đầy đủ "Ví Của Tôi", thay cho bottomsheet trước đây khi bấm "Xem tất cả"
 /// ở trang chủ. Dùng theme sáng mặc định của app — bản màu tối sẽ làm riêng khi app có
@@ -206,15 +207,13 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
   /// [all] là mọi ví đang dùng, có thì nhóm này kéo đổi thứ tự được khi đang sửa.
   Widget _buildWalletsCard(AppLocalizations l10n, List<Wallet> wallets, {List<Wallet>? all}) {
     if (wallets.isEmpty) {
-      return Container(
+      return AppCard(
         padding: const EdgeInsets.all(16),
-        decoration: AppTheme.cardDecoration,
         child: Text(l10n.noWalletsYet, style: TextStyle(color: _textSecondary)),
       );
     }
 
-    return Container(
-      decoration: AppTheme.cardDecoration,
+    return AppCard(
       child: _editMode && all != null
           ? _buildReorderable(wallets, all)
           : Column(
@@ -258,8 +257,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
       );
 
   Widget _buildWalletRow(Wallet wallet, {Widget? handle}) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return InkWell(
       onTap: _editMode ? null : () => _openWalletDetail(context, wallet),
       onLongPress: wallet.isShared ? null : () => _confirmDelete(wallet),
       child: Padding(
@@ -318,8 +316,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
   }
 
   Widget _buildActionsCard(BuildContext context, AppLocalizations l10n) {
-    return Container(
-      decoration: AppTheme.cardDecoration,
+    return AppCard(
       child: Column(
         children: [
           _buildActionRow(

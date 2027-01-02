@@ -19,6 +19,7 @@ import '../widgets/debt_due_label.dart';
 import '../widgets/person_avatar.dart';
 import 'debt_person_page.dart';
 import '../../../../core/utils/category_icon_set.dart';
+import '../../../../core/widgets/app_card.dart';
 
 /// Ai nợ mình, mình nợ ai, còn bao nhiêu. Tính từ các giao dịch Vay/Nợ có ghi tên người.
 class DebtBookPage extends StatefulWidget {
@@ -147,10 +148,9 @@ class _DebtBookPageState extends State<DebtBookPage> {
         .fold(0, (total, d) => total + d.net.abs());
     String money(int amount) => AppMoneyFormat.currency(Money.fromStorage(amount), currency);
 
-    return Container(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
-      decoration: AppTheme.cardDecoration,
       child: Column(
         children: [
           MoneyRow(

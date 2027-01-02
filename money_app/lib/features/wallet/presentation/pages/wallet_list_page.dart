@@ -381,11 +381,11 @@ class _WalletListPageContent extends StatelessWidget {
                           color: AppTheme.textSecondary,
                         ),
                       ),
+                    const SizedBox(height: 8),
+                    _buildPlanBadge(context),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              _buildPlanBadge(context),
             ],
           ),
         );
@@ -414,7 +414,7 @@ class _WalletListPageContent extends StatelessWidget {
           child: InkWell(
             onTap: () => context.push('/subscriptions'),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -424,8 +424,7 @@ class _WalletListPageContent extends StatelessWidget {
                     size: 14,
                   ),
                   const SizedBox(width: 4),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 90),
+                  Flexible(
                     child: Text(
                       isPro ? systemName(subscription!.planName) : l10n.freePlanShort,
                       maxLines: 1,

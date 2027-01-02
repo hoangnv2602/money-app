@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/app_icon_tile.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/widgets/form_page.dart';
 import '../../../../core/widgets/sheet_header.dart';
@@ -285,6 +286,7 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
 
         return FormFieldRow(
           icon: AppIcon.wallet,
+          leading: _wallet == null ? null : WalletIconTile(_wallet!),
           label: l10n.account,
           value: _wallet?.name ?? l10n.chooseAccount,
           isEmpty: _wallet == null,

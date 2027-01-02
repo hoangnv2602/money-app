@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/app_icon_tile.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -114,6 +115,7 @@ class _BalanceAdjustmentPageState extends State<BalanceAdjustmentPage> {
         FormCard(children: [
           FormFieldRow(
             icon: AppIcon.wallet,
+            leading: wallet == null ? null : WalletIconTile(wallet),
             label: l10n.account,
             value: wallet?.name ?? l10n.chooseWallet,
             isEmpty: wallet == null,

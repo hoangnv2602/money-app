@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/app_icon_tile.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -110,6 +111,7 @@ class _EventFormPageState extends State<EventFormPage> {
           const FormDivider(),
           FormFieldRow(
             icon: AppIcon.wallet,
+            leading: wallet == null ? null : WalletIconTile(wallet),
             label: l10n.eventWallet,
             value: wallet?.name ?? l10n.eventAllWallets,
             onTap: _wallets.isEmpty ? null : _pickWallet,

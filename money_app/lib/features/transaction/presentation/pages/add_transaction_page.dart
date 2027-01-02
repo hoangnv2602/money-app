@@ -617,6 +617,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
         return FormFieldRow(
           icon: AppIcon.wallet,
+          leading: _selectedWallet == null ? null : WalletIconTile(_selectedWallet!),
           label: l10n.account,
           value: _selectedWallet?.name ?? l10n.chooseAccount,
           isEmpty: _selectedWallet == null,

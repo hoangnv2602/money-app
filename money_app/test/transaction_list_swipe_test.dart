@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:money_app/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:money_app/core/widgets/app_icon_tile.dart';
+import 'package:money_app/core/widgets/picker_pill.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/core/preferences/last_wallet_store.dart';
 import 'package:money_app/core/settings/date_format_cubit.dart';
@@ -394,6 +396,11 @@ void main() {
 
     expect(find.text('Ví chính'), findsOneWidget);
     expect(find.text('Tất cả ví'), findsNothing);
+    // Ô chọn ví phải mang hình của đúng ví đó, không phải hình ví chung.
+    expect(
+      find.descendant(of: find.byType(PickerPill), matching: find.byType(WalletIconTile)),
+      findsOneWidget,
+    );
   });
 
   /// Ví nhớ từ lần trước có thể đã bị xoá, hoặc thuộc tài khoản khác vừa đăng nhập.

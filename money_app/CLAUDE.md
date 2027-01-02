@@ -111,7 +111,7 @@ và nhận 400 từ mọi endpoint.
 - Icon và màu danh mục lấy qua `CategoryLook.of` ở chỗ đọc dữ liệu: danh mục nhập từ app khác chưa có hình thì đoán theo tên.
   Vẽ bằng `CategoryIconTile` (hoặc `CategoryAvatar`), đừng bọc thêm ô nền: hình đã có nền tròn sẵn. Màu đi theo icon nên form không cho chọn màu.
 - Khối nào ở Tổng quan chưa có dữ liệu thì ẩn hẳn, đừng để ô trống. Nút cộng mở thẳng form ghi giao dịch, nhấn giữ mới ra menu.
-- Icon đứng đầu dòng (form, menu, bảng chọn, màn trống) là hình nhiều màu cùng bộ với danh mục: `AppIconTile(AppIcon.…)`, ví thì `WalletIconTile`. Form có chọn hình thì dùng `IconPickerButton`.
+- Icon đứng đầu dòng (form, menu, bảng chọn, màn trống) là hình nhiều màu cùng bộ với danh mục: `AppIconTile(AppIcon.…)`, đã chọn một ví cụ thể thì `WalletIconTile` (hình của đúng ví đó). Form có chọn hình thì dùng `IconPickerButton`.
   Vẽ thêm ở `icons/app-icons.mjs`. `Icon(Icons.…)` nét đơn chỉ dành cho nút bấm, mũi tên và menu ba chấm. Thanh dưới dùng `NavGlyph` (`icons/nav-icons.mjs`).
 - Nút nào cũng phải có nền, đừng để chữ trơn: người dùng không biết là bấm được. `TextButton` đã có nền nhạt từ theme; nút trong hộp thoại dùng
   `SoftButton` (Huỷ/Đóng để mặc định, việc chính `ButtonTone.primary`, xoá `ButtonTone.danger`), "Xem tất cả" cạnh tiêu đề khối dùng `SectionLink`. Chọn một trong

@@ -230,6 +230,7 @@ class _TransactionSearchPageState extends State<TransactionSearchPage> {
                     children: [
                       _buildChoice(
                         icon: AppIcon.wallet,
+                        leading: _wallet == null ? null : WalletIconTile(_wallet!),
                         label: l10n.walletLabel,
                         value: _wallet?.name,
                         empty: l10n.allWallets,
@@ -319,6 +320,7 @@ class _TransactionSearchPageState extends State<TransactionSearchPage> {
 
   Widget _buildChoice({
     required AppIcon icon,
+    Widget? leading,
     required String label,
     required String? value,
     required String empty,
@@ -327,6 +329,7 @@ class _TransactionSearchPageState extends State<TransactionSearchPage> {
   }) =>
       FormFieldRow(
         icon: icon,
+        leading: leading,
         label: label,
         value: value ?? empty,
         valueColor: value == null ? AppTheme.textSecondary : null,

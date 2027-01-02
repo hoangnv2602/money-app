@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/widgets/app_icon_tile.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -11,6 +12,8 @@ import '../../../../core/utils/app_money_format.dart';
 import '../../../event/domain/entities/event.dart';
 import '../../../event/domain/repositories/event_repository.dart';
 import '../../domain/entities/transaction.dart';
+import '../../../wallet/domain/entities/wallet.dart';
+import '../../../wallet/domain/repositories/wallet_repository.dart';
 import '../../domain/repositories/transaction_photo_repository.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../widgets/transaction_actions.dart';
@@ -57,6 +60,20 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
     _loadCurrencies();
     _loadEventName();
     _loadPhotos();
+    _loadWallets();
+  }
+
+  /// Để hiện đúng hình của ví; ví người khác thôi chia sẻ thì không có trong này.
+  Map<String, Wallet> _wallets = const {};
+
+  Future<void> _loadWallets() async {
+    try {
+      final wallets = await sl<WalletRepository>().getWallets();
+      if (mounted) setState(() => _wallets = {for (final w in wallets) w.id: w});
+    } catch (e) {
+      // Thiếu thì dòng ví hiện hình chung, không đáng báo lỗi.
+      AppLog.info('Không đọc được hình ví: $e');
+    }
   }
 
   List<Future<Uint8List>> _photos = const [];
@@ -187,24 +204,34 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
   Widget _buildInfoCard(AppLocalizations l10n) {
     final tx = _transaction;
     final isOut = tx.type == TransactionType.transferOut;
-    const wallet = AppIcon.wallet;
+    final wallet = _wallets[tx.walletId];
+    final counter = _wallets[tx.counterWalletId];
+    final (from, to) = isOut ? (wallet, counter) : (counter, wallet);
+    // Dòng đọc từ máy chỉ có id của ví bên kia, không có tên.
+    final counterName = tx.counterWalletName ?? counter?.name;
 
     final rows = [
-      for (final (icon, label, value) in [
+      for (final (icon, leading, label, value) in <(AppIcon, Wallet?, String, String?)>[
         if (tx.isTransfer) ...[
-          (wallet, l10n.fromWallet, isOut ? tx.walletName : tx.counterWalletName),
-          (wallet, l10n.toWallet, isOut ? tx.counterWalletName : tx.walletName),
+          (AppIcon.wallet, from, l10n.fromWallet, isOut ? tx.walletName : counterName),
+          (AppIcon.wallet, to, l10n.toWallet, isOut ? counterName : tx.walletName),
         ] else
-          (wallet, l10n.walletLabel, tx.walletName),
-        if (tx.type.isDebt) (AppIcon.debt, l10n.debtPerson, tx.counterparty),
+          (AppIcon.wallet, wallet, l10n.walletLabel, tx.walletName),
+        if (tx.type.isDebt) (AppIcon.debt, null, l10n.debtPerson, tx.counterparty),
         if (tx.dueDate case final due?)
-          (AppIcon.calendar, l10n.debtDueDate, AppDateFormat.date(due)),
-        (AppIcon.note, l10n.note, tx.noteText),
-        (AppIcon.event, l10n.events, _eventName),
-        (AppIcon.person, l10n.recorder, tx.createdByName ?? l10n.byMemberMe),
+          (AppIcon.calendar, null, l10n.debtDueDate, AppDateFormat.date(due)),
+        (AppIcon.note, null, l10n.note, tx.noteText),
+        (AppIcon.event, null, l10n.events, _eventName),
+        (AppIcon.person, null, l10n.recorder, tx.createdByName ?? l10n.byMemberMe),
       ])
         if (value?.trim() case final value? when value.isNotEmpty)
-          FormFieldRow(icon: icon, label: label, value: value, maxLines: null),
+          FormFieldRow(
+            icon: icon,
+            leading: leading == null ? null : WalletIconTile(leading),
+            label: label,
+            value: value,
+            maxLines: null,
+          ),
     ];
 
     return FormCard(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/app_icon_tile.dart';
 import '../../../core/settings/date_format_cubit.dart';
 import '../../../core/finance/finance_service.dart';
 import '../../../core/widgets/sheet_header.dart';
@@ -436,6 +437,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                         const FormDivider(indent: 68),
                         FormFieldRow(
                           icon: AppIcon.wallet,
+                          leading: wallet == null ? null : WalletIconTile(wallet),
                           label: l10n.account,
                           value: wallet?.name ?? l10n.chooseAccount,
                           onTap: () => _pickWallet(wallet),

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/widgets/app_icon_tile.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/settings/month_start_cubit.dart';
@@ -240,6 +241,7 @@ class _ExportPageState extends State<ExportPage> {
         FormCard(children: [
           FormFieldRow(
             icon: AppIcon.wallet,
+            leading: _wallet == null ? null : WalletIconTile(_wallet!),
             label: l10n.walletLabel,
             value: _wallet?.name ?? l10n.allWallets,
             onTap: () => _choose<Wallet?>(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/app_icon_tile.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/widgets/form_page.dart';
 import '../../../../features/category/presentation/widgets/category_form_row.dart';
@@ -290,7 +291,8 @@ class _TransferPageState extends State<TransferPage> {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: Padding(
-            padding: const EdgeInsetsDirectional.only(start: 8),
+            // Thẳng hàng với chữ của các dòng trên.
+            padding: const EdgeInsetsDirectional.fromSTEB(68, 8, 16, 8),
             child: TextButton.icon(
               onPressed: _addFee,
               icon: const Icon(Icons.add, size: 18),
@@ -415,6 +417,7 @@ class _TransferPageState extends State<TransferPage> {
   }) {
     return FormFieldRow(
       icon: isFrom ? AppIcon.moneyOut : AppIcon.moneyIn,
+      leading: wallet == null ? null : WalletIconTile(wallet),
       label: label,
       value: wallet?.name ?? chooseWalletLabel,
       isEmpty: wallet == null,

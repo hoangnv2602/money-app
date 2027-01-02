@@ -518,13 +518,13 @@ class _TransactionListPageState extends State<TransactionListPage>
   String _selectedWalletName(AppLocalizations l10n) {
     if (_selectedWalletId == null) return l10n.allWallets;
 
+    return _selectedWallet?.name ?? l10n.selectedWalletFallback;
+  }
+
+  Wallet? get _selectedWallet {
     final state = _walletCubit.state;
-    if (state is WalletLoaded) {
-      for (final w in state.allWallets) {
-        if (w.id == _selectedWalletId) return w.name;
-      }
-    }
-    return l10n.selectedWalletFallback;
+    if (state is! WalletLoaded) return null;
+    return state.allWallets.where((w) => w.id == _selectedWalletId).firstOrNull;
   }
 
   /// Số dư trôi đi theo danh sách, thanh kỳ dừng lại ở mép trên để lúc nào cũng đổi kỳ được.
@@ -1092,11 +1092,16 @@ class _TransactionListPageState extends State<TransactionListPage>
   /// Tên ví đọc từ WalletCubit nên phải vẽ lại khi danh sách ví về; không thì mở app với ví
   /// đã nhớ sẽ mắc kẹt ở "Ví đã chọn".
   Widget _buildWalletPill(AppLocalizations l10n) => BlocBuilder<WalletCubit, WalletState>(
-        builder: (context, _) => PickerPill(
-          leading: const AppIconTile(AppIcon.wallet, size: 22),
-          label: _selectedWalletName(l10n),
-          onTap: () => _showWalletSelector(context),
-        ),
+        builder: (context, _) {
+          final wallet = _selectedWallet;
+          return PickerPill(
+            leading: wallet == null
+                ? const AppIconTile(AppIcon.wallet, size: 22)
+                : WalletIconTile(wallet, size: 22),
+            label: _selectedWalletName(l10n),
+            onTap: () => _showWalletSelector(context),
+          );
+        },
       );
 
   Widget _buildCircleButton(IconData icon, VoidCallback onTap, {String? tooltip}) =>

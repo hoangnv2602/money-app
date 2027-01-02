@@ -206,7 +206,7 @@ class FormNoteRow extends StatelessWidget {
 class FormSwitchRow extends StatelessWidget {
   final IconData icon;
   final String title;
-  final String help;
+  final String? help;
   final bool value;
   final ValueChanged<bool>? onChanged;
 
@@ -214,7 +214,7 @@ class FormSwitchRow extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.help,
+    this.help,
     required this.value,
     required this.onChanged,
   });
@@ -227,7 +227,34 @@ class FormSwitchRow extends StatelessWidget {
         horizontalTitleGap: 12,
         secondary: LeadingIconChip(icon: icon),
         title: Text(title, style: _valueStyle),
-        subtitle: Text(help, style: _labelStyle),
+        subtitle: help == null ? null : Text(help!, style: _labelStyle),
+      );
+}
+
+/// Dòng mở sang màn khác, cho thẻ không phải form nhưng đứng cạnh các dòng cùng kiểu.
+class FormLinkRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? help;
+  final VoidCallback onTap;
+
+  const FormLinkRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.help,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+        onTap: onTap,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        horizontalTitleGap: 12,
+        leading: LeadingIconChip(icon: icon),
+        title: Text(title, style: _valueStyle),
+        subtitle: help == null ? null : Text(help!, style: _labelStyle),
+        trailing: Icon(Icons.chevron_right, color: AppTheme.textSecondary),
       );
 }
 

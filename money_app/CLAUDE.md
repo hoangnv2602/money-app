@@ -102,11 +102,11 @@ và nhận 400 từ mọi endpoint.
   `Colors.white` hay `Color(0xFF...)` cho nền và viền** — giao diện tối sẽ ra ô trắng. Các màu này là
   getter nên không đặt trong `const`, cũng đừng cất vào `static final`/field: đổi giao diện là kẹt màu cũ. `Colors.white` chỉ dùng cho chữ/icon nằm trên nền màu.
 - Kiểu dáng chung nằm trong `AppTheme`, màn hình **đừng khai lại**: thanh tiêu đề, nút, bảng trượt (có sẵn thanh kéo), hộp thoại. Thẻ
-  dùng `AppTheme.cardDecoration` (không viền, không bóng), tiêu đề bảng trượt `SheetHeader`, danh sách
+  dùng `AppTheme.cardDecoration` (không viền, không bóng), thẻ tổng số dư `AppTheme.heroDecoration`, tiêu đề bảng trượt `SheetHeader`, danh sách
   trống `EmptyState`, lỗi tải `LoadError`, ô chọn ví ở đầu màn `PickerPill`, thanh kỳ `PeriodBar`/`PeriodStepper`, nút tròn `CircleIconButton`.
 - Mọi form tạo/sửa dựng bằng `FormPage` (`core/widgets/form_page.dart`): "Huỷ" ở góc, nút "Lưu" ở đáy, lỗi lưu hiện ngay trên nút (`error`), bàn phím số (`keypad`).
   Bên trong là các `FormCard`, mỗi dòng dùng `FormFieldRow`, `FormTextField`, `FormDateRow`, `FormNoteRow`, `FormSwitchRow`, `CategoryFormRow`; chọn loại ở đầu form dùng
-  `FormSegments`, câu giải thích dùng `FormHelpText` (trong thẻ) hoặc `FormNote` (ngoài thẻ). Số tiền chính của form để `AmountField(prominent: true)` ở dòng đầu. Đừng vẽ dòng riêng.
+  `FormSegments`, câu giải thích dùng `FormHelpText` (trong thẻ) hoặc `FormNote` (ngoài thẻ). Số tiền chính của form để `AmountField(prominent: true)` ở dòng đầu. Dòng mở sang màn khác dùng `FormLinkRow`. Đừng vẽ dòng riêng.
 - Trong danh sách giao dịch chỉ tiền vào có màu xanh, tiền ra để màu chữ thường: gần như dòng nào cũng là chi, tô đỏ hết thì không còn gì nổi bật.
 - Icon và màu danh mục lấy qua `CategoryLook.of` ở chỗ đọc dữ liệu: danh mục nhập từ app khác chưa có hình thì đoán theo tên.
   Vẽ bằng `CategoryIconTile` (hoặc `CategoryAvatar`), đừng bọc thêm ô nền: hình đã có nền tròn sẵn. Màu đi theo icon nên form không cho chọn màu.

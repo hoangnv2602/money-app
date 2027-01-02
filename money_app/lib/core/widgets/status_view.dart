@@ -66,6 +66,27 @@ class EmptyState extends StatelessWidget {
   }
 }
 
+/// [EmptyState] nằm giữa phần màn hình còn trống bên dưới [header], và vẫn kéo để làm mới được.
+class EmptyStateFill extends StatelessWidget {
+  final EmptyState child;
+  final Widget? header;
+
+  const EmptyStateFill({super.key, required this.child, this.header});
+
+  @override
+  Widget build(BuildContext context) => CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          if (header case final header?)
+            SliverPadding(
+              padding: const EdgeInsets.all(16),
+              sliver: SliverToBoxAdapter(child: header),
+            ),
+          SliverFillRemaining(hasScrollBody: false, child: child),
+        ],
+      );
+}
+
 /// Không tải được dữ liệu: luôn kèm nút thử lại.
 class LoadError extends StatelessWidget {
   final String title;

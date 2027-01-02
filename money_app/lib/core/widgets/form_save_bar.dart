@@ -95,7 +95,7 @@ class FormErrorBox extends StatelessWidget {
       ),
       child: Text(
         message,
-        style: const TextStyle(fontSize: 13, color: AppTheme.errorColor),
+        style: TextStyle(fontSize: 13, color: AppTheme.errorColor),
       ),
     );
   }

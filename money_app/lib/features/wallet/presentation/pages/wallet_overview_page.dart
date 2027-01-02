@@ -153,21 +153,21 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
 
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppTheme.primaryColor.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-      ),
+      decoration: AppTheme.heroDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.totalBalance, style: TextStyle(color: _textSecondary, fontSize: 13)),
+          Text(
+            l10n.totalBalance,
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 13),
+          ),
           const SizedBox(height: 6),
           MoneyText(
             // Chưa có số thì không hiện 0 đ, người dùng sẽ tưởng mất tiền.
             overview == null ? '—' : AppMoneyFormat.currency(overview.primaryBalance, overview.currency),
-            style: TextStyle(
-              color: AppTheme.primaryColor,
-              fontSize: 22,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 24,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -180,7 +180,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
                 otherBalances
                     .map((b) => AppMoneyFormat.currency(b.total, b.currency))
                     .join('  •  '),
-                style: TextStyle(color: _textPrimary, fontSize: 14),
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 14),
               ),
             ),
         ],
@@ -403,7 +403,7 @@ class _WalletOverviewContentState extends State<_WalletOverviewContent> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: const TextStyle(color: AppTheme.errorColor)),
+            child: Text(l10n.delete, style: TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),

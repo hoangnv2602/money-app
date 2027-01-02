@@ -124,7 +124,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
             onPressed: _openDeleteAccount,
             child: Text(
               l10n.deleteAccount,
-              style: const TextStyle(color: AppTheme.errorColor),
+              style: TextStyle(color: AppTheme.errorColor),
             ),
           ),
         ),

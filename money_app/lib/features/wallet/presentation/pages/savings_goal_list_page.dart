@@ -265,7 +265,7 @@ class _SavingsGoalListPageState extends State<SavingsGoalListPage> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: const TextStyle(color: AppTheme.errorColor)),
+            child: Text(l10n.delete, style: TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),

@@ -940,7 +940,7 @@ class _TransactionListPageState extends State<TransactionListPage>
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.deleteSelectedAction, style: const TextStyle(color: AppTheme.errorColor)),
+            child: Text(l10n.deleteSelectedAction, style: TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),
@@ -1153,8 +1153,8 @@ class _TransactionListPageState extends State<TransactionListPage>
         height: 6,
         child: LinearProgressIndicator(
           value: total == 0 ? 0 : income / total,
-          color: AppTheme.successColor,
-          backgroundColor: total == 0 ? AppTheme.borderColor : AppTheme.errorColor,
+          color: AppTheme.chartIncome,
+          backgroundColor: total == 0 ? AppTheme.borderColor : AppTheme.chartExpense,
         ),
       ),
     );

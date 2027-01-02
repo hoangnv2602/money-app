@@ -104,7 +104,7 @@ class _EventDetailPageState extends State<EventDetailPage> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: const TextStyle(color: AppTheme.errorColor)),
+            child: Text(l10n.delete, style: TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),
@@ -137,7 +137,7 @@ class _EventDetailPageState extends State<EventDetailPage> {
             onPressed: _edit,
           ),
           IconButton(
-            icon: const Icon(Icons.delete_outline, color: AppTheme.errorColor),
+            icon: Icon(Icons.delete_outline, color: AppTheme.errorColor),
             tooltip: l10n.eventDeleteTitle,
             onPressed: _delete,
           ),
@@ -169,7 +169,7 @@ class _EventDetailPageState extends State<EventDetailPage> {
           if (_error case final error?)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Text(error, style: const TextStyle(color: AppTheme.errorColor)),
+              child: Text(error, style: TextStyle(color: AppTheme.errorColor)),
             ),
           ..._buildTransactions(l10n),
         ],

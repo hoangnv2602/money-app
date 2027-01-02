@@ -87,7 +87,7 @@ class _WalletShareContent extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           if (state.actionError case final message?) ...[
-            Text(message, style: const TextStyle(color: AppTheme.errorColor)),
+            Text(message, style: TextStyle(color: AppTheme.errorColor)),
             const SizedBox(height: 12),
           ],
           if (state.shares.isEmpty)
@@ -205,7 +205,7 @@ class _WalletShareContent extends StatelessWidget {
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
               share.isAccepted ? l10n.removeMember : l10n.cancelInvitation,
-              style: const TextStyle(color: AppTheme.errorColor),
+              style: TextStyle(color: AppTheme.errorColor),
             ),
           ),
         ],

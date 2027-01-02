@@ -36,7 +36,7 @@ class CreditDueBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         clipBehavior: Clip.antiAlias,
         child: ListTile(
-          leading: const Icon(Icons.credit_card, color: AppTheme.errorColor),
+          leading: Icon(Icons.credit_card, color: AppTheme.errorColor),
           title: Text(
             '${wallet.name}: ${l10n.creditDueIn(days)}',
             style: TextStyle(

@@ -143,7 +143,7 @@ class _CategoryListPageState extends State<CategoryListPage> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.mergeAction, style: const TextStyle(color: AppTheme.errorColor)),
+            child: Text(l10n.mergeAction, style: TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),
@@ -171,7 +171,7 @@ class _CategoryListPageState extends State<CategoryListPage> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: const TextStyle(color: AppTheme.errorColor)),
+            child: Text(l10n.delete, style: TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),
@@ -352,7 +352,7 @@ class _CategoryListPageState extends State<CategoryListPage> {
                 value: _CategoryAction.delete,
                 child: Text(
                   l10n.delete,
-                  style: const TextStyle(color: AppTheme.errorColor),
+                  style: TextStyle(color: AppTheme.errorColor),
                 ),
               ),
             ],

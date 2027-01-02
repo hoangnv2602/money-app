@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/form_card.dart';
 import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/widgets/status_view.dart';
@@ -127,7 +128,7 @@ class _BankInboxPageState extends State<BankInboxPage> {
               _buildSources(l10n, state),
               const SizedBox(height: 16),
               if (state.error != null) ...[
-                Text(state.error!, style: const TextStyle(color: AppTheme.errorColor)),
+                Text(state.error!, style: TextStyle(color: AppTheme.errorColor)),
                 const SizedBox(height: 12),
               ],
               if (state.isLoading)
@@ -153,35 +154,29 @@ class _BankInboxPageState extends State<BankInboxPage> {
     );
   }
 
-  Widget _buildSources(AppLocalizations l10n, BankInboxState state) => Material(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            if (state.canRead)
-              SwitchListTile(
-                value: state.isReading,
-                onChanged: _toggleReading,
-                secondary: Icon(Icons.notifications_active_outlined, color: AppTheme.primaryColor),
-                title: Text(l10n.bankReadTitle),
-                subtitle: Text(l10n.bankReadSubtitle),
-              ),
-            ListTile(
-              leading: Icon(Icons.link, color: AppTheme.primaryColor),
-              title: Text(l10n.bankLinks),
-              subtitle: Text(l10n.bankLinksSubtitle),
-              trailing: Icon(Icons.chevron_right, color: AppTheme.textSecondary),
-              onTap: () async {
-                await Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(builder: (_) => const BankLinkPage()),
-                );
-                if (mounted) await _cubit.load();
-              },
+  Widget _buildSources(AppLocalizations l10n, BankInboxState state) => FormCard(
+        children: [
+          if (state.canRead)
+            FormSwitchRow(
+              icon: Icons.notifications_active_outlined,
+              title: l10n.bankReadTitle,
+              help: l10n.bankReadSubtitle,
+              value: state.isReading,
+              onChanged: _toggleReading,
             ),
-          ],
-        ),
+          FormLinkRow(
+            icon: Icons.link,
+            title: l10n.bankLinks,
+            help: l10n.bankLinksSubtitle,
+            onTap: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => const BankLinkPage()),
+              );
+              if (mounted) await _cubit.load();
+            },
+          ),
+        ],
       );
 }
 

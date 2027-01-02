@@ -70,7 +70,7 @@ Future<String?> showDeviceLimitSheet(
                     final device = devices[index];
                     return DeviceTile(
                       device: device,
-                      trailing: const Icon(
+                      trailing: Icon(
                         Icons.logout,
                         size: 18,
                         color: AppTheme.errorColor,

@@ -150,7 +150,7 @@ class _DeleteButtonState extends State<_DeleteButton> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: const TextStyle(color: AppTheme.errorColor)),
+            child: Text(l10n.delete, style: TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),
@@ -170,7 +170,7 @@ class _DeleteButtonState extends State<_DeleteButton> {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        icon: const Icon(Icons.delete_outline, color: AppTheme.errorColor),
+        icon: Icon(Icons.delete_outline, color: AppTheme.errorColor),
         tooltip: AppLocalizations.of(context)!.delete,
         onPressed: _busy ? null : _onPressed,
       );

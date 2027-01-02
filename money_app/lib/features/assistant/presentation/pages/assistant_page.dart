@@ -76,7 +76,7 @@ class _AssistantViewState extends State<_AssistantView> {
               if (state.error != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Text(state.error!, style: const TextStyle(color: AppTheme.errorColor)),
+                  child: Text(state.error!, style: TextStyle(color: AppTheme.errorColor)),
                 ),
               _buildInput(l10n, state),
             ],

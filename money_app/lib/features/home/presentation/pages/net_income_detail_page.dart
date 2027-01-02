@@ -7,6 +7,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/settings/week_start_cubit.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_money_format.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/app_date_picker.dart';
@@ -295,7 +296,10 @@ class _NetIncomeDetailPageState extends State<NetIncomeDetailPage>
 
       buckets.add(
         _WeekBucket(
-          label: '${cursor.day}-${weekEnd.day}',
+          // Tuần vắt qua hai tháng mà chỉ ghi ngày thì ra "28-2", đọc không hiểu.
+          label: cursor.month == weekEnd.month
+              ? '${cursor.day}-${weekEnd.day}'
+              : '${AppDateFormat.dayMonth(cursor)} - ${AppDateFormat.dayMonth(weekEnd)}',
           start: cursor,
           end: bucketEnd,
           income: Money.fromStorage(weekTotals.income),
@@ -470,7 +474,7 @@ class _NetIncomeDetailPageState extends State<NetIncomeDetailPage>
                 MoneyText(
                   maxShare: 0.5,
                   AppMoneyFormat.currency(bucket.income, _currency),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.successColor,
@@ -480,7 +484,7 @@ class _NetIncomeDetailPageState extends State<NetIncomeDetailPage>
                 MoneyText(
                   maxShare: 0.5,
                   AppMoneyFormat.currency(bucket.expense, _currency),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.errorColor,

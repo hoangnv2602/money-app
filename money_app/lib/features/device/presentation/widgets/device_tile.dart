@@ -56,7 +56,7 @@ class DeviceTile extends StatelessWidget {
               ),
               child: Text(
                 l10n.currentDeviceBadge,
-                style: const TextStyle(fontSize: 11, color: AppTheme.successColor),
+                style: TextStyle(fontSize: 11, color: AppTheme.successColor),
               ),
             ),
           ],

@@ -45,7 +45,7 @@ class _LeaveWalletDialogState extends State<_LeaveWalletDialog> {
           Text(l10n.leaveWalletMessage(wallet.name, wallet.ownerName ?? '')),
           if (_error case final message?) ...[
             const SizedBox(height: 12),
-            Text(message, style: const TextStyle(color: AppTheme.errorColor)),
+            Text(message, style: TextStyle(color: AppTheme.errorColor)),
           ],
         ],
       ),
@@ -56,7 +56,7 @@ class _LeaveWalletDialogState extends State<_LeaveWalletDialog> {
         ),
         TextButton(
           onPressed: _working ? null : _leave,
-          child: Text(l10n.leaveWallet, style: const TextStyle(color: AppTheme.errorColor)),
+          child: Text(l10n.leaveWallet, style: TextStyle(color: AppTheme.errorColor)),
         ),
       ],
     );

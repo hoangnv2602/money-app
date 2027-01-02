@@ -365,7 +365,7 @@ class _WalletDetailContent extends StatelessWidget {
         onPressed: () => confirmLeaveWallet(context, wallet),
         child: Text(
           AppLocalizations.of(context)!.leaveWallet,
-          style: const TextStyle(color: AppTheme.errorColor, fontWeight: FontWeight.w600),
+          style: TextStyle(color: AppTheme.errorColor, fontWeight: FontWeight.w600),
         ),
       ),
     );
@@ -378,7 +378,7 @@ class _WalletDetailContent extends StatelessWidget {
       width: double.infinity,
       child: TextButton(
         onPressed: () => _confirmDelete(context, wallet),
-        child: Text(l10n.deleteWallet, style: const TextStyle(color: AppTheme.errorColor, fontWeight: FontWeight.w600)),
+        child: Text(l10n.deleteWallet, style: TextStyle(color: AppTheme.errorColor, fontWeight: FontWeight.w600)),
       ),
     );
   }
@@ -396,7 +396,7 @@ class _WalletDetailContent extends StatelessWidget {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete, style: const TextStyle(color: AppTheme.errorColor)),
+            child: Text(l10n.delete, style: TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),

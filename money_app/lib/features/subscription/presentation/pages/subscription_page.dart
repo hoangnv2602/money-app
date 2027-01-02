@@ -32,9 +32,11 @@ class SubscriptionPage extends StatelessWidget {
               return const Center(child: CircularProgressIndicator());
             }
 
+            final active = state is SubscriptionLoaded ? state.subscription : null;
             final cards = state is SubscriptionLoaded
                 ? [
-                    ..._buildCategory(l10n, state.subscription, state.plans),
+                    // Gói đang dùng đã nằm ở tiêu đề.
+                    if (active == null) ..._buildCategory(l10n, null, state.plans),
                     ..._buildCategory(
                       l10n,
                       state.bankLinkingSubscription,
@@ -54,7 +56,7 @@ class SubscriptionPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  l10n.upgradeAccountHeading,
+                  active == null ? l10n.upgradeAccountHeading : systemName(active.planName),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 22,
@@ -62,9 +64,23 @@ class SubscriptionPage extends StatelessWidget {
                     color: AppTheme.textPrimary,
                   ),
                 ),
+                if (active != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.inUse,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.primaryColor,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 8),
                 Text(
-                  l10n.plansComingSoonMessage,
+                  active == null
+                      ? l10n.plansComingSoonMessage
+                      : l10n.expiresOn(AppDateFormat.date(active.endDate.toLocal())),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,

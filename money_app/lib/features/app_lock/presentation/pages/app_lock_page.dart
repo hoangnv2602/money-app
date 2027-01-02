@@ -19,7 +19,15 @@ class AppLockPage extends StatefulWidget {
 
 class _AppLockPageState extends State<AppLockPage> {
   final _cubit = sl<AppLockCubit>();
-  late final Future<bool> _biometricAvailable = _cubit.biometricAvailable();
+  bool _hasBiometric = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _cubit.biometricAvailable().then((available) {
+      if (mounted) setState(() => _hasBiometric = available);
+    });
+  }
 
   Future<void> _toggle(bool enable) async {
     if (enable) {
@@ -50,36 +58,22 @@ class _AppLockPageState extends State<AppLockPage> {
           children: [
             FormCard(
               children: [
-                // Hiệu ứng chạm của ListTile vẽ lên Material gần nhất, thiếu lớp này là bị nền thẻ che mất.
-                Material(
-                  type: MaterialType.transparency,
-                  child: Column(
-                    children: [
-                      SwitchListTile(
-                        title: Text(l10n.appLockWithPin),
-                        value: state.enabled,
-                        onChanged: _toggle,
-                      ),
-                      if (state.enabled) ...[
-                        FutureBuilder<bool>(
-                          future: _biometricAvailable,
-                          builder: (context, available) => available.data != true
-                              ? const SizedBox.shrink()
-                              : SwitchListTile(
-                                  title: Text(l10n.unlockWithBiometrics),
-                                  value: state.biometric,
-                                  onChanged: (on) => _cubit.setBiometric(on, biometricPrompt(l10n)),
-                                ),
-                        ),
-                        ListTile(
-                          title: Text(l10n.changePin),
-                          trailing: Icon(Icons.chevron_right, color: AppTheme.textSecondary),
-                          onTap: _changePin,
-                        ),
-                      ],
-                    ],
-                  ),
+                FormSwitchRow(
+                  icon: Icons.pin_outlined,
+                  title: l10n.appLockWithPin,
+                  value: state.enabled,
+                  onChanged: _toggle,
                 ),
+                if (state.enabled) ...[
+                  if (_hasBiometric)
+                    FormSwitchRow(
+                      icon: Icons.fingerprint,
+                      title: l10n.unlockWithBiometrics,
+                      value: state.biometric,
+                      onChanged: (on) => _cubit.setBiometric(on, biometricPrompt(l10n)),
+                    ),
+                  FormLinkRow(icon: Icons.password, title: l10n.changePin, onTap: _changePin),
+                ],
               ],
             ),
             const SizedBox(height: 12),

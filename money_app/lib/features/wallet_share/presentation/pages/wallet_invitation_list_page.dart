@@ -63,6 +63,22 @@ class _WalletInvitationListPageState extends State<WalletInvitationListPage> {
   }
 
   Widget _buildLoaded(AppLocalizations l10n, WalletInvitationLoaded state) {
+    if (state.invitations.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: _cubit.load,
+        child: EmptyStateFill(
+          header: state.actionError == null
+              ? null
+              : Text(state.actionError!, style: TextStyle(color: AppTheme.errorColor)),
+          child: EmptyState(
+            icon: Icons.mark_email_read_outlined,
+            title: l10n.noInvitationsTitle,
+            message: l10n.noInvitationsHint,
+          ),
+        ),
+      );
+    }
+
     return RefreshIndicator(
       onRefresh: _cubit.load,
       child: ListView(
@@ -70,20 +86,13 @@ class _WalletInvitationListPageState extends State<WalletInvitationListPage> {
         padding: const EdgeInsets.all(16),
         children: [
           if (state.actionError case final message?) ...[
-            Text(message, style: const TextStyle(color: AppTheme.errorColor)),
+            Text(message, style: TextStyle(color: AppTheme.errorColor)),
             const SizedBox(height: 12),
           ],
-          if (state.invitations.isEmpty)
-            EmptyState(
-              icon: Icons.mark_email_read_outlined,
-              title: l10n.noInvitationsTitle,
-              message: l10n.noInvitationsHint,
-            )
-          else
-            for (final invitation in state.invitations) ...[
-              _buildInvitation(l10n, invitation, state.answering),
-              const SizedBox(height: 12),
-            ],
+          for (final invitation in state.invitations) ...[
+            _buildInvitation(l10n, invitation, state.answering),
+            const SizedBox(height: 12),
+          ],
         ],
       ),
     );

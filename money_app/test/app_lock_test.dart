@@ -228,7 +228,7 @@ void main() {
       expect(find.byType(LockScreen), findsOneWidget);
 
       biometric.passes = true;
-      await tester.tap(find.byIcon(Icons.fingerprint));
+      await tester.tap(find.byIcon(Icons.fingerprint).last);
       await tester.pumpAndSettle();
       expect(find.byType(LockScreen), findsNothing);
     });

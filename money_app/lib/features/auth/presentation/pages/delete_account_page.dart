@@ -68,7 +68,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                 onPressed: () => Navigator.pop(ctx, true),
                 child: Text(
                   l10n.deleteForever,
-                  style: const TextStyle(color: AppTheme.errorColor),
+                  style: TextStyle(color: AppTheme.errorColor),
                 ),
               ),
             ],
@@ -97,7 +97,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
               children: [
                 Text(
                   l10n.deleteAccountWarningTitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.errorColor,

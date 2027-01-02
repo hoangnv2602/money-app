@@ -51,7 +51,7 @@ class _BillDueBannerState extends State<BillDueBanner> {
         borderRadius: BorderRadius.circular(12),
         clipBehavior: Clip.antiAlias,
         child: ListTile(
-          leading: const Icon(Icons.receipt_long_outlined, color: AppTheme.errorColor),
+          leading: Icon(Icons.receipt_long_outlined, color: AppTheme.errorColor),
           title: Text(
             due.length == 1 ? headline : l10n.billsToPay(due.length),
             style: TextStyle(

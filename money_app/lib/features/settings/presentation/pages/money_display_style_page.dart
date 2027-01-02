@@ -121,7 +121,7 @@ class MoneyDisplayStylePage extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         AppMoneyFormat.decimal(_previewAmount),
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 28,
           fontWeight: FontWeight.bold,
           color: AppTheme.errorColor,

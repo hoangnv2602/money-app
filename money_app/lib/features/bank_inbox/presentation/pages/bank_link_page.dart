@@ -87,7 +87,7 @@ class _BankLinkPageState extends State<BankLinkPage> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(action, style: const TextStyle(color: AppTheme.errorColor)),
+              child: Text(action, style: TextStyle(color: AppTheme.errorColor)),
             ),
           ],
         ),
@@ -169,7 +169,7 @@ class _BankLinkPageState extends State<BankLinkPage> {
                           },
                     child: Text(
                       l10n.bankLinkRemove,
-                      style: const TextStyle(color: AppTheme.errorColor),
+                      style: TextStyle(color: AppTheme.errorColor),
                     ),
                   ),
                 ],

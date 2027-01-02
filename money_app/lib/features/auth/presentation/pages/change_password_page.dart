@@ -148,7 +148,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               l10n.logoutAllDevicesConfirm,
-              style: const TextStyle(color: AppTheme.errorColor),
+              style: TextStyle(color: AppTheme.errorColor),
             ),
           ),
         ],

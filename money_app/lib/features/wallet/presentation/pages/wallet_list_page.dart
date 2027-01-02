@@ -754,7 +754,7 @@ class _WalletListPageContent extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.logout, style: const TextStyle(color: AppTheme.errorColor)),
+            child: Text(l10n.logout, style: TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),

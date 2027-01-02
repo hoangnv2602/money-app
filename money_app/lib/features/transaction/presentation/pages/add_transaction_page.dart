@@ -392,7 +392,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               l10n.discard,
-              style: const TextStyle(color: AppTheme.errorColor),
+              style: TextStyle(color: AppTheme.errorColor),
             ),
           ),
         ],

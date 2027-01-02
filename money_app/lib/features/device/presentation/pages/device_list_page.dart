@@ -76,7 +76,7 @@ class _DeviceListContent extends StatelessWidget {
                             trailing: device.isCurrentDevice
                                 ? null
                                 : IconButton(
-                                    icon: const Icon(Icons.logout,
+                                    icon: Icon(Icons.logout,
                                         size: 20, color: AppTheme.errorColor),
                                     tooltip: l10n.logoutDeviceTooltip,
                                     onPressed: () => _confirmRevoke(context, device),
@@ -111,7 +111,7 @@ class _DeviceListContent extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.logout, style: const TextStyle(color: AppTheme.errorColor)),
+            child: Text(l10n.logout, style: TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),

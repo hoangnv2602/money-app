@@ -101,7 +101,7 @@ class _BillListPageState extends State<BillListPage> {
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               action,
-              style: const TextStyle(color: AppTheme.errorColor),
+              style: TextStyle(color: AppTheme.errorColor),
             ),
           ),
         ],

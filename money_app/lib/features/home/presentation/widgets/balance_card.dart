@@ -64,15 +64,7 @@ class _BalanceCardState extends State<BalanceCard> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  // Đậm hơn màu chính một bậc để chữ trắng đọc rõ.
-                  gradient: const LinearGradient(
-                    begin: AlignmentDirectional.topStart,
-                    end: AlignmentDirectional.bottomEnd,
-                    colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
-                  ),
-                  borderRadius: BorderRadius.circular(24),
-                ),
+                decoration: AppTheme.heroDecoration,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

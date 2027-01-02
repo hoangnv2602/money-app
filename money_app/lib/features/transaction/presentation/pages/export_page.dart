@@ -291,7 +291,7 @@ class _ExportPageState extends State<ExportPage> {
         if (_type != ExportType.all) Text(l10n.exportTypeNote, style: hint),
         if (_offline) Text(l10n.exportOfflineNote, style: hint),
         if (_exportError case final error?)
-          Text(error, style: const TextStyle(fontSize: 13, color: AppTheme.errorColor)),
+          Text(error, style: TextStyle(fontSize: 13, color: AppTheme.errorColor)),
         const SizedBox(height: 16),
         SizedBox(
           height: 50,

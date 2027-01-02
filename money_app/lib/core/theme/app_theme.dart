@@ -21,8 +21,9 @@ class AppTheme {
   // nhỏ như "Xem tất cả" đọc không nổi.
   static Color get primaryColor => _pick(0xFF6366F1, 0xFF7C82F6);
   static const Color secondaryColor = Color(0xFF8B5CF6);
-  static const Color successColor = Color(0xFF22C55E);
-  static const Color errorColor = Color(0xFFEF4444);
+  /// Cùng tông với màu cột biểu đồ nhưng đậm hơn, vì chủ yếu dùng cho chữ.
+  static Color get successColor => _pick(0xFF23917B, 0xFF4DBBA2);
+  static Color get errorColor => _pick(0xFFDE5050, 0xFFF08585);
 
   /// Màu cột trong biểu đồ thu, chi: mảng màu lớn mà dùng [successColor], [errorColor] thì chói.
   /// Hai màu cố ý lệch nhau về độ sáng để người mù màu đỏ–xanh vẫn phân biệt được.
@@ -48,6 +49,16 @@ class AppTheme {
   /// Làm sáng các màu icon đậm (tím, chàm...) khi nền tối, không thì chìm vào nền thẻ.
   static Color onSurface(Color color) =>
       isDark ? Color.lerp(color, Colors.white, 0.35)! : color;
+
+  /// Thẻ tổng số dư: nền đậm hơn màu chính một bậc để chữ trắng đọc rõ.
+  static BoxDecoration get heroDecoration => BoxDecoration(
+        gradient: const LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+        ),
+        borderRadius: BorderRadius.circular(24),
+      );
 
   /// Khung thẻ duy nhất của app: không viền, không bóng. Đừng tự vẽ kiểu thẻ khác ở từng màn.
   static BoxDecoration get cardDecoration =>

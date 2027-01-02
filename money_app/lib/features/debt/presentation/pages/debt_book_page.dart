@@ -97,6 +97,13 @@ class _DebtBookPageState extends State<DebtBookPage> {
     }
     if (debts == null) return const Center(child: CircularProgressIndicator());
 
+    if (debts.isEmpty) {
+      return EmptyStateFill(
+        header: _unnamed > 0 ? _buildUnnamed(l10n) : null,
+        child: EmptyState(icon: Icons.handshake_outlined, message: l10n.debtBookEmpty),
+      );
+    }
+
     final owedToMe = debts.where((d) => d.net > 0).toList();
     final iOwe = debts.where((d) => d.net < 0).toList();
     final settled = debts.where((d) => d.net == 0).toList();
@@ -105,7 +112,6 @@ class _DebtBookPageState extends State<DebtBookPage> {
       // Chừa chỗ cho nút nổi, không thì nó đè lên dòng cuối.
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       children: [
-        if (debts.isEmpty) _buildEmpty(l10n),
         // Mỗi loại tiền một thẻ: cộng USD với VND ra một con số vô nghĩa.
         for (final currency in {for (final d in [...owedToMe, ...iOwe]) d.currency})
           _buildSummary(l10n, currency, debts),
@@ -114,31 +120,26 @@ class _DebtBookPageState extends State<DebtBookPage> {
         ..._buildSection(l10n.debtSettled, settled, AppTheme.textSecondary),
         if (_unnamed > 0) ...[
           const SizedBox(height: 16),
-          FormCard(children: [
-            FormFieldRow(
-              icon: Icons.person_off_outlined,
-              iconColor: AppTheme.warningColor,
-              label: l10n.debtUnnamedHint,
-              value: l10n.debtUnnamedCount(_unnamed),
-              onTap: () => _open(const DebtPersonPage()),
-            ),
-          ]),
+          _buildUnnamed(l10n),
         ],
-        if (debts.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Text(
-            l10n.debtBookExplain,
-            style: TextStyle(fontSize: 12, height: 1.4, color: AppTheme.textSecondary),
-          ),
-        ],
+        const SizedBox(height: 16),
+        Text(
+          l10n.debtBookExplain,
+          style: TextStyle(fontSize: 12, height: 1.4, color: AppTheme.textSecondary),
+        ),
       ],
     );
   }
 
-  Widget _buildEmpty(AppLocalizations l10n) => EmptyState(
-        icon: Icons.handshake_outlined,
-        message: l10n.debtBookEmpty,
-      );
+  Widget _buildUnnamed(AppLocalizations l10n) => FormCard(children: [
+          FormFieldRow(
+            icon: Icons.person_off_outlined,
+            iconColor: AppTheme.warningColor,
+            label: l10n.debtUnnamedHint,
+            value: l10n.debtUnnamedCount(_unnamed),
+            onTap: () => _open(const DebtPersonPage()),
+          ),
+        ]);
 
   Widget _buildSummary(AppLocalizations l10n, String currency, List<DebtBalance> debts) {
     int sum(bool Function(int net) match) => debts

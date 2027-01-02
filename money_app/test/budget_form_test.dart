@@ -277,6 +277,21 @@ void main() {
     expect(find.textContaining('Không đổi được danh mục và kỳ áp dụng'), findsOneWidget);
   });
 
+  testWidgets('sửa: xoá được ngay trong form, có hỏi lại', (tester) async {
+    await pumpForm(tester, const BudgetFormArgs());
+    expect(find.byTooltip('Xoá'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await pumpForm(tester, BudgetFormArgs(budget: _existingBudget()));
+    await tester.tap(find.byTooltip('Xoá'));
+    await tester.pumpAndSettle();
+    expect(budgets.deleted, isEmpty);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Xoá'));
+    await tester.pumpAndSettle();
+    expect(budgets.deleted, ['budget-1']);
+  });
+
   testWidgets('sửa: lưu thì gửi số tiền mới cho đúng ngân sách đó', (tester) async {
     await pumpForm(tester, BudgetFormArgs(budget: _existingBudget()));
 
@@ -377,6 +392,7 @@ Budget _budgetOverlappingAugust2026() => Budget(
 class _FakeBudgetRepository implements BudgetRepository {
   final List<CreateBudgetRequest> created = [];
   final List<(String, UpdateBudgetRequest)> updated = [];
+  final List<String> deleted = [];
   bool failOnCreate = false;
 
   /// Ngân sách đã có, để thử luật "mỗi nhóm một ngân sách một kỳ, không chồng lấp".
@@ -414,7 +430,7 @@ class _FakeBudgetRepository implements BudgetRepository {
   }
 
   @override
-  Future<void> deleteBudget(String id) async {}
+  Future<void> deleteBudget(String id) async => deleted.add(id);
 }
 
 class _FakeCategoryRepository implements CategoryRepository {

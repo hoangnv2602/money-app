@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../features/transaction/presentation/widgets/amount_keypad.dart';
 import '../../l10n/app_localizations.dart';
+import '../errors/app_exception.dart';
 import '../theme/app_theme.dart';
 import 'form_save_bar.dart';
 
@@ -27,6 +28,9 @@ class FormPage extends StatelessWidget {
   /// Bàn phím số của ô tiền đang mở.
   final Widget? keypad;
 
+  /// Có thì hiện nút xoá ở góc, chỉ dùng khi đang sửa.
+  final FormDelete? delete;
+
   const FormPage({
     super.key,
     required this.title,
@@ -37,12 +41,13 @@ class FormPage extends StatelessWidget {
     this.saving = false,
     this.error,
     this.keypad,
+    this.delete,
   });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: FormAppBar(title),
+      appBar: FormAppBar(title, delete: saving ? null : delete),
       body: Column(
         children: [
           Expanded(
@@ -74,8 +79,9 @@ class FormPage extends StatelessWidget {
 /// Thanh tiêu đề của form và của bước chọn đứng trước form.
 class FormAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
+  final FormDelete? delete;
 
-  const FormAppBar(this.title, {super.key});
+  const FormAppBar(this.title, {super.key, this.delete});
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -98,5 +104,74 @@ class FormAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
       title: Text(title),
+      actions: [if (delete case final delete?) _DeleteButton(delete)],
     );
+}
+
+/// Việc xoá bản ghi đang mở trong form.
+class FormDelete {
+  final String title;
+  final String message;
+  final Future<void> Function() run;
+
+  /// Nhận câu báo lỗi khi xoá hỏng, form hiện nó ở chỗ của lỗi lưu.
+  final ValueChanged<String> onError;
+
+  const FormDelete({
+    required this.title,
+    required this.message,
+    required this.run,
+    required this.onError,
+  });
+}
+
+class _DeleteButton extends StatefulWidget {
+  final FormDelete delete;
+
+  const _DeleteButton(this.delete);
+
+  @override
+  State<_DeleteButton> createState() => _DeleteButtonState();
+}
+
+class _DeleteButtonState extends State<_DeleteButton> {
+  bool _busy = false;
+
+  Future<void> _onPressed() async {
+    final l10n = AppLocalizations.of(context)!;
+    final navigator = Navigator.of(context);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(widget.delete.title),
+        content: Text(widget.delete.message),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.delete, style: const TextStyle(color: AppTheme.errorColor)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _busy = true);
+    try {
+      await widget.delete.run();
+      if (mounted) navigator.pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      widget.delete.onError(AppException.from(e).message);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        icon: const Icon(Icons.delete_outline, color: AppTheme.errorColor),
+        tooltip: AppLocalizations.of(context)!.delete,
+        onPressed: _busy ? null : _onPressed,
+      );
 }

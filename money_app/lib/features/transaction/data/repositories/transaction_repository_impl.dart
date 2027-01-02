@@ -71,11 +71,11 @@ class TransactionRepositoryImpl implements TransactionRepository {
     // mà lượt làm mới ghi xuống SQLite lại bắn sự kiện đổi dữ liệu -> màn hình đọc lại
     // -> làm mới lần nữa: vòng lặp vô tận. Kéo dữ liệu về nay là việc của SyncEngine,
     // đọc chỉ là đọc.
-    if (cached.isNotEmpty) {
+    if (cached.isNotEmpty || await outbox.hasSynced()) {
       return cached;
     }
 
-    // Chưa có gì trong máy thì buộc phải chờ mạng — và nếu mạng cũng hỏng thì để lỗi
+    // Máy chưa đồng bộ lần nào thì buộc phải chờ mạng — và nếu mạng cũng hỏng thì để lỗi
     // nổi lên, đừng giả vờ là người dùng không có giao dịch nào.
     return _refresh(
       walletId: walletId,

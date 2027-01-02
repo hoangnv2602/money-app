@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/widgets/category_glyph.dart';
+import '../../../../core/widgets/category_share_row.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/finance/finance_service.dart';
 import '../../../../core/settings/month_start_cubit.dart';
@@ -16,7 +16,6 @@ import '../../../category/domain/repositories/category_repository.dart';
 import '../pages/category_breakdown_detail_page.dart';
 import '../pages/group_report_page.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../core/widgets/money_text.dart';
 import '../../../../core/locale/system_names.dart';
 
 /// Danh mục chi nhiều nhất trong tháng. Server đã gom nhóm và sắp xếp sẵn
@@ -135,64 +134,15 @@ class TopSpending extends StatelessWidget {
   }
 
   Widget _buildSpendingItem(CategorySpending item, String currencyCode) {
-    final color = _parseColor(item.color);
-
-    return Row(
-      children: [
-        CategoryIconTile(item.icon, color: color, size: 40),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                systemName(item.categoryName),
-                style: TextStyle(
-                  color: AppTheme.textPrimary,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 4),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(3),
-                child: LinearProgressIndicator(
-                  value: (item.percent / 100).clamp(0.0, 1.0),
-                  minHeight: 6,
-                  backgroundColor: AppTheme.borderColor,
-                  valueColor: AlwaysStoppedAnimation(color),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 12),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            MoneyText(
-              maxShare: 0.45,
-              AppMoneyFormat.currency(item.amount, currencyCode),
-              style: TextStyle(
-                color: AppTheme.textPrimary,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            Text(
-              '${item.percent.toStringAsFixed(0)}%',
-              style: TextStyle(
-                color: AppTheme.textSecondary,
-                fontSize: 12,
-              ),
-            ),
-          ],
-        ),
-      ],
+    return CategoryShareRow(
+      icon: item.icon,
+      name: systemName(item.categoryName),
+      amount: AppMoneyFormat.currency(item.amount, currencyCode),
+      percent: item.percent,
+      color: _parseColor(item.color),
     );
   }
 
-  /// Màu danh mục do người dùng/admin đặt dạng '#RRGGBB'; hỏng thì về màu chủ đạo.
   Color _parseColor(String? hex) {
     if (hex == null || hex.isEmpty) return AppTheme.primaryColor;
     try {

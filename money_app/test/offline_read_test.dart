@@ -342,6 +342,23 @@ void main() {
     },
   );
 
+  test('đã đồng bộ rồi thì trống là trống thật, không gọi mạng', () async {
+    await db.delete(db.transactionsTable).go();
+    await db.delete(db.budgetsTable).go();
+    await expectLater(budgets.getBudgets(), throwsA(isA<_OfflineException>()));
+
+    await SyncDao(db).updateSyncMetadata(
+      entityType: SyncDao.allData,
+      lastSyncedAt: DateTime.now(),
+      itemsSynced: 0,
+      lastSyncStatus: 'success',
+    );
+
+    expect(await transactions.getTransactions(), isEmpty);
+    expect(await budgets.getBudgets(), isEmpty);
+    expect(await budgets.getBudgetsInRange(DateTime(2026), DateTime(2027)), isEmpty);
+  });
+
   test(
     'mất mạng vẫn có ngân sách, số đã tiêu bằng đúng số API từng trả',
     () async {

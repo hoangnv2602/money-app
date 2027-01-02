@@ -2,7 +2,6 @@ import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/widgets/category_glyph.dart';
 import '../../../../core/widgets/picker_pill.dart';
 import '../../../../core/widgets/sheet_header.dart';
 import '../../../../features/transaction/presentation/widgets/period_bar.dart';
@@ -32,6 +31,7 @@ import 'category_transactions_page.dart';
 import 'debt_transactions_page.dart';
 import 'net_income_detail_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/category_share_row.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/locale/app_text.dart';
 
@@ -1129,60 +1129,12 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
       behavior: HitTestBehavior.opaque,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: Row(
-          children: [
-            CategoryIconTile(category?.icon),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    category?.label ?? AppLocalizations.of(context)!.otherCategory,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: LinearProgressIndicator(
-                      value: percent / 100,
-                      minHeight: 6,
-                      backgroundColor: AppTheme.borderColor,
-                      valueColor: AlwaysStoppedAnimation(color),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                MoneyText(
-                  maxShare: 0.45,
-                  AppMoneyFormat.currency(Money.fromStorage(amount), _currency),
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-                Text(
-                  '${percent.toStringAsFixed(0)}%',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ],
+        child: CategoryShareRow(
+          icon: category?.icon,
+          name: category?.label ?? AppLocalizations.of(context)!.otherCategory,
+          amount: AppMoneyFormat.currency(Money.fromStorage(amount), _currency),
+          percent: percent,
+          color: color,
         ),
       ),
     );

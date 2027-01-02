@@ -17,6 +17,7 @@ import '../../../wallet/domain/entities/wallet.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../../category/presentation/pages/category_picker_page.dart';
 import '../../domain/entities/recurring_transaction.dart';
+import '../../domain/repositories/recurring_transaction_repository.dart';
 import '../cubit/recurring_transaction_cubit.dart';
 import '../../../transaction/presentation/widgets/amount_field.dart';
 import '../../../transaction/presentation/widgets/amount_keypad.dart';
@@ -149,6 +150,17 @@ class _RecurringFormPageState extends State<RecurringTransactionFormPage> {
         saving: _saving,
         error: _error,
         onSave: _canSave ? _onSave : null,
+        delete: switch (widget.recurringTransaction) {
+          final rule? => FormDelete(
+              title: rule.isBill ? l10n.billDeleteTitle : l10n.deleteRuleTitle,
+              message: rule.isBill
+            ? l10n.billDeleteMessage(rule.description)
+            : l10n.deleteRuleConfirmMessage(rule.description),
+              run: () => sl<RecurringTransactionRepository>().deleteRecurringTransaction(rule.id),
+              onError: (message) => setState(() => _error = message),
+            ),
+          null => null,
+        },
         keypad: !_amountKeypadOpen
             ? null
             : AmountKeypad(

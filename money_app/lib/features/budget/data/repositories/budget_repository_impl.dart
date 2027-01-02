@@ -57,7 +57,7 @@ class BudgetRepositoryImpl implements BudgetRepository {
     // mà lượt làm mới ghi xuống SQLite lại bắn sự kiện đổi dữ liệu -> màn hình đọc lại
     // -> làm mới lần nữa: vòng lặp vô tận. Kéo dữ liệu về nay là việc của SyncEngine,
     // đọc chỉ là đọc.
-    if (cached.isNotEmpty) {
+    if (cached.isNotEmpty || await _outbox.hasSynced()) {
       return _withSpent(cached);
     }
 
@@ -69,7 +69,7 @@ class BudgetRepositoryImpl implements BudgetRepository {
   @override
   Future<List<Budget>> getBudgetsInRange(DateTime from, DateTime to) async {
     var all = await _localDataSource.getBudgets();
-    if (all.isEmpty) {
+    if (all.isEmpty && !await _outbox.hasSynced()) {
       await _refresh();
       all = await _localDataSource.getBudgets();
     }

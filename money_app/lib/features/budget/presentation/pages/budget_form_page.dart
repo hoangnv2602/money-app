@@ -200,6 +200,15 @@ class _BudgetFormPageState extends State<BudgetFormPage> {
         saving: _saving,
         error: _error,
         onSave: _canSave ? _onSave : null,
+        delete: switch (_editing) {
+          final b? => FormDelete(
+              title: l10n.deleteBudgetTitle,
+              message: l10n.deleteBudgetConfirmMessage(_scopeLabel(l10n)),
+              run: () => sl<BudgetRepository>().deleteBudget(b.id),
+              onError: (message) => setState(() => _error = message),
+            ),
+          null => null,
+        },
         keypad: !_amountKeypadOpen
             ? null
             : AmountKeypad(

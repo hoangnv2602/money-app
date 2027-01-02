@@ -368,6 +368,13 @@ class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
       (delete(syncMetadata)..where((tbl) => tbl.entityType.equals(entityType))).go();
 
   /// Get last sync metadata for an entity type
+  /// Dòng giữ mốc đồng bộ của toàn bộ dữ liệu.
+  static const String allData = 'all';
+
+  /// Đã kéo dữ liệu về ít nhất một lần. Khi đó máy không có gì nghĩa là không có thật: đi hỏi
+  /// server nữa thì mất mạng là ra màn lỗi, còn có mạng thì kéo lại đúng thứ vừa xoá mà chưa kịp gửi.
+  Future<bool> hasSynced() async => await getSyncMetadata(allData) != null;
+
   Future<SyncMetadataData?> getSyncMetadata(String entityType) {
     return (select(syncMetadata)..where((tbl) => tbl.entityType.equals(entityType))).getSingleOrNull();
   }

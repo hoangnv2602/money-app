@@ -42,7 +42,7 @@ class SyncEngine {
   static const int maxAttempts = 5;
 
   /// Khoá con trỏ đồng bộ trong bảng SyncMetadata.
-  static const String _cursorKey = 'all';
+  static const String _cursorKey = SyncDao.allData;
 
   /// Đánh dấu ví dùng chung nào đã được tải lịch sử, mỗi ví một dòng trong SyncMetadata.
   ///

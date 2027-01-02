@@ -10,6 +10,7 @@ import '../../../../core/widgets/sheet_header.dart';
 import '../../../budget/presentation/cubit/budget_cubit.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../domain/entities/reminder.dart';
+import '../../domain/repositories/reminder_repository.dart';
 import '../cubit/reminder_cubit.dart';
 import '../../../../core/widgets/app_date_picker.dart';
 import '../../../../core/widgets/form_card.dart';
@@ -112,6 +113,15 @@ class _ReminderFormPageState extends State<ReminderFormPage> {
       saving: _saving,
       error: _error,
       onSave: _canSave ? _onSave : null,
+      delete: switch (widget.reminder) {
+        final reminder? => FormDelete(
+            title: l10n.deleteReminderTitle,
+            message: l10n.deleteReminderConfirmMessage(reminder.title),
+            run: () => sl<ReminderRepository>().deleteReminder(reminder.id),
+            onError: (message) => setState(() => _error = message),
+          ),
+        null => null,
+      },
       children: [
         // Loại và bản ghi gắn kèm không đổi được sau khi tạo.
         if (!isEditing) FormSegments<int>(

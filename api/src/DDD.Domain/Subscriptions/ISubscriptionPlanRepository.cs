@@ -7,6 +7,7 @@ public interface ISubscriptionPlanRepository
     Task<IEnumerable<SubscriptionPlan>> GetAllAsync(string? category = null);
     /// <summary>Null thì lấy mọi loại — dùng khi liệt kê toàn bộ gói đang bán.</summary>
     Task<IEnumerable<SubscriptionPlan>> GetActiveAsync(string? category = null);
+    Task<SubscriptionPlan?> GetByGooglePlayProductIdAsync(string productId);
     Task<SubscriptionPlan> AddAsync(SubscriptionPlan plan);
     Task UpdateAsync(SubscriptionPlan plan);
     Task DeleteAsync(Guid id);

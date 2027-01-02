@@ -1791,6 +1791,24 @@
     "Selling items": "بيع أغراض",
     "Investment income": "دخل الاستثمار",
     "Devices": "الأجهزة",
-    "Upgrade to Premium": "الترقية إلى Premium"
+    "Upgrade to Premium": "الترقية إلى Premium",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "تعذّر إتمام الشراء. إذا لم يُخصم منك أي مبلغ، فحاول مرة أخرى.",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "ينتظر Google Play الدفع. ستُفتح باقتك بعد إتمامه.",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "تعذّر الوصول إلى الخادم. إذا كنت قد دفعت، فستُفتح باقتك عند عودة الاتصال.",
+    "No purchased plan was found for this Google account.": "لم يُعثر على باقة مشتراة بحساب Google هذا.",
+    "Subscribe": "اشتراك",
+    "{0} per month": "{0} شهريًا",
+    "{0} per year": "{0} سنويًا",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "تتجدد الباقة تلقائيًا عبر Google Play حتى تلغيها. يمكنك الإلغاء في أي وقت من Google Play.",
+    "Restore purchase": "استعادة الشراء",
+    "Manage plan in Google Play": "إدارة الباقة في Google Play",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "حذف الحساب لا يلغي باقتك في Google Play. ألغِها هناك أولًا حتى لا يُخصم منك مرة أخرى.",
+    "In-app purchases aren't available yet.": "الشراء داخل التطبيق غير متاح بعد.",
+    "Google Play couldn't find this purchase.": "لم يعثر Google Play على عملية الشراء هذه.",
+    "This plan was bought for another account. Sign in to that account to use it.": "تم شراء هذه الباقة لحساب آخر. سجّل الدخول إلى ذلك الحساب لاستخدامها.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "يجب أن يتكون معرّف المنتج في Google Play من أحرف إنجليزية صغيرة وأرقام وشرطات سفلية ونقاط فقط، وبحد أقصى 40 حرفًا.",
+    "This Google Play product ID is already used by {0}.": "معرّف المنتج هذا في Google Play مستخدم بالفعل في {0}.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "تم شراء هذه الباقة عبر Google Play. ألغِها من Google Play.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "تعذّر التحقق لدى Google Play. إذا كنت قد دفعت، فستُفتح باقتك عند عودة الاتصال."
   }
 }

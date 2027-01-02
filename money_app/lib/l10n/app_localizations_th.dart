@@ -3638,4 +3638,46 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get premiumPlan => 'แพ็กเกจ Premium';
+
+  @override
+  String get purchaseFailed =>
+      'ซื้อแพ็กเกจไม่สำเร็จ หากยังไม่ถูกเรียกเก็บเงิน โปรดลองอีกครั้ง';
+
+  @override
+  String get purchasePending =>
+      'Google Play กำลังรอการชำระเงินของคุณ แพ็กเกจจะเปิดใช้งานเมื่อชำระเงินสำเร็จ';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ หากคุณชำระเงินแล้ว แพ็กเกจจะเปิดใช้งานเมื่อกลับมาออนไลน์';
+
+  @override
+  String get noPurchaseToRestore => 'ไม่พบแพ็กเกจที่ซื้อด้วยบัญชี Google นี้';
+
+  @override
+  String get subscribePlan => 'สมัคร';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price ต่อเดือน';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price ต่อปี';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'แพ็กเกจจะต่ออายุอัตโนมัติผ่าน Google Play จนกว่าคุณจะยกเลิก คุณยกเลิกได้ทุกเมื่อใน Google Play';
+
+  @override
+  String get restorePurchase => 'กู้คืนการซื้อ';
+
+  @override
+  String get manageInGooglePlay => 'จัดการแพ็กเกจใน Google Play';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'การลบบัญชีไม่ได้ยกเลิกแพ็กเกจใน Google Play โปรดยกเลิกที่นั่นก่อนเพื่อไม่ให้ถูกเรียกเก็บเงินอีก';
 }

@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:money_app/core/di/injection.dart';
 import 'package:money_app/core/errors/app_exception.dart';
 import 'package:money_app/core/widgets/form_card.dart';
+import 'package:money_app/features/subscription/domain/entities/subscription.dart';
+import 'package:money_app/features/subscription/domain/entities/subscription_categories.dart';
+import 'package:money_app/features/subscription/domain/repositories/subscription_repository.dart';
 import 'package:money_app/features/auth/domain/entities/email_verification.dart';
 import 'package:money_app/features/auth/domain/entities/user.dart';
 import 'package:money_app/features/auth/domain/repositories/auth_repository.dart';
@@ -79,14 +82,27 @@ class _FakeAuthRepository implements AuthRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
+class _FakePlans implements SubscriptionRepository {
+  Subscription? active;
+
+  @override
+  Future<Subscription?> getSubscription({String category = SubscriptionCategories.app}) async =>
+      active;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
 void main() {
   late _FakeAuthRepository repository;
   late AuthCubit cubit;
+  late _FakePlans plans;
 
   setUp(() {
     repository = _FakeAuthRepository();
     cubit = AuthCubit(repository);
     sl.registerSingleton<AuthRepository>(repository);
+    sl.registerSingleton<SubscriptionRepository>(plans = _FakePlans());
   });
 
   tearDown(() async {
@@ -319,5 +335,22 @@ void main() {
 
     expect(find.text('Mật khẩu không đúng.'), findsOneWidget);
     expect(cubit.state, isNot(isA<AuthUnauthenticated>()));
+  });
+
+  testWidgets('đang có gói Google Play thì nhắc huỷ gói trước khi xoá tài khoản', (tester) async {
+    plans.active = Subscription(
+      id: 's',
+      planId: 'p',
+      planName: 'Premium tháng',
+      startDate: DateTime.now(),
+      endDate: DateTime.now().add(const Duration(days: 30)),
+      amount: 49000,
+      paymentMethod: 'GooglePlay',
+      status: 'Active',
+    );
+    await pump(tester, const DeleteAccountPage());
+    await tester.pump();
+
+    expect(find.textContaining('không huỷ gói trên Google Play'), findsOneWidget);
   });
 }

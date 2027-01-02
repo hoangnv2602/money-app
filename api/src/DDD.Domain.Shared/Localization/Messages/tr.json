@@ -158,7 +158,12 @@
     "Custom": "Özel",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "Ücretsiz planda en fazla {0} cüzdan olabilir. Daha fazlası için Premium gerekir.",
     "You can't create expense categories on the free plan. You need Premium.": "Ücretsiz planda gider kategorisi oluşturamazsınız. Premium gerekir.",
+    "In-app purchases aren't available yet.": "Uygulama içi satın alma henüz kullanılamıyor.",
+    "Google Play couldn't find this purchase.": "Google Play bu satın alımı bulamadı.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Bu plan başka bir hesap için satın alınmış. Kullanmak için o hesaba giriş yapın.",
     "Plan not found.": "Plan bulunamadı.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Google Play ürün kimliği yalnızca İngilizce küçük harf, rakam, alt çizgi ve nokta içerebilir ve en fazla 40 karakter olabilir.",
+    "This Google Play product ID is already used by {0}.": "Bu Google Play ürün kimliği zaten şu planda kullanılıyor: {0}.",
     "Plan price can't be negative.": "Plan fiyatı negatif olamaz.",
     "The sale price must be greater than 0 and lower than the regular price.": "İndirimli fiyat 0’dan büyük ve normal fiyattan düşük olmalı.",
     "Plan duration must be at least 1 day.": "Plan süresi en az 1 gün olmalı.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "Bu plan satın alınmış, silinemez. Satışını durdurmak için kapatın.",
     "Paid plans are coming soon and aren't available yet.": "Ücretli planlar çok yakında geliyor, henüz kullanılamıyor.",
     "Subscription not found.": "Abonelik bulunamadı.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Bu plan Google Play üzerinden satın alındı. Google Play'den iptal edin.",
     "Deleted account": "Silinmiş hesap",
     "Each transaction can have at most {0} photos.": "Her işlemde en fazla {0} fotoğraf olabilir.",
     "Photo not found.": "Fotoğraf bulunamadı.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} saat",
     "{0} minutes": "{0} dakika",
     "No exchange rate found for {0}.": "{0} için döviz kuru bulunamadı.",
-    "Couldn't get exchange rates right now. Please try again.": "Döviz kurları şu anda alınamıyor. Lütfen tekrar deneyin."
+    "Couldn't get exchange rates right now. Please try again.": "Döviz kurları şu anda alınamıyor. Lütfen tekrar deneyin.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Google Play ile doğrulama yapılamadı. Ödeme yaptıysanız bağlantı geri geldiğinde planınız açılacak."
   }
 }

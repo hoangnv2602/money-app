@@ -158,7 +158,12 @@
     "Custom": "Benutzerdefiniert",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "Im kostenlosen Tarif sind bis zu {0} Wallets möglich. Für mehr brauchst du Premium.",
     "You can't create expense categories on the free plan. You need Premium.": "Im kostenlosen Tarif kannst du keine Ausgabenkategorien erstellen. Dafür brauchst du Premium.",
+    "In-app purchases aren't available yet.": "In-App-Käufe sind noch nicht verfügbar.",
+    "Google Play couldn't find this purchase.": "Google Play konnte diesen Kauf nicht finden.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Dieser Tarif wurde für ein anderes Konto gekauft. Melde dich dort an, um ihn zu nutzen.",
     "Plan not found.": "Tarif nicht gefunden.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Eine Google-Play-Produkt-ID darf nur Kleinbuchstaben ohne Umlaute, Ziffern, Unterstriche und Punkte enthalten, höchstens 40 Zeichen.",
+    "This Google Play product ID is already used by {0}.": "Diese Google-Play-Produkt-ID wird bereits von {0} verwendet.",
     "Plan price can't be negative.": "Der Tarifpreis darf nicht negativ sein.",
     "The sale price must be greater than 0 and lower than the regular price.": "Der Aktionspreis muss größer als 0 und niedriger als der reguläre Preis sein.",
     "Plan duration must be at least 1 day.": "Die Laufzeit muss mindestens 1 Tag betragen.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "Dieser Tarif wurde bereits gekauft und kann nicht gelöscht werden. Schalte ihn aus, um den Verkauf zu beenden.",
     "Paid plans are coming soon and aren't available yet.": "Bezahltarife kommen bald und sind noch nicht verfügbar.",
     "Subscription not found.": "Abo nicht gefunden.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Dieser Tarif wurde über Google Play gekauft. Kündige ihn in Google Play.",
     "Deleted account": "Gelöschtes Konto",
     "Each transaction can have at most {0} photos.": "Jede Buchung kann höchstens {0} Fotos haben.",
     "Photo not found.": "Foto nicht gefunden.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} Stunden",
     "{0} minutes": "{0} Minuten",
     "No exchange rate found for {0}.": "Kein Wechselkurs für {0} gefunden.",
-    "Couldn't get exchange rates right now. Please try again.": "Wechselkurse können gerade nicht abgerufen werden. Bitte versuche es erneut."
+    "Couldn't get exchange rates right now. Please try again.": "Wechselkurse können gerade nicht abgerufen werden. Bitte versuche es erneut.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Die Prüfung bei Google Play ist fehlgeschlagen. Wenn du schon bezahlt hast, wird dein Tarif aktiviert, sobald die Verbindung wieder steht."
   }
 }

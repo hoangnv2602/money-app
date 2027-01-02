@@ -3583,4 +3583,44 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Premiumプラン';
+
+  @override
+  String get purchaseFailed => '購入を完了できませんでした。請求されていない場合は、もう一度お試しください。';
+
+  @override
+  String get purchasePending => 'Google Playでお支払いの完了を待っています。完了するとプランが有効になります。';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'サーバーに接続できません。お支払い済みの場合は、オンラインに戻るとプランが有効になります。';
+
+  @override
+  String get noPurchaseToRestore => 'このGoogleアカウントで購入したプランは見つかりませんでした。';
+
+  @override
+  String get subscribePlan => '登録する';
+
+  @override
+  String pricePerMonth(String price) {
+    return '月額 $price';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '年額 $price';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'プランは解約するまでGoogle Playで自動更新されます。Google Playでいつでも解約できます。';
+
+  @override
+  String get restorePurchase => '購入を復元';
+
+  @override
+  String get manageInGooglePlay => 'Google Playでプランを管理';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'アカウントを削除してもGoogle Playのプランは解約されません。今後請求されないよう、先にGoogle Playで解約してください。';
 }

@@ -3743,4 +3743,47 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Premium пакет';
+
+  @override
+  String get purchaseFailed =>
+      'Куповина није завршена. Ако вам новац није наплаћен, покушајте поново.';
+
+  @override
+  String get purchasePending =>
+      'Google Play чека вашу уплату. Пакет ће се активирати чим она прође.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'Сервер није доступан. Ако сте већ платили, пакет ће се активирати када поново будете на мрежи.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'Није пронађен ниједан купљен пакет за овај Google налог.';
+
+  @override
+  String get subscribePlan => 'Претплати се';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price месечно';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price годишње';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'Пакет се аутоматски обнавља преко Google Play-а док га не откажете. Можете га отказати у било ком тренутку у Google Play-у.';
+
+  @override
+  String get restorePurchase => 'Врати куповину';
+
+  @override
+  String get manageInGooglePlay => 'Управљај пакетом у Google Play-у';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'Брисање налога не отказује ваш пакет у Google Play-у. Прво га откажите тамо да вам се не би поново наплатило.';
 }

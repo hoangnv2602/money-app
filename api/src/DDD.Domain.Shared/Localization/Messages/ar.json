@@ -158,7 +158,12 @@
     "Custom": "مخصص",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "الحد الأقصى للمحافظ في الباقة المجانية: {0}. يلزم Premium لإنشاء المزيد.",
     "You can't create expense categories on the free plan. You need Premium.": "لا يمكنك إنشاء فئات مصروفات في الباقة المجانية. يلزم Premium.",
+    "In-app purchases aren't available yet.": "الشراء داخل التطبيق غير متاح بعد.",
+    "Google Play couldn't find this purchase.": "لم يعثر Google Play على عملية الشراء هذه.",
+    "This plan was bought for another account. Sign in to that account to use it.": "تم شراء هذه الباقة لحساب آخر. سجّل الدخول إلى ذلك الحساب لاستخدامها.",
     "Plan not found.": "لم يُعثر على الباقة.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "يجب أن يتكون معرّف المنتج في Google Play من أحرف إنجليزية صغيرة وأرقام وشرطات سفلية ونقاط فقط، وبحد أقصى 40 حرفًا.",
+    "This Google Play product ID is already used by {0}.": "معرّف المنتج هذا في Google Play مستخدم بالفعل في {0}.",
     "Plan price can't be negative.": "لا يمكن أن يكون سعر الباقة سالبًا.",
     "The sale price must be greater than 0 and lower than the regular price.": "يجب أن يكون سعر البيع أكبر من 0 وأقل من السعر العادي.",
     "Plan duration must be at least 1 day.": "يجب ألا تقل مدة الباقة عن يوم واحد.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "سبق شراء هذه الباقة ولا يمكن حذفها. يمكن إيقافها لإنهاء بيعها.",
     "Paid plans are coming soon and aren't available yet.": "الباقات المدفوعة قادمة قريبًا وليست متاحة بعد.",
     "Subscription not found.": "لم يُعثر على الاشتراك.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "تم شراء هذه الباقة عبر Google Play. ألغِها من Google Play.",
     "Deleted account": "حساب محذوف",
     "Each transaction can have at most {0} photos.": "الحد الأقصى لعدد الصور في كل معاملة: {0}.",
     "Photo not found.": "لم يُعثر على الصورة.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} س",
     "{0} minutes": "{0} د",
     "No exchange rate found for {0}.": "لم يُعثر على سعر صرف لـ {0}.",
-    "Couldn't get exchange rates right now. Please try again.": "تعذر الحصول على أسعار الصرف حاليًا. يُرجى المحاولة مجددًا."
+    "Couldn't get exchange rates right now. Please try again.": "تعذر الحصول على أسعار الصرف حاليًا. يُرجى المحاولة مجددًا.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "تعذّر التحقق لدى Google Play. إذا كنت قد دفعت، فستُفتح باقتك عند عودة الاتصال."
   }
 }

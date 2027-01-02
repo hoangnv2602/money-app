@@ -1791,6 +1791,24 @@
     "Selling items": "出售物品",
     "Investment income": "投資收入",
     "Devices": "裝置",
-    "Upgrade to Premium": "升級到 Premium"
+    "Upgrade to Premium": "升級到 Premium",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "無法完成購買。如果您尚未被扣款，請再試一次。",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "Google Play 正在等待您付款。付款完成後，方案就會啟用。",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "無法連線到伺服器。如果您已付款，恢復連線後方案就會啟用。",
+    "No purchased plan was found for this Google account.": "找不到以此 Google 帳號購買的方案。",
+    "Subscribe": "訂閱",
+    "{0} per month": "每月 {0}",
+    "{0} per year": "每年 {0}",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "方案會透過 Google Play 自動續訂，直到您取消為止。您可以隨時在 Google Play 取消。",
+    "Restore purchase": "恢復購買",
+    "Manage plan in Google Play": "在 Google Play 管理方案",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "刪除帳號不會取消您在 Google Play 的方案。請先在那裡取消，以免再次扣款。",
+    "In-app purchases aren't available yet.": "目前尚未開放應用程式內購買。",
+    "Google Play couldn't find this purchase.": "Google Play 找不到這筆購買。",
+    "This plan was bought for another account. Sign in to that account to use it.": "此方案是為另一個帳號購買的。請登入該帳號使用。",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Google Play 產品 ID 只能使用小寫英文字母、數字、底線和句點，最多 40 個字元。",
+    "This Google Play product ID is already used by {0}.": "{0} 已使用此 Google Play 產品 ID。",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "此方案是透過 Google Play 購買的。請在 Google Play 取消。",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "無法向 Google Play 確認。如果您已付款，連線恢復後方案就會啟用。"
   }
 }

@@ -1791,6 +1791,24 @@
     "Selling items": "Eşya satışı",
     "Investment income": "Yatırım geliri",
     "Devices": "Cihazlar",
-    "Upgrade to Premium": "Premium'a geç"
+    "Upgrade to Premium": "Premium'a geç",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "Satın alma tamamlanamadı. Sizden ücret alınmadıysa lütfen tekrar deneyin.",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "Google Play ödemenizi bekliyor. Ödeme tamamlanınca planınız açılacak.",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "Sunucuya ulaşılamıyor. Ödeme yaptıysanız yeniden çevrimiçi olduğunuzda planınız açılacak.",
+    "No purchased plan was found for this Google account.": "Bu Google hesabıyla satın alınmış bir plan bulunamadı.",
+    "Subscribe": "Abone ol",
+    "{0} per month": "Ayda {0}",
+    "{0} per year": "Yılda {0}",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "Planınız siz iptal edene kadar Google Play üzerinden otomatik yenilenir. Google Play'de istediğiniz zaman iptal edebilirsiniz.",
+    "Restore purchase": "Satın alımı geri yükle",
+    "Manage plan in Google Play": "Planı Google Play'de yönet",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "Hesabınızı silmek Google Play planınızı iptal etmez. Yeniden ücret alınmaması için önce oradan iptal edin.",
+    "In-app purchases aren't available yet.": "Uygulama içi satın alma henüz kullanılamıyor.",
+    "Google Play couldn't find this purchase.": "Google Play bu satın alımı bulamadı.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Bu plan başka bir hesap için satın alınmış. Kullanmak için o hesaba giriş yapın.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Google Play ürün kimliği yalnızca İngilizce küçük harf, rakam, alt çizgi ve nokta içerebilir ve en fazla 40 karakter olabilir.",
+    "This Google Play product ID is already used by {0}.": "Bu Google Play ürün kimliği zaten şu planda kullanılıyor: {0}.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Bu plan Google Play üzerinden satın alındı. Google Play'den iptal edin.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Google Play ile doğrulama yapılamadı. Ödeme yaptıysanız bağlantı geri geldiğinde planınız açılacak."
   }
 }

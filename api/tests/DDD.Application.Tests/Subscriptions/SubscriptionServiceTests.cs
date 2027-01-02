@@ -19,6 +19,8 @@ public class SubscriptionServiceTests
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
     private readonly IWalletRepository _wallets = Substitute.For<IWalletRepository>();
 
+    private readonly DDD.Abstractions.Infrastructure.GooglePlayOptions _googlePlay = new();
+
     private readonly Guid _customerId = Guid.NewGuid();
 
     public SubscriptionServiceTests()
@@ -28,7 +30,8 @@ public class SubscriptionServiceTests
     }
 
     private SubscriptionService CreateService() => new(
-        _plans, _subscriptions, new ResourceGuard(_currentUser, _wallets, Substitute.For<DDD.WalletShares.IWalletShareRepository>()));
+        _plans, _subscriptions, new ResourceGuard(_currentUser, _wallets, Substitute.For<DDD.WalletShares.IWalletShareRepository>()),
+        _googlePlay);
 
     private Subscription ActiveSubscription(int endsInDays = 30) => new()
     {
@@ -148,5 +151,39 @@ public class SubscriptionServiceTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => CreateService().DeletePlanAsync(id));
         await _plans.DidNotReceive().DeleteAsync(id);
+    }
+
+    [Theory]
+    [InlineData("", null)]
+    [InlineData("{}", "premium_monthly")]
+    public async Task Server_chua_kiem_duoc_hoa_don_thi_app_khong_duoc_moi_mua(string serviceAccount, string? expected)
+    {
+        _googlePlay.ServiceAccountJson = serviceAccount;
+        _plans.GetActiveAsync(null).Returns([new SubscriptionPlan { GooglePlayProductId = "premium_monthly" }]);
+
+        Assert.Equal(expected, (await CreateService().GetActivePlansAsync()).Single().GooglePlayProductId);
+    }
+
+    [Fact]
+    public async Task Goi_mua_qua_Google_Play_khong_huy_duoc_o_server()
+    {
+        var subscription = ActiveSubscription();
+        subscription.PaymentMethod = DDD.Payments.PaymentMethods.GooglePlay;
+        _subscriptions.GetByIdAsync(subscription.Id).Returns(subscription);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => CreateService().CancelSubscriptionAsync(subscription.Id));
+        Assert.Equal("Active", subscription.Status);
+    }
+
+    [Theory]
+    [InlineData("Premium Monthly")]
+    [InlineData("premium_monthly")]
+    public async Task Ma_Google_Play_sai_dang_hoac_dang_dung_cho_goi_khac_thi_khong_luu(string productId)
+    {
+        _currentUser.IsAdmin.Returns(true);
+        _plans.GetByGooglePlayProductIdAsync("premium_monthly").Returns(new SubscriptionPlan { Name = "Khác" });
+
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateService().CreatePlanAsync(
+            new CreateSubscriptionPlanRequest { Name = "x", Price = 1, GooglePlayProductId = productId }));
     }
 }

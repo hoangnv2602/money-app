@@ -1000,5 +1000,16 @@
   "perkCategories": "Crea tus propias categorías de gastos",
   "perkAi": "Escaneo de recibos y asistente de IA",
   "upgradeToPremium": "Mejorar a Premium",
-  "premiumPlan": "Plan Premium"
+  "premiumPlan": "Plan Premium",
+  "purchaseFailed": "No se pudo completar la compra. Si no se te ha cobrado nada, inténtalo de nuevo.",
+  "purchasePending": "Google Play está esperando tu pago. Tu plan se activará cuando se complete.",
+  "purchaseNotConfirmed": "No hay conexión con el servidor. Si ya pagaste, tu plan se activará cuando vuelvas a tener conexión.",
+  "noPurchaseToRestore": "No se encontró ningún plan comprado con esta cuenta de Google.",
+  "subscribePlan": "Suscribirse",
+  "pricePerMonth": "{price} al mes",
+  "pricePerYear": "{price} al año",
+  "planAutoRenews": "Tu plan se renueva automáticamente a través de Google Play hasta que lo canceles. Puedes cancelarlo cuando quieras en Google Play.",
+  "restorePurchase": "Restaurar compra",
+  "manageInGooglePlay": "Administrar plan en Google Play",
+  "deleteAccountKeepsPlan": "Eliminar tu cuenta no cancela tu plan de Google Play. Cancélalo allí primero para que no se te vuelva a cobrar."
 }

@@ -158,7 +158,12 @@
     "Custom": "Personalitzat",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "Màxim de carteres del pla gratuït: {0}. Necessites Premium per crear-ne més.",
     "You can't create expense categories on the free plan. You need Premium.": "Amb el pla gratuït no pots crear categories de despesa. Necessites Premium.",
+    "In-app purchases aren't available yet.": "Les compres dins de l'aplicació encara no estan disponibles.",
+    "Google Play couldn't find this purchase.": "Google Play no ha trobat aquesta compra.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Aquest pla es va comprar per a un altre compte. Inicia-hi la sessió per fer-lo servir.",
     "Plan not found.": "No s'ha trobat el pla.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Un identificador de producte de Google Play només pot contenir minúscules, números, guions baixos i punts, fins a 40 caràcters.",
+    "This Google Play product ID is already used by {0}.": "{0} ja fa servir aquest identificador de producte de Google Play.",
     "Plan price can't be negative.": "El preu del pla no pot ser negatiu.",
     "The sale price must be greater than 0 and lower than the regular price.": "El preu de venda ha de ser superior a 0 i inferior al preu normal.",
     "Plan duration must be at least 1 day.": "La durada del pla ha de ser d'1 dia com a mínim.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "Aquest pla ja s'ha comprat i no es pot suprimir. Desactiva'l per deixar de vendre'l.",
     "Paid plans are coming soon and aren't available yet.": "Els plans de pagament arribaran aviat i encara no estan disponibles.",
     "Subscription not found.": "No s'ha trobat la subscripció.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Aquest pla es va comprar a través de Google Play. Cancel·la'l a Google Play.",
     "Deleted account": "Compte suprimit",
     "Each transaction can have at most {0} photos.": "Cada transacció pot tenir {0} fotos com a màxim.",
     "Photo not found.": "No s'ha trobat la foto.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} h",
     "{0} minutes": "{0} min",
     "No exchange rate found for {0}.": "No s'ha trobat cap tipus de canvi per a {0}.",
-    "Couldn't get exchange rates right now. Please try again.": "No s'han pogut obtenir els tipus de canvi ara mateix. Torna-ho a provar."
+    "Couldn't get exchange rates right now. Please try again.": "No s'han pogut obtenir els tipus de canvi ara mateix. Torna-ho a provar.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "No s'ha pogut comprovar amb Google Play. Si ja has pagat, el pla s'activarà quan es recuperi la connexió."
   }
 }

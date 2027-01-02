@@ -3550,6 +3550,45 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Premium 套餐';
+
+  @override
+  String get purchaseFailed => '无法完成购买。如果您尚未被扣款，请重试。';
+
+  @override
+  String get purchasePending => 'Google Play 正在等待您付款。付款完成后，套餐就会开通。';
+
+  @override
+  String get purchaseNotConfirmed => '无法连接服务器。如果您已付款，恢复联网后套餐就会开通。';
+
+  @override
+  String get noPurchaseToRestore => '未找到使用此 Google 账号购买的套餐。';
+
+  @override
+  String get subscribePlan => '订阅';
+
+  @override
+  String pricePerMonth(String price) {
+    return '每月 $price';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '每年 $price';
+  }
+
+  @override
+  String get planAutoRenews =>
+      '套餐会通过 Google Play 自动续订，直到您取消为止。您可以随时在 Google Play 中取消。';
+
+  @override
+  String get restorePurchase => '恢复购买';
+
+  @override
+  String get manageInGooglePlay => '在 Google Play 中管理套餐';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      '删除账号不会取消您在 Google Play 的套餐。请先在那里取消，以免再次扣款。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -7099,4 +7138,43 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get premiumPlan => 'Premium 方案';
+
+  @override
+  String get purchaseFailed => '無法完成購買。如果您尚未被扣款，請再試一次。';
+
+  @override
+  String get purchasePending => 'Google Play 正在等待您付款。付款完成後，方案就會啟用。';
+
+  @override
+  String get purchaseNotConfirmed => '無法連線到伺服器。如果您已付款，恢復連線後方案就會啟用。';
+
+  @override
+  String get noPurchaseToRestore => '找不到以此 Google 帳號購買的方案。';
+
+  @override
+  String get subscribePlan => '訂閱';
+
+  @override
+  String pricePerMonth(String price) {
+    return '每月 $price';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '每年 $price';
+  }
+
+  @override
+  String get planAutoRenews =>
+      '方案會透過 Google Play 自動續訂，直到您取消為止。您可以隨時在 Google Play 取消。';
+
+  @override
+  String get restorePurchase => '恢復購買';
+
+  @override
+  String get manageInGooglePlay => '在 Google Play 管理方案';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      '刪除帳號不會取消您在 Google Play 的方案。請先在那裡取消，以免再次扣款。';
 }

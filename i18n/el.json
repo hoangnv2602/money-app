@@ -1791,6 +1791,24 @@
     "Selling items": "Πώληση ειδών",
     "Investment income": "Έσοδα από επενδύσεις",
     "Devices": "Συσκευές",
-    "Upgrade to Premium": "Αναβάθμιση σε Premium"
+    "Upgrade to Premium": "Αναβάθμιση σε Premium",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "Η αγορά δεν ολοκληρώθηκε. Αν δεν χρεώθηκες, δοκίμασε ξανά.",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "Το Google Play περιμένει την πληρωμή σου. Το πρόγραμμα θα ενεργοποιηθεί μόλις ολοκληρωθεί.",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "Δεν υπάρχει σύνδεση με τον διακομιστή. Αν έχεις ήδη πληρώσει, το πρόγραμμα θα ενεργοποιηθεί όταν συνδεθείς ξανά.",
+    "No purchased plan was found for this Google account.": "Δεν βρέθηκε αγορασμένο πρόγραμμα για αυτόν τον λογαριασμό Google.",
+    "Subscribe": "Εγγραφή",
+    "{0} per month": "{0} τον μήνα",
+    "{0} per year": "{0} τον χρόνο",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "Το πρόγραμμα ανανεώνεται αυτόματα μέσω του Google Play μέχρι να το ακυρώσεις. Μπορείς να το ακυρώσεις όποτε θέλεις στο Google Play.",
+    "Restore purchase": "Επαναφορά αγοράς",
+    "Manage plan in Google Play": "Διαχείριση προγράμματος στο Google Play",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "Η διαγραφή του λογαριασμού δεν ακυρώνει το πρόγραμμά σου στο Google Play. Ακύρωσέ το πρώτα εκεί για να μη χρεωθείς ξανά.",
+    "In-app purchases aren't available yet.": "Οι αγορές μέσα στην εφαρμογή δεν είναι ακόμη διαθέσιμες.",
+    "Google Play couldn't find this purchase.": "Το Google Play δεν βρήκε αυτήν την αγορά.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Αυτό το πρόγραμμα αγοράστηκε για άλλον λογαριασμό. Συνδέσου σε εκείνον για να το χρησιμοποιήσεις.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Το αναγνωριστικό προϊόντος του Google Play μπορεί να έχει μόνο πεζά λατινικά γράμματα, αριθμούς, κάτω παύλες και τελείες, έως 40 χαρακτήρες.",
+    "This Google Play product ID is already used by {0}.": "Αυτό το αναγνωριστικό προϊόντος του Google Play χρησιμοποιείται ήδη από: {0}.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Αυτό το πρόγραμμα αγοράστηκε μέσω του Google Play. Ακύρωσέ το στο Google Play.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Ο έλεγχος στο Google Play απέτυχε. Αν έχεις ήδη πληρώσει, το πρόγραμμα θα ενεργοποιηθεί όταν αποκατασταθεί η σύνδεση."
   }
 }

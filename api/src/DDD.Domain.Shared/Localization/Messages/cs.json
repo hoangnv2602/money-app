@@ -158,7 +158,12 @@
     "Custom": "Vlastní",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "Limit peněženek v bezplatném tarifu: {0}. Pro více potřebujete Premium.",
     "You can't create expense categories on the free plan. You need Premium.": "V bezplatném tarifu nelze vytvářet kategorie výdajů. Potřebujete Premium.",
+    "In-app purchases aren't available yet.": "Nákupy v aplikaci zatím nejsou dostupné.",
+    "Google Play couldn't find this purchase.": "Google Play tento nákup nenašel.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Tento tarif byl zakoupen pro jiný účet. Chcete-li ho používat, přihlaste se k němu.",
     "Plan not found.": "Tarif nenalezen.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "ID produktu v Google Play může obsahovat jen malá písmena bez diakritiky, číslice, podtržítka a tečky, nejvýše 40 znaků.",
+    "This Google Play product ID is already used by {0}.": "Toto ID produktu v Google Play už používá {0}.",
     "Plan price can't be negative.": "Cena tarifu nesmí být záporná.",
     "The sale price must be greater than 0 and lower than the regular price.": "Zvýhodněná cena musí být větší než 0 a nižší než běžná cena.",
     "Plan duration must be at least 1 day.": "Tarif musí trvat alespoň 1 den.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "Tento tarif si už někdo koupil a nelze ho smazat. Prodej ukončíte jeho vypnutím.",
     "Paid plans are coming soon and aren't available yet.": "Placené tarify se chystají a zatím nejsou dostupné.",
     "Subscription not found.": "Předplatné nenalezeno.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Tento tarif byl zakoupen přes Google Play. Zrušte ho v Google Play.",
     "Deleted account": "Smazaný účet",
     "Each transaction can have at most {0} photos.": "Maximální počet fotek u transakce: {0}.",
     "Photo not found.": "Fotka nenalezena.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} hod.",
     "{0} minutes": "{0} min",
     "No exchange rate found for {0}.": "Kurz pro {0} nebyl nalezen.",
-    "Couldn't get exchange rates right now. Please try again.": "Kurzy se teď nepodařilo získat. Zkuste to prosím znovu."
+    "Couldn't get exchange rates right now. Please try again.": "Kurzy se teď nepodařilo získat. Zkuste to prosím znovu.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Ověření v Google Play se nezdařilo. Pokud jste už zaplatili, tarif se aktivuje po obnovení spojení."
   }
 }

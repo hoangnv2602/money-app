@@ -3749,4 +3749,47 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Plan Premium';
+
+  @override
+  String get purchaseFailed =>
+      'Achiziția nu a putut fi finalizată. Dacă nu ți s-au luat bani, încearcă din nou.';
+
+  @override
+  String get purchasePending =>
+      'Google Play așteaptă plata ta. Planul se va activa după ce aceasta este procesată.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'Serverul nu poate fi contactat. Dacă ai plătit deja, planul se va activa când revii online.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'Nu s-a găsit niciun plan cumpărat cu acest cont Google.';
+
+  @override
+  String get subscribePlan => 'Abonează-te';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price pe lună';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price pe an';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'Planul se reînnoiește automat prin Google Play până îl anulezi. Îl poți anula oricând în Google Play.';
+
+  @override
+  String get restorePurchase => 'Restabilește achiziția';
+
+  @override
+  String get manageInGooglePlay => 'Gestionează planul în Google Play';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'Ștergerea contului nu anulează planul din Google Play. Anulează-l mai întâi acolo, ca să nu ți se mai ia bani.';
 }

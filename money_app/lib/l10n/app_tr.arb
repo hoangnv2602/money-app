@@ -1000,5 +1000,16 @@
   "perkCategories": "Kendi gider kategorilerinizi oluşturun",
   "perkAi": "Fiş tarama ve yapay zeka asistanı",
   "upgradeToPremium": "Premium'a geç",
-  "premiumPlan": "Premium plan"
+  "premiumPlan": "Premium plan",
+  "purchaseFailed": "Satın alma tamamlanamadı. Sizden ücret alınmadıysa lütfen tekrar deneyin.",
+  "purchasePending": "Google Play ödemenizi bekliyor. Ödeme tamamlanınca planınız açılacak.",
+  "purchaseNotConfirmed": "Sunucuya ulaşılamıyor. Ödeme yaptıysanız yeniden çevrimiçi olduğunuzda planınız açılacak.",
+  "noPurchaseToRestore": "Bu Google hesabıyla satın alınmış bir plan bulunamadı.",
+  "subscribePlan": "Abone ol",
+  "pricePerMonth": "Ayda {price}",
+  "pricePerYear": "Yılda {price}",
+  "planAutoRenews": "Planınız siz iptal edene kadar Google Play üzerinden otomatik yenilenir. Google Play'de istediğiniz zaman iptal edebilirsiniz.",
+  "restorePurchase": "Satın alımı geri yükle",
+  "manageInGooglePlay": "Planı Google Play'de yönet",
+  "deleteAccountKeepsPlan": "Hesabınızı silmek Google Play planınızı iptal etmez. Yeniden ücret alınmaması için önce oradan iptal edin."
 }

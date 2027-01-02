@@ -1000,5 +1000,16 @@
   "perkCategories": "إنشاء فئات المصروفات الخاصة بك",
   "perkAi": "مسح الإيصالات والمساعد الذكي",
   "upgradeToPremium": "الترقية إلى Premium",
-  "premiumPlan": "باقة Premium"
+  "premiumPlan": "باقة Premium",
+  "purchaseFailed": "تعذّر إتمام الشراء. إذا لم يُخصم منك أي مبلغ، فحاول مرة أخرى.",
+  "purchasePending": "ينتظر Google Play الدفع. ستُفتح باقتك بعد إتمامه.",
+  "purchaseNotConfirmed": "تعذّر الوصول إلى الخادم. إذا كنت قد دفعت، فستُفتح باقتك عند عودة الاتصال.",
+  "noPurchaseToRestore": "لم يُعثر على باقة مشتراة بحساب Google هذا.",
+  "subscribePlan": "اشتراك",
+  "pricePerMonth": "{price} شهريًا",
+  "pricePerYear": "{price} سنويًا",
+  "planAutoRenews": "تتجدد الباقة تلقائيًا عبر Google Play حتى تلغيها. يمكنك الإلغاء في أي وقت من Google Play.",
+  "restorePurchase": "استعادة الشراء",
+  "manageInGooglePlay": "إدارة الباقة في Google Play",
+  "deleteAccountKeepsPlan": "حذف الحساب لا يلغي باقتك في Google Play. ألغِها هناك أولًا حتى لا يُخصم منك مرة أخرى."
 }

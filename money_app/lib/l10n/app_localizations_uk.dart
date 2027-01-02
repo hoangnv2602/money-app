@@ -3772,4 +3772,47 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Тариф Premium';
+
+  @override
+  String get purchaseFailed =>
+      'Не вдалося завершити покупку. Якщо кошти не списано, спробуйте ще раз.';
+
+  @override
+  String get purchasePending =>
+      'Google Play очікує на оплату. Тариф увімкнеться, щойно вона пройде.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'Немає зв’язку із сервером. Якщо ви вже заплатили, тариф увімкнеться, коли з’явиться інтернет.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'Для цього облікового запису Google не знайдено придбаних тарифів.';
+
+  @override
+  String get subscribePlan => 'Підписатися';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price на місяць';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price на рік';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'Тариф автоматично поновлюється через Google Play, доки ви його не скасуєте. Скасувати можна будь-коли в Google Play.';
+
+  @override
+  String get restorePurchase => 'Відновити покупку';
+
+  @override
+  String get manageInGooglePlay => 'Керувати тарифом у Google Play';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'Видалення облікового запису не скасовує тариф у Google Play. Спершу скасуйте його там, щоб кошти більше не списувалися.';
 }

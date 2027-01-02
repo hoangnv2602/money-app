@@ -158,7 +158,12 @@
     "Custom": "カスタム",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "無料プランで作成できるウォレットは{0}個までです。さらに作成するにはPremiumが必要です。",
     "You can't create expense categories on the free plan. You need Premium.": "無料プランでは支出カテゴリを作成できません。Premiumが必要です。",
+    "In-app purchases aren't available yet.": "アプリ内購入はまだご利用いただけません。",
+    "Google Play couldn't find this purchase.": "Google Playでこの購入が見つかりませんでした。",
+    "This plan was bought for another account. Sign in to that account to use it.": "このプランは別のアカウントで購入されています。利用するにはそのアカウントでログインしてください。",
     "Plan not found.": "プランが見つかりません。",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Google PlayのアイテムIDに使えるのは、半角の小文字、数字、アンダースコア、ピリオドのみで、40文字までです。",
+    "This Google Play product ID is already used by {0}.": "このGoogle PlayのアイテムIDは、すでに{0}で使われています。",
     "Plan price can't be negative.": "プランの価格は0以上にしてください。",
     "The sale price must be greater than 0 and lower than the regular price.": "セール価格は0より大きく、通常価格より低くしてください。",
     "Plan duration must be at least 1 day.": "プランの期間は1日以上にしてください。",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "このプランは購入されているため削除できません。販売を停止するにはオフにしてください。",
     "Paid plans are coming soon and aren't available yet.": "有料プランは近日公開予定で、まだ利用できません。",
     "Subscription not found.": "サブスクリプションが見つかりません。",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "このプランはGoogle Playで購入されています。Google Playで解約してください。",
     "Deleted account": "削除されたアカウント",
     "Each transaction can have at most {0} photos.": "写真は1件の取引につき{0}枚までです。",
     "Photo not found.": "写真が見つかりません。",
@@ -402,6 +408,7 @@
     "{0} hours": "{0}時間",
     "{0} minutes": "{0}分",
     "No exchange rate found for {0}.": "{0}の為替レートが見つかりません。",
-    "Couldn't get exchange rates right now. Please try again.": "現在、為替レートを取得できません。もう一度お試しください。"
+    "Couldn't get exchange rates right now. Please try again.": "現在、為替レートを取得できません。もう一度お試しください。",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Google Playに確認できませんでした。お支払い済みの場合は、接続が回復するとプランが有効になります。"
   }
 }

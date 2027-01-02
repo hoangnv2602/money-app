@@ -1000,5 +1000,16 @@
   "perkCategories": "Собствени категории за разходи",
   "perkAi": "Сканиране на касови бележки и AI асистент",
   "upgradeToPremium": "Надграждане до Premium",
-  "premiumPlan": "План Premium"
+  "premiumPlan": "План Premium",
+  "purchaseFailed": "Покупката не беше завършена. Ако не сте таксувани, опитайте отново.",
+  "purchasePending": "Google Play изчаква плащането ви. Планът ще се активира, след като то премине.",
+  "purchaseNotConfirmed": "Няма връзка със сървъра. Ако вече сте платили, планът ще се активира, когато отново сте онлайн.",
+  "noPurchaseToRestore": "Не е намерен закупен план за този профил в Google.",
+  "subscribePlan": "Абониране",
+  "pricePerMonth": "{price} на месец",
+  "pricePerYear": "{price} на година",
+  "planAutoRenews": "Планът се подновява автоматично чрез Google Play, докато не го откажете. Можете да го откажете по всяко време в Google Play.",
+  "restorePurchase": "Възстановяване на покупка",
+  "manageInGooglePlay": "Управление на плана в Google Play",
+  "deleteAccountKeepsPlan": "Изтриването на профила не отказва плана ви в Google Play. Първо го откажете там, за да не бъдете таксувани отново."
 }

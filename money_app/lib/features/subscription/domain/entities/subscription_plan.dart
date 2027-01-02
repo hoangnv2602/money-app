@@ -19,6 +19,9 @@ class SubscriptionPlanOption extends Equatable {
   final int durationDays;
   final int maxDevices;
 
+  /// Mã gói trên Google Play; null là không mua được trong app.
+  final String? googlePlayProductId;
+
   const SubscriptionPlanOption({
     required this.id,
     required this.name,
@@ -29,6 +32,7 @@ class SubscriptionPlanOption extends Equatable {
     this.discountedPrice,
     required this.durationDays,
     this.maxDevices = 5,
+    this.googlePlayProductId,
   });
 
   factory SubscriptionPlanOption.fromJson(Map<String, dynamic> json) {
@@ -42,6 +46,7 @@ class SubscriptionPlanOption extends Equatable {
       discountedPrice: (json['discountedPrice'] as num?)?.toDouble(),
       durationDays: json['durationDays'] as int? ?? 30,
       maxDevices: json['maxDevices'] as int? ?? 5,
+      googlePlayProductId: json['googlePlayProductId'] as String?,
     );
   }
 
@@ -49,6 +54,15 @@ class SubscriptionPlanOption extends Equatable {
   double get effectivePrice => discountedPrice ?? price;
 
   @override
-  List<Object?> get props =>
-      [id, name, planType, category, price, discountedPrice, durationDays, maxDevices];
+  List<Object?> get props => [
+        id,
+        name,
+        planType,
+        category,
+        price,
+        discountedPrice,
+        durationDays,
+        maxDevices,
+        googlePlayProductId,
+      ];
 }

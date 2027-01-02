@@ -1791,6 +1791,24 @@
     "Selling items": "Predaj vecí",
     "Investment income": "Príjem z investícií",
     "Devices": "Zariadenia",
-    "Upgrade to Premium": "Prejsť na Premium"
+    "Upgrade to Premium": "Prejsť na Premium",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "Nákup sa nepodarilo dokončiť. Ak vám nebola strhnutá platba, skúste to znova.",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "Google Play čaká na vašu platbu. Plán sa aktivuje, keď prebehne.",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "Server nie je dostupný. Ak ste už zaplatili, plán sa aktivuje, keď budete znova online.",
+    "No purchased plan was found for this Google account.": "Pre tento účet Google sa nenašiel žiadny zakúpený plán.",
+    "Subscribe": "Predplatiť",
+    "{0} per month": "{0} mesačne",
+    "{0} per year": "{0} ročne",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "Plán sa cez Google Play obnovuje automaticky, kým ho nezrušíte. Zrušiť ho môžete kedykoľvek v Google Play.",
+    "Restore purchase": "Obnoviť nákup",
+    "Manage plan in Google Play": "Spravovať plán v Google Play",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "Odstránením účtu sa plán v Google Play nezruší. Najprv ho zrušte tam, aby vám nebola znova strhnutá platba.",
+    "In-app purchases aren't available yet.": "Nákupy v aplikácii zatiaľ nie sú dostupné.",
+    "Google Play couldn't find this purchase.": "Google Play tento nákup nenašiel.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Tento plán bol zakúpený pre iný účet. Ak ho chcete používať, prihláste sa doň.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "ID produktu v Google Play môže obsahovať iba malé písmená bez diakritiky, číslice, podčiarkovníky a bodky, najviac 40 znakov.",
+    "This Google Play product ID is already used by {0}.": "Toto ID produktu v Google Play už používa {0}.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Tento plán bol zakúpený cez Google Play. Zrušte ho v Google Play.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Overenie v Google Play zlyhalo. Ak ste už zaplatili, plán sa aktivuje po obnovení spojenia."
   }
 }

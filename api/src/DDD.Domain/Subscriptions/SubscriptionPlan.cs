@@ -41,6 +41,10 @@ public class SubscriptionPlan
     /// </summary>
     public int MaxDevices { get; set; } = 1;
 
+    /// <summary>Mã gói tương ứng trong Play Console. Null là không bán trong app Android.</summary>
+    [MaxLength(100)]
+    public string? GooglePlayProductId { get; set; }
+
     public bool IsActive { get; set; } = true;
 
     public int SortOrder { get; set; } = 0;

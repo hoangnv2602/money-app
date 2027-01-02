@@ -6168,6 +6168,72 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Gói Premium'**
   String get premiumPlan;
+
+  /// No description provided for @purchaseFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa mua được gói. Bạn chưa bị trừ tiền thì hãy thử lại.'**
+  String get purchaseFailed;
+
+  /// No description provided for @purchasePending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Google Play đang chờ thanh toán. Gói sẽ tự mở khi thanh toán xong.'**
+  String get purchasePending;
+
+  /// No description provided for @purchaseNotConfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không kết nối được máy chủ. Nếu bạn đã trả tiền, gói sẽ tự mở khi có mạng lại.'**
+  String get purchaseNotConfirmed;
+
+  /// No description provided for @noPurchaseToRestore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy gói nào đã mua bằng tài khoản Google này.'**
+  String get noPurchaseToRestore;
+
+  /// No description provided for @subscribePlan.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng ký'**
+  String get subscribePlan;
+
+  /// No description provided for @pricePerMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'{price} mỗi tháng'**
+  String pricePerMonth(String price);
+
+  /// No description provided for @pricePerYear.
+  ///
+  /// In vi, this message translates to:
+  /// **'{price} mỗi năm'**
+  String pricePerYear(String price);
+
+  /// No description provided for @planAutoRenews.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gói tự gia hạn qua Google Play tới khi bạn huỷ. Bạn huỷ lúc nào cũng được trong Google Play.'**
+  String get planAutoRenews;
+
+  /// No description provided for @restorePurchase.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục gói đã mua'**
+  String get restorePurchase;
+
+  /// No description provided for @manageInGooglePlay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý gói trong Google Play'**
+  String get manageInGooglePlay;
+
+  /// No description provided for @deleteAccountKeepsPlan.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá tài khoản không huỷ gói trên Google Play. Hãy huỷ gói ở đó trước để không bị thu tiền tiếp.'**
+  String get deleteAccountKeepsPlan;
 }
 
 class _AppLocalizationsDelegate

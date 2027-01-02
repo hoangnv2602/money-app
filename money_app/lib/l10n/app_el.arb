@@ -1000,5 +1000,16 @@
   "perkCategories": "Δημιούργησε δικές σου κατηγορίες εξόδων",
   "perkAi": "Σάρωση αποδείξεων και βοηθός AI",
   "upgradeToPremium": "Αναβάθμιση σε Premium",
-  "premiumPlan": "Πρόγραμμα Premium"
+  "premiumPlan": "Πρόγραμμα Premium",
+  "purchaseFailed": "Η αγορά δεν ολοκληρώθηκε. Αν δεν χρεώθηκες, δοκίμασε ξανά.",
+  "purchasePending": "Το Google Play περιμένει την πληρωμή σου. Το πρόγραμμα θα ενεργοποιηθεί μόλις ολοκληρωθεί.",
+  "purchaseNotConfirmed": "Δεν υπάρχει σύνδεση με τον διακομιστή. Αν έχεις ήδη πληρώσει, το πρόγραμμα θα ενεργοποιηθεί όταν συνδεθείς ξανά.",
+  "noPurchaseToRestore": "Δεν βρέθηκε αγορασμένο πρόγραμμα για αυτόν τον λογαριασμό Google.",
+  "subscribePlan": "Εγγραφή",
+  "pricePerMonth": "{price} τον μήνα",
+  "pricePerYear": "{price} τον χρόνο",
+  "planAutoRenews": "Το πρόγραμμα ανανεώνεται αυτόματα μέσω του Google Play μέχρι να το ακυρώσεις. Μπορείς να το ακυρώσεις όποτε θέλεις στο Google Play.",
+  "restorePurchase": "Επαναφορά αγοράς",
+  "manageInGooglePlay": "Διαχείριση προγράμματος στο Google Play",
+  "deleteAccountKeepsPlan": "Η διαγραφή του λογαριασμού δεν ακυρώνει το πρόγραμμά σου στο Google Play. Ακύρωσέ το πρώτα εκεί για να μη χρεωθείς ξανά."
 }

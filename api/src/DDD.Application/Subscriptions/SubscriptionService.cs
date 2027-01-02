@@ -1,22 +1,28 @@
+using System.Text.RegularExpressions;
+using DDD.Abstractions.Infrastructure;
 using DDD.Common;
 using DDD.Localization;
+using DDD.Payments;
 
 namespace DDD.Subscriptions;
 
-public class SubscriptionService : ISubscriptionService
+public partial class SubscriptionService : ISubscriptionService
 {
     private readonly ISubscriptionPlanRepository _planRepository;
     private readonly ISubscriptionRepository _subscriptionRepository;
     private readonly ResourceGuard _guard;
+    private readonly GooglePlayOptions _googlePlay;
 
     public SubscriptionService(
         ISubscriptionPlanRepository planRepository,
         ISubscriptionRepository subscriptionRepository,
-        ResourceGuard guard)
+        ResourceGuard guard,
+        GooglePlayOptions googlePlay)
     {
         _planRepository = planRepository;
         _subscriptionRepository = subscriptionRepository;
         _guard = guard;
+        _googlePlay = googlePlay;
     }
 
     public async Task<List<SubscriptionPlanDto>> GetAllPlansAsync(string? category = null)
@@ -27,8 +33,10 @@ public class SubscriptionService : ISubscriptionService
 
     public async Task<List<SubscriptionPlanDto>> GetActivePlansAsync(string? category = null)
     {
-        var plans = await _planRepository.GetActiveAsync(category);
-        return plans.Select(MapPlanToDto).ToList();
+        var plans = (await _planRepository.GetActiveAsync(category)).Select(MapPlanToDto).ToList();
+        // Server chưa kiểm được hoá đơn mà app vẫn cho bấm mua thì khách mất tiền, gói không mở.
+        if (!_googlePlay.IsConfigured) plans.ForEach(plan => plan.GooglePlayProductId = null);
+        return plans;
     }
 
     public async Task<SubscriptionPlanDto?> GetPlanByIdAsync(Guid id)
@@ -67,10 +75,12 @@ public class SubscriptionService : ISubscriptionService
             DurationDays = request.DurationDays,
             IsActive = true,
             SortOrder = request.SortOrder,
-            MaxDevices = request.MaxDevices
+            MaxDevices = request.MaxDevices,
+            GooglePlayProductId = NullIfBlank(request.GooglePlayProductId)
         };
 
         EnsureSellable(plan);
+        await EnsureOwnProductIdAsync(plan);
         await _planRepository.AddAsync(plan);
         return MapPlanToDto(plan);
     }
@@ -92,11 +102,32 @@ public class SubscriptionService : ISubscriptionService
         if (request.IsActive.HasValue) plan.IsActive = request.IsActive.Value;
         if (request.SortOrder.HasValue) plan.SortOrder = request.SortOrder.Value;
         if (request.MaxDevices.HasValue) plan.MaxDevices = request.MaxDevices.Value;
+        if (request.GooglePlayProductId != null) plan.GooglePlayProductId = NullIfBlank(request.GooglePlayProductId);
 
         EnsureSellable(plan);
+        await EnsureOwnProductIdAsync(plan);
         plan.UpdatedAt = DateTime.UtcNow;
         await _planRepository.UpdateAsync(plan);
         return MapPlanToDto(plan);
+    }
+
+    private static string? NullIfBlank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
+    /// <summary>Quy định đặt mã của Play Console.</summary>
+    [GeneratedRegex("^[a-z0-9][a-z0-9_.]{0,39}$")]
+    private static partial Regex ProductIdFormat();
+
+    private async Task EnsureOwnProductIdAsync(SubscriptionPlan plan)
+    {
+        if (plan.GooglePlayProductId is not { } productId) return;
+        if (!ProductIdFormat().IsMatch(productId))
+            throw new ArgumentException(Lang.Pick(
+                "Mã Google Play chỉ gồm chữ thường không dấu, số, dấu gạch dưới và dấu chấm, tối đa 40 ký tự.",
+                "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters."));
+        if (await _planRepository.GetByGooglePlayProductIdAsync(productId) is { } other && other.Id != plan.Id)
+            throw new ArgumentException(Lang.Pick(
+                $"Mã Google Play này đang dùng cho gói {other.Name}.",
+                $"This Google Play product ID is already used by {other.Name}."));
     }
 
     private static void EnsureSellable(SubscriptionPlan plan)
@@ -167,6 +198,12 @@ public class SubscriptionService : ISubscriptionService
 
         _guard.EnsureCustomer(subscription.CustomerId);
 
+        // Chỉ đổi ở đây thì Google vẫn trừ tiền mỗi tháng.
+        if (subscription.PaymentMethod == PaymentMethods.GooglePlay)
+            throw new InvalidOperationException(Lang.Pick(
+                "Gói này mua qua Google Play, hãy huỷ trong Google Play.",
+                "This plan was bought through Google Play. Cancel it in Google Play."));
+
         subscription.Status = "Cancelled";
         await _subscriptionRepository.UpdateAsync(subscription);
         return MapSubscriptionToDto(subscription);
@@ -186,11 +223,12 @@ public class SubscriptionService : ISubscriptionService
             DurationDays = plan.DurationDays,
             IsActive = plan.IsActive,
             SortOrder = plan.SortOrder,
-            MaxDevices = plan.MaxDevices
+            MaxDevices = plan.MaxDevices,
+            GooglePlayProductId = plan.GooglePlayProductId
         };
     }
 
-    private static SubscriptionDto MapSubscriptionToDto(Subscription subscription)
+    internal static SubscriptionDto MapSubscriptionToDto(Subscription subscription)
     {
         return new SubscriptionDto
         {

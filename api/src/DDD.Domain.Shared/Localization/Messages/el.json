@@ -158,7 +158,12 @@
     "Custom": "Προσαρμογή",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "Το δωρεάν πρόγραμμα επιτρέπει έως {0} πορτοφόλια. Για περισσότερα χρειάζεσαι Premium.",
     "You can't create expense categories on the free plan. You need Premium.": "Δεν μπορείς να δημιουργήσεις κατηγορίες εξόδων στο δωρεάν πρόγραμμα. Χρειάζεσαι Premium.",
+    "In-app purchases aren't available yet.": "Οι αγορές μέσα στην εφαρμογή δεν είναι ακόμη διαθέσιμες.",
+    "Google Play couldn't find this purchase.": "Το Google Play δεν βρήκε αυτήν την αγορά.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Αυτό το πρόγραμμα αγοράστηκε για άλλον λογαριασμό. Συνδέσου σε εκείνον για να το χρησιμοποιήσεις.",
     "Plan not found.": "Το πρόγραμμα δεν βρέθηκε.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Το αναγνωριστικό προϊόντος του Google Play μπορεί να έχει μόνο πεζά λατινικά γράμματα, αριθμούς, κάτω παύλες και τελείες, έως 40 χαρακτήρες.",
+    "This Google Play product ID is already used by {0}.": "Αυτό το αναγνωριστικό προϊόντος του Google Play χρησιμοποιείται ήδη από: {0}.",
     "Plan price can't be negative.": "Η τιμή του προγράμματος δεν μπορεί να είναι αρνητική.",
     "The sale price must be greater than 0 and lower than the regular price.": "Η τιμή προσφοράς πρέπει να είναι μεγαλύτερη από 0 και μικρότερη από την κανονική.",
     "Plan duration must be at least 1 day.": "Η διάρκεια του προγράμματος πρέπει να είναι τουλάχιστον 1 ημέρα.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "Αυτό το πρόγραμμα έχει αγοραστεί και δεν διαγράφεται. Απενεργοποίησέ το για να σταματήσει η πώλησή του.",
     "Paid plans are coming soon and aren't available yet.": "Τα προγράμματα επί πληρωμή έρχονται σύντομα και δεν είναι ακόμη διαθέσιμα.",
     "Subscription not found.": "Η συνδρομή δεν βρέθηκε.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Αυτό το πρόγραμμα αγοράστηκε μέσω του Google Play. Ακύρωσέ το στο Google Play.",
     "Deleted account": "Διαγραμμένος λογαριασμός",
     "Each transaction can have at most {0} photos.": "Κάθε συναλλαγή μπορεί να έχει έως {0} φωτογραφίες.",
     "Photo not found.": "Η φωτογραφία δεν βρέθηκε.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} ώρες",
     "{0} minutes": "{0} λεπτά",
     "No exchange rate found for {0}.": "Δεν βρέθηκε ισοτιμία για {0}.",
-    "Couldn't get exchange rates right now. Please try again.": "Δεν ήταν δυνατή η λήψη ισοτιμιών αυτή τη στιγμή. Δοκίμασε ξανά."
+    "Couldn't get exchange rates right now. Please try again.": "Δεν ήταν δυνατή η λήψη ισοτιμιών αυτή τη στιγμή. Δοκίμασε ξανά.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Ο έλεγχος στο Google Play απέτυχε. Αν έχεις ήδη πληρώσει, το πρόγραμμα θα ενεργοποιηθεί όταν αποκατασταθεί η σύνδεση."
   }
 }

@@ -50,4 +50,8 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
   Future<void> cancelSubscription() async {
     await _remoteDataSource.cancelSubscription();
   }
+
+  @override
+  Future<Subscription?> registerGooglePlay(String purchaseToken) =>
+      _remoteDataSource.registerGooglePlay(purchaseToken);
 }

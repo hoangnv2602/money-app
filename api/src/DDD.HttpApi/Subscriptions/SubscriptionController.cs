@@ -12,11 +12,16 @@ public class SubscriptionController : BaseApiController
 {
     private readonly ISubscriptionService _subscriptionService;
     private readonly IPlanLimitService _planLimits;
+    private readonly IStorePurchaseService _storePurchases;
 
-    public SubscriptionController(ISubscriptionService subscriptionService, IPlanLimitService planLimits)
+    public SubscriptionController(
+        ISubscriptionService subscriptionService,
+        IPlanLimitService planLimits,
+        IStorePurchaseService storePurchases)
     {
         _subscriptionService = subscriptionService;
         _planLimits = planLimits;
+        _storePurchases = storePurchases;
     }
 
     [HttpGet("plans")]
@@ -118,6 +123,18 @@ public class SubscriptionController : BaseApiController
     public async Task<ActionResult<SubscriptionDto>> Subscribe([FromBody] SubscribeRequest request)
     {
         return Ok(await _subscriptionService.SubscribeAsync(CurrentCustomerId, request));
+    }
+
+    /// <summary>
+    /// Mở gói theo một lần mua trên Google Play, cũng dùng để khôi phục gói đã mua. Trả 204 khi lần mua chưa
+    /// dùng được, ví dụ Google còn chờ khách trả tiền.
+    /// </summary>
+    [HttpPost("google-play")]
+    public async Task<ActionResult<SubscriptionDto>> RegisterGooglePlay([FromBody] GooglePlayPurchaseRequest request)
+    {
+        var subscription = await _storePurchases.RegisterGooglePlayAsync(CurrentCustomerId, request);
+        if (subscription == null) return NoContent();
+        return Ok(subscription);
     }
 
     /// <summary>Huỷ gói đang dùng của chính mình trong một loại gói (mặc định "App").</summary>

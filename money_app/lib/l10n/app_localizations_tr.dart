@@ -3698,4 +3698,47 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Premium plan';
+
+  @override
+  String get purchaseFailed =>
+      'Satın alma tamamlanamadı. Sizden ücret alınmadıysa lütfen tekrar deneyin.';
+
+  @override
+  String get purchasePending =>
+      'Google Play ödemenizi bekliyor. Ödeme tamamlanınca planınız açılacak.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'Sunucuya ulaşılamıyor. Ödeme yaptıysanız yeniden çevrimiçi olduğunuzda planınız açılacak.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'Bu Google hesabıyla satın alınmış bir plan bulunamadı.';
+
+  @override
+  String get subscribePlan => 'Abone ol';
+
+  @override
+  String pricePerMonth(String price) {
+    return 'Ayda $price';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return 'Yılda $price';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'Planınız siz iptal edene kadar Google Play üzerinden otomatik yenilenir. Google Play\'de istediğiniz zaman iptal edebilirsiniz.';
+
+  @override
+  String get restorePurchase => 'Satın alımı geri yükle';
+
+  @override
+  String get manageInGooglePlay => 'Planı Google Play\'de yönet';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'Hesabınızı silmek Google Play planınızı iptal etmez. Yeniden ücret alınmaması için önce oradan iptal edin.';
 }

@@ -158,7 +158,12 @@
     "Custom": "직접 설정",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "무료 요금제에서는 지갑을 {0}개까지 만들 수 있습니다. 더 만들려면 Premium이 필요합니다.",
     "You can't create expense categories on the free plan. You need Premium.": "무료 요금제에서는 지출 카테고리를 만들 수 없습니다. Premium이 필요합니다.",
+    "In-app purchases aren't available yet.": "아직 앱에서 구매할 수 없습니다.",
+    "Google Play couldn't find this purchase.": "Google Play에서 이 구매 내역을 찾을 수 없습니다.",
+    "This plan was bought for another account. Sign in to that account to use it.": "이 요금제는 다른 계정으로 구매되었습니다. 사용하려면 해당 계정으로 로그인하세요.",
     "Plan not found.": "요금제를 찾을 수 없습니다.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Google Play 제품 ID에는 영문 소문자, 숫자, 밑줄, 마침표만 사용할 수 있으며 최대 40자입니다.",
+    "This Google Play product ID is already used by {0}.": "이 Google Play 제품 ID는 이미 {0}에서 사용 중입니다.",
     "Plan price can't be negative.": "요금제 가격은 음수일 수 없습니다.",
     "The sale price must be greater than 0 and lower than the regular price.": "할인 가격은 0보다 크고 정상 가격보다 낮아야 합니다.",
     "Plan duration must be at least 1 day.": "요금제 기간은 1일 이상이어야 합니다.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "이미 구매된 요금제라 삭제할 수 없습니다. 판매를 중지하려면 끄세요.",
     "Paid plans are coming soon and aren't available yet.": "유료 요금제는 곧 출시되며 아직 사용할 수 없습니다.",
     "Subscription not found.": "구독을 찾을 수 없습니다.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "이 요금제는 Google Play에서 구매되었습니다. Google Play에서 취소하세요.",
     "Deleted account": "삭제된 계정",
     "Each transaction can have at most {0} photos.": "거래마다 사진은 최대 {0}장까지 넣을 수 있습니다.",
     "Photo not found.": "사진을 찾을 수 없습니다.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0}시간",
     "{0} minutes": "{0}분",
     "No exchange rate found for {0}.": "{0} 환율을 찾을 수 없습니다.",
-    "Couldn't get exchange rates right now. Please try again.": "지금은 환율을 가져올 수 없습니다. 다시 시도하세요."
+    "Couldn't get exchange rates right now. Please try again.": "지금은 환율을 가져올 수 없습니다. 다시 시도하세요.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Google Play에서 확인하지 못했습니다. 이미 결제했다면 연결이 복구될 때 요금제가 활성화됩니다."
   }
 }

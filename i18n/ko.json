@@ -1791,6 +1791,24 @@
     "Selling items": "물건 판매",
     "Investment income": "투자 수입",
     "Devices": "기기",
-    "Upgrade to Premium": "Premium으로 업그레이드"
+    "Upgrade to Premium": "Premium으로 업그레이드",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "구매를 완료하지 못했습니다. 결제되지 않았다면 다시 시도해 주세요.",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "Google Play에서 결제를 기다리고 있습니다. 결제가 완료되면 요금제가 활성화됩니다.",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "서버에 연결할 수 없습니다. 이미 결제했다면 다시 온라인 상태가 될 때 요금제가 활성화됩니다.",
+    "No purchased plan was found for this Google account.": "이 Google 계정으로 구매한 요금제를 찾을 수 없습니다.",
+    "Subscribe": "구독하기",
+    "{0} per month": "월 {0}",
+    "{0} per year": "연 {0}",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "요금제는 취소할 때까지 Google Play를 통해 자동으로 갱신됩니다. Google Play에서 언제든지 취소할 수 있습니다.",
+    "Restore purchase": "구매 복원",
+    "Manage plan in Google Play": "Google Play에서 요금제 관리",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "계정을 삭제해도 Google Play 요금제는 취소되지 않습니다. 다시 결제되지 않도록 먼저 Google Play에서 취소하세요.",
+    "In-app purchases aren't available yet.": "아직 앱에서 구매할 수 없습니다.",
+    "Google Play couldn't find this purchase.": "Google Play에서 이 구매 내역을 찾을 수 없습니다.",
+    "This plan was bought for another account. Sign in to that account to use it.": "이 요금제는 다른 계정으로 구매되었습니다. 사용하려면 해당 계정으로 로그인하세요.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Google Play 제품 ID에는 영문 소문자, 숫자, 밑줄, 마침표만 사용할 수 있으며 최대 40자입니다.",
+    "This Google Play product ID is already used by {0}.": "이 Google Play 제품 ID는 이미 {0}에서 사용 중입니다.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "이 요금제는 Google Play에서 구매되었습니다. Google Play에서 취소하세요.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Google Play에서 확인하지 못했습니다. 이미 결제했다면 연결이 복구될 때 요금제가 활성화됩니다."
   }
 }

@@ -3734,4 +3734,47 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Offre Premium';
+
+  @override
+  String get purchaseFailed =>
+      'L’achat n’a pas pu aboutir. Si vous n’avez pas été débité, veuillez réessayer.';
+
+  @override
+  String get purchasePending =>
+      'Google Play attend votre paiement. Votre offre sera activée dès qu’il sera effectué.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'Le serveur est injoignable. Si vous avez déjà payé, votre offre sera activée dès que vous serez de nouveau en ligne.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'Aucune offre achetée n’a été trouvée pour ce compte Google.';
+
+  @override
+  String get subscribePlan => 'S’abonner';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price par mois';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price par an';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'Votre offre se renouvelle automatiquement via Google Play jusqu’à sa résiliation. Vous pouvez la résilier à tout moment dans Google Play.';
+
+  @override
+  String get restorePurchase => 'Restaurer l’achat';
+
+  @override
+  String get manageInGooglePlay => 'Gérer l’offre dans Google Play';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'Supprimer votre compte ne résilie pas votre offre Google Play. Résiliez-la d’abord là-bas pour ne plus être débité.';
 }

@@ -1000,5 +1000,16 @@
   "perkCategories": "Skapa egna utgiftskategorier",
   "perkAi": "Kvittoskanning och AI-assistent",
   "upgradeToPremium": "Uppgradera till Premium",
-  "premiumPlan": "Premium-abonnemang"
+  "premiumPlan": "Premium-abonnemang",
+  "purchaseFailed": "Köpet kunde inte slutföras. Om du inte har debiterats kan du försöka igen.",
+  "purchasePending": "Google Play väntar på din betalning. Ditt abonnemang aktiveras när den har gått igenom.",
+  "purchaseNotConfirmed": "Det går inte att nå servern. Om du redan har betalat aktiveras ditt abonnemang när du är online igen.",
+  "noPurchaseToRestore": "Inget köpt abonnemang hittades för det här Google-kontot.",
+  "subscribePlan": "Prenumerera",
+  "pricePerMonth": "{price} per månad",
+  "pricePerYear": "{price} per år",
+  "planAutoRenews": "Abonnemanget förnyas automatiskt via Google Play tills du säger upp det. Du kan säga upp det när som helst i Google Play.",
+  "restorePurchase": "Återställ köp",
+  "manageInGooglePlay": "Hantera abonnemang i Google Play",
+  "deleteAccountKeepsPlan": "Ditt abonnemang i Google Play sägs inte upp när du raderar kontot. Säg upp det där först så att du inte debiteras igen."
 }

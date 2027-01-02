@@ -1000,5 +1000,16 @@
   "perkCategories": "自分の支出カテゴリを作成",
   "perkAi": "レシートの読み取りとAIアシスタント",
   "upgradeToPremium": "Premiumにアップグレード",
-  "premiumPlan": "Premiumプラン"
+  "premiumPlan": "Premiumプラン",
+  "purchaseFailed": "購入を完了できませんでした。請求されていない場合は、もう一度お試しください。",
+  "purchasePending": "Google Playでお支払いの完了を待っています。完了するとプランが有効になります。",
+  "purchaseNotConfirmed": "サーバーに接続できません。お支払い済みの場合は、オンラインに戻るとプランが有効になります。",
+  "noPurchaseToRestore": "このGoogleアカウントで購入したプランは見つかりませんでした。",
+  "subscribePlan": "登録する",
+  "pricePerMonth": "月額 {price}",
+  "pricePerYear": "年額 {price}",
+  "planAutoRenews": "プランは解約するまでGoogle Playで自動更新されます。Google Playでいつでも解約できます。",
+  "restorePurchase": "購入を復元",
+  "manageInGooglePlay": "Google Playでプランを管理",
+  "deleteAccountKeepsPlan": "アカウントを削除してもGoogle Playのプランは解約されません。今後請求されないよう、先にGoogle Playで解約してください。"
 }

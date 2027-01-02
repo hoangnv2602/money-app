@@ -158,7 +158,12 @@
     "Custom": "Інший",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "Максимум гаманців у безкоштовному тарифі: {0}. Щоб створити більше, потрібен Premium.",
     "You can't create expense categories on the free plan. You need Premium.": "У безкоштовному тарифі не можна створювати категорії витрат. Потрібен Premium.",
+    "In-app purchases aren't available yet.": "Покупки в застосунку поки недоступні.",
+    "Google Play couldn't find this purchase.": "Google Play не знайшов цю покупку.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Цей тариф придбано для іншого облікового запису. Увійдіть у нього, щоб користуватися тарифом.",
     "Plan not found.": "Тариф не знайдено.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Ідентифікатор продукту Google Play може містити лише малі латинські літери, цифри, підкреслення та крапки, не більше 40 символів.",
+    "This Google Play product ID is already used by {0}.": "Цей ідентифікатор продукту Google Play уже використовується: {0}.",
     "Plan price can't be negative.": "Ціна тарифу не може бути від’ємною.",
     "The sale price must be greater than 0 and lower than the regular price.": "Ціна зі знижкою має бути більшою за 0 і нижчою за звичайну.",
     "Plan duration must be at least 1 day.": "Термін тарифу має бути щонайменше 1 день.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "Цей тариф уже купували, видалити його не можна. Вимкніть його, щоб припинити продаж.",
     "Paid plans are coming soon and aren't available yet.": "Платні тарифи скоро з’являться, поки вони недоступні.",
     "Subscription not found.": "Підписку не знайдено.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Цей тариф придбано через Google Play. Скасуйте його в Google Play.",
     "Deleted account": "Видалений акаунт",
     "Each transaction can have at most {0} photos.": "Максимум фото в одній операції: {0}.",
     "Photo not found.": "Фото не знайдено.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} год",
     "{0} minutes": "{0} хв",
     "No exchange rate found for {0}.": "Курс обміну для {0} не знайдено.",
-    "Couldn't get exchange rates right now. Please try again.": "Зараз не вдалося отримати курси обміну. Спробуйте ще раз."
+    "Couldn't get exchange rates right now. Please try again.": "Зараз не вдалося отримати курси обміну. Спробуйте ще раз.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Не вдалося перевірити покупку в Google Play. Якщо ви вже заплатили, тариф увімкнеться, коли зв’язок відновиться."
   }
 }

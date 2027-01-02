@@ -1791,6 +1791,24 @@
     "Selling items": "Продажба на вещи",
     "Investment income": "Доход от инвестиции",
     "Devices": "Устройства",
-    "Upgrade to Premium": "Надграждане до Premium"
+    "Upgrade to Premium": "Надграждане до Premium",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "Покупката не беше завършена. Ако не сте таксувани, опитайте отново.",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "Google Play изчаква плащането ви. Планът ще се активира, след като то премине.",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "Няма връзка със сървъра. Ако вече сте платили, планът ще се активира, когато отново сте онлайн.",
+    "No purchased plan was found for this Google account.": "Не е намерен закупен план за този профил в Google.",
+    "Subscribe": "Абониране",
+    "{0} per month": "{0} на месец",
+    "{0} per year": "{0} на година",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "Планът се подновява автоматично чрез Google Play, докато не го откажете. Можете да го откажете по всяко време в Google Play.",
+    "Restore purchase": "Възстановяване на покупка",
+    "Manage plan in Google Play": "Управление на плана в Google Play",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "Изтриването на профила не отказва плана ви в Google Play. Първо го откажете там, за да не бъдете таксувани отново.",
+    "In-app purchases aren't available yet.": "Покупките в приложението още не са налични.",
+    "Google Play couldn't find this purchase.": "Google Play не откри тази покупка.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Този план е купен за друг профил. Влезте в него, за да го използвате.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Идентификаторът на продукт в Google Play може да съдържа само малки латински букви, цифри, долни черти и точки, до 40 знака.",
+    "This Google Play product ID is already used by {0}.": "Този идентификатор на продукт в Google Play вече се използва от {0}.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Този план е купен чрез Google Play. Откажете го в Google Play.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Неуспешна проверка в Google Play. Ако вече сте платили, планът ще се активира, когато връзката се възстанови."
   }
 }

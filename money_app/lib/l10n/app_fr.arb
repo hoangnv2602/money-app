@@ -1000,5 +1000,16 @@
   "perkCategories": "Créez vos propres catégories de dépenses",
   "perkAi": "Numérisation de reçus et assistant IA",
   "upgradeToPremium": "Passer à Premium",
-  "premiumPlan": "Offre Premium"
+  "premiumPlan": "Offre Premium",
+  "purchaseFailed": "L’achat n’a pas pu aboutir. Si vous n’avez pas été débité, veuillez réessayer.",
+  "purchasePending": "Google Play attend votre paiement. Votre offre sera activée dès qu’il sera effectué.",
+  "purchaseNotConfirmed": "Le serveur est injoignable. Si vous avez déjà payé, votre offre sera activée dès que vous serez de nouveau en ligne.",
+  "noPurchaseToRestore": "Aucune offre achetée n’a été trouvée pour ce compte Google.",
+  "subscribePlan": "S’abonner",
+  "pricePerMonth": "{price} par mois",
+  "pricePerYear": "{price} par an",
+  "planAutoRenews": "Votre offre se renouvelle automatiquement via Google Play jusqu’à sa résiliation. Vous pouvez la résilier à tout moment dans Google Play.",
+  "restorePurchase": "Restaurer l’achat",
+  "manageInGooglePlay": "Gérer l’offre dans Google Play",
+  "deleteAccountKeepsPlan": "Supprimer votre compte ne résilie pas votre offre Google Play. Résiliez-la d’abord là-bas pour ne plus être débité."
 }

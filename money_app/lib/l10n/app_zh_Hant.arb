@@ -1000,5 +1000,16 @@
   "perkCategories": "建立自己的支出類別",
   "perkAi": "收據掃描和 AI 助理",
   "upgradeToPremium": "升級到 Premium",
-  "premiumPlan": "Premium 方案"
+  "premiumPlan": "Premium 方案",
+  "purchaseFailed": "無法完成購買。如果您尚未被扣款，請再試一次。",
+  "purchasePending": "Google Play 正在等待您付款。付款完成後，方案就會啟用。",
+  "purchaseNotConfirmed": "無法連線到伺服器。如果您已付款，恢復連線後方案就會啟用。",
+  "noPurchaseToRestore": "找不到以此 Google 帳號購買的方案。",
+  "subscribePlan": "訂閱",
+  "pricePerMonth": "每月 {price}",
+  "pricePerYear": "每年 {price}",
+  "planAutoRenews": "方案會透過 Google Play 自動續訂，直到您取消為止。您可以隨時在 Google Play 取消。",
+  "restorePurchase": "恢復購買",
+  "manageInGooglePlay": "在 Google Play 管理方案",
+  "deleteAccountKeepsPlan": "刪除帳號不會取消您在 Google Play 的方案。請先在那裡取消，以免再次扣款。"
 }

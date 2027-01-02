@@ -1000,5 +1000,16 @@
   "perkCategories": "Власні категорії витрат",
   "perkAi": "Сканування чеків і ШІ-помічник",
   "upgradeToPremium": "Перейти на Premium",
-  "premiumPlan": "Тариф Premium"
+  "premiumPlan": "Тариф Premium",
+  "purchaseFailed": "Не вдалося завершити покупку. Якщо кошти не списано, спробуйте ще раз.",
+  "purchasePending": "Google Play очікує на оплату. Тариф увімкнеться, щойно вона пройде.",
+  "purchaseNotConfirmed": "Немає зв’язку із сервером. Якщо ви вже заплатили, тариф увімкнеться, коли з’явиться інтернет.",
+  "noPurchaseToRestore": "Для цього облікового запису Google не знайдено придбаних тарифів.",
+  "subscribePlan": "Підписатися",
+  "pricePerMonth": "{price} на місяць",
+  "pricePerYear": "{price} на рік",
+  "planAutoRenews": "Тариф автоматично поновлюється через Google Play, доки ви його не скасуєте. Скасувати можна будь-коли в Google Play.",
+  "restorePurchase": "Відновити покупку",
+  "manageInGooglePlay": "Керувати тарифом у Google Play",
+  "deleteAccountKeepsPlan": "Видалення облікового запису не скасовує тариф у Google Play. Спершу скасуйте його там, щоб кошти більше не списувалися."
 }

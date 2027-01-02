@@ -3730,4 +3730,47 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Premium-Tarif';
+
+  @override
+  String get purchaseFailed =>
+      'Der Kauf konnte nicht abgeschlossen werden. Wenn dir nichts berechnet wurde, versuche es noch einmal.';
+
+  @override
+  String get purchasePending =>
+      'Google Play wartet auf deine Zahlung. Dein Tarif wird aktiviert, sobald sie eingegangen ist.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'Der Server ist nicht erreichbar. Wenn du schon bezahlt hast, wird dein Tarif aktiviert, sobald du wieder online bist.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'Für dieses Google-Konto wurde kein gekaufter Tarif gefunden.';
+
+  @override
+  String get subscribePlan => 'Abonnieren';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price pro Monat';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price pro Jahr';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'Dein Tarif verlängert sich über Google Play automatisch, bis du kündigst. Du kannst jederzeit in Google Play kündigen.';
+
+  @override
+  String get restorePurchase => 'Kauf wiederherstellen';
+
+  @override
+  String get manageInGooglePlay => 'Tarif in Google Play verwalten';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'Wenn du dein Konto löschst, wird dein Tarif bei Google Play nicht gekündigt. Kündige ihn zuerst dort, damit dir nichts mehr berechnet wird.';
 }

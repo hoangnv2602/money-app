@@ -158,7 +158,12 @@
     "Custom": "Aangepast",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "Met het gratis abonnement kun je maximaal {0} portemonnees hebben. Voor meer heb je Premium nodig.",
     "You can't create expense categories on the free plan. You need Premium.": "Met het gratis abonnement kun je geen uitgavencategorieën maken. Daarvoor heb je Premium nodig.",
+    "In-app purchases aren't available yet.": "Aankopen in de app zijn nog niet beschikbaar.",
+    "Google Play couldn't find this purchase.": "Google Play kan deze aankoop niet vinden.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Dit abonnement is gekocht voor een ander account. Log in op dat account om het te gebruiken.",
     "Plan not found.": "Abonnement niet gevonden.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Een product-ID van Google Play mag alleen kleine letters, cijfers, onderstrepingstekens en punten bevatten, maximaal 40 tekens.",
+    "This Google Play product ID is already used by {0}.": "Deze product-ID van Google Play wordt al gebruikt door {0}.",
     "Plan price can't be negative.": "De prijs van het abonnement mag niet negatief zijn.",
     "The sale price must be greater than 0 and lower than the regular price.": "De actieprijs moet groter zijn dan 0 en lager dan de normale prijs.",
     "Plan duration must be at least 1 day.": "De looptijd van het abonnement moet minstens 1 dag zijn.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "Dit abonnement is al gekocht en kan niet worden verwijderd. Zet het uit om de verkoop te stoppen.",
     "Paid plans are coming soon and aren't available yet.": "Betaalde abonnementen komen binnenkort en zijn nog niet beschikbaar.",
     "Subscription not found.": "Lopend abonnement niet gevonden.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Dit abonnement is gekocht via Google Play. Zeg het op in Google Play.",
     "Deleted account": "Verwijderd account",
     "Each transaction can have at most {0} photos.": "Elke transactie kan maximaal {0} foto's hebben.",
     "Photo not found.": "Foto niet gevonden.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} uur",
     "{0} minutes": "{0} minuten",
     "No exchange rate found for {0}.": "Geen wisselkoers gevonden voor {0}.",
-    "Couldn't get exchange rates right now. Please try again.": "Wisselkoersen kunnen nu niet worden opgehaald. Probeer het opnieuw."
+    "Couldn't get exchange rates right now. Please try again.": "Wisselkoersen kunnen nu niet worden opgehaald. Probeer het opnieuw.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Controleren bij Google Play is niet gelukt. Als je al hebt betaald, wordt je abonnement actief zodra de verbinding is hersteld."
   }
 }

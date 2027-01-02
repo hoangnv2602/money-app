@@ -21,6 +21,23 @@ Google bắt tài khoản cá nhân mới phải có 12 người thử liên t�
 
 Nút đăng nhập Google đang ẩn trên iPhone: muốn bật thì phải thêm Sign in with Apple (quy định 4.8).
 
+## Bán gói trong app Android
+
+Code đã xong, chưa thử được lần mua thật nào vì cần tài khoản Play Console. Chưa làm đủ các bước dưới đây thì app vẫn hiện "Sắp ra mắt".
+
+1. Play Console: tạo app với mã `com.supperapp.money_app`, khai tài khoản nhận tiền, tải bản build đã ký lên kênh thử nội bộ. Google chỉ cho tạo gói khi
+   đã có bản build chứa quyền thanh toán.
+2. Tạo hai gói đăng ký (Subscriptions), ví dụ `premium_monthly` và `premium_yearly`. Mỗi gói **một** base plan tự gia hạn, đúng một tháng và một năm, rồi kích hoạt.
+   Khuyến mãi dùng thử chưa hỗ trợ: app chỉ hiện và bán giá gốc.
+3. Google Cloud: bật "Google Play Android Developer API", tạo service account và tải khoá JSON. Vào Play Console, mục Users and permissions, mời email của
+   service account với quyền xem dữ liệu tài chính và quản lý đơn hàng, gói đăng ký.
+4. Dán nội dung file JSON vào `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` ở `deploy/.env` (chạy ở máy thì là `GooglePlay__ServiceAccountJson`) rồi khởi động lại API. Không đưa file này vào repo.
+5. Trang quản trị, mục Gói đăng ký: điền mã gói ở bước 2 vào ô "Mã gói trên Google Play".
+6. Play Console, mục License testing: thêm email Google của người thử. Người này mua không mất tiền và gói gia hạn rất nhanh. Cài app **từ kênh thử nội bộ**, mua,
+   thử huỷ, thử khôi phục trên máy khác.
+
+Giá trong app lấy từ Google Play theo nước của người mua, không theo giá ở trang quản trị. Hoàn tiền làm trong Play Console, chọn thu hồi gói thì app tự về miễn phí.
+
 ## Nội dung trang app
 
 **Tên:** Chi Gọn
@@ -93,7 +110,8 @@ người dùng tự bật, app chỉ đọc tin của ngân hàng ngay trên má
 
 ## Ghi chú cho người duyệt
 
-> Personal expense tracker. The app only keeps records: it doesn't hold, move or lend money, and it isn't connected to any payment.
+> Personal expense tracker. The app only keeps records: it doesn't hold, move or lend money.
+> The only payment is the optional Premium plan, sold through Google Play billing on Android. The iPhone version sells nothing yet.
 > Sign in with the demo account provided; it already has sample data. New accounts need a 6-digit code sent by email.
 > Account deletion: Account tab > Manage account > Delete account.
 

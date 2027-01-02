@@ -1000,5 +1000,16 @@
   "perkCategories": "Saját kiadási kategóriák létrehozása",
   "perkAi": "Nyugtaszkennelés és AI-asszisztens",
   "upgradeToPremium": "Váltás Premiumra",
-  "premiumPlan": "Premium csomag"
+  "premiumPlan": "Premium csomag",
+  "purchaseFailed": "A vásárlást nem sikerült befejezni. Ha nem terheltek meg, próbáld újra.",
+  "purchasePending": "A Google Play a fizetésedre vár. A csomagod aktiválódik, amint megérkezik.",
+  "purchaseNotConfirmed": "A szerver nem érhető el. Ha már fizettél, a csomagod aktiválódik, amint újra online leszel.",
+  "noPurchaseToRestore": "Ehhez a Google-fiókhoz nem találtunk megvásárolt csomagot.",
+  "subscribePlan": "Előfizetés",
+  "pricePerMonth": "{price} havonta",
+  "pricePerYear": "{price} évente",
+  "planAutoRenews": "A csomag a Google Playen keresztül automatikusan megújul, amíg le nem mondod. A Google Playen bármikor lemondhatod.",
+  "restorePurchase": "Vásárlás visszaállítása",
+  "manageInGooglePlay": "Csomag kezelése a Google Playen",
+  "deleteAccountKeepsPlan": "A fiók törlése nem mondja le a Google Play-csomagodat. Előbb ott mondd le, hogy ne terheljenek meg újra."
 }

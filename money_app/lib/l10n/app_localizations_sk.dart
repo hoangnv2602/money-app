@@ -3778,4 +3778,47 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Plán Premium';
+
+  @override
+  String get purchaseFailed =>
+      'Nákup sa nepodarilo dokončiť. Ak vám nebola strhnutá platba, skúste to znova.';
+
+  @override
+  String get purchasePending =>
+      'Google Play čaká na vašu platbu. Plán sa aktivuje, keď prebehne.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'Server nie je dostupný. Ak ste už zaplatili, plán sa aktivuje, keď budete znova online.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'Pre tento účet Google sa nenašiel žiadny zakúpený plán.';
+
+  @override
+  String get subscribePlan => 'Predplatiť';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price mesačne';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price ročne';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'Plán sa cez Google Play obnovuje automaticky, kým ho nezrušíte. Zrušiť ho môžete kedykoľvek v Google Play.';
+
+  @override
+  String get restorePurchase => 'Obnoviť nákup';
+
+  @override
+  String get manageInGooglePlay => 'Spravovať plán v Google Play';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'Odstránením účtu sa plán v Google Play nezruší. Najprv ho zrušte tam, aby vám nebola znova strhnutá platba.';
 }

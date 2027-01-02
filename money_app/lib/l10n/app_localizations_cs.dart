@@ -3775,4 +3775,47 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Tarif Premium';
+
+  @override
+  String get purchaseFailed =>
+      'Nákup se nepodařilo dokončit. Pokud vám nebyla stržena platba, zkuste to znovu.';
+
+  @override
+  String get purchasePending =>
+      'Google Play čeká na vaši platbu. Tarif se aktivuje, jakmile proběhne.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'Nelze se spojit se serverem. Pokud jste už zaplatili, tarif se aktivuje, až budete znovu online.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'Pro tento účet Google nebyl nalezen žádný zakoupený tarif.';
+
+  @override
+  String get subscribePlan => 'Předplatit';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price měsíčně';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price ročně';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'Tarif se přes Google Play obnovuje automaticky, dokud ho nezrušíte. Zrušit ho můžete kdykoli v Google Play.';
+
+  @override
+  String get restorePurchase => 'Obnovit nákup';
+
+  @override
+  String get manageInGooglePlay => 'Spravovat tarif v Google Play';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'Smazáním účtu se tarif v Google Play nezruší. Nejdřív ho zrušte tam, aby vám nebyla znovu stržena platba.';
 }

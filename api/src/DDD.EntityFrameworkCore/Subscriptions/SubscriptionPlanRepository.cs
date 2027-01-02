@@ -37,6 +37,9 @@ public class SubscriptionPlanRepository : ISubscriptionPlanRepository
         return await query.OrderBy(sp => sp.SortOrder).ToListAsync();
     }
 
+    public Task<SubscriptionPlan?> GetByGooglePlayProductIdAsync(string productId) =>
+        _context.SubscriptionPlans.FirstOrDefaultAsync(sp => sp.GooglePlayProductId == productId);
+
     public async Task<SubscriptionPlan> AddAsync(SubscriptionPlan plan)
     {
         _context.SubscriptionPlans.Add(plan);

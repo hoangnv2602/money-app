@@ -3718,4 +3718,47 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Piano Premium';
+
+  @override
+  String get purchaseFailed =>
+      'Non è stato possibile completare l\'acquisto. Se non ti è stato addebitato nulla, riprova.';
+
+  @override
+  String get purchasePending =>
+      'Google Play è in attesa del pagamento. Il piano si attiverà appena sarà completato.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'Impossibile raggiungere il server. Se hai già pagato, il piano si attiverà quando tornerai online.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'Nessun piano acquistato trovato per questo account Google.';
+
+  @override
+  String get subscribePlan => 'Abbonati';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price al mese';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price all\'anno';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'Il piano si rinnova automaticamente tramite Google Play finché non lo annulli. Puoi annullarlo in qualsiasi momento su Google Play.';
+
+  @override
+  String get restorePurchase => 'Ripristina acquisto';
+
+  @override
+  String get manageInGooglePlay => 'Gestisci il piano su Google Play';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'Eliminare l\'account non annulla il piano su Google Play. Annullalo prima lì per non ricevere altri addebiti.';
 }

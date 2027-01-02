@@ -1791,6 +1791,24 @@
     "Selling items": "Holmik eladása",
     "Investment income": "Befektetési bevétel",
     "Devices": "Eszközök",
-    "Upgrade to Premium": "Váltás Premiumra"
+    "Upgrade to Premium": "Váltás Premiumra",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "A vásárlást nem sikerült befejezni. Ha nem terheltek meg, próbáld újra.",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "A Google Play a fizetésedre vár. A csomagod aktiválódik, amint megérkezik.",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "A szerver nem érhető el. Ha már fizettél, a csomagod aktiválódik, amint újra online leszel.",
+    "No purchased plan was found for this Google account.": "Ehhez a Google-fiókhoz nem találtunk megvásárolt csomagot.",
+    "Subscribe": "Előfizetés",
+    "{0} per month": "{0} havonta",
+    "{0} per year": "{0} évente",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "A csomag a Google Playen keresztül automatikusan megújul, amíg le nem mondod. A Google Playen bármikor lemondhatod.",
+    "Restore purchase": "Vásárlás visszaállítása",
+    "Manage plan in Google Play": "Csomag kezelése a Google Playen",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "A fiók törlése nem mondja le a Google Play-csomagodat. Előbb ott mondd le, hogy ne terheljenek meg újra.",
+    "In-app purchases aren't available yet.": "Az alkalmazáson belüli vásárlás még nem érhető el.",
+    "Google Play couldn't find this purchase.": "A Google Play nem találja ezt a vásárlást.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Ezt a csomagot egy másik fiókhoz vásárolták. A használatához jelentkezz be abba a fiókba.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "A Google Play-termékazonosító csak ékezet nélküli kisbetűt, számot, aláhúzást és pontot tartalmazhat, legfeljebb 40 karaktert.",
+    "This Google Play product ID is already used by {0}.": "Ezt a Google Play-termékazonosítót már használja: {0}.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Ezt a csomagot a Google Playen keresztül vásárolták. A Google Playen mondd le.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "A Google Play ellenőrzése nem sikerült. Ha már fizettél, a csomagod aktiválódik, amint helyreáll a kapcsolat."
   }
 }

@@ -3714,4 +3714,47 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Premium csomag';
+
+  @override
+  String get purchaseFailed =>
+      'A vásárlást nem sikerült befejezni. Ha nem terheltek meg, próbáld újra.';
+
+  @override
+  String get purchasePending =>
+      'A Google Play a fizetésedre vár. A csomagod aktiválódik, amint megérkezik.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'A szerver nem érhető el. Ha már fizettél, a csomagod aktiválódik, amint újra online leszel.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'Ehhez a Google-fiókhoz nem találtunk megvásárolt csomagot.';
+
+  @override
+  String get subscribePlan => 'Előfizetés';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price havonta';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price évente';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'A csomag a Google Playen keresztül automatikusan megújul, amíg le nem mondod. A Google Playen bármikor lemondhatod.';
+
+  @override
+  String get restorePurchase => 'Vásárlás visszaállítása';
+
+  @override
+  String get manageInGooglePlay => 'Csomag kezelése a Google Playen';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'A fiók törlése nem mondja le a Google Play-csomagodat. Előbb ott mondd le, hogy ne terheljenek meg újra.';
 }

@@ -1791,6 +1791,24 @@
     "Selling items": "Venda d'articles",
     "Investment income": "Ingressos d'inversions",
     "Devices": "Dispositius",
-    "Upgrade to Premium": "Passa a Premium"
+    "Upgrade to Premium": "Passa a Premium",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "No s'ha pogut completar la compra. Si no se t'ha cobrat res, torna-ho a provar.",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "Google Play està esperant el pagament. El pla s'activarà quan es completi.",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "No es pot connectar amb el servidor. Si ja has pagat, el pla s'activarà quan tornis a tenir connexió.",
+    "No purchased plan was found for this Google account.": "No s'ha trobat cap pla comprat amb aquest compte de Google.",
+    "Subscribe": "Subscriu-t'hi",
+    "{0} per month": "{0} al mes",
+    "{0} per year": "{0} a l'any",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "El pla es renova automàticament a través de Google Play fins que el cancel·lis. El pots cancel·lar quan vulguis a Google Play.",
+    "Restore purchase": "Restaura la compra",
+    "Manage plan in Google Play": "Gestiona el pla a Google Play",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "Eliminar el compte no cancel·la el teu pla de Google Play. Cancel·la'l primer allà perquè no se't torni a cobrar.",
+    "In-app purchases aren't available yet.": "Les compres dins de l'aplicació encara no estan disponibles.",
+    "Google Play couldn't find this purchase.": "Google Play no ha trobat aquesta compra.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Aquest pla es va comprar per a un altre compte. Inicia-hi la sessió per fer-lo servir.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Un identificador de producte de Google Play només pot contenir minúscules, números, guions baixos i punts, fins a 40 caràcters.",
+    "This Google Play product ID is already used by {0}.": "{0} ja fa servir aquest identificador de producte de Google Play.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Aquest pla es va comprar a través de Google Play. Cancel·la'l a Google Play.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "No s'ha pogut comprovar amb Google Play. Si ja has pagat, el pla s'activarà quan es recuperi la connexió."
   }
 }

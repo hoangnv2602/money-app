@@ -1000,5 +1000,16 @@
   "perkCategories": "Crea le tue categorie di spesa",
   "perkAi": "Scansione scontrini e assistente IA",
   "upgradeToPremium": "Passa a Premium",
-  "premiumPlan": "Piano Premium"
+  "premiumPlan": "Piano Premium",
+  "purchaseFailed": "Non è stato possibile completare l'acquisto. Se non ti è stato addebitato nulla, riprova.",
+  "purchasePending": "Google Play è in attesa del pagamento. Il piano si attiverà appena sarà completato.",
+  "purchaseNotConfirmed": "Impossibile raggiungere il server. Se hai già pagato, il piano si attiverà quando tornerai online.",
+  "noPurchaseToRestore": "Nessun piano acquistato trovato per questo account Google.",
+  "subscribePlan": "Abbonati",
+  "pricePerMonth": "{price} al mese",
+  "pricePerYear": "{price} all'anno",
+  "planAutoRenews": "Il piano si rinnova automaticamente tramite Google Play finché non lo annulli. Puoi annullarlo in qualsiasi momento su Google Play.",
+  "restorePurchase": "Ripristina acquisto",
+  "manageInGooglePlay": "Gestisci il piano su Google Play",
+  "deleteAccountKeepsPlan": "Eliminare l'account non annulla il piano su Google Play. Annullalo prima lì per non ricevere altri addebiti."
 }

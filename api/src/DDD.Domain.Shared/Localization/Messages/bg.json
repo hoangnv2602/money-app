@@ -158,7 +158,12 @@
     "Custom": "По избор",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "Най-много портфейли с безплатния план: {0}. За повече ви трябва Premium.",
     "You can't create expense categories on the free plan. You need Premium.": "С безплатния план не можете да създавате категории за разходи. Нужен е Premium.",
+    "In-app purchases aren't available yet.": "Покупките в приложението още не са налични.",
+    "Google Play couldn't find this purchase.": "Google Play не откри тази покупка.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Този план е купен за друг профил. Влезте в него, за да го използвате.",
     "Plan not found.": "Планът не е намерен.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Идентификаторът на продукт в Google Play може да съдържа само малки латински букви, цифри, долни черти и точки, до 40 знака.",
+    "This Google Play product ID is already used by {0}.": "Този идентификатор на продукт в Google Play вече се използва от {0}.",
     "Plan price can't be negative.": "Цената на плана не може да е отрицателна.",
     "The sale price must be greater than 0 and lower than the regular price.": "Промоционалната цена трябва да е по-голяма от 0 и по-ниска от редовната.",
     "Plan duration must be at least 1 day.": "Срокът на плана трябва да е поне 1 ден.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "Този план вече е купуван и не може да се изтрие. Изключете го, за да спрете продажбата му.",
     "Paid plans are coming soon and aren't available yet.": "Платените планове идват скоро и още не са достъпни.",
     "Subscription not found.": "Абонаментът не е намерен.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Този план е купен чрез Google Play. Откажете го в Google Play.",
     "Deleted account": "Изтрит профил",
     "Each transaction can have at most {0} photos.": "Най-много снимки за транзакция: {0}.",
     "Photo not found.": "Снимката не е намерена.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} ч",
     "{0} minutes": "{0} мин",
     "No exchange rate found for {0}.": "Няма намерен валутен курс за {0}.",
-    "Couldn't get exchange rates right now. Please try again.": "Валутните курсове не можаха да се получат в момента. Опитайте отново."
+    "Couldn't get exchange rates right now. Please try again.": "Валутните курсове не можаха да се получат в момента. Опитайте отново.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Неуспешна проверка в Google Play. Ако вече сте платили, планът ще се активира, когато връзката се възстанови."
   }
 }

@@ -1000,5 +1000,16 @@
   "perkCategories": "יצירת קטגוריות הוצאה משלך",
   "perkAi": "סריקת קבלות ועוזר AI",
   "upgradeToPremium": "שדרוג ל-Premium",
-  "premiumPlan": "תוכנית Premium"
+  "premiumPlan": "תוכנית Premium",
+  "purchaseFailed": "לא הצלחנו להשלים את הרכישה. אם לא חויבת, אפשר לנסות שוב.",
+  "purchasePending": "Google Play ממתין לתשלום. התוכנית תיפתח ברגע שהוא יושלם.",
+  "purchaseNotConfirmed": "אין חיבור לשרת. אם כבר שילמת, התוכנית תיפתח כשהחיבור יחזור.",
+  "noPurchaseToRestore": "לא נמצאה תוכנית שנרכשה בחשבון Google הזה.",
+  "subscribePlan": "הרשמה למינוי",
+  "pricePerMonth": "{price} לחודש",
+  "pricePerYear": "{price} לשנה",
+  "planAutoRenews": "התוכנית מתחדשת אוטומטית דרך Google Play עד לביטול. אפשר לבטל בכל עת ב-Google Play.",
+  "restorePurchase": "שחזור רכישה",
+  "manageInGooglePlay": "ניהול התוכנית ב-Google Play",
+  "deleteAccountKeepsPlan": "מחיקת החשבון לא מבטלת את התוכנית ב-Google Play. יש לבטל אותה שם קודם כדי לא להיות מחויבים שוב."
 }

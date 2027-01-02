@@ -3724,4 +3724,47 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Pla Premium';
+
+  @override
+  String get purchaseFailed =>
+      'No s\'ha pogut completar la compra. Si no se t\'ha cobrat res, torna-ho a provar.';
+
+  @override
+  String get purchasePending =>
+      'Google Play està esperant el pagament. El pla s\'activarà quan es completi.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'No es pot connectar amb el servidor. Si ja has pagat, el pla s\'activarà quan tornis a tenir connexió.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'No s\'ha trobat cap pla comprat amb aquest compte de Google.';
+
+  @override
+  String get subscribePlan => 'Subscriu-t\'hi';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price al mes';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price a l\'any';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'El pla es renova automàticament a través de Google Play fins que el cancel·lis. El pots cancel·lar quan vulguis a Google Play.';
+
+  @override
+  String get restorePurchase => 'Restaura la compra';
+
+  @override
+  String get manageInGooglePlay => 'Gestiona el pla a Google Play';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'Eliminar el compte no cancel·la el teu pla de Google Play. Cancel·la\'l primer allà perquè no se\'t torni a cobrar.';
 }

@@ -3827,4 +3827,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get premiumPlan => 'باقة Premium';
+
+  @override
+  String get purchaseFailed =>
+      'تعذّر إتمام الشراء. إذا لم يُخصم منك أي مبلغ، فحاول مرة أخرى.';
+
+  @override
+  String get purchasePending =>
+      'ينتظر Google Play الدفع. ستُفتح باقتك بعد إتمامه.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'تعذّر الوصول إلى الخادم. إذا كنت قد دفعت، فستُفتح باقتك عند عودة الاتصال.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'لم يُعثر على باقة مشتراة بحساب Google هذا.';
+
+  @override
+  String get subscribePlan => 'اشتراك';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price شهريًا';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price سنويًا';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'تتجدد الباقة تلقائيًا عبر Google Play حتى تلغيها. يمكنك الإلغاء في أي وقت من Google Play.';
+
+  @override
+  String get restorePurchase => 'استعادة الشراء';
+
+  @override
+  String get manageInGooglePlay => 'إدارة الباقة في Google Play';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'حذف الحساب لا يلغي باقتك في Google Play. ألغِها هناك أولًا حتى لا يُخصم منك مرة أخرى.';
 }

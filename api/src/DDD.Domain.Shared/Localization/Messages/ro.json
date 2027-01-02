@@ -158,7 +158,12 @@
     "Custom": "Personalizat",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "Numărul maxim de portofele în planul gratuit: {0}. Ai nevoie de Premium ca să creezi mai multe.",
     "You can't create expense categories on the free plan. You need Premium.": "În planul gratuit nu poți crea categorii de cheltuieli. Ai nevoie de Premium.",
+    "In-app purchases aren't available yet.": "Achizițiile în aplicație nu sunt încă disponibile.",
+    "Google Play couldn't find this purchase.": "Google Play nu a găsit această achiziție.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Acest plan a fost cumpărat pentru alt cont. Conectează-te la acel cont ca să îl folosești.",
     "Plan not found.": "Planul nu a fost găsit.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Un ID de produs Google Play poate conține doar litere mici fără diacritice, cifre, liniuțe de subliniere și puncte, maximum 40 de caractere.",
+    "This Google Play product ID is already used by {0}.": "Acest ID de produs Google Play este deja folosit de {0}.",
     "Plan price can't be negative.": "Prețul planului nu poate fi negativ.",
     "The sale price must be greater than 0 and lower than the regular price.": "Prețul promoțional trebuie să fie mai mare decât 0 și mai mic decât prețul obișnuit.",
     "Plan duration must be at least 1 day.": "Durata planului trebuie să fie de cel puțin 1 zi.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "Acest plan a fost cumpărat și nu poate fi șters. Dezactivează-l ca să nu se mai vândă.",
     "Paid plans are coming soon and aren't available yet.": "Planurile plătite vin în curând și nu sunt disponibile încă.",
     "Subscription not found.": "Abonamentul nu a fost găsit.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Acest plan a fost cumpărat prin Google Play. Anulează-l în Google Play.",
     "Deleted account": "Cont șters",
     "Each transaction can have at most {0} photos.": "Numărul maxim de fotografii pe tranzacție: {0}.",
     "Photo not found.": "Fotografia nu a fost găsită.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} h",
     "{0} minutes": "{0} min",
     "No exchange rate found for {0}.": "Nu s-a găsit niciun curs valutar pentru {0}.",
-    "Couldn't get exchange rates right now. Please try again.": "Cursurile valutare nu au putut fi obținute acum. Încearcă din nou."
+    "Couldn't get exchange rates right now. Please try again.": "Cursurile valutare nu au putut fi obținute acum. Încearcă din nou.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Verificarea la Google Play nu a reușit. Dacă ai plătit deja, planul se va activa când revine conexiunea."
   }
 }

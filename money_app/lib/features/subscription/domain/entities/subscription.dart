@@ -60,6 +60,9 @@ class Subscription extends Equatable {
 
   bool get isActive => status == 'Active' && endDate.isAfter(DateTime.now().toUtc());
 
+  /// Google tự gia hạn và chỉ huỷ được ở Google Play.
+  bool get isFromGooglePlay => paymentMethod == 'GooglePlay';
+
   /// Có gói đang chạy nghĩa là đã trả tiền — app dùng cờ này để mở tính năng trả phí.
   bool get isPro => isActive;
 

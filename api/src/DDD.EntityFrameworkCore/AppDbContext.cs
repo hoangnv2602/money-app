@@ -40,6 +40,7 @@ public class AppDbContext : DbContext
     public DbSet<Reminder> Reminders { get; set; } = null!;
     public DbSet<SubscriptionPlan> SubscriptionPlans { get; set; } = null!;
     public DbSet<Subscription> Subscriptions { get; set; } = null!;
+    public DbSet<StorePurchase> StorePurchases { get; set; } = null!;
     public DbSet<TransferOrder> TransferOrders { get; set; } = null!;
     public DbSet<BankAccount> BankAccounts { get; set; } = null!;
     public DbSet<RefreshToken> RefreshTokens { get; set; } = null!;

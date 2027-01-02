@@ -1000,5 +1000,16 @@
   "perkCategories": "Сопствене категорије расхода",
   "perkAi": "Скенирање рачуна и AI асистент",
   "upgradeToPremium": "Пређи на Premium",
-  "premiumPlan": "Premium пакет"
+  "premiumPlan": "Premium пакет",
+  "purchaseFailed": "Куповина није завршена. Ако вам новац није наплаћен, покушајте поново.",
+  "purchasePending": "Google Play чека вашу уплату. Пакет ће се активирати чим она прође.",
+  "purchaseNotConfirmed": "Сервер није доступан. Ако сте већ платили, пакет ће се активирати када поново будете на мрежи.",
+  "noPurchaseToRestore": "Није пронађен ниједан купљен пакет за овај Google налог.",
+  "subscribePlan": "Претплати се",
+  "pricePerMonth": "{price} месечно",
+  "pricePerYear": "{price} годишње",
+  "planAutoRenews": "Пакет се аутоматски обнавља преко Google Play-а док га не откажете. Можете га отказати у било ком тренутку у Google Play-у.",
+  "restorePurchase": "Врати куповину",
+  "manageInGooglePlay": "Управљај пакетом у Google Play-у",
+  "deleteAccountKeepsPlan": "Брисање налога не отказује ваш пакет у Google Play-у. Прво га откажите тамо да вам се не би поново наплатило."
 }

@@ -1791,6 +1791,24 @@
     "Selling items": "Venda de itens",
     "Investment income": "Renda de investimentos",
     "Devices": "Dispositivos",
-    "Upgrade to Premium": "Mudar para o Premium"
+    "Upgrade to Premium": "Mudar para o Premium",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "Não foi possível concluir a compra. Se você não foi cobrado, tente novamente.",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "O Google Play está aguardando seu pagamento. Seu plano será ativado quando ele for concluído.",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "Não foi possível acessar o servidor. Se você já pagou, seu plano será ativado quando a conexão voltar.",
+    "No purchased plan was found for this Google account.": "Nenhum plano comprado foi encontrado nesta conta do Google.",
+    "Subscribe": "Assinar",
+    "{0} per month": "{0} por mês",
+    "{0} per year": "{0} por ano",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "Seu plano é renovado automaticamente pelo Google Play até você cancelar. Você pode cancelar quando quiser no Google Play.",
+    "Restore purchase": "Restaurar compra",
+    "Manage plan in Google Play": "Gerenciar plano no Google Play",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "Excluir sua conta não cancela seu plano do Google Play. Cancele-o lá primeiro para não ser cobrado de novo.",
+    "In-app purchases aren't available yet.": "As compras no app ainda não estão disponíveis.",
+    "Google Play couldn't find this purchase.": "O Google Play não encontrou esta compra.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Este plano foi comprado para outra conta. Entre nessa conta para usá-lo.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Um ID de produto do Google Play só pode ter letras minúsculas sem acento, números, sublinhados e pontos, com até 40 caracteres.",
+    "This Google Play product ID is already used by {0}.": "Este ID de produto do Google Play já é usado por {0}.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Este plano foi comprado pelo Google Play. Cancele-o no Google Play.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Não foi possível verificar com o Google Play. Se você já pagou, seu plano será ativado quando a conexão voltar."
   }
 }

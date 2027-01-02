@@ -3709,4 +3709,47 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Premium-abonnemang';
+
+  @override
+  String get purchaseFailed =>
+      'Köpet kunde inte slutföras. Om du inte har debiterats kan du försöka igen.';
+
+  @override
+  String get purchasePending =>
+      'Google Play väntar på din betalning. Ditt abonnemang aktiveras när den har gått igenom.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'Det går inte att nå servern. Om du redan har betalat aktiveras ditt abonnemang när du är online igen.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'Inget köpt abonnemang hittades för det här Google-kontot.';
+
+  @override
+  String get subscribePlan => 'Prenumerera';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price per månad';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price per år';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'Abonnemanget förnyas automatiskt via Google Play tills du säger upp det. Du kan säga upp det när som helst i Google Play.';
+
+  @override
+  String get restorePurchase => 'Återställ köp';
+
+  @override
+  String get manageInGooglePlay => 'Hantera abonnemang i Google Play';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'Ditt abonnemang i Google Play sägs inte upp när du raderar kontot. Säg upp det där först så att du inte debiteras igen.';
 }

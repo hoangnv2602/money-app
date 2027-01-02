@@ -3708,4 +3708,46 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get premiumPlan => 'תוכנית Premium';
+
+  @override
+  String get purchaseFailed =>
+      'לא הצלחנו להשלים את הרכישה. אם לא חויבת, אפשר לנסות שוב.';
+
+  @override
+  String get purchasePending =>
+      'Google Play ממתין לתשלום. התוכנית תיפתח ברגע שהוא יושלם.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'אין חיבור לשרת. אם כבר שילמת, התוכנית תיפתח כשהחיבור יחזור.';
+
+  @override
+  String get noPurchaseToRestore => 'לא נמצאה תוכנית שנרכשה בחשבון Google הזה.';
+
+  @override
+  String get subscribePlan => 'הרשמה למינוי';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price לחודש';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price לשנה';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'התוכנית מתחדשת אוטומטית דרך Google Play עד לביטול. אפשר לבטל בכל עת ב-Google Play.';
+
+  @override
+  String get restorePurchase => 'שחזור רכישה';
+
+  @override
+  String get manageInGooglePlay => 'ניהול התוכנית ב-Google Play';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'מחיקת החשבון לא מבטלת את התוכנית ב-Google Play. יש לבטל אותה שם קודם כדי לא להיות מחויבים שוב.';
 }

@@ -158,7 +158,12 @@
     "Custom": "Egyéni",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "Az ingyenes csomagban legfeljebb {0} tárca lehet. Többhöz Premium kell.",
     "You can't create expense categories on the free plan. You need Premium.": "Az ingyenes csomagban nem hozhatsz létre kiadási kategóriát. Ehhez Premium kell.",
+    "In-app purchases aren't available yet.": "Az alkalmazáson belüli vásárlás még nem érhető el.",
+    "Google Play couldn't find this purchase.": "A Google Play nem találja ezt a vásárlást.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Ezt a csomagot egy másik fiókhoz vásárolták. A használatához jelentkezz be abba a fiókba.",
     "Plan not found.": "A csomag nem található.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "A Google Play-termékazonosító csak ékezet nélküli kisbetűt, számot, aláhúzást és pontot tartalmazhat, legfeljebb 40 karaktert.",
+    "This Google Play product ID is already used by {0}.": "Ezt a Google Play-termékazonosítót már használja: {0}.",
     "Plan price can't be negative.": "A csomag ára nem lehet negatív.",
     "The sale price must be greater than 0 and lower than the regular price.": "Az akciós ár legyen nagyobb 0-nál és alacsonyabb a normál árnál.",
     "Plan duration must be at least 1 day.": "A csomag időtartama legalább 1 nap legyen.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "Ezt a csomagot már megvásárolták, nem törölhető. Ha nem árulnád tovább, kapcsold ki.",
     "Paid plans are coming soon and aren't available yet.": "A fizetős csomagok hamarosan jönnek, még nem érhetők el.",
     "Subscription not found.": "Az előfizetés nem található.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Ezt a csomagot a Google Playen keresztül vásárolták. A Google Playen mondd le.",
     "Deleted account": "Törölt fiók",
     "Each transaction can have at most {0} photos.": "Egy tranzakcióhoz legfeljebb {0} fotó tartozhat.",
     "Photo not found.": "A fotó nem található.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} óra",
     "{0} minutes": "{0} perc",
     "No exchange rate found for {0}.": "Nem található árfolyam ehhez: {0}.",
-    "Couldn't get exchange rates right now. Please try again.": "Most nem sikerült lekérni az árfolyamokat. Próbáld újra."
+    "Couldn't get exchange rates right now. Please try again.": "Most nem sikerült lekérni az árfolyamokat. Próbáld újra.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "A Google Play ellenőrzése nem sikerült. Ha már fizettél, a csomagod aktiválódik, amint helyreáll a kapcsolat."
   }
 }

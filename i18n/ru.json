@@ -1791,6 +1791,24 @@
     "Selling items": "Продажа вещей",
     "Investment income": "Доход от инвестиций",
     "Devices": "Устройства",
-    "Upgrade to Premium": "Перейти на Premium"
+    "Upgrade to Premium": "Перейти на Premium",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "Не удалось завершить покупку. Если деньги не списались, попробуйте ещё раз.",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "Google Play ожидает оплату. Тариф включится, как только она пройдёт.",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "Нет связи с сервером. Если вы уже заплатили, тариф включится, когда появится интернет.",
+    "No purchased plan was found for this Google account.": "Для этого аккаунта Google не найдено купленных тарифов.",
+    "Subscribe": "Подписаться",
+    "{0} per month": "{0} в месяц",
+    "{0} per year": "{0} в год",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "Тариф автоматически продлевается через Google Play, пока вы его не отмените. Отменить можно в любой момент в Google Play.",
+    "Restore purchase": "Восстановить покупку",
+    "Manage plan in Google Play": "Управлять тарифом в Google Play",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "Удаление аккаунта не отменяет тариф в Google Play. Сначала отмените его там, чтобы деньги больше не списывались.",
+    "In-app purchases aren't available yet.": "Покупки в приложении пока недоступны.",
+    "Google Play couldn't find this purchase.": "Google Play не нашёл эту покупку.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Этот тариф куплен для другого аккаунта. Войдите в него, чтобы пользоваться тарифом.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Идентификатор продукта Google Play может содержать только строчные латинские буквы, цифры, подчёркивания и точки, не более 40 символов.",
+    "This Google Play product ID is already used by {0}.": "Этот идентификатор продукта Google Play уже используется: {0}.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Этот тариф куплен через Google Play. Отмените его в Google Play.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Не удалось проверить покупку в Google Play. Если вы уже заплатили, тариф включится, когда связь восстановится."
   }
 }

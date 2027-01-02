@@ -3587,4 +3587,45 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Premium 요금제';
+
+  @override
+  String get purchaseFailed => '구매를 완료하지 못했습니다. 결제되지 않았다면 다시 시도해 주세요.';
+
+  @override
+  String get purchasePending =>
+      'Google Play에서 결제를 기다리고 있습니다. 결제가 완료되면 요금제가 활성화됩니다.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      '서버에 연결할 수 없습니다. 이미 결제했다면 다시 온라인 상태가 될 때 요금제가 활성화됩니다.';
+
+  @override
+  String get noPurchaseToRestore => '이 Google 계정으로 구매한 요금제를 찾을 수 없습니다.';
+
+  @override
+  String get subscribePlan => '구독하기';
+
+  @override
+  String pricePerMonth(String price) {
+    return '월 $price';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '연 $price';
+  }
+
+  @override
+  String get planAutoRenews =>
+      '요금제는 취소할 때까지 Google Play를 통해 자동으로 갱신됩니다. Google Play에서 언제든지 취소할 수 있습니다.';
+
+  @override
+  String get restorePurchase => '구매 복원';
+
+  @override
+  String get manageInGooglePlay => 'Google Play에서 요금제 관리';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      '계정을 삭제해도 Google Play 요금제는 취소되지 않습니다. 다시 결제되지 않도록 먼저 Google Play에서 취소하세요.';
 }

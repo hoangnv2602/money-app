@@ -158,7 +158,12 @@
     "Custom": "Прилагођено",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "Највећи број новчаника у бесплатном пакету: {0}. За више је потребан Premium.",
     "You can't create expense categories on the free plan. You need Premium.": "У бесплатном пакету не можете правити категорије расхода. Потребан је Premium.",
+    "In-app purchases aren't available yet.": "Куповина у апликацији још није доступна.",
+    "Google Play couldn't find this purchase.": "Google Play није пронашао ову куповину.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Овај пакет је купљен за други налог. Пријавите се на тај налог да бисте га користили.",
     "Plan not found.": "Пакет није пронађен.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "ИД производа у Google Play-у може да садржи само мала слова енглеске абецеде, бројеве, доње црте и тачке, највише 40 знакова.",
+    "This Google Play product ID is already used by {0}.": "Овај ИД производа у Google Play-у већ користи {0}.",
     "Plan price can't be negative.": "Цена пакета не може бити негативна.",
     "The sale price must be greater than 0 and lower than the regular price.": "Акцијска цена мора бити већа од 0 и мања од редовне цене.",
     "Plan duration must be at least 1 day.": "Пакет мора трајати најмање 1 дан.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "Овај пакет је већ купљен и не може се обрисати. Искључите га да бисте зауставили продају.",
     "Paid plans are coming soon and aren't available yet.": "Плаћени пакети стижу ускоро и још нису доступни.",
     "Subscription not found.": "Претплата није пронађена.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Овај пакет је купљен преко Google Play-а. Откажите га у Google Play-у.",
     "Deleted account": "Обрисан налог",
     "Each transaction can have at most {0} photos.": "Највећи број фотографија по трансакцији: {0}.",
     "Photo not found.": "Фотографија није пронађена.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} ч",
     "{0} minutes": "{0} мин",
     "No exchange rate found for {0}.": "Није пронађен курс за {0}.",
-    "Couldn't get exchange rates right now. Please try again.": "Курсеви тренутно нису доступни. Покушајте поново."
+    "Couldn't get exchange rates right now. Please try again.": "Курсеви тренутно нису доступни. Покушајте поново.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Провера у Google Play-у није успела. Ако сте већ платили, пакет ће се активирати када се веза врати."
   }
 }

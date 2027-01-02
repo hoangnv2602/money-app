@@ -1791,6 +1791,24 @@
     "Selling items": "Försäljning av saker",
     "Investment income": "Investeringsinkomst",
     "Devices": "Enheter",
-    "Upgrade to Premium": "Uppgradera till Premium"
+    "Upgrade to Premium": "Uppgradera till Premium",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "Köpet kunde inte slutföras. Om du inte har debiterats kan du försöka igen.",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "Google Play väntar på din betalning. Ditt abonnemang aktiveras när den har gått igenom.",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "Det går inte att nå servern. Om du redan har betalat aktiveras ditt abonnemang när du är online igen.",
+    "No purchased plan was found for this Google account.": "Inget köpt abonnemang hittades för det här Google-kontot.",
+    "Subscribe": "Prenumerera",
+    "{0} per month": "{0} per månad",
+    "{0} per year": "{0} per år",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "Abonnemanget förnyas automatiskt via Google Play tills du säger upp det. Du kan säga upp det när som helst i Google Play.",
+    "Restore purchase": "Återställ köp",
+    "Manage plan in Google Play": "Hantera abonnemang i Google Play",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "Ditt abonnemang i Google Play sägs inte upp när du raderar kontot. Säg upp det där först så att du inte debiteras igen.",
+    "In-app purchases aren't available yet.": "Köp i appen är inte tillgängliga än.",
+    "Google Play couldn't find this purchase.": "Google Play hittade inte det här köpet.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Abonnemanget köptes för ett annat konto. Logga in på det kontot för att använda det.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Ett produkt-id i Google Play får bara innehålla små bokstäver a–z, siffror, understreck och punkter, högst 40 tecken.",
+    "This Google Play product ID is already used by {0}.": "Det här produkt-id:t i Google Play används redan av {0}.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Abonnemanget köptes via Google Play. Säg upp det i Google Play.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Det gick inte att kontrollera med Google Play. Om du redan har betalat aktiveras ditt abonnemang när anslutningen är tillbaka."
   }
 }

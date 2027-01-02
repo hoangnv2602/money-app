@@ -6,5 +6,6 @@ export interface SubscriptionPlanDto {
   discountedPrice?: number | null
   durationDays: number
   maxDevices: number
+  googlePlayProductId?: string | null
   isActive: boolean
 }

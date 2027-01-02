@@ -66,6 +66,7 @@ public static class PresentationExtensions
         // Job nền gửi push cho Reminder đến hạn và RecurringRule sắp chạy
         services.AddHostedService<PushNotificationSchedulerService>();
         services.AddHostedService<PhotoCleanupService>();
+        services.AddHostedService<StorePurchaseCheckService>();
 
         // SignalR Configuration
         var redisConnectionString = configuration.GetValue<string>("Redis:ConnectionString");

@@ -158,7 +158,12 @@
     "Custom": "Własny",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "Limit portfeli w planie darmowym: {0}. Aby utworzyć więcej, potrzebujesz Premium.",
     "You can't create expense categories on the free plan. You need Premium.": "W planie darmowym nie można tworzyć kategorii wydatków. Potrzebujesz Premium.",
+    "In-app purchases aren't available yet.": "Zakupy w aplikacji nie są jeszcze dostępne.",
+    "Google Play couldn't find this purchase.": "Google Play nie znalazł tego zakupu.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Ten plan kupiono dla innego konta. Zaloguj się na nie, aby z niego korzystać.",
     "Plan not found.": "Nie znaleziono planu.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Identyfikator produktu w Google Play może zawierać tylko małe litery bez znaków diakrytycznych, cyfry, podkreślenia i kropki, do 40 znaków.",
+    "This Google Play product ID is already used by {0}.": "Tego identyfikatora produktu w Google Play używa już {0}.",
     "Plan price can't be negative.": "Cena planu nie może być ujemna.",
     "The sale price must be greater than 0 and lower than the regular price.": "Cena promocyjna musi być większa niż 0 i niższa od ceny regularnej.",
     "Plan duration must be at least 1 day.": "Plan musi trwać co najmniej 1 dzień.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "Ten plan został już kupiony i nie można go usunąć. Wyłącz go, aby zakończyć sprzedaż.",
     "Paid plans are coming soon and aren't available yet.": "Płatne plany pojawią się wkrótce i nie są jeszcze dostępne.",
     "Subscription not found.": "Nie znaleziono subskrypcji.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Ten plan kupiono przez Google Play. Anuluj go w Google Play.",
     "Deleted account": "Usunięte konto",
     "Each transaction can have at most {0} photos.": "Maks. liczba zdjęć w transakcji: {0}.",
     "Photo not found.": "Nie znaleziono zdjęcia.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} godz.",
     "{0} minutes": "{0} min",
     "No exchange rate found for {0}.": "Nie znaleziono kursu dla {0}.",
-    "Couldn't get exchange rates right now. Please try again.": "Nie udało się teraz pobrać kursów walut. Spróbuj ponownie."
+    "Couldn't get exchange rates right now. Please try again.": "Nie udało się teraz pobrać kursów walut. Spróbuj ponownie.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Nie udało się sprawdzić zakupu w Google Play. Jeśli płatność została już pobrana, plan włączy się po przywróceniu połączenia."
   }
 }

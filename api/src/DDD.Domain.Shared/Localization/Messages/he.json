@@ -158,7 +158,12 @@
     "Custom": "מותאם אישית",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "מספר הארנקים המרבי בתוכנית החינמית: {0}. כדי ליצור עוד צריך Premium.",
     "You can't create expense categories on the free plan. You need Premium.": "בתוכנית החינמית אי אפשר ליצור קטגוריות הוצאה. נדרש Premium.",
+    "In-app purchases aren't available yet.": "רכישות בתוך האפליקציה עדיין לא זמינות.",
+    "Google Play couldn't find this purchase.": "הרכישה הזו לא נמצאה ב-Google Play.",
+    "This plan was bought for another account. Sign in to that account to use it.": "התוכנית הזו נרכשה עבור חשבון אחר. יש להתחבר לחשבון ההוא כדי להשתמש בה.",
     "Plan not found.": "התוכנית לא נמצאה.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "מזהה מוצר ב-Google Play יכול לכלול רק אותיות קטנות באנגלית, ספרות, קווים תחתונים ונקודות, עד 40 תווים.",
+    "This Google Play product ID is already used by {0}.": "מזהה המוצר הזה ב-Google Play כבר בשימוש של {0}.",
     "Plan price can't be negative.": "מחיר התוכנית לא יכול להיות שלילי.",
     "The sale price must be greater than 0 and lower than the regular price.": "מחיר המבצע חייב להיות גדול מ-0 ונמוך מהמחיר הרגיל.",
     "Plan duration must be at least 1 day.": "משך התוכנית חייב להיות לפחות יום אחד.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "התוכנית הזו כבר נרכשה ואי אפשר למחוק אותה. אפשר לכבות אותה כדי להפסיק את מכירתה.",
     "Paid plans are coming soon and aren't available yet.": "תוכניות בתשלום יגיעו בקרוב ועדיין אינן זמינות.",
     "Subscription not found.": "המינוי לא נמצא.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "התוכנית הזו נרכשה דרך Google Play. יש לבטל אותה ב-Google Play.",
     "Deleted account": "חשבון שנמחק",
     "Each transaction can have at most {0} photos.": "מספר התמונות המרבי לתנועה: {0}.",
     "Photo not found.": "התמונה לא נמצאה.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} שע׳",
     "{0} minutes": "{0} דק׳",
     "No exchange rate found for {0}.": "לא נמצא שער חליפין עבור {0}.",
-    "Couldn't get exchange rates right now. Please try again.": "לא ניתן לקבל שערי חליפין כרגע. יש לנסות שוב."
+    "Couldn't get exchange rates right now. Please try again.": "לא ניתן לקבל שערי חליפין כרגע. יש לנסות שוב.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "הבדיקה מול Google Play נכשלה. אם כבר שילמת, התוכנית תיפתח כשהחיבור יחזור."
   }
 }

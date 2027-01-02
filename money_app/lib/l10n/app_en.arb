@@ -1133,5 +1133,18 @@
   "perkCategories": "Create your own expense categories",
   "perkAi": "Receipt scanning and AI assistant",
   "upgradeToPremium": "Upgrade to Premium",
-  "premiumPlan": "Premium plan"
+  "premiumPlan": "Premium plan",
+  "purchaseFailed": "We couldn't complete the purchase. If you haven't been charged, please try again.",
+  "purchasePending": "Google Play is waiting for your payment. Your plan will open once it goes through.",
+  "purchaseNotConfirmed": "We can't reach the server. If you've already paid, your plan will open once you're back online.",
+  "noPurchaseToRestore": "No purchased plan was found for this Google account.",
+  "subscribePlan": "Subscribe",
+  "pricePerMonth": "{price} per month",
+  "@pricePerMonth": {"placeholders": {"price": {"type": "String"}}},
+  "pricePerYear": "{price} per year",
+  "@pricePerYear": {"placeholders": {"price": {"type": "String"}}},
+  "planAutoRenews": "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.",
+  "restorePurchase": "Restore purchase",
+  "manageInGooglePlay": "Manage plan in Google Play",
+  "deleteAccountKeepsPlan": "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again."
 }

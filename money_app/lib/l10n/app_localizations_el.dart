@@ -3730,4 +3730,47 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Πρόγραμμα Premium';
+
+  @override
+  String get purchaseFailed =>
+      'Η αγορά δεν ολοκληρώθηκε. Αν δεν χρεώθηκες, δοκίμασε ξανά.';
+
+  @override
+  String get purchasePending =>
+      'Το Google Play περιμένει την πληρωμή σου. Το πρόγραμμα θα ενεργοποιηθεί μόλις ολοκληρωθεί.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'Δεν υπάρχει σύνδεση με τον διακομιστή. Αν έχεις ήδη πληρώσει, το πρόγραμμα θα ενεργοποιηθεί όταν συνδεθείς ξανά.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'Δεν βρέθηκε αγορασμένο πρόγραμμα για αυτόν τον λογαριασμό Google.';
+
+  @override
+  String get subscribePlan => 'Εγγραφή';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price τον μήνα';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price τον χρόνο';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'Το πρόγραμμα ανανεώνεται αυτόματα μέσω του Google Play μέχρι να το ακυρώσεις. Μπορείς να το ακυρώσεις όποτε θέλεις στο Google Play.';
+
+  @override
+  String get restorePurchase => 'Επαναφορά αγοράς';
+
+  @override
+  String get manageInGooglePlay => 'Διαχείριση προγράμματος στο Google Play';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'Η διαγραφή του λογαριασμού δεν ακυρώνει το πρόγραμμά σου στο Google Play. Ακύρωσέ το πρώτα εκεί για να μη χρεωθείς ξανά.';
 }

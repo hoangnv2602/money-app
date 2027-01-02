@@ -182,6 +182,9 @@ class _FakeSubscriptionRepository implements SubscriptionRepository {
 
   @override
   Future<void> cancelSubscription() async {}
+
+  @override
+  Future<Subscription?> registerGooglePlay(String purchaseToken) async => null;
 }
 
 class _FakeWalletRepository implements WalletRepository {

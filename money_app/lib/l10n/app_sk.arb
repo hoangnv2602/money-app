@@ -1000,5 +1000,16 @@
   "perkCategories": "Vlastné kategórie výdavkov",
   "perkAi": "Skenovanie bločkov a asistent AI",
   "upgradeToPremium": "Prejsť na Premium",
-  "premiumPlan": "Plán Premium"
+  "premiumPlan": "Plán Premium",
+  "purchaseFailed": "Nákup sa nepodarilo dokončiť. Ak vám nebola strhnutá platba, skúste to znova.",
+  "purchasePending": "Google Play čaká na vašu platbu. Plán sa aktivuje, keď prebehne.",
+  "purchaseNotConfirmed": "Server nie je dostupný. Ak ste už zaplatili, plán sa aktivuje, keď budete znova online.",
+  "noPurchaseToRestore": "Pre tento účet Google sa nenašiel žiadny zakúpený plán.",
+  "subscribePlan": "Predplatiť",
+  "pricePerMonth": "{price} mesačne",
+  "pricePerYear": "{price} ročne",
+  "planAutoRenews": "Plán sa cez Google Play obnovuje automaticky, kým ho nezrušíte. Zrušiť ho môžete kedykoľvek v Google Play.",
+  "restorePurchase": "Obnoviť nákup",
+  "manageInGooglePlay": "Spravovať plán v Google Play",
+  "deleteAccountKeepsPlan": "Odstránením účtu sa plán v Google Play nezruší. Najprv ho zrušte tam, aby vám nebola znova strhnutá platba."
 }

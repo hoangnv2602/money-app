@@ -16,4 +16,7 @@ public class UpdateSubscriptionPlanRequest
 
     /// <summary>Số thiết bị được đăng nhập cùng lúc với gói này.</summary>
     public int? MaxDevices { get; set; }
+
+    /// <summary>Mã gói trong Play Console. Null là không đổi, rỗng là thôi bán trong app Android.</summary>
+    public string? GooglePlayProductId { get; set; }
 }

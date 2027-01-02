@@ -1342,5 +1342,18 @@
   "perkCategories": "Tự tạo danh mục chi",
   "perkAi": "Quét hoá đơn và trợ lý AI",
   "upgradeToPremium": "Nâng cấp Premium",
-  "premiumPlan": "Gói Premium"
+  "premiumPlan": "Gói Premium",
+  "purchaseFailed": "Chưa mua được gói. Bạn chưa bị trừ tiền thì hãy thử lại.",
+  "purchasePending": "Google Play đang chờ thanh toán. Gói sẽ tự mở khi thanh toán xong.",
+  "purchaseNotConfirmed": "Không kết nối được máy chủ. Nếu bạn đã trả tiền, gói sẽ tự mở khi có mạng lại.",
+  "noPurchaseToRestore": "Không tìm thấy gói nào đã mua bằng tài khoản Google này.",
+  "subscribePlan": "Đăng ký",
+  "pricePerMonth": "{price} mỗi tháng",
+  "@pricePerMonth": {"placeholders": {"price": {"type": "String"}}},
+  "pricePerYear": "{price} mỗi năm",
+  "@pricePerYear": {"placeholders": {"price": {"type": "String"}}},
+  "planAutoRenews": "Gói tự gia hạn qua Google Play tới khi bạn huỷ. Bạn huỷ lúc nào cũng được trong Google Play.",
+  "restorePurchase": "Khôi phục gói đã mua",
+  "manageInGooglePlay": "Quản lý gói trong Google Play",
+  "deleteAccountKeepsPlan": "Xoá tài khoản không huỷ gói trên Google Play. Hãy huỷ gói ở đó trước để không bị thu tiền tiếp."
 }

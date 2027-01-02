@@ -15,4 +15,7 @@ public class CreateSubscriptionPlanRequest
 
     /// <summary>Số thiết bị được đăng nhập cùng lúc với gói này.</summary>
     public int MaxDevices { get; set; } = 5;
+
+    /// <summary>Mã gói trong Play Console. Để trống là không bán trong app Android.</summary>
+    public string? GooglePlayProductId { get; set; }
 }

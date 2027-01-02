@@ -14,6 +14,7 @@ public class SubscriptionPlanConfiguration : IEntityTypeConfiguration<Subscripti
         builder.Property(e => e.PlanType).HasMaxLength(50);
         builder.Property(e => e.Category).HasMaxLength(50);
         builder.Property(e => e.Price).HasColumnType("decimal(18,2)");
+        builder.HasIndex(e => e.GooglePlayProductId).IsUnique();
         builder.Property(e => e.DiscountedPrice).HasColumnType("decimal(18,2)");
     }
 }

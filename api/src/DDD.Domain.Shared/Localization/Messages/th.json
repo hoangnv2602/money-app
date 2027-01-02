@@ -158,7 +158,12 @@
     "Custom": "กำหนดเอง",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "แพ็กเกจฟรีมีได้สูงสุด {0} กระเป๋า ต้องใช้ Premium เพื่อสร้างเพิ่ม",
     "You can't create expense categories on the free plan. You need Premium.": "แพ็กเกจฟรีสร้างหมวดหมู่รายจ่ายไม่ได้ ต้องใช้ Premium",
+    "In-app purchases aren't available yet.": "ยังไม่เปิดให้ซื้อในแอป",
+    "Google Play couldn't find this purchase.": "Google Play ไม่พบการซื้อนี้",
+    "This plan was bought for another account. Sign in to that account to use it.": "แพ็กเกจนี้ซื้อไว้สำหรับบัญชีอื่น เข้าสู่ระบบบัญชีนั้นเพื่อใช้งาน",
     "Plan not found.": "ไม่พบแพ็กเกจ",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "รหัสสินค้าของ Google Play ใช้ได้เฉพาะตัวพิมพ์เล็กภาษาอังกฤษ ตัวเลข ขีดล่าง และจุด ไม่เกิน 40 ตัวอักษร",
+    "This Google Play product ID is already used by {0}.": "รหัสสินค้าของ Google Play นี้ถูกใช้โดย {0} แล้ว",
     "Plan price can't be negative.": "ราคาแพ็กเกจต้องไม่ติดลบ",
     "The sale price must be greater than 0 and lower than the regular price.": "ราคาขายลดต้องมากกว่า 0 และต่ำกว่าราคาปกติ",
     "Plan duration must be at least 1 day.": "ระยะเวลาแพ็กเกจต้องอย่างน้อย 1 วัน",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "มีคนซื้อแพ็กเกจนี้แล้วจึงลบไม่ได้ ให้ปิดเพื่อหยุดขาย",
     "Paid plans are coming soon and aren't available yet.": "แพ็กเกจแบบชำระเงินจะมาเร็วๆ นี้และยังไม่พร้อมใช้งาน",
     "Subscription not found.": "ไม่พบการสมัครแพ็กเกจ",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "แพ็กเกจนี้ซื้อผ่าน Google Play โปรดยกเลิกใน Google Play",
     "Deleted account": "บัญชีที่ลบแล้ว",
     "Each transaction can have at most {0} photos.": "แต่ละรายการมีรูปได้สูงสุด {0} รูป",
     "Photo not found.": "ไม่พบรูป",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} ชั่วโมง",
     "{0} minutes": "{0} นาที",
     "No exchange rate found for {0}.": "ไม่พบอัตราแลกเปลี่ยนสำหรับ {0}",
-    "Couldn't get exchange rates right now. Please try again.": "ขณะนี้ดึงอัตราแลกเปลี่ยนไม่ได้ โปรดลองอีกครั้ง"
+    "Couldn't get exchange rates right now. Please try again.": "ขณะนี้ดึงอัตราแลกเปลี่ยนไม่ได้ โปรดลองอีกครั้ง",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "ตรวจสอบกับ Google Play ไม่สำเร็จ หากคุณชำระเงินแล้ว แพ็กเกจจะเปิดใช้งานเมื่อการเชื่อมต่อกลับมา"
   }
 }

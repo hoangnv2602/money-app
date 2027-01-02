@@ -1000,5 +1000,16 @@
   "perkCategories": "Vlastní kategorie výdajů",
   "perkAi": "Skenování účtenek a asistent AI",
   "upgradeToPremium": "Přejít na Premium",
-  "premiumPlan": "Tarif Premium"
+  "premiumPlan": "Tarif Premium",
+  "purchaseFailed": "Nákup se nepodařilo dokončit. Pokud vám nebyla stržena platba, zkuste to znovu.",
+  "purchasePending": "Google Play čeká na vaši platbu. Tarif se aktivuje, jakmile proběhne.",
+  "purchaseNotConfirmed": "Nelze se spojit se serverem. Pokud jste už zaplatili, tarif se aktivuje, až budete znovu online.",
+  "noPurchaseToRestore": "Pro tento účet Google nebyl nalezen žádný zakoupený tarif.",
+  "subscribePlan": "Předplatit",
+  "pricePerMonth": "{price} měsíčně",
+  "pricePerYear": "{price} ročně",
+  "planAutoRenews": "Tarif se přes Google Play obnovuje automaticky, dokud ho nezrušíte. Zrušit ho můžete kdykoli v Google Play.",
+  "restorePurchase": "Obnovit nákup",
+  "manageInGooglePlay": "Spravovat tarif v Google Play",
+  "deleteAccountKeepsPlan": "Smazáním účtu se tarif v Google Play nezruší. Nejdřív ho zrušte tam, aby vám nebyla znovu stržena platba."
 }

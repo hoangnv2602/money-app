@@ -132,6 +132,17 @@ public static class InfrastructureExtensions
         services.AddSingleton(googleAuthOptions);
         services.AddSingleton<IGoogleAuthVerifier, GoogleAuthVerifier>();
 
+        var googlePlayOptions = new GooglePlayOptions();
+        configuration.GetSection(GooglePlayOptions.SectionName).Bind(googlePlayOptions);
+        services.AddSingleton(googlePlayOptions);
+        services.AddHttpClient<IGooglePlayClient, GooglePlayClient>(client =>
+        {
+            client.BaseAddress = new Uri("https://androidpublisher.googleapis.com/");
+            client.Timeout = TimeSpan.FromSeconds(15);
+        })
+        // Mã mua hàng nằm trong địa chỉ, không để lọt vào log.
+        .RemoveAllLoggers();
+
         var aiOptions = new AiOptions();
         configuration.GetSection(AiOptions.SectionName).Bind(aiOptions);
         services.AddSingleton(aiOptions);

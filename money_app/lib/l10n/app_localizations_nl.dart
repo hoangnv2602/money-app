@@ -3722,4 +3722,47 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Premium-abonnement';
+
+  @override
+  String get purchaseFailed =>
+      'De aankoop kon niet worden voltooid. Als er niets is afgeschreven, probeer het dan opnieuw.';
+
+  @override
+  String get purchasePending =>
+      'Google Play wacht op je betaling. Je abonnement wordt actief zodra die is gelukt.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'De server is niet bereikbaar. Als je al hebt betaald, wordt je abonnement actief zodra je weer online bent.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'Er is geen gekocht abonnement gevonden voor dit Google-account.';
+
+  @override
+  String get subscribePlan => 'Abonneren';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price per maand';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price per jaar';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'Je abonnement wordt automatisch verlengd via Google Play totdat je opzegt. Je kunt op elk moment opzeggen in Google Play.';
+
+  @override
+  String get restorePurchase => 'Aankoop herstellen';
+
+  @override
+  String get manageInGooglePlay => 'Abonnement beheren in Google Play';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'Als je je account verwijdert, wordt je abonnement in Google Play niet opgezegd. Zeg het daar eerst op, zodat er niets meer wordt afgeschreven.';
 }

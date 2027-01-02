@@ -1000,5 +1000,16 @@
   "perkCategories": "Crea les teves categories de despesa",
   "perkAi": "Escaneig de tiquets i assistent d'IA",
   "upgradeToPremium": "Passa a Premium",
-  "premiumPlan": "Pla Premium"
+  "premiumPlan": "Pla Premium",
+  "purchaseFailed": "No s'ha pogut completar la compra. Si no se t'ha cobrat res, torna-ho a provar.",
+  "purchasePending": "Google Play està esperant el pagament. El pla s'activarà quan es completi.",
+  "purchaseNotConfirmed": "No es pot connectar amb el servidor. Si ja has pagat, el pla s'activarà quan tornis a tenir connexió.",
+  "noPurchaseToRestore": "No s'ha trobat cap pla comprat amb aquest compte de Google.",
+  "subscribePlan": "Subscriu-t'hi",
+  "pricePerMonth": "{price} al mes",
+  "pricePerYear": "{price} a l'any",
+  "planAutoRenews": "El pla es renova automàticament a través de Google Play fins que el cancel·lis. El pots cancel·lar quan vulguis a Google Play.",
+  "restorePurchase": "Restaura la compra",
+  "manageInGooglePlay": "Gestiona el pla a Google Play",
+  "deleteAccountKeepsPlan": "Eliminar el compte no cancel·la el teu pla de Google Play. Cancel·la'l primer allà perquè no se't torni a cobrar."
 }

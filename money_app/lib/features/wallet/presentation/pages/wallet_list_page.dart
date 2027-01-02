@@ -16,6 +16,7 @@ import '../../../auth/presentation/pages/change_password_page.dart';
 import '../../../auth/presentation/pages/profile_form_page.dart';
 import '../../../auth/presentation/pages/verify_email_page.dart';
 import '../../../home/presentation/cubit/home_cubit.dart';
+import '../../../subscription/presentation/cubit/plan_purchase_cubit.dart';
 import '../../../subscription/presentation/cubit/subscription_cubit.dart';
 import '../../../transaction/presentation/pages/export_page.dart';
 import '../../../transaction_import/presentation/transaction_import_page.dart';
@@ -90,7 +91,13 @@ class _WalletListPageContent extends StatelessWidget {
       listener: (context, state) {
         if (state is AuthUnauthenticated) context.go('/login');
       },
-      child: _buildScaffold(context),
+      // Gói có thể được mở lúc màn này đang nằm sẵn bên dưới, như khi app tự nhận lại lần mua cũ.
+      child: BlocListener<PlanPurchaseCubit, PlanPurchaseState>(
+        bloc: sl<PlanPurchaseCubit>(),
+        listenWhen: (before, after) => before.openedCount != after.openedCount,
+        listener: (context, _) => context.read<SubscriptionCubit>().loadSubscription(),
+        child: _buildScaffold(context),
+      ),
     );
   }
 

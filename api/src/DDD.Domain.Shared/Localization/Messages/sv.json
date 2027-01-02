@@ -158,7 +158,12 @@
     "Custom": "Anpassad",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "Högsta antal plånböcker i gratisversionen: {0}. Du behöver Premium för att skapa fler.",
     "You can't create expense categories on the free plan. You need Premium.": "Du kan inte skapa utgiftskategorier i gratisversionen. Du behöver Premium.",
+    "In-app purchases aren't available yet.": "Köp i appen är inte tillgängliga än.",
+    "Google Play couldn't find this purchase.": "Google Play hittade inte det här köpet.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Abonnemanget köptes för ett annat konto. Logga in på det kontot för att använda det.",
     "Plan not found.": "Abonnemanget hittades inte.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Ett produkt-id i Google Play får bara innehålla små bokstäver a–z, siffror, understreck och punkter, högst 40 tecken.",
+    "This Google Play product ID is already used by {0}.": "Det här produkt-id:t i Google Play används redan av {0}.",
     "Plan price can't be negative.": "Abonnemangets pris kan inte vara negativt.",
     "The sale price must be greater than 0 and lower than the regular price.": "Kampanjpriset måste vara större än 0 och lägre än ordinarie pris.",
     "Plan duration must be at least 1 day.": "Abonnemanget måste gälla i minst 1 dag.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "Abonnemanget har köpts och kan inte tas bort. Stäng av det för att sluta sälja det.",
     "Paid plans are coming soon and aren't available yet.": "Betalda abonnemang kommer snart och är inte tillgängliga än.",
     "Subscription not found.": "Prenumerationen hittades inte.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Abonnemanget köptes via Google Play. Säg upp det i Google Play.",
     "Deleted account": "Borttaget konto",
     "Each transaction can have at most {0} photos.": "Varje transaktion kan ha högst {0} foton.",
     "Photo not found.": "Fotot hittades inte.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} h",
     "{0} minutes": "{0} min",
     "No exchange rate found for {0}.": "Ingen växelkurs hittades för {0}.",
-    "Couldn't get exchange rates right now. Please try again.": "Det gick inte att hämta växelkurser just nu. Försök igen."
+    "Couldn't get exchange rates right now. Please try again.": "Det gick inte att hämta växelkurser just nu. Försök igen.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Det gick inte att kontrollera med Google Play. Om du redan har betalat aktiveras ditt abonnemang när anslutningen är tillbaka."
   }
 }

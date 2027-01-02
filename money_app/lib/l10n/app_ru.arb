@@ -1000,5 +1000,16 @@
   "perkCategories": "Свои категории расходов",
   "perkAi": "Сканирование чеков и ИИ-помощник",
   "upgradeToPremium": "Перейти на Premium",
-  "premiumPlan": "Тариф Premium"
+  "premiumPlan": "Тариф Premium",
+  "purchaseFailed": "Не удалось завершить покупку. Если деньги не списались, попробуйте ещё раз.",
+  "purchasePending": "Google Play ожидает оплату. Тариф включится, как только она пройдёт.",
+  "purchaseNotConfirmed": "Нет связи с сервером. Если вы уже заплатили, тариф включится, когда появится интернет.",
+  "noPurchaseToRestore": "Для этого аккаунта Google не найдено купленных тарифов.",
+  "subscribePlan": "Подписаться",
+  "pricePerMonth": "{price} в месяц",
+  "pricePerYear": "{price} в год",
+  "planAutoRenews": "Тариф автоматически продлевается через Google Play, пока вы его не отмените. Отменить можно в любой момент в Google Play.",
+  "restorePurchase": "Восстановить покупку",
+  "manageInGooglePlay": "Управлять тарифом в Google Play",
+  "deleteAccountKeepsPlan": "Удаление аккаунта не отменяет тариф в Google Play. Сначала отмените его там, чтобы деньги больше не списывались."
 }

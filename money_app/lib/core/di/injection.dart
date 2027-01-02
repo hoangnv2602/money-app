@@ -75,8 +75,10 @@ import '../../features/recurring_transaction/data/repositories/recurring_transac
 import '../../features/recurring_transaction/domain/repositories/recurring_transaction_repository.dart';
 import '../../features/recurring_transaction/presentation/cubit/recurring_transaction_cubit.dart';
 import '../../features/subscription/data/datasources/subscription_remote_datasource.dart';
+import '../../features/subscription/data/google_play_store.dart';
 import '../../features/subscription/data/repositories/subscription_repository_impl.dart';
 import '../../features/subscription/domain/repositories/subscription_repository.dart';
+import '../../features/subscription/presentation/cubit/plan_purchase_cubit.dart';
 import '../../features/subscription/presentation/cubit/subscription_cubit.dart';
 import '../../features/transaction/data/repositories/transaction_photo_repository_impl.dart';
 import '../../features/transaction/domain/repositories/transaction_photo_repository.dart';
@@ -272,7 +274,7 @@ Future<void> initializeDependencies() async {
           await sl<PlanLimitsStore>().clear();
           await sl<TravelModeCubit>().stop();
           await sl<HomeScreenWidget>().clear();
-          await _forgetBankAndAi();
+          await _forgetUserState();
         },
       ),
       cache: sl<RecordCache>(),
@@ -280,7 +282,7 @@ Future<void> initializeDependencies() async {
         await sl<ReminderNotificationScheduler>().cancelAll();
         await sl<AppLockCubit>().disable();
         await sl<HomeScreenWidget>().clear();
-        await _forgetBankAndAi();
+        await _forgetUserState();
       },
     ),
   );
@@ -515,6 +517,14 @@ Future<void> initializeDependencies() async {
     () => ReminderCubit(sl<ReminderRepository>()),
   );
 
+  sl.registerLazySingleton<PlanPurchaseCubit>(
+    () => PlanPurchaseCubit(
+      GooglePlayStore(),
+      sl<SubscriptionRepository>(),
+      sl<AuthRepository>(),
+      sl<PlanLimitsStore>(),
+    ),
+  );
   sl.registerFactory<SubscriptionCubit>(
     () => SubscriptionCubit(sl<SubscriptionRepository>()),
   );
@@ -528,7 +538,8 @@ Future<void> initializeDependencies() async {
 // ========== HELPER FUNCTIONS ==========
 
 /// Thông báo ngân hàng và lời đồng ý dùng AI là của người vừa rời đi, không phải của máy.
-Future<void> _forgetBankAndAi() async {
+Future<void> _forgetUserState() async {
+  sl<PlanPurchaseCubit>().clear();
   await sl<BankNotificationDataSource>().turnOff();
   sl<BankInboxCubit>().clear();
   sl<AssistantStatusCubit>().clear();

@@ -158,7 +158,12 @@
     "Custom": "Kustom",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "Paket gratis mengizinkan hingga {0} dompet. Anda memerlukan Premium untuk membuat lebih banyak.",
     "You can't create expense categories on the free plan. You need Premium.": "Anda tidak dapat membuat kategori pengeluaran di paket gratis. Anda memerlukan Premium.",
+    "In-app purchases aren't available yet.": "Pembelian dalam aplikasi belum tersedia.",
+    "Google Play couldn't find this purchase.": "Google Play tidak menemukan pembelian ini.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Paket ini dibeli untuk akun lain. Masuk ke akun tersebut untuk menggunakannya.",
     "Plan not found.": "Paket tidak ditemukan.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "ID produk Google Play hanya boleh berisi huruf kecil, angka, garis bawah, dan titik, maksimal 40 karakter.",
+    "This Google Play product ID is already used by {0}.": "ID produk Google Play ini sudah digunakan oleh {0}.",
     "Plan price can't be negative.": "Harga paket tidak boleh negatif.",
     "The sale price must be greater than 0 and lower than the regular price.": "Harga promo harus lebih dari 0 dan lebih rendah dari harga normal.",
     "Plan duration must be at least 1 day.": "Durasi paket minimal 1 hari.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "Paket ini sudah pernah dibeli dan tidak dapat dihapus. Nonaktifkan untuk berhenti menjualnya.",
     "Paid plans are coming soon and aren't available yet.": "Paket berbayar segera hadir dan belum tersedia.",
     "Subscription not found.": "Langganan tidak ditemukan.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Paket ini dibeli melalui Google Play. Batalkan di Google Play.",
     "Deleted account": "Akun yang dihapus",
     "Each transaction can have at most {0} photos.": "Setiap transaksi maksimal memiliki {0} foto.",
     "Photo not found.": "Foto tidak ditemukan.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} jam",
     "{0} minutes": "{0} menit",
     "No exchange rate found for {0}.": "Kurs untuk {0} tidak ditemukan.",
-    "Couldn't get exchange rates right now. Please try again.": "Saat ini kurs tidak dapat diambil. Silakan coba lagi."
+    "Couldn't get exchange rates right now. Please try again.": "Saat ini kurs tidak dapat diambil. Silakan coba lagi.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Pemeriksaan ke Google Play gagal. Jika Anda sudah membayar, paket akan aktif saat koneksi pulih."
   }
 }

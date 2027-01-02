@@ -11,9 +11,10 @@ abstract class SubscriptionRemoteDataSource {
   /// Gói đang dùng của người đang đăng nhập trong một loại gói; null khi chưa mua gói nào.
   Future<Subscription?> getSubscription({String category = SubscriptionCategories.app});
 
-  /// Đăng ký một gói cụ thể (lấy id từ /subscriptions/plans/active).
-
   Future<void> cancelSubscription();
+
+  /// Null khi lần mua chưa dùng được (204).
+  Future<Subscription?> registerGooglePlay(String purchaseToken);
 }
 
 /// Implementation using ApiService
@@ -55,5 +56,15 @@ class SubscriptionRemoteDataSourceImpl implements SubscriptionRemoteDataSource {
   @override
   Future<void> cancelSubscription() async {
     await _apiService.delete('/subscriptions/me');
+  }
+
+  @override
+  Future<Subscription?> registerGooglePlay(String purchaseToken) async {
+    final response = await _apiService.post(
+      '/subscriptions/google-play',
+      data: {'purchaseToken': purchaseToken},
+    );
+    final data = response.data;
+    return data is Map<String, dynamic> ? Subscription.fromJson(data) : null;
   }
 }

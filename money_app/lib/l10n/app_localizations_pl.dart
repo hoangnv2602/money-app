@@ -3780,4 +3780,47 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Plan Premium';
+
+  @override
+  String get purchaseFailed =>
+      'Nie udało się dokończyć zakupu. Jeśli nie pobrano opłaty, spróbuj ponownie.';
+
+  @override
+  String get purchasePending =>
+      'Google Play czeka na Twoją płatność. Plan zostanie włączony, gdy zostanie zrealizowana.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'Brak połączenia z serwerem. Jeśli płatność została już pobrana, plan włączy się, gdy znów będziesz online.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'Nie znaleziono planu kupionego na tym koncie Google.';
+
+  @override
+  String get subscribePlan => 'Subskrybuj';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price miesięcznie';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price rocznie';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'Plan odnawia się automatycznie przez Google Play, dopóki go nie anulujesz. Możesz go anulować w każdej chwili w Google Play.';
+
+  @override
+  String get restorePurchase => 'Przywróć zakup';
+
+  @override
+  String get manageInGooglePlay => 'Zarządzaj planem w Google Play';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'Usunięcie konta nie anuluje planu w Google Play. Najpierw anuluj go tam, aby uniknąć kolejnych opłat.';
 }

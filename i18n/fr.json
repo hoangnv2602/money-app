@@ -1791,6 +1791,24 @@
     "Selling items": "Vente d'articles",
     "Investment income": "Revenus d'investissement",
     "Devices": "Appareils",
-    "Upgrade to Premium": "Passer à Premium"
+    "Upgrade to Premium": "Passer à Premium",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "L’achat n’a pas pu aboutir. Si vous n’avez pas été débité, veuillez réessayer.",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "Google Play attend votre paiement. Votre offre sera activée dès qu’il sera effectué.",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "Le serveur est injoignable. Si vous avez déjà payé, votre offre sera activée dès que vous serez de nouveau en ligne.",
+    "No purchased plan was found for this Google account.": "Aucune offre achetée n’a été trouvée pour ce compte Google.",
+    "Subscribe": "S’abonner",
+    "{0} per month": "{0} par mois",
+    "{0} per year": "{0} par an",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "Votre offre se renouvelle automatiquement via Google Play jusqu’à sa résiliation. Vous pouvez la résilier à tout moment dans Google Play.",
+    "Restore purchase": "Restaurer l’achat",
+    "Manage plan in Google Play": "Gérer l’offre dans Google Play",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "Supprimer votre compte ne résilie pas votre offre Google Play. Résiliez-la d’abord là-bas pour ne plus être débité.",
+    "In-app purchases aren't available yet.": "Les achats dans l’application ne sont pas encore disponibles.",
+    "Google Play couldn't find this purchase.": "Google Play n’a pas trouvé cet achat.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Cette offre a été achetée pour un autre compte. Connectez-vous à ce compte pour l’utiliser.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Un identifiant de produit Google Play ne peut contenir que des minuscules sans accent, des chiffres, des tirets bas et des points, 40 caractères au maximum.",
+    "This Google Play product ID is already used by {0}.": "Cet identifiant de produit Google Play est déjà utilisé par {0}.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Cette offre a été achetée via Google Play. Résiliez-la dans Google Play.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "La vérification auprès de Google Play a échoué. Si vous avez déjà payé, votre offre sera activée dès que la connexion sera rétablie."
   }
 }

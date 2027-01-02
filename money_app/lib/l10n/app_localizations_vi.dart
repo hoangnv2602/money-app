@@ -3488,4 +3488,47 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Gói Premium';
+
+  @override
+  String get purchaseFailed =>
+      'Chưa mua được gói. Bạn chưa bị trừ tiền thì hãy thử lại.';
+
+  @override
+  String get purchasePending =>
+      'Google Play đang chờ thanh toán. Gói sẽ tự mở khi thanh toán xong.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'Không kết nối được máy chủ. Nếu bạn đã trả tiền, gói sẽ tự mở khi có mạng lại.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'Không tìm thấy gói nào đã mua bằng tài khoản Google này.';
+
+  @override
+  String get subscribePlan => 'Đăng ký';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price mỗi tháng';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price mỗi năm';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'Gói tự gia hạn qua Google Play tới khi bạn huỷ. Bạn huỷ lúc nào cũng được trong Google Play.';
+
+  @override
+  String get restorePurchase => 'Khôi phục gói đã mua';
+
+  @override
+  String get manageInGooglePlay => 'Quản lý gói trong Google Play';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'Xoá tài khoản không huỷ gói trên Google Play. Hãy huỷ gói ở đó trước để không bị thu tiền tiếp.';
 }

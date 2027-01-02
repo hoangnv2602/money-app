@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270102043439_WalletIcon";
+    public override string LastMigrationId => "20270102060754_GooglePlayPurchases";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -956,6 +956,64 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Roles");
             });
 
+        modelBuilder.Entity("DDD.Subscriptions.StorePurchase", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("CustomerId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime?>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("NextCheckAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("ProductId")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("PurchaseToken")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<string>("State")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<string>("Store")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<Guid?>("SubscriptionId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CustomerId");
+
+                b.HasIndex("NextCheckAt");
+
+                b.HasIndex("PurchaseToken")
+                    .IsUnique();
+
+                b.HasIndex("SubscriptionId");
+
+                b.ToTable("StorePurchases");
+            });
+
         modelBuilder.Entity("DDD.Subscriptions.Subscription", b =>
             {
                 b.Property<Guid>("Id")
@@ -1035,6 +1093,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("DurationDays")
                     .HasColumnType("integer");
 
+                b.Property<string>("GooglePlayProductId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
                 b.Property<bool>("IsActive")
                     .HasColumnType("boolean");
 
@@ -1061,6 +1123,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("timestamp with time zone");
 
                 b.HasKey("Id");
+
+                b.HasIndex("GooglePlayProductId")
+                    .IsUnique();
 
                 b.ToTable("SubscriptionPlans");
             });
@@ -1513,6 +1578,24 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Customer");
+            });
+
+        modelBuilder.Entity("DDD.Subscriptions.StorePurchase", b =>
+            {
+                b.HasOne("DDD.Customers.Customer", "Customer")
+                    .WithMany()
+                    .HasForeignKey("CustomerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("DDD.Subscriptions.Subscription", "Subscription")
+                    .WithMany()
+                    .HasForeignKey("SubscriptionId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.Navigation("Customer");
+
+                b.Navigation("Subscription");
             });
 
         modelBuilder.Entity("DDD.Subscriptions.Subscription", b =>

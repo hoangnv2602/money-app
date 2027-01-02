@@ -158,7 +158,12 @@
     "Custom": "Personalizado",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "El plan gratuito permite hasta {0} billeteras. Necesitas Premium para crear más.",
     "You can't create expense categories on the free plan. You need Premium.": "No puedes crear categorías de gastos en el plan gratuito. Necesitas Premium.",
+    "In-app purchases aren't available yet.": "Las compras dentro de la app aún no están disponibles.",
+    "Google Play couldn't find this purchase.": "Google Play no encontró esta compra.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Este plan se compró para otra cuenta. Inicia sesión en ella para usarlo.",
     "Plan not found.": "No se encontró el plan.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Un ID de producto de Google Play solo puede tener minúsculas sin acentos, números, guiones bajos y puntos, hasta 40 caracteres.",
+    "This Google Play product ID is already used by {0}.": "{0} ya usa este ID de producto de Google Play.",
     "Plan price can't be negative.": "El precio del plan no puede ser negativo.",
     "The sale price must be greater than 0 and lower than the regular price.": "El precio de oferta debe ser mayor que 0 y menor que el precio normal.",
     "Plan duration must be at least 1 day.": "La duración del plan debe ser de al menos 1 día.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "Este plan ya se ha comprado y no se puede eliminar. Desactívalo para dejar de venderlo.",
     "Paid plans are coming soon and aren't available yet.": "Los planes de pago llegarán pronto y aún no están disponibles.",
     "Subscription not found.": "No se encontró la suscripción.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Este plan se compró a través de Google Play. Cancélalo en Google Play.",
     "Deleted account": "Cuenta eliminada",
     "Each transaction can have at most {0} photos.": "Cada transacción puede tener {0} fotos como máximo.",
     "Photo not found.": "No se encontró la foto.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} horas",
     "{0} minutes": "{0} minutos",
     "No exchange rate found for {0}.": "No se encontró un tipo de cambio para {0}.",
-    "Couldn't get exchange rates right now. Please try again.": "No se pudieron obtener los tipos de cambio en este momento. Inténtalo de nuevo."
+    "Couldn't get exchange rates right now. Please try again.": "No se pudieron obtener los tipos de cambio en este momento. Inténtalo de nuevo.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "No se pudo comprobar con Google Play. Si ya pagaste, tu plan se activará cuando se restablezca la conexión."
   }
 }

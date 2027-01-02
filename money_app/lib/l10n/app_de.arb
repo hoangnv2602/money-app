@@ -1000,5 +1000,16 @@
   "perkCategories": "Eigene Ausgabenkategorien erstellen",
   "perkAi": "Belegscan und KI-Assistent",
   "upgradeToPremium": "Auf Premium upgraden",
-  "premiumPlan": "Premium-Tarif"
+  "premiumPlan": "Premium-Tarif",
+  "purchaseFailed": "Der Kauf konnte nicht abgeschlossen werden. Wenn dir nichts berechnet wurde, versuche es noch einmal.",
+  "purchasePending": "Google Play wartet auf deine Zahlung. Dein Tarif wird aktiviert, sobald sie eingegangen ist.",
+  "purchaseNotConfirmed": "Der Server ist nicht erreichbar. Wenn du schon bezahlt hast, wird dein Tarif aktiviert, sobald du wieder online bist.",
+  "noPurchaseToRestore": "Für dieses Google-Konto wurde kein gekaufter Tarif gefunden.",
+  "subscribePlan": "Abonnieren",
+  "pricePerMonth": "{price} pro Monat",
+  "pricePerYear": "{price} pro Jahr",
+  "planAutoRenews": "Dein Tarif verlängert sich über Google Play automatisch, bis du kündigst. Du kannst jederzeit in Google Play kündigen.",
+  "restorePurchase": "Kauf wiederherstellen",
+  "manageInGooglePlay": "Tarif in Google Play verwalten",
+  "deleteAccountKeepsPlan": "Wenn du dein Konto löschst, wird dein Tarif bei Google Play nicht gekündigt. Kündige ihn zuerst dort, damit dir nichts mehr berechnet wird."
 }

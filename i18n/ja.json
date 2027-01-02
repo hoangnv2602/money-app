@@ -1791,6 +1791,24 @@
     "Selling items": "不用品の販売",
     "Investment income": "投資収入",
     "Devices": "デバイス",
-    "Upgrade to Premium": "Premiumにアップグレード"
+    "Upgrade to Premium": "Premiumにアップグレード",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "購入を完了できませんでした。請求されていない場合は、もう一度お試しください。",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "Google Playでお支払いの完了を待っています。完了するとプランが有効になります。",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "サーバーに接続できません。お支払い済みの場合は、オンラインに戻るとプランが有効になります。",
+    "No purchased plan was found for this Google account.": "このGoogleアカウントで購入したプランは見つかりませんでした。",
+    "Subscribe": "登録する",
+    "{0} per month": "月額 {0}",
+    "{0} per year": "年額 {0}",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "プランは解約するまでGoogle Playで自動更新されます。Google Playでいつでも解約できます。",
+    "Restore purchase": "購入を復元",
+    "Manage plan in Google Play": "Google Playでプランを管理",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "アカウントを削除してもGoogle Playのプランは解約されません。今後請求されないよう、先にGoogle Playで解約してください。",
+    "In-app purchases aren't available yet.": "アプリ内購入はまだご利用いただけません。",
+    "Google Play couldn't find this purchase.": "Google Playでこの購入が見つかりませんでした。",
+    "This plan was bought for another account. Sign in to that account to use it.": "このプランは別のアカウントで購入されています。利用するにはそのアカウントでログインしてください。",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Google PlayのアイテムIDに使えるのは、半角の小文字、数字、アンダースコア、ピリオドのみで、40文字までです。",
+    "This Google Play product ID is already used by {0}.": "このGoogle PlayのアイテムIDは、すでに{0}で使われています。",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "このプランはGoogle Playで購入されています。Google Playで解約してください。",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Google Playに確認できませんでした。お支払い済みの場合は、接続が回復するとプランが有効になります。"
   }
 }

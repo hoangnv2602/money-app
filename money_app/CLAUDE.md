@@ -186,6 +186,9 @@ form bắt được lỗi bình thường, chỉ mất mạng mới xếp hàng.
 form phải tự chặn: để server từ chối sau thì ví nằm lại trong máy mãi. Màn mới nào tạo ví thì nghe `watchWalletLimit()`,
 tạo danh mục chi thì xem `canCreateExpenseCategory`. Câu báo hết hạn mức dùng `PlanLimitBox` (`FormPage.planLimit`), có sẵn nút sang màn gói, đừng hiện như lỗi. Đổi hạn mức ở `FreePlan` bên API thì đổi cả `PlanLimits.free`.
 
+Mua gói đi qua `PlanPurchaseCubit` (singleton, vì kết quả mua có thể tới ở lần mở app sau). Chỉ gọi `complete()` khi server đã mở gói: gọi sớm mà
+server hỏng thì khách mất tiền và cửa hàng không báo lại nữa. Plugin chỉ nằm trong `GooglePlayStore`, test dùng `FakePlanStore`.
+
 ## Thiết bị đăng nhập
 
 `core/device/device_identity.dart` giữ danh tính máy này: `deviceId` là UUID sinh một lần rồi lưu

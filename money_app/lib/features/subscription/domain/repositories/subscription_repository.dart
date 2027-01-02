@@ -10,4 +10,7 @@ abstract class SubscriptionRepository {
   /// Gói còn hạn lưu trong máy, không hỏi server.
   Future<Subscription?> getSavedSubscription({String category = SubscriptionCategories.app});
   Future<void> cancelSubscription();
+
+  /// Gửi mã mua hàng cho server kiểm. Null là chưa dùng được, ví dụ còn chờ thanh toán.
+  Future<Subscription?> registerGooglePlay(String purchaseToken);
 }

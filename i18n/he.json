@@ -1791,6 +1791,24 @@
     "Selling items": "מכירת חפצים",
     "Investment income": "הכנסה מהשקעות",
     "Devices": "מכשירים",
-    "Upgrade to Premium": "שדרוג ל-Premium"
+    "Upgrade to Premium": "שדרוג ל-Premium",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "לא הצלחנו להשלים את הרכישה. אם לא חויבת, אפשר לנסות שוב.",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "Google Play ממתין לתשלום. התוכנית תיפתח ברגע שהוא יושלם.",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "אין חיבור לשרת. אם כבר שילמת, התוכנית תיפתח כשהחיבור יחזור.",
+    "No purchased plan was found for this Google account.": "לא נמצאה תוכנית שנרכשה בחשבון Google הזה.",
+    "Subscribe": "הרשמה למינוי",
+    "{0} per month": "{0} לחודש",
+    "{0} per year": "{0} לשנה",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "התוכנית מתחדשת אוטומטית דרך Google Play עד לביטול. אפשר לבטל בכל עת ב-Google Play.",
+    "Restore purchase": "שחזור רכישה",
+    "Manage plan in Google Play": "ניהול התוכנית ב-Google Play",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "מחיקת החשבון לא מבטלת את התוכנית ב-Google Play. יש לבטל אותה שם קודם כדי לא להיות מחויבים שוב.",
+    "In-app purchases aren't available yet.": "רכישות בתוך האפליקציה עדיין לא זמינות.",
+    "Google Play couldn't find this purchase.": "הרכישה הזו לא נמצאה ב-Google Play.",
+    "This plan was bought for another account. Sign in to that account to use it.": "התוכנית הזו נרכשה עבור חשבון אחר. יש להתחבר לחשבון ההוא כדי להשתמש בה.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "מזהה מוצר ב-Google Play יכול לכלול רק אותיות קטנות באנגלית, ספרות, קווים תחתונים ונקודות, עד 40 תווים.",
+    "This Google Play product ID is already used by {0}.": "מזהה המוצר הזה ב-Google Play כבר בשימוש של {0}.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "התוכנית הזו נרכשה דרך Google Play. יש לבטל אותה ב-Google Play.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "הבדיקה מול Google Play נכשלה. אם כבר שילמת, התוכנית תיפתח כשהחיבור יחזור."
   }
 }

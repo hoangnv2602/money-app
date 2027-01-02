@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/auth/google_sign_in_config.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/form_save_bar.dart';
 import '../../../../core/widgets/google_logo.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../subscription/domain/repositories/subscription_repository.dart';
 import '../cubit/auth_cubit.dart';
 import '../../../../core/utils/category_icon_set.dart';
 
@@ -24,6 +26,20 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
   final _passwordController = TextEditingController();
   bool _deleting = false;
   String? _error;
+
+  /// Google vẫn thu tiền gói dù tài khoản ở đây không còn.
+  bool _hasGooglePlayPlan = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkPlan();
+  }
+
+  Future<void> _checkPlan() async {
+    final plan = await sl<SubscriptionRepository>().getSubscription();
+    if (mounted) setState(() => _hasGooglePlayPlan = plan?.isFromGooglePlay ?? false);
+  }
 
   @override
   void dispose() {
@@ -106,6 +122,18 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                   l10n.deleteAccountWarning,
                   style: TextStyle(fontSize: 14, height: 1.5, color: AppTheme.textPrimary),
                 ),
+                if (_hasGooglePlayPlan) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.deleteAccountKeepsPlan,
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

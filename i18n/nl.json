@@ -1791,6 +1791,24 @@
     "Selling items": "Verkoop van spullen",
     "Investment income": "Beleggingsinkomsten",
     "Devices": "Apparaten",
-    "Upgrade to Premium": "Upgraden naar Premium"
+    "Upgrade to Premium": "Upgraden naar Premium",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "De aankoop kon niet worden voltooid. Als er niets is afgeschreven, probeer het dan opnieuw.",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "Google Play wacht op je betaling. Je abonnement wordt actief zodra die is gelukt.",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "De server is niet bereikbaar. Als je al hebt betaald, wordt je abonnement actief zodra je weer online bent.",
+    "No purchased plan was found for this Google account.": "Er is geen gekocht abonnement gevonden voor dit Google-account.",
+    "Subscribe": "Abonneren",
+    "{0} per month": "{0} per maand",
+    "{0} per year": "{0} per jaar",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "Je abonnement wordt automatisch verlengd via Google Play totdat je opzegt. Je kunt op elk moment opzeggen in Google Play.",
+    "Restore purchase": "Aankoop herstellen",
+    "Manage plan in Google Play": "Abonnement beheren in Google Play",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "Als je je account verwijdert, wordt je abonnement in Google Play niet opgezegd. Zeg het daar eerst op, zodat er niets meer wordt afgeschreven.",
+    "In-app purchases aren't available yet.": "Aankopen in de app zijn nog niet beschikbaar.",
+    "Google Play couldn't find this purchase.": "Google Play kan deze aankoop niet vinden.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Dit abonnement is gekocht voor een ander account. Log in op dat account om het te gebruiken.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Een product-ID van Google Play mag alleen kleine letters, cijfers, onderstrepingstekens en punten bevatten, maximaal 40 tekens.",
+    "This Google Play product ID is already used by {0}.": "Deze product-ID van Google Play wordt al gebruikt door {0}.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Dit abonnement is gekocht via Google Play. Zeg het op in Google Play.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Controleren bij Google Play is niet gelukt. Als je al hebt betaald, wordt je abonnement actief zodra de verbinding is hersteld."
   }
 }

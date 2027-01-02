@@ -1000,5 +1000,16 @@
   "perkCategories": "Buat kategori pengeluaran sendiri",
   "perkAi": "Pemindaian struk dan asisten AI",
   "upgradeToPremium": "Tingkatkan ke Premium",
-  "premiumPlan": "Paket Premium"
+  "premiumPlan": "Paket Premium",
+  "purchaseFailed": "Pembelian tidak dapat diselesaikan. Jika Anda belum ditagih, silakan coba lagi.",
+  "purchasePending": "Google Play sedang menunggu pembayaran Anda. Paket akan aktif setelah pembayaran berhasil.",
+  "purchaseNotConfirmed": "Tidak dapat terhubung ke server. Jika Anda sudah membayar, paket akan aktif saat Anda kembali online.",
+  "noPurchaseToRestore": "Tidak ada paket yang dibeli dengan akun Google ini.",
+  "subscribePlan": "Berlangganan",
+  "pricePerMonth": "{price} per bulan",
+  "pricePerYear": "{price} per tahun",
+  "planAutoRenews": "Paket diperpanjang otomatis lewat Google Play sampai Anda membatalkannya. Anda bisa membatalkan kapan saja di Google Play.",
+  "restorePurchase": "Pulihkan pembelian",
+  "manageInGooglePlay": "Kelola paket di Google Play",
+  "deleteAccountKeepsPlan": "Menghapus akun tidak membatalkan paket Google Play Anda. Batalkan dulu di sana agar tidak ditagih lagi."
 }

@@ -1000,5 +1000,16 @@
   "perkCategories": "Je eigen uitgavencategorieën maken",
   "perkAi": "Bonnen scannen en AI-assistent",
   "upgradeToPremium": "Upgraden naar Premium",
-  "premiumPlan": "Premium-abonnement"
+  "premiumPlan": "Premium-abonnement",
+  "purchaseFailed": "De aankoop kon niet worden voltooid. Als er niets is afgeschreven, probeer het dan opnieuw.",
+  "purchasePending": "Google Play wacht op je betaling. Je abonnement wordt actief zodra die is gelukt.",
+  "purchaseNotConfirmed": "De server is niet bereikbaar. Als je al hebt betaald, wordt je abonnement actief zodra je weer online bent.",
+  "noPurchaseToRestore": "Er is geen gekocht abonnement gevonden voor dit Google-account.",
+  "subscribePlan": "Abonneren",
+  "pricePerMonth": "{price} per maand",
+  "pricePerYear": "{price} per jaar",
+  "planAutoRenews": "Je abonnement wordt automatisch verlengd via Google Play totdat je opzegt. Je kunt op elk moment opzeggen in Google Play.",
+  "restorePurchase": "Aankoop herstellen",
+  "manageInGooglePlay": "Abonnement beheren in Google Play",
+  "deleteAccountKeepsPlan": "Als je je account verwijdert, wordt je abonnement in Google Play niet opgezegd. Zeg het daar eerst op, zodat er niets meer wordt afgeschreven."
 }

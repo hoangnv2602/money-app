@@ -1000,5 +1000,16 @@
   "perkCategories": "Własne kategorie wydatków",
   "perkAi": "Skanowanie paragonów i asystent AI",
   "upgradeToPremium": "Przejdź na Premium",
-  "premiumPlan": "Plan Premium"
+  "premiumPlan": "Plan Premium",
+  "purchaseFailed": "Nie udało się dokończyć zakupu. Jeśli nie pobrano opłaty, spróbuj ponownie.",
+  "purchasePending": "Google Play czeka na Twoją płatność. Plan zostanie włączony, gdy zostanie zrealizowana.",
+  "purchaseNotConfirmed": "Brak połączenia z serwerem. Jeśli płatność została już pobrana, plan włączy się, gdy znów będziesz online.",
+  "noPurchaseToRestore": "Nie znaleziono planu kupionego na tym koncie Google.",
+  "subscribePlan": "Subskrybuj",
+  "pricePerMonth": "{price} miesięcznie",
+  "pricePerYear": "{price} rocznie",
+  "planAutoRenews": "Plan odnawia się automatycznie przez Google Play, dopóki go nie anulujesz. Możesz go anulować w każdej chwili w Google Play.",
+  "restorePurchase": "Przywróć zakup",
+  "manageInGooglePlay": "Zarządzaj planem w Google Play",
+  "deleteAccountKeepsPlan": "Usunięcie konta nie anuluje planu w Google Play. Najpierw anuluj go tam, aby uniknąć kolejnych opłat."
 }

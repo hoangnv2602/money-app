@@ -59,6 +59,7 @@ function PlanForm({
       discountedPrice: plan?.discountedPrice ?? null,
       durationDays: plan?.durationDays ?? 30,
       maxDevices: plan?.maxDevices ?? 5,
+      googlePlayProductId: plan?.googlePlayProductId ?? "",
       isActive: plan?.isActive ?? true,
     },
   })
@@ -98,6 +99,24 @@ function PlanForm({
             )}
           </div>
         ))}
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="googlePlayProductId">Mã gói trên Google Play</Label>
+        <Input
+          id="googlePlayProductId"
+          placeholder="premium_monthly"
+          disabled={isPending}
+          aria-invalid={!!errors.googlePlayProductId}
+          {...register("googlePlayProductId")}
+        />
+        {errors.googlePlayProductId ? (
+          <p className="text-sm text-destructive">{errors.googlePlayProductId.message}</p>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            Chép đúng mã đã tạo trong Play Console. Giá trong app lấy theo Google Play. Để trống nếu chưa bán trong app.
+          </p>
+        )}
       </div>
 
       {plan && (

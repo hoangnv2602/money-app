@@ -136,13 +136,17 @@ thì server lặng lẽ bỏ `EventId`, không báo lỗi, để lượt đồng
 
 ## Bán gói
 
-App chỉ bán qua Google Play và Apple (chưa làm). Web bán bằng chuyển khoản vào tài khoản công ty, số tài khoản đặt ở
+App chỉ bán qua Google Play và Apple (phần Apple chưa làm). Web bán bằng chuyển khoản vào tài khoản công ty, số tài khoản đặt ở
 trang `/payments` của web admin. **Trong app không được nhắc tới việc mua trên web**, hai cửa hàng từ chối duyệt vì
 chuyện đó.
 
 Khách bấm "Tôi đã chuyển khoản" không mở gì cả; gói chỉ mở khi quản trị xác nhận (`PaymentService.ConfirmAsync`). Lúc khách báo thì email tới mọi quản trị có quyền `payments.confirm`; lúc mở gói thì email cho khách. Mã
 đơn trong nội dung chuyển khoản là thứ duy nhất nối khoản tiền với khách. Mã QR do API dựng (`VietQr`) từ mã ngân hàng chọn ở
 trang `/payments`; không chọn ngân hàng trong danh sách thì khách chỉ thấy thông tin dạng chữ.
+
+Gói Google Play: app chỉ gửi mã mua hàng, server hỏi lại Google rồi mới mở (`StorePurchaseService`), và hỏi lại định kỳ để biết gia hạn, huỷ,
+hoàn tiền. Mỗi kỳ đã trả là một dòng `Subscription`. Chưa có `GooglePlay__ServiceAccountJson` hoặc gói chưa có `GooglePlayProductId` thì app hiện
+"Sắp ra mắt". Các bước mở bán: `docs/cua-hang.md`.
 
 ## Chính sách bảo mật và phát hành
 

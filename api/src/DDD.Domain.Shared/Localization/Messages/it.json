@@ -158,7 +158,12 @@
     "Custom": "Personalizzato",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "Il piano gratuito consente fino a {0} portafogli. Per crearne altri ti serve Premium.",
     "You can't create expense categories on the free plan. You need Premium.": "Con il piano gratuito non puoi creare categorie di spesa. Ti serve Premium.",
+    "In-app purchases aren't available yet.": "Gli acquisti nell'app non sono ancora disponibili.",
+    "Google Play couldn't find this purchase.": "Google Play non ha trovato questo acquisto.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Questo piano è stato acquistato per un altro account. Accedi a quell'account per usarlo.",
     "Plan not found.": "Piano non trovato.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Un ID prodotto di Google Play può contenere solo lettere minuscole non accentate, numeri, trattini bassi e punti, fino a 40 caratteri.",
+    "This Google Play product ID is already used by {0}.": "Questo ID prodotto di Google Play è già usato da {0}.",
     "Plan price can't be negative.": "Il prezzo del piano non può essere negativo.",
     "The sale price must be greater than 0 and lower than the regular price.": "Il prezzo scontato deve essere maggiore di 0 e inferiore al prezzo normale.",
     "Plan duration must be at least 1 day.": "La durata del piano deve essere di almeno 1 giorno.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "Questo piano è stato acquistato e non può essere eliminato. Disattivalo per interromperne la vendita.",
     "Paid plans are coming soon and aren't available yet.": "I piani a pagamento sono in arrivo e non sono ancora disponibili.",
     "Subscription not found.": "Abbonamento non trovato.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Questo piano è stato acquistato tramite Google Play. Annullalo su Google Play.",
     "Deleted account": "Account eliminato",
     "Each transaction can have at most {0} photos.": "Ogni transazione può avere al massimo {0} foto.",
     "Photo not found.": "Foto non trovata.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} ore",
     "{0} minutes": "{0} minuti",
     "No exchange rate found for {0}.": "Nessun tasso di cambio trovato per {0}.",
-    "Couldn't get exchange rates right now. Please try again.": "Impossibile ottenere i tassi di cambio in questo momento. Riprova."
+    "Couldn't get exchange rates right now. Please try again.": "Impossibile ottenere i tassi di cambio in questo momento. Riprova.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Impossibile verificare con Google Play. Se hai già pagato, il piano si attiverà quando tornerà la connessione."
   }
 }

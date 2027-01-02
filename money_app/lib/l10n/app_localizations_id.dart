@@ -3681,4 +3681,47 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get premiumPlan => 'Paket Premium';
+
+  @override
+  String get purchaseFailed =>
+      'Pembelian tidak dapat diselesaikan. Jika Anda belum ditagih, silakan coba lagi.';
+
+  @override
+  String get purchasePending =>
+      'Google Play sedang menunggu pembayaran Anda. Paket akan aktif setelah pembayaran berhasil.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'Tidak dapat terhubung ke server. Jika Anda sudah membayar, paket akan aktif saat Anda kembali online.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'Tidak ada paket yang dibeli dengan akun Google ini.';
+
+  @override
+  String get subscribePlan => 'Berlangganan';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price per bulan';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price per tahun';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'Paket diperpanjang otomatis lewat Google Play sampai Anda membatalkannya. Anda bisa membatalkan kapan saja di Google Play.';
+
+  @override
+  String get restorePurchase => 'Pulihkan pembelian';
+
+  @override
+  String get manageInGooglePlay => 'Kelola paket di Google Play';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'Menghapus akun tidak membatalkan paket Google Play Anda. Batalkan dulu di sana agar tidak ditagih lagi.';
 }

@@ -1791,6 +1791,24 @@
     "Selling items": "Продаж речей",
     "Investment income": "Дохід від інвестицій",
     "Devices": "Пристрої",
-    "Upgrade to Premium": "Перейти на Premium"
+    "Upgrade to Premium": "Перейти на Premium",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "Не вдалося завершити покупку. Якщо кошти не списано, спробуйте ще раз.",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "Google Play очікує на оплату. Тариф увімкнеться, щойно вона пройде.",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "Немає зв’язку із сервером. Якщо ви вже заплатили, тариф увімкнеться, коли з’явиться інтернет.",
+    "No purchased plan was found for this Google account.": "Для цього облікового запису Google не знайдено придбаних тарифів.",
+    "Subscribe": "Підписатися",
+    "{0} per month": "{0} на місяць",
+    "{0} per year": "{0} на рік",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "Тариф автоматично поновлюється через Google Play, доки ви його не скасуєте. Скасувати можна будь-коли в Google Play.",
+    "Restore purchase": "Відновити покупку",
+    "Manage plan in Google Play": "Керувати тарифом у Google Play",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "Видалення облікового запису не скасовує тариф у Google Play. Спершу скасуйте його там, щоб кошти більше не списувалися.",
+    "In-app purchases aren't available yet.": "Покупки в застосунку поки недоступні.",
+    "Google Play couldn't find this purchase.": "Google Play не знайшов цю покупку.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Цей тариф придбано для іншого облікового запису. Увійдіть у нього, щоб користуватися тарифом.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Ідентифікатор продукту Google Play може містити лише малі латинські літери, цифри, підкреслення та крапки, не більше 40 символів.",
+    "This Google Play product ID is already used by {0}.": "Цей ідентифікатор продукту Google Play уже використовується: {0}.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Цей тариф придбано через Google Play. Скасуйте його в Google Play.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Не вдалося перевірити покупку в Google Play. Якщо ви вже заплатили, тариф увімкнеться, коли зв’язок відновиться."
   }
 }

@@ -1791,6 +1791,24 @@
     "Selling items": "Продаја ствари",
     "Investment income": "Приход од улагања",
     "Devices": "Уређаји",
-    "Upgrade to Premium": "Пређи на Premium"
+    "Upgrade to Premium": "Пређи на Premium",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "Куповина није завршена. Ако вам новац није наплаћен, покушајте поново.",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "Google Play чека вашу уплату. Пакет ће се активирати чим она прође.",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "Сервер није доступан. Ако сте већ платили, пакет ће се активирати када поново будете на мрежи.",
+    "No purchased plan was found for this Google account.": "Није пронађен ниједан купљен пакет за овај Google налог.",
+    "Subscribe": "Претплати се",
+    "{0} per month": "{0} месечно",
+    "{0} per year": "{0} годишње",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "Пакет се аутоматски обнавља преко Google Play-а док га не откажете. Можете га отказати у било ком тренутку у Google Play-у.",
+    "Restore purchase": "Врати куповину",
+    "Manage plan in Google Play": "Управљај пакетом у Google Play-у",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "Брисање налога не отказује ваш пакет у Google Play-у. Прво га откажите тамо да вам се не би поново наплатило.",
+    "In-app purchases aren't available yet.": "Куповина у апликацији још није доступна.",
+    "Google Play couldn't find this purchase.": "Google Play није пронашао ову куповину.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Овај пакет је купљен за други налог. Пријавите се на тај налог да бисте га користили.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "ИД производа у Google Play-у може да садржи само мала слова енглеске абецеде, бројеве, доње црте и тачке, највише 40 знакова.",
+    "This Google Play product ID is already used by {0}.": "Овај ИД производа у Google Play-у већ користи {0}.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Овај пакет је купљен преко Google Play-а. Откажите га у Google Play-у.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Провера у Google Play-у није успела. Ако сте већ платили, пакет ће се активирати када се веза врати."
   }
 }

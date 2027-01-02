@@ -158,7 +158,12 @@
     "Custom": "Personnalisé",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "L’offre gratuite permet jusqu’à {0} portefeuilles. Il vous faut Premium pour en créer plus.",
     "You can't create expense categories on the free plan. You need Premium.": "Vous ne pouvez pas créer de catégories de dépenses avec l’offre gratuite. Il vous faut Premium.",
+    "In-app purchases aren't available yet.": "Les achats dans l’application ne sont pas encore disponibles.",
+    "Google Play couldn't find this purchase.": "Google Play n’a pas trouvé cet achat.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Cette offre a été achetée pour un autre compte. Connectez-vous à ce compte pour l’utiliser.",
     "Plan not found.": "Offre introuvable.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Un identifiant de produit Google Play ne peut contenir que des minuscules sans accent, des chiffres, des tirets bas et des points, 40 caractères au maximum.",
+    "This Google Play product ID is already used by {0}.": "Cet identifiant de produit Google Play est déjà utilisé par {0}.",
     "Plan price can't be negative.": "Le prix de l’offre ne peut pas être négatif.",
     "The sale price must be greater than 0 and lower than the regular price.": "Le prix promotionnel doit être supérieur à 0 et inférieur au prix normal.",
     "Plan duration must be at least 1 day.": "La durée de l’offre doit être d’au moins 1 jour.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "Cette offre a été achetée et ne peut pas être supprimée. Désactivez-la pour arrêter de la vendre.",
     "Paid plans are coming soon and aren't available yet.": "Les offres payantes arrivent bientôt et ne sont pas encore disponibles.",
     "Subscription not found.": "Abonnement introuvable.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Cette offre a été achetée via Google Play. Résiliez-la dans Google Play.",
     "Deleted account": "Compte supprimé",
     "Each transaction can have at most {0} photos.": "Chaque transaction peut avoir au maximum {0} photos.",
     "Photo not found.": "Photo introuvable.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} heures",
     "{0} minutes": "{0} minutes",
     "No exchange rate found for {0}.": "Aucun taux de change trouvé pour {0}.",
-    "Couldn't get exchange rates right now. Please try again.": "Impossible d’obtenir les taux de change pour le moment. Veuillez réessayer."
+    "Couldn't get exchange rates right now. Please try again.": "Impossible d’obtenir les taux de change pour le moment. Veuillez réessayer.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "La vérification auprès de Google Play a échoué. Si vous avez déjà payé, votre offre sera activée dès que la connexion sera rétablie."
   }
 }

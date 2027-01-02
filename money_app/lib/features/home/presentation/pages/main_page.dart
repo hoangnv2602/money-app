@@ -20,6 +20,7 @@ import '../../../../core/widgets/full_screen_sheet.dart';
 import '../../../category/domain/repositories/category_repository.dart';
 import '../../../currency/domain/repositories/currency_repository.dart';
 import '../../../recurring_transaction/domain/repositories/recurring_transaction_repository.dart';
+import '../../../subscription/presentation/cubit/plan_purchase_cubit.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 import '../../../transaction/domain/entities/transaction.dart';
 import '../../../transaction/presentation/cubit/transaction_cubit.dart';
@@ -177,6 +178,7 @@ class _MainPageState extends State<MainPage> {
   /// máy này vừa cài lại app. Mất mạng thì lịch đã đặt từ lần trước vẫn còn nguyên.
   Future<void> _prepareOfflineUse() async {
     await sl<PlanLimitsStore>().refresh();
+    await sl<PlanPurchaseCubit>().start();
 
     try {
       await sl<ReminderRepository>().getReminders();

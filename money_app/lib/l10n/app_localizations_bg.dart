@@ -3706,4 +3706,47 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get premiumPlan => 'План Premium';
+
+  @override
+  String get purchaseFailed =>
+      'Покупката не беше завършена. Ако не сте таксувани, опитайте отново.';
+
+  @override
+  String get purchasePending =>
+      'Google Play изчаква плащането ви. Планът ще се активира, след като то премине.';
+
+  @override
+  String get purchaseNotConfirmed =>
+      'Няма връзка със сървъра. Ако вече сте платили, планът ще се активира, когато отново сте онлайн.';
+
+  @override
+  String get noPurchaseToRestore =>
+      'Не е намерен закупен план за този профил в Google.';
+
+  @override
+  String get subscribePlan => 'Абониране';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price на месец';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price на година';
+  }
+
+  @override
+  String get planAutoRenews =>
+      'Планът се подновява автоматично чрез Google Play, докато не го откажете. Можете да го откажете по всяко време в Google Play.';
+
+  @override
+  String get restorePurchase => 'Възстановяване на покупка';
+
+  @override
+  String get manageInGooglePlay => 'Управление на плана в Google Play';
+
+  @override
+  String get deleteAccountKeepsPlan =>
+      'Изтриването на профила не отказва плана ви в Google Play. Първо го откажете там, за да не бъдете таксувани отново.';
 }

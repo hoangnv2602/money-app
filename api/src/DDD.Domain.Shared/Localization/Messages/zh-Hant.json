@@ -158,7 +158,12 @@
     "Custom": "自訂",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "免費方案最多可建立 {0} 個錢包。需要 Premium 才能建立更多。",
     "You can't create expense categories on the free plan. You need Premium.": "免費方案無法建立支出類別。您需要 Premium。",
+    "In-app purchases aren't available yet.": "目前尚未開放應用程式內購買。",
+    "Google Play couldn't find this purchase.": "Google Play 找不到這筆購買。",
+    "This plan was bought for another account. Sign in to that account to use it.": "此方案是為另一個帳號購買的。請登入該帳號使用。",
     "Plan not found.": "找不到方案。",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Google Play 產品 ID 只能使用小寫英文字母、數字、底線和句點，最多 40 個字元。",
+    "This Google Play product ID is already used by {0}.": "{0} 已使用此 Google Play 產品 ID。",
     "Plan price can't be negative.": "方案價格不能是負數。",
     "The sale price must be greater than 0 and lower than the regular price.": "優惠價必須大於 0 且低於原價。",
     "Plan duration must be at least 1 day.": "方案期限至少要 1 天。",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "已有人購買這個方案，無法刪除。請將它關閉以停止販售。",
     "Paid plans are coming soon and aren't available yet.": "付費方案即將推出，目前尚未開放。",
     "Subscription not found.": "找不到訂閱。",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "此方案是透過 Google Play 購買的。請在 Google Play 取消。",
     "Deleted account": "已刪除的帳號",
     "Each transaction can have at most {0} photos.": "每筆交易最多可有 {0} 張照片。",
     "Photo not found.": "找不到照片。",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} 小時",
     "{0} minutes": "{0} 分鐘",
     "No exchange rate found for {0}.": "找不到 {0} 的匯率。",
-    "Couldn't get exchange rates right now. Please try again.": "目前無法取得匯率，請再試一次。"
+    "Couldn't get exchange rates right now. Please try again.": "目前無法取得匯率，請再試一次。",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "無法向 Google Play 確認。如果您已付款，連線恢復後方案就會啟用。"
   }
 }

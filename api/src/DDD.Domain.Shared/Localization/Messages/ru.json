@@ -158,7 +158,12 @@
     "Custom": "Другой",
     "The free plan allows up to {0} wallets. You need Premium to create more.": "Максимум кошельков в бесплатном тарифе: {0}. Чтобы создать больше, нужен Premium.",
     "You can't create expense categories on the free plan. You need Premium.": "В бесплатном тарифе нельзя создавать категории расходов. Нужен Premium.",
+    "In-app purchases aren't available yet.": "Покупки в приложении пока недоступны.",
+    "Google Play couldn't find this purchase.": "Google Play не нашёл эту покупку.",
+    "This plan was bought for another account. Sign in to that account to use it.": "Этот тариф куплен для другого аккаунта. Войдите в него, чтобы пользоваться тарифом.",
     "Plan not found.": "Тариф не найден.",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "Идентификатор продукта Google Play может содержать только строчные латинские буквы, цифры, подчёркивания и точки, не более 40 символов.",
+    "This Google Play product ID is already used by {0}.": "Этот идентификатор продукта Google Play уже используется: {0}.",
     "Plan price can't be negative.": "Цена тарифа не может быть отрицательной.",
     "The sale price must be greater than 0 and lower than the regular price.": "Цена со скидкой должна быть больше 0 и ниже обычной.",
     "Plan duration must be at least 1 day.": "Срок тарифа должен быть не меньше 1 дня.",
@@ -166,6 +171,7 @@
     "This plan has been purchased and can't be deleted. Turn it off to stop selling it.": "Этот тариф уже покупали, удалить его нельзя. Отключите его, чтобы прекратить продажу.",
     "Paid plans are coming soon and aren't available yet.": "Платные тарифы скоро появятся, пока они недоступны.",
     "Subscription not found.": "Подписка не найдена.",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "Этот тариф куплен через Google Play. Отмените его в Google Play.",
     "Deleted account": "Удалённый аккаунт",
     "Each transaction can have at most {0} photos.": "Максимум фото в одной операции: {0}.",
     "Photo not found.": "Фото не найдено.",
@@ -402,6 +408,7 @@
     "{0} hours": "{0} ч",
     "{0} minutes": "{0} мин",
     "No exchange rate found for {0}.": "Курс обмена для {0} не найден.",
-    "Couldn't get exchange rates right now. Please try again.": "Сейчас не удалось получить курсы обмена. Попробуйте ещё раз."
+    "Couldn't get exchange rates right now. Please try again.": "Сейчас не удалось получить курсы обмена. Попробуйте ещё раз.",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "Не удалось проверить покупку в Google Play. Если вы уже заплатили, тариф включится, когда связь восстановится."
   }
 }

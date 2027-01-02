@@ -1791,6 +1791,24 @@
     "Selling items": "ขายของ",
     "Investment income": "รายได้จากการลงทุน",
     "Devices": "อุปกรณ์",
-    "Upgrade to Premium": "อัปเกรดเป็น Premium"
+    "Upgrade to Premium": "อัปเกรดเป็น Premium",
+    "We couldn't complete the purchase. If you haven't been charged, please try again.": "ซื้อแพ็กเกจไม่สำเร็จ หากยังไม่ถูกเรียกเก็บเงิน โปรดลองอีกครั้ง",
+    "Google Play is waiting for your payment. Your plan will open once it goes through.": "Google Play กำลังรอการชำระเงินของคุณ แพ็กเกจจะเปิดใช้งานเมื่อชำระเงินสำเร็จ",
+    "We can't reach the server. If you've already paid, your plan will open once you're back online.": "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ หากคุณชำระเงินแล้ว แพ็กเกจจะเปิดใช้งานเมื่อกลับมาออนไลน์",
+    "No purchased plan was found for this Google account.": "ไม่พบแพ็กเกจที่ซื้อด้วยบัญชี Google นี้",
+    "Subscribe": "สมัคร",
+    "{0} per month": "{0} ต่อเดือน",
+    "{0} per year": "{0} ต่อปี",
+    "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.": "แพ็กเกจจะต่ออายุอัตโนมัติผ่าน Google Play จนกว่าคุณจะยกเลิก คุณยกเลิกได้ทุกเมื่อใน Google Play",
+    "Restore purchase": "กู้คืนการซื้อ",
+    "Manage plan in Google Play": "จัดการแพ็กเกจใน Google Play",
+    "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again.": "การลบบัญชีไม่ได้ยกเลิกแพ็กเกจใน Google Play โปรดยกเลิกที่นั่นก่อนเพื่อไม่ให้ถูกเรียกเก็บเงินอีก",
+    "In-app purchases aren't available yet.": "ยังไม่เปิดให้ซื้อในแอป",
+    "Google Play couldn't find this purchase.": "Google Play ไม่พบการซื้อนี้",
+    "This plan was bought for another account. Sign in to that account to use it.": "แพ็กเกจนี้ซื้อไว้สำหรับบัญชีอื่น เข้าสู่ระบบบัญชีนั้นเพื่อใช้งาน",
+    "A Google Play product ID can only use lowercase letters, numbers, underscores and periods, up to 40 characters.": "รหัสสินค้าของ Google Play ใช้ได้เฉพาะตัวพิมพ์เล็กภาษาอังกฤษ ตัวเลข ขีดล่าง และจุด ไม่เกิน 40 ตัวอักษร",
+    "This Google Play product ID is already used by {0}.": "รหัสสินค้าของ Google Play นี้ถูกใช้โดย {0} แล้ว",
+    "This plan was bought through Google Play. Cancel it in Google Play.": "แพ็กเกจนี้ซื้อผ่าน Google Play โปรดยกเลิกใน Google Play",
+    "We couldn't check with Google Play. If you've already paid, your plan will open once the connection is back.": "ตรวจสอบกับ Google Play ไม่สำเร็จ หากคุณชำระเงินแล้ว แพ็กเกจจะเปิดใช้งานเมื่อการเชื่อมต่อกลับมา"
   }
 }

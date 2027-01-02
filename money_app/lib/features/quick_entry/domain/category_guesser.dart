@@ -38,6 +38,35 @@ class CategoryGuesser {
     'Đầu tư': ['cổ phiếu', 'chứng khoán', 'chứng chỉ quỹ', 'mua vàng'],
     'Lương': ['nhận lương', 'lĩnh lương'],
     'Thu nhập khác': ['lì xì', 'hoàn tiền', 'tiền lãi', 'bán đồ', 'được tặng'],
+    // Danh mục con lặp lại từ của danh mục cha: dài bằng nhau thì con thắng.
+    'Cà phê': ['cafe', 'coffee'],
+    'Hoá đơn điện': ['điện', 'tiền điện'],
+    'Hoá đơn nước': ['tiền nước'],
+    'Hoá đơn điện thoại': ['nạp điện thoại', 'cước điện thoại'],
+    'Hoá đơn internet': ['internet', 'wifi'],
+    'Hoá đơn gas': ['gas'],
+    'Hoá đơn TV': ['truyền hình'],
+    'Thuê nhà': ['tiền nhà', 'tiền trọ', 'phòng trọ'],
+    'Xăng dầu': ['xăng'],
+    'Gửi xe': ['giữ xe'],
+    'Bảo dưỡng xe': ['rửa xe', 'sửa xe', 'thay nhớt'],
+    'Taxi': ['grab', 'xe ôm'],
+    'Quần áo': ['quần', 'áo'],
+    'Giày dép': ['giày', 'dép'],
+    'Làm đẹp': ['mỹ phẩm', 'son'],
+    'Khám chữa bệnh': ['khám', 'khám bệnh', 'bệnh viện', 'nha khoa', 'viện phí'],
+    'Thể thao': ['gym'],
+    'Phim ảnh': ['phim', 'xem phim'],
+    'Trò chơi': ['game'],
+    'Du lịch': ['khách sạn'],
+    'Tiệc tùng': ['nhậu', 'bia'],
+    'Học phí': ['học thêm', 'khoá học', 'khóa học'],
+    'Sửa chữa nhà cửa': ['sửa nhà'],
+    'Vật nuôi': ['thú cưng', 'thức ăn cho mèo', 'thức ăn cho chó'],
+    'Cưới hỏi': ['đám cưới', 'mừng cưới'],
+    'Tang lễ': ['đám tang', 'phúng điếu'],
+    'Thu lãi': ['tiền lãi'],
+    'Được tặng': ['lì xì'],
   };
 
   static const _englishKeywords = <String, List<String>>{
@@ -87,7 +116,34 @@ class CategoryGuesser {
     'Thu nhập khác': [
       'refund', 'cashback', 'interest',
     ],
+    // Danh mục con lặp lại từ của danh mục cha: dài bằng nhau thì con thắng.
+    'Nhà hàng': ['restaurant'],
+    'Cà phê': ['starbucks'],
+    'Hoá đơn điện': ['electricity', 'electric bill'],
+    'Thuê nhà': ['rent'],
+    'Xăng dầu': ['petrol', 'gas station'],
+    'Bảo dưỡng xe': ['car wash'],
+    'Taxi': ['uber', 'lyft'],
+    'Quần áo': ['clothes', 'shirt', 'dress'],
+    'Giày dép': ['shoes'],
+    'Làm đẹp': ['makeup'],
+    'Khám chữa bệnh': ['doctor', 'dentist', 'hospital'],
+    'Thuốc': ['pharmacy'],
+    'Thể thao': ['gym'],
+    'Phim ảnh': ['movie', 'cinema'],
+    'Trò chơi': ['game'],
+    'Du lịch': ['hotel', 'vacation', 'holiday', 'flight', 'flights'],
+    'Tiệc tùng': ['beer'],
+    'Sách': ['book'],
+    'Học phí': ['course'],
+    'Vật nuôi': ['vet', 'pet food'],
+    'Cưới hỏi': ['wedding'],
+    'Tang lễ': ['funeral'],
+    'Thu lãi': ['interest'],
   };
+
+  static int _rank(Category category) =>
+      !category.isSystem ? 2 : category.parentCategoryId != null ? 1 : 0;
 
   static Category? guess(
     String note, {
@@ -111,7 +167,7 @@ class CategoryGuesser {
     }
 
     // Cụm dài hơn nói rõ hơn: "tiền nước" thắng "nước", "đi chợ" thắng "ăn". Dài bằng nhau thì danh mục người dùng
-    // tự tạo thắng: đã lập riêng "Cà phê" là không muốn cà phê rơi vào "Ăn uống".
+    // tự tạo thắng, rồi tới danh mục con: đã có "Cà phê" là không muốn cà phê rơi vào "Ăn uống".
     Category? best;
     var bestLength = 0;
     for (final category in byId.values) {
@@ -132,7 +188,7 @@ class CategoryGuesser {
       ];
       for (final phrase in phrases) {
         final better = phrase.length > bestLength ||
-            (phrase.length == bestLength && !category.isSystem && best!.isSystem);
+            (phrase.length == bestLength && _rank(category) > _rank(best!));
         if (better && VietnameseText.containsPhrase(note, phrase, ignoreAccents: local != null)) {
           best = category;
           bestLength = phrase.length;

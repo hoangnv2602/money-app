@@ -3,6 +3,27 @@
  * ("điện thoại" trước "điện"). Sửa xong chạy `node icons/build.mjs`.
  */
 export const rules = [
+  // Cùng tên với danh mục dùng chung thì cùng hình, xem `CategorySeeder` bên API.
+  ["phone_call", ["hoá đơn điện thoại", "hóa đơn điện thoại", "phone bill"]],
+  ["hotpot", ["ăn tối", "lẩu", "dinner"]],
+  ["noodles", ["ăn trưa", "lunch"]],
+  ["cloche", ["nhà hàng", "restaurant", "restaurants"]],
+  ["key", ["thuê nhà", "tiền trọ", "rent", "rental"]],
+  ["paint_roller", ["sửa nhà", "sửa chữa nhà cửa", "home repairs", "home maintenance"]],
+  ["cleaning", ["giúp việc", "dọn dẹp", "dịch vụ gia đình", "cleaning", "home services"]],
+  ["grandparents", ["nội ngoại", "ông bà", "bố mẹ", "grandparents"]],
+  ["rings", ["cưới", "cưới hỏi", "wedding", "weddings"]],
+  ["flowers", ["hiếu hỉ", "hoa tươi", "flowers"]],
+  ["gift_bag", ["biếu", "biếu tặng"]],
+  ["stethoscope", ["khám", "khám chữa bệnh", "bệnh viện", "doctor", "hospital", "medical care", "medical check-up"]],
+  ["pill", ["thuốc", "medicine", "pharmacy"]],
+  ["watch", ["phụ kiện", "accessories"]],
+  ["shoes", ["giày", "giày dép", "shoes", "footwear"]],
+  ["umbrella", ["đồ dùng cá nhân", "personal items"]],
+  ["pencil", ["học phí", "tuition"]],
+  ["popcorn", ["phim ảnh", "xem phim", "cinema", "movies"]],
+  ["office", ["công ty", "company"]],
+  ["atm", ["rút tiền", "withdrawal"]],
   ["dentist", ["nha khoa", "răng", "dentist", "dental"]],
   ["haircut", ["cắt tóc", "làm tóc", "haircut", "hairdresser", "barber"]],
   ["insurance", ["bảo hiểm", "insurance"]],

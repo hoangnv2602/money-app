@@ -39,13 +39,7 @@ public class DemoDataSeeder
     private static readonly Guid EmergencyFundWalletId = new("d0000000-0000-0000-0000-0000000000a6");
     private static readonly Guid PhoneGoalWalletId = new("d0000000-0000-0000-0000-0000000000a7");
 
-    // Nhóm danh mục
-    private static readonly Guid EssentialGroupId = new("d0000000-0000-0000-0000-0000000000b1");
-    private static readonly Guid LifestyleGroupId = new("d0000000-0000-0000-0000-0000000000b2");
-    private static readonly Guid IncomeGroupId = new("d0000000-0000-0000-0000-0000000000b3");
-    private static readonly Guid DebtGroupId = new("d0000000-0000-0000-0000-0000000000b4");
-
-    // Danh mục hệ thống
+    // Danh mục dùng chung, xem CategorySeeder
     private static readonly Guid FoodCategoryId = new("d0000000-0000-0000-0000-0000000000c1");
     private static readonly Guid RentCategoryId = new("d0000000-0000-0000-0000-0000000000c2");
     private static readonly Guid TransportCategoryId = new("d0000000-0000-0000-0000-0000000000c3");
@@ -53,9 +47,7 @@ public class DemoDataSeeder
     private static readonly Guid SalaryCategoryId = new("d0000000-0000-0000-0000-0000000000c5");
     private static readonly Guid BonusCategoryId = new("d0000000-0000-0000-0000-0000000000c6");
     private static readonly Guid BorrowCategoryId = new("d0000000-0000-0000-0000-0000000000c7");
-
-    // Danh mục riêng của khách hàng mẫu
-    private static readonly Guid CoffeeCategoryId = new("d0000000-0000-0000-0000-0000000000c8");
+    private static readonly Guid CoffeeCategoryId = new("d0000000-0000-0000-0000-000000000103");
     private static readonly Guid BillCategoryId = new("d0000000-0000-0000-0000-0000000000c9");
     private static readonly Guid HealthCategoryId = new("d0000000-0000-0000-0000-0000000000ca");
     private static readonly Guid EntertainCategoryId = new("d0000000-0000-0000-0000-0000000000cb");
@@ -74,7 +66,6 @@ public class DemoDataSeeder
     // Danh mục con của "Ăn uống" — minh hoạ danh mục cha/con (tối đa 2 cấp) cho màn chọn
     // danh mục lúc thêm giao dịch. Không gán vào giao dịch mẫu nào để không phải chụp
     // lại các fixture tổng thu/chi đã có.
-    private static readonly Guid BreakfastCategoryId = new("d0000000-0000-0000-0000-0000000000da");
     private static readonly Guid GroceryCategoryId = new("d0000000-0000-0000-0000-0000000000db");
 
     private static readonly Guid MonthlyPlanId = new("d0000000-0000-0000-0000-0000000000e1");
@@ -99,7 +90,15 @@ public class DemoDataSeeder
         await ClearDemoDataAsync(cancellationToken);
 
         var customer = await UpsertCustomerAsync(now, cancellationToken);
-        await UpsertCatalogAsync(now, cancellationToken);
+        await new CategorySeeder(_context).SeedAsync(cancellationToken);
+
+        // Danh mục riêng: chỉ khách hàng mẫu nhìn thấy.
+        _context.Categories.Add(new Category
+        {
+            Id = new("d0000000-0000-0000-0000-0000000000c8"), CustomerId = CustomerId, Name = "Cây cảnh", Icon = "plant", Color = "#FFBE45",
+            CategoryGroupId = CategorySeeder.LifestyleGroupId, TransactionType = TransactionType.Expense, SortOrder = 1, CreatedAt = now
+        });
+        await _context.SaveChangesAsync(cancellationToken);
 
         var wallets = BuildWallets(now);
         _context.Wallets.AddRange(wallets);
@@ -151,7 +150,8 @@ public class DemoDataSeeder
         await _context.Subscriptions.Where(s => s.CustomerId == CustomerId).ExecuteDeleteAsync(cancellationToken);
         await _context.Wallets.IgnoreQueryFilters()
             .Where(w => w.CustomerId == CustomerId).ExecuteDeleteAsync(cancellationToken);
-        await _context.Categories.Where(c => c.CustomerId == CustomerId).ExecuteDeleteAsync(cancellationToken);
+        await _context.Categories.IgnoreQueryFilters()
+            .Where(c => c.CustomerId == CustomerId).ExecuteDeleteAsync(cancellationToken);
         await _context.RefreshTokens.Where(t => t.CustomerId == CustomerId).ExecuteDeleteAsync(cancellationToken);
 
         _context.ChangeTracker.Clear();
@@ -190,79 +190,6 @@ public class DemoDataSeeder
         await _context.SaveChangesAsync(cancellationToken);
         return customer;
     }
-
-    /// <summary>Nhóm và danh mục hệ thống dùng chung cho mọi người dùng.</summary>
-    private async Task UpsertCatalogAsync(DateTime now, CancellationToken cancellationToken)
-    {
-        var groups = new[]
-        {
-            new CategoryGroup { Id = EssentialGroupId, Name = "Chi tiêu thiết yếu", Icon = "home", Color = "#EF4444", SortOrder = 1, CreatedAt = now },
-            new CategoryGroup { Id = LifestyleGroupId, Name = "Chi tiêu cá nhân", Icon = "shopping_bag", Color = "#8B5CF6", SortOrder = 2, CreatedAt = now },
-            new CategoryGroup { Id = IncomeGroupId, Name = "Thu nhập", Icon = "work", Color = "#22C55E", SortOrder = 3, CreatedAt = now },
-            new CategoryGroup { Id = DebtGroupId, Name = "Vay/Nợ", Icon = "handshake", Color = "#F59E0B", SortOrder = 4, CreatedAt = now }
-        };
-
-        foreach (var group in groups)
-        {
-            if (!await _context.CategoryGroups.AnyAsync(g => g.Id == group.Id, cancellationToken))
-                _context.CategoryGroups.Add(group);
-        }
-
-        var categories = new[]
-        {
-            NewCategory(FoodCategoryId, "Ăn uống", "restaurant", "#F97316", EssentialGroupId, TransactionType.Expense, 1, now),
-            NewCategory(RentCategoryId, "Nhà cửa", "home", "#EF4444", EssentialGroupId, TransactionType.Expense, 2, now),
-            NewCategory(TransportCategoryId, "Di chuyển", "directions_car", "#0EA5E9", EssentialGroupId, TransactionType.Expense, 3, now),
-            NewCategory(ShoppingCategoryId, "Mua sắm", "shopping_bag", "#8B5CF6", LifestyleGroupId, TransactionType.Expense, 4, now),
-            NewCategory(SalaryCategoryId, "Lương", "work", "#22C55E", IncomeGroupId, TransactionType.Income, 5, now),
-            NewCategory(BonusCategoryId, "Thưởng", "star", "#14B8A6", IncomeGroupId, TransactionType.Income, 6, now),
-            NewCategory(BorrowCategoryId, "Vay mượn", "handshake", "#F59E0B", LifestyleGroupId, TransactionType.Debt, 7, now),
-            NewCategory(BillCategoryId, "Hoá đơn & Tiện ích", "receipt", "#64748B", EssentialGroupId, TransactionType.Expense, 8, now),
-            NewCategory(HealthCategoryId, "Sức khoẻ", "local_hospital", "#10B981", EssentialGroupId, TransactionType.Expense, 9, now),
-            NewCategory(EntertainCategoryId, "Giải trí", "movie", "#EC4899", LifestyleGroupId, TransactionType.Expense, 10, now),
-            NewCategory(KidsCategoryId, "Con cái", "child_care", "#F472B6", EssentialGroupId, TransactionType.Expense, 11, now),
-            NewCategory(EducationCategoryId, "Giáo dục", "school", "#6366F1", LifestyleGroupId, TransactionType.Expense, 12, now),
-            NewCategory(InvestCategoryId, "Đầu tư", "trending_up", "#0891B2", LifestyleGroupId, TransactionType.Expense, 13, now),
-            NewCategory(SideIncomeCategoryId, "Thu nhập khác", "payments", "#84CC16", IncomeGroupId, TransactionType.Income, 14, now),
-            NewCategory(BreakfastCategoryId, "Ăn sáng", "free_breakfast", "#FB923C", EssentialGroupId, TransactionType.Expense, 15,
-                now, parentCategoryId: FoodCategoryId),
-            NewCategory(GroceryCategoryId, "Đi chợ", "shopping_cart", "#FDBA74", EssentialGroupId, TransactionType.Expense, 16,
-                now, parentCategoryId: FoodCategoryId),
-            NewCategory(BorrowMoneyCategoryId, "Đi vay", "borrow", "#F59E0B", DebtGroupId, TransactionType.Debt, 17, now),
-            NewCategory(CollectDebtCategoryId, "Thu nợ", "collect", "#FBBF24", DebtGroupId, TransactionType.Debt, 18, now),
-            NewCategory(RepayDebtCategoryId, "Trả nợ", "repay", "#EF4444", DebtGroupId, TransactionType.DebtOut, 19, now),
-            NewCategory(LendMoneyCategoryId, "Cho vay", "lend", "#F97316", DebtGroupId, TransactionType.DebtOut, 20, now)
-        };
-
-        foreach (var category in categories)
-        {
-            if (!await _context.Categories.AnyAsync(c => c.Id == category.Id, cancellationToken))
-                _context.Categories.Add(category);
-        }
-
-        // Danh mục riêng: chỉ khách hàng mẫu nhìn thấy.
-        var coffee = NewCategory(CoffeeCategoryId, "Cà phê", "coffee", "#A855F7", LifestyleGroupId, TransactionType.Expense, 15, now);
-        coffee.CustomerId = CustomerId;
-        _context.Categories.Add(coffee);
-
-        await _context.SaveChangesAsync(cancellationToken);
-    }
-
-    private static Category NewCategory(
-        Guid id, string name, string icon, string color, Guid groupId,
-        TransactionType type, int sortOrder, DateTime now, Guid? parentCategoryId = null) => new()
-        {
-            Id = id,
-            Name = name,
-            Icon = icon,
-            Color = color,
-            CategoryGroupId = groupId,
-            ParentCategoryId = parentCategoryId,
-            TransactionType = type,
-            SortOrder = sortOrder,
-            IsActive = true,
-            CreatedAt = now
-        };
 
     private static List<Wallet> BuildWallets(DateTime now) =>
     [

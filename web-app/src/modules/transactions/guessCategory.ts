@@ -29,6 +29,35 @@ const KEYWORDS: Record<string, string[]> = {
   "Đầu tư": ["cổ phiếu", "chứng khoán", "chứng chỉ quỹ", "mua vàng"],
   Lương: ["nhận lương", "lĩnh lương"],
   "Thu nhập khác": ["lì xì", "hoàn tiền", "tiền lãi", "bán đồ", "được tặng"],
+  // Danh mục con lặp lại từ của danh mục cha: dài bằng nhau thì con thắng.
+  "Cà phê": ["cafe", "coffee"],
+  "Hoá đơn điện": ["điện", "tiền điện"],
+  "Hoá đơn nước": ["tiền nước"],
+  "Hoá đơn điện thoại": ["nạp điện thoại", "cước điện thoại"],
+  "Hoá đơn internet": ["internet", "wifi"],
+  "Hoá đơn gas": ["gas"],
+  "Hoá đơn TV": ["truyền hình"],
+  "Thuê nhà": ["tiền nhà", "tiền trọ", "phòng trọ"],
+  "Xăng dầu": ["xăng"],
+  "Gửi xe": ["giữ xe"],
+  "Bảo dưỡng xe": ["rửa xe", "sửa xe", "thay nhớt"],
+  Taxi: ["grab", "xe ôm"],
+  "Quần áo": ["quần", "áo"],
+  "Giày dép": ["giày", "dép"],
+  "Làm đẹp": ["mỹ phẩm", "son"],
+  "Khám chữa bệnh": ["khám", "khám bệnh", "bệnh viện", "nha khoa", "viện phí"],
+  "Thể thao": ["gym"],
+  "Phim ảnh": ["phim", "xem phim"],
+  "Trò chơi": ["game"],
+  "Du lịch": ["khách sạn"],
+  "Tiệc tùng": ["nhậu", "bia"],
+  "Học phí": ["học thêm", "khoá học", "khóa học"],
+  "Sửa chữa nhà cửa": ["sửa nhà"],
+  "Vật nuôi": ["thú cưng", "thức ăn cho mèo", "thức ăn cho chó"],
+  "Cưới hỏi": ["đám cưới", "mừng cưới"],
+  "Tang lễ": ["đám tang", "phúng điếu"],
+  "Thu lãi": ["tiền lãi"],
+  "Được tặng": ["lì xì"],
 }
 
 const ENGLISH_KEYWORDS: Record<string, string[]> = {
@@ -76,6 +105,30 @@ const ENGLISH_KEYWORDS: Record<string, string[]> = {
   "Thu nhập khác": [
     "refund", "cashback", "interest",
   ],
+  // Danh mục con lặp lại từ của danh mục cha: dài bằng nhau thì con thắng.
+  "Nhà hàng": ["restaurant"],
+  "Cà phê": ["starbucks"],
+  "Hoá đơn điện": ["electricity", "electric bill"],
+  "Thuê nhà": ["rent"],
+  "Xăng dầu": ["petrol", "gas station"],
+  "Bảo dưỡng xe": ["car wash"],
+  Taxi: ["uber", "lyft"],
+  "Quần áo": ["clothes", "shirt", "dress"],
+  "Giày dép": ["shoes"],
+  "Làm đẹp": ["makeup"],
+  "Khám chữa bệnh": ["doctor", "dentist", "hospital"],
+  Thuốc: ["pharmacy"],
+  "Thể thao": ["gym"],
+  "Phim ảnh": ["movie", "cinema"],
+  "Trò chơi": ["game"],
+  "Du lịch": ["hotel", "vacation", "holiday", "flight", "flights"],
+  "Tiệc tùng": ["beer"],
+  Sách: ["book"],
+  "Học phí": ["course"],
+  "Vật nuôi": ["vet", "pet food"],
+  "Cưới hỏi": ["wedding"],
+  "Tang lễ": ["funeral"],
+  "Thu lãi": ["interest"],
 }
 
 const keywordsOf = (name: string, language: string) => {
@@ -88,6 +141,8 @@ const keywordsOf = (name: string, language: string) => {
     ...(ENGLISH_KEYWORDS[name] ?? []),
   ]
 }
+
+const rank = (category: Category) => (!category.isSystem ? 2 : category.parentCategoryId ? 1 : 0)
 
 /** Chuẩn bị một lần cho cả file: dò lại nghìn khoản cũ cho từng dòng thì trình duyệt đứng hình. */
 export function categoryGuesser(categories: Category[], history: Transaction[], language = currentLanguage) {
@@ -108,12 +163,12 @@ export function categoryGuesser(categories: Category[], history: Transaction[], 
     if (same) return same
 
     // Cụm dài hơn nói rõ hơn: "tiền nước" thắng "nước", "đi chợ" thắng "ăn". Dài bằng nhau thì danh mục người dùng
-    // tự tạo thắng: đã lập riêng "Cà phê" là không muốn cà phê rơi vào "Ăn uống".
+    // tự tạo thắng, rồi tới danh mục con: đã có "Cà phê" là không muốn cà phê rơi vào "Ăn uống".
     let best: Category | null = null
     let bestLength = 0
     for (const category of active.values()) {
       for (const phrase of [category.name, ...(category.isSystem ? keywordsOf(category.name, language) : [])]) {
-        const better = phrase.length > bestLength || (phrase.length === bestLength && !category.isSystem && best?.isSystem)
+        const better = phrase.length > bestLength || (phrase.length === bestLength && best && rank(category) > rank(best))
         if (better && containsPhrase(note, phrase, ignoreAccents)) {
           best = category
           bestLength = phrase.length

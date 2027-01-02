@@ -12,7 +12,7 @@ using Microsoft.Extensions.Configuration;
 ///
 ///   dotnet run --project src/DDD.DbMigrator            # chạy migration rồi seed
 ///   dotnet run --project src/DDD.DbMigrator -- migrate # chỉ chạy migration
-///   dotnet run --project src/DDD.DbMigrator -- seed    # chỉ seed permission/role
+///   dotnet run --project src/DDD.DbMigrator -- seed    # chỉ seed quyền, vai trò, danh mục và loại tiền
 ///   dotnet run --project src/DDD.DbMigrator -- demo    # dựng dữ liệu mẫu cho 1 khách hàng
 ///   dotnet run --project src/DDD.DbMigrator -- admin <email> # tạo quản trị viên toàn quyền, mật khẩu nhập từ bàn phím
 ///
@@ -189,6 +189,9 @@ public class Program
 
         var total = await context.Permissions.CountAsync();
         Console.WriteLine($"Tổng số quyền trong DB: {total}.");
+
+        var addedCategories = await new CategorySeeder(context).SeedAsync();
+        Console.WriteLine($"Danh mục dùng chung: đã thêm {addedCategories}.");
 
         var addedCurrencies = await new CurrencySeeder(context).SeedAsync();
         Console.WriteLine(addedCurrencies > 0

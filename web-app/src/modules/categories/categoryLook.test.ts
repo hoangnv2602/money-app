@@ -3,7 +3,7 @@ import { test } from "node:test"
 import { categoryLook, guessIcon, iconColor } from "./categoryLook.ts"
 
 test("đoán icon theo tên, cụm hẹp nghĩa thắng", () => {
-  const cases = { "Cà phê": "coffee", "Hoá đơn điện": "bolt", "Hoá đơn điện thoại": "smartphone", "Bảo hiểm xe máy": "insurance", "Gửi tiết kiệm": "savings", Groceries: "shopping_cart" }
+  const cases = { "Cà phê": "coffee", "Hoá đơn điện": "bolt", "Hoá đơn điện thoại": "phone_call", "Bảo hiểm xe máy": "insurance", "Gửi tiết kiệm": "savings", Groceries: "shopping_cart" }
   for (const [name, icon] of Object.entries(cases)) assert.equal(guessIcon(name), icon, name)
   assert.equal(guessIcon("Zxq"), null)
 })

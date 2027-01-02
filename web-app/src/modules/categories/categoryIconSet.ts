@@ -225,6 +225,66 @@ export const categoryIconArt: Record<string, CategoryIconArt> = {
       }
     ]
   },
+  "hotpot": {
+    "color": "#8CC152",
+    "layers": [
+      {
+        "color": "#FFFFFF",
+        "width": 1.3,
+        "d": "M9.5 7.6c-1-1.1.9-1.7 0-3M12 7.6c-1-1.1.9-1.7 0-3M14.5 7.6c-1-1.1.9-1.7 0-3"
+      },
+      {
+        "color": "#2F3A56",
+        "width": 0,
+        "d": "M4.5 11.7h1.6a0.7 0.7 0 0 1 0.7 0.7v0.2a0.7 0.7 0 0 1 -0.7 0.7h-1.6a0.7 0.7 0 0 1 -0.7 -0.7v-0.2a0.7 0.7 0 0 1 0.7 -0.7ZM17.9 11.7h1.6a0.7 0.7 0 0 1 0.7 0.7v0.2a0.7 0.7 0 0 1 -0.7 0.7h-1.6a0.7 0.7 0 0 1 -0.7 -0.7v-0.2a0.7 0.7 0 0 1 0.7 -0.7Z"
+      },
+      {
+        "color": "#F0605F",
+        "width": 0,
+        "d": "M5.7 10.3h12.6v4.3a3.6 3.6 0 0 1-3.6 3.6H9.3a3.6 3.6 0 0 1-3.6-3.6Z"
+      },
+      {
+        "color": "#00000024",
+        "width": 0,
+        "d": "M15 10.3h3.3v4.3a3.6 3.6 0 0 1-3.6 3.6h-1.4c1.2-1.7 1.7-4.3 1.7-7.9Z"
+      },
+      {
+        "color": "#FFFFFF",
+        "width": 0,
+        "d": "M5.9 9.1h12.2a1 1 0 0 1 1 1v0.1a1 1 0 0 1 -1 1h-12.2a1 1 0 0 1 -1 -1v-0.1a1 1 0 0 1 1 -1Z"
+      }
+    ]
+  },
+  "cloche": {
+    "color": "#9A7AF2",
+    "layers": [
+      {
+        "color": "#DCE6F5",
+        "width": 0,
+        "d": "M5 15.2a7 7 0 0 1 14 0Z"
+      },
+      {
+        "color": "#00000024",
+        "width": 0,
+        "d": "M13.5 8.4a7 7 0 0 1 5.5 6.8h-3.2c0-2.9-.8-5.1-2.3-6.8Z"
+      },
+      {
+        "color": "#FFFFFF73",
+        "width": 1.3,
+        "d": "M7.4 12.9a5 5 0 0 1 3-2.8"
+      },
+      {
+        "color": "#FFCB4D",
+        "width": 0,
+        "d": "M10.8 7.2a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1 -2.4 0Z"
+      },
+      {
+        "color": "#FFFFFF",
+        "width": 0,
+        "d": "M5 15.3h14a1 1 0 0 1 1 1v0a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1v0a1 1 0 0 1 1 -1Z"
+      }
+    ]
+  },
   "shopping_cart": {
     "color": "#FFBE45",
     "layers": [
@@ -462,6 +522,26 @@ export const categoryIconArt: Record<string, CategoryIconArt> = {
         "color": "#FFFFFF",
         "width": 0,
         "d": "M8 6.55l6.9 3.7v2.9l1.7-.9V9.3L9.7 5.63Z"
+      }
+    ]
+  },
+  "umbrella": {
+    "color": "#1EA7C9",
+    "layers": [
+      {
+        "color": "#FFFFFF",
+        "width": 1.5,
+        "d": "M12 11.5v5.8a1.7 1.7 0 0 1-3.4 0M12 3.9v1.3"
+      },
+      {
+        "color": "#F0605F",
+        "width": 0,
+        "d": "M4.5 12.3a7.5 7.3 0 0 1 15 0q-1.25-1.4-2.5 0q-1.25-1.4-2.5 0q-1.25-1.4-2.5 0q-1.25-1.4-2.5 0q-1.25-1.4-2.5 0q-1.25-1.4-2.5 0Z"
+      },
+      {
+        "color": "#FFCB4D",
+        "width": 0,
+        "d": "M9.5 12.3c0-3 .8-5.4 2.5-7.3 1.7 1.9 2.5 4.3 2.5 7.3q-1.25-1.4-2.5 0q-1.25-1.4-2.5 0Z"
       }
     ]
   },
@@ -757,6 +837,86 @@ export const categoryIconArt: Record<string, CategoryIconArt> = {
         "color": "#FFFFFF",
         "width": 1.6,
         "d": "M9.6 11.8l1.8 1.8 3.1-3.3"
+      }
+    ]
+  },
+  "phone_call": {
+    "color": "#2FB5B5",
+    "layers": [
+      {
+        "color": "#FFFFFF",
+        "width": 2.5,
+        "d": "M7.5 8.5c.5 4.2 3.8 7.5 8 8"
+      },
+      {
+        "color": "#FFFFFF",
+        "width": 4.2,
+        "d": "M7.3 7l.4 1.8M15.2 16.3l1.8.4"
+      },
+      {
+        "color": "#FFCB4D",
+        "width": 1.5,
+        "d": "M13 6.1a5.2 5.2 0 0 1 4.9 4.9M13 9.1a2.2 2.2 0 0 1 1.9 1.9"
+      }
+    ]
+  },
+  "cleaning": {
+    "color": "#4BAFF0",
+    "layers": [
+      {
+        "color": "#2F3A56",
+        "width": 0,
+        "d": "M10 8h2.2a0.2 0.2 0 0 1 0.2 0.2v2.6a0.2 0.2 0 0 1 -0.2 0.2h-2.2a0.2 0.2 0 0 1 -0.2 -0.2v-2.6a0.2 0.2 0 0 1 0.2 -0.2Z"
+      },
+      {
+        "color": "#F58B3D",
+        "width": 0,
+        "d": "M7.8 4.9h6.7v3.3H9.7a1.9 1.9 0 0 1-1.9-1.9Z"
+      },
+      {
+        "color": "#F58B3D",
+        "width": 1.3,
+        "d": "M13.6 8c.1 1.2.6 1.8 1.3 2.1"
+      },
+      {
+        "color": "#FFFFFF",
+        "width": 0,
+        "d": "M9 10.6h4.2a1.7 1.7 0 0 1 1.7 1.7v5.3a1.7 1.7 0 0 1 -1.7 1.7h-4.2a1.7 1.7 0 0 1 -1.7 -1.7v-5.3a1.7 1.7 0 0 1 1.7 -1.7Z"
+      },
+      {
+        "color": "#4C7DF0",
+        "width": 0,
+        "d": "M7.3 13.2h7.6v3.5h-7.6Z"
+      },
+      {
+        "color": "#FFFFFF",
+        "width": 0,
+        "d": "M15.9 5.5a0.6 0.6 0 1 1 1.2 0a0.6 0.6 0 1 1 -1.2 0ZM17.5 6.9a0.6 0.6 0 1 1 1.2 0a0.6 0.6 0 1 1 -1.2 0ZM17.4 4.6a0.6 0.6 0 1 1 1.2 0a0.6 0.6 0 1 1 -1.2 0Z"
+      }
+    ]
+  },
+  "paint_roller": {
+    "color": "#FFBE45",
+    "layers": [
+      {
+        "color": "#2F3A56",
+        "width": 1.4,
+        "d": "M16.5 7.4h2v4h-6.3v2.6"
+      },
+      {
+        "color": "#4C7DF0",
+        "width": 0,
+        "d": "M5.9 5.2h10.2a1 1 0 0 1 1 1v2.4a1 1 0 0 1 -1 1h-10.2a1 1 0 0 1 -1 -1v-2.4a1 1 0 0 1 1 -1Z"
+      },
+      {
+        "color": "#00000024",
+        "width": 0,
+        "d": "M5.7 7.8h10.6a0.8 0.8 0 0 1 0.8 0.8v0.2a0.8 0.8 0 0 1 -0.8 0.8h-10.6a0.8 0.8 0 0 1 -0.8 -0.8v-0.2a0.8 0.8 0 0 1 0.8 -0.8Z"
+      },
+      {
+        "color": "#CF4547",
+        "width": 0,
+        "d": "M12 13.5h0.4a0.9 0.9 0 0 1 0.9 0.9v3.9a0.9 0.9 0 0 1 -0.9 0.9h-0.4a0.9 0.9 0 0 1 -0.9 -0.9v-3.9a0.9 0.9 0 0 1 0.9 -0.9Z"
       }
     ]
   },
@@ -1175,6 +1335,31 @@ export const categoryIconArt: Record<string, CategoryIconArt> = {
       }
     ]
   },
+  "stethoscope": {
+    "color": "#4C7DF0",
+    "layers": [
+      {
+        "color": "#FFFFFF",
+        "width": 1.6,
+        "d": "M7.2 5.4v3.8a3.4 3.4 0 0 0 6.8 0V5.4M10.6 12.7v2.6a3.3 3.3 0 0 0 6.6 0v-1.6"
+      },
+      {
+        "color": "#2F3A56",
+        "width": 0,
+        "d": "M6.1 5.3a1.1 1.1 0 1 1 2.2 0a1.1 1.1 0 1 1 -2.2 0ZM12.9 5.3a1.1 1.1 0 1 1 2.2 0a1.1 1.1 0 1 1 -2.2 0Z"
+      },
+      {
+        "color": "#FFCB4D",
+        "width": 0,
+        "d": "M14.9 11.9a2.3 2.3 0 1 1 4.6 0a2.3 2.3 0 1 1 -4.6 0Z"
+      },
+      {
+        "color": "#F58B3D",
+        "width": 0,
+        "d": "M16.1 11.9a1.1 1.1 0 1 1 2.2 0a1.1 1.1 0 1 1 -2.2 0Z"
+      }
+    ]
+  },
   "child_care": {
     "color": "#F283B6",
     "layers": [
@@ -1470,6 +1655,156 @@ export const categoryIconArt: Record<string, CategoryIconArt> = {
       }
     ]
   },
+  "grandparents": {
+    "color": "#3DBE8B",
+    "layers": [
+      {
+        "color": "#DCE6F5",
+        "width": 0,
+        "d": "M14.5 5.7a1.3 1.3 0 1 1 2.6 0a1.3 1.3 0 1 1 -2.6 0ZM5.2 9.1a3 3 0 1 1 6 0a3 3 0 1 1 -6 0ZM12.8 9.1a3 3 0 1 1 6 0a3 3 0 1 1 -6 0Z"
+      },
+      {
+        "color": "#4C7DF0",
+        "width": 0,
+        "d": "M3.9 18.2a4.3 4.7 0 0 1 8.6 0Z"
+      },
+      {
+        "color": "#F0605F",
+        "width": 0,
+        "d": "M11.5 18.2a4.3 4.7 0 0 1 8.6 0Z"
+      },
+      {
+        "color": "#FFE0BD",
+        "width": 0,
+        "d": "M5.9 10a2.3 2.3 0 1 1 4.6 0a2.3 2.3 0 1 1 -4.6 0ZM13.5 10a2.3 2.3 0 1 1 4.6 0a2.3 2.3 0 1 1 -4.6 0Z"
+      },
+      {
+        "color": "#2F3A56",
+        "width": 0,
+        "d": "M6.95 10.1a0.45 0.45 0 1 1 0.9 0a0.45 0.45 0 1 1 -0.9 0ZM8.55 10.1a0.45 0.45 0 1 1 0.9 0a0.45 0.45 0 1 1 -0.9 0ZM14.55 10.1a0.45 0.45 0 1 1 0.9 0a0.45 0.45 0 1 1 -0.9 0ZM16.15 10.1a0.45 0.45 0 1 1 0.9 0a0.45 0.45 0 1 1 -0.9 0Z"
+      }
+    ]
+  },
+  "pencil": {
+    "color": "#6366F1",
+    "layers": [
+      {
+        "color": "#F78DB9",
+        "width": 0,
+        "d": "M15.2 5.8l1-1a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2l-1 1Z"
+      },
+      {
+        "color": "#FFCB4D",
+        "width": 0,
+        "d": "M14.8 6.2l3 3-8.2 8.2-3-3Z"
+      },
+      {
+        "color": "#00000024",
+        "width": 0,
+        "d": "M16.3 7.7l1.5 1.5-8.2 8.2-1.5-1.5Z"
+      },
+      {
+        "color": "#FFE0BD",
+        "width": 0,
+        "d": "M6.6 14.4l3 3-4.4 1.4Z"
+      },
+      {
+        "color": "#2F3A56",
+        "width": 0,
+        "d": "M5.2 18.8l.6-1.9 1.3 1.3Z"
+      }
+    ]
+  },
+  "rings": {
+    "color": "#F283B6",
+    "layers": [
+      {
+        "color": "#F0A92E",
+        "width": 1.8,
+        "d": "M10.8 13.9a3.9 3.9 0 1 1 7.8 0a3.9 3.9 0 1 1 -7.8 0Z"
+      },
+      {
+        "color": "#FFCB4D",
+        "width": 1.8,
+        "d": "M5.4 13.9a3.9 3.9 0 1 1 7.8 0a3.9 3.9 0 1 1 -7.8 0Z"
+      },
+      {
+        "color": "#FFFFFF",
+        "width": 0,
+        "d": "M7.5 5.2h3.6l1.3 1.9-3.1 3-3.1-3Z"
+      },
+      {
+        "color": "#6EC6FA",
+        "width": 0,
+        "d": "M7.5 5.2h3.6L9.3 10.1Z"
+      }
+    ]
+  },
+  "flowers": {
+    "color": "#8CC152",
+    "layers": [
+      {
+        "color": "#2FAF7D",
+        "width": 0,
+        "d": "M7.3 11h9.4L12 19.6Z"
+      },
+      {
+        "color": "#F0605F",
+        "width": 0,
+        "d": "M5.7 9.3a2.6 2.6 0 1 1 5.2 0a2.6 2.6 0 1 1 -5.2 0Z"
+      },
+      {
+        "color": "#F78DB9",
+        "width": 0,
+        "d": "M13.1 9.3a2.6 2.6 0 1 1 5.2 0a2.6 2.6 0 1 1 -5.2 0Z"
+      },
+      {
+        "color": "#FFFFFF",
+        "width": 0,
+        "d": "M9.2 7.1a2.8 2.8 0 1 1 5.6 0a2.8 2.8 0 1 1 -5.6 0Z"
+      },
+      {
+        "color": "#FFCB4D",
+        "width": 0,
+        "d": "M7.3 9.3a1 1 0 1 1 2 0a1 1 0 1 1 -2 0ZM14.7 9.3a1 1 0 1 1 2 0a1 1 0 1 1 -2 0ZM10.9 7.1a1.1 1.1 0 1 1 2.2 0a1.1 1.1 0 1 1 -2.2 0Z"
+      },
+      {
+        "color": "#FFD3E5",
+        "width": 0,
+        "d": "M7.8 12.7l4.2 1.6 4.2-1.6L12 20Z"
+      },
+      {
+        "color": "#CF4547",
+        "width": 0,
+        "d": "M11 15.3h2a0.5 0.5 0 0 1 0.5 0.5v0.2a0.5 0.5 0 0 1 -0.5 0.5h-2a0.5 0.5 0 0 1 -0.5 -0.5v-0.2a0.5 0.5 0 0 1 0.5 -0.5Z"
+      }
+    ]
+  },
+  "gift_bag": {
+    "color": "#FFBE45",
+    "layers": [
+      {
+        "color": "#FFFFFF",
+        "width": 1.4,
+        "d": "M9.2 9.6V7.8a2.8 2.8 0 0 1 5.6 0v1.8"
+      },
+      {
+        "color": "#F0605F",
+        "width": 0,
+        "d": "M6.3 9.2h11.4l.8 8.7a1.3 1.3 0 0 1-1.3 1.4H6.8a1.3 1.3 0 0 1-1.3-1.4Z"
+      },
+      {
+        "color": "#00000024",
+        "width": 0,
+        "d": "M15 9.2h2.7l.8 8.7a1.3 1.3 0 0 1-1.3 1.4h-1.6Z"
+      },
+      {
+        "color": "#FFFFFF",
+        "width": 0,
+        "d": "M12 17.2c-2.1-1.3-3.2-2.4-3.2-3.7a1.65 1.65 0 0 1 3.2-.6 1.65 1.65 0 0 1 3.2.6c0 1.3-1.1 2.4-3.2 3.7Z"
+      }
+    ]
+  },
   "movie": {
     "color": "#F283B6",
     "layers": [
@@ -1597,6 +1932,31 @@ export const categoryIconArt: Record<string, CategoryIconArt> = {
         "color": "#F0605F",
         "width": 0,
         "d": "M7.6 8.9a1.3 1.3 0 1 1 2.6 0a1.3 1.3 0 1 1 -2.6 0ZM13.8 8.9a1.3 1.3 0 1 1 2.6 0a1.3 1.3 0 1 1 -2.6 0ZM10.7 12a1.3 1.3 0 1 1 2.6 0a1.3 1.3 0 1 1 -2.6 0ZM7.6 15.1a1.3 1.3 0 1 1 2.6 0a1.3 1.3 0 1 1 -2.6 0ZM13.8 15.1a1.3 1.3 0 1 1 2.6 0a1.3 1.3 0 1 1 -2.6 0Z"
+      }
+    ]
+  },
+  "popcorn": {
+    "color": "#4BAFF0",
+    "layers": [
+      {
+        "color": "#FFCB4D",
+        "width": 0,
+        "d": "M6.3 9a2 2 0 1 1 4 0a2 2 0 1 1 -4 0ZM8.8 7.1a2.2 2.2 0 1 1 4.4 0a2.2 2.2 0 1 1 -4.4 0ZM12.1 7.3a2.1 2.1 0 1 1 4.2 0a2.1 2.1 0 1 1 -4.2 0ZM14.3 9.1a1.7 1.7 0 1 1 3.4 0a1.7 1.7 0 1 1 -3.4 0ZM10.3 9.3a2 2 0 1 1 4 0a2 2 0 1 1 -4 0Z"
+      },
+      {
+        "color": "#FFF1C4",
+        "width": 0,
+        "d": "M7.1 8.7a1 1 0 1 1 2 0a1 1 0 1 1 -2 0ZM9.9 6.7a1.1 1.1 0 1 1 2.2 0a1.1 1.1 0 1 1 -2.2 0ZM13.4 7a1 1 0 1 1 2 0a1 1 0 1 1 -2 0Z"
+      },
+      {
+        "color": "#FFFFFF",
+        "width": 0,
+        "d": "M6.5 10.2h11l-1.4 9H7.9Z"
+      },
+      {
+        "color": "#F0605F",
+        "width": 0,
+        "d": "M8.7 10.2h2.2l.3 9H9.6ZM13.1 10.2h2.2l-.9 9h-1.6Z"
       }
     ]
   },
@@ -1967,6 +2327,76 @@ export const categoryIconArt: Record<string, CategoryIconArt> = {
         "color": "#00000024",
         "width": 0,
         "d": "M12 4.2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.5Z"
+      }
+    ]
+  },
+  "office": {
+    "color": "#6B7A94",
+    "layers": [
+      {
+        "color": "#B4C1D9",
+        "width": 0,
+        "d": "M5.1 10.2h3a0.5 0.5 0 0 1 0.5 0.5v7.9a0.5 0.5 0 0 1 -0.5 0.5h-3a0.5 0.5 0 0 1 -0.5 -0.5v-7.9a0.5 0.5 0 0 1 0.5 -0.5Z"
+      },
+      {
+        "color": "#FFFFFF",
+        "width": 0,
+        "d": "M8.3 4.8h8a0.9 0.9 0 0 1 0.9 0.9v12.5a0.9 0.9 0 0 1 -0.9 0.9h-8a0.9 0.9 0 0 1 -0.9 -0.9v-12.5a0.9 0.9 0 0 1 0.9 -0.9Z"
+      },
+      {
+        "color": "#4C7DF0",
+        "width": 0,
+        "d": "M9.4 6.7h1.8a0.3 0.3 0 0 1 0.3 0.3v1.4a0.3 0.3 0 0 1 -0.3 0.3h-1.8a0.3 0.3 0 0 1 -0.3 -0.3v-1.4a0.3 0.3 0 0 1 0.3 -0.3ZM13.4 6.7h1.8a0.3 0.3 0 0 1 0.3 0.3v1.4a0.3 0.3 0 0 1 -0.3 0.3h-1.8a0.3 0.3 0 0 1 -0.3 -0.3v-1.4a0.3 0.3 0 0 1 0.3 -0.3ZM9.4 10h1.8a0.3 0.3 0 0 1 0.3 0.3v1.4a0.3 0.3 0 0 1 -0.3 0.3h-1.8a0.3 0.3 0 0 1 -0.3 -0.3v-1.4a0.3 0.3 0 0 1 0.3 -0.3ZM13.4 10h1.8a0.3 0.3 0 0 1 0.3 0.3v1.4a0.3 0.3 0 0 1 -0.3 0.3h-1.8a0.3 0.3 0 0 1 -0.3 -0.3v-1.4a0.3 0.3 0 0 1 0.3 -0.3Z"
+      },
+      {
+        "color": "#2F3A56",
+        "width": 0,
+        "d": "M5.7 12h0.7a0.2 0.2 0 0 1 0.2 0.2v0.9a0.2 0.2 0 0 1 -0.2 0.2h-0.7a0.2 0.2 0 0 1 -0.2 -0.2v-0.9a0.2 0.2 0 0 1 0.2 -0.2ZM5.7 14.8h0.7a0.2 0.2 0 0 1 0.2 0.2v0.9a0.2 0.2 0 0 1 -0.2 0.2h-0.7a0.2 0.2 0 0 1 -0.2 -0.2v-0.9a0.2 0.2 0 0 1 0.2 -0.2Z"
+      },
+      {
+        "color": "#F58B3D",
+        "width": 0,
+        "d": "M11.1 14.3h2.4a0.3 0.3 0 0 1 0.3 0.3v4.2a0.3 0.3 0 0 1 -0.3 0.3h-2.4a0.3 0.3 0 0 1 -0.3 -0.3v-4.2a0.3 0.3 0 0 1 0.3 -0.3Z"
+      }
+    ]
+  },
+  "atm": {
+    "color": "#3DBE8B",
+    "layers": [
+      {
+        "color": "#DCE6F5",
+        "width": 0,
+        "d": "M5.9 5h12.2a1.3 1.3 0 0 1 1.3 1.3v4.4a1.3 1.3 0 0 1 -1.3 1.3h-12.2a1.3 1.3 0 0 1 -1.3 -1.3v-4.4a1.3 1.3 0 0 1 1.3 -1.3Z"
+      },
+      {
+        "color": "#4C7DF0",
+        "width": 0,
+        "d": "M6.9 6.5h4.5a0.4 0.4 0 0 1 0.4 0.4v0.7a0.4 0.4 0 0 1 -0.4 0.4h-4.5a0.4 0.4 0 0 1 -0.4 -0.4v-0.7a0.4 0.4 0 0 1 0.4 -0.4Z"
+      },
+      {
+        "color": "#F58B3D",
+        "width": 0,
+        "d": "M15.9 7.2a0.8 0.8 0 1 1 1.6 0a0.8 0.8 0 1 1 -1.6 0Z"
+      },
+      {
+        "color": "#2F3A56",
+        "width": 0,
+        "d": "M7.1 9.2h9.8a0.8 0.8 0 0 1 0.8 0.8v0.1a0.8 0.8 0 0 1 -0.8 0.8h-9.8a0.8 0.8 0 0 1 -0.8 -0.8v-0.1a0.8 0.8 0 0 1 0.8 -0.8Z"
+      },
+      {
+        "color": "#8FDDB7",
+        "width": 0,
+        "d": "M8 10.1h8v8.3H8Z"
+      },
+      {
+        "color": "#2FAF7D",
+        "width": 0,
+        "d": "M10.1 14.6a1.9 1.9 0 1 1 3.8 0a1.9 1.9 0 1 1 -3.8 0Z"
+      },
+      {
+        "color": "#00000024",
+        "width": 0,
+        "d": "M8 10.1h8v1.3h-8Z"
       }
     ]
   },
@@ -2866,7 +3296,9 @@ export const categoryIconGroups = {
     "coffee",
     "drinks",
     "cake",
-    "fruit"
+    "fruit",
+    "hotpot",
+    "cloche"
   ],
   "shopping": [
     "shopping_cart",
@@ -2878,7 +3310,8 @@ export const categoryIconGroups = {
     "cosmetics",
     "smartphone",
     "computer",
-    "package"
+    "package",
+    "umbrella"
   ],
   "bills": [
     "home",
@@ -2893,7 +3326,10 @@ export const categoryIconGroups = {
     "laundry",
     "build",
     "plant",
-    "insurance"
+    "insurance",
+    "phone_call",
+    "cleaning",
+    "paint_roller"
   ],
   "transport": [
     "directions_car",
@@ -2914,7 +3350,8 @@ export const categoryIconGroups = {
     "fitness_center",
     "sports_ball",
     "spa",
-    "haircut"
+    "haircut",
+    "stethoscope"
   ],
   "family": [
     "child_care",
@@ -2928,7 +3365,12 @@ export const categoryIconGroups = {
     "red_envelope",
     "celebration",
     "volunteer_activism",
-    "church"
+    "church",
+    "grandparents",
+    "pencil",
+    "rings",
+    "flowers",
+    "gift_bag"
   ],
   "fun": [
     "movie",
@@ -2936,7 +3378,8 @@ export const categoryIconGroups = {
     "music",
     "ticket",
     "camera",
-    "casino"
+    "casino",
+    "popcorn"
   ],
   "money": [
     "work",
@@ -2953,11 +3396,178 @@ export const categoryIconGroups = {
     "tax",
     "fine",
     "handshake",
-    "star"
+    "star",
+    "office",
+    "atm"
   ]
 }
 
 export const categoryIconRules: [icon: string, phrases: string[]][] = [
+  [
+    "phone_call",
+    [
+      "hoá đơn điện thoại",
+      "hóa đơn điện thoại",
+      "phone bill"
+    ]
+  ],
+  [
+    "hotpot",
+    [
+      "ăn tối",
+      "lẩu",
+      "dinner"
+    ]
+  ],
+  [
+    "noodles",
+    [
+      "ăn trưa",
+      "lunch"
+    ]
+  ],
+  [
+    "cloche",
+    [
+      "nhà hàng",
+      "restaurant",
+      "restaurants"
+    ]
+  ],
+  [
+    "key",
+    [
+      "thuê nhà",
+      "tiền trọ",
+      "rent",
+      "rental"
+    ]
+  ],
+  [
+    "paint_roller",
+    [
+      "sửa nhà",
+      "sửa chữa nhà cửa",
+      "home repairs",
+      "home maintenance"
+    ]
+  ],
+  [
+    "cleaning",
+    [
+      "giúp việc",
+      "dọn dẹp",
+      "dịch vụ gia đình",
+      "cleaning",
+      "home services"
+    ]
+  ],
+  [
+    "grandparents",
+    [
+      "nội ngoại",
+      "ông bà",
+      "bố mẹ",
+      "grandparents"
+    ]
+  ],
+  [
+    "rings",
+    [
+      "cưới",
+      "cưới hỏi",
+      "wedding",
+      "weddings"
+    ]
+  ],
+  [
+    "flowers",
+    [
+      "hiếu hỉ",
+      "hoa tươi",
+      "flowers"
+    ]
+  ],
+  [
+    "gift_bag",
+    [
+      "biếu",
+      "biếu tặng"
+    ]
+  ],
+  [
+    "stethoscope",
+    [
+      "khám",
+      "khám chữa bệnh",
+      "bệnh viện",
+      "doctor",
+      "hospital",
+      "medical care",
+      "medical check-up"
+    ]
+  ],
+  [
+    "pill",
+    [
+      "thuốc",
+      "medicine",
+      "pharmacy"
+    ]
+  ],
+  [
+    "watch",
+    [
+      "phụ kiện",
+      "accessories"
+    ]
+  ],
+  [
+    "shoes",
+    [
+      "giày",
+      "giày dép",
+      "shoes",
+      "footwear"
+    ]
+  ],
+  [
+    "umbrella",
+    [
+      "đồ dùng cá nhân",
+      "personal items"
+    ]
+  ],
+  [
+    "pencil",
+    [
+      "học phí",
+      "tuition"
+    ]
+  ],
+  [
+    "popcorn",
+    [
+      "phim ảnh",
+      "xem phim",
+      "cinema",
+      "movies"
+    ]
+  ],
+  [
+    "office",
+    [
+      "công ty",
+      "company"
+    ]
+  ],
+  [
+    "atm",
+    [
+      "rút tiền",
+      "withdrawal"
+    ]
+  ],
   [
     "dentist",
     [

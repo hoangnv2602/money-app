@@ -179,6 +179,9 @@ Client gửi `Accept-Language` theo ngôn ngữ đang chọn. Bên API viết
 `Lang.Pick("câu tiếng Việt", "English text")`; gửi cho người khác người đang gọi thì bọc trong `Lang.Use(ngôn ngữ người nhận)`
 (`Customer.Language`, client báo lần gần nhất).
 
+Danh mục dùng chung nằm ở `CategorySeeder`, tự thêm mỗi lần chạy `DbMigrator`: chỉ thêm cái còn thiếu, không ghi đè cái quản trị đã sửa hay xoá.
+Ai đã tự tạo danh mục trùng tên với cái vừa thêm thì được gộp vào. Mỗi danh mục chung một hình riêng (`systemCategories.test.ts` bắt lỗi trùng).
+
 Danh mục, gói có sẵn vẫn lưu và trả về bằng tên tiếng Việt vì client dùng tên làm khoá, chỉ dịch lúc hiện ra. Thêm hay đổi tên
 thì sửa cả ba bảng: `SystemNames` (api), `system_names.dart` (app), `systemNames.ts` (web).
 

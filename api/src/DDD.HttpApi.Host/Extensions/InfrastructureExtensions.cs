@@ -135,7 +135,13 @@ public static class InfrastructureExtensions
         var googlePlayOptions = new GooglePlayOptions();
         configuration.GetSection(GooglePlayOptions.SectionName).Bind(googlePlayOptions);
         services.AddSingleton(googlePlayOptions);
-        services.AddHttpClient<IGooglePlayClient, GooglePlayClient>(client =>
+        if (googlePlayOptions.FakeStore)
+        {
+            if (!environment.IsDevelopment())
+                throw new InvalidOperationException("GooglePlay:FakeStore chỉ được bật ở Development.");
+            services.AddSingleton<IGooglePlayClient, FakeGooglePlayClient>();
+        }
+        else services.AddHttpClient<IGooglePlayClient, GooglePlayClient>(client =>
         {
             client.BaseAddress = new Uri("https://androidpublisher.googleapis.com/");
             client.Timeout = TimeSpan.FromSeconds(15);

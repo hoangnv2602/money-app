@@ -13,5 +13,11 @@ public class GooglePlayOptions
     /// </summary>
     public string ServiceAccountJson { get; set; } = string.Empty;
 
-    public bool IsConfigured => !string.IsNullOrWhiteSpace(ServiceAccountJson);
+    /// <summary>
+    /// Nhận lần mua giả của app build kèm FAKE_STORE, để xem luồng mua khi chưa có Play Console. Ai cũng tự tạo được
+    /// mã mua giả, nên ngoài Development mà bật thì server không khởi động.
+    /// </summary>
+    public bool FakeStore { get; set; }
+
+    public bool IsConfigured => FakeStore || !string.IsNullOrWhiteSpace(ServiceAccountJson);
 }

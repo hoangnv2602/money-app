@@ -77,6 +77,7 @@ import '../../features/recurring_transaction/presentation/cubit/recurring_transa
 import '../../features/subscription/data/datasources/subscription_remote_datasource.dart';
 import '../../features/subscription/data/google_play_store.dart';
 import '../../features/subscription/data/repositories/subscription_repository_impl.dart';
+import '../../features/subscription/data/trial_store.dart';
 import '../../features/subscription/domain/repositories/subscription_repository.dart';
 import '../../features/subscription/presentation/cubit/plan_purchase_cubit.dart';
 import '../../features/subscription/presentation/cubit/subscription_cubit.dart';
@@ -519,7 +520,7 @@ Future<void> initializeDependencies() async {
 
   sl.registerLazySingleton<PlanPurchaseCubit>(
     () => PlanPurchaseCubit(
-      GooglePlayStore(),
+      TrialStore.isEnabled ? TrialStore(sl<SharedPreferences>()) : GooglePlayStore(),
       sl<SubscriptionRepository>(),
       sl<AuthRepository>(),
       sl<PlanLimitsStore>(),

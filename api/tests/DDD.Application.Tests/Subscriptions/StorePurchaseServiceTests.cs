@@ -297,4 +297,25 @@ public class StorePurchaseServiceTests
 
         Assert.NotNull(services.BuildServiceProvider().GetRequiredService<IGooglePlayClient>());
     }
+
+    [Theory]
+    [InlineData(600, -5, GooglePlayStates.Active)]
+    [InlineData(600, 60, GooglePlayStates.Pending)]
+    [InlineData(-1, -60, GooglePlayStates.Expired)]
+    public async Task Cua_hang_gia_doc_trang_thai_tu_ma_mua(int expiresIn, int readyIn, string state)
+    {
+        var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var purchase = await new FakeGooglePlayClient().GetSubscriptionAsync(
+            $"thu|premium_monthly|{_customerId}|{now + expiresIn}|{now + readyIn}");
+
+        Assert.Equal(state, purchase!.State);
+        Assert.Equal("premium_monthly", purchase.ProductId);
+        Assert.True(purchase.IsTest);
+    }
+
+    [Theory]
+    [InlineData("abc")]
+    [InlineData("thu|a|b|x|1")]
+    public async Task Cua_hang_gia_khong_nhan_ma_la(string token) =>
+        Assert.Null(await new FakeGooglePlayClient().GetSubscriptionAsync(token));
 }

@@ -26,6 +26,9 @@ class AppRouter {
   static final GlobalKey<NavigatorState> _rootNavigatorKey =
       GlobalKey<NavigatorState>(debugLabel: 'root');
 
+  /// Cho chỗ không có sẵn `BuildContext`.
+  static BuildContext? get rootContext => _rootNavigatorKey.currentContext;
+
   static GoRouter get router => _router;
 
   static final GoRouter _router = GoRouter(

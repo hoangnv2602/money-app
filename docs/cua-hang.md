@@ -36,6 +36,9 @@ Code đã xong, chưa thử được lần mua thật nào vì cần tài khoả
 6. Play Console, mục License testing: thêm email Google của người thử. Người này mua không mất tiền và gói gia hạn rất nhanh. Cài app **từ kênh thử nội bộ**, mua,
    thử huỷ, thử khôi phục trên máy khác.
 
+Muốn xem luồng mua khi chưa có Play Console: chạy API ở Development với `GooglePlay__FakeStore=true`, điền mã gói như bước 5, build app với
+`--dart-define=FAKE_STORE=true`. Bấm Đăng ký sẽ hiện bảng thanh toán giả. **Không đưa `FAKE_STORE` vào bản nộp cửa hàng.**
+
 Giá trong app lấy từ Google Play theo nước của người mua, không theo giá ở trang quản trị. Hoàn tiền làm trong Play Console, chọn thu hồi gói thì app tự về miễn phí.
 
 ## Nội dung trang app

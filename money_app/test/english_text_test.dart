@@ -113,6 +113,8 @@ void main() {
       // Đã chọn theo ngôn ngữ ngay tại chỗ.
       'app_money_format.dart', 'app_date_picker.dart', 'transaction_calendar_page.dart',
       'amount_field.dart',
+      // Chỉ có trong bản thử.
+      'trial_store.dart',
       // Lỗi lập trình, người dùng không gặp.
       'app_log.dart', 'sync_api.dart', 'sync_engine.dart', 'auth_remote_datasource.dart',
       'app_constants.dart', 'app_config.dart', 'app.dart',

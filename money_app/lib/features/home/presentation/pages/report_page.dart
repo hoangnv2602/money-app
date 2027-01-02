@@ -812,12 +812,14 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
             l10n.incomeShortLabel,
             data.totals.income,
             AppTheme.successColor,
+            AppTheme.chartIncome,
             () => _openBreakdown(isIncomeSide: true, periodIndex: periodIndex),
           ),
           _buildSideRow(
             l10n.expenseShortLabel,
             data.totals.expense,
             AppTheme.errorColor,
+            AppTheme.chartExpense,
             () => _openBreakdown(isIncomeSide: false, periodIndex: periodIndex),
           ),
           if (data.trend.isNotEmpty) ...[
@@ -925,7 +927,13 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
     );
   }
 
-  Widget _buildSideRow(String label, int amount, Color color, VoidCallback onTap) => InkWell(
+  Widget _buildSideRow(
+    String label,
+    int amount,
+    Color color,
+    Color chartColor,
+    VoidCallback onTap,
+  ) => InkWell(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -934,7 +942,7 @@ class _ReportPageState extends State<ReportPage> with TickerProviderStateMixin, 
               Container(
                 width: 10,
                 height: 10,
-                decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
+                decoration: BoxDecoration(color: chartColor, borderRadius: BorderRadius.circular(3)),
               ),
               const SizedBox(width: 8),
               Expanded(

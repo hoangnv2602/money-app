@@ -28,9 +28,9 @@ class IncomeExpenseBarChart extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      _bar(period.income, max, AppTheme.successColor),
+                      _bar(period.income, max, AppTheme.chartIncome),
                       const SizedBox(width: 3),
-                      _bar(period.expense, max, AppTheme.errorColor),
+                      _bar(period.expense, max, AppTheme.chartExpense),
                     ],
                   ),
                 ),

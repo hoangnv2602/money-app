@@ -17,7 +17,7 @@ class SimpleBarChart extends StatelessWidget {
     super.key,
     required this.values,
     required this.labels,
-    this.color = AppTheme.errorColor,
+    required this.color,
     this.height = 160,
   });
 

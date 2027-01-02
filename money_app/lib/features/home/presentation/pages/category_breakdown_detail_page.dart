@@ -803,7 +803,7 @@ class _CategoryBreakdownDetailPageState
         SimpleBarChart(
           values: [for (final b in data.monthBuckets) b.amount],
           labels: [for (final b in data.monthBuckets) b.label],
-          color: _amountColor,
+          color: widget.isIncomeSide ? AppTheme.chartIncome : AppTheme.chartExpense,
         ),
         const SizedBox(height: 16),
         for (final bucket in data.monthBuckets) _buildBucketRow(bucket),

@@ -23,6 +23,12 @@ class AppTheme {
   static const Color secondaryColor = Color(0xFF8B5CF6);
   static const Color successColor = Color(0xFF22C55E);
   static const Color errorColor = Color(0xFFEF4444);
+
+  /// Màu cột trong biểu đồ thu, chi: mảng màu lớn mà dùng [successColor], [errorColor] thì chói.
+  /// Hai màu cố ý lệch nhau về độ sáng để người mù màu đỏ–xanh vẫn phân biệt được.
+  static const Color chartIncome = Color(0xFF2F9E88);
+  static const Color chartExpense = Color(0xFFF29A94);
+
   static const Color warningColor = Color(0xFFF59E0B);
 
   static Color get backgroundColor => _pick(0xFFF3F5FA, 0xFF0F172A);

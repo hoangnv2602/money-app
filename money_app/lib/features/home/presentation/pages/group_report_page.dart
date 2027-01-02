@@ -730,6 +730,9 @@ class _GroupReportPageState extends State<GroupReportPage>
       ? AppTheme.successColor
       : AppTheme.errorColor;
 
+  Color get _chartColor =>
+      _amountColor == AppTheme.successColor ? AppTheme.chartIncome : AppTheme.chartExpense;
+
   Widget _buildStat(String label, double value, {bool isAverage = false}) {
     return MoneyRow(
       label: label,
@@ -1004,7 +1007,7 @@ class _GroupReportPageState extends State<GroupReportPage>
   }
 
   Widget _buildTrendChart(_GroupPeriodData data) {
-    final color = _amountColor;
+    final color = _chartColor;
 
     return Column(
       children: [
@@ -1032,7 +1035,7 @@ class _GroupReportPageState extends State<GroupReportPage>
       );
     }
 
-    final color = _amountColor;
+    final color = _chartColor;
 
     return Column(
       children: [

@@ -103,7 +103,7 @@ class NetIncomeBarChart extends StatelessWidget {
                                               : (incomeValues[i] / axisMax) *
                                                     halfHeight,
                                           decoration: const BoxDecoration(
-                                            color: AppTheme.successColor,
+                                            color: AppTheme.chartIncome,
                                             borderRadius: BorderRadius.vertical(
                                               top: Radius.circular(3),
                                             ),
@@ -121,7 +121,7 @@ class NetIncomeBarChart extends StatelessWidget {
                                               : (expenseValues[i] / axisMax) *
                                                     halfHeight,
                                           decoration: const BoxDecoration(
-                                            color: AppTheme.errorColor,
+                                            color: AppTheme.chartExpense,
                                             borderRadius: BorderRadius.vertical(
                                               bottom: Radius.circular(3),
                                             ),

@@ -253,9 +253,9 @@ class _ComparisonCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Thu nhiều hơn kỳ trước là tin tốt, chi nhiều hơn là tin xấu.
-                metric(l10n.moneyIn, AppTheme.successColor, current.income, previous.income, true),
+                metric(l10n.moneyIn, AppTheme.chartIncome, current.income, previous.income, true),
                 const SizedBox(width: 16),
-                metric(l10n.moneyOut, AppTheme.errorColor, current.expense, previous.expense, false),
+                metric(l10n.moneyOut, AppTheme.chartExpense, current.expense, previous.expense, false),
               ],
             ),
           ],
@@ -332,7 +332,7 @@ class _MetricComparison extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              _column(previousValue, color.withValues(alpha: 0.35), textScaler, l10n.localeName),
+              _column(previousValue, color.withValues(alpha: 0.4), textScaler, l10n.localeName),
               const SizedBox(width: 8),
               _column(currentValue, color, textScaler, l10n.localeName),
             ],

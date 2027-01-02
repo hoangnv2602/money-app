@@ -360,7 +360,7 @@ class FormTextField extends StatefulWidget {
 
 class _FormTextFieldState extends State<FormTextField> {
   final _focus = FocusNode();
-  late bool _obscured = widget.isPassword;
+  bool _obscured = true;
 
   @override
   void dispose() {
@@ -396,7 +396,8 @@ class _FormTextFieldState extends State<FormTextField> {
                     minLines: 1,
                     maxLines: widget.maxLines,
                     maxLength: widget.maxLength,
-                    obscureText: _obscured,
+                    // Ô khác có thể nhận lại state này khi form thêm bớt dòng, nên phải hỏi cả isPassword.
+                    obscureText: widget.isPassword && _obscured,
                     keyboardType: widget.keyboardType,
                     textInputAction: widget.textInputAction,
                     onChanged: widget.onChanged,

@@ -272,6 +272,23 @@ void main() {
       });
     }
 
+    testWidgets('đổi qua lại đăng nhập và đăng ký: chỉ mật khẩu bị che', (tester) async {
+      bool hidden(String label) => tester
+          .widget<EditableText>(find.descendant(
+            of: find.widgetWithText(FormTextField, label),
+            matching: find.byType(EditableText),
+          ))
+          .obscureText;
+
+      await openForm(tester, const LoginPage());
+      expect([for (final f in ['Họ và tên', 'Email', 'Mật khẩu']) hidden(f)], [false, false, true]);
+
+      await tester.ensureVisible(find.text('Đã có tài khoản? Đăng nhập'));
+      await tester.tap(find.text('Đã có tài khoản? Đăng nhập'));
+      await tester.pumpAndSettle();
+      expect([hidden('Email'), hidden('Mật khẩu')], [false, true]);
+    });
+
     testWidgets('gõ nhầm email thì quay lại sửa, form còn nguyên, chưa có tài khoản nào',
         (tester) async {
       await openForm(tester, const LoginPage());

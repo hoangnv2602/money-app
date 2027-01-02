@@ -10,6 +10,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/form_save_bar.dart';
 import '../../../../core/widgets/google_logo.dart';
+import '../../../../core/widgets/legal_links.dart';
 import '../../../device/presentation/widgets/device_limit_sheet.dart';
 import '../cubit/auth_cubit.dart';
 import 'forgot_password_page.dart';
@@ -182,6 +183,7 @@ class _LoginPageState extends State<LoginPage> {
                       children: [
                         if (!_isLogin) ...[
                           FormTextField(
+                            key: ValueKey(_nameController),
                             controller: _nameController,
                             icon: AppIcon.person,
                             label: l10n.fullName,
@@ -197,6 +199,7 @@ class _LoginPageState extends State<LoginPage> {
                           const FormDivider(),
                         ],
                         FormTextField(
+                          key: ValueKey(_emailController),
                           controller: _emailController,
                           icon: AppIcon.mail,
                           label: l10n.email,
@@ -215,6 +218,7 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                         const FormDivider(),
                         FormTextField(
+                          key: ValueKey(_passwordController),
                           controller: _passwordController,
                           icon: AppIcon.lock,
                           label: l10n.password,
@@ -321,6 +325,10 @@ class _LoginPageState extends State<LoginPage> {
                           );
                         },
                       ),
+                    ],
+                    if (!_isLogin && hasLegalPages) ...[
+                      const SizedBox(height: 16),
+                      const RegisterAgreement(),
                     ],
                     const SizedBox(height: 16),
                     TextButton(

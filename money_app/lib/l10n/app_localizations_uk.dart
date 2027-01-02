@@ -1766,21 +1766,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get noParentCategory => 'Немає';
 
   @override
-  String get discardTransactionTitle => 'Не зберігати операцію?';
-
-  @override
-  String get discardChangesTitle => 'Не зберігати зміни?';
-
-  @override
-  String get discardInputMessage => 'Усе, що ви ввели, буде втрачено.';
-
-  @override
-  String get keepEditing => 'Продовжити введення';
-
-  @override
-  String get discard => 'Не зберігати';
-
-  @override
   String get missingAmount => 'Введіть суму';
 
   @override

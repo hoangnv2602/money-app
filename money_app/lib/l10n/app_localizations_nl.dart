@@ -1751,21 +1751,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get noParentCategory => 'Geen';
 
   @override
-  String get discardTransactionTitle => 'Deze transactie weggooien?';
-
-  @override
-  String get discardChangesTitle => 'Wijzigingen weggooien?';
-
-  @override
-  String get discardInputMessage => 'Wat je net hebt ingevuld, gaat verloren.';
-
-  @override
-  String get keepEditing => 'Verder bewerken';
-
-  @override
-  String get discard => 'Weggooien';
-
-  @override
   String get missingAmount => 'Vul een bedrag in';
 
   @override

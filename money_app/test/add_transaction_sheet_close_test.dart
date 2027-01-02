@@ -509,18 +509,16 @@ void main() {
       expect(find.byType(AddTransactionSheet), findsNothing);
     });
 
-    testWidgets('đã nhập thì Huỷ và nút quay lại đều hỏi trước', (tester) async {
+    testWidgets('đã nhập rồi thì Huỷ và nút quay lại vẫn đóng luôn, không hỏi', (tester) async {
       await open(tester);
       await tap(tester, '5');
-
       await tap(tester, 'Huỷ');
-      expect(find.text('Bỏ giao dịch này?'), findsOneWidget);
-      await tap(tester, 'Nhập tiếp');
-      expect(find.byType(AddTransactionSheet), findsOneWidget);
+      expect(find.byType(AddTransactionSheet), findsNothing);
 
+      await tap(tester, 'mở');
+      await tap(tester, '5');
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      await tap(tester, 'Bỏ');
       expect(find.byType(AddTransactionSheet), findsNothing);
     });
   });

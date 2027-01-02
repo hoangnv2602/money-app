@@ -1750,22 +1750,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get noParentCategory => 'Nessuna';
 
   @override
-  String get discardTransactionTitle => 'Scartare questa transazione?';
-
-  @override
-  String get discardChangesTitle => 'Scartare le modifiche?';
-
-  @override
-  String get discardInputMessage =>
-      'Quello che hai appena inserito andrà perso.';
-
-  @override
-  String get keepEditing => 'Continua a modificare';
-
-  @override
-  String get discard => 'Scarta';
-
-  @override
   String get missingAmount => 'Inserisci un importo';
 
   @override

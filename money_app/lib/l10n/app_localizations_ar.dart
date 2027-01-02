@@ -1788,21 +1788,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noParentCategory => 'بلا';
 
   @override
-  String get discardTransactionTitle => 'تجاهل هذه المعاملة؟';
-
-  @override
-  String get discardChangesTitle => 'تجاهل التغييرات؟';
-
-  @override
-  String get discardInputMessage => 'ستفقد ما أدخلته للتو.';
-
-  @override
-  String get keepEditing => 'متابعة التعديل';
-
-  @override
-  String get discard => 'تجاهل';
-
-  @override
   String get missingAmount => 'إدخال مبلغ';
 
   @override

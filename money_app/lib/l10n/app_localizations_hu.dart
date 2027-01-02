@@ -1746,21 +1746,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get noParentCategory => 'Nincs';
 
   @override
-  String get discardTransactionTitle => 'Elveted ezt a tranzakciót?';
-
-  @override
-  String get discardChangesTitle => 'Elveted a módosításokat?';
-
-  @override
-  String get discardInputMessage => 'Amit az imént beírtál, elvész.';
-
-  @override
-  String get keepEditing => 'Szerkesztés folytatása';
-
-  @override
-  String get discard => 'Elvetés';
-
-  @override
   String get missingAmount => 'Adj meg egy összeget';
 
   @override

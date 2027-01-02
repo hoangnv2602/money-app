@@ -1773,21 +1773,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get noParentCategory => 'Žiadna';
 
   @override
-  String get discardTransactionTitle => 'Zahodiť túto transakciu?';
-
-  @override
-  String get discardChangesTitle => 'Zahodiť zmeny?';
-
-  @override
-  String get discardInputMessage => 'Práve zadané údaje sa stratia.';
-
-  @override
-  String get keepEditing => 'Pokračovať v úpravách';
-
-  @override
-  String get discard => 'Zahodiť';
-
-  @override
   String get missingAmount => 'Zadajte sumu';
 
   @override

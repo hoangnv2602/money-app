@@ -1755,21 +1755,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get noParentCategory => 'Cap';
 
   @override
-  String get discardTransactionTitle => 'Vols descartar aquesta transacció?';
-
-  @override
-  String get discardChangesTitle => 'Vols descartar els canvis?';
-
-  @override
-  String get discardInputMessage => 'Es perdrà el que acabes d\'introduir.';
-
-  @override
-  String get keepEditing => 'Continua editant';
-
-  @override
-  String get discard => 'Descarta';
-
-  @override
   String get missingAmount => 'Introdueix un import';
 
   @override

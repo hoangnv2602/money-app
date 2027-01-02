@@ -1707,21 +1707,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noParentCategory => 'なし';
 
   @override
-  String get discardTransactionTitle => 'この取引を破棄しますか？';
-
-  @override
-  String get discardChangesTitle => '変更を破棄しますか？';
-
-  @override
-  String get discardInputMessage => '入力した内容は失われます。';
-
-  @override
-  String get keepEditing => '編集を続ける';
-
-  @override
-  String get discard => '破棄';
-
-  @override
   String get missingAmount => '金額を入力';
 
   @override

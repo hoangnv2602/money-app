@@ -1721,21 +1721,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get noParentCategory => 'ไม่มี';
 
   @override
-  String get discardTransactionTitle => 'ทิ้งรายการนี้ไหม';
-
-  @override
-  String get discardChangesTitle => 'ทิ้งการเปลี่ยนแปลงไหม';
-
-  @override
-  String get discardInputMessage => 'สิ่งที่คุณเพิ่งกรอกจะหายไป';
-
-  @override
-  String get keepEditing => 'แก้ไขต่อ';
-
-  @override
-  String get discard => 'ทิ้ง';
-
-  @override
   String get missingAmount => 'กรอกจำนวนเงิน';
 
   @override

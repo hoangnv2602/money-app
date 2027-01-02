@@ -49,7 +49,6 @@ import '../../domain/requests/update_transaction_request.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
-import '../../../../core/widgets/soft_button.dart';
 
 class AddTransactionPage extends StatefulWidget {
   /// Giao dịch đang sửa. Null = tạo mới.
@@ -136,9 +135,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
   List<Budget> _budgets = const [];
 
   /// Những gì đã có trên form lúc mở, để biết người dùng có nhập gì thêm không.
-  late Object _initialInput;
   String? _initialCategoryId;
-  bool _walletPicked = false;
 
   /// Giữ nguyên qua các lần bấm Lưu: lần đầu hỏng giữa chừng thì lần sau không thành khoản thứ hai.
   final String _newId = const Uuid().v4();
@@ -161,7 +158,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     } else {
       _selectedTabIndex = _tabController.index = widget.initialTab;
     }
-    _initialInput = _input;
     _photos = [for (final bytes in widget.photos) (id: null, bytes: Future.value(bytes))];
     if (_photos.isNotEmpty) _showDetails = true;
 
@@ -357,43 +353,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
 
   bool get _isEditing => widget.existing != null;
 
-  Object get _input => (
-    _amountExpression,
-    _notesController.text,
-    _person,
-    _dueDate,
-    _selectedDate,
-    _excludeFromReport,
-    _eventTouched,
-  );
-
   bool get _photosChanged => _removedPhotoIds.isNotEmpty || _photos.any((p) => p.id == null);
-
-  bool get _hasUnsavedInput =>
-      _photosChanged ||
-      _walletPicked ||
-      _input != _initialInput ||
-      _selectedCategory?.id != _initialCategoryId;
-
-  Future<void> _confirmDiscard() async {
-    final l10n = AppLocalizations.of(context)!;
-    final navigator = Navigator.of(context);
-
-    final discard = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(
-          _isEditing ? l10n.discardChangesTitle : l10n.discardTransactionTitle,
-        ),
-        content: Text(l10n.discardInputMessage),
-        actions: [
-          SoftButton(l10n.keepEditing, onPressed: () => Navigator.pop(ctx, false)),
-          SoftButton(l10n.discard, onPressed: () => Navigator.pop(ctx, true), tone: ButtonTone.danger),
-        ],
-      ),
-    );
-    if (discard == true && mounted) navigator.pop();
-  }
 
   /// Điền sẵn từ một giao dịch có sẵn.
   ///
@@ -551,10 +511,7 @@ class _AddTransactionPageState extends State<AddTransactionPage>
           //
           // Việc đóng sheet thuộc về _onSave: nó biết lưu thành công hay không.
           return PopScope(
-            canPop: !_hasUnsavedInput,
-            onPopInvokedWithResult: (didPop, _) {
-              if (!didPop && !_saving) _confirmDiscard();
-            },
+            canPop: !_saving,
             child: FormPage(
               title: _isEditing ? l10n.editTransaction : l10n.addTransaction,
               saving: _saving,
@@ -972,7 +929,6 @@ class _AddTransactionPageState extends State<AddTransactionPage>
     );
 
     if (picked == null) return;
-    if (picked.id != _selectedWallet?.id) _walletPicked = true;
     _selectWallet(picked);
   }
 

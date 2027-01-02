@@ -1756,21 +1756,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noParentCategory => 'Keine';
 
   @override
-  String get discardTransactionTitle => 'Diese Buchung verwerfen?';
-
-  @override
-  String get discardChangesTitle => 'Änderungen verwerfen?';
-
-  @override
-  String get discardInputMessage => 'Deine Eingaben gehen verloren.';
-
-  @override
-  String get keepEditing => 'Weiter bearbeiten';
-
-  @override
-  String get discard => 'Verwerfen';
-
-  @override
   String get missingAmount => 'Betrag eingeben';
 
   @override

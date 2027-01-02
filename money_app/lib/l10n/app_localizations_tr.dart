@@ -1738,21 +1738,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noParentCategory => 'Yok';
 
   @override
-  String get discardTransactionTitle => 'Bu işlemden vazgeçilsin mi?';
-
-  @override
-  String get discardChangesTitle => 'Değişikliklerden vazgeçilsin mi?';
-
-  @override
-  String get discardInputMessage => 'Az önce girdikleriniz kaybolacak.';
-
-  @override
-  String get keepEditing => 'Düzenlemeye devam et';
-
-  @override
-  String get discard => 'Vazgeç';
-
-  @override
   String get missingAmount => 'Tutar girin';
 
   @override

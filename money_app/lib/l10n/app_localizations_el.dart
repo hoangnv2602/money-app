@@ -1757,21 +1757,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get noParentCategory => 'Καμία';
 
   @override
-  String get discardTransactionTitle => 'Απόρριψη αυτής της συναλλαγής;';
-
-  @override
-  String get discardChangesTitle => 'Απόρριψη αλλαγών;';
-
-  @override
-  String get discardInputMessage => 'Ό,τι μόλις συμπλήρωσες θα χαθεί.';
-
-  @override
-  String get keepEditing => 'Συνέχεια επεξεργασίας';
-
-  @override
-  String get discard => 'Απόρριψη';
-
-  @override
   String get missingAmount => 'Συμπλήρωσε ένα ποσό';
 
   @override

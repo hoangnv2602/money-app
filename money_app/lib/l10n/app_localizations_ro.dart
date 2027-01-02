@@ -1759,21 +1759,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get noParentCategory => 'Niciuna';
 
   @override
-  String get discardTransactionTitle => 'Renunți la această tranzacție?';
-
-  @override
-  String get discardChangesTitle => 'Renunți la modificări?';
-
-  @override
-  String get discardInputMessage => 'Ce ai introdus acum se va pierde.';
-
-  @override
-  String get keepEditing => 'Continuă editarea';
-
-  @override
-  String get discard => 'Renunță';
-
-  @override
   String get missingAmount => 'Introdu o sumă';
 
   @override

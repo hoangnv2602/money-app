@@ -1746,21 +1746,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get noParentCategory => 'ללא';
 
   @override
-  String get discardTransactionTitle => 'לוותר על התנועה הזו?';
-
-  @override
-  String get discardChangesTitle => 'לבטל את השינויים?';
-
-  @override
-  String get discardInputMessage => 'מה שהזנת עכשיו יאבד.';
-
-  @override
-  String get keepEditing => 'המשך עריכה';
-
-  @override
-  String get discard => 'ביטול השינויים';
-
-  @override
   String get missingAmount => 'יש להזין סכום';
 
   @override

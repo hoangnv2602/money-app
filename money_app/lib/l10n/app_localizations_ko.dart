@@ -1705,21 +1705,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get noParentCategory => '없음';
 
   @override
-  String get discardTransactionTitle => '이 거래를 취소할까요?';
-
-  @override
-  String get discardChangesTitle => '변경사항을 취소할까요?';
-
-  @override
-  String get discardInputMessage => '방금 입력한 내용이 사라집니다.';
-
-  @override
-  String get keepEditing => '계속 편집';
-
-  @override
-  String get discard => '버리기';
-
-  @override
   String get missingAmount => '금액 입력';
 
   @override

@@ -3055,36 +3055,6 @@ abstract class AppLocalizations {
   /// **'Không có'**
   String get noParentCategory;
 
-  /// No description provided for @discardTransactionTitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Bỏ giao dịch này?'**
-  String get discardTransactionTitle;
-
-  /// No description provided for @discardChangesTitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Bỏ các thay đổi?'**
-  String get discardChangesTitle;
-
-  /// No description provided for @discardInputMessage.
-  ///
-  /// In vi, this message translates to:
-  /// **'Những gì bạn vừa nhập sẽ mất.'**
-  String get discardInputMessage;
-
-  /// No description provided for @keepEditing.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nhập tiếp'**
-  String get keepEditing;
-
-  /// No description provided for @discard.
-  ///
-  /// In vi, this message translates to:
-  /// **'Bỏ'**
-  String get discard;
-
   /// No description provided for @missingAmount.
   ///
   /// In vi, this message translates to:

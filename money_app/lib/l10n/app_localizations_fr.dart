@@ -1754,21 +1754,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noParentCategory => 'Aucune';
 
   @override
-  String get discardTransactionTitle => 'Abandonner cette transaction ?';
-
-  @override
-  String get discardChangesTitle => 'Abandonner les modifications ?';
-
-  @override
-  String get discardInputMessage => 'Ce que vous venez de saisir sera perdu.';
-
-  @override
-  String get keepEditing => 'Continuer la saisie';
-
-  @override
-  String get discard => 'Abandonner';
-
-  @override
   String get missingAmount => 'Saisissez un montant';
 
   @override

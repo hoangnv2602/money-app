@@ -103,7 +103,7 @@ class FormAppBar extends StatelessWidget implements PreferredSizeWidget {
       child: Padding(
         padding: const EdgeInsetsDirectional.only(start: 12),
         child: TextButton(
-          // maybePop để form có PopScope kịp hỏi trước khi bỏ dữ liệu đang gõ.
+          // maybePop để form đang lưu (PopScope) không bị đóng giữa chừng.
           onPressed: () => Navigator.maybePop(context),
           style: TextButton.styleFrom(
             foregroundColor: AppTheme.textPrimary,

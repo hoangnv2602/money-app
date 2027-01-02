@@ -1665,21 +1665,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get noParentCategory => 'Không có';
 
   @override
-  String get discardTransactionTitle => 'Bỏ giao dịch này?';
-
-  @override
-  String get discardChangesTitle => 'Bỏ các thay đổi?';
-
-  @override
-  String get discardInputMessage => 'Những gì bạn vừa nhập sẽ mất.';
-
-  @override
-  String get keepEditing => 'Nhập tiếp';
-
-  @override
-  String get discard => 'Bỏ';
-
-  @override
   String get missingAmount => 'Chưa nhập số tiền';
 
   @override

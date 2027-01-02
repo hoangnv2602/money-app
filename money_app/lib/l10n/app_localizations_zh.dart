@@ -1694,21 +1694,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noParentCategory => '无';
 
   @override
-  String get discardTransactionTitle => '放弃这笔交易？';
-
-  @override
-  String get discardChangesTitle => '放弃更改？';
-
-  @override
-  String get discardInputMessage => '刚才输入的内容将会丢失。';
-
-  @override
-  String get keepEditing => '继续编辑';
-
-  @override
-  String get discard => '放弃';
-
-  @override
   String get missingAmount => '输入金额';
 
   @override
@@ -5280,21 +5265,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get noParentCategory => '無';
-
-  @override
-  String get discardTransactionTitle => '要捨棄這筆交易嗎？';
-
-  @override
-  String get discardChangesTitle => '要捨棄變更嗎？';
-
-  @override
-  String get discardInputMessage => '剛才輸入的內容將會遺失。';
-
-  @override
-  String get keepEditing => '繼續編輯';
-
-  @override
-  String get discard => '捨棄';
 
   @override
   String get missingAmount => '輸入金額';

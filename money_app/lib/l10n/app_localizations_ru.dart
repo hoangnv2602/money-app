@@ -1767,21 +1767,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noParentCategory => 'Нет';
 
   @override
-  String get discardTransactionTitle => 'Не сохранять операцию?';
-
-  @override
-  String get discardChangesTitle => 'Не сохранять изменения?';
-
-  @override
-  String get discardInputMessage => 'Всё, что вы ввели, будет потеряно.';
-
-  @override
-  String get keepEditing => 'Продолжить ввод';
-
-  @override
-  String get discard => 'Не сохранять';
-
-  @override
   String get missingAmount => 'Введите сумму';
 
   @override

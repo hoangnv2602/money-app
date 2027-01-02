@@ -1736,21 +1736,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get noParentCategory => 'Tidak ada';
 
   @override
-  String get discardTransactionTitle => 'Buang transaksi ini?';
-
-  @override
-  String get discardChangesTitle => 'Buang perubahan?';
-
-  @override
-  String get discardInputMessage => 'Yang baru saja Anda masukkan akan hilang.';
-
-  @override
-  String get keepEditing => 'Lanjut mengedit';
-
-  @override
-  String get discard => 'Buang';
-
-  @override
   String get missingAmount => 'Masukkan jumlah';
 
   @override

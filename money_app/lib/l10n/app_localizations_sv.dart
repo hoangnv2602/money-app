@@ -1744,21 +1744,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get noParentCategory => 'Ingen';
 
   @override
-  String get discardTransactionTitle => 'Kasta transaktionen?';
-
-  @override
-  String get discardChangesTitle => 'Kasta ändringarna?';
-
-  @override
-  String get discardInputMessage => 'Det du just skrev försvinner.';
-
-  @override
-  String get keepEditing => 'Fortsätt redigera';
-
-  @override
-  String get discard => 'Kasta';
-
-  @override
   String get missingAmount => 'Ange ett belopp';
 
   @override

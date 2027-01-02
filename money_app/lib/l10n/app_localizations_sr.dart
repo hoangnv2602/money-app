@@ -1759,21 +1759,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get noParentCategory => 'Нема';
 
   @override
-  String get discardTransactionTitle => 'Одбацити ову трансакцију?';
-
-  @override
-  String get discardChangesTitle => 'Одбацити измене?';
-
-  @override
-  String get discardInputMessage => 'Оно што сте управо унели биће изгубљено.';
-
-  @override
-  String get keepEditing => 'Настави уређивање';
-
-  @override
-  String get discard => 'Одбаци';
-
-  @override
   String get missingAmount => 'Унесите износ';
 
   @override

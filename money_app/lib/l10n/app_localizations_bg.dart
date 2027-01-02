@@ -1745,21 +1745,6 @@ class AppLocalizationsBg extends AppLocalizations {
   String get noParentCategory => 'Няма';
 
   @override
-  String get discardTransactionTitle => 'Да се отхвърли ли транзакцията?';
-
-  @override
-  String get discardChangesTitle => 'Да се отхвърлят ли промените?';
-
-  @override
-  String get discardInputMessage => 'Въведеното ще бъде загубено.';
-
-  @override
-  String get keepEditing => 'Продължаване';
-
-  @override
-  String get discard => 'Отхвърляне';
-
-  @override
   String get missingAmount => 'Въведете сума';
 
   @override

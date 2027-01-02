@@ -1769,21 +1769,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get noParentCategory => 'Žádná';
 
   @override
-  String get discardTransactionTitle => 'Zahodit tuto transakci?';
-
-  @override
-  String get discardChangesTitle => 'Zahodit změny?';
-
-  @override
-  String get discardInputMessage => 'Právě zadané údaje se ztratí.';
-
-  @override
-  String get keepEditing => 'Pokračovat v úpravách';
-
-  @override
-  String get discard => 'Zahodit';
-
-  @override
   String get missingAmount => 'Zadejte částku';
 
   @override

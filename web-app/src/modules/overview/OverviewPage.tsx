@@ -5,7 +5,7 @@ import Link from "next/link"
 import { BankWaiting } from "@/modules/bank"
 import { BillsDue } from "@/modules/recurring"
 import { BudgetRow, useBudgets } from "@/modules/budgets"
-import { CategoryIcon, useCategories } from "@/modules/categories"
+import { CategoryIcon, categoryLook, useCategories } from "@/modules/categories"
 import { Invitations } from "@/modules/sharing"
 import { TransactionRow, type Transaction } from "@/modules/transactions"
 import { isShared, TotalBalance, useWallets, WalletIcon } from "@/modules/wallets"
@@ -149,12 +149,12 @@ export function OverviewPage() {
                     <ul className="flex flex-col gap-4">
                       {data.topSpending.map((item) => (
                         <li key={item.categoryId} className="flex items-center gap-3">
-                          <CategoryIcon icon={item.categoryIcon} color={item.categoryColor} />
+                          <CategoryIcon icon={item.categoryIcon} name={item.categoryName} color={item.categoryColor} />
                           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                             <span className="truncate text-sm font-medium">{systemName(item.categoryName)}</span>
                             <ProgressBar
                               percent={item.percent}
-                              color={item.categoryColor || "var(--primary)"}
+                              color={categoryLook(item.categoryName, item.categoryIcon, item.categoryColor).color}
                               label={t(`Tỉ lệ chi của ${item.categoryName}`, en`${systemName(item.categoryName)} share of spending`)}
                             />
                           </div>

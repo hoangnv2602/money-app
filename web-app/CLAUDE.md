@@ -41,7 +41,7 @@ Loại tiền của giao dịch nằm ở **ví**, không có trong `Transaction
 - Hạn mức gói lấy từ `usePlanLimits`, chỉ để báo sớm trong form; API mới là chỗ chặn thật.
 - Ngày của kỳ ngân sách gửi bằng 0 giờ UTC, vì server cắt ngày theo UTC. Ngày giao dịch thì gửi mốc giờ thật.
 - Ô số tiền: phím chấm với VND là ngăn hàng nghìn, với tiền khác là phần lẻ. Xem `parseAmountInput`.
-- Màu lấy từ `styles/globals.css`, khớp `AppTheme` của app. Thẻ dùng `Card` (bóng nhẹ, không viền), mục có tiêu đề nằm ngoài thẻ dùng `Section`. Icon danh mục khớp `category_icons.dart`.
+- Màu lấy từ `styles/globals.css`, khớp `AppTheme` của app. Thẻ dùng `Card` (bóng nhẹ, không viền), mục có tiêu đề nằm ngoài thẻ dùng `Section`. Hình danh mục vẽ bằng `CategoryIcon`, truyền cả `name` để danh mục chưa có hình thì đoán theo tên; màu lấy từ `categoryLook`, đừng dùng màu đã lưu.
 - Chữ hiển thị viết `t("câu tiếng Việt", "English text")` (`shared/lib/i18n.ts`). Câu tiếng Anh có kèm giá trị thì viết
   ``en`${plural(n, "day")} left` ``, thiếu `en` là không tra được bản dịch. Căn lề dùng `ms-`/`me-`/`start-`/`end-`. Tiêu đề trang dùng `pageTitle`, chữ dựng ở server dùng
   `serverText`. Ngôn ngữ theo cookie `lang`, chưa chọn thì theo trình duyệt. Nội dung trang chỉ vẽ ở trình duyệt (`BrowserOnly`), nên

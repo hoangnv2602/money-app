@@ -11,7 +11,7 @@ import { en, t } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
 import { monthLabel } from "@/shared/utils/month"
 import { BudgetDialog } from "./BudgetDialog"
-import { BudgetRing } from "./BudgetRing"
+import { BudgetOverall } from "./BudgetOverall"
 import { BudgetRow } from "./BudgetRow"
 import { budgetName, isOverall, useBudgets, type Budget } from "./budgets.api"
 
@@ -47,7 +47,7 @@ export function BudgetsPage() {
               {overall.length > 0 && (
                 <div className="grid gap-6 lg:grid-cols-2">
                   {overall.map((budget) => (
-                    <BudgetRing key={budget.id} budget={budget} onEdit={() => setEditing({ budget })} />
+                    <BudgetOverall key={budget.id} budget={budget} onEdit={() => setEditing({ budget })} />
                   ))}
                 </div>
               )}

@@ -1,4 +1,5 @@
 export { CategoryIcon } from "./CategoryIcon"
+export { categoryLook } from "./categoryLook"
 export { useCategories, useCategoryGroups, type Category, type CategoryGroup } from "./categories.api"
 export { useCategoryOptions } from "./useCategoryOptions"
 export { CategoriesPage } from "./CategoriesPage"

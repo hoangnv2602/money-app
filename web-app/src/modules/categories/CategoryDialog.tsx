@@ -1,9 +1,10 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import { ChevronsUpDown } from "lucide-react"
 import { useForm, useWatch } from "react-hook-form"
 import Link from "next/link"
-import { useState } from "react"
+import { useId, useState } from "react"
 import { toast } from "sonner"
 import { z } from "zod"
 import { DeleteButton, FormDialog, FormLayout, FormNotice, Toggle } from "@/shared/components/FormDialog"
@@ -13,11 +14,14 @@ import { TransactionType } from "@/shared/lib/transactionType"
 import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
 import { systemName } from "@/shared/utils/systemNames"
-import { iconColor } from "./CategoryIcon"
+import { CategoryIcon } from "./CategoryIcon"
 import { CategoryIconPicker } from "./CategoryIconPicker"
+import { categoryLook, guessIcon, iconColor } from "./categoryLook"
 import { useCategoryGroups, useCreateCategory, useDeleteCategory, useUpdateCategory, type Category } from "./categories.api"
 
 const DEFAULT_ICON = "star"
+/** Không hỏi người dùng nhóm: web không hiện nhóm ở đâu cả, server thì bắt buộc phải có. */
+const PERSONAL_GROUP = "Chi tiêu cá nhân"
 
 export const CATEGORY_TYPES = [
   { value: String(TransactionType.Expense), label: t("Khoản chi", "Expense") },
@@ -30,10 +34,8 @@ const NO_PARENT = "00000000-0000-0000-0000-000000000000"
 const schema = z.object({
   type: z.string(),
   name: z.string().trim().min(1, t("Nhập tên danh mục.", "Enter a category name.")).max(100, t("Tên danh mục tối đa 100 ký tự.", "Category name can't be longer than 100 characters.")),
-  groupId: z.string().min(1, t("Chọn nhóm.", "Choose a group.")),
   parentId: z.string(),
   icon: z.string(),
-  color: z.string(),
   hidden: z.boolean(),
 })
 
@@ -72,15 +74,17 @@ export function CategoryDialog({
     defaultValues: {
       type: String(existing?.transactionType ?? initialType),
       name: existing?.name ?? "",
-      groupId: existing?.categoryGroupId ?? "",
       parentId: existing?.parentCategoryId ?? "",
-      icon: existing?.icon ?? DEFAULT_ICON,
-      color: existing?.color ?? iconColor(DEFAULT_ICON),
+      icon: existing ? categoryLook(existing.name, existing.icon).icon : DEFAULT_ICON,
       hidden: existing ? !existing.isActive : false,
     },
   })
   const { errors, isDirty, dirtyFields } = formState
-  const [type, groupId, parentId, icon, color] = useWatch({ control, name: ["type", "groupId", "parentId", "icon", "color"] })
+  const [type, parentId, icon] = useWatch({ control, name: ["type", "parentId", "icon"] })
+  // Đoán icon theo tên đang gõ, tới khi người dùng tự chọn.
+  const [iconPicked, setIconPicked] = useState(!!existing)
+  const [pickingIcon, setPickingIcon] = useState(false)
+  const pickerId = useId()
 
   // Danh mục cũ vẫn sửa được, gói miễn phí chỉ không tạo thêm được danh mục chi.
   const blocked = !existing && Number(type) === TransactionType.Expense && limits?.canCreateExpenseCategory === false
@@ -99,6 +103,8 @@ export function CategoryDialog({
           (!existing || c.categoryGroupId === existing.categoryGroupId),
       )
 
+  const groupId = (parents.find((c) => c.id === parentId)?.categoryGroupId ?? (groupsOfType.find((group) => group.name === PERSONAL_GROUP) ?? groupsOfType[0])?.id)
+
   const done = {
     onSuccess: () => {
       toast.success(existing ? t("Đã lưu thay đổi.", "Changes saved.") : t("Đã tạo danh mục.", "Category created."))
@@ -107,7 +113,7 @@ export function CategoryDialog({
   }
 
   const submit = handleSubmit((form) => {
-    const common = { name: form.name, icon: form.icon, color: form.color }
+    const common = { name: form.name, icon: form.icon, color: iconColor(form.icon) }
     if (existing) {
       update.mutate(
         {
@@ -118,11 +124,12 @@ export function CategoryDialog({
       )
       return
     }
+    if (!groupId) return
     create.mutate(
       {
         ...common,
         id: newId,
-        categoryGroupId: form.groupId,
+        categoryGroupId: groupId,
         parentCategoryId: form.parentId || undefined,
         transactionType: Number(form.type),
       },
@@ -136,7 +143,7 @@ export function CategoryDialog({
         onSubmit={submit}
         error={save.error ?? groupsError}
         pending={save.isPending}
-        disabled={blocked || (!!existing && !isDirty)}
+        disabled={blocked || (!existing && !groupId) || (!!existing && !isDirty)}
         extra={existing && <DeleteCategory category={existing} onDone={onClose} />}
       >
         {!existing && (
@@ -146,35 +153,57 @@ export function CategoryDialog({
             value={type}
             field={register("type", {
               onChange: () => {
-                setValue("groupId", "")
                 setValue("parentId", "")
               },
             })}
           />
         )}
         {blocked && <FormNotice>{t("Gói miễn phí không tự tạo được danh mục chi. Bạn vẫn dùng được các danh mục có sẵn.", "You can't create expense categories on the free plan. You can still use the built-in ones.")}{" "}<Link href="/premium" className="font-medium text-primary underline">{t("Xem gói Premium", "See Premium plans")}</Link></FormNotice>}
-        <CategoryIconPicker
-          icon={icon}
-          color={color}
-          onPick={(name) => {
-            setValue("icon", name, { shouldDirty: true })
-            setValue("color", iconColor(name), { shouldDirty: true })
-          }}
-        />
-        <Field label={t("Tên danh mục", "Category name")} error={errors.name?.message}>
-          {(props) => <Input {...props} autoFocus {...register("name")} />}
-        </Field>
+        <div className="flex items-end gap-3">
+          <button
+            type="button"
+            aria-label={t("Chọn biểu tượng", "Choose an icon")}
+            aria-expanded={pickingIcon}
+            aria-controls={pickerId}
+            onClick={() => setPickingIcon(!pickingIcon)}
+            className="flex shrink-0 items-center gap-1 rounded-full bg-subtle p-1.5 text-muted"
+          >
+            <CategoryIcon icon={icon} className="size-11" />
+            <ChevronsUpDown aria-hidden className="size-4" />
+          </button>
+          <div className="min-w-0 flex-1">
+            <Field label={t("Tên danh mục", "Category name")} error={errors.name?.message}>
+              {(props) => (
+                <Input
+                  {...props}
+                  autoFocus
+                  {...register("name", {
+                    onChange: (event) => {
+                      if (!iconPicked) setValue("icon", guessIcon(event.target.value) ?? DEFAULT_ICON)
+                    },
+                  })}
+                />
+              )}
+            </Field>
+          </div>
+        </div>
+        {pickingIcon && (
+          <CategoryIconPicker
+            id={pickerId}
+            icon={icon}
+            onPick={(picked) => {
+              setValue("icon", picked, { shouldDirty: true })
+              setIconPicked(true)
+              setPickingIcon(false)
+            }}
+          />
+        )}
         {parents.length > 0 && (
           <Field label={t("Danh mục cha", "Parent category")}>
             {(props) => (
               <Select
                 {...props}
-                {...register("parentId", {
-                  onChange: (event) => {
-                    const parent = parents.find((c) => c.id === event.target.value)
-                    if (parent) setValue("groupId", parent.categoryGroupId, { shouldValidate: true })
-                  },
-                })}
+                {...register("parentId")}
               >
                 <option value="">{t("Không có", "None")}</option>
                 {[...parents]
@@ -189,21 +218,6 @@ export function CategoryDialog({
           </Field>
         )}
         {hasChildren && <p className="text-xs text-muted">{t("Danh mục này đang có danh mục con nên không đặt được danh mục cha.", "This category has subcategories, so it can't have a parent.")}</p>}
-        {!existing && (
-          <Field label={t("Nhóm", "Group")} error={errors.groupId?.message}>
-            {(props) => (
-              // Có cha thì nhóm phải theo cha.
-              <Select {...props} value={groupId} disabled={!!parentId} onChange={(event) => setValue("groupId", event.target.value, { shouldValidate: true, shouldDirty: true })}>
-                <option value="">{t("Chọn nhóm", "Choose a group")}</option>
-                {groupsOfType.map((group) => (
-                  <option key={group.id} value={group.id}>
-                    {systemName(group.name)}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-        )}
         {existing && <Toggle label={t("Ẩn danh mục", "Hide category")} hint={t("Không hiện khi chọn danh mục nữa. Giao dịch cũ vẫn giữ nguyên.", "It won't appear when choosing a category. Existing transactions don't change.")} {...register("hidden")} />}
       </FormLayout>
     </FormDialog>

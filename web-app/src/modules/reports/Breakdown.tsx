@@ -3,7 +3,7 @@
 import { ChevronDown } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
-import { CategoryIcon } from "@/modules/categories"
+import { CategoryIcon, categoryLook } from "@/modules/categories"
 import { Empty, ProgressBar } from "@/shared/components/states"
 import { en, t } from "@/shared/lib/i18n"
 import { cn } from "@/shared/utils/cn"
@@ -23,10 +23,10 @@ function Row({ item, currency, hrefOf }: { item: ReportCategory; currency: strin
   const [open, setOpen] = useState(false)
   const body = (
     <>
-      <CategoryIcon icon={item.icon} color={item.color} />
+      <CategoryIcon icon={item.icon} name={item.name} color={item.color} />
       <span className="flex min-w-0 flex-1 flex-col gap-1.5">
         <span className="truncate text-sm font-medium">{systemName(item.name)}</span>
-        <ProgressBar percent={item.percent} color={item.color || "var(--primary)"} label={t(`Tỉ lệ của ${item.name}`, en`${systemName(item.name)} share`)} />
+        <ProgressBar percent={item.percent} color={categoryLook(item.name, item.icon, item.color).color} label={t(`Tỉ lệ của ${item.name}`, en`${systemName(item.name)} share`)} />
       </span>
       <Share item={item} currency={currency} />
     </>
@@ -61,6 +61,7 @@ function Row({ item, currency, hrefOf }: { item: ReportCategory; currency: strin
         <ul className="mb-2 ms-14 flex flex-col gap-2 border-s ps-3">
           {item.children.map((child) => (
             <li key={child.categoryId} className="flex items-center gap-3 pe-10">
+              <CategoryIcon icon={child.icon} name={child.name} color={child.color} className="size-8" />
               <span className="min-w-0 flex-1 truncate text-sm">
                 {systemName(child.name)}
                 {child.categoryId === item.categoryId && <span className="text-muted"> {t("(ghi thẳng)", "(directly)")}</span>}

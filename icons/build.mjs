@@ -1,6 +1,7 @@
 // Sinh hình icon danh mục cho app và web từ category-icons.mjs: node icons/build.mjs
 import { writeFileSync } from "node:fs"
 import { aliases, colors, groups, hidden } from "./category-icons.mjs"
+import { rules } from "./icon-rules.mjs"
 
 const root = new URL("..", import.meta.url)
 const num = (value) => String(+value.toFixed(3))
@@ -32,6 +33,8 @@ export const icons = Object.fromEntries(
   Object.entries({ ...Object.assign({}, ...Object.values(groups)), ...hidden }).map(([name, [color, ...layers]]) => [name, { color, layers: layers.map(parse) }]),
 )
 
+for (const [icon] of rules) if (!icons[icon]) throw new Error(`Luật đoán dùng icon không có: ${icon}`)
+
 const note = "Sinh bởi `node icons/build.mjs` từ icons/category-icons.mjs, đừng sửa tay."
 // #RRGGBBAA của web thành 0xAARRGGBB của Flutter.
 const argb = (hex) => `0x${(hex.slice(7) || "FF") + hex.slice(1, 7)}`
@@ -58,6 +61,10 @@ ${Object.entries(icons)
 const categoryIconGroups = <String, List<String>>{
 ${Object.entries(names).map(([group, list]) => `  '${group}': [${list.map((n) => `'${n}'`).join(", ")}],`).join("\n")}
 };
+
+const categoryIconRules = <(String, List<String>)>[
+${rules.map(([icon, phrases]) => `  ('${icon}', [${phrases.map((p) => `'${p}'`).join(", ")}]),`).join("\n")}
+];
 `,
 )
 writeFileSync(
@@ -72,6 +79,8 @@ export const categoryIconAliases: Record<string, string> = ${JSON.stringify(alia
 export const categoryIconArt: Record<string, CategoryIconArt> = ${JSON.stringify(icons, null, 2)}
 
 export const categoryIconGroups = ${JSON.stringify(names, null, 2)}
+
+export const categoryIconRules: [icon: string, phrases: string[]][] = ${JSON.stringify(rules, null, 2)}
 `,
 )
 console.log(`${Object.keys(icons).length} icon, ${Object.values(names).flat().length} icon cho chọn`)

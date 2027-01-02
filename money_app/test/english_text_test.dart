@@ -107,7 +107,7 @@ void main() {
   test('không viết cứng chữ tiếng Việt ngoài bộ dịch', () {
     const keepsVietnamese = {
       // Từ khoá để đọc câu tiếng Việt và tên danh mục do server cấp.
-      'category_guesser.dart', 'category_look.dart', 'import_category_parent.dart', 'quick_entry_parser.dart', 'vietnamese_text.dart', 'system_names.dart', 'translated_names.dart', 'quick_entry_languages.dart',
+      'category_guesser.dart', 'category_icon_set.dart', 'import_category_parent.dart', 'quick_entry_parser.dart', 'vietnamese_text.dart', 'system_names.dart', 'translated_names.dart', 'quick_entry_languages.dart',
       'import_row_parser.dart', 'import_plan.dart', 'bank_notification_parser.dart', 'debt_person_page.dart',
       'transfer_page.dart',
       // Đã chọn theo ngôn ngữ ngay tại chỗ.

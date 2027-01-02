@@ -4,7 +4,7 @@ import { GitMerge, Pencil, Plus, WalletMinimal } from "lucide-react"
 import { useState } from "react"
 import { useUrlFilters } from "@/shared/components/MonthNav"
 import { PageHeader } from "@/shared/components/PageHeader"
-import { Card, Empty, QueryView } from "@/shared/components/states"
+import { Card, QueryView } from "@/shared/components/states"
 import { en, t } from "@/shared/lib/i18n"
 import { useSessionUser } from "@/shared/lib/session"
 import { TransactionType } from "@/shared/lib/transactionType"
@@ -33,33 +33,28 @@ export function CategoriesPage() {
   // API trả cả danh mục riêng của người chia sẻ ví cho mình; ở đây chỉ quản lý của mình.
   const mine = (query.data ?? []).filter((c) => c.isSystem || c.customerId === user?.id)
 
-  const list = (items: Category[]) => (
-    <ul className="grid gap-x-8 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
-      {toOptions(items)
-        .map(({ id }) => items.find((c) => c.id === id)!)
-        .map((c) => (
-          <li key={c.id} className={cn("flex min-w-0 items-center gap-3 py-2", !c.isActive && "opacity-60")}>
-            <CategoryIcon icon={c.icon} color={c.color} />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">{systemName(c.name)}</span>
-              <span className="block truncate text-xs text-muted">
-                {c.isActive ? systemName(c.parentCategoryName ?? c.categoryGroupName ?? "") : t("Đang ẩn", "Hidden")}
-              </span>
-            </span>
-            <OptionMenu
-              label={t(`Tuỳ chọn cho danh mục ${c.name}`, en`Options for ${systemName(c.name)}`)}
-              options={[
-                ...(c.isSystem ? [] : [{ label: t("Sửa danh mục", "Edit category"), icon: <Pencil />, onSelect: () => setEditing({ category: c }) }]),
-                { label: t("Chọn ví dùng danh mục này", "Choose wallets that use this category"), icon: <WalletMinimal />, onSelect: () => setTarget({ category: c, action: "wallets" }) },
-                ...(c.isSystem
-                  ? []
-                  : [{ label: t("Gộp vào danh mục khác", "Merge into another category"), icon: <GitMerge />, onSelect: () => setTarget({ category: c, action: "merge" }) }]),
-              ]}
-            />
-          </li>
-        ))}
-    </ul>
+  const sorted = (items: Category[]) => toOptions(items).map(({ id }) => items.find((c) => c.id === id)!)
+
+  const row = (c: Category, note?: string) => (
+    <div className={cn("flex min-w-0 items-center gap-3", !c.isActive && "opacity-60")}>
+      <CategoryIcon icon={c.icon} name={c.name} color={c.color} className={c.parentCategoryId ? "size-9" : "size-11"} />
+      <span className="min-w-0 flex-1">
+        <span className={cn("block truncate text-sm", c.parentCategoryId ? "font-medium" : "font-bold")}>{systemName(c.name)}</span>
+        {note && <span className="block truncate text-xs text-muted">{note}</span>}
+      </span>
+      <OptionMenu
+        label={t(`Tuỳ chọn cho danh mục ${c.name}`, en`Options for ${systemName(c.name)}`)}
+        options={[
+          ...(c.isSystem ? [] : [{ label: t("Sửa danh mục", "Edit category"), icon: <Pencil />, onSelect: () => setEditing({ category: c }) }]),
+          { label: t("Chọn ví dùng danh mục này", "Choose wallets that use this category"), icon: <WalletMinimal />, onSelect: () => setTarget({ category: c, action: "wallets" }) },
+          ...(c.isSystem
+            ? []
+            : [{ label: t("Gộp vào danh mục khác", "Merge into another category"), icon: <GitMerge />, onSelect: () => setTarget({ category: c, action: "merge" }) }]),
+        ]}
+      />
+    </div>
   )
+  const noteOf = (c: Category) => (!c.isActive ? t("Đang ẩn", "Hidden") : c.isSystem ? t("Có sẵn", "Built-in") : undefined)
 
   return (
     <>
@@ -92,18 +87,29 @@ export function CategoriesPage() {
       </PageHeader>
       <QueryView query={query} rows={8}>
         {() => {
-          const ofType = mine.filter((c) => c.transactionType === type)
-          const own = ofType.filter((c) => !c.isSystem)
+          const ofType = mine.filter((c) => c.transactionType === type && (c.isActive || !c.isSystem))
+          const ids = new Set(ofType.map((c) => c.id))
+          const childrenOf = (id: string) => sorted(ofType.filter((c) => c.parentCategoryId === id))
           return (
-            <div className="flex flex-col gap-6">
-              <section className="flex flex-col gap-2.5">
-                <h2 className="text-xs font-bold tracking-wide text-muted uppercase">{t("Danh mục của tôi", "My categories")}</h2>
-                <Card className="py-3">{own.length > 0 ? list(own) : <Empty>{t("Bạn chưa tự tạo danh mục nào.", "You haven't created any categories yet.")}</Empty>}</Card>
-              </section>
-              <section className="flex flex-col gap-2.5">
-                <h2 className="text-xs font-bold tracking-wide text-muted uppercase">{t("Danh mục có sẵn", "Built-in categories")}</h2>
-                <Card className="py-3">{list(ofType.filter((c) => c.isSystem && c.isActive))}</Card>
-              </section>
+            <div className="columns-1 gap-4 md:columns-2 xl:columns-3">
+              {sorted(ofType.filter((c) => !c.parentCategoryId || !ids.has(c.parentCategoryId))).map((parent) => {
+                const children = childrenOf(parent.id)
+                return (
+                  <Card key={parent.id} className="mb-4 break-inside-avoid p-4">
+                    {row(parent, noteOf(parent))}
+                    {children.length > 0 && (
+                      <ul className="ms-5.5 mt-1">
+                        {children.map((child) => (
+                          // Nhánh nối từ cha xuống: dòng cuối chỉ kẻ tới giữa dòng.
+                          <li key={child.id} className="relative py-1.5 ps-7 before:absolute before:start-0 before:top-0 before:h-full before:border-s before:border-border after:border-border after:absolute after:start-0 after:top-1/2 after:w-5 after:border-t last:before:h-1/2">
+                            {row(child, child.isActive ? undefined : noteOf(child))}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </Card>
+                )
+              })}
             </div>
           )
         }}

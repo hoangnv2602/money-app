@@ -45,11 +45,11 @@ export function TransactionRow({ tx, showDate = false, selection }: { tx: Transa
         </span>
       )}
       {neutral ? (
-        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-subtle text-muted">
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-subtle text-muted">
           <Neutral className="size-5" />
         </span>
       ) : (
-        <CategoryIcon icon={tx.categoryIcon} color={tx.categoryColor} />
+        <CategoryIcon icon={tx.categoryIcon} name={tx.categoryName} color={tx.categoryColor} />
       )}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{titleOf(tx)}</span>

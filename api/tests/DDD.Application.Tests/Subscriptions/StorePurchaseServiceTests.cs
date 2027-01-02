@@ -313,6 +313,20 @@ public class StorePurchaseServiceTests
         Assert.True(purchase.IsTest);
     }
 
+    [Fact]
+    public async Task Cua_hang_gia_doi_goi_thi_mang_theo_ma_cu()
+    {
+        var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var old = $"thu|premium_monthly|{_customerId}|{now + 600}|{now - 5}";
+        var client = new FakeGooglePlayClient();
+
+        var purchase = await client.GetSubscriptionAsync($"thu|premium_yearly|{_customerId}|{now + 900}|{now}|{old}");
+
+        Assert.Equal("premium_yearly", purchase!.ProductId);
+        Assert.Equal(old, purchase.LinkedPurchaseToken);
+        Assert.Null((await client.GetSubscriptionAsync(old))!.LinkedPurchaseToken);
+    }
+
     [Theory]
     [InlineData("abc")]
     [InlineData("thu|a|b|x|1")]

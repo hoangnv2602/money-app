@@ -1006,5 +1006,8 @@
   "planAutoRenews": "Il piano si rinnova automaticamente tramite Google Play finché non lo annulli. Puoi annullarlo in qualsiasi momento su Google Play.",
   "restorePurchase": "Ripristina acquisto",
   "manageInGooglePlay": "Gestisci il piano su Google Play",
+  "changePlan": "Cambia piano",
+  "changePlanNote": "Google Play addebita subito il nuovo piano e vi aggiunge il tempo rimasto di quello attuale. Il piano attuale non si rinnoverà più.",
+  "planOnOtherGoogleAccount": "Il tuo piano attuale non è su questo account Google. Passa all’account Google con cui l’hai acquistato e riprova.",
   "deleteAccountKeepsPlan": "Eliminare l'account non annulla il piano su Google Play. Annullalo prima lì per non ricevere altri addebiti."
 }

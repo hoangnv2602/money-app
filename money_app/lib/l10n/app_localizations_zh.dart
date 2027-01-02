@@ -3572,6 +3572,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get manageInGooglePlay => '在 Google Play 中管理套餐';
 
   @override
+  String get changePlan => '更换套餐';
+
+  @override
+  String get changePlanNote =>
+      'Google Play 会立即收取新套餐的费用，并加上当前套餐的剩余时间。当前套餐将不再续订。';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      '你当前的套餐不在此 Google 账号中。请切换到购买时使用的 Google 账号，然后重试。';
+
+  @override
   String get deleteAccountKeepsPlan =>
       '删除账号不会取消您在 Google Play 的套餐。请先在那里取消，以免再次扣款。';
 }
@@ -7143,6 +7154,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get manageInGooglePlay => '在 Google Play 管理方案';
+
+  @override
+  String get changePlan => '更換方案';
+
+  @override
+  String get changePlanNote =>
+      'Google Play 會立即收取新方案的費用，並加上目前方案的剩餘時間。目前方案將不再續訂。';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      '你目前的方案不在這個 Google 帳戶中。請切換至購買時使用的 Google 帳戶，然後再試一次。';
 
   @override
   String get deleteAccountKeepsPlan =>

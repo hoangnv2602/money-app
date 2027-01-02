@@ -27,6 +27,18 @@ class SubscriptionLoaded extends SubscriptionState {
     this.bankLinkingSubscription,
   });
 
+  /// Gói đang dùng, nếu đổi được sang gói năm ngay trong app. Gói trả bằng chuyển khoản hay quản trị mở thì không: cửa
+  /// hàng không biết gói đó, mua thêm là có hai gói chồng nhau.
+  SubscriptionPlanOption? get changeableFrom {
+    if (!(subscription?.isFromGooglePlay ?? false)) return null;
+    final current = plans.where((p) => p.id == subscription!.planId).firstOrNull;
+    return current?.planType == 'Monthly' && current?.googlePlayProductId != null ? current : null;
+  }
+
+  List<SubscriptionPlanOption> get changeOptions => changeableFrom == null
+      ? const []
+      : plans.where((p) => p.planType == 'Yearly' && p.googlePlayProductId != null).toList();
+
   @override
   List<Object?> get props => [subscription, plans, bankLinkingSubscription];
 }

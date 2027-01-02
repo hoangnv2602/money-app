@@ -3756,6 +3756,17 @@ class AppLocalizationsEl extends AppLocalizations {
   String get manageInGooglePlay => 'Διαχείριση προγράμματος στο Google Play';
 
   @override
+  String get changePlan => 'Αλλαγή πακέτου';
+
+  @override
+  String get changePlanNote =>
+      'Το Google Play χρεώνει αμέσως το νέο πακέτο και προσθέτει σε αυτό τον χρόνο που απομένει στο τρέχον. Το τρέχον πακέτο δεν θα ανανεωθεί ξανά.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'Το τρέχον πακέτο σας δεν βρίσκεται σε αυτόν τον λογαριασμό Google. Μεταβείτε στον λογαριασμό Google με τον οποίο το αγοράσατε και δοκιμάστε ξανά.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'Η διαγραφή του λογαριασμού δεν ακυρώνει το πρόγραμμά σου στο Google Play. Ακύρωσέ το πρώτα εκεί για να μη χρεωθείς ξανά.';
 }

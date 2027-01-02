@@ -14,6 +14,7 @@ class _Server implements SubscriptionRepository {
   final tokens = <String>[];
   Object? error;
   bool usable = true;
+  String planId = 'p';
 
   @override
   Future<Subscription?> registerGooglePlay(String purchaseToken) async {
@@ -22,7 +23,7 @@ class _Server implements SubscriptionRepository {
     if (!usable) return null;
     return Subscription(
       id: 's',
-      planId: 'p',
+      planId: planId,
       planName: 'Premium tháng',
       startDate: DateTime.now(),
       endDate: DateTime.now().add(const Duration(days: 30)),
@@ -50,8 +51,8 @@ void main() {
   StoreReceipt paid([String token = 'ma-1']) =>
       StoreReceipt(StoreReceiptStatus.paid, token: token, complete: () async => completed++);
 
-  Future<void> build({String? limits}) async {
-    SharedPreferences.setMockInitialValues({'plan_limits': ?limits});
+  Future<void> build({String? limits, String? changingTo}) async {
+    SharedPreferences.setMockInitialValues({'plan_limits': ?limits, 'plan_changing_to': ?changingTo});
     completed = 0;
     store = FakePlanStore();
     server = _Server();
@@ -61,6 +62,7 @@ void main() {
       server,
       FakeSignedInUser(),
       PlanLimitsStore(await SharedPreferences.getInstance(), api),
+      await SharedPreferences.getInstance(),
     );
     await cubit.start();
   }
@@ -147,6 +149,67 @@ void main() {
     await cubit.close();
     await build(limits: '{"maxWallets":null,"canCreateExpenseCategory":true}');
     expect(store.restores, 0);
+  });
+
+  group('đổi gói', () {
+    const premium = '{"maxWallets":null,"canCreateExpenseCategory":true}';
+    SubscriptionPlanOption plan(String id, String type) => SubscriptionPlanOption(
+          id: id,
+          name: id,
+          planType: type,
+          price: 1,
+          durationDays: 30,
+          googlePlayProductId: 'ma_$id',
+        );
+    Future<void> change() => cubit.change(plan('nam', 'Yearly'), from: plan('thang', 'Monthly'));
+    Future<String?> remembered() async => (await SharedPreferences.getInstance()).getString('plan_changing_to');
+
+    test('báo cửa hàng gói nào bị thay, mở xong thì thôi nhớ', () async {
+      server.planId = 'nam';
+      await change();
+      expect(store.bought, [('ma_nam', 'khach-1')]);
+      expect(store.replaced, ['ma_thang']);
+      expect(await remembered(), 'nam');
+
+      await report([paid()]);
+      expect(cubit.state.openedCount, 1);
+      expect(await remembered(), isNull);
+    });
+
+    test('không thấy gói cũ trong tài khoản Google thì nói rõ, không bán thêm', () async {
+      store.buyError = PlanNotOwnedException();
+      await change();
+      expect(store.bought, isEmpty);
+      expect(cubit.state.isBusy, isFalse);
+      expect(cubit.state.message, contains('tài khoản Google đã mua gói'));
+      expect(await remembered(), isNull);
+    });
+
+    test('bấm huỷ thì gói cũ giữ nguyên, lần sau không hỏi lại', () async {
+      await change();
+      await report([const StoreReceipt(StoreReceiptStatus.canceled)]);
+      expect(cubit.state.message, isNull);
+      expect(await remembered(), isNull);
+    });
+
+    test('trả tiền xong mà mất mạng thì lần mở app sau hỏi lại dù đang là Premium', () async {
+      server.error = const AppException('mất mạng', isOffline: true);
+      await change();
+      await report([paid()]);
+      expect(await remembered(), 'nam');
+
+      await cubit.close();
+      await build(limits: premium, changingTo: 'nam');
+      expect(store.restores, 1);
+    });
+
+    test('cửa hàng báo lại gói cũ thì vẫn nhớ là đang đổi dở', () async {
+      await cubit.close();
+      await build(limits: premium, changingTo: 'nam');
+      server.planId = 'thang';
+      await report([paid('ma-cu')]);
+      expect(await remembered(), 'nam');
+    });
   });
 
   test('gói chưa có mã Google Play thì không có giá', () async {

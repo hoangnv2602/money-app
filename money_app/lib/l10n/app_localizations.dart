@@ -6199,6 +6199,24 @@ abstract class AppLocalizations {
   /// **'Quản lý gói trong Google Play'**
   String get manageInGooglePlay;
 
+  /// No description provided for @changePlan.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi gói'**
+  String get changePlan;
+
+  /// No description provided for @changePlanNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Google Play thu tiền gói mới ngay và cộng phần còn lại của gói đang dùng vào hạn dùng. Gói đang dùng sẽ không gia hạn nữa.'**
+  String get changePlanNote;
+
+  /// No description provided for @planOnOtherGoogleAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gói đang dùng không nằm trong tài khoản Google này. Hãy chuyển sang tài khoản Google đã mua gói rồi thử lại.'**
+  String get planOnOtherGoogleAccount;
+
   /// No description provided for @deleteAccountKeepsPlan.
   ///
   /// In vi, this message translates to:

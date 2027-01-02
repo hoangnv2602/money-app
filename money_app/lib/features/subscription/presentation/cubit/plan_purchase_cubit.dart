@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:equatable/equatable.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/cubit/safe_cubit.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -23,6 +24,11 @@ class PlanPurchaseCubit extends SafeCubit<PlanPurchaseState> {
   final SubscriptionRepository _subscriptions;
   final AuthRepository _auth;
   final PlanLimitsStore _limits;
+  final SharedPreferences _prefs;
+
+  /// Id gói đang đổi sang mà server chưa mở. Người đang đổi gói vẫn là Premium, không nhớ lại thì lần mở app sau không
+  /// hỏi cửa hàng và khoản vừa trả bị bỏ quên.
+  static const _changingKey = 'plan_changing_to';
 
   StreamSubscription<List<StoreReceipt>>? _sub;
 
@@ -32,19 +38,20 @@ class PlanPurchaseCubit extends SafeCubit<PlanPurchaseState> {
   /// Lượt khôi phục chạy ngầm lúc mở app thì không được hiện thông báo.
   bool _silent = false;
 
-  PlanPurchaseCubit(this._store, this._subscriptions, this._auth, this._limits)
+  PlanPurchaseCubit(this._store, this._subscriptions, this._auth, this._limits, this._prefs)
       : super(const PlanPurchaseState());
 
   bool get isSupported => _store.isSupported;
 
-  /// Gọi sau khi vào app. Người đang là gói miễn phí thì hỏi cửa hàng xem có lần mua nào server chưa biết.
+  /// Gọi sau khi vào app. Người đang là gói miễn phí hay đổi gói dở thì hỏi cửa hàng xem có lần mua nào
+  /// server chưa biết.
   Future<void> start() async {
     if (!isSupported) return;
     _sub ??= _store.receipts.listen(
       (receipts) => _work = _work.then((_) => _handle(receipts)),
       onError: (Object e) => _fail(appText.purchaseFailed, e),
     );
-    if (_limits.current.maxWallets == null) return;
+    if (_limits.current.maxWallets == null && !_prefs.containsKey(_changingKey)) return;
 
     _silent = true;
     try {
@@ -65,7 +72,13 @@ class PlanPurchaseCubit extends SafeCubit<PlanPurchaseState> {
     }
   }
 
-  Future<void> buy(String productId) async {
+  Future<void> buy(String productId) => _buy(productId);
+
+  /// Đổi từ gói đang dùng sang gói khác.
+  Future<void> change(SubscriptionPlanOption plan, {required SubscriptionPlanOption from}) =>
+      _buy(plan.googlePlayProductId!, replacing: from.googlePlayProductId, changingTo: plan.id);
+
+  Future<void> _buy(String productId, {String? replacing, String? changingTo}) async {
     if (state.isBusy) return;
     _silent = false;
     emit(state.copyWith(isBusy: true));
@@ -73,8 +86,13 @@ class PlanPurchaseCubit extends SafeCubit<PlanPurchaseState> {
       // Gắn lần mua với tài khoản này, để người đăng nhập sau trên cùng máy không nhận nhầm.
       final user = await _auth.getCachedUser() ?? await _auth.getCurrentUser();
       if (user == null) throw StateError('Not signed in');
-      await _store.buy(productId, accountId: user.id);
+      if (changingTo != null) await _prefs.setString(_changingKey, changingTo);
+      await _store.buy(productId, accountId: user.id, replacing: replacing);
+    } on PlanNotOwnedException catch (e) {
+      await _prefs.remove(_changingKey);
+      _fail(appText.planOnOtherGoogleAccount, e);
     } catch (e) {
+      await _prefs.remove(_changingKey);
       _fail(appText.purchaseFailed, e);
     }
   }
@@ -104,8 +122,9 @@ class PlanPurchaseCubit extends SafeCubit<PlanPurchaseState> {
     for (final receipt in receipts) {
       switch (receipt.status) {
         case StoreReceiptStatus.canceled:
-          break;
+          await _prefs.remove(_changingKey);
         case StoreReceiptStatus.failed:
+          await _prefs.remove(_changingKey);
           message = appText.purchaseFailed;
         case StoreReceiptStatus.pending:
           message = appText.purchasePending;
@@ -118,6 +137,8 @@ class PlanPurchaseCubit extends SafeCubit<PlanPurchaseState> {
               message = appText.purchasePending;
             } else {
               opened = true;
+              // Cửa hàng có thể báo lại gói cũ trong lúc gói mới còn chờ thanh toán.
+              if (subscription.planId == _prefs.getString(_changingKey)) await _prefs.remove(_changingKey);
               await _complete(receipt);
             }
           } catch (e) {

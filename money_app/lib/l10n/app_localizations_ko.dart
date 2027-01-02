@@ -3611,6 +3611,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get manageInGooglePlay => 'Google Play에서 요금제 관리';
 
   @override
+  String get changePlan => '요금제 변경';
+
+  @override
+  String get changePlanNote =>
+      'Google Play에서 새 요금제 금액이 바로 결제되고 현재 요금제의 남은 기간이 더해집니다. 현재 요금제는 더 이상 갱신되지 않습니다.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      '현재 요금제가 이 Google 계정에 없습니다. 구매할 때 사용한 Google 계정으로 전환한 후 다시 시도하세요.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       '계정을 삭제해도 Google Play 요금제는 취소되지 않습니다. 다시 결제되지 않도록 먼저 Google Play에서 취소하세요.';
 }

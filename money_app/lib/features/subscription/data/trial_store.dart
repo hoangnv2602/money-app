@@ -32,7 +32,10 @@ class TrialStore implements PlanStore {
   static String _price(String id) => id.contains('year') ? '390.000 ₫' : '49.000 ₫';
 
   @override
-  Future<void> buy(String productId, {required String accountId}) async {
+  Future<void> buy(String productId, {required String accountId, String? replacing}) async {
+    final old = replacing == null ? null : _owned(replacing);
+    if (replacing != null && old == null) throw PlanNotOwnedException();
+
     final choice = await showModalBottomSheet<TrialChoice>(
       context: AppRouter.rootContext!,
       isScrollControlled: true,
@@ -40,9 +43,10 @@ class TrialStore implements PlanStore {
     );
 
     final now = DateTime.now();
-    final length = Duration(days: productId.contains('year') ? 365 : 30);
+    final length = _length(productId) + (old == null ? Duration.zero : _credit(old, productId, now));
     Future<StoreReceipt> pay(StoreReceiptStatus status, {required Duration lasts, Duration wait = Duration.zero}) async {
-      final token = ['thu', productId, accountId, _seconds(now.add(lasts)), _seconds(now.add(wait))].join('|');
+      final token = ['thu', productId, accountId, _seconds(now.add(lasts)), _seconds(now.add(wait)), ?old]
+          .join('|');
       await _prefs.setString(_key, token);
       return StoreReceipt(status, token: token);
     }
@@ -65,9 +69,30 @@ class TrialStore implements PlanStore {
 
   @override
   Future<void> restore() async {
+    final token = _valid();
+    _receipts.add([if (token != null) StoreReceipt(StoreReceiptStatus.paid, token: token)]);
+  }
+
+  String? _valid() {
     final token = _prefs.getString(_key);
-    final isValid = token != null && int.parse(token.split('|')[3]) > int.parse(_seconds(DateTime.now()));
-    _receipts.add([if (isValid) StoreReceipt(StoreReceiptStatus.paid, token: token)]);
+    return token != null && _expiry(token).isAfter(DateTime.now()) ? token : null;
+  }
+
+  /// Mã của gói đang dùng, bỏ phần đuôi là mã nó từng thay.
+  String? _owned(String productId) {
+    final parts = _valid()?.split('|');
+    return parts == null || parts[1] != productId ? null : parts.take(5).join('|');
+  }
+
+  static DateTime _expiry(String token) =>
+      DateTime.fromMillisecondsSinceEpoch(int.parse(token.split('|')[3]) * 1000);
+
+  static Duration _length(String id) => Duration(days: id.contains('year') ? 365 : 30);
+
+  /// Google quy phần còn lại của gói cũ ra tiền rồi đổi thành ngày của gói mới.
+  static Duration _credit(String old, String productId, DateTime now) {
+    double perDay(String id) => (id.contains('year') ? 390000 : 49000) / _length(id).inDays;
+    return _expiry(old).difference(now) * (perDay(old.split('|')[1]) / perDay(productId));
   }
 
   static String _seconds(DateTime time) => '${time.millisecondsSinceEpoch ~/ 1000}';

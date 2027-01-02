@@ -3804,6 +3804,17 @@ class AppLocalizationsSk extends AppLocalizations {
   String get manageInGooglePlay => 'Spravovať plán v Google Play';
 
   @override
+  String get changePlan => 'Zmeniť plán';
+
+  @override
+  String get changePlanNote =>
+      'Google Play naúčtuje nový plán ihneď a pripočíta k nemu zostávajúci čas aktuálneho plánu. Aktuálny plán sa už neobnoví.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'Váš aktuálny plán nie je v tomto účte Google. Prepnite na účet Google, ktorým ste ho kúpili, a skúste to znova.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'Odstránením účtu sa plán v Google Play nezruší. Najprv ho zrušte tam, aby vám nebola znova strhnutá platba.';
 }

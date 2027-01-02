@@ -3743,6 +3743,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get manageInGooglePlay => 'Gestisci il piano su Google Play';
 
   @override
+  String get changePlan => 'Cambia piano';
+
+  @override
+  String get changePlanNote =>
+      'Google Play addebita subito il nuovo piano e vi aggiunge il tempo rimasto di quello attuale. Il piano attuale non si rinnoverà più.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'Il tuo piano attuale non è su questo account Google. Passa all’account Google con cui l’hai acquistato e riprova.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'Eliminare l\'account non annulla il piano su Google Play. Annullalo prima lì per non ricevere altri addebiti.';
 }

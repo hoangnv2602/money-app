@@ -3735,6 +3735,17 @@ class AppLocalizationsSv extends AppLocalizations {
   String get manageInGooglePlay => 'Hantera abonnemang i Google Play';
 
   @override
+  String get changePlan => 'Byt plan';
+
+  @override
+  String get changePlanNote =>
+      'Google Play debiterar den nya planen direkt och lägger till tiden som är kvar på din nuvarande plan. Din nuvarande plan förnyas inte längre.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'Din nuvarande plan finns inte på det här Google-kontot. Byt till Google-kontot du köpte den med och försök igen.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'Ditt abonnemang i Google Play sägs inte upp när du raderar kontot. Säg upp det där först så att du inte debiteras igen.';
 }

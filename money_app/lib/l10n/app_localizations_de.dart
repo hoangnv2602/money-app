@@ -3756,6 +3756,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get manageInGooglePlay => 'Tarif in Google Play verwalten';
 
   @override
+  String get changePlan => 'Tarif wechseln';
+
+  @override
+  String get changePlanNote =>
+      'Google Play berechnet den neuen Tarif sofort und rechnet die Restzeit deines aktuellen Tarifs an. Dein aktueller Tarif verlängert sich nicht mehr.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'Dein aktueller Tarif gehört nicht zu diesem Google-Konto. Wechsle zu dem Google-Konto, mit dem du ihn gekauft hast, und versuche es noch einmal.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'Wenn du dein Konto löschst, wird dein Tarif bei Google Play nicht gekündigt. Kündige ihn zuerst dort, damit dir nichts mehr berechnet wird.';
 }

@@ -3798,6 +3798,17 @@ class AppLocalizationsUk extends AppLocalizations {
   String get manageInGooglePlay => 'Керувати тарифом у Google Play';
 
   @override
+  String get changePlan => 'Змінити тариф';
+
+  @override
+  String get changePlanNote =>
+      'Google Play одразу стягне оплату за новий тариф і додасть до нього час, що залишився на поточному. Поточний тариф більше не поновлюватиметься.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'Поточний тариф не належить до цього облікового запису Google. Перейдіть до облікового запису Google, з якого його придбано, і спробуйте ще раз.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'Видалення облікового запису не скасовує тариф у Google Play. Спершу скасуйте його там, щоб кошти більше не списувалися.';
 }

@@ -1006,5 +1006,8 @@
   "planAutoRenews": "Dein Tarif verlängert sich über Google Play automatisch, bis du kündigst. Du kannst jederzeit in Google Play kündigen.",
   "restorePurchase": "Kauf wiederherstellen",
   "manageInGooglePlay": "Tarif in Google Play verwalten",
+  "changePlan": "Tarif wechseln",
+  "changePlanNote": "Google Play berechnet den neuen Tarif sofort und rechnet die Restzeit deines aktuellen Tarifs an. Dein aktueller Tarif verlängert sich nicht mehr.",
+  "planOnOtherGoogleAccount": "Dein aktueller Tarif gehört nicht zu diesem Google-Konto. Wechsle zu dem Google-Konto, mit dem du ihn gekauft hast, und versuche es noch einmal.",
   "deleteAccountKeepsPlan": "Wenn du dein Konto löschst, wird dein Tarif bei Google Play nicht gekündigt. Kündige ihn zuerst dort, damit dir nichts mehr berechnet wird."
 }

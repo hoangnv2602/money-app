@@ -524,6 +524,7 @@ Future<void> initializeDependencies() async {
       sl<SubscriptionRepository>(),
       sl<AuthRepository>(),
       sl<PlanLimitsStore>(),
+      sl<SharedPreferences>(),
     ),
   );
   sl.registerFactory<SubscriptionCubit>(

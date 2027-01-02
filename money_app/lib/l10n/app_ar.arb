@@ -1006,5 +1006,8 @@
   "planAutoRenews": "تتجدد الباقة تلقائيًا عبر Google Play حتى تلغيها. يمكنك الإلغاء في أي وقت من Google Play.",
   "restorePurchase": "استعادة الشراء",
   "manageInGooglePlay": "إدارة الباقة في Google Play",
+  "changePlan": "تغيير الباقة",
+  "changePlanNote": "يحصّل Google Play ثمن الباقة الجديدة فورًا ويضيف إليها المدة المتبقية من باقتك الحالية. ولن تتجدد باقتك الحالية بعد ذلك.",
+  "planOnOtherGoogleAccount": "باقتك الحالية ليست على حساب Google هذا. انتقل إلى حساب Google الذي اشتريتها به ثم حاول مرة أخرى.",
   "deleteAccountKeepsPlan": "حذف الحساب لا يلغي باقتك في Google Play. ألغِها هناك أولًا حتى لا يُخصم منك مرة أخرى."
 }

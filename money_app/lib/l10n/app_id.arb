@@ -1006,5 +1006,8 @@
   "planAutoRenews": "Paket diperpanjang otomatis lewat Google Play sampai Anda membatalkannya. Anda bisa membatalkan kapan saja di Google Play.",
   "restorePurchase": "Pulihkan pembelian",
   "manageInGooglePlay": "Kelola paket di Google Play",
+  "changePlan": "Ganti paket",
+  "changePlanNote": "Google Play langsung menagih paket baru dan menambahkan sisa waktu paket Anda saat ini. Paket saat ini tidak akan diperpanjang lagi.",
+  "planOnOtherGoogleAccount": "Paket Anda saat ini tidak ada di akun Google ini. Beralihlah ke akun Google yang dipakai untuk membelinya, lalu coba lagi.",
   "deleteAccountKeepsPlan": "Menghapus akun tidak membatalkan paket Google Play Anda. Batalkan dulu di sana agar tidak ditagih lagi."
 }

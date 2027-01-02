@@ -3740,6 +3740,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get manageInGooglePlay => 'Gerenciar plano no Google Play';
 
   @override
+  String get changePlan => 'Trocar de plano';
+
+  @override
+  String get changePlanNote =>
+      'O Google Play cobra o novo plano na hora e soma a ele o tempo restante do plano atual. O plano atual deixa de ser renovado.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'Seu plano atual não está nesta conta do Google. Mude para a conta do Google usada na compra e tente novamente.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'Excluir sua conta não cancela seu plano do Google Play. Cancele-o lá primeiro para não ser cobrado de novo.';
 }

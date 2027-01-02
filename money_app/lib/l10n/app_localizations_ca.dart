@@ -3750,6 +3750,17 @@ class AppLocalizationsCa extends AppLocalizations {
   String get manageInGooglePlay => 'Gestiona el pla a Google Play';
 
   @override
+  String get changePlan => 'Canvia de pla';
+
+  @override
+  String get changePlanNote =>
+      'Google Play cobra el pla nou de seguida i hi afegeix el temps que queda del pla actual. El pla actual deixa de renovar-se.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'El pla actual no és en aquest compte de Google. Canvia al compte de Google amb què el vas comprar i torna-ho a provar.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'Eliminar el compte no cancel·la el teu pla de Google Play. Cancel·la\'l primer allà perquè no se\'t torni a cobrar.';
 }

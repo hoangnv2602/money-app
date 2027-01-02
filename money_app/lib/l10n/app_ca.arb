@@ -1006,5 +1006,8 @@
   "planAutoRenews": "El pla es renova automàticament a través de Google Play fins que el cancel·lis. El pots cancel·lar quan vulguis a Google Play.",
   "restorePurchase": "Restaura la compra",
   "manageInGooglePlay": "Gestiona el pla a Google Play",
+  "changePlan": "Canvia de pla",
+  "changePlanNote": "Google Play cobra el pla nou de seguida i hi afegeix el temps que queda del pla actual. El pla actual deixa de renovar-se.",
+  "planOnOtherGoogleAccount": "El pla actual no és en aquest compte de Google. Canvia al compte de Google amb què el vas comprar i torna-ho a provar.",
   "deleteAccountKeepsPlan": "Eliminar el compte no cancel·la el teu pla de Google Play. Cancel·la'l primer allà perquè no se't torni a cobrar."
 }

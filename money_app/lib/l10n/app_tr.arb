@@ -1006,5 +1006,8 @@
   "planAutoRenews": "Planınız siz iptal edene kadar Google Play üzerinden otomatik yenilenir. Google Play'de istediğiniz zaman iptal edebilirsiniz.",
   "restorePurchase": "Satın alımı geri yükle",
   "manageInGooglePlay": "Planı Google Play'de yönet",
+  "changePlan": "Planı değiştir",
+  "changePlanNote": "Google Play yeni planın ücretini hemen alır ve mevcut planınızdan kalan süreyi ekler. Mevcut planınız artık yenilenmez.",
+  "planOnOtherGoogleAccount": "Mevcut planınız bu Google hesabında değil. Planı satın aldığınız Google hesabına geçip tekrar deneyin.",
   "deleteAccountKeepsPlan": "Hesabınızı silmek Google Play planınızı iptal etmez. Yeniden ücret alınmaması için önce oradan iptal edin."
 }

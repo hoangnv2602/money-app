@@ -43,7 +43,8 @@ class SubscriptionPage extends StatelessWidget {
         listeners: [
           BlocListener<SubscriptionCubit, SubscriptionState>(
             listener: (_, state) {
-              if (state is SubscriptionLoaded && state.subscription == null) {
+              if (state is SubscriptionLoaded &&
+                  (state.subscription == null || state.changeOptions.isNotEmpty)) {
                 purchase.loadPrices(state.plans);
               }
             },
@@ -63,10 +64,31 @@ class SubscriptionPage extends StatelessWidget {
               }
 
               final active = state is SubscriptionLoaded ? state.subscription : null;
+              final from = state is SubscriptionLoaded ? state.changeableFrom : null;
+              final changes = state is SubscriptionLoaded
+                  ? state.changeOptions
+                        .where((p) => store.prices.containsKey(p.googlePlayProductId))
+                        .toList()
+                  : const <SubscriptionPlanOption>[];
               final cards = state is SubscriptionLoaded
                   ? [
                       // Gói đang dùng đã nằm ở tiêu đề.
                       if (active == null) ..._buildCategory(l10n, null, state.plans, store),
+                      if (changes.isNotEmpty) ...[
+                        ..._buildCategory(l10n, null, changes, store, from: from),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text(
+                            l10n.changePlanNote,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 13,
+                              height: 1.4,
+                              color: AppTheme.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
                       ..._buildCategory(l10n, state.bankLinkingSubscription, const [], store),
                     ]
                   : const <Widget>[];
@@ -121,7 +143,8 @@ class SubscriptionPage extends StatelessWidget {
                     const SizedBox(height: 12),
                   ],
                   ...cards,
-                  if (active == null && store.prices.isNotEmpty) _StoreTerms(isBusy: store.isBusy),
+                  if (active == null ? store.prices.isNotEmpty : changes.isNotEmpty)
+                    _StoreTerms(isBusy: store.isBusy),
                   if (active?.isFromGooglePlay ?? false)
                     TextButton(onPressed: _openGooglePlay, child: Text(l10n.manageInGooglePlay)),
                 ],
@@ -137,8 +160,9 @@ class SubscriptionPage extends StatelessWidget {
     AppLocalizations l10n,
     Subscription? active,
     List<SubscriptionPlanOption> plans,
-    PlanPurchaseState store,
-  ) {
+    PlanPurchaseState store, {
+    SubscriptionPlanOption? from,
+  }) {
     if (active != null) {
       return [
         _buildCard(
@@ -170,9 +194,12 @@ class SubscriptionPage extends StatelessWidget {
               price: plan.planType == 'Yearly'
                   ? l10n.pricePerYear(price)
                   : l10n.pricePerMonth(price),
+              label: from == null ? l10n.subscribePlan : l10n.changePlan,
               onBuy: store.isBusy
                   ? null
-                  : () => sl<PlanPurchaseCubit>().buy(plan.googlePlayProductId!),
+                  : () => from == null
+                        ? sl<PlanPurchaseCubit>().buy(plan.googlePlayProductId!)
+                        : sl<PlanPurchaseCubit>().change(plan, from: from),
             ),
             null => null,
           },
@@ -241,9 +268,10 @@ class SubscriptionPage extends StatelessWidget {
 
 class _BuyRow extends StatelessWidget {
   final String price;
+  final String label;
   final VoidCallback? onBuy;
 
-  const _BuyRow({required this.price, required this.onBuy});
+  const _BuyRow({required this.price, required this.label, required this.onBuy});
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -265,7 +293,7 @@ class _BuyRow extends StatelessWidget {
           onPressed: onBuy,
           // Kiểu chung của app kéo nút rộng hết dòng.
           style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-          child: Text(AppLocalizations.of(context)!.subscribePlan),
+          child: Text(label),
         ),
       ],
     ),

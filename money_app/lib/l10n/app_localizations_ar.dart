@@ -3853,6 +3853,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get manageInGooglePlay => 'إدارة الباقة في Google Play';
 
   @override
+  String get changePlan => 'تغيير الباقة';
+
+  @override
+  String get changePlanNote =>
+      'يحصّل Google Play ثمن الباقة الجديدة فورًا ويضيف إليها المدة المتبقية من باقتك الحالية. ولن تتجدد باقتك الحالية بعد ذلك.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'باقتك الحالية ليست على حساب Google هذا. انتقل إلى حساب Google الذي اشتريتها به ثم حاول مرة أخرى.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'حذف الحساب لا يلغي باقتك في Google Play. ألغِها هناك أولًا حتى لا يُخصم منك مرة أخرى.';
 }

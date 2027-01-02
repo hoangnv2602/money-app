@@ -3801,6 +3801,17 @@ class AppLocalizationsCs extends AppLocalizations {
   String get manageInGooglePlay => 'Spravovat tarif v Google Play';
 
   @override
+  String get changePlan => 'Změnit tarif';
+
+  @override
+  String get changePlanNote =>
+      'Google Play naúčtuje nový tarif ihned a přičte k němu zbývající čas současného tarifu. Současný tarif se už neobnoví.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'Váš současný tarif není v tomto účtu Google. Přepněte na účet Google, kterým jste ho koupili, a zkuste to znovu.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'Smazáním účtu se tarif v Google Play nezruší. Nejdřív ho zrušte tam, aby vám nebyla znovu stržena platba.';
 }

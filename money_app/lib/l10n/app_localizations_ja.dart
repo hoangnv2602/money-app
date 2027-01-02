@@ -3606,6 +3606,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get manageInGooglePlay => 'Google Playでプランを管理';
 
   @override
+  String get changePlan => 'プランを変更';
+
+  @override
+  String get changePlanNote =>
+      '新しいプランの料金はすぐに Google Play で請求され、現在のプランの残り期間が加算されます。現在のプランは更新されなくなります。';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      '現在のプランはこの Google アカウントにありません。購入時の Google アカウントに切り替えて、もう一度お試しください。';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'アカウントを削除してもGoogle Playのプランは解約されません。今後請求されないよう、先にGoogle Playで解約してください。';
 }

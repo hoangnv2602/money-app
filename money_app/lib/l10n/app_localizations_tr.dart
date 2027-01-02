@@ -3724,6 +3724,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get manageInGooglePlay => 'Planı Google Play\'de yönet';
 
   @override
+  String get changePlan => 'Planı değiştir';
+
+  @override
+  String get changePlanNote =>
+      'Google Play yeni planın ücretini hemen alır ve mevcut planınızdan kalan süreyi ekler. Mevcut planınız artık yenilenmez.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'Mevcut planınız bu Google hesabında değil. Planı satın aldığınız Google hesabına geçip tekrar deneyin.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'Hesabınızı silmek Google Play planınızı iptal etmez. Yeniden ücret alınmaması için önce oradan iptal edin.';
 }

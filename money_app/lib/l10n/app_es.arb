@@ -1006,5 +1006,8 @@
   "planAutoRenews": "Tu plan se renueva automáticamente a través de Google Play hasta que lo canceles. Puedes cancelarlo cuando quieras en Google Play.",
   "restorePurchase": "Restaurar compra",
   "manageInGooglePlay": "Administrar plan en Google Play",
+  "changePlan": "Cambiar de plan",
+  "changePlanNote": "Google Play cobra el plan nuevo de inmediato y le suma el tiempo que queda de tu plan actual. Tu plan actual deja de renovarse.",
+  "planOnOtherGoogleAccount": "Tu plan actual no está en esta cuenta de Google. Cambia a la cuenta de Google con la que lo compraste e inténtalo de nuevo.",
   "deleteAccountKeepsPlan": "Eliminar tu cuenta no cancela tu plan de Google Play. Cancélalo allí primero para que no se te vuelva a cobrar."
 }

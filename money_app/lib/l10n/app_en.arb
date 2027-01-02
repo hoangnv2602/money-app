@@ -1141,5 +1141,8 @@
   "planAutoRenews": "Your plan renews automatically through Google Play until you cancel. You can cancel any time in Google Play.",
   "restorePurchase": "Restore purchase",
   "manageInGooglePlay": "Manage plan in Google Play",
+  "changePlan": "Switch plan",
+  "changePlanNote": "Google Play charges for the new plan right away and adds the time left on your current plan to it. Your current plan stops renewing.",
+  "planOnOtherGoogleAccount": "Your current plan isn't on this Google account. Switch to the Google account you bought it with, then try again.",
   "deleteAccountKeepsPlan": "Deleting your account doesn't cancel your Google Play plan. Cancel it there first so you won't be charged again."
 }

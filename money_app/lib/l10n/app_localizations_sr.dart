@@ -3769,6 +3769,17 @@ class AppLocalizationsSr extends AppLocalizations {
   String get manageInGooglePlay => 'Управљај пакетом у Google Play-у';
 
   @override
+  String get changePlan => 'Промени пакет';
+
+  @override
+  String get changePlanNote =>
+      'Google Play одмах наплаћује нови пакет и додаје му преостало време тренутног. Тренутни пакет се више неће обнављати.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'Ваш тренутни пакет није на овом Google налогу. Пређите на Google налог којим сте га купили, па покушајте поново.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'Брисање налога не отказује ваш пакет у Google Play-у. Прво га откажите тамо да вам се не би поново наплатило.';
 }

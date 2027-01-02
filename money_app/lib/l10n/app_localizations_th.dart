@@ -3663,6 +3663,17 @@ class AppLocalizationsTh extends AppLocalizations {
   String get manageInGooglePlay => 'จัดการแพ็กเกจใน Google Play';
 
   @override
+  String get changePlan => 'เปลี่ยนแพ็กเกจ';
+
+  @override
+  String get changePlanNote =>
+      'Google Play จะเรียกเก็บเงินค่าแพ็กเกจใหม่ทันที และเพิ่มเวลาที่เหลือของแพ็กเกจปัจจุบันให้ แพ็กเกจปัจจุบันจะไม่ต่ออายุอีก';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'แพ็กเกจปัจจุบันของคุณไม่ได้อยู่ในบัญชี Google นี้ โปรดสลับไปใช้บัญชี Google ที่ใช้ซื้อ แล้วลองอีกครั้ง';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'การลบบัญชีไม่ได้ยกเลิกแพ็กเกจใน Google Play โปรดยกเลิกที่นั่นก่อนเพื่อไม่ให้ถูกเรียกเก็บเงินอีก';
 }

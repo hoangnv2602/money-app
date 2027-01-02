@@ -12,6 +12,8 @@ class FakePlanStore implements PlanStore {
   final controller = StreamController<List<StoreReceipt>>.broadcast();
   Map<String, String> listed = {};
   final bought = <(String, String)>[];
+  final replaced = <String>[];
+  Object? buyError;
   int restores = 0;
 
   @override
@@ -24,8 +26,11 @@ class FakePlanStore implements PlanStore {
       };
 
   @override
-  Future<void> buy(String productId, {required String accountId}) async =>
-      bought.add((productId, accountId));
+  Future<void> buy(String productId, {required String accountId, String? replacing}) async {
+    if (buyError case final error?) throw error;
+    bought.add((productId, accountId));
+    if (replacing != null) replaced.add(replacing);
+  }
 
   @override
   Future<void> restore() async => restores++;

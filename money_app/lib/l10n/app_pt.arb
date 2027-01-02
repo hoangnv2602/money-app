@@ -1006,5 +1006,8 @@
   "planAutoRenews": "Seu plano é renovado automaticamente pelo Google Play até você cancelar. Você pode cancelar quando quiser no Google Play.",
   "restorePurchase": "Restaurar compra",
   "manageInGooglePlay": "Gerenciar plano no Google Play",
+  "changePlan": "Trocar de plano",
+  "changePlanNote": "O Google Play cobra o novo plano na hora e soma a ele o tempo restante do plano atual. O plano atual deixa de ser renovado.",
+  "planOnOtherGoogleAccount": "Seu plano atual não está nesta conta do Google. Mude para a conta do Google usada na compra e tente novamente.",
   "deleteAccountKeepsPlan": "Excluir sua conta não cancela seu plano do Google Play. Cancele-o lá primeiro para não ser cobrado de novo."
 }

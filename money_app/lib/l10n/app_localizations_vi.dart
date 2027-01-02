@@ -3514,6 +3514,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get manageInGooglePlay => 'Quản lý gói trong Google Play';
 
   @override
+  String get changePlan => 'Đổi gói';
+
+  @override
+  String get changePlanNote =>
+      'Google Play thu tiền gói mới ngay và cộng phần còn lại của gói đang dùng vào hạn dùng. Gói đang dùng sẽ không gia hạn nữa.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'Gói đang dùng không nằm trong tài khoản Google này. Hãy chuyển sang tài khoản Google đã mua gói rồi thử lại.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'Xoá tài khoản không huỷ gói trên Google Play. Hãy huỷ gói ở đó trước để không bị thu tiền tiếp.';
 }

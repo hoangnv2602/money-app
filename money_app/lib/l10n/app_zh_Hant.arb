@@ -1006,5 +1006,8 @@
   "planAutoRenews": "方案會透過 Google Play 自動續訂，直到您取消為止。您可以隨時在 Google Play 取消。",
   "restorePurchase": "恢復購買",
   "manageInGooglePlay": "在 Google Play 管理方案",
+  "changePlan": "更換方案",
+  "changePlanNote": "Google Play 會立即收取新方案的費用，並加上目前方案的剩餘時間。目前方案將不再續訂。",
+  "planOnOtherGoogleAccount": "你目前的方案不在這個 Google 帳戶中。請切換至購買時使用的 Google 帳戶，然後再試一次。",
   "deleteAccountKeepsPlan": "刪除帳號不會取消您在 Google Play 的方案。請先在那裡取消，以免再次扣款。"
 }

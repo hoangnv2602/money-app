@@ -3748,6 +3748,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get manageInGooglePlay => 'Abonnement beheren in Google Play';
 
   @override
+  String get changePlan => 'Abonnement wijzigen';
+
+  @override
+  String get changePlanNote =>
+      'Google Play brengt het nieuwe abonnement meteen in rekening en telt de resterende tijd van je huidige abonnement erbij op. Je huidige abonnement wordt niet meer verlengd.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'Je huidige abonnement staat niet op dit Google-account. Schakel over naar het Google-account waarmee je het hebt gekocht en probeer het opnieuw.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'Als je je account verwijdert, wordt je abonnement in Google Play niet opgezegd. Zeg het daar eerst op, zodat er niets meer wordt afgeschreven.';
 }

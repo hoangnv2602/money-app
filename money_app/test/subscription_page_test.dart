@@ -29,6 +29,7 @@ class _FakeRepository implements SubscriptionRepository {
 
   Subscription? active;
   String? productId;
+  bool hasYearly = false;
 
   @override
   Future<Subscription?> getSubscription({String category = SubscriptionCategories.app}) async =>
@@ -48,6 +49,15 @@ class _FakeRepository implements SubscriptionRepository {
           'durationDays': 30,
           'googlePlayProductId': ?productId,
         }),
+        if (hasYearly)
+          SubscriptionPlanOption.fromJson(const {
+            'id': 'nam',
+            'name': 'Gói năm',
+            'planType': 'Yearly',
+            'price': 490000,
+            'durationDays': 365,
+            'googlePlayProductId': 'premium_yearly',
+          }),
       ];
 
   @override
@@ -71,6 +81,7 @@ void main() {
       repository,
       FakeSignedInUser(),
       PlanLimitsStore(prefs, FakeLimitsApi()),
+      prefs,
     ));
     sl.registerSingleton<DateFormatCubit>(DateFormatCubit(prefs));
     sl.registerSingleton<AssistantStatusCubit>(AssistantStatusCubit(_Assistant()));
@@ -150,6 +161,56 @@ void main() {
 
     expect(find.text('Sắp ra mắt'), findsOneWidget);
     expect(find.text('Đăng ký'), findsNothing);
+  });
+
+  Subscription using(String planId, String paymentMethod) => Subscription(
+        id: 's',
+        planId: planId,
+        planName: 'Premium tháng',
+        startDate: DateTime.now(),
+        endDate: DateTime.now().add(const Duration(days: 30)),
+        amount: 49000,
+        paymentMethod: paymentMethod,
+        status: 'Active',
+      );
+
+  void sellBoth() {
+    repository
+      ..productId = 'premium_monthly'
+      ..hasYearly = true;
+    store.listed = {'premium_monthly': r'$1.99', 'premium_yearly': r'$14.99'};
+  }
+
+  testWidgets('đang dùng gói tháng của Google Play thì đổi sang gói năm được', (tester) async {
+    sellBoth();
+    repository.active = using(SubscriptionCategories.app, 'GooglePlay');
+    await pump(tester);
+
+    await tester.scrollUntilVisible(find.text('Đổi gói'), 100);
+    expect(find.text(r'$14.99 mỗi năm'), findsOneWidget);
+    expect(find.text(r'$1.99 mỗi tháng'), findsNothing);
+    await tester.scrollUntilVisible(find.textContaining('cộng phần còn lại'), 50);
+    await tester.ensureVisible(find.text('Đổi gói'));
+    await tester.pump();
+    await tester.tap(find.text('Đổi gói'));
+    await tester.pump();
+    expect(store.bought, [('premium_yearly', 'khach-1')]);
+    expect(store.replaced, ['premium_monthly']);
+  });
+
+  testWidgets('gói năm, gói chuyển khoản và gói cửa hàng chưa có giá thì không mời đổi', (tester) async {
+    sellBoth();
+    for (final active in [using('nam', 'GooglePlay'), using(SubscriptionCategories.app, 'BankTransfer')]) {
+      repository.active = active;
+      await pump(tester);
+      expect(find.text('Gói năm'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
+    store.listed = {};
+    sl<PlanPurchaseCubit>().clear();
+    repository.active = using(SubscriptionCategories.app, 'GooglePlay');
+    await pump(tester);
+    expect(find.text('Gói năm'), findsNothing);
   });
 
   testWidgets('gói mua qua Google Play có lối sang đó để huỷ', (tester) async {

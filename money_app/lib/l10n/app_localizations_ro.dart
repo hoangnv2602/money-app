@@ -3775,6 +3775,17 @@ class AppLocalizationsRo extends AppLocalizations {
   String get manageInGooglePlay => 'Gestionează planul în Google Play';
 
   @override
+  String get changePlan => 'Schimbă planul';
+
+  @override
+  String get changePlanNote =>
+      'Google Play taxează imediat noul plan și îi adaugă timpul rămas din planul actual. Planul actual nu se va mai reînnoi.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'Planul tău actual nu este pe acest cont Google. Treci la contul Google cu care l-ai cumpărat și încearcă din nou.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'Ștergerea contului nu anulează planul din Google Play. Anulează-l mai întâi acolo, ca să nu ți se mai ia bani.';
 }

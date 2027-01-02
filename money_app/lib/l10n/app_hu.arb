@@ -1006,5 +1006,8 @@
   "planAutoRenews": "A csomag a Google Playen keresztül automatikusan megújul, amíg le nem mondod. A Google Playen bármikor lemondhatod.",
   "restorePurchase": "Vásárlás visszaállítása",
   "manageInGooglePlay": "Csomag kezelése a Google Playen",
+  "changePlan": "Csomagváltás",
+  "changePlanNote": "A Google Play azonnal felszámítja az új csomag díját, és hozzáadja a jelenlegi csomagból hátralévő időt. A jelenlegi csomag többé nem újul meg.",
+  "planOnOtherGoogleAccount": "A jelenlegi csomagod nem ehhez a Google-fiókhoz tartozik. Válts arra a Google-fiókra, amellyel vásároltad, majd próbáld újra.",
   "deleteAccountKeepsPlan": "A fiók törlése nem mondja le a Google Play-csomagodat. Előbb ott mondd le, hogy ne terheljenek meg újra."
 }

@@ -3707,6 +3707,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get manageInGooglePlay => 'Kelola paket di Google Play';
 
   @override
+  String get changePlan => 'Ganti paket';
+
+  @override
+  String get changePlanNote =>
+      'Google Play langsung menagih paket baru dan menambahkan sisa waktu paket Anda saat ini. Paket saat ini tidak akan diperpanjang lagi.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'Paket Anda saat ini tidak ada di akun Google ini. Beralihlah ke akun Google yang dipakai untuk membelinya, lalu coba lagi.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'Menghapus akun tidak membatalkan paket Google Play Anda. Batalkan dulu di sana agar tidak ditagih lagi.';
 }

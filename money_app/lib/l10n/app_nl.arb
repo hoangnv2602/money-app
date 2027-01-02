@@ -1006,5 +1006,8 @@
   "planAutoRenews": "Je abonnement wordt automatisch verlengd via Google Play totdat je opzegt. Je kunt op elk moment opzeggen in Google Play.",
   "restorePurchase": "Aankoop herstellen",
   "manageInGooglePlay": "Abonnement beheren in Google Play",
+  "changePlan": "Abonnement wijzigen",
+  "changePlanNote": "Google Play brengt het nieuwe abonnement meteen in rekening en telt de resterende tijd van je huidige abonnement erbij op. Je huidige abonnement wordt niet meer verlengd.",
+  "planOnOtherGoogleAccount": "Je huidige abonnement staat niet op dit Google-account. Schakel over naar het Google-account waarmee je het hebt gekocht en probeer het opnieuw.",
   "deleteAccountKeepsPlan": "Als je je account verwijdert, wordt je abonnement in Google Play niet opgezegd. Zeg het daar eerst op, zodat er niets meer wordt afgeschreven."
 }

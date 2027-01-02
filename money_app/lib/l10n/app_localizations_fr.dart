@@ -3760,6 +3760,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get manageInGooglePlay => 'Gérer l’offre dans Google Play';
 
   @override
+  String get changePlan => 'Changer d’offre';
+
+  @override
+  String get changePlanNote =>
+      'Google Play facture la nouvelle offre immédiatement et y ajoute le temps restant de votre offre actuelle. Votre offre actuelle ne sera plus renouvelée.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'Votre offre actuelle n’est pas liée à ce compte Google. Passez au compte Google utilisé pour l’achat, puis réessayez.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'Supprimer votre compte ne résilie pas votre offre Google Play. Résiliez-la d’abord là-bas pour ne plus être débité.';
 }

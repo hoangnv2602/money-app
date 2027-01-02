@@ -3733,6 +3733,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get manageInGooglePlay => 'ניהול התוכנית ב-Google Play';
 
   @override
+  String get changePlan => 'החלפת תוכנית';
+
+  @override
+  String get changePlanNote =>
+      'Google Play מחייב על התוכנית החדשה מיד ומוסיף לה את הזמן שנותר בתוכנית הנוכחית. התוכנית הנוכחית לא תתחדש עוד.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'התוכנית הנוכחית שלך אינה בחשבון Google הזה. יש לעבור לחשבון Google שבו היא נרכשה ולנסות שוב.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'מחיקת החשבון לא מבטלת את התוכנית ב-Google Play. יש לבטל אותה שם קודם כדי לא להיות מחויבים שוב.';
 }

@@ -3732,6 +3732,17 @@ class AppLocalizationsBg extends AppLocalizations {
   String get manageInGooglePlay => 'Управление на плана в Google Play';
 
   @override
+  String get changePlan => 'Смяна на плана';
+
+  @override
+  String get changePlanNote =>
+      'Google Play таксува новия план веднага и добавя към него оставащото време от текущия. Текущият план спира да се подновява.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'Текущият ви план не е в този Google акаунт. Превключете към Google акаунта, с който сте го купили, и опитайте отново.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'Изтриването на профила не отказва плана ви в Google Play. Първо го откажете там, за да не бъдете таксувани отново.';
 }

@@ -1006,5 +1006,8 @@
   "planAutoRenews": "התוכנית מתחדשת אוטומטית דרך Google Play עד לביטול. אפשר לבטל בכל עת ב-Google Play.",
   "restorePurchase": "שחזור רכישה",
   "manageInGooglePlay": "ניהול התוכנית ב-Google Play",
+  "changePlan": "החלפת תוכנית",
+  "changePlanNote": "Google Play מחייב על התוכנית החדשה מיד ומוסיף לה את הזמן שנותר בתוכנית הנוכחית. התוכנית הנוכחית לא תתחדש עוד.",
+  "planOnOtherGoogleAccount": "התוכנית הנוכחית שלך אינה בחשבון Google הזה. יש לעבור לחשבון Google שבו היא נרכשה ולנסות שוב.",
   "deleteAccountKeepsPlan": "מחיקת החשבון לא מבטלת את התוכנית ב-Google Play. יש לבטל אותה שם קודם כדי לא להיות מחויבים שוב."
 }

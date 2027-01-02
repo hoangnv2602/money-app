@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/billing_client_wrappers.dart' show ReplacementMode;
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
 import '../domain/plan_store.dart';
@@ -34,14 +35,36 @@ class GooglePlayStore implements PlanStore {
   }
 
   @override
-  Future<void> buy(String productId, {required String accountId}) async {
+  Future<void> buy(String productId, {required String accountId, String? replacing}) async {
     final product = _products[productId];
     if (product == null) throw StateError('No price loaded for $productId');
     final opened = await _play.buyNonConsumable(
-      purchaseParam: PurchaseParam(productDetails: product, applicationUserName: accountId),
+      purchaseParam: GooglePlayPurchaseParam(
+        productDetails: product,
+        applicationUserName: accountId,
+        changeSubscriptionParam: replacing == null
+            ? null
+            : ChangeSubscriptionParam(
+                oldPurchaseDetails: await _owned(replacing),
+                // Gói năm rẻ hơn tính theo tháng nên Google không nhận chargeProratedPrice; kiểu mặc định thì chưa thu
+                // tiền ngay, gói năm vừa đổi lại hiện hết hạn sau vài ngày.
+                replacementMode: ReplacementMode.chargeFullPrice,
+              ),
+      ),
     );
     // Không mở được màn trả tiền thì cũng không có kết quả nào báo về.
     if (!opened) throw StateError('Google Play billing flow did not open');
+  }
+
+  Future<GooglePlayPurchaseDetails> _owned(String productId) async {
+    final past = await _play
+        .getPlatformAddition<InAppPurchaseAndroidPlatformAddition>()
+        .queryPastPurchases();
+    if (past.error case final error?) throw StateError('Could not read past purchases: ${error.message}');
+    for (final purchase in past.pastPurchases) {
+      if (purchase.productID == productId && purchase.status != PurchaseStatus.pending) return purchase;
+    }
+    throw PlanNotOwnedException();
   }
 
   @override

@@ -192,6 +192,9 @@ tạo danh mục chi thì xem `canCreateExpenseCategory`. Câu báo hết hạn 
 Mua gói đi qua `PlanPurchaseCubit` (singleton, vì kết quả mua có thể tới ở lần mở app sau). Chỉ gọi `complete()` khi server đã mở gói: gọi sớm mà
 server hỏng thì khách mất tiền và cửa hàng không báo lại nữa. Plugin chỉ nằm trong `GooglePlayStore`, test dùng `FakePlanStore`.
 
+Đổi gói tháng sang gói năm (`change`) chỉ mở cho gói mua qua Google Play, và luôn phải báo cửa hàng gói nào bị thay: bán như gói mới là khách bị
+thu tiền cả hai. Đang đổi dở thì nhớ ở `plan_changing_to`, vì người có Premium bình thường không được hỏi lại cửa hàng lúc mở app.
+
 ## Thiết bị đăng nhập
 
 `core/device/device_identity.dart` giữ danh tính máy này: `deviceId` là UUID sinh một lần rồi lưu

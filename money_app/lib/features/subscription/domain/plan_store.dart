@@ -9,11 +9,18 @@ abstract class PlanStore {
   Future<Map<String, String>> prices(Set<String> productIds);
 
   /// Mở màn trả tiền. Kết quả về sau qua [receipts].
-  Future<void> buy(String productId, {required String accountId});
+  ///
+  /// [replacing] là mã gói đang dùng khi khách đổi gói: cửa hàng thu đủ tiền gói mới ngay, cộng phần còn lại của gói cũ
+  /// vào hạn dùng, và thôi thu gói cũ. Không thấy gói cũ thì ném [PlanNotOwnedException], đừng bán như gói mới: khách bị
+  /// thu tiền cả hai gói.
+  Future<void> buy(String productId, {required String accountId, String? replacing});
 
   /// Hỏi lại các gói đã mua. Kết quả về qua [receipts], danh sách rỗng là không có gói nào.
   Future<void> restore();
 }
+
+/// Gói đang dùng không nằm trong tài khoản cửa hàng trên máy này, thường là mua bằng tài khoản Google khác.
+class PlanNotOwnedException implements Exception {}
 
 enum StoreReceiptStatus { paid, pending, canceled, alreadyOwned, failed }
 

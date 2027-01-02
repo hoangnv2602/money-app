@@ -3801,6 +3801,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get manageInGooglePlay => 'Управлять тарифом в Google Play';
 
   @override
+  String get changePlan => 'Сменить тариф';
+
+  @override
+  String get changePlanNote =>
+      'Google Play сразу спишет оплату за новый тариф и добавит к нему оставшееся время текущего. Текущий тариф больше не будет продлеваться.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'Текущий тариф не привязан к этому аккаунту Google. Переключитесь на аккаунт Google, с которого он был куплен, и попробуйте снова.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'Удаление аккаунта не отменяет тариф в Google Play. Сначала отмените его там, чтобы деньги больше не списывались.';
 }

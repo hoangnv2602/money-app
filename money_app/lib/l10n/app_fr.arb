@@ -1006,5 +1006,8 @@
   "planAutoRenews": "Votre offre se renouvelle automatiquement via Google Play jusqu’à sa résiliation. Vous pouvez la résilier à tout moment dans Google Play.",
   "restorePurchase": "Restaurer l’achat",
   "manageInGooglePlay": "Gérer l’offre dans Google Play",
+  "changePlan": "Changer d’offre",
+  "changePlanNote": "Google Play facture la nouvelle offre immédiatement et y ajoute le temps restant de votre offre actuelle. Votre offre actuelle ne sera plus renouvelée.",
+  "planOnOtherGoogleAccount": "Votre offre actuelle n’est pas liée à ce compte Google. Passez au compte Google utilisé pour l’achat, puis réessayez.",
   "deleteAccountKeepsPlan": "Supprimer votre compte ne résilie pas votre offre Google Play. Résiliez-la d’abord là-bas pour ne plus être débité."
 }

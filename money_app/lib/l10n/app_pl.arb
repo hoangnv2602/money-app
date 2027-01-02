@@ -1006,5 +1006,8 @@
   "planAutoRenews": "Plan odnawia się automatycznie przez Google Play, dopóki go nie anulujesz. Możesz go anulować w każdej chwili w Google Play.",
   "restorePurchase": "Przywróć zakup",
   "manageInGooglePlay": "Zarządzaj planem w Google Play",
+  "changePlan": "Zmień plan",
+  "changePlanNote": "Google Play od razu pobiera opłatę za nowy plan i dolicza do niego czas pozostały z obecnego. Obecny plan nie będzie już odnawiany.",
+  "planOnOtherGoogleAccount": "Twojego obecnego planu nie ma na tym koncie Google. Przełącz się na konto Google, na którym go kupiono, i spróbuj ponownie.",
   "deleteAccountKeepsPlan": "Usunięcie konta nie anuluje planu w Google Play. Najpierw anuluj go tam, aby uniknąć kolejnych opłat."
 }

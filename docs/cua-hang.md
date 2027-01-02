@@ -34,7 +34,7 @@ Code đã xong, chưa thử được lần mua thật nào vì cần tài khoả
 4. Dán nội dung file JSON vào `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` ở `deploy/.env` (chạy ở máy thì là `GooglePlay__ServiceAccountJson`) rồi khởi động lại API. Không đưa file này vào repo.
 5. Trang quản trị, mục Gói đăng ký: điền mã gói ở bước 2 vào ô "Mã gói trên Google Play".
 6. Play Console, mục License testing: thêm email Google của người thử. Người này mua không mất tiền và gói gia hạn rất nhanh. Cài app **từ kênh thử nội bộ**, mua,
-   thử huỷ, thử khôi phục trên máy khác.
+   thử huỷ, thử khôi phục trên máy khác, thử đổi gói tháng sang gói năm (Google phải thu đủ tiền gói năm và gói tháng phải dừng).
 
 Muốn xem luồng mua khi chưa có Play Console: chạy API ở Development với `GooglePlay__FakeStore=true`, điền mã gói như bước 5, build app với
 `--dart-define=FAKE_STORE=true`. Bấm Đăng ký sẽ hiện bảng thanh toán giả. **Không đưa `FAKE_STORE` vào bản nộp cửa hàng.**

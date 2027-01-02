@@ -3740,6 +3740,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get manageInGooglePlay => 'Csomag kezelése a Google Playen';
 
   @override
+  String get changePlan => 'Csomagváltás';
+
+  @override
+  String get changePlanNote =>
+      'A Google Play azonnal felszámítja az új csomag díját, és hozzáadja a jelenlegi csomagból hátralévő időt. A jelenlegi csomag többé nem újul meg.';
+
+  @override
+  String get planOnOtherGoogleAccount =>
+      'A jelenlegi csomagod nem ehhez a Google-fiókhoz tartozik. Válts arra a Google-fiókra, amellyel vásároltad, majd próbáld újra.';
+
+  @override
   String get deleteAccountKeepsPlan =>
       'A fiók törlése nem mondja le a Google Play-csomagodat. Előbb ott mondd le, hogy ne terheljenek meg újra.';
 }

@@ -1006,5 +1006,8 @@
   "planAutoRenews": "プランは解約するまでGoogle Playで自動更新されます。Google Playでいつでも解約できます。",
   "restorePurchase": "購入を復元",
   "manageInGooglePlay": "Google Playでプランを管理",
+  "changePlan": "プランを変更",
+  "changePlanNote": "新しいプランの料金はすぐに Google Play で請求され、現在のプランの残り期間が加算されます。現在のプランは更新されなくなります。",
+  "planOnOtherGoogleAccount": "現在のプランはこの Google アカウントにありません。購入時の Google アカウントに切り替えて、もう一度お試しください。",
   "deleteAccountKeepsPlan": "アカウントを削除してもGoogle Playのプランは解約されません。今後請求されないよう、先にGoogle Playで解約してください。"
 }

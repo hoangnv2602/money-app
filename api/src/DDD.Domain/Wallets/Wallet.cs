@@ -37,6 +37,10 @@ public class Wallet : ISyncable
     [MaxLength(7)]
     public string Color { get; set; } = "#2563EB";
 
+    /// <summary>Tên hình trong bộ icon chung; null = người dùng chưa chọn, client tự hiện theo tên và loại ví.</summary>
+    [MaxLength(50)]
+    public string? Icon { get; set; }
+
     public WalletType WalletType { get; set; } = WalletType.Cash;
 
     [MaxLength(100)]

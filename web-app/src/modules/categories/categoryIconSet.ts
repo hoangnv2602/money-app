@@ -1705,6 +1705,61 @@ export const categoryIconArt: Record<string, CategoryIconArt> = {
       }
     ]
   },
+  "safe": {
+    "color": "#3F4D70",
+    "layers": [
+      {
+        "color": "#B4C1D9",
+        "width": 0,
+        "d": "M6.5 17.3h2a0.5 0.5 0 0 1 0.5 0.5v1.2a0.5 0.5 0 0 1 -0.5 0.5h-2a0.5 0.5 0 0 1 -0.5 -0.5v-1.2a0.5 0.5 0 0 1 0.5 -0.5ZM15.5 17.3h2a0.5 0.5 0 0 1 0.5 0.5v1.2a0.5 0.5 0 0 1 -0.5 0.5h-2a0.5 0.5 0 0 1 -0.5 -0.5v-1.2a0.5 0.5 0 0 1 0.5 -0.5Z"
+      },
+      {
+        "color": "#DCE6F5",
+        "width": 0,
+        "d": "M6.4 5.2h11.2a1.6 1.6 0 0 1 1.6 1.6v9.6a1.6 1.6 0 0 1 -1.6 1.6h-11.2a1.6 1.6 0 0 1 -1.6 -1.6v-9.6a1.6 1.6 0 0 1 1.6 -1.6Z"
+      },
+      {
+        "color": "#8FA2C4",
+        "width": 0,
+        "d": "M7.5 7h9a0.9 0.9 0 0 1 0.9 0.9v7.4a0.9 0.9 0 0 1 -0.9 0.9h-9a0.9 0.9 0 0 1 -0.9 -0.9v-7.4a0.9 0.9 0 0 1 0.9 -0.9Z"
+      },
+      {
+        "color": "#FFFFFF",
+        "width": 0,
+        "d": "M8.9 11.6a3.1 3.1 0 1 1 6.2 0a3.1 3.1 0 1 1 -6.2 0Z"
+      },
+      {
+        "color": "#2F3A56",
+        "width": 1.1,
+        "d": "M12 9.3v4.6M9.7 11.6h4.6"
+      },
+      {
+        "color": "#FFCB4D",
+        "width": 0,
+        "d": "M10.9 11.6a1.1 1.1 0 1 1 2.2 0a1.1 1.1 0 1 1 -2.2 0Z"
+      }
+    ]
+  },
+  "gold": {
+    "color": "#9A7AF2",
+    "layers": [
+      {
+        "color": "#F0A92E",
+        "width": 0,
+        "d": "M5.1 18 6.3 13.6h4.2l1.2 4.4ZM12.3 18l1.2-4.4h4.2l1.2 4.4ZM8.7 12.8l1.2-4.4h4.2l1.2 4.4Z"
+      },
+      {
+        "color": "#FFCB4D",
+        "width": 0,
+        "d": "M6.3 13.6h4.2l.5 1.7H5.8ZM13.5 13.6h4.2l.5 1.7H13ZM9.9 8.4h4.2l.5 1.7H9.4Z"
+      },
+      {
+        "color": "#FFFFFF",
+        "width": 1.1,
+        "d": "M16.8 5.3v2.6M15.5 6.6h2.6"
+      }
+    ]
+  },
   "trending_up": {
     "color": "#1EA7C9",
     "layers": [
@@ -2888,6 +2943,8 @@ export const categoryIconGroups = {
     "payments",
     "coins",
     "savings",
+    "safe",
+    "gold",
     "trending_up",
     "account_balance",
     "credit_card",
@@ -3444,6 +3501,9 @@ export const categoryIconRules: [icon: string, phrases: string[]][] = [
     ]
   ]
 ]
+
+/** Nhóm đứng đầu bảng chọn icon của ví. */
+export const walletIcons = ["app_wallet","payments","account_balance","app_e_wallet","credit_card","savings","coins","safe","gold"]
 
 /** Hình của các tính năng trong app, vẽ bằng `AppIcon`. */
 export const appIcons = {

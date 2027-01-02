@@ -7,21 +7,60 @@ import '../../../../core/widgets/category_glyph.dart';
 import '../../../../core/widgets/sheet_header.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Bảng chọn icon danh mục, xếp theo nhóm. Trả về tên icon.
-Future<String?> showCategoryIconPicker(BuildContext context, {required String selected}) =>
+/// Bảng chọn icon của danh mục hoặc ví, xếp theo nhóm. Trả về tên icon.
+Future<String?> showCategoryIconPicker(
+  BuildContext context, {
+  required String selected,
+  bool forWallet = false,
+}) =>
     showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _CategoryIconPicker(selected: selected),
+      builder: (_) => _CategoryIconPicker(selected: selected, forWallet: forWallet),
     );
+
+/// Hình đứng ngay trước ô tên trong form, bấm vào để đổi.
+class IconPickerButton extends StatelessWidget {
+  final String icon;
+  final Color? color;
+  final VoidCallback onTap;
+
+  const IconPickerButton({super.key, required this.icon, this.color, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: AppLocalizations.of(context)!.chooseIcon,
+        child: Material(
+          color: AppTheme.subtleColor,
+          borderRadius: BorderRadius.circular(28),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(28),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CategoryIconTile(icon, color: color, size: 44),
+                  const SizedBox(width: 2),
+                  Icon(Icons.unfold_more, size: 20, color: AppTheme.textSecondary),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+}
 
 class _CategoryIconPicker extends StatelessWidget {
   final String selected;
+  final bool forWallet;
 
-  const _CategoryIconPicker({required this.selected});
+  const _CategoryIconPicker({required this.selected, required this.forWallet});
 
   /// Nhóm trùng nghĩa với danh mục có sẵn thì dùng luôn tên đã dịch của danh mục đó.
   static String _groupName(AppLocalizations l10n, String group) => switch (group) {
+        'wallet' => l10n.walletLabel,
         'family' => l10n.iconGroupFamily,
         'money' => l10n.iconGroupMoney,
         _ => systemName(iconGroupNames[group]!),
@@ -30,6 +69,11 @@ class _CategoryIconPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final groups = {
+      if (forWallet) 'wallet': walletIconNames,
+      for (final MapEntry(:key, :value) in categoryIconGroups.entries)
+        key: forWallet ? value.where((icon) => !walletIconNames.contains(icon)).toList() : value,
+    };
 
     return SafeArea(
       child: ConstrainedBox(
@@ -42,7 +86,7 @@ class _CategoryIconPicker extends StatelessWidget {
               child: CustomScrollView(
                 shrinkWrap: true,
                 slivers: [
-                  for (final MapEntry(key: group, value: icons) in categoryIconGroups.entries) ...[
+                  for (final MapEntry(key: group, value: icons) in groups.entries) ...[
                     SliverPadding(
                       padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                       sliver: SliverToBoxAdapter(

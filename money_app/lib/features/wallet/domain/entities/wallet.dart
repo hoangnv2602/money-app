@@ -44,6 +44,9 @@ class Wallet extends Equatable {
 
   final String currency;
   final String color;
+
+  /// Tên hình người dùng chọn; null = chưa chọn, hiện theo tên và loại ví (`walletLook`).
+  final String? icon;
   final int walletType;
   final String? bankName;
 
@@ -89,6 +92,7 @@ class Wallet extends Equatable {
     this.initialBalance = 0,
     this.currency = 'VND',
     this.color = '#2563EB',
+    this.icon,
     this.walletType = 1,
     this.bankName,
     this.note,
@@ -161,6 +165,7 @@ class Wallet extends Equatable {
         initialBalance: initialBalance,
         currency: currency,
         color: color,
+        icon: icon,
         walletType: walletType,
         bankName: bankName,
         note: note,
@@ -188,6 +193,7 @@ class Wallet extends Equatable {
       initialBalance: (json['initialBalance'] as num?)?.toDouble() ?? 0,
       currency: json['currency'] as String? ?? 'VND',
       color: json['color'] as String? ?? '#2563EB',
+      icon: json['icon'] as String?,
       walletType: json['walletType'] as int? ?? 1,
       bankName: json['bankName'] as String?,
       note: json['note'] as String?,
@@ -217,6 +223,7 @@ class Wallet extends Equatable {
       'name': name,
       'currency': currency,
       'color': color,
+      if (icon != null) 'icon': icon,
       'walletType': walletType,
       'bankName': bankName,
       'note': note,
@@ -236,6 +243,7 @@ class Wallet extends Equatable {
         balance,
         currency,
         color,
+        icon,
         initialBalance,
         walletType,
         bankName,

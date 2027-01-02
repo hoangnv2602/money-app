@@ -15,6 +15,7 @@ public class CreateWalletRequest
     public string Name { get; set; } = string.Empty;
     public string Currency { get; set; } = "VND";
     public string Color { get; set; } = "#2563EB";
+    public string? Icon { get; set; }
     public int WalletType { get; set; } = 1;
     public string? BankName { get; set; }
     public string? Note { get; set; }

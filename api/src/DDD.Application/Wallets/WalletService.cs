@@ -148,6 +148,7 @@ public class WalletService : IWalletService
             Name = request.Name,
             Currency = request.Currency ?? "VND",
             Color = request.Color ?? "#2563EB",
+            Icon = request.Icon,
             WalletType = (WalletType)request.WalletType,
             BankName = request.BankName,
             Note = request.Note,
@@ -181,6 +182,7 @@ public class WalletService : IWalletService
 
         if (request.Name != null) wallet.Name = request.Name;
         if (request.Color != null) wallet.Color = request.Color;
+        if (request.Icon != null) wallet.Icon = request.Icon;
         if (request.BankName != null) wallet.BankName = request.BankName;
         if (request.Note != null) wallet.Note = request.Note;
         if (request.InitialBalance.HasValue) wallet.InitialBalance = request.InitialBalance.Value;
@@ -329,6 +331,7 @@ public class WalletService : IWalletService
             Balance = balance,
             Currency = wallet.Currency,
             Color = wallet.Color,
+            Icon = wallet.Icon,
             WalletType = (int)wallet.WalletType,
             BankName = wallet.BankName,
             Note = wallet.Note,

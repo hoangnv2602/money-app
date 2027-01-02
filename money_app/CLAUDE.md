@@ -111,7 +111,7 @@ và nhận 400 từ mọi endpoint.
 - Icon và màu danh mục lấy qua `CategoryLook.of` ở chỗ đọc dữ liệu: danh mục nhập từ app khác chưa có hình thì đoán theo tên.
   Vẽ bằng `CategoryIconTile` (hoặc `CategoryAvatar`), đừng bọc thêm ô nền: hình đã có nền tròn sẵn. Màu đi theo icon nên form không cho chọn màu.
 - Khối nào ở Tổng quan chưa có dữ liệu thì ẩn hẳn, đừng để ô trống. Nút cộng mở thẳng form ghi giao dịch, nhấn giữ mới ra menu.
-- Icon đứng đầu dòng (form, menu, bảng chọn, màn trống) là hình nhiều màu cùng bộ với danh mục: `AppIconTile(AppIcon.…)`, ví thì `WalletIconTile`.
+- Icon đứng đầu dòng (form, menu, bảng chọn, màn trống) là hình nhiều màu cùng bộ với danh mục: `AppIconTile(AppIcon.…)`, ví thì `WalletIconTile`. Form có chọn hình thì dùng `IconPickerButton`.
   Vẽ thêm ở `icons/app-icons.mjs`. `Icon(Icons.…)` nét đơn chỉ dành cho nút bấm, mũi tên, menu ba chấm và thanh dưới.
 - Nút và đường dẫn chỉ dùng `primaryColor`. Xanh lá và đỏ chỉ dành cho tiền vào, tiền ra (đỏ thêm cho việc xoá); cột biểu đồ dùng `chartIncome`/`chartExpense` cho đỡ chói. Nhãn viết hoa chữ đầu câu, không viết hoa từng từ.
 - Font: Roboto đóng gói trong `assets/fonts/`, khai báo ở `pubspec.yaml`, bật ở `AppTheme.theme`.

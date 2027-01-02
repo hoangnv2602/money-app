@@ -126,6 +126,8 @@ lần nữa. Ngày trả nợ mà tháng không có (31) thì tính vào ngày c
 `IsActive = false` là ví đã lưu trữ: đứng ngoài tổng số dư và mọi ô chọn ví, nhưng giao dịch cũ vẫn nằm trong sổ và
 báo cáo. Danh mục tắt ở một ví (`HiddenCategoryIds`) chỉ ẩn khi ghi giao dịch mới, không được lọc ở báo cáo.
 
+`Wallet.Icon` null là chưa chọn hình: hiện theo tên rồi tới loại ví, luật nằm ở `walletLook` bên app và web, hai bản phải ra cùng hình.
+
 ## Sự kiện
 
 `Event` chỉ có tên, ngày và ví; không lưu tổng, vì một chuyến đi có thể tiêu nhiều loại tiền nên tổng luôn tách theo

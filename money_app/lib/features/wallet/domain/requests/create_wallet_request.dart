@@ -11,6 +11,7 @@ class CreateWalletRequest {
   final String name;
   final String currency;
   final String color;
+  final String? icon;
   final int walletType;
   final String? bankName;
   final String? note;
@@ -33,6 +34,7 @@ class CreateWalletRequest {
     required this.walletType,
     this.currency = 'VND',
     this.color = '#2563EB',
+    this.icon,
     this.bankName,
     this.note,
     this.initialBalance = 0,
@@ -51,6 +53,7 @@ class CreateWalletRequest {
         walletType: walletType,
         currency: currency,
         color: color,
+        icon: icon,
         bankName: bankName,
         note: note,
         initialBalance: initialBalance,
@@ -68,6 +71,7 @@ class CreateWalletRequest {
         'name': name,
         'currency': currency,
         'color': color,
+        if (icon != null) 'icon': icon,
         'walletType': walletType,
         if (bankName != null) 'bankName': bankName,
         if (note != null) 'note': note,

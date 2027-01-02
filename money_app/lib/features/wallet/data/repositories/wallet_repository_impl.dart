@@ -96,6 +96,7 @@ class WalletRepositoryImpl implements WalletRepository {
       initialBalance: withId.initialBalance,
       currency: withId.currency,
       color: withId.color,
+      icon: withId.icon,
       walletType: withId.walletType,
       bankName: withId.bankName,
       note: withId.note,

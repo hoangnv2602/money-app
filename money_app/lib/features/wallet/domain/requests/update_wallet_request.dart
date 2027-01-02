@@ -7,6 +7,7 @@ import '../entities/wallet.dart';
 class UpdateWalletRequest {
   final String? name;
   final String? color;
+  final String? icon;
   final String? bankName;
 
   /// Null là không đổi. Muốn xoá ghi chú thì truyền chuỗi rỗng `''`, không truyền null.
@@ -46,6 +47,7 @@ class UpdateWalletRequest {
   const UpdateWalletRequest({
     this.name,
     this.color,
+    this.icon,
     this.bankName,
     this.note,
     this.initialBalance,
@@ -70,6 +72,7 @@ class UpdateWalletRequest {
         initialBalance: initialBalance ?? wallet.initialBalance,
         currency: wallet.currency,
         color: color ?? wallet.color,
+        icon: icon ?? wallet.icon,
         walletType: wallet.walletType,
         bankName: bankName ?? wallet.bankName,
         note: note ?? wallet.note,
@@ -91,6 +94,7 @@ class UpdateWalletRequest {
   Map<String, dynamic> toJson() => {
         if (name != null) 'name': name,
         if (color != null) 'color': color,
+        if (icon != null) 'icon': icon,
         if (bankName != null) 'bankName': bankName,
         if (note != null) 'note': note,
         if (initialBalance != null) 'initialBalance': initialBalance,

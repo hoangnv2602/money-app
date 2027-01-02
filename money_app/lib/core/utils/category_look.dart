@@ -13,6 +13,7 @@ class CategoryLook {
   static const defaultIcon = 'category';
 
   static final _cache = <String, (String, String)>{};
+  static final _guesses = <String, ({String? icon})>{};
 
   static (String icon, String color) of(String? name, String? icon, String? color) {
     if (name == null || (icon != null && icon.isNotEmpty && icon != defaultIcon)) {
@@ -24,10 +25,17 @@ class CategoryLook {
     return _cache[name] ??= _guess(name);
   }
 
+  /// Icon đoán theo tên, null = không đoán được.
+  static String? guess(String name) => (_guesses[name] ??= (
+        icon: categoryIconRules
+            .where((rule) => rule.$2.any((phrase) => VietnameseText.containsPhrase(name, phrase)))
+            .firstOrNull
+            ?.$1,
+      ))
+      .icon;
+
   static (String, String) _guess(String name) {
-    for (final (icon, phrases) in categoryIconRules) {
-      if (phrases.any((p) => VietnameseText.containsPhrase(name, p))) return (icon, categoryIconColor(icon));
-    }
+    if (guess(name) case final icon?) return (icon, categoryIconColor(icon));
 
     // Không đoán được thì ít nhất mỗi danh mục một màu, và lần nào mở cũng đúng màu đó.
     final seed = name.codeUnits.fold(0, (sum, unit) => (sum * 31 + unit) & 0xFFFFFF);

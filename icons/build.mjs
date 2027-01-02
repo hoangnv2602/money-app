@@ -1,6 +1,6 @@
 // Sinh hình icon cho app, web và trang quản trị từ category-icons.mjs và app-icons.mjs: node icons/build.mjs
 import { writeFileSync } from "node:fs"
-import { art as appArt, names as appNames } from "./app-icons.mjs"
+import { art as appArt, names as appNames, walletIcons } from "./app-icons.mjs"
 import { aliases, colors, groups, hidden } from "./category-icons.mjs"
 import { rules } from "./icon-rules.mjs"
 
@@ -35,7 +35,7 @@ export const icons = Object.fromEntries(
 )
 
 for (const [icon] of rules) if (!icons[icon]) throw new Error(`Luật đoán dùng icon không có: ${icon}`)
-for (const art of Object.values(appNames)) if (!icons[art]) throw new Error(`Không có hình ${art}`)
+for (const art of [...Object.values(appNames), ...walletIcons]) if (!icons[art]) throw new Error(`Không có hình ${art}`)
 
 const note = "Sinh bởi `node icons/build.mjs` từ thư mục icons/, đừng sửa tay."
 // #RRGGBBAA của web thành 0xAARRGGBB của Flutter.
@@ -68,6 +68,9 @@ const categoryIconRules = <(String, List<String>)>[
 ${rules.map(([icon, phrases]) => `  ('${icon}', [${phrases.map((p) => `'${p}'`).join(", ")}]),`).join("\n")}
 ];
 
+/// Nhóm đứng đầu bảng chọn icon của ví.
+const walletIconNames = [${walletIcons.map((n) => `'${n}'`).join(", ")}];
+
 /// Hình của các tính năng trong app, vẽ bằng \`AppIconTile\`.
 enum AppIcon {
 ${Object.entries(appNames).map(([name, art]) => `  ${name}('${art}')`).join(",\n")};
@@ -89,6 +92,9 @@ export const categoryIconArt: Record<string, CategoryIconArt> = ${JSON.stringify
 export const categoryIconGroups = ${JSON.stringify(names, null, 2)}
 
 export const categoryIconRules: [icon: string, phrases: string[]][] = ${JSON.stringify(rules, null, 2)}
+
+/** Nhóm đứng đầu bảng chọn icon của ví. */
+export const walletIcons = ${JSON.stringify(walletIcons)}
 
 /** Hình của các tính năng trong app, vẽ bằng \`AppIcon\`. */
 export const appIcons = ${JSON.stringify(appNames, null, 2)} as const

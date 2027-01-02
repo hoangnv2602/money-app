@@ -8,7 +8,6 @@ import '../../../../core/utils/app_log.dart';
 import '../../../../core/locale/system_names.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../../core/utils/category_look.dart';
-import '../../../../core/widgets/category_glyph.dart';
 import '../../../../core/widgets/form_card.dart';
 import '../../../../core/widgets/form_page.dart';
 import '../../../../core/widgets/sheet_header.dart';
@@ -270,30 +269,6 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
     });
   }
 
-  /// Hình đứng ngay trước tên, bấm vào để đổi.
-  Widget _buildIconButton(AppLocalizations l10n) => Tooltip(
-        message: l10n.chooseIcon,
-        child: Material(
-          color: AppTheme.subtleColor,
-          borderRadius: BorderRadius.circular(28),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(28),
-            onTap: _pickIcon,
-            child: Padding(
-              padding: const EdgeInsets.all(6),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CategoryIconTile(_icon, size: 44),
-                  const SizedBox(width: 2),
-                  Icon(Icons.unfold_more, size: 20, color: AppTheme.textSecondary),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -315,7 +290,7 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
           ),
         FormCard(children: [
           FormTextField(
-            leading: _buildIconButton(l10n),
+            leading: IconPickerButton(icon: _icon, onTap: _pickIcon),
             hintText: l10n.categoryNameHint,
             controller: _nameController,
             autofocus: !_isEditing,

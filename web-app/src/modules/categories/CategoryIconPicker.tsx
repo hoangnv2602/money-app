@@ -4,9 +4,10 @@ import { t } from "@/shared/lib/i18n"
 import { cn } from "@/shared/utils/cn"
 import { systemName } from "@/shared/utils/systemNames"
 import { CategoryIcon } from "./CategoryIcon"
-import { categoryIconGroups } from "./categoryIconSet"
+import { categoryIconGroups, walletIcons } from "./categoryIconSet"
 
-const groupNames: Record<keyof typeof categoryIconGroups, string> = {
+const groupNames: Record<string, string> = {
+  wallet: t("Ví", "Wallet"),
   food: systemName("Ăn uống"),
   shopping: systemName("Mua sắm"),
   bills: systemName("Nhà cửa"),
@@ -17,13 +18,14 @@ const groupNames: Record<keyof typeof categoryIconGroups, string> = {
   money: t("Tiền bạc", "Money"),
 }
 
-/** Bảng icon xếp theo nhóm. */
-export function CategoryIconPicker({ id, icon, onPick }: { id: string; icon: string; onPick: (icon: string) => void }) {
+/** Bảng icon của danh mục hoặc ví, xếp theo nhóm. */
+export function CategoryIconPicker({ id, icon, forWallet = false, onPick }: { id: string; icon: string; forWallet?: boolean; onPick: (icon: string) => void }) {
+  const groups = Object.entries(categoryIconGroups).map(([group, names]) => [group, forWallet ? names.filter((name) => !walletIcons.includes(name)) : names] as const)
   return (
     <div id={id} className="max-h-80 space-y-3 overflow-y-auto rounded-xl border p-3">
-      {Object.entries(categoryIconGroups).map(([group, names]) => (
+      {(forWallet ? [["wallet", walletIcons] as const, ...groups] : groups).map(([group, names]) => (
         <div key={group}>
-          <p className="mb-1.5 text-xs font-medium text-muted">{groupNames[group as keyof typeof categoryIconGroups]}</p>
+          <p className="mb-1.5 text-xs font-medium text-muted">{groupNames[group]}</p>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(3.25rem,1fr))] gap-1.5">
             {names.map((name) => (
               <button

@@ -1,5 +1,5 @@
 import { IconArt } from "./AppIcon"
-import { artName, categoryLook } from "./categoryLook"
+import { categoryLook } from "./categoryLook"
 
 /** `name` để đoán hình cho danh mục chưa có hình riêng. */
 export function CategoryIcon({
@@ -14,5 +14,5 @@ export function CategoryIcon({
   className?: string
 }) {
   const look = categoryLook(name, icon, color)
-  return <IconArt art={artName(look.icon)} color={look.color} className={className} />
+  return <IconArt art={look.icon} color={look.color} className={className} />
 }

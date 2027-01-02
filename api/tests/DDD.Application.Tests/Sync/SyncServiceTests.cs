@@ -168,7 +168,7 @@ public class SyncServiceTests
     public async Task Ví_được_chia_sẻ_không_mang_cờ_mặc_định_và_không_tính_vào_tổng()
     {
         var ownerId = Guid.NewGuid();
-        var wallet = new Wallet { CustomerId = ownerId, IsDefault = true, UpdatedAt = Base };
+        var wallet = new Wallet { CustomerId = ownerId, IsDefault = true, Icon = "safe", UpdatedAt = Base };
         _sync.GetChangedWalletsAsync(default, default, default).ReturnsForAnyArgs(new[] { wallet });
         _shares.GetAcceptedByCustomerAsync(CustomerId).Returns(new[]
         {
@@ -182,6 +182,7 @@ public class SyncServiceTests
         var changes = await CreateService().GetChangesAsync(null);
 
         var data = Assert.IsType<WalletSyncDto>(Assert.Single(changes.Wallets).Data);
+        Assert.Equal("safe", data.Icon);
         Assert.False(data.IsDefault);
         Assert.True(data.ExcludeFromTotal);
         var shared = Assert.Single(changes.SharedWallets);

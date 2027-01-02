@@ -15,6 +15,9 @@ public class WalletDto
     public string Currency { get; set; } = "VND";
     public string Color { get; set; } = string.Empty;
 
+    /// <summary>Null = chưa chọn, client tự hiện theo tên và loại ví.</summary>
+    public string? Icon { get; set; }
+
     /// <summary>1=Cash, 2=Bank, 3=EWallet, 4=Savings, 5=Credit</summary>
     public int WalletType { get; set; }
 

@@ -623,6 +623,7 @@ class SyncEngine {
       initialBalance: Value(Money.toStorage((data['initialBalance'] as num).toDouble())),
       currency: Value(data['currency'] as String? ?? 'VND'),
       color: Value(data['color'] as String?),
+      icon: Value(data['icon'] as String?),
       walletType: Value(data['walletType'] as int? ?? 1),
       bankName: Value(data['bankName'] as String?),
       note: Value(data['note'] as String?),

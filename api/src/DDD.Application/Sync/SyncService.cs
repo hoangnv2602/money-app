@@ -154,6 +154,7 @@ public class SyncService : ISyncService
         BankName = w.BankName,
         Note = w.Note,
         Color = w.Color,
+        Icon = w.Icon,
         // Ví của người khác không phải ví mặc định của mình, cũng không cộng vào tổng của mình.
         IsDefault = w.IsDefault && w.CustomerId == viewerId,
         IsActive = w.IsActive,

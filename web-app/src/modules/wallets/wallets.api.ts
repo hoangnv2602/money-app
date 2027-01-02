@@ -14,6 +14,8 @@ export interface Wallet {
   initialBalance: number
   currency: string
   color: string
+  /** Null là chưa chọn, hiện theo tên và loại ví. */
+  icon?: string | null
   walletType: number
   bankName?: string | null
   note?: string | null
@@ -66,6 +68,7 @@ export const useCurrencies = () =>
 /** Trường nào thiếu nghĩa là không đổi. */
 export interface UpdateWalletInput {
   name?: string
+  icon?: string
   bankName?: string
   note?: string
   initialBalance?: number

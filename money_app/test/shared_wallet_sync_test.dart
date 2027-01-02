@@ -49,6 +49,7 @@ class _Server implements SyncApi {
           'initialBalance': 1000000,
           'walletType': 1,
           'color': '#2563EB',
+          'icon': 'safe',
           'updatedAt': _createdAt.toIso8601String(),
           'createdAt': _createdAt.toIso8601String(),
         };
@@ -125,6 +126,7 @@ void main() {
   test('được chia sẻ thêm ví thì tải lại từ đầu để có giao dịch cũ của ví đó', () async {
     await sync();
     expect(await walletIds(), ['cua-minh']);
+    expect((await WalletLocalDataSourceImpl(db).getWallets()).single.icon, 'safe');
 
     server.shared = [_lan()];
     server.asked.clear();

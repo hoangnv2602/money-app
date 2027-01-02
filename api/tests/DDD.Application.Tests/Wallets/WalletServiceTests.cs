@@ -239,6 +239,17 @@ public class WalletServiceTests
     }
 
     [Fact]
+    public async Task Hinh_cua_vi_duoc_luu_va_sua_truong_khac_thi_giu_nguyen()
+    {
+        var wallet = new Wallet { CustomerId = CustomerId, Icon = "safe" };
+        _wallets.GetByIdAsync(wallet.Id).Returns(wallet);
+        _transactions.GetNetAmountByWalletIdAsync(wallet.Id, Arg.Any<DayZone>()).Returns(0m);
+
+        Assert.Equal("safe", (await CreateService().UpdateAsync(wallet.Id, new UpdateWalletRequest { Name = "Đổi tên" })).Icon);
+        Assert.Equal("gold", (await CreateService().UpdateAsync(wallet.Id, new UpdateWalletRequest { Icon = "gold" })).Icon);
+    }
+
+    [Fact]
     public async Task Admins_may_read_any_customers_wallets()
     {
         _currentUser.IsAdmin.Returns(true);

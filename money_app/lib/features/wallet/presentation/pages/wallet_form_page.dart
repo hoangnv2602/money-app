@@ -23,6 +23,8 @@ import '../../../currency/domain/repositories/currency_repository.dart';
 import '../../../../core/locale/system_names.dart';
 import '../../../../core/utils/category_icon_set.dart';
 import '../../../../core/widgets/app_icon_tile.dart';
+import '../../../../core/utils/category_icons.dart';
+import '../../../category/presentation/widgets/category_icon_picker.dart';
 
 class WalletFormPage extends StatelessWidget {
   final WalletType walletType;
@@ -79,6 +81,9 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
   String _selectedCurrency = FinanceService.defaultCurrency;
   bool _excludeFromTotal = false;
 
+  /// Null = chưa chọn, hình đi theo tên và loại ví.
+  String? _icon;
+
   /// Null = không đặt hạn — khớp đúng cách mục tiêu tiết kiệm dùng trước đây.
   DateTime? _endDate;
 
@@ -104,6 +109,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
       _noteController.text = wallet.note ?? '';
       _selectedCurrency = wallet.currency;
       _excludeFromTotal = wallet.excludeFromTotal;
+      _icon = wallet.icon;
       // Thẻ tín dụng lưu số nợ thành số dư âm, còn trên form người dùng gõ số nợ.
       final initial = _isCredit ? -wallet.initialBalance : wallet.initialBalance;
       _expressions['balance'] = initial == 0 ? '' : AmountKeypad.plain(initial);
@@ -164,10 +170,22 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
         WalletType.credit => l10n.walletTypeCredit,
       };
 
+  Future<void> _pickIcon(String current) async {
+    FocusScope.of(context).unfocus();
+    final picked = await showCategoryIconPicker(context, selected: current, forWallet: true);
+    if (picked != null && mounted) setState(() => _icon = picked);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final limit = _reachedLimit;
+    final (icon, color) = walletLook(
+      name: _nameController.text,
+      walletType: _type.apiValue,
+      icon: _icon,
+      color: widget.wallet?.color ?? _getWalletColor(_type),
+    );
 
     return FormPage(
       title: _isEditing ? l10n.editWallet : l10n.addWalletTypeTitle(_typeDisplayName(l10n, _type)),
@@ -178,7 +196,11 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
       children: [
         FormCard(children: [
           FormTextField(
-            icon: walletTypeIcon(_type.apiValue),
+            leading: IconPickerButton(
+              icon: icon,
+              color: parseCategoryColor(color),
+              onTap: () => _pickIcon(icon),
+            ),
             label: l10n.walletName,
             controller: _nameController,
             hintText: l10n.walletNameHint,
@@ -399,6 +421,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
         wallet.id,
         UpdateWalletRequest(
           name: _nameController.text,
+          icon: _icon,
           bankName: _bankController.text.isNotEmpty ? _bankController.text : null,
           // Luôn gửi note (kể cả rỗng): null nghĩa là "không đổi" theo quy ước
           // chung, còn ở đây người dùng có thể vừa xoá sạch ghi chú.
@@ -425,6 +448,7 @@ class _WalletFormPageContentState extends State<_WalletFormPageContent> {
         note: _noteController.text.isNotEmpty ? _noteController.text : null,
         initialBalance: balance,
         color: _getWalletColor(_type),
+        icon: _icon,
         excludeFromTotal: _excludeFromTotal,
         targetAmount: target > 0 ? target : null,
         targetDate: _endDate,

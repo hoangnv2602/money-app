@@ -2,10 +2,12 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import Link from "next/link"
-import { useState } from "react"
+import { ChevronsUpDown } from "lucide-react"
+import { useId, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
+import { CategoryIconPicker, IconArt } from "@/modules/categories"
 import { AmountField } from "@/shared/components/AmountField"
 import { DeleteButton, FormDialog, FormLayout, FormNotice, Toggle } from "@/shared/components/FormDialog"
 import { NO_DATE } from "@/shared/lib/clearValues"
@@ -15,6 +17,7 @@ import { Field, Input, Select } from "@/shared/ui/field"
 import { Segmented } from "@/shared/ui/segmented"
 import { guessCurrency } from "@/shared/utils/currency"
 import { currencyName } from "@/shared/utils/systemNames"
+import { walletLook } from "./WalletIcon"
 import { useCreateWallet, useCurrencies, useDeleteWallet, useUpdateWallet, useWallets, isShared, WalletType, type Wallet } from "./wallets.api"
 
 /** Màu theo loại ví, giống `_getWalletColor` bên app. */
@@ -31,6 +34,7 @@ const BANKS = ["Vietcombank", "BIDV", "VietinBank", "ACB", "MB Bank", "TPBank", 
 const schema = z
   .object({
     type: z.string(),
+    icon: z.string(),
     name: z.string().trim().min(1, t("Nhập tên ví.", "Enter a wallet name.")).max(100, t("Tên ví tối đa 100 ký tự.", "Wallet name can't be longer than 100 characters.")),
     currency: z.string(),
     initialBalance: z.string(),
@@ -81,11 +85,15 @@ export function WalletDialog({ existing, initialType = WalletType.Cash, onClose 
   const full = !existing && !create.isPending && max != null && wallets.filter((wallet) => !isShared(wallet)).length >= max
   const [newId] = useState(() => crypto.randomUUID())
 
-  const { control, register, handleSubmit, formState } = useForm({
+  const [pickingIcon, setPickingIcon] = useState(false)
+  const pickerId = useId()
+
+  const { control, register, handleSubmit, setValue, formState } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       type: String(existing?.walletType ?? initialType),
       name: existing?.name ?? "",
+      icon: existing?.icon ?? "",
       currency: existing?.currency ?? guessCurrency(),
       // Thẻ tín dụng lưu số nợ thành số dư âm, còn trên form người dùng gõ số nợ.
       initialBalance: amountText(existing && existing.walletType === WalletType.Credit ? -existing.initialBalance : existing?.initialBalance),
@@ -101,7 +109,9 @@ export function WalletDialog({ existing, initialType = WalletType.Cash, onClose 
     },
   })
   const { errors, isDirty, dirtyFields } = formState
-  const [type, currency] = useWatch({ control, name: ["type", "currency"] })
+  const [type, currency, name, icon] = useWatch({ control, name: ["type", "currency", "name", "icon"] })
+  const typeColor = TYPES.find((item) => item.value === type)?.color ?? TYPES[0].color
+  const look = walletLook({ name, walletType: Number(type), icon, color: existing?.color ?? typeColor })
   const savings = type === String(WalletType.Savings)
   const credit = type === String(WalletType.Credit)
 
@@ -115,6 +125,7 @@ export function WalletDialog({ existing, initialType = WalletType.Cash, onClose 
   const submit = handleSubmit((form) => {
     const common = {
       name: form.name,
+      icon: form.icon || undefined,
       bankName: form.type === String(WalletType.Bank) ? form.bankName.trim() : undefined,
       note: form.note.trim(),
       excludeFromTotal: form.excludeFromTotal,
@@ -146,7 +157,7 @@ export function WalletDialog({ existing, initialType = WalletType.Cash, onClose 
         id: newId,
         walletType: Number(form.type),
         currency: form.currency,
-        color: TYPES.find((item) => item.value === form.type)?.color ?? TYPES[0].color,
+        color: typeColor,
         initialBalance,
         targetAmount: savings && Number(form.targetAmount) > 0 ? Number(form.targetAmount) : undefined,
         targetDate: savings && form.targetDate ? `${form.targetDate}T00:00:00Z` : undefined,
@@ -166,9 +177,35 @@ export function WalletDialog({ existing, initialType = WalletType.Cash, onClose 
       >
         {full && <FormNotice>{t(`Gói miễn phí tạo được tối đa ${max} ví. Cần gói Premium để tạo thêm.`, en`The free plan allows up to ${plural(max, "wallet")}. You need Premium to create more.`)}{" "}<Link href="/premium" className="font-medium text-primary underline">{t("Xem gói Premium", "See Premium plans")}</Link></FormNotice>}
         {!existing && <Segmented label={t("Loại ví", "Wallet type")} options={TYPES} value={type} field={register("type")} />}
-        <Field label={t("Tên ví", "Wallet name")} error={errors.name?.message}>
-          {(props) => <Input {...props} autoFocus {...register("name")} />}
-        </Field>
+        <div className="flex items-end gap-3">
+          <button
+            type="button"
+            aria-label={t("Chọn biểu tượng", "Choose an icon")}
+            aria-expanded={pickingIcon}
+            aria-controls={pickerId}
+            onClick={() => setPickingIcon(!pickingIcon)}
+            className="flex shrink-0 items-center gap-1 rounded-full bg-subtle p-1.5 text-muted"
+          >
+            <IconArt art={look.icon} color={look.color} className="size-11" />
+            <ChevronsUpDown aria-hidden className="size-4" />
+          </button>
+          <div className="min-w-0 flex-1">
+            <Field label={t("Tên ví", "Wallet name")} error={errors.name?.message}>
+              {(props) => <Input {...props} autoFocus {...register("name")} />}
+            </Field>
+          </div>
+        </div>
+        {pickingIcon && (
+          <CategoryIconPicker
+            id={pickerId}
+            icon={look.icon}
+            forWallet
+            onPick={(picked) => {
+              setValue("icon", picked, { shouldDirty: true })
+              setPickingIcon(false)
+            }}
+          />
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           <AmountField control={control} name="initialBalance" label={credit ? t("Số nợ ban đầu", "Starting debt") : t("Số dư ban đầu", "Starting balance")} currency={currency} />
           <Field label={t("Đơn vị tiền tệ", "Currency")}>

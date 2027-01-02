@@ -63,3 +63,6 @@ export const names = {
   export: "app_export", importFile: "app_import", link: "app_link", search: "app_search", view: "app_view", hide: "app_hidden", offline: "app_offline", archive: "package", warning: "fine",
   assistant: "app_assistant", birthday: "cake", location: "app_location", privacy: "insurance", star: "star",
 }
+
+/** Nhóm đứng đầu bảng chọn icon của ví, rồi mới tới các nhóm của danh mục. */
+export const walletIcons = ["app_wallet", "payments", "account_balance", "app_e_wallet", "credit_card", "savings", "coins", "safe", "gold"]
